@@ -180,3 +180,61 @@ test('malformed saved histories and item indexes cannot crash review or create p
   assert.equal(review.getDueCount(), 0, 'the remaining due index does not exist in the live topic');
   assert.equal(review.buildReviewQueue().length, 0);
 });
+
+test('strategySelect is renderable and queueable with kind strategy', () => {
+  const modules = [{
+    id: 'calc',
+    topics: [{
+      id: 'integration',
+      title: 'Integration',
+      strategySelect: [{ question: 'Best method for integral of x e^x?', options: ['By parts', 'Partial fractions'], correctIndex: 0 }]
+    }]
+  }];
+  const h = harness(modules);
+  assert.equal(h.review.RENDERABLE.strategySelect, 'strategy');
+  h.review.recordAttempt({ moduleId: 'calc', topicId: 'integration', field: 'strategySelect', index: 0, correct: false });
+  h.advance(11 * 60 * 1000);
+  assert.equal(h.review.getDueCount(), 1);
+  const q = h.review.buildReviewQueue(5);
+  assert.equal(q.length, 1);
+  assert.equal(q[0].kind, 'strategy');
+  assert.equal(q[0].field, 'strategySelect');
+});
+
+test('isRecoveryAttempt detects missed items and honors duplicate-topic module scope', () => {
+  const modules = duplicateModules();
+  const h = harness(modules);
+  assert.equal(h.review.isRecoveryAttempt('calculus-a', 'limits-continuity', 'exercises', 0), false);
+  assert.equal(h.review.isRecoveryAttempt('calculus-a', 'limits-continuity', 'exercises', -1), false);
+
+  // Module A misses; module B answers correctly
+  h.review.recordAttempt({ moduleId: 'calculus-a', topicId: 'limits-continuity', field: 'exercises', index: 0, correct: false });
+  h.review.recordAttempt({ moduleId: 'calculus-b', topicId: 'limits-continuity', field: 'exercises', index: 0, correct: true });
+
+  assert.equal(h.review.isRecoveryAttempt('calculus-a', 'limits-continuity', 'exercises', 0), true);
+  assert.equal(h.review.isRecoveryAttempt('calculus-b', 'limits-continuity', 'exercises', 0), false);
+  assert.equal(h.review.isRecoveryAttempt(null, 'limits-continuity', 'exercises', 0), false, 'ambiguous moduleless lookup fails closed');
+
+  // After 11 min, a correct attempt recovers the item; prior attempt was missed >= 10 min ago
+  h.advance(11 * 60 * 1000);
+  assert.equal(h.review.isRecoveryAttempt('calculus-a', 'limits-continuity', 'exercises', 0), true);
+  h.review.recordAttempt({ moduleId: 'calculus-a', topicId: 'limits-continuity', field: 'exercises', index: 0, correct: true });
+  assert.equal(h.review.isRecoveryAttempt('calculus-a', 'limits-continuity', 'exercises', 0), true, 'immediately after recovery the prior miss is >= 10 min old');
+
+  // Subsequent correct attempt clears recovery state
+  h.advance(24 * 60 * 60 * 1000);
+  h.review.recordAttempt({ moduleId: 'calculus-a', topicId: 'limits-continuity', field: 'exercises', index: 0, correct: true });
+  assert.equal(h.review.isRecoveryAttempt('calculus-a', 'limits-continuity', 'exercises', 0), false);
+
+  // Immediate retry recovery (< 10 min) is false after the correct attempt is recorded
+  h.review.recordAttempt({ moduleId: 'calculus-a', topicId: 'limits-continuity', field: 'exercises', index: 1, correct: false });
+  h.advance(5 * 60 * 1000);
+  assert.equal(h.review.isRecoveryAttempt('calculus-a', 'limits-continuity', 'exercises', 1), true, 'lastCorrect === false');
+  h.review.recordAttempt({ moduleId: 'calculus-a', topicId: 'limits-continuity', field: 'exercises', index: 1, correct: true });
+  assert.equal(h.review.isRecoveryAttempt('calculus-a', 'limits-continuity', 'exercises', 1), false, 'prior miss was < 10 min ago');
+
+  // Unique topic resolves without moduleId
+  const single = harness([modules[0]]);
+  single.review.recordAttempt({ moduleId: 'calculus-a', topicId: 'limits-continuity', field: 'exercises', index: 0, correct: false });
+  assert.equal(single.review.isRecoveryAttempt(null, 'limits-continuity', 'exercises', 0), true);
+});

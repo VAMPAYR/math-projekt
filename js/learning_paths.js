@@ -49,6 +49,19 @@
       ['landau-quantum-methods', null, 'Apply quantum techniques to further systems and approximation methods.'],
       ['landau-advanced-kinetics', null, 'Extend continuum and statistical models to kinetic descriptions.'],
       ['landau-gravity', null, 'Connect special relativity and tensor methods to spacetime curvature and gravitation.']
+    ] },
+    { title: '6. Quantitative finance and stochastic modeling', description: 'Apply probability, calculus, linear algebra, and differential equations to inference, time series, optimization, simulation, valuation, risk sizing, and financial ML validation. These lessons teach mathematical modeling concepts and are not investment advice.', items: [
+      ['quant-stochastic', 'statistical-inference-rigor', 'Estimation, likelihood, Fisher bounds, and multiple-testing control.'],
+      ['quant-stochastic', 'time-series-stationarity', 'AR(1) stationarity, spurious regression, and volatility clustering.'],
+      ['quant-stochastic', 'applied-convex-optimization', 'Lagrange multipliers, KKT constraints, and ill-conditioned covariance matrices.'],
+      ['quant-stochastic', 'monte-carlo-variance-reduction', 'Monte Carlo scaling, antithetic variates, and when variance reduction fails.'],
+      ['quant-stochastic', 'binomial-risk-neutral-pricing', 'Replication portfolios, no-arbitrage bounds, and risk-neutral probabilities.'],
+      ['quant-stochastic', 'ito-diffusion-black-scholes', 'Ito convexity drag, heat-equation scaling, and hedging limitations.'],
+      ['quant-ml-risk', 'kelly-sharpe-drawdowns', 'Log-wealth optimality, over-betting crossover, and Sharpe annualization limits.'],
+      ['quant-ml-risk', 'factor-models-risk-decomposition', 'Systematic vs idiosyncratic variance, factor orthogonality, and stress correlations.'],
+      ['quant-ml-risk', 'microstructure-execution-impact', 'Spread costs, square-root impact scaling, and nonlinear strategy capacity.'],
+      ['quant-ml-risk', 'financial-ml-leakage-overfitting', 'Purged cross-validation, embargo intervals, and backtest selection bias.'],
+      ['quant-ml-risk', 'model-uncertainty-regime-shifts', 'Tail risk (VaR vs CVaR subadditivity), Bayesian shrinkage, and regime shifts.']
     ] }
   ];
   // Each edge states a meaningful dependency or transfer, not a universal prerequisite.
@@ -106,7 +119,140 @@
     [['landau-advanced-quantum',null], ['landau-quantum-methods',null], 'Advanced quantum methods extend the state, operator, and approximation tools developed earlier.'],
     [['landau-continuum-kinetics',null], ['landau-advanced-kinetics',null], 'Continuum conservation laws connect with kinetic descriptions of particle populations.'],
     [['landau-math','tensor-basics'], ['landau-gravity',null], 'Tensors describe geometric relations independently of a particular coordinate system.'],
-    [['landau-fields-relativity',null], ['landau-gravity',null], 'General relativity extends locally the spacetime ideas introduced in special relativity.']
+    [['landau-fields-relativity',null], ['landau-gravity',null], 'General relativity extends locally the spacetime ideas introduced in special relativity.'],
+
+    // Mathematical meaning bridges across core curriculum
+    [['mathematical-meaning','operations-and-quantities'], ['foundations','number-systems'], 'Interpreting operations on quantities clarifies why each number system supports specific closures and inverses.'],
+    [['mathematical-meaning','equality-inverses'], ['beginning-algebra','linear-equations-one-var'], 'Viewing equality as a balance justified by inverse operations guides equation solving.'],
+    [['mathematical-meaning','functions-and-representations'], ['precalculus','functions-domain-range'], 'Connecting formulas, tables, and graphs sharpens domain and output reasoning.'],
+    [['mathematical-meaning','rates-ratios-and-scaling'], ['beginning-algebra','linear-functions-slope'], 'Proportional scaling and unit rates prepare the constant-rate interpretation of slope.'],
+    [['mathematical-meaning','structures-and-transformations'], ['precalculus','systems-matrices'], 'Preserved structure under transformations motivates matrix representations of linear maps.'],
+    [['mathematical-meaning','models-evidence-and-limits'], ['foundations','proof-techniques'], 'Separating model assumptions from evidence aligns with verifying conditions inside a proof.'],
+
+    // Advanced algebra bridges
+    [['intermediate-algebra','factoring'], ['algebra-advanced','polynomials-factoring'], 'Basic polynomial factoring extends to higher-degree structure and root extraction.'],
+    [['intermediate-algebra','quadratic-equations'], ['algebra-advanced','quadratic-equations'], 'Core quadratic solving prepares discriminant, vertex, and parameter-dependent analysis.'],
+    [['algebra-advanced','exponents-logarithms'], ['precalculus','exponentials-logarithms'], 'Algebraic exponent and log rules support modeling with exponential and logarithmic functions.'],
+
+    // GRE Quant bridges across all ten topics
+    [['mathematical-meaning','models-evidence-and-limits'], ['gre-quant','gre-quant-playbook'], 'Checking assumptions, units, and edge cases underpins quantitative comparison strategy.'],
+    [['foundations','number-systems'], ['gre-quant','gre-integers-primes'], 'Divisibility, parity, and primes rely on the arithmetic structure of the integers.'],
+    [['mathematical-meaning','rates-ratios-and-scaling'], ['gre-quant','gre-fractions-percents'], 'Ratio and scaling intuition prevents base-value errors in percent change problems.'],
+    [['beginning-algebra','linear-equations-one-var'], ['gre-quant','gre-algebra-toolkit'], 'Equivalence-preserving manipulation provides the toolkit for rapid equation and inequality checks.'],
+    [['mathematical-meaning','operations-and-quantities'], ['gre-quant','gre-word-problems'], 'Translating verbal relationships into typed quantities guides word-problem setup.'],
+    [['probability-statistics','descriptive-statistics'], ['gre-quant','gre-statistics'], 'Center, spread, and distribution shape ground data-summary comparison questions.'],
+    [['probability-statistics','counting-probability'], ['gre-quant','gre-counting-probability'], 'Systematic counting and sample-space reasoning prevent double counting on exam items.'],
+    [['geometry','triangles'], ['gre-quant','gre-geometry'], 'Triangle angle and similarity facts support general geometric deduction.'],
+    [['geometry','coordinate-geometry'], ['gre-quant','gre-coordinate-data'], 'Slope, intercepts, and distance link plotted equations with graphical data reading.'],
+    [['gre-quant','gre-quant-playbook'], ['gre-quant','gre-models-transfer'], 'General test heuristics extend to mixed modeling items that combine several topics.'],
+
+    // Landau mathematical methods internal and cross-module progression
+    [['landau-math-methods','analytic-functions'], ['landau-math-methods','residues-and-contours'], 'Holomorphic structure enables contour deformation and residue evaluation of integrals.'],
+    [['landau-math-methods','residues-and-contours'], ['landau-math-methods','laplace-response'], 'Inverse Laplace transforms evaluate causal response integrals via Bromwich contours.'],
+    [['landau-math-methods','analytic-functions'], ['landau-math-methods','asymptotic-methods'], 'Saddle-point and steepest-descent estimates depend on analytic continuation in the complex plane.'],
+    [['landau-math','differential-equations'], ['landau-math-methods','gamma-bessel'], 'Special functions arise as canonical solutions to linear differential equations in curvilinear coordinates.'],
+    [['landau-math-methods','gamma-bessel'], ['landau-math-methods','legendre-boundary-modes'], 'Orthogonal special-function families expand spherical and cylindrical boundary-value modes.'],
+    [['landau-math-methods','legendre-boundary-modes'], ['landau-math-methods','elliptic-hypergeometric'], 'Higher transcendental functions unify solutions when regular singular points multiply.'],
+
+    // Landau mechanics internal progression
+    [['landau-mechanics','mechanics-models-newton'], ['landau-mechanics','mechanics-work-energy'], 'Integrating Newton equations along a path produces work and conserved mechanical energy.'],
+    [['landau-mechanics','mechanics-work-energy'], ['landau-mechanics','mechanics-oscillations'], 'Expanding potential energy near a stable minimum produces harmonic oscillation.'],
+    [['landau-mechanics','mechanics-work-energy'], ['landau-mechanics','mechanics-symmetry-orbits'], 'Energy and angular momentum reduce central-force motion to effective one-dimensional dynamics.'],
+    [['landau-mechanics','mechanics-work-energy'], ['landau-mechanics','mechanics-lagrange'], 'Generalized coordinates recast energy relations into variational Lagrangian equations.'],
+    [['landau-mechanics','mechanics-lagrange'], ['landau-mechanics','mechanics-hamilton'], 'A Legendre transform replaces velocities with canonical momenta to yield Hamilton equations.'],
+    [['landau-mechanics','mechanics-oscillations'], ['landau-mechanics','mechanics-normal-modes'], 'Coupled oscillators diagonalize into independent normal modes around equilibrium.'],
+    [['landau-mechanics','mechanics-lagrange'], ['landau-mechanics','mechanics-rigid-bodies'], 'Orientation coordinates and inertia tensors extend Lagrangian dynamics to rigid rotation.'],
+    [['landau-mechanics','mechanics-models-newton'], ['landau-mechanics','mechanics-noninertial-frames'], 'Transforming acceleration into rotating frames adds centrifugal, Coriolis, and Euler terms.'],
+
+    // Landau analytical mechanics internal and cross-module progression
+    [['landau-mechanics','mechanics-rigid-bodies'], ['landau-analytical-mechanics','euler-rigid-body'], 'Principal-axis inertia tensors yield Euler equations for torque-free and forced rigid rotation.'],
+    [['landau-analytical-mechanics','constraints-rolling'], ['landau-analytical-mechanics','canonical-transformations'], 'Analyzing constrained phase spaces motivates structure-preserving canonical maps.'],
+    [['landau-mechanics','mechanics-hamilton'], ['landau-analytical-mechanics','canonical-transformations'], 'Canonical transformations preserve the symplectic form of Hamilton equations.'],
+    [['landau-analytical-mechanics','canonical-transformations'], ['landau-analytical-mechanics','hamilton-jacobi-actions'], 'Generating functions that trivialize the Hamiltonian lead to the Hamilton-Jacobi equation.'],
+    [['landau-mechanics','mechanics-symmetry-orbits'], ['landau-analytical-mechanics','central-force-scattering'], 'Central-force orbit geometry directly yields deflection angles and scattering cross sections.'],
+
+    // Landau fields and relativity internal progression
+    [['landau-fields-relativity','field-language'], ['landau-fields-relativity','electrostatic-fields'], 'Potentials, divergence, and curl formulate static electric fields from charge densities.'],
+    [['landau-fields-relativity','electrostatic-fields'], ['landau-fields-relativity','magnetic-induction'], 'Time-varying electric and magnetic fluxes couple static laws into induction.'],
+    [['landau-fields-relativity','magnetic-induction'], ['landau-fields-relativity','maxwell-waves'], 'Displacement current closes Maxwell equations and yields propagating electromagnetic waves.'],
+    [['landau-fields-relativity','maxwell-waves'], ['landau-fields-relativity','fields-in-matter'], 'Macroscopic polarization and magnetization modify wave propagation inside material media.'],
+    [['landau-fields-relativity','maxwell-waves'], ['landau-fields-relativity','special-relativity'], 'Invariant light speed and Lorentz covariance unify electric and magnetic field components.'],
+    [['landau-fields-relativity','special-relativity'], ['landau-fields-relativity','classical-field-action'], 'Lorentz-invariant field actions derive Maxwell equations via stationary action.'],
+    [['landau-fields-relativity','classical-field-action'], ['landau-fields-relativity','qed-introduction'], 'Quantizing classical electromagnetic field interactions introduces photon exchange amplitudes.'],
+
+    // Landau advanced fields internal and cross-module progression
+    [['landau-fields-relativity','qed-introduction'], ['landau-advanced-fields','advanced-scattering-cross-sections'], 'Perturbative QED amplitudes map directly to observable differential scattering cross sections.'],
+    [['landau-advanced-fields','advanced-scattering-cross-sections'], ['landau-advanced-fields','advanced-propagators-and-cutoffs'], 'Loop corrections in scattering require momentum-space propagators and UV/IR regularization.'],
+    [['landau-fields-relativity','fields-in-matter'], ['landau-advanced-fields','advanced-anisotropic-dielectrics'], 'Tensor permittivity extends isotropic material response to crystals and anisotropic media.'],
+    [['landau-advanced-fields','advanced-anisotropic-dielectrics'], ['landau-advanced-fields','advanced-dispersion-lorentz'], 'Frequency-dependent susceptibility connects resonance absorption with dispersion relations.'],
+    [['landau-advanced-fields','advanced-propagators-and-cutoffs'], ['landau-advanced-fields','advanced-running-couplings'], 'Scale dependence of regularized loop integrals yields running coupling constants.'],
+
+    // Landau gravity internal progression
+    [['landau-gravity','gravity-equivalence'], ['landau-gravity','gravity-metric'], 'Local indistinguishability of gravity and acceleration motivates a spacetime metric tensor.'],
+    [['landau-gravity','gravity-metric'], ['landau-gravity','gravity-geodesics'], 'Proper-time extremization in the metric produces geodesic equations of free fall.'],
+    [['landau-gravity','gravity-geodesics'], ['landau-gravity','gravity-curvature'], 'Relative acceleration between nearby geodesics defines spacetime Riemann curvature.'],
+    [['landau-gravity','gravity-curvature'], ['landau-gravity','gravity-weak-field'], 'Linearizing Einstein field equations recovers Newtonian gravity and gravitational waves.'],
+    [['landau-gravity','gravity-curvature'], ['landau-gravity','gravity-schwarzschild'], 'Spherical vacuum solutions exhibit curvature horizons and relativistic orbital precession.'],
+
+    // Landau quantum and statistical internal progression
+    [['landau-quantum-statistical','quantum-states-amplitudes'], ['landau-quantum-statistical','quantum-observables-uncertainty'], 'State superpositions and noncommuting operators determine measurement statistics and uncertainty bounds.'],
+    [['landau-quantum-statistical','quantum-observables-uncertainty'], ['landau-quantum-statistical','quantum-dynamics'], 'The Hamiltonian operator generates unitary time evolution of quantum states.'],
+    [['landau-quantum-statistical','quantum-dynamics'], ['landau-quantum-statistical','quantum-bound-states'], 'Stationary solutions of the Schrodinger equation yield quantized bound-state spectra.'],
+    [['landau-quantum-statistical','quantum-observables-uncertainty'], ['landau-quantum-statistical','quantum-spin'], 'Two-level angular momentum algebras model intrinsic spin and Pauli operators.'],
+    [['landau-quantum-statistical','quantum-bound-states'], ['landau-quantum-statistical','quantum-oscillator'], 'Ladder operators algebraically solve the harmonic oscillator bound-state spectrum.'],
+    [['landau-quantum-statistical','quantum-spin'], ['landau-quantum-statistical','density-matrices'], 'Statistical mixtures of spin and general states are represented compactly by density operators.'],
+    [['landau-quantum-statistical','thermodynamics-entropy'], ['landau-quantum-statistical','statistical-ensembles'], 'Microstate counting links thermodynamic entropy with canonical and microcanonical ensembles.'],
+    [['landau-quantum-statistical','statistical-ensembles'], ['landau-quantum-statistical','grand-canonical'], 'Allowing particle exchange with a reservoir introduces chemical potential and grand partition functions.'],
+    [['landau-quantum-statistical','grand-canonical'], ['landau-quantum-statistical','quantum-statistics'], 'Indistinguishability splits grand-canonical occupation numbers into Bose-Einstein and Fermi-Dirac laws.'],
+    [['landau-quantum-statistical','density-matrices'], ['landau-quantum-statistical','quantum-statistics'], 'Thermal density operators encode equilibrium quantum occupations across many-body states.'],
+    [['landau-quantum-statistical','statistical-ensembles'], ['landau-quantum-statistical','phase-transitions'], 'Nonanalytic behavior of partition-function derivatives signals thermodynamic phase transitions.'],
+
+    // Landau advanced quantum internal and cross-module progression
+    [['landau-advanced-quantum','nondegenerate-perturbation'], ['landau-advanced-quantum','degenerate-perturbation'], 'Removing energy denominators requires diagonalizing the perturbation inside degenerate subspaces.'],
+    [['landau-quantum-statistical','quantum-spin'], ['landau-advanced-quantum','angular-momentum-coupling'], 'Combining multiple spin and orbital momenta yields total angular momentum multiplets.'],
+    [['landau-quantum-statistical','quantum-bound-states'], ['landau-advanced-quantum','scattering-cross-sections'], 'Continuum eigenstates extend bound-state wavefunctions to partial-wave and Born scattering.'],
+    [['landau-quantum-statistical','quantum-statistics'], ['landau-advanced-quantum','exchange-and-identical-particles'], 'Symmetry and antisymmetry of many-body states induce effective exchange interactions.'],
+    [['landau-quantum-statistical','phase-transitions'], ['landau-advanced-quantum','mean-field-criticality'], 'Landau free-energy expansions organize order parameters and critical exponents.'],
+    [['landau-advanced-quantum','mean-field-criticality'], ['landau-advanced-quantum','ising-mean-field'], 'The Ising lattice realizes spontaneous symmetry breaking within mean-field theory.'],
+
+    // Landau quantum methods internal and cross-module progression
+    [['landau-quantum-statistical','quantum-observables-uncertainty'], ['landau-quantum-methods','spectral-measurement'], 'Projective spectral decompositions formalize observable outcomes and expectation values.'],
+    [['landau-quantum-statistical','quantum-bound-states'], ['landau-quantum-methods','central-potential-hydrogen'], 'Radial separation in a Coulomb potential yields the discrete hydrogen spectrum.'],
+    [['landau-advanced-quantum','nondegenerate-perturbation'], ['landau-quantum-methods','variational-bounds'], 'When perturbations fail to converge cleanly, trial states still bound the ground-state energy.'],
+    [['landau-quantum-methods','variational-bounds'], ['landau-quantum-methods','wkb-turning-points'], 'Semiclassical WKB quantization complements variational bounds near classical turning points.'],
+
+    // Landau continuum and kinetics internal progression
+    [['landau-continuum-kinetics','continuum-conservation'], ['landau-continuum-kinetics','fluid-flow-energy'], 'Mass and momentum balances combine with pressure work to govern ideal fluid energy flow.'],
+    [['landau-continuum-kinetics','continuum-conservation'], ['landau-continuum-kinetics','elasticity-and-tensors'], 'Force balance inside deformable solids couples stress tensors with strain fields.'],
+    [['landau-continuum-kinetics','elasticity-and-tensors'], ['landau-continuum-kinetics','elastic-waves'], 'Linearized stress-strain dynamics support longitudinal and transverse elastic waves.'],
+    [['landau-continuum-kinetics','fluid-flow-energy'], ['landau-continuum-kinetics','viscosity-and-reynolds'], 'Shear stresses add viscous dissipation scaled by the dimensionless Reynolds number.'],
+    [['landau-continuum-kinetics','viscosity-and-reynolds'], ['landau-continuum-kinetics','viscous-pipe-flow'], 'Laminar boundary conditions turn Navier-Stokes equations into parabolic pipe-flow profiles.'],
+    [['landau-continuum-kinetics','continuum-conservation'], ['landau-continuum-kinetics','diffusion-from-kinetics'], 'Random-walk particle fluxes satisfy macroscopic continuity and Fickian diffusion equations.'],
+    [['landau-continuum-kinetics','diffusion-from-kinetics'], ['landau-continuum-kinetics','kinetic-relaxation'], 'Relaxation-time approximations quantify how microscopic collisions drive local equilibrium.'],
+    [['landau-continuum-kinetics','kinetic-relaxation'], ['landau-continuum-kinetics','drude-transport'], 'Applying kinetic relaxation to charge carriers produces electrical conductivity in the Drude model.'],
+
+    // Landau advanced kinetics internal and cross-module progression
+    [['landau-advanced-kinetics','collision-invariants'], ['landau-advanced-kinetics','h-theorem-equilibrium'], 'Microscopic conservation laws constrain collision terms and drive monotonic entropy growth.'],
+    [['landau-advanced-kinetics','h-theorem-equilibrium'], ['landau-advanced-kinetics','relaxation-and-transport'], 'Linearizing near equilibrium extracts transport coefficients such as viscosity and conductivity.'],
+    [['landau-advanced-kinetics','relaxation-and-transport'], ['landau-advanced-kinetics','fluctuation-response'], 'Equilibrium thermal fluctuations govern linear dissipation and response functions.'],
+    [['landau-quantum-statistical','quantum-statistics'], ['landau-advanced-kinetics','quantum-occupations'], 'Quantum statistical weights replace classical Maxwell-Boltzmann terms in collision integrals.'],
+
+    // Quantitative finance and stochastic modeling cross-module and internal progression
+    [['probability-statistics','sampling-inference'], ['quant-stochastic','statistical-inference-rigor'], 'Sampling distributions and confidence intervals generalize to likelihood, Fisher bounds, and multiple-testing control.'],
+    [['probability-statistics','correlation-regression'], ['quant-stochastic','time-series-stationarity'], 'Regression assumptions fail under serial dependence and unit roots, motivating AR(1) stationarity checks.'],
+    [['precalculus','systems-matrices'], ['quant-stochastic','applied-convex-optimization'], 'Matrix algebra and quadratic forms underpin constrained portfolio optimization and covariance conditioning.'],
+    [['calculus-2','taylor-series'], ['quant-stochastic','ito-diffusion-black-scholes'], 'Second-order Taylor terms do not vanish for Brownian increments, producing Ito convexity drag.'],
+    [['landau-math','pde-green-functions'], ['quant-stochastic','ito-diffusion-black-scholes'], 'The Black-Scholes PDE transforms into the heat equation with Green-function pricing solutions.'],
+    [['probability-statistics','random-variables'], ['quant-stochastic','monte-carlo-variance-reduction'], 'Expectations and variance identities drive Monte Carlo error scaling and antithetic variance reduction.'],
+    [['probability-statistics','counting-probability'], ['quant-stochastic','binomial-risk-neutral-pricing'], 'Binomial path counting combines with no-arbitrage replication to define risk-neutral probabilities.'],
+    [['quant-stochastic','binomial-risk-neutral-pricing'], ['quant-stochastic','ito-diffusion-black-scholes'], 'Continuous-time diffusion limits extend discrete binomial replication to Black-Scholes pricing.'],
+    [['quant-stochastic','applied-convex-optimization'], ['quant-ml-risk','kelly-sharpe-drawdowns'], 'Concave maximization links optimal leverage, Kelly log-wealth growth, and risk-adjusted return tradeoffs.'],
+    [['landau-math','eigenmodes'], ['quant-ml-risk','factor-models-risk-decomposition'], 'Eigenvalue decomposition separates systematic covariance modes from idiosyncratic residual variance.'],
+    [['mathematical-meaning','rates-ratios-and-scaling'], ['quant-ml-risk','microstructure-execution-impact'], 'Nonlinear square-root scaling governs execution impact and constrains realistic strategy capacity.'],
+    [['quant-stochastic','statistical-inference-rigor'], ['quant-ml-risk','financial-ml-leakage-overfitting'], 'Multiple-testing discipline exposes selection bias across repeated financial backtests.'],
+    [['quant-stochastic','time-series-stationarity'], ['quant-ml-risk','financial-ml-leakage-overfitting'], 'Overlapping labels and temporal dependence require purged cross-validation and embargo intervals.'],
+    [['probability-statistics','conditional-probability-bayes'], ['quant-ml-risk','model-uncertainty-regime-shifts'], 'Bayesian updating and shrinkage temper parameter uncertainty across shifting market regimes.'],
+    [['quant-ml-risk','kelly-sharpe-drawdowns'], ['quant-ml-risk','model-uncertainty-regime-shifts'], 'Position sizing must account for tail risk, non-subadditive VaR, and regime-dependent drawdowns.']
   ];
 
   function resolve(modules, ref) {

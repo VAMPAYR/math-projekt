@@ -26,8 +26,117 @@ const MathEngine = (() => {
   const STORAGE_KEY = 'math_hero_progress';
   const GAME_STATE_STORAGE_KEY = 'math_hero_game_state';
   const STREAK_STORAGE_KEY = 'math_hero_streak';
+  const TELEMETRY_STORAGE_KEY = 'math_hero_telemetry';
+  const ENGAGEMENT_STORAGE_KEY = 'math_hero_engagement';
   const THEME_STORAGE_KEY = 'math_projekt_theme';
+  const SIDEBAR_COLLAPSED_KEY = 'math_projekt_sidebar_collapsed';
+  const OPEN_CATEGORIES_KEY = 'math_projekt_open_categories';
+  const MODULE_CATEGORIES = [
+    {
+      id: 'core-math',
+      title: 'Core Mathematics',
+      description: 'Foundations, meaning, algebra, geometry, precalculus, and trigonometry.',
+      moduleIds: ['foundations', 'mathematical-meaning', 'beginning-algebra', 'geometry', 'intermediate-algebra', 'algebra-advanced', 'precalculus', 'trigonometry']
+    },
+    {
+      id: 'calculus-prob',
+      title: 'Calculus & Probability',
+      description: 'Limits, differentiation, integration, series, multivariable calculus, and inference.',
+      moduleIds: ['calculus-1', 'calculus1', 'calculus-2', 'calculus2', 'calculus-3', 'calculus3', 'probability-statistics']
+    },
+    {
+      id: 'physics',
+      title: 'Theoretical Physics (Landau Prep)',
+      description: 'Mathematical methods, mechanics, fields, relativity, quantum theory, continuum, and kinetics.',
+      moduleIds: ['landau-math', 'landau-math-methods', 'landau-mechanics', 'landau-analytical-mechanics', 'landau-fields-relativity', 'landau-advanced-fields', 'landau-gravity', 'landau-quantum-statistical', 'landau-advanced-quantum', 'landau-quantum-methods', 'landau-continuum-kinetics', 'landau-advanced-kinetics']
+    },
+    {
+      id: 'quant-finance',
+      title: 'Quantitative Finance & Stochastic Modeling',
+      description: 'Inference, time series, optimization, Monte Carlo, pricing, risk sizing, and ML rigor.',
+      moduleIds: ['quant-stochastic', 'quant-ml-risk']
+    },
+    {
+      id: 'test-prep',
+      title: 'Exam Prep & Strategy (GRE)',
+      description: 'Quantitative reasoning formats, timing strategies, and cross-topic transfer drills.',
+      moduleIds: ['gre-quant']
+    }
+  ];
+  let openCategories = null;
   const EXPORT_SCHEMA_VERSION = 1;
+  const engineHintUsed = new Set();
+  const engineViewStart = new Map();
+  let seasonalSession = null;
+
+  function escHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escJsArg(value) {
+    return String(value == null ? '' : value)
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/\r/g, '\\r')
+      .replace(/\n/g, '\\n')
+      .replace(/</g, '\\x3c')
+      .replace(/>/g, '\\x3e')
+      .replace(/"/g, '&quot;');
+  }
+
+  function markEngineCardShown(cardId) {
+    if (cardId && !engineViewStart.has(cardId)) engineViewStart.set(cardId, Date.now());
+  }
+
+  function getEngineLatencyMs(cardId) {
+    const start = engineViewStart.get(cardId);
+    return typeof start === 'number' ? Math.max(0, Date.now() - start) : null;
+  }
+
+  function renderConfidenceHtml(cardId) {
+    if (window.EngagementEngine && typeof EngagementEngine.renderConfidenceBar === 'function') {
+      return EngagementEngine.renderConfidenceBar(cardId);
+    }
+    return '';
+  }
+
+  function consumeConfidence(cardId) {
+    if (!window.EngagementEngine) return null;
+    const raw = typeof EngagementEngine.getConfidence === 'function'
+      ? EngagementEngine.getConfidence(cardId)
+      : null;
+    if (typeof EngagementEngine.clearConfidence === 'function') {
+      EngagementEngine.clearConfidence(cardId);
+    }
+    return (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw <= 3) ? raw : null;
+  }
+
+  function recordEngineTelemetry(payload) {
+    if (window.TelemetryAdaptive && typeof TelemetryAdaptive.recordAttempt === 'function') {
+      TelemetryAdaptive.recordAttempt(payload);
+    }
+  }
+
+  function evaluateEngineBonus({ moduleId, topicId, field, difficulty, hintUsed, isRecovery }) {
+    if (!window.EngagementEngine || typeof EngagementEngine.evaluateBonus !== 'function') return;
+    const res = EngagementEngine.evaluateBonus({
+      moduleId,
+      topicId,
+      field,
+      difficulty: difficulty || 'medium',
+      correct: true,
+      hintUsed: !!hintUsed,
+      isRecovery: !!isRecovery
+    });
+    if (res && res.bonus && res.message && typeof GameState.showGameToast === 'function') {
+      GameState.showGameToast(res.message, 'bonus');
+    }
+  }
 
   /* ============================================================
      INITIALIZATION
@@ -38,6 +147,8 @@ const MathEngine = (() => {
     collectModules();
     GameState.init();
     if (window.ReviewEngine) ReviewEngine.init();
+    if (window.TelemetryAdaptive && typeof TelemetryAdaptive.init === 'function') TelemetryAdaptive.init();
+    if (window.EngagementEngine && typeof EngagementEngine.init === 'function') EngagementEngine.init();
     renderSidebar();
     renderWelcome();
     setupGlobalListeners();
@@ -209,16 +320,29 @@ const MathEngine = (() => {
   }
 
   function buildProgressExport() {
+    const storage = {
+      [STORAGE_KEY]: progress,
+      [GAME_STATE_STORAGE_KEY]: GameState.getState(),
+      [STREAK_STORAGE_KEY]: readStoredJson(STREAK_STORAGE_KEY, null),
+      'math_hero_srs': window.ReviewEngine ? ReviewEngine.exportData() : null
+    };
+    if (window.TelemetryAdaptive && typeof TelemetryAdaptive.exportData === 'function') {
+      storage[TELEMETRY_STORAGE_KEY] = TelemetryAdaptive.exportData();
+    } else {
+      const savedTelemetry = readStoredJson(TELEMETRY_STORAGE_KEY, null);
+      if (savedTelemetry !== null) storage[TELEMETRY_STORAGE_KEY] = savedTelemetry;
+    }
+    if (window.EngagementEngine && typeof EngagementEngine.exportData === 'function') {
+      storage[ENGAGEMENT_STORAGE_KEY] = EngagementEngine.exportData();
+    } else {
+      const savedEngagement = readStoredJson(ENGAGEMENT_STORAGE_KEY, null);
+      if (savedEngagement !== null) storage[ENGAGEMENT_STORAGE_KEY] = savedEngagement;
+    }
     return {
       app: 'Math Projekt',
       schemaVersion: EXPORT_SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
-      storage: {
-        [STORAGE_KEY]: progress,
-        [GAME_STATE_STORAGE_KEY]: GameState.getState(),
-        [STREAK_STORAGE_KEY]: readStoredJson(STREAK_STORAGE_KEY, null),
-        'math_hero_srs': window.ReviewEngine ? ReviewEngine.exportData() : null
-      }
+      storage
     };
   }
 
@@ -247,6 +371,7 @@ const MathEngine = (() => {
         <div class="progress-tools-actions">
           <button class="mark-complete-btn" type="button" onclick="MathEngine.exportProgressFile()">Export Progress</button>
           <button class="nav-btn primary" type="button" onclick="MathEngine.openImportProgressDialog()">Import Progress</button>
+          <button class="nav-btn" type="button" onclick="MathEngine.clearLocalTelemetry()">Clear Local Telemetry</button>
           <input id="progress-import-input" class="progress-import-input" type="file" accept="application/json,.json"
             onchange="MathEngine.importProgressFile(this.files[0]); this.value = ''">
         </div>
@@ -329,6 +454,16 @@ const MathEngine = (() => {
       showToast('Import failed. Review schedule has an invalid format.');
       return;
     }
+    const importedTelemetry = storage[TELEMETRY_STORAGE_KEY];
+    if (importedTelemetry !== undefined && importedTelemetry !== null && !isPlainObject(importedTelemetry)) {
+      showToast('Import failed. Local telemetry data has an invalid format.');
+      return;
+    }
+    const importedEngagement = storage[ENGAGEMENT_STORAGE_KEY];
+    if (importedEngagement !== undefined && importedEngagement !== null && !isPlainObject(importedEngagement)) {
+      showToast('Import failed. Engagement data has an invalid format.');
+      return;
+    }
 
     try {
       if (importedProgress) {
@@ -347,6 +482,20 @@ const MathEngine = (() => {
         localStorage.setItem('math_hero_srs', JSON.stringify(importedSrs));
         ReviewEngine.load();
       }
+      if (importedTelemetry) {
+        if (window.TelemetryAdaptive && typeof TelemetryAdaptive.importData === 'function') {
+          TelemetryAdaptive.importData(importedTelemetry);
+        } else {
+          localStorage.setItem(TELEMETRY_STORAGE_KEY, JSON.stringify(importedTelemetry));
+        }
+      }
+      if (importedEngagement) {
+        if (window.EngagementEngine && typeof EngagementEngine.importData === 'function') {
+          EngagementEngine.importData(importedEngagement);
+        } else {
+          localStorage.setItem(ENGAGEMENT_STORAGE_KEY, JSON.stringify(importedEngagement));
+        }
+      }
       closeProgressTools();
       updateProgressBar();
       renderSidebar();
@@ -361,49 +510,161 @@ const MathEngine = (() => {
   /* ============================================================
      SIDEBAR NAVIGATION
      ============================================================ */
+  function getOpenCategories() {
+    if (openCategories) return openCategories;
+    openCategories = new Set(['core-math', 'additional']);
+    try {
+      const saved = JSON.parse(localStorage.getItem(OPEN_CATEGORIES_KEY) || 'null');
+      if (Array.isArray(saved)) openCategories = new Set(saved);
+    } catch (e) { /* use default */ }
+    return openCategories;
+  }
+
+  function saveOpenCategories() {
+    try {
+      localStorage.setItem(OPEN_CATEGORIES_KEY, JSON.stringify([...getOpenCategories()]));
+    } catch (e) { /* silent */ }
+  }
+
+  function getCategoryForModule(moduleId) {
+    const found = MODULE_CATEGORIES.find(cat => cat.moduleIds.includes(moduleId));
+    return found ? found.id : 'additional';
+  }
+
+  function groupModulesByCategory() {
+    const groups = MODULE_CATEGORIES.map(cat => ({ ...cat, modules: [] }));
+    const extra = { id: 'additional', title: 'Additional Topics', description: 'Supplementary modules.', modules: [] };
+    modules.forEach((mod, idx) => {
+      const entry = { mod, globalIndex: idx };
+      const group = groups.find(g => g.moduleIds.includes(mod.id));
+      if (group) group.modules.push(entry);
+      else extra.modules.push(entry);
+    });
+    if (extra.modules.length) groups.push(extra);
+    return groups.filter(g => g.modules.length > 0);
+  }
+
+  function toggleCategory(catId) {
+    const open = getOpenCategories();
+    if (open.has(catId)) open.delete(catId);
+    else open.add(catId);
+    saveOpenCategories();
+    renderSidebar();
+  }
+
+  function initSidebarState() {
+    const app = document.querySelector?.('.app-container');
+    if (!app || !app.classList) return;
+    let collapsed = false;
+    try {
+      collapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+    } catch (e) { /* default expanded */ }
+    app.classList.toggle('sidebar-collapsed', collapsed);
+    const btn = document.getElementById('hamburger-btn');
+    if (btn && typeof btn.setAttribute === 'function') {
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+  }
+
+  function toggleSidebarCollapse() {
+    closeMobileSidebar();
+    const app = document.querySelector?.('.app-container');
+    if (!app || !app.classList) return;
+    const collapsed = app.classList.toggle('sidebar-collapsed');
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed));
+    } catch (e) { /* silent */ }
+    const btn = document.getElementById('hamburger-btn');
+    if (btn && typeof btn.setAttribute === 'function') {
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+  }
+
   function renderSidebar() {
     const nav = document.getElementById('sidebar-nav');
     if (!nav) return;
     nav.innerHTML = '';
 
-    modules.forEach((mod, idx) => {
-      const isExpanded = currentModule === mod.id;
-      const div = document.createElement('div');
-      div.className = `nav-module${isExpanded ? ' expanded' : ''}`;
-      div.dataset.moduleId = mod.id;
+    const open = getOpenCategories();
+    if (currentModule) open.add(getCategoryForModule(currentModule));
+    const groups = groupModulesByCategory();
 
-      const header = document.createElement('div');
-      header.className = 'nav-module-header';
-      header.innerHTML = `
-        <span class="module-number">M${idx + 1}</span>
-        <span class="module-title">${mod.title}</span>
-        <span class="module-chevron" aria-hidden="true"></span>
+    groups.forEach(group => {
+      const catExpanded = open.has(group.id);
+      let catDone = 0, catTotal = 0;
+      group.modules.forEach(({ mod }) => {
+        const stats = getModuleStats(mod.id);
+        catDone += stats.done;
+        catTotal += stats.total;
+      });
+
+      const catEl = document.createElement('div');
+      catEl.className = `nav-category${catExpanded ? ' expanded' : ''}`;
+      catEl.dataset.categoryId = group.id;
+
+      const catHeader = document.createElement('button');
+      catHeader.type = 'button';
+      catHeader.className = 'nav-category-header';
+      if (typeof catHeader.setAttribute === 'function') catHeader.setAttribute('aria-expanded', catExpanded ? 'true' : 'false');
+      catHeader.innerHTML = `
+        <span class="nav-category-title">${group.title}</span>
+        <span class="nav-category-count">${catDone}/${catTotal}</span>
+        <span class="nav-category-chevron" aria-hidden="true"></span>
       `;
-      header.addEventListener('click', () => {
-        div.classList.toggle('expanded');
+      catHeader.addEventListener('click', () => {
+        const nowOpen = catEl.classList.toggle('expanded');
+        if (typeof catHeader.setAttribute === 'function') catHeader.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+        if (nowOpen) getOpenCategories().add(group.id);
+        else getOpenCategories().delete(group.id);
+        saveOpenCategories();
       });
-      div.appendChild(header);
+      catEl.appendChild(catHeader);
 
-      const topicList = document.createElement('div');
-      topicList.className = 'nav-topics';
-      mod.topics.forEach(topic => {
-        const isActive = currentModule === mod.id && currentTopic === topic.id;
-        const completed = isTopicComplete(mod.id, topic.id);
-        const mastery = GameState.getTopicMastery(topic.id, mod.id);
-        const topicEl = document.createElement('div');
-        topicEl.className = `nav-topic${isActive ? ' active' : ''}`;
-        topicEl.innerHTML = `
-          <span class="topic-status${completed ? ' completed' : ''}">${completed ? '' : mastery.score > 0 ? Math.round(mastery.score) + '%' : ''}</span>
-          <span>${topic.title}</span>
+      const modContainer = document.createElement('div');
+      modContainer.className = 'nav-category-modules';
+
+      group.modules.forEach(({ mod, globalIndex }) => {
+        const isExpanded = currentModule === mod.id;
+        const div = document.createElement('div');
+        div.className = `nav-module${isExpanded ? ' expanded' : ''}`;
+        div.dataset.moduleId = mod.id;
+
+        const header = document.createElement('div');
+        header.className = 'nav-module-header';
+        header.innerHTML = `
+          <span class="module-number">M${globalIndex + 1}</span>
+          <span class="module-title">${mod.title}</span>
+          <span class="module-chevron" aria-hidden="true"></span>
         `;
-        topicEl.addEventListener('click', () => {
-          navigateTo(mod.id, topic.id);
-          closeMobileSidebar();
+        header.addEventListener('click', () => {
+          div.classList.toggle('expanded');
         });
-        topicList.appendChild(topicEl);
+        div.appendChild(header);
+
+        const topicList = document.createElement('div');
+        topicList.className = 'nav-topics';
+        mod.topics.forEach(topic => {
+          const isActive = currentModule === mod.id && currentTopic === topic.id;
+          const completed = isTopicComplete(mod.id, topic.id);
+          const mastery = GameState.getTopicMastery(topic.id, mod.id);
+          const topicEl = document.createElement('div');
+          topicEl.className = `nav-topic${isActive ? ' active' : ''}`;
+          topicEl.innerHTML = `
+            <span class="topic-status${completed ? ' completed' : ''}">${completed ? '' : mastery.score > 0 ? Math.round(mastery.score) + '%' : ''}</span>
+            <span>${topic.title}</span>
+          `;
+          topicEl.addEventListener('click', () => {
+            navigateTo(mod.id, topic.id);
+            closeMobileSidebar();
+          });
+          topicList.appendChild(topicEl);
+        });
+        div.appendChild(topicList);
+        modContainer.appendChild(div);
       });
-      div.appendChild(topicList);
-      nav.appendChild(div);
+
+      catEl.appendChild(modContainer);
+      nav.appendChild(catEl);
     });
   }
 
@@ -538,6 +799,12 @@ const MathEngine = (() => {
 
         ${renderRetentionStrip()}
 
+        ${renderStreakParachuteBar()}
+
+        ${renderTelemetryStrip()}
+
+        ${renderNextStepsSection()}
+
         <!-- Stats -->
         <div class="stats-dashboard">
           <div class="stat-card">
@@ -576,7 +843,7 @@ const MathEngine = (() => {
         <div class="game-actions">
           <div class="game-action-btn review-action" onclick="MathEngine.showReviewSession()">
 
-            <div class="action-title">Review${(window.ReviewEngine && ReviewEngine.getDueCount() > 0) ? ` (${ReviewEngine.getDueCount()} due)` : ''}</div>
+            <div class="action-title">Review${(window.ReviewEngine && typeof ReviewEngine.getDueCount === 'function' && ReviewEngine.getDueCount() > 0) ? ` (${ReviewEngine.getDueCount()} due)` : ''}</div>
             <div class="action-desc">Spaced retrieval that offsets forgetting. The heart of real learning.</div>
           </div>
           <div class="game-action-btn" onclick="MathEngine.showDrillSelector()">
@@ -609,30 +876,70 @@ const MathEngine = (() => {
             <div class="action-title">How Learning Works</div>
             <div class="action-desc">The evidence this app is built on: test, space, struggle</div>
           </div>
+          ${window.EngagementEngine ? `
+          <div class="game-action-btn" onclick="MathEngine.showQuickSession()">
+            <div class="action-title">Quick 60s Session</div>
+            <div class="action-desc">Short, interleaved retrieval items with an honest stopping cue</div>
+          </div>` : ''}
+          ${window.SkillTree ? `
+          <div class="game-action-btn" onclick="MathEngine.showSkillTree()">
+            <div class="action-title">Skill Tree</div>
+            <div class="action-desc">Interactive mastery map across prerequisites and applications</div>
+          </div>` : ''}
+          ${renderSeasonActionCard()}
+          ${window.EngagementEngine ? `
+          <div class="game-action-btn" onclick="MathEngine.showSnapshotTools()">
+            <div class="action-title">Study Snapshot</div>
+            <div class="action-desc">Create or verify a local, checksum-protected progress code</div>
+          </div>` : ''}
+          ${window.MathGlossary ? `
+          <div class="game-action-btn" onclick="MathEngine.showGlossary()">
+            <div class="action-title">Glossary</div>
+            <div class="action-desc">Plain-English definitions, examples, and contrasts across every module</div>
+          </div>` : ''}
         </div>
 
-        <!-- Module Cards -->
-        <h3 style="text-align: left; margin-bottom: 16px; font-size: 20px;">Modules</h3>
-        <div class="module-cards">
+        <!-- Module Cards Grouped by Category -->
+        <h3 style="text-align: left; margin-bottom: 12px; font-size: 20px;">Modules by Category</h3>
     `;
 
-    modules.forEach(mod => {
-      const stats = getModuleStats(mod.id);
+    groupModulesByCategory().forEach(group => {
+      let groupDone = 0, groupTotal = 0;
+      group.modules.forEach(({ mod }) => {
+        const stats = getModuleStats(mod.id);
+        groupDone += stats.done;
+        groupTotal += stats.total;
+      });
       html += `
-        <div class="module-card" onclick="MathEngine.navigateTo('${mod.id}', '${mod.topics[0]?.id || ''}')">
-          <div class="card-number">Module ${modules.indexOf(mod) + 1}</div>
-          <h3>${mod.title}</h3>
-          <p>${mod.description}</p>
-          <div class="card-topics">${mod.topics.length} topics &middot; ${stats.done}/${stats.total} completed</div>
-        </div>
+        <section class="module-category-section" aria-label="${escHtml(group.title)}">
+          <div class="module-category-header">
+            <h4>${escHtml(group.title)}</h4>
+            <span class="module-category-meta">${group.modules.length} module${group.modules.length === 1 ? '' : 's'} &middot; ${groupDone}/${groupTotal} topics completed</span>
+          </div>
+          ${group.description ? `<p class="module-category-desc">${escHtml(group.description)}</p>` : ''}
+          <div class="module-cards">
       `;
+      group.modules.forEach(({ mod, globalIndex }) => {
+        const stats = getModuleStats(mod.id);
+        html += `
+          <div class="module-card" onclick="MathEngine.navigateTo('${mod.id}', '${mod.topics[0]?.id || ''}')">
+            <div class="card-number">Module ${globalIndex + 1}</div>
+            <h3>${mod.title}</h3>
+            <p>${mod.description}</p>
+            <div class="card-topics">${mod.topics.length} topics &middot; ${stats.done}/${stats.total} completed</div>
+          </div>
+        `;
+      });
+      html += `</div></section>`;
     });
 
-    html += `</div>
+    html += `
 
     </div>`;
     disposeVisualizations();
     content.innerHTML = html;
+    resetMathFlags();
+    renderAllMath();
   }
 
   function getModuleStats(moduleId) {
@@ -858,14 +1165,14 @@ const MathEngine = (() => {
      SPACED-REPETITION REVIEW (retrieval practice that offsets forgetting)
      ============================================================ */
   function renderRetentionStrip() {
-    if (!window.ReviewEngine) return '';
+    if (!window.ReviewEngine || typeof ReviewEngine.getRetentionStats !== 'function') return '';
     const s = ReviewEngine.getRetentionStats();
     if (s.tracked === 0) {
       return `<div class="retention-strip retention-empty">
         <p>Answer practice problems and this strip fills in. Every item you attempt is scheduled to resurface just before you would forget it, so studying becomes a fight against forgetting, not a one-time read.</p>
       </div>`;
     }
-    const fn = ReviewEngine.getFirstNightCount();
+    const fn = typeof ReviewEngine.getFirstNightCount === 'function' ? ReviewEngine.getFirstNightCount() : 0;
     return `
       <div class="retention-strip">
         <div class="retention-item"><span class="retention-num">${s.due}</span><span class="retention-label">Due to review</span></div>
@@ -875,6 +1182,107 @@ const MathEngine = (() => {
       </div>
       ${fn > 0 ? `<p class="firstnight-note">${fn} item${fn === 1 ? '' : 's'} from today ${fn === 1 ? 'is' : 'are'} scheduled for tomorrow morning, when your first night of sleep does most of the consolidation.</p>` : ''}
     `;
+  }
+
+  function renderStreakParachuteBar() {
+    if (typeof GameState.getStreakStatus !== 'function') return '';
+    const status = GameState.getStreakStatus();
+    if (!status) return '';
+    const days = Number.isFinite(status.days) ? status.days : 0;
+    const paused = status.paused === true;
+    const remaining = status.parachute && Number.isFinite(status.parachute.remaining)
+      ? status.parachute.remaining
+      : 2;
+    const btnLabel = paused ? 'Resume Streak' : 'Pause Streak';
+    const note = paused
+      ? 'Streak is paused. Take the time you need and resume when ready.'
+      : `Monthly freezes remaining: ${remaining} / 2.`;
+    return `<div class="streak-parachute-bar${paused ? ' paused' : ''}" role="region" aria-label="Streak controls">
+      <div class="streak-parachute-info">
+        <strong>${days} day${days === 1 ? '' : 's'}</strong>
+        <span>${escHtml(note)}</span>
+      </div>
+      <button type="button" class="nav-btn streak-pause-btn" onclick="MathEngine.toggleStreakPause()">${btnLabel}</button>
+    </div>`;
+  }
+
+  function renderTelemetryStrip() {
+    if (!window.TelemetryAdaptive || typeof TelemetryAdaptive.getTodayMinutes !== 'function') return '';
+    const minutesToday = TelemetryAdaptive.getTodayMinutes();
+    const rolling = typeof TelemetryAdaptive.getSuccessRate === 'function'
+      ? TelemetryAdaptive.getSuccessRate()
+      : { rate: null, samples: 0 };
+    const rateLabel = rolling && rolling.samples > 0 && Number.isFinite(rolling.rate)
+      ? `${Math.round(rolling.rate * 100)}% (${rolling.samples} recent)`
+      : 'No attempts yet';
+
+    let calibrationHtml = '';
+    if (window.ReviewEngine && typeof ReviewEngine.getCalibrationGap === 'function'
+      && window.EngagementEngine && typeof EngagementEngine.formatCalibrationSummary === 'function') {
+      const cal = ReviewEngine.getCalibrationGap();
+      const summary = EngagementEngine.formatCalibrationSummary(cal);
+      calibrationHtml = `<div class="calibration-meter status-${escHtml(summary.status)}" aria-label="Confidence calibration">
+        <span class="calibration-label">Calibration: <strong>${escHtml(summary.label)}</strong></span>
+        <span class="calibration-detail">${escHtml(summary.detail)}</span>
+      </div>`;
+    }
+
+    return `<section class="telemetry-dashboard" aria-label="Local study telemetry">
+      <div class="telemetry-stats">
+        <div class="telemetry-stat"><span class="telemetry-value">${minutesToday} min</span><span class="telemetry-label">Studied today</span></div>
+        <div class="telemetry-stat"><span class="telemetry-value">${escHtml(rateLabel)}</span><span class="telemetry-label">Target band: 80%</span></div>
+      </div>
+      ${calibrationHtml}
+    </section>`;
+  }
+
+  function renderNextStepsSection() {
+    if (!window.TelemetryAdaptive || typeof TelemetryAdaptive.getNextSteps !== 'function') return '';
+    const dueQueue = window.ReviewEngine && typeof ReviewEngine.getDueItems === 'function'
+      ? ReviewEngine.getDueItems(3)
+      : [];
+    const steps = TelemetryAdaptive.getNextSteps(modules, 3, {
+      dueQueue,
+      progress,
+      currentModuleId: currentModule
+    });
+    if (!Array.isArray(steps) || !steps.length) return '';
+
+    const cards = steps.map(step => {
+      const kind = escHtml(step.kind || 'progression');
+      const modArg = escJsArg(step.moduleId);
+      const topicArg = escJsArg(step.topicId);
+      return `<button type="button" class="next-step-card kind-${kind}" onclick="MathEngine.navigateTo('${modArg}','${topicArg}')">
+        <div class="next-step-top">
+          <span class="next-step-kind">${kind}</span>
+          <span class="next-step-diff">${escHtml(step.targetDifficulty || 'medium')}</span>
+        </div>
+        <div class="next-step-title">${escHtml(step.topicTitle || step.topicId)}</div>
+        <div class="next-step-reason">${escHtml(step.reason || '')}</div>
+        <div class="next-step-module">${escHtml(step.moduleTitle || step.moduleId)} &rarr;</div>
+      </button>`;
+    }).join('');
+
+    return `<section class="phase-section next-steps-section" aria-label="Recommended next steps">
+      <div class="phase-label concept">Next Steps</div>
+      <h3>Recommended Right Now</h3>
+      <div class="engagement-grid">${cards}</div>
+    </section>`;
+  }
+
+  function renderSeasonActionCard() {
+    if (!window.EngagementEngine || typeof EngagementEngine.getCurrentSeason !== 'function') return '';
+    const season = EngagementEngine.getCurrentSeason();
+    const prog = typeof EngagementEngine.getSeasonProgress === 'function'
+      ? EngagementEngine.getSeasonProgress(season.id)
+      : { solvedCount: 0, target: 6, completed: false };
+    const statusText = prog.completed
+      ? `Completed (${prog.solvedCount}/${prog.target})`
+      : `${prog.solvedCount}/${prog.target} solved &middot; ${season.daysRemaining}d left`;
+    return `<div class="game-action-btn season-action-btn" onclick="MathEngine.showSeasonalChallenge()">
+      <div class="action-title">6-Week Cycle Challenge</div>
+      <div class="action-desc">${escHtml(season.theme)} &middot; ${statusText}</div>
+    </div>`;
   }
 
   const REVIEW_QC_CHOICES = [
@@ -926,6 +1334,7 @@ const MathEngine = (() => {
 
     queue.forEach((q, i) => {
       const rvId = `rv-${i}`;
+      markEngineCardShown(rvId);
       const diff = q.problem.difficulty || 'medium';
       html += `
         <div class="exercise-card review-card" id="${rvId}" data-topic="${q.topicId}">
@@ -933,6 +1342,7 @@ const MathEngine = (() => {
             <span class="exercise-badge ${diff}">${diff}</span>
             <span class="exercise-number">${q.topicTitle}</span>
           </div>
+          ${renderConfidenceHtml(rvId)}
       `;
 
       if (q.kind === 'mcq') {
@@ -951,6 +1361,14 @@ const MathEngine = (() => {
           <div class="exercise-options" id="${rvId}-options">`;
         REVIEW_QC_CHOICES.forEach((choice, oIdx) => {
           html += `<button class="option-btn" id="${rvId}-opt-${oIdx}" onclick="MathEngine.reviewAnswerQC(${i}, ${oIdx})"><span class="option-letter">${String.fromCharCode(65 + oIdx)}</span><span>${choice}</span></button>`;
+        });
+        html += `</div>`;
+      } else if (q.kind === 'strategy') {
+        html += `<div class="exercise-question">${q.problem.scenario || q.problem.question || ''}</div>
+          <div class="ss-question">Which method fits best?</div>
+          <div class="exercise-options ss-options" id="${rvId}-options">`;
+        (q.problem.options || []).forEach((opt, oIdx) => {
+          html += `<button class="option-btn" id="${rvId}-opt-${oIdx}" onclick="MathEngine.reviewAnswerStrategy(${i}, ${oIdx})"><span class="option-letter">${String.fromCharCode(65 + oIdx)}</span><span>${opt}</span></button>`;
         });
         html += `</div>`;
       } else {
@@ -983,7 +1401,8 @@ const MathEngine = (() => {
   }
 
   function reviewItemExplanation(prob) {
-    return prob.correctExplanation || prob.explanation || '';
+    if (!prob) return '';
+    return prob.correctExplanation || prob.explanation || buildCorrectFeedbackHtml(prob);
   }
 
   function finishReviewItem(i, correct) {
@@ -1003,13 +1422,48 @@ const MathEngine = (() => {
     setTimeout(renderAllMath, 50);
   }
 
-  function reviewRecordAndXp(q, correct) {
-    if (window.ReviewEngine) ReviewEngine.recordAttempt({ topicId: q.topicId, moduleId: q.moduleId, field: q.field, index: q.index, correct });
-    const typeByKind = q.kind === 'qc' ? 'quantComparison' : q.kind === 'free' ? 'freeResponse' : 'mcq';
+  function reviewRecordAndXp(q, correct, cardId) {
+    const conf = cardId ? consumeConfidence(cardId) : null;
+    const isRecovery = window.ReviewEngine && typeof ReviewEngine.isRecoveryAttempt === 'function'
+      ? ReviewEngine.isRecoveryAttempt(q.moduleId, q.topicId, q.field, q.index)
+      : false;
+    if (window.ReviewEngine) {
+      const entry = { topicId: q.topicId, moduleId: q.moduleId, field: q.field, index: q.index, correct };
+      if (conf !== null) entry.conf = conf;
+      ReviewEngine.recordAttempt(entry);
+    }
+    const difficulty = q.problem.difficulty || 'medium';
+    recordEngineTelemetry({
+      moduleId: q.moduleId,
+      topicId: q.topicId,
+      field: q.field,
+      index: q.index,
+      difficulty,
+      correct: !!correct,
+      latencyMs: cardId ? getEngineLatencyMs(cardId) : null,
+      hintUsed: cardId ? engineHintUsed.has(cardId) : false,
+      conf,
+      abandoned: false
+    });
+    const typeByKind = q.kind === 'qc' ? 'quantComparison'
+      : q.kind === 'free' ? 'freeResponse'
+      : q.kind === 'strategy' ? 'strategy'
+      : 'mcq';
     if (correct) {
-      const r = GameState.recordCorrectAnswer(q.problem.difficulty || 'medium', typeByKind, q.topicId, q.moduleId);
+      const r = GameState.recordCorrectAnswer(difficulty, typeByKind, q.topicId, q.moduleId);
       GameState.showXPGain(r.xpGained);
+      evaluateEngineBonus({
+        moduleId: q.moduleId,
+        topicId: q.topicId,
+        field: q.field,
+        difficulty,
+        hintUsed: cardId ? engineHintUsed.has(cardId) : false,
+        isRecovery
+      });
     } else {
+      if (q.kind === 'strategy' && typeof GameState.recordConceptualFeat === 'function') {
+        GameState.recordConceptualFeat('strategyStreak', 0);
+      }
       GameState.recordWrongAnswer();
     }
   }
@@ -1033,7 +1487,7 @@ const MathEngine = (() => {
       document.getElementById(`${rvId}-incorrect-text`).innerHTML = `${wrong ? `<p>${wrong}</p>` : ''}<p><strong>Answer: ${String.fromCharCode(65 + correctIdx)}.</strong> ${reviewItemExplanation(q.problem)}</p>`;
       document.getElementById(`${rvId}-incorrect`).classList.add('show');
     }
-    reviewRecordAndXp(q, correct);
+    reviewRecordAndXp(q, correct, rvId);
     finishReviewItem(i, correct);
   }
 
@@ -1056,7 +1510,30 @@ const MathEngine = (() => {
       document.getElementById(`${rvId}-incorrect-text`).innerHTML = `${wrong ? `<p>${wrong}</p>` : ''}<p><strong>Answer: ${String.fromCharCode(65 + correctIdx)}.</strong> ${q.problem.explanation || ''}</p>`;
       document.getElementById(`${rvId}-incorrect`).classList.add('show');
     }
-    reviewRecordAndXp(q, correct);
+    reviewRecordAndXp(q, correct, rvId);
+    finishReviewItem(i, correct);
+  }
+
+  function reviewAnswerStrategy(i, selectedIdx) {
+    const q = window._reviewQueue?.[i];
+    if (!q || q.done) return;
+    const rvId = `rv-${i}`;
+    const correctIdx = q.problem.correctIndex;
+    document.querySelectorAll(`#${rvId}-options .option-btn`).forEach((b, bi) => {
+      b.classList.add('disabled');
+      if (bi === correctIdx) b.classList.add('correct');
+      else if (bi === selectedIdx) b.classList.add('incorrect');
+    });
+    const correct = selectedIdx === correctIdx;
+    if (correct) {
+      document.getElementById(`${rvId}-correct-text`).innerHTML = q.problem.explanation || 'Right method.';
+      document.getElementById(`${rvId}-correct`).classList.add('show');
+    } else {
+      const wrong = q.problem.wrongExplanations && q.problem.wrongExplanations[selectedIdx];
+      document.getElementById(`${rvId}-incorrect-text`).innerHTML = `${wrong ? `<p>${wrong}</p>` : ''}<p><strong>Better fit: ${String.fromCharCode(65 + correctIdx)}.</strong> ${q.problem.explanation || ''}</p>`;
+      document.getElementById(`${rvId}-incorrect`).classList.add('show');
+    }
+    reviewRecordAndXp(q, correct, rvId);
     finishReviewItem(i, correct);
   }
 
@@ -1079,7 +1556,7 @@ const MathEngine = (() => {
       document.getElementById(`${rvId}-incorrect-text`).innerHTML = `<p><strong>Answer: ${ans}.</strong> ${q.problem.explanation || ''}</p>`;
       document.getElementById(`${rvId}-incorrect`).classList.add('show');
     }
-    reviewRecordAndXp(q, correct);
+    reviewRecordAndXp(q, correct, rvId);
     finishReviewItem(i, correct);
   }
 
@@ -1208,6 +1685,8 @@ const MathEngine = (() => {
     html += '</div></div>';
     disposeVisualizations();
     content.innerHTML = html;
+    resetMathFlags();
+    renderAllMath();
   }
 
   /* ============================================================
@@ -1375,12 +1854,24 @@ const MathEngine = (() => {
     /* Stuck Guide */
     if (topic.stuckGuide) html += renderPhase('stuck', 'Strategy', 'Guide', topic.stuckGuide);
 
+    /* Module Glossary (collapsible plain-English reference) */
+    if (window.MathGlossary && typeof MathGlossary.renderModuleGlossary === 'function') {
+      html += MathGlossary.renderModuleGlossary(moduleId, mod.title);
+    }
+
     html += renderTopicReview(topic, mod, {
       hasExercises,
       hasInteractive,
       hasChallenges,
       hasMultiPart
     });
+
+    /* Socratic cliffhanger card */
+    if (window.EngagementEngine && typeof EngagementEngine.getCliffhanger === 'function'
+      && typeof EngagementEngine.renderCliffhangerCard === 'function') {
+      const cliff = EngagementEngine.getCliffhanger(modules, window.MathLearningPaths, moduleId, topicId);
+      if (cliff) html += EngagementEngine.renderCliffhangerCard(cliff);
+    }
 
     /* Navigation footer */
     const adj = getAdjacentTopics();
@@ -1403,6 +1894,9 @@ const MathEngine = (() => {
     content.innerHTML = html;
     resetMathFlags();
     renderAllMath();
+    if (window.MathGlossary && typeof MathGlossary.enhanceContainer === 'function') {
+      MathGlossary.enhanceContainer(content, moduleId);
+    }
     initializeIntuitionLabs();
 
     if (topic.visualizations) {
@@ -1449,6 +1943,9 @@ const MathEngine = (() => {
     if (topic.examples?.length) items.push({ label: 'Example', target: 'lesson-examples' });
     if (flags.hasSelfStudyGuide) items.push({ label: 'Method', target: 'lesson-method' });
     if (flags.hasExercises || flags.hasInteractive || flags.hasChallenges || flags.hasMultiPart) items.push({ label: 'Practice', target: 'lesson-practice' });
+    if (window.MathGlossary && typeof MathGlossary.getForModule === 'function' && MathGlossary.getForModule(mod.id).length) {
+      items.push({ label: 'Glossary', target: 'lesson-glossary' });
+    }
     items.push({ label: 'Review', target: 'lesson-review' });
 
     return `
@@ -1781,8 +2278,8 @@ const MathEngine = (() => {
         ${rects}
         <path d="${path}" fill="none" stroke="#3b82f6" stroke-width="3"/>
         <text x="48" y="30" fill="#cbd5e1" font-size="13">Accumulation</text>
-        <text x="48" y="286" fill="#94a3b8" font-size="12">More pieces improve the estimate.</text>
-        <text x="48" y="304" fill="#94a3b8" font-size="12">Each rectangle covers less changing height.</text>
+        <text x="48" y="296" fill="#94a3b8" font-size="12">More pieces improve the estimate.</text>
+        <text x="48" y="313" fill="#94a3b8" font-size="12">Each rectangle covers less changing height.</text>
       </svg>`,
       readout: `${n} pieces. Estimated area $\\approx ${estimate.toFixed(2)}$.`
     };
@@ -2329,6 +2826,7 @@ const MathEngine = (() => {
 
     exercises.forEach((ex, idx) => {
       const exId = `ex-${topicId}-${idx}`;
+      markEngineCardShown(exId);
       const diffClass = ex.difficulty || 'medium';
       html += `
         <div class="exercise-card" id="${exId}" data-module-id="${moduleId}">
@@ -2336,6 +2834,7 @@ const MathEngine = (() => {
             <span class="exercise-badge ${diffClass}">${diffClass}</span>
             <span class="exercise-number">Problem ${idx + 1}</span>
           </div>
+          ${renderConfidenceHtml(exId)}
           <div class="exercise-question">${ex.question}</div>
           <div class="exercise-options" id="${exId}-options">
       `;
@@ -2468,8 +2967,16 @@ const MathEngine = (() => {
     const difficulty = exercise.difficulty || badge?.textContent?.trim() || 'medium';
 
     const topicId = isDaily ? daily.prob.topicId : parts.slice(1, -1).join('-');
+    const isCorrect = selectedIdx === correctIdx;
+    const isTopicEx = exId.indexOf('ex-') === 0 && !!topicId;
+    const exIdx = isTopicEx ? parseInt(parts[parts.length - 1], 10) : NaN;
+    const conf = consumeConfidence(exId);
+    const hintUsed = engineHintUsed.has(exId);
+    const isRecovery = (window.ReviewEngine && typeof ReviewEngine.isRecoveryAttempt === 'function' && isTopicEx && !isNaN(exIdx))
+      ? ReviewEngine.isRecoveryAttempt(moduleId, topicId, 'exercises', exIdx)
+      : false;
 
-    if (selectedIdx === correctIdx) {
+    if (isCorrect) {
       btn.classList.add('correct');
       document.getElementById(`${exId}-incorrect`)?.classList.remove('show');
       document.getElementById(`${exId}-correct`)?.classList.add('show');
@@ -2477,6 +2984,10 @@ const MathEngine = (() => {
       const result = GameState.recordCorrectAnswer(difficulty, 'mcq', topicId, moduleId);
       GameState.showXPGain(result.xpGained);
       if (isDaily) finishDailyChallenge(daily.session);
+      evaluateEngineBonus({
+        moduleId, topicId, field: 'exercises',
+        difficulty, hintUsed, isRecovery
+      });
     } else {
       btn.classList.add('incorrect');
       if (!isDaily) buttons[correctIdx]?.classList.add('correct');
@@ -2494,10 +3005,24 @@ const MathEngine = (() => {
 
     // Feed the spaced-repetition scheduler (topic MCQ items only, not the
     // cross-topic daily challenge whose exId begins with 'dc-').
-    if (window.ReviewEngine && exId.indexOf('ex-') === 0 && topicId) {
-      const idx = parseInt(parts[parts.length - 1], 10);
-      if (!isNaN(idx)) ReviewEngine.recordAttempt({ topicId, moduleId, field: 'exercises', index: idx, correct: selectedIdx === correctIdx });
+    if (window.ReviewEngine && isTopicEx && !isNaN(exIdx)) {
+      const entry = { topicId, moduleId, field: 'exercises', index: exIdx, correct: isCorrect };
+      if (conf !== null) entry.conf = conf;
+      ReviewEngine.recordAttempt(entry);
     }
+
+    recordEngineTelemetry({
+      moduleId,
+      topicId,
+      field: isDaily ? 'dailyChallenge' : 'exercises',
+      index: !isNaN(exIdx) ? exIdx : (isDaily ? Number(parts[parts.length - 1]) : null),
+      difficulty,
+      correct: isCorrect,
+      latencyMs: getEngineLatencyMs(exId),
+      hintUsed,
+      conf,
+      abandoned: false
+    });
 
     setTimeout(renderAllMath, 50);
   }
@@ -2519,6 +3044,7 @@ const MathEngine = (() => {
   function showHint(exId) {
     const hint = document.getElementById(`${exId}-hint`);
     if (hint) {
+      engineHintUsed.add(exId);
       hint.classList.toggle('show');
       setTimeout(renderAllMath, 50);
     }
@@ -2635,7 +3161,7 @@ const MathEngine = (() => {
       return;
     }
     /* Universal selector: catch every container that could hold $...$ math */
-    document.querySelectorAll('.math-block, .phase-content, .step-content, .step-why, .exercise-question, .option-btn, .exercise-feedback, .hint-content, .callout, .prereq-term, .prereq-definition, .why-box-body, .topic-description, .free-response-card, .problem-setup, .fb-expression, .matching-grid, .mp-part-question, .mp-part-feedback, .drill-question, .sb-step-btn, .sb-placed-step, .drill-results, .match-item, .fc-back, .fc-front, .flash-card, .concept-text, .why-content, .definition-text, .example-text, #content-inner p, #content-inner li, #content-inner td, #content-inner h3, #content-inner h4, .solution-steps li, .solution-steps p, .formal-def-body, .formal-def-symbol, .mg-answer, .mg-question, .background-section p, .background-tab-panel, .balance-visual, .game-steps li, .game-prompt, .pattern-rule, .game-hint, .coming-soon-card p, .intuition-lab-readout, .topic-review-section, .qc-given, .qc-quantity-value, .foundation-ref-note, .phase-subtitle, .se-prompt, .se-answer, .fe-step-body, .fe-blank-prompt, .fe-blank-result, .ss-question').forEach(el => {
+    document.querySelectorAll('.math-block, .phase-content, .step-content, .step-why, .exercise-question, .option-btn, .exercise-feedback, .hint-content, .callout, .prereq-term, .prereq-definition, .why-box-body, .topic-description, .free-response-card, .problem-setup, .fb-expression, .matching-grid, .mp-part-question, .mp-part-feedback, .drill-question, .sb-step-btn, .sb-placed-step, .drill-results, .match-item, .fc-back, .fc-front, .flash-card, .concept-text, .why-content, .definition-text, .example-text, #content-inner p, #content-inner li, #content-inner td, #content-inner h3, #content-inner h4, .solution-steps li, .solution-steps p, .formal-def-body, .formal-def-symbol, .formal-def-term, .self-study-content, .self-study-card h4, .university-card-body, .university-card h4, .mg-answer, .mg-question, .background-section p, .background-tab-panel, .balance-visual, .game-steps li, .game-prompt, .pattern-rule, .game-hint, .coming-soon-card p, .intuition-lab-readout, .topic-review-section, .qc-given, .qc-quantity-value, .foundation-ref-note, .phase-subtitle, .se-prompt, .se-answer, .fe-step-body, .fe-blank-prompt, .fe-blank-result, .ss-question, .cliffhanger-question, .quick-session-card, .season-challenge-card, .skill-node, .skill-node-title, .glossary-card-detail, .glossary-card-plain, .glossary-plain, .glossary-formal, .glossary-example, .glossary-contrast, .glossary-popover-row, .glossary-popover-plain').forEach(el => {
       if (el.dataset.mathRendered === 'true') return;
       let html = el.innerHTML;
       if (!html.includes('$')) return; /* skip elements without math */
@@ -2691,19 +3217,39 @@ const MathEngine = (() => {
      GLOBAL LISTENERS
      ============================================================ */
   function setupGlobalListeners() {
+    initSidebarState();
     const hamburger = document.getElementById('hamburger-btn');
+    const collapseBtn = document.getElementById('sidebar-collapse-btn');
     const sidebar = document.querySelector('.sidebar');
     const overlay = document.getElementById('sidebar-overlay');
 
     if (hamburger) {
       hamburger.addEventListener('click', () => {
-        sidebar.classList.toggle('open');
-        overlay.classList.toggle('active');
+        if (typeof window !== 'undefined' && window.innerWidth <= 1024) {
+          sidebar?.classList.toggle('open');
+          overlay?.classList.toggle('active');
+        } else {
+          toggleSidebarCollapse();
+        }
+      });
+    }
+    if (collapseBtn) {
+      collapseBtn.addEventListener('click', () => {
+        if (typeof window !== 'undefined' && window.innerWidth <= 1024) {
+          closeMobileSidebar();
+        } else {
+          toggleSidebarCollapse();
+        }
       });
     }
     if (overlay) {
       overlay.addEventListener('click', () => {
         closeMobileSidebar();
+      });
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 1024) closeMobileSidebar();
       });
     }
 
@@ -2712,6 +3258,32 @@ const MathEngine = (() => {
 
     const themeToggle = document.getElementById('theme-toggle-btn');
     if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
+  }
+
+  function showGlossary(moduleId = 'all') {
+    currentModule = null;
+    currentTopic = null;
+    closeMobileSidebar();
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) {
+      breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">Glossary</span>';
+    }
+    disposeVisualizations();
+    if (!window.MathGlossary || typeof MathGlossary.renderGlossaryPage !== 'function') {
+      if (content) content.innerHTML = '<div class="phase-section"><p>Glossary is unavailable.</p><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>';
+      return;
+    }
+    if (content) content.innerHTML = MathGlossary.renderGlossaryPage(modules, { selectedModule: moduleId });
+    resetMathFlags();
+    renderAllMath();
+  }
+
+  function filterGlossary() {
+    if (window.MathGlossary && typeof MathGlossary.filterGlossaryPage === 'function') {
+      MathGlossary.filterGlossaryPage(modules);
+    }
   }
 
   function closeMobileSidebar() {
@@ -2737,6 +3309,401 @@ const MathEngine = (() => {
     disposeVisualizations();
     content.innerHTML = MiniGames.renderGameSection();
     renderAllMath();
+  }
+
+  /* ============================================================
+     ENGAGEMENT, SKILL TREE, SEASONAL CYCLE & SNAPSHOT VIEWS
+     ============================================================ */
+  function showQuickSession() {
+    currentModule = null;
+    currentTopic = null;
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">Quick Session</span>';
+    disposeVisualizations();
+    if (!window.EngagementEngine || typeof EngagementEngine.startQuickSession !== 'function') {
+      if (content) content.innerHTML = '<div class="phase-section"><p>Quick session is unavailable.</p><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>';
+      return;
+    }
+    const html = EngagementEngine.startQuickSession(modules, window.MathLearningPaths);
+    if (content && html) content.innerHTML = html;
+    resetMathFlags();
+    renderAllMath();
+  }
+
+  function showSkillTree(filter = 'all') {
+    currentModule = null;
+    currentTopic = null;
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">Skill Tree</span>';
+    disposeVisualizations();
+    if (!window.SkillTree || typeof SkillTree.render !== 'function') {
+      if (content) content.innerHTML = '<div class="phase-section"><p>Skill tree is unavailable.</p><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>';
+      return;
+    }
+    const nextSteps = window.TelemetryAdaptive && typeof TelemetryAdaptive.getNextSteps === 'function'
+      ? TelemetryAdaptive.getNextSteps(modules, 3, { progress, currentModuleId: currentModule })
+      : [];
+    const treeHtml = SkillTree.render(modules, window.MathLearningPaths, filter, {
+      getMastery: (t, m) => GameState.getTopicMastery(t, m),
+      isComplete: isTopicComplete,
+      getDueCountForTopic: (t, m) => (window.ReviewEngine && typeof ReviewEngine.getDueCountForTopic === 'function'
+        ? ReviewEngine.getDueCountForTopic(t, m)
+        : 0),
+      nextSteps
+    });
+    if (content) {
+      content.innerHTML = `<div class="skill-tree-view">
+        <div class="topic-header">
+          <div class="topic-module-label">Mastery Map</div>
+          <h2 class="topic-title">Skill Tree</h2>
+          <p class="topic-description">Explore topics by readiness, spaced review status, and prerequisite connections.</p>
+        </div>
+        ${treeHtml}
+        <div style="margin-top:24px;"><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>
+      </div>`;
+    }
+    resetMathFlags();
+    renderAllMath();
+  }
+
+  function showSeasonalChallenge() {
+    currentModule = null;
+    currentTopic = null;
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">6-Week Cycle</span>';
+    disposeVisualizations();
+    if (!window.EngagementEngine || typeof EngagementEngine.getCurrentSeason !== 'function'
+      || typeof EngagementEngine.buildSeasonalChallenge !== 'function') {
+      if (content) content.innerHTML = '<div class="phase-section"><p>Seasonal cycle challenge is unavailable.</p><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>';
+      return;
+    }
+
+    const season = EngagementEngine.getCurrentSeason();
+    const items = EngagementEngine.buildSeasonalChallenge(modules);
+    const prog = EngagementEngine.getSeasonProgress(season.id);
+    const solvedSet = new Set(prog.solvedIds || []);
+    seasonalSession = { season, items };
+
+    let cardsHtml = '';
+    items.forEach((item, idx) => {
+      const cardId = `sc-${idx}`;
+      markEngineCardShown(cardId);
+      const prob = item.problem || {};
+      const diff = escHtml(prob.difficulty || 'medium');
+      const solved = solvedSet.has(item.itemId);
+      let bodyHtml = '';
+      if (item.kind === 'mcq') {
+        bodyHtml = `<div class="exercise-question">${prob.question || ''}</div>
+          <div class="exercise-options" id="${cardId}-options">
+            ${(prob.options || []).map((opt, oIdx) => `
+              <button type="button" class="option-btn" id="${cardId}-opt-${oIdx}"${solved ? ' disabled' : ''}
+                onclick="MathEngine.answerSeasonalItem(${idx}, ${oIdx})">
+                <span class="option-letter">${String.fromCharCode(65 + oIdx)}</span>
+                <span>${opt}</span>
+              </button>`).join('')}
+          </div>`;
+      } else if (item.kind === 'qc') {
+        bodyHtml = `${prob.setup ? `<div class="qc-given">${prob.setup}</div>` : ''}
+          <div class="qc-table">
+            <div class="qc-quantity"><div class="qc-quantity-label">Quantity A</div><div class="qc-quantity-value">${prob.quantityA || ''}</div></div>
+            <div class="qc-quantity"><div class="qc-quantity-label">Quantity B</div><div class="qc-quantity-value">${prob.quantityB || ''}</div></div>
+          </div>
+          <div class="exercise-options qc-options" id="${cardId}-options">
+            ${REVIEW_QC_CHOICES.map((choice, oIdx) => `
+              <button type="button" class="option-btn" id="${cardId}-opt-${oIdx}"${solved ? ' disabled' : ''}
+                onclick="MathEngine.answerSeasonalItem(${idx}, ${oIdx})">
+                <span class="option-letter">${String.fromCharCode(65 + oIdx)}</span>
+                <span>${choice}</span>
+              </button>`).join('')}
+          </div>`;
+      } else if (item.kind === 'strategy') {
+        bodyHtml = `<div class="exercise-question">${prob.scenario || prob.question || ''}</div>
+          <div class="ss-question">Which method fits best?</div>
+          <div class="exercise-options ss-options" id="${cardId}-options">
+            ${(prob.options || []).map((opt, oIdx) => `
+              <button type="button" class="option-btn" id="${cardId}-opt-${oIdx}"${solved ? ' disabled' : ''}
+                onclick="MathEngine.answerSeasonalItem(${idx}, ${oIdx})">
+                <span class="option-letter">${String.fromCharCode(65 + oIdx)}</span>
+                <span>${opt}</span>
+              </button>`).join('')}
+          </div>`;
+      } else {
+        bodyHtml = `<div class="exercise-question">${prob.question || ''}</div>
+          <div class="free-response-input-area"><div class="fr-input-group">
+            <input type="text" class="fr-input" id="${cardId}-input" placeholder="Your answer..." autocomplete="off"${solved ? ' disabled' : ''}
+              onkeydown="if(event.key==='Enter')MathEngine.answerSeasonalItem(${idx}, this.value)" />
+            <button type="button" class="fr-submit-btn"${solved ? ' disabled' : ''}
+              onclick="MathEngine.answerSeasonalItem(${idx}, (document.getElementById('${cardId}-input')||{}).value)">Check</button>
+          </div></div>`;
+      }
+
+      cardsHtml += `<div class="exercise-card season-challenge-card${solved ? ' solved' : ''}" id="${cardId}">
+        <div class="exercise-header">
+          <span class="exercise-badge ${diff}">${diff}</span>
+          <span class="exercise-number">${escHtml(item.topicTitle || item.topicId)}${solved ? ' &middot; Solved' : ''}</span>
+        </div>
+        ${solved ? '' : renderConfidenceHtml(cardId)}
+        ${bodyHtml}
+        <div class="exercise-feedback correct-feedback${solved ? ' show' : ''}" id="${cardId}-correct">
+          <h4>Solved</h4>
+          <div id="${cardId}-correct-text">${solved ? escHtml(prob.explanation || prob.correctExplanation || 'Completed in this cycle.') : ''}</div>
+        </div>
+        <div class="exercise-feedback incorrect-feedback" id="${cardId}-incorrect">
+          <h4>Not quite</h4>
+          <div id="${cardId}-incorrect-text"></div>
+        </div>
+      </div>`;
+    });
+
+    if (content) {
+      content.innerHTML = `<div class="season-challenge-view">
+        <div class="topic-header">
+          <div class="topic-module-label">6-Week Synthesis Cycle &middot; ${escHtml(season.id)}</div>
+          <h2 class="topic-title">${escHtml(season.theme)}</h2>
+          <p class="topic-description" id="season-progress-text">${prog.completed ? `Cycle complete (${prog.solvedCount} / ${prog.target}). You can review every problem below.` : `${prog.solvedCount} / ${prog.target} solved &middot; ${season.daysRemaining} day${season.daysRemaining === 1 ? '' : 's'} remaining in this rotation.`}</p>
+        </div>
+        <div class="season-items">${cardsHtml || '<p>No items available.</p>'}</div>
+        <div style="margin-top:24px;"><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>
+      </div>`;
+    }
+    resetMathFlags();
+    renderAllMath();
+  }
+
+  function answerSeasonalItem(itemIdx, answer) {
+    if (!seasonalSession || !Array.isArray(seasonalSession.items)) return;
+    const item = seasonalSession.items[itemIdx];
+    if (!item || !window.EngagementEngine) return;
+    const cardId = `sc-${itemIdx}`;
+    const card = document.getElementById(cardId);
+    if (!card || card.dataset.answered === 'true') return;
+
+    const prob = item.problem || {};
+    let isCorrect = false;
+    let feedbackHtml = '';
+
+    if (item.kind === 'free') {
+      const val = String(answer == null ? '' : answer).trim();
+      if (!val) return;
+      isCorrect = ProblemEngine.checkAnswer(val, prob.accept, prob.type, prob.tolerance);
+      const input = document.getElementById(`${cardId}-input`);
+      if (input) {
+        input.disabled = true;
+        input.classList.add(isCorrect ? 'correct' : 'incorrect');
+      }
+      const ans = Array.isArray(prob.accept) ? prob.accept[0] : prob.accept;
+      feedbackHtml = isCorrect
+        ? (prob.explanation || 'Correct.')
+        : `<p><strong>Answer: ${escHtml(ans)}.</strong> ${prob.explanation || ''}</p>`;
+    } else {
+      const selectedIdx = Number(answer);
+      if (!Number.isInteger(selectedIdx)) return;
+      const correctIdx = prob.correctIndex;
+      isCorrect = selectedIdx === correctIdx;
+      const opts = document.getElementById(`${cardId}-options`);
+      if (opts) {
+        opts.querySelectorAll('.option-btn').forEach((b, bi) => {
+          b.classList.add('disabled');
+          b.disabled = true;
+          if (bi === correctIdx) b.classList.add('correct');
+          else if (bi === selectedIdx) b.classList.add('incorrect');
+        });
+      }
+      const wrong = prob.wrongExplanations && prob.wrongExplanations[selectedIdx];
+      feedbackHtml = isCorrect
+        ? (prob.correctExplanation || prob.explanation || 'Correct.')
+        : `${wrong ? `<p>${wrong}</p>` : ''}<p><strong>Answer: ${String.fromCharCode(65 + correctIdx)}.</strong> ${prob.correctExplanation || prob.explanation || ''}</p>`;
+    }
+
+    card.dataset.answered = 'true';
+    const conf = consumeConfidence(cardId);
+    const isRecovery = window.ReviewEngine && typeof ReviewEngine.isRecoveryAttempt === 'function'
+      ? ReviewEngine.isRecoveryAttempt(item.moduleId, item.topicId, item.field, item.index)
+      : false;
+
+    if (window.ReviewEngine && typeof ReviewEngine.recordAttempt === 'function') {
+      const entry = { topicId: item.topicId, moduleId: item.moduleId, field: item.field, index: item.index, correct: isCorrect };
+      if (conf !== null) entry.conf = conf;
+      ReviewEngine.recordAttempt(entry);
+    }
+
+    recordEngineTelemetry({
+      moduleId: item.moduleId,
+      topicId: item.topicId,
+      field: item.field,
+      index: item.index,
+      difficulty: prob.difficulty || 'medium',
+      correct: isCorrect,
+      latencyMs: getEngineLatencyMs(cardId),
+      hintUsed: false,
+      conf,
+      abandoned: false
+    });
+
+    const updatedProg = EngagementEngine.recordSeasonItem(seasonalSession.season.id, item.itemId, isCorrect);
+    if (isCorrect) {
+      const textEl = document.getElementById(`${cardId}-correct-text`);
+      if (textEl) textEl.innerHTML = feedbackHtml;
+      document.getElementById(`${cardId}-correct`)?.classList.add('show');
+      const typeByKind = item.kind === 'qc' ? 'quantComparison'
+        : item.kind === 'free' ? 'freeResponse'
+        : item.kind === 'strategy' ? 'strategy'
+        : 'mcq';
+      const r = GameState.recordCorrectAnswer(prob.difficulty || 'medium', typeByKind, item.topicId, item.moduleId);
+      GameState.showXPGain(r.xpGained);
+      evaluateEngineBonus({
+        moduleId: item.moduleId,
+        topicId: item.topicId,
+        field: item.field,
+        difficulty: prob.difficulty || 'medium',
+        hintUsed: false,
+        isRecovery
+      });
+    } else {
+      const textEl = document.getElementById(`${cardId}-incorrect-text`);
+      if (textEl) textEl.innerHTML = feedbackHtml;
+      document.getElementById(`${cardId}-incorrect`)?.classList.add('show');
+      if (item.kind === 'strategy' && typeof GameState.recordConceptualFeat === 'function') {
+        GameState.recordConceptualFeat('strategyStreak', 0);
+      }
+      GameState.recordWrongAnswer();
+    }
+
+    const progText = document.getElementById('season-progress-text');
+    if (progText && updatedProg) {
+      progText.textContent = updatedProg.completed
+        ? `Cycle complete (${updatedProg.solvedCount} / ${updatedProg.target}). You can review every problem below.`
+        : `${updatedProg.solvedCount} / ${updatedProg.target} solved · ${seasonalSession.season.daysRemaining} day${seasonalSession.season.daysRemaining === 1 ? '' : 's'} remaining in this rotation.`;
+    }
+    setTimeout(renderAllMath, 50);
+  }
+
+  function toggleStreakPause() {
+    if (typeof GameState.getStreakStatus !== 'function') return;
+    const status = GameState.getStreakStatus();
+    if (status && status.paused) {
+      if (typeof GameState.resumeStreak === 'function') GameState.resumeStreak();
+      showToast('Streak resumed');
+    } else {
+      if (typeof GameState.pauseStreak === 'function') GameState.pauseStreak();
+      showToast('Streak paused');
+    }
+    renderWelcome();
+  }
+
+  function buildSnapshotCode() {
+    if (!window.EngagementEngine || typeof EngagementEngine.exportStudySnapshot !== 'function') return '';
+    const stats = getCompletionStats();
+    const gs = GameState.getState();
+    const masteredCount = Object.values(gs.topicMastery || {}).filter(t => t && t.score >= 100).length;
+    const cal = window.ReviewEngine && typeof ReviewEngine.getCalibrationGap === 'function'
+      ? ReviewEngine.getCalibrationGap()
+      : { gap: null };
+    const season = typeof EngagementEngine.getCurrentSeason === 'function'
+      ? EngagementEngine.getCurrentSeason()
+      : { id: '' };
+    const seasonProg = season.id && typeof EngagementEngine.getSeasonProgress === 'function'
+      ? EngagementEngine.getSeasonProgress(season.id)
+      : { solvedCount: 0 };
+    return EngagementEngine.exportStudySnapshot({
+      completedTopics: stats.done,
+      totalTopics: stats.total,
+      masteredCount,
+      accuracy: GameState.getAccuracy(),
+      calibrationGap: cal ? cal.gap : null,
+      seasonId: season.id,
+      seasonSolved: seasonProg.solvedCount || 0,
+      streakDays: GameState.getStreakDays()
+    });
+  }
+
+  function showSnapshotTools() {
+    currentModule = null;
+    currentTopic = null;
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">Study Snapshot</span>';
+    disposeVisualizations();
+    if (!window.EngagementEngine || typeof EngagementEngine.exportStudySnapshot !== 'function') {
+      if (content) content.innerHTML = '<div class="phase-section"><p>Study snapshots are unavailable.</p><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>';
+      return;
+    }
+    const code = buildSnapshotCode();
+    if (content) {
+      content.innerHTML = `<div class="snapshot-tools">
+        <div class="topic-header">
+          <div class="topic-module-label">Zero-Backend Sharing</div>
+          <h2 class="topic-title">Study-Partner Snapshot</h2>
+          <p class="topic-description">Share a compact, checksum-protected summary code. No names, notes, or raw attempt histories leave this browser.</p>
+        </div>
+        <section class="phase-section">
+          <h3>Your Snapshot Code</h3>
+          <textarea id="snapshot-export-code" class="snapshot-textarea" readonly rows="4">${escHtml(code)}</textarea>
+          <div style="margin-top:12px;">
+            <button type="button" class="nav-btn primary" onclick="MathEngine.copyStudySnapshot()">Copy Snapshot Code</button>
+          </div>
+        </section>
+        <section class="phase-section">
+          <h3>Verify a Partner&rsquo;s Snapshot</h3>
+          <textarea id="snapshot-import-code" class="snapshot-textarea" rows="4" placeholder="Paste a snapshot code here..."></textarea>
+          <div style="margin-top:12px;">
+            <button type="button" class="nav-btn" onclick="MathEngine.verifyPastedSnapshot()">Verify Snapshot</button>
+          </div>
+          <div id="snapshot-verify-result" class="snapshot-verify-result"></div>
+        </section>
+        <button type="button" class="nav-btn" onclick="MathEngine.goHome()">Back to Home</button>
+      </div>`;
+    }
+  }
+
+  function copyStudySnapshot() {
+    const el = document.getElementById('snapshot-export-code');
+    const code = el ? el.value : buildSnapshotCode();
+    if (!code) return;
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(code).then(
+        () => showToast('Snapshot code copied'),
+        () => showToast('Select the code text and copy manually')
+      );
+      return;
+    }
+    showToast('Select the code text and copy manually');
+  }
+
+  function verifyPastedSnapshot() {
+    const input = document.getElementById('snapshot-import-code');
+    const out = document.getElementById('snapshot-verify-result');
+    if (!out || !window.EngagementEngine || typeof EngagementEngine.verifyStudySnapshot !== 'function') return;
+    const result = EngagementEngine.verifyStudySnapshot(input ? input.value : '');
+    if (!result.valid || !result.snapshot) {
+      out.innerHTML = `<div class="exercise-feedback incorrect-feedback show"><h4>Invalid snapshot</h4><p>${escHtml(result.error || 'Could not verify snapshot.')}</p></div>`;
+      return;
+    }
+    const s = result.snapshot;
+    const calText = s.calibrationGap === null ? 'No rated attempts' : `${Math.round(s.calibrationGap * 100)}% gap`;
+    out.innerHTML = `<div class="exercise-feedback correct-feedback show">
+      <h4>Checksum Verified (${escHtml(s.date)})</h4>
+      <p>${s.completedTopics} / ${s.totalTopics} topics completed &middot; ${s.masteredCount} mastered &middot; ${s.accuracy}% accuracy &middot; ${s.streakDays} day streak &middot; ${escHtml(calText)} &middot; Cycle ${escHtml(s.seasonId || 'N/A')} (${s.seasonSolved} solved).</p>
+    </div>`;
+  }
+
+  function clearLocalTelemetry() {
+    if (window.TelemetryAdaptive && typeof TelemetryAdaptive.clearData === 'function') {
+      TelemetryAdaptive.clearData();
+    } else {
+      try { localStorage.removeItem(TELEMETRY_STORAGE_KEY); } catch (e) { /* silent */ }
+    }
+    closeProgressTools();
+    if (currentModule && currentTopic) renderTopic(currentModule, currentTopic);
+    else renderWelcome();
+    showToast('Local telemetry cleared');
   }
 
   /* ============================================================
@@ -2776,12 +3743,27 @@ const MathEngine = (() => {
     showReviewSession,
     reviewAnswerMCQ,
     reviewAnswerQC,
+    reviewAnswerStrategy,
     reviewAnswerFree,
     showLearningScience,
     showLearningPath,
+    showQuickSession,
+    showSkillTree,
+    showSeasonalChallenge,
+    answerSeasonalItem,
+    toggleStreakPause,
+    showSnapshotTools,
+    copyStudySnapshot,
+    verifyPastedSnapshot,
+    clearLocalTelemetry,
+    showGlossary,
+    filterGlossary,
+    toggleSidebarCollapse,
+    toggleCategory,
     toggleTheme
   };
 })();
+if (typeof window !== 'undefined') window.MathEngine = MathEngine;
 
 /* Initialize on DOM ready */
 document.addEventListener('DOMContentLoaded', () => {

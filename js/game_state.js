@@ -14,6 +14,18 @@ const GameState = (() => {
     totalTimeSpent: 0,
     streakDays: 0,
     lastActiveDate: null,
+    streakPaused: false,
+    streakParachute: { month: '', remaining: 2, usedDates: [] },
+    conceptualFeats: {
+      hardSolved: 0,
+      errorRecoveries: 0,
+      strategyStreak: 0,
+      bestStrategyStreak: 0,
+      crossModuleDays: 0,
+      calibratedSamples: 0,
+      calibratedPass: false,
+      transferBridges: 0
+    },
     currentSessionCorrect: 0,
     currentSessionAttempted: 0,
     currentStreak: 0, // consecutive correct answers
@@ -105,6 +117,11 @@ const GameState = (() => {
     streak_days_3: { title: 'Three Day Streak', desc: 'Practice 3 days in a row', icon: '', condition: s => s.streakDays >= 3 },
     streak_days_7: { title: 'Weekly Habit', desc: 'Practice 7 days in a row', icon: '', condition: s => s.streakDays >= 7 },
     streak_days_30: { title: 'Monthly Practice', desc: 'Practice 30 days in a row', icon: '', condition: s => s.streakDays >= 30 },
+    calibrated_mind: { title: 'Calibrated Mind', desc: 'Keep calibration gap within 10% over 15+ rated items', icon: '', condition: s => (s.conceptualFeats?.calibratedSamples || 0) >= 15 && s.conceptualFeats?.calibratedPass === true },
+    method_selector: { title: 'Method Selector', desc: 'Answer 5 strategy-choice problems correctly in a row', icon: '', condition: s => (s.conceptualFeats?.bestStrategyStreak || 0) >= 5 },
+    error_alchemist: { title: 'Error Alchemist', desc: 'Recover 3 previously missed spaced-review items', icon: '', condition: s => (s.conceptualFeats?.errorRecoveries || 0) >= 3 },
+    no_hint_hard: { title: 'Independent Solver', desc: 'Solve 5 hard problems without hints', icon: '', condition: s => (s.conceptualFeats?.hardSolved || 0) >= 5 },
+    transfer_bridge: { title: 'Transfer Bridge', desc: 'Earn mastery across connected prerequisite and application modules', icon: '', condition: s => (s.conceptualFeats?.transferBridges || 0) >= 1 },
   };
 
   /* ---- Init ---- */
@@ -178,9 +195,75 @@ const GameState = (() => {
     return { topicMastery, legacyTopicMastery };
   }
 
+  const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+  const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+  function parseUtcDate(str) {
+    if (typeof str !== 'string' || !DATE_RE.test(str)) return null;
+    const [y, m, d] = str.split('-').map(Number);
+    const ms = Date.UTC(y, m - 1, d);
+    const dt = new Date(ms);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+    return ms;
+  }
+
+  function formatUtcDate(ms) {
+    return new Date(ms).toISOString().slice(0, 10);
+  }
+
+  function currentUtcToday() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function normalizeParachute(raw, fallbackMonth) {
+    const src = isMap(raw) ? raw : {};
+    const month = typeof src.month === 'string' && MONTH_RE.test(src.month) ? src.month : fallbackMonth;
+    const remaining = Number.isInteger(src.remaining) ? Math.max(0, Math.min(2, src.remaining)) : 2;
+    const usedDates = Array.isArray(src.usedDates)
+      ? src.usedDates.filter(d => parseUtcDate(d) !== null).slice(-31)
+      : [];
+    return { month, remaining, usedDates };
+  }
+
+  function normalizeConceptualFeats(raw) {
+    const src = isMap(raw) ? raw : {};
+    const out = copyJson(DEFAULT_STATE.conceptualFeats);
+    for (const [key, fallback] of Object.entries(DEFAULT_STATE.conceptualFeats)) {
+      if (typeof fallback === 'boolean') {
+        out[key] = src[key] === true;
+      } else {
+        out[key] = Number.isFinite(src[key]) && src[key] >= 0 ? src[key] : fallback;
+      }
+    }
+    for (const [key, val] of Object.entries(src)) {
+      if (!Object.prototype.hasOwnProperty.call(out, key)) {
+        if (typeof val === 'boolean') out[key] = val;
+        else if (Number.isFinite(val) && val >= 0) out[key] = val;
+      }
+    }
+    return out;
+  }
+
+  function rolloverParachute(today) {
+    const todayStr = parseUtcDate(today) !== null ? today : currentUtcToday();
+    const currentMonth = todayStr.slice(0, 7);
+    if (!isMap(state.streakParachute)) {
+      state.streakParachute = { month: currentMonth, remaining: 2, usedDates: [] };
+      return true;
+    }
+    if (state.streakParachute.month !== currentMonth) {
+      state.streakParachute.month = currentMonth;
+      state.streakParachute.remaining = 2;
+      state.streakParachute.usedDates = [];
+      return true;
+    }
+    return false;
+  }
+
   function normalizeState(value) {
     const saved = isMap(value) ? value : {};
     const result = { ...copyJson(DEFAULT_STATE), ...copyJson(saved) };
+    const currentMonth = currentUtcToday().slice(0, 7);
     for (const [key, initial] of Object.entries(DEFAULT_STATE)) {
       if (typeof initial === 'number') {
         result[key] = Number.isFinite(saved[key]) && saved[key] >= 0 ? saved[key] : initial;
@@ -188,6 +271,9 @@ const GameState = (() => {
     }
     result.level = Math.max(1, Math.min(LEVEL_THRESHOLDS.length, Math.floor(result.level)));
     result.lastActiveDate = typeof saved.lastActiveDate === 'string' ? saved.lastActiveDate : null;
+    result.streakPaused = saved.streakPaused === true;
+    result.streakParachute = normalizeParachute(saved.streakParachute, currentMonth);
+    result.conceptualFeats = normalizeConceptualFeats(saved.conceptualFeats);
     result.hadPerfectDrill = saved.hadPerfectDrill === true;
     result.achievements = isMap(saved.achievements) ? copyJson(saved.achievements) : {};
     result.dailyChallengeCompleted = isMap(saved.dailyChallengeCompleted) ? copyJson(saved.dailyChallengeCompleted) : {};
@@ -215,17 +301,132 @@ const GameState = (() => {
 
   /* ---- Day Streak ---- */
   function updateDayStreak() {
-    const today = new Date().toISOString().slice(0, 10);
-    if (state.lastActiveDate === today) return;
+    const today = currentUtcToday();
+    const rolledOver = rolloverParachute(today);
 
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    if (state.lastActiveDate === yesterday) {
-      state.streakDays++;
-    } else if (state.lastActiveDate !== today) {
-      state.streakDays = 1;
+    if (state.streakPaused === true) {
+      if (rolledOver) save();
+      return;
     }
-    state.lastActiveDate = today;
+
+    if (state.lastActiveDate === today) {
+      if (rolledOver) save();
+      return;
+    }
+
+    const todayMs = parseUtcDate(today);
+    const lastMs = parseUtcDate(state.lastActiveDate);
+
+    if (lastMs !== null && todayMs !== null) {
+      const diffDays = Math.round((todayMs - lastMs) / 86400000);
+      if (diffDays === 1) {
+        state.streakDays++;
+        state.lastActiveDate = today;
+      } else if (diffDays >= 2 && state.streakDays > 0) {
+        const missedDays = diffDays - 1;
+        if (missedDays <= state.streakParachute.remaining) {
+          state.streakParachute.remaining -= missedDays;
+          for (let i = 1; i <= missedDays; i++) {
+            state.streakParachute.usedDates.push(formatUtcDate(lastMs + i * 86400000));
+          }
+          if (state.streakParachute.usedDates.length > 31) {
+            state.streakParachute.usedDates = state.streakParachute.usedDates.slice(-31);
+          }
+          state.streakDays++;
+          state.lastActiveDate = today;
+        } else {
+          state.streakDays = 1;
+          state.lastActiveDate = today;
+        }
+      } else {
+        state.streakDays = 1;
+        state.lastActiveDate = today;
+      }
+    } else {
+      state.streakDays = 1;
+      state.lastActiveDate = today;
+    }
     save();
+  }
+
+  function pauseStreak() {
+    const today = currentUtcToday();
+    rolloverParachute(today);
+    state.streakPaused = true;
+    save();
+    return getStreakStatus();
+  }
+
+  function resumeStreak() {
+    const today = currentUtcToday();
+    rolloverParachute(today);
+    if (state.streakPaused) {
+      state.streakPaused = false;
+      if (state.streakDays > 0) {
+        state.lastActiveDate = today;
+      }
+      save();
+    }
+    return getStreakStatus();
+  }
+
+  function getStreakStatus() {
+    const today = currentUtcToday();
+    if (rolloverParachute(today)) save();
+    return {
+      days: state.streakDays,
+      paused: state.streakPaused === true,
+      lastActiveDate: state.lastActiveDate,
+      parachute: copyJson(state.streakParachute)
+    };
+  }
+
+  /* ---- Conceptual Feats ---- */
+  function recordConceptualFeat(name, deltaOrValue) {
+    if (typeof name !== 'string' || !name) return getConceptualFeats();
+    if (!isMap(state.conceptualFeats)) state.conceptualFeats = copyJson(DEFAULT_STATE.conceptualFeats);
+
+    if (name === 'calibratedPass') {
+      state.conceptualFeats.calibratedPass = deltaOrValue === true;
+    } else if (name === 'calibratedSamples') {
+      if (Number.isFinite(deltaOrValue) && deltaOrValue >= 0) {
+        state.conceptualFeats.calibratedSamples = Math.floor(deltaOrValue);
+      }
+    } else if (name === 'bestStrategyStreak') {
+      if (Number.isFinite(deltaOrValue) && deltaOrValue >= 0) {
+        state.conceptualFeats.bestStrategyStreak = Math.max(
+          state.conceptualFeats.bestStrategyStreak || 0,
+          Math.floor(deltaOrValue)
+        );
+      }
+    } else if (name === 'strategyStreak') {
+      if (deltaOrValue === 0) {
+        state.conceptualFeats.strategyStreak = 0;
+      } else {
+        const delta = deltaOrValue === undefined ? 1 : deltaOrValue;
+        if (Number.isFinite(delta) && delta > 0) {
+          state.conceptualFeats.strategyStreak = (state.conceptualFeats.strategyStreak || 0) + delta;
+          if (state.conceptualFeats.strategyStreak > (state.conceptualFeats.bestStrategyStreak || 0)) {
+            state.conceptualFeats.bestStrategyStreak = state.conceptualFeats.strategyStreak;
+          }
+        }
+      }
+    } else if (typeof deltaOrValue === 'boolean') {
+      state.conceptualFeats[name] = deltaOrValue;
+    } else {
+      const delta = deltaOrValue === undefined ? 1 : deltaOrValue;
+      if (Number.isFinite(delta) && delta >= 0) {
+        state.conceptualFeats[name] = (Number.isFinite(state.conceptualFeats[name]) ? state.conceptualFeats[name] : 0) + delta;
+      }
+    }
+
+    save();
+    checkAchievements();
+    return getConceptualFeats();
+  }
+
+  function getConceptualFeats() {
+    return copyJson(state.conceptualFeats);
   }
 
   /* ---- XP & Leveling ---- */
@@ -390,6 +591,21 @@ const GameState = (() => {
     return newAchievements;
   }
 
+  function unlockBadge(id, title, desc) {
+    if (typeof id !== 'string' || !id) return false;
+    if (Object.prototype.hasOwnProperty.call(state.achievements, id)) return false;
+    const badgeTitle = typeof title === 'string' && title ? title : id;
+    const badgeDesc = typeof desc === 'string' ? desc : '';
+    state.achievements[id] = {
+      unlockedAt: Date.now(),
+      customTitle: badgeTitle,
+      customDesc: badgeDesc
+    };
+    showAchievement({ title: badgeTitle, desc: badgeDesc });
+    save();
+    return true;
+  }
+
   /* ---- UI Notifications ---- */
   function showLevelUp(level) {
     const title = LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)];
@@ -463,7 +679,9 @@ const GameState = (() => {
     addXP, getXPForNextLevel, getXPProgress,
     recordCorrectAnswer, recordWrongAnswer, recordChallengeComplete,
     recordDrillComplete, recordDailyChallenge,
-    checkAchievements, showXPGain, showGameToast,
+    checkAchievements, unlockBadge, showXPGain, showGameToast,
+    pauseStreak, resumeStreak, getStreakStatus,
+    recordConceptualFeat, getConceptualFeats,
     getLevel, getLevelTitle, getXP, getStreak, getBestStreak,
     getStreakDays, getAccuracy, getStreakEmoji,
     getAchievements, getUnlockedAchievements, getTopicMastery,

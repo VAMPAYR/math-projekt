@@ -525,7 +525,7 @@ ${integralFigure}
             <li><strong>Integral Test:</strong> If $f$ is positive, continuous and decreasing for all $x\\geq N$, and $a_n=f(n)$ for integers $n\\geq N$, then $\\sum_{n=N}^{\\infty}a_n$ and $\\int_N^\\infty f(x)\\,dx$ either both converge or both diverge. A finite initial part does not affect convergence.</li>
             <li><strong>Comparison Test:</strong> Compare to a known convergent/divergent series.</li>
           </ul>
-          <p><strong>Radius of Convergence:</strong> A power series converges for $|x-a|<R$ and diverges for $|x-a|>R$; check endpoints separately. The ratio or root test can sometimes find $R$, but either test may be inconclusive. Convergence still does not guarantee that a Taylor series equals its function.</p>` },
+          <p><strong>Radius of Convergence:</strong> A power series converges for $|x-a|< R$ and diverges for $|x-a|>R$; check endpoints separately. The ratio or root test can sometimes find $R$, but either test may be inconclusive. Convergence still does not guarantee that a Taylor series equals its function.</p>` },
         examples: [{
           title: 'Finding a Taylor Series',
           problem: 'Find the Maclaurin series for $f(x) = e^{-x^2}$.',

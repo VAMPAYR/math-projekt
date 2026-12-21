@@ -482,3 +482,48 @@ test('unit-circle drill accepts stated approximations without accepting numeric 
   assert.equal(problem.checkFn('0.866junk'), false);
   assert.equal(problem.checkFn('0.87'), false);
 });
+
+test('selectStrategy records into ReviewEngine with strategySelect and confidence, and resets strategyStreak on miss', () => {
+  const modules = moduleWith({
+    strategySelect: [
+      { scenario: 'Pick 1', options: ['Method A', 'Method B'], correctIndex: 1, difficulty: 'medium' },
+      { scenario: 'Pick 2', options: ['Method A', 'Method B'], correctIndex: 0, difficulty: 'hard' }
+    ]
+  });
+  const h = harness(modules);
+  const featCalls = [];
+  const telemetryCalls = [];
+  const bonusCalls = [];
+  const confMap = new Map([['ss-topic-0', 3], ['ss-topic-1', 1]]);
+
+  h.context.GameState.recordConceptualFeat = (...args) => featCalls.push(args);
+  h.context.EngagementEngine = {
+    renderConfidenceBar: id => `<div class="confidence-bar" data-card="${id}"></div>`,
+    getConfidence: id => (confMap.has(id) ? confMap.get(id) : null),
+    clearConfidence: id => confMap.delete(id),
+    evaluateBonus: payload => { bonusCalls.push(payload); return { bonus: false, xpBonus: 0, message: null }; }
+  };
+  h.context.TelemetryAdaptive = { recordAttempt: payload => telemetryCalls.push(payload) };
+
+  const html = h.problemEngine.renderStrategySelect(modules[0].topics[0].strategySelect, 'test-module', 'topic');
+  assert.match(html, /class="confidence-bar" data-card="ss-topic-0"/);
+
+  h.mount('ss-topic-0', 'ss-topic-0-opt-0', 'ss-topic-0-opt-1', 'ss-topic-0-correct', 'ss-topic-0-incorrect', 'ss-topic-0-incorrect-text');
+  h.problemEngine.selectStrategy('ss-topic-0', 1, 0, 'topic', 'test-module');
+  assert.equal(h.attempts.review[0].field, 'strategySelect');
+  assert.equal(h.attempts.review[0].conf, 3);
+  assert.equal(h.attempts.review[0].correct, true);
+  assert.equal(telemetryCalls[0].field, 'strategySelect');
+  assert.equal(telemetryCalls[0].conf, 3);
+  assert.equal(bonusCalls.length, 1);
+  assert.equal(confMap.has('ss-topic-0'), false, 'confidence should be cleared after answering');
+
+  h.mount('ss-topic-1', 'ss-topic-1-opt-0', 'ss-topic-1-opt-1', 'ss-topic-1-correct', 'ss-topic-1-incorrect', 'ss-topic-1-incorrect-text');
+  h.problemEngine.selectStrategy('ss-topic-1', 1, 1, 'topic', 'test-module');
+  assert.equal(h.attempts.review[1].field, 'strategySelect');
+  assert.equal(h.attempts.review[1].conf, 1);
+  assert.equal(h.attempts.review[1].correct, false);
+  assert.equal(telemetryCalls[1].correct, false);
+  assert.equal(bonusCalls.length, 1, 'wrong answer must not call evaluateBonus');
+  assert.deepEqual(featCalls, [['strategyStreak', 0]]);
+});

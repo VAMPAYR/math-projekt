@@ -32,7 +32,7 @@
           <circle data-point-a r="4" fill="#10b981"/>
           <circle data-point-b r="4" fill="#10b981"/>
           <text x="34" y="156" fill="#64748b" font-size="11">0</text>
-          <text data-line-label x="54" y="38" fill="#0f172a" font-size="13" font-weight="700"></text>
+          <text data-line-label x="54" y="38" fill="var(--text-primary)" font-size="13" font-weight="700"></text>
           <text data-rise-label x="344" y="112" fill="#b45309" font-size="12"></text>
           <path data-rise-path fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4"/>
         </svg>
@@ -94,8 +94,8 @@
           <line x1="48" y1="32" x2="48" y2="288" stroke="#94a3b8"/>
           <line data-midline x1="48" x2="580" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
           <path data-sine-path fill="none" stroke="#2563eb" stroke-width="3"/>
-          <text data-sine-label x="60" y="42" fill="#0f172a" font-size="13" font-weight="700"></text>
-          <text data-period-label x="370" y="288" fill="#475569" font-size="12"></text>
+          <text data-sine-label x="60" y="42" fill="var(--text-primary)" font-size="13" font-weight="700"></text>
+          <text data-period-label x="370" y="288" fill="var(--text-secondary)" font-size="12"></text>
         </svg>
         <p class="model-readout" data-trig-readout></p>
       </div>
@@ -148,7 +148,7 @@
           <path data-polar-arc fill="none" stroke="#b45309" stroke-width="2"/>
           <line data-polar-ray x1="210" y1="160" stroke="#2563eb" stroke-width="3"/>
           <circle data-polar-point r="5" fill="#10b981"/>
-          <text data-polar-label x="24" y="30" fill="#0f172a" font-size="13" font-weight="700"></text>
+          <text data-polar-label x="24" y="30" fill="var(--text-primary)" font-size="13" font-weight="700"></text>
         </svg>
         <p class="model-readout" data-polar-readout></p>
       </div>
@@ -199,7 +199,7 @@
           <g data-ode-slopes stroke="#64748b" stroke-width="1.4" stroke-linecap="round"></g>
           <path data-ode-solution fill="none" stroke="#2563eb" stroke-width="3"/>
           <circle data-ode-point r="5" fill="#10b981"/>
-          <text data-ode-label x="28" y="30" fill="#0f172a" font-size="13" font-weight="700"></text>
+          <text data-ode-label x="28" y="30" fill="var(--text-primary)" font-size="13" font-weight="700"></text>
         </svg>
         <p class="model-readout" data-ode-readout></p>
       </div>

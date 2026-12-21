@@ -36,7 +36,7 @@ function loadEngine(overrides = {}) {
   // its public API unchanged while the tests exercise the actual handlers.
   const source = fs.readFileSync(path.join(__dirname, '../js/engine.js'), 'utf8').replace(
     /    init,\r?\n    navigateTo,/,
-    '    __test: { collectModules, renderSidebar, renderFoundationRefs, applyProgressImport, setCurrent(moduleId, topicId) { currentModule = moduleId; currentTopic = topicId; } },\n    init,\n    navigateTo,'
+    '    __test: { collectModules, renderSidebar, renderFoundationRefs, renderWelcome, buildProgressExport, applyProgressImport, setCurrent(moduleId, topicId) { currentModule = moduleId; currentTopic = topicId; } },\n    init,\n    navigateTo,'
   );
   vm.runInContext(source, context);
   return { engine: vm.runInContext('MathEngine', context), element, figures, context, makeElement };
@@ -275,4 +275,198 @@ test('progress import preserves mastery schema and legacy archive for GameState.
   engine.__test.applyProgressImport({ storage: { math_hero_game_state: state } });
   assert.deepEqual(imported, state);
   assert.equal(element('toast').innerHTML, 'Progress imported');
+});
+
+test('legacy v1 progress import without telemetry or engagement succeeds cleanly', () => {
+  const { engine, element, context, game } = scoringEngine();
+  const stored = new Map();
+  let importedState = null;
+  context.localStorage = {
+    setItem: (k, v) => stored.set(k, v),
+    getItem: k => stored.get(k) || null,
+    removeItem: k => stored.delete(k)
+  };
+  Object.assign(game, {
+    load() { importedState = JSON.parse(stored.get('math_hero_game_state')); },
+    getState: () => importedState || {},
+    getStreakDays: () => 0, getAccuracy: () => 0, getLevel: () => 1, getLevelTitle: () => 'Learner',
+    getXP: () => 0, getXPForNextLevel: () => 100, getXPProgress: () => 0, getAchievements: () => ({})
+  });
+  let telemetryImported = false;
+  let engagementImported = false;
+  context.window.TelemetryAdaptive = { importData() { telemetryImported = true; return true; } };
+  context.TelemetryAdaptive = context.window.TelemetryAdaptive;
+  context.window.EngagementEngine = { importData() { engagementImported = true; return true; } };
+  context.EngagementEngine = context.window.EngagementEngine;
+  context.window.ReviewEngine = null;
+
+  engine.__test.applyProgressImport({
+    app: 'Math Projekt',
+    schemaVersion: 1,
+    storage: {
+      math_hero_progress: { 'first::same-topic': { completed: true } },
+      math_hero_game_state: { xp: 42, level: 1, totalProblemsCorrect: 2, totalProblemsAttempted: 2 }
+    }
+  });
+  assert.equal(element('toast').innerHTML, 'Progress imported');
+  assert.equal(telemetryImported, false);
+  assert.equal(engagementImported, false);
+  assert.equal(importedState.xp, 42);
+});
+
+test('round-trip export and import preserves telemetry and engagement data and rejects malformed payloads', () => {
+  const { engine, element, context, game } = scoringEngine();
+  const stored = new Map();
+  let telemetryStore = { schemaVersion: 1, events: [{ t: 100, correct: true }], sessions: [], topicRolling: {} };
+  let engagementStore = { schemaVersion: 1, seasonCompleted: { '2026-C1-1': { solvedIds: ['a'], completedAt: null } }, discoveryBadges: {} };
+  context.localStorage = {
+    setItem: (k, v) => stored.set(k, v),
+    getItem: k => stored.get(k) || null,
+    removeItem: k => stored.delete(k)
+  };
+  Object.assign(game, {
+    load() {},
+    getState: () => ({ xp: 10, level: 1, totalProblemsCorrect: 1, totalProblemsAttempted: 1 }),
+    getStreakDays: () => 1, getAccuracy: () => 100, getLevel: () => 1, getLevelTitle: () => 'Learner',
+    getXP: () => 10, getXPForNextLevel: () => 90, getXPProgress: () => 10, getAchievements: () => ({})
+  });
+  context.window.ReviewEngine = { exportData: () => ({ schemaVersion: 2, items: {} }), load() {} };
+  context.ReviewEngine = context.window.ReviewEngine;
+  context.window.TelemetryAdaptive = {
+    exportData: () => JSON.parse(JSON.stringify(telemetryStore)),
+    importData: d => { telemetryStore = JSON.parse(JSON.stringify(d)); return true; }
+  };
+  context.TelemetryAdaptive = context.window.TelemetryAdaptive;
+  context.window.EngagementEngine = {
+    exportData: () => JSON.parse(JSON.stringify(engagementStore)),
+    importData: d => { engagementStore = JSON.parse(JSON.stringify(d)); return true; }
+  };
+  context.EngagementEngine = context.window.EngagementEngine;
+
+  const exported = engine.__test.buildProgressExport();
+  assert.deepEqual(exported.storage.math_hero_telemetry, telemetryStore);
+  assert.deepEqual(exported.storage.math_hero_engagement, engagementStore);
+
+  // Mutate local stores, then restore from export.
+  telemetryStore = { schemaVersion: 1, events: [] };
+  engagementStore = { schemaVersion: 1, seasonCompleted: {} };
+  engine.__test.applyProgressImport(exported);
+  assert.equal(telemetryStore.events.length, 1);
+  assert.deepEqual(engagementStore.seasonCompleted['2026-C1-1'].solvedIds, ['a']);
+  assert.equal(element('toast').innerHTML, 'Progress imported');
+
+  // Invalid non-object telemetry must be rejected.
+  engine.__test.applyProgressImport({
+    storage: {
+      math_hero_game_state: { xp: 10 },
+      math_hero_telemetry: 'bad-data'
+    }
+  });
+  assert.match(element('toast').innerHTML, /telemetry.*invalid/i);
+});
+
+test('reviewAnswerStrategy records strategySelect with confidence and resets strategyStreak on wrong answer', () => {
+  const reviewCalls = [];
+  const featCalls = [];
+  const telemetryCalls = [];
+  const bonusCalls = [];
+  const confMap = new Map([['rv-0', 2], ['rv-1', 3]]);
+  const modules = [{ id: 'mod-s', title: 'Strategy Mod', order: 1, topics: [{ id: 't1', title: 'T1' }] }];
+  const game = {
+    isDailyChallengeComplete: () => false,
+    recordCorrectAnswer: () => ({ xpGained: 15 }),
+    recordWrongAnswer: () => {},
+    recordConceptualFeat: (...args) => featCalls.push(args),
+    showXPGain() {}, showGameToast() {},
+    getTopicMastery: () => ({ score: 0 })
+  };
+  const review = {
+    recordAttempt: details => reviewCalls.push(details),
+    isRecoveryAttempt: () => false
+  };
+  const engagement = {
+    getConfidence: id => (confMap.has(id) ? confMap.get(id) : null),
+    clearConfidence: id => confMap.delete(id),
+    evaluateBonus: payload => { bonusCalls.push(payload); return { bonus: false, xpBonus: 0, message: null }; }
+  };
+  const telemetry = { recordAttempt: payload => telemetryCalls.push(payload) };
+
+  const { engine, context, makeElement } = loadEngine({
+    window: { MATH_MODULES: modules, ReviewEngine: review, EngagementEngine: engagement, TelemetryAdaptive: telemetry },
+    GameState: game, ReviewEngine: review, EngagementEngine: engagement, TelemetryAdaptive: telemetry
+  });
+  context.document.querySelectorAll = () => [makeElement(), makeElement()];
+  context.window._reviewQueue = [
+    { kind: 'strategy', moduleId: 'mod-s', topicId: 't1', field: 'strategySelect', index: 0, problem: { scenario: 'S1', options: ['A', 'B'], correctIndex: 1, difficulty: 'medium' } },
+    { kind: 'strategy', moduleId: 'mod-s', topicId: 't1', field: 'strategySelect', index: 1, problem: { scenario: 'S2', options: ['A', 'B'], correctIndex: 0, difficulty: 'hard' } }
+  ];
+  context.window._reviewDone = 0;
+  context.window._reviewCorrect = 0;
+
+  // Correct answer with confidence 2
+  engine.reviewAnswerStrategy(0, 1);
+  assert.equal(reviewCalls[0].field, 'strategySelect');
+  assert.equal(reviewCalls[0].conf, 2);
+  assert.equal(reviewCalls[0].correct, true);
+  assert.equal(bonusCalls.length, 1);
+  assert.equal(telemetryCalls[0].field, 'strategySelect');
+  assert.equal(telemetryCalls[0].conf, 2);
+
+  // Wrong answer with confidence 3: ZERO LDW (no bonus call) + strategyStreak reset
+  engine.reviewAnswerStrategy(1, 1);
+  assert.equal(reviewCalls[1].field, 'strategySelect');
+  assert.equal(reviewCalls[1].conf, 3);
+  assert.equal(reviewCalls[1].correct, false);
+  assert.equal(bonusCalls.length, 1);
+  assert.deepEqual(featCalls, [['strategyStreak', 0]]);
+});
+
+test('showSkillTree and showQuickSession render cleanly with stubs', () => {
+  const modules = [{ id: 'm1', title: 'Mod 1', order: 1, topics: [{ id: 't1', title: 'Topic 1', exercises: [] }] }];
+  const skillTree = {
+    render: (mods, paths, filter) => `<div class="skill-tree" data-filter="${filter}">Tree (${mods.length})</div>`
+  };
+  const engagement = {
+    startQuickSession: () => '<div class="quick-session"><div class="quick-atom-card">Quick Q</div></div>',
+    getCurrentSeason: () => ({ id: '2026-C1-1', theme: 'Foundations', daysRemaining: 10 }),
+    getSeasonProgress: () => ({ solvedCount: 2, target: 6, completed: false }),
+    formatCalibrationSummary: () => ({ label: 'No rated attempts yet', detail: 'Rate confidence.', status: 'empty' })
+  };
+  const telemetry = {
+    getTodayMinutes: () => 5,
+    getSuccessRate: () => ({ rate: 0.8, samples: 5 }),
+    getNextSteps: () => [{ moduleId: 'm1', topicId: 't1', moduleTitle: 'Mod 1', topicTitle: 'Topic 1', reason: 'Next', kind: 'progression', targetDifficulty: 'medium' }]
+  };
+  const game = {
+    getState: () => ({ totalProblemsCorrect: 0, bestStreak: 0, achievements: {}, modeStats: {} }),
+    getStreakDays: () => 3,
+    getStreakStatus: () => ({ days: 3, paused: false, parachute: { remaining: 2, usedDates: [] } }),
+    getAccuracy: () => 80,
+    isDailyChallengeComplete: () => false,
+    getLevel: () => 1, getLevelTitle: () => 'Novice',
+    getXP: () => 0, getXPForNextLevel: () => 100, getXPProgress: () => 0,
+    getAchievements: () => ({}),
+    getTopicMastery: () => ({ score: 0 })
+  };
+  const { engine, element } = loadEngine({
+    window: { MATH_MODULES: modules, SkillTree: skillTree, EngagementEngine: engagement, TelemetryAdaptive: telemetry },
+    GameState: game, SkillTree: skillTree, EngagementEngine: engagement, TelemetryAdaptive: telemetry
+  });
+  engine.__test.collectModules();
+
+  engine.__test.renderWelcome();
+  const homeHtml = element('content-inner').innerHTML;
+  assert.match(homeHtml, /streak-parachute-bar/);
+  assert.match(homeHtml, /telemetry-dashboard/);
+  assert.match(homeHtml, /next-step-card kind-progression/);
+  assert.match(homeHtml, /Quick 60s Session/);
+  assert.match(homeHtml, /Skill Tree/);
+  assert.match(homeHtml, /6-Week Cycle Challenge/);
+  assert.match(homeHtml, /Study Snapshot/);
+
+  engine.showSkillTree('due');
+  assert.match(element('content-inner').innerHTML, /class="skill-tree" data-filter="due"/);
+
+  engine.showQuickSession();
+  assert.match(element('content-inner').innerHTML, /quick-atom-card/);
 });

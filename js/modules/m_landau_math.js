@@ -353,13 +353,13 @@
   ],
   concept: String.raw`
     <p>A partial differential equation relates a field to derivatives in multiple variables. For an ideal homogeneous rod with constant diffusivity $\kappa>0$, the heat equation $u_t=\kappa u_{xx}$ describes diffusion under the model's assumptions. The diffusivity has units of length squared per time.</p>
-    <p>On $0<x<L$ with fixed zero endpoint values, the spatial eigenmodes are $\sin(n\pi x/L)$ for positive integers $n$. A mode decays by the factor $\exp[-\kappa(n\pi/L)^2t]$. The PDE and boundary conditions do not determine the solution until an initial profile is supplied. Insulated ends require different boundary conditions and admit different modes.</p>
+    <p>On $0< x< L$ with fixed zero endpoint values, the spatial eigenmodes are $\sin(n\pi x/L)$ for positive integers $n$. A mode decays by the factor $\exp[-\kappa(n\pi/L)^2t]$. The PDE and boundary conditions do not determine the solution until an initial profile is supplied. Insulated ends require different boundary conditions and admit different modes.</p>
     <p>A Green function is the response to a unit point source for a specified linear operator and its boundary conditions. If the inverse exists, superposing these responses against a source gives a solution. An operator with a nontrivial nullspace can require a compatibility condition and a normalization before it has a unique inverse.</p>
     <p>The Dirac delta is a distribution defined by its effect under integration against a test function. It is not an ordinary finite-height spike. For $-G_{xx}=\delta(x-\xi)$, integrating across the source gives $G_x(\xi^-)-G_x(\xi^+)=1$. Reversing the sign of the operator changes the jump. Always check the source position, boundary values, and sign convention.</p>`,
   examples: [
     {
       title: 'Evolve a heat mode',
-      problem: String.raw`Solve $u_t=u_{xx}$ on $0<x<\pi$ with zero endpoints and initial profile $u(x,0)=2\sin(2x)$.`,
+      problem: String.raw`Solve $u_t=u_{xx}$ on $0< x<\pi$ with zero endpoints and initial profile $u(x,0)=2\sin(2x)$.`,
       steps: [
         { title: 'Separate the mode', content: String.raw`The second spatial derivative is $(\sin 2x)''=-4\sin 2x$, so the time factor satisfies $T'=-4T$ and equals $e^{-4t}$ when normalized at $t=0$.` },
         { title: 'Verify all conditions', content: String.raw`$u=2e^{-4t}\sin(2x)$ satisfies $u_t=u_{xx}$, vanishes at both endpoints, and matches the initial profile.` }
@@ -367,7 +367,7 @@
     },
     {
       title: 'A Green function on a finite interval',
-      problem: String.raw`For $-u''=f$ on $0<x<1$ with $u(0)=u(1)=0$, find $G(x,\xi)$ for a source at $0<\xi<1$.`,
+      problem: String.raw`For $-u''=f$ on $0< x<1$ with $u(0)=u(1)=0$, find $G(x,\xi)$ for a source at $0<\xi<1$.`,
       steps: [
         { title: 'Solve away from the source', content: String.raw`For $x\ne\xi$, $G''=0$. The endpoints give $G=Ax$ for $x<\xi$ and $G=B(1-x)$ for $x>\xi$.` },
         { title: 'Match at the source', content: String.raw`Continuity gives $A\xi=B(1-\xi)$. The derivative jump gives $A+B=1$. Hence $A=1-\xi$ and $B=\xi$.` },
@@ -377,7 +377,7 @@
   ],
   exercises: [{
     difficulty: 'medium',
-    question: String.raw`For $u_t=u_{xx}$ with zero endpoints on $0<x<\pi$, which time factor belongs to the mode $\sin(3x)$?`,
+    question: String.raw`For $u_t=u_{xx}$ with zero endpoints on $0< x<\pi$, which time factor belongs to the mode $\sin(3x)$?`,
     options: [String.raw`$e^{-3t}$`, String.raw`$e^{-9t}$`, String.raw`$e^{3t}$`, String.raw`$e^{9t}$`],
     correctIndex: 1,
     hint: '<p>Differentiate the spatial mode twice.</p>',

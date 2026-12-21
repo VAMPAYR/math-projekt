@@ -124,7 +124,7 @@ topics: [
   </g>
   <line x1="220" y1="38" x2="220" y2="342" stroke="#94a3b8" stroke-width="1.15"/>
   <line x1="68" y1="190" x2="372" y2="190" stroke="#94a3b8" stroke-width="1.15"/>
-  <text x="377" y="194" fill="#94a3b8" font-size="11" font-family="Inter,sans-serif">x</text>
+  <text x="380" y="194" fill="#94a3b8" font-size="11" font-family="Inter,sans-serif">x</text>
   <text x="214" y="34" fill="#94a3b8" font-size="11" font-family="Inter,sans-serif">y</text>
   <circle cx="220" cy="190" r="130" fill="none" stroke="#3b82f6" stroke-width="2.25"/>
   <line x1="220" y1="190" x2="332.58" y2="125" stroke="#10b981" stroke-width="2"/>
@@ -134,7 +134,7 @@ topics: [
   <text x="254" y="182" fill="#e2e8f0" font-size="11" font-family="Inter,sans-serif">&theta; = 30&deg;</text>
   <text x="276" y="207" fill="#f59e0b" font-size="11" text-anchor="middle" font-family="Inter,sans-serif">cos &theta;</text>
   <text x="340" y="160" fill="#ef4444" font-size="11" font-family="Inter,sans-serif">sin &theta;</text>
-  <circle cx="350" cy="190" r="3.5" fill="#3b82f6"/><text x="356" y="187" fill="#94a3b8" font-size="10" font-family="Inter,sans-serif">(1, 0)</text>
+  <circle cx="350" cy="190" r="3.5" fill="#3b82f6"/><text x="354" y="176" fill="#94a3b8" font-size="10" font-family="Inter,sans-serif">(1, 0)</text>
   <circle cx="220" cy="60" r="3.5" fill="#3b82f6"/><text x="228" y="57" fill="#94a3b8" font-size="10" font-family="Inter,sans-serif">(0, 1)</text>
   <circle cx="90" cy="190" r="3.5" fill="#3b82f6"/><text x="43" y="206" fill="#94a3b8" font-size="10" font-family="Inter,sans-serif">(-1, 0)</text>
   <circle cx="220" cy="320" r="3.5" fill="#3b82f6"/><text x="228" y="336" fill="#94a3b8" font-size="10" font-family="Inter,sans-serif">(0, -1)</text>
@@ -688,8 +688,8 @@ topics: [
     <p>Use when you have: <strong>SAS</strong> (two sides + included angle) or <strong>SSS</strong> (all three sides, to find angles).</p>
     ${WHY('Why the Law of Cosines works', '<p>Place $C$ at $(0,0)$, $B$ at $(a,0)$, and $A$ at $(b\\cos C,b\\sin C)$. The squared distance between $A$ and $B$ is $c^2=(a-b\\cos C)^2+(b\\sin C)^2$. Expand and use $\\sin^2C+\\cos^2C=1$ to obtain $c^2=a^2+b^2-2ab\\cos C$. The projection $b\\cos C$ becomes negative for an obtuse $C$, so the correction adds to $a^2+b^2$.</p>')}</div>
     <div class="callout callout-key"><h4>SSA can produce zero, one, or two triangles</h4>
-    <p>Given $A$, its opposite side $a$, and another side $b$, compute $q=b\\sin A/a$. If $q>1$, no triangle exists. If $0<q\\le1$, find $B_1=\\arcsin q$ and consider $B_2=180^\\circ-B_1$. Keep a candidate only if $A+B<180^\\circ$. When $B_1=B_2=90^\\circ$, count it once.</p>
-    <p>For an <strong>acute</strong> angle $A$, let $h=b\\sin A$: $a<h$ gives no triangle; $a=h$ gives one right triangle; $h<a<b$ gives two triangles; $a\\ge b$ gives one triangle. For a <strong>right or obtuse</strong> angle $A$, a triangle exists only when $a>b$, and that triangle is unique. At $a=b$ in this latter case, the remaining angle would be zero or negative.</p>
+    <p>Given $A$, its opposite side $a$, and another side $b$, compute $q=b\\sin A/a$. If $q>1$, no triangle exists. If $0< q\\le1$, find $B_1=\\arcsin q$ and consider $B_2=180^\\circ-B_1$. Keep a candidate only if $A+B<180^\\circ$. When $B_1=B_2=90^\\circ$, count it once.</p>
+    <p>For an <strong>acute</strong> angle $A$, let $h=b\\sin A$: $a< h$ gives no triangle; $a=h$ gives one right triangle; $h<a< b$ gives two triangles; $a\\ge b$ gives one triangle. For a <strong>right or obtuse</strong> angle $A$, a triangle exists only when $a>b$, and that triangle is unique. At $a=b$ in this latter case, the remaining angle would be zero or negative.</p>
     <p>The second candidate matters because $\\sin B=\\sin(180^\\circ-B)$. A calculator returns the acute candidate, so it cannot decide triangle uniqueness by itself.</p></div>
     <div class="callout callout-key"><h4>When to Use Which Law</h4>
     <ul>

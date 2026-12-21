@@ -20,7 +20,12 @@ function harness(saved, blocked = false) {
     constructor(...args) { super(...(args.length ? args : [now])); }
     static now() { return now; }
   }
-  const element = () => ({ classList: { add() {}, remove() {} }, appendChild() {}, remove() {} });
+  const toasts = [];
+  const element = () => ({
+    classList: { add() {}, remove() {} },
+    appendChild(child) { if (child && typeof child.innerHTML === 'string') toasts.push(child.innerHTML); },
+    remove() {}
+  });
   const context = vm.createContext({
     Date: TestDate, MATH_MODULES: modules,
     document: { getElementById: () => null, createElement: element, body: element() },
@@ -34,7 +39,7 @@ function harness(saved, blocked = false) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/game_state.js'), 'utf8'), context);
   const game = vm.runInContext('GameState', context);
   game.init();
-  return { game, storage, advance: milliseconds => { now += milliseconds; } };
+  return { game, storage, toasts, advance: milliseconds => { now += milliseconds; } };
 }
 
 test('daily challenge rewards once per date across repeated calls and reloads', () => {
@@ -158,4 +163,172 @@ test('blocked browser storage does not prevent state use or reuse mutated defaul
   assert.equal(game.getXP(), 0);
   assert.equal(game.getTopicMastery('unique', 'a').score, 0);
   assert.equal(Object.keys(game.getState().dailyChallengeCompleted).length, 0);
+});
+
+test('streak parachute absorbs 1-day and 2-day misses quietly, resets on new month, and resets neutrally on 3+ missed days', () => {
+  const DAY = 86400000;
+  // Base date in harness is 2026-10-07.
+  const h = harness({ streakDays: 5, lastActiveDate: '2026-10-05', streakParachute: { month: '2026-10', remaining: 2, usedDates: [] } });
+  // 2026-10-05 -> 2026-10-07 = 1 missed day (2026-10-06)
+  assert.equal(h.game.getStreakDays(), 6);
+  let status = h.game.getStreakStatus();
+  assert.equal(status.parachute.remaining, 1);
+  assert.deepEqual(plain(status.parachute.usedDates), ['2026-10-06']);
+
+  // Advance 2 days (1 missed day: 2026-10-08) -> uses last parachute
+  h.advance(2 * DAY);
+  h.game.init();
+  assert.equal(h.game.getStreakDays(), 7);
+  status = h.game.getStreakStatus();
+  assert.equal(status.parachute.remaining, 0);
+  assert.deepEqual(plain(status.parachute.usedDates), ['2026-10-06', '2026-10-08']);
+
+  // Advance 2 days again with 0 parachutes left -> resets neutrally to 1
+  h.advance(2 * DAY);
+  h.game.init();
+  assert.equal(h.game.getStreakDays(), 1);
+  assert.equal(h.game.getStreakStatus().parachute.remaining, 0);
+
+  // 2-day miss absorbed when 2 parachutes remain
+  const twoMiss = harness({ streakDays: 4, lastActiveDate: '2026-10-04', streakParachute: { month: '2026-10', remaining: 2, usedDates: [] } });
+  assert.equal(twoMiss.game.getStreakDays(), 5);
+  assert.equal(twoMiss.game.getStreakStatus().parachute.remaining, 0);
+  assert.deepEqual(plain(twoMiss.game.getStreakStatus().parachute.usedDates), ['2026-10-05', '2026-10-06']);
+
+  // 3+ missed days resets neutrally without burning parachutes
+  const threeMiss = harness({ streakDays: 9, lastActiveDate: '2026-10-03', streakParachute: { month: '2026-10', remaining: 2, usedDates: [] } });
+  assert.equal(threeMiss.game.getStreakDays(), 1);
+  assert.equal(threeMiss.game.getStreakStatus().parachute.remaining, 2);
+  assert.deepEqual(plain(threeMiss.game.getStreakStatus().parachute.usedDates), []);
+
+  // New month resets parachute to 2 before evaluating a cross-month miss
+  const rollover = harness({ streakDays: 10, lastActiveDate: '2026-09-30', streakParachute: { month: '2026-09', remaining: 0, usedDates: ['2026-09-04', '2026-09-10'] } });
+  // On 2026-10-07, that's 6 missed days so streak resets to 1, while parachute rolls over cleanly to 2026-10 with 2 remaining
+  assert.equal(rollover.game.getStreakDays(), 1);
+  assert.deepEqual(plain(rollover.game.getStreakStatus().parachute), { month: '2026-10', remaining: 2, usedDates: [] });
+
+  // Advance from 2026-10-07 to 2026-11-01 after exhausting October parachutes
+  const crossMonth = harness({ streakDays: 8, lastActiveDate: '2026-10-07', streakParachute: { month: '2026-10', remaining: 0, usedDates: ['2026-10-01', '2026-10-02'] } });
+  crossMonth.advance(23 * DAY); // 2026-10-30
+  crossMonth.storage.set(KEY, JSON.stringify({ ...crossMonth.game.getState(), lastActiveDate: '2026-10-30', streakDays: 8 }));
+  crossMonth.advance(2 * DAY); // 2026-11-01 (1 missed day: 2026-10-31)
+  crossMonth.game.init();
+  assert.equal(crossMonth.game.getStreakDays(), 9);
+  assert.deepEqual(plain(crossMonth.game.getStreakStatus().parachute), { month: '2026-11', remaining: 1, usedDates: ['2026-10-31'] });
+});
+
+test('pauseStreak and resumeStreak preserve streak across multi-day pauses without burning parachutes', () => {
+  const DAY = 86400000;
+  const h = harness({ streakDays: 6, lastActiveDate: '2026-10-07', streakParachute: { month: '2026-10', remaining: 2, usedDates: [] } });
+  const paused = h.game.pauseStreak();
+  assert.equal(paused.paused, true);
+  assert.equal(paused.days, 6);
+
+  // Advance across 10 days and into a new month while paused
+  h.advance(30 * DAY); // 2026-11-06
+  h.game.init();
+  let status = h.game.getStreakStatus();
+  assert.equal(status.days, 6);
+  assert.equal(status.paused, true);
+  assert.equal(status.lastActiveDate, '2026-10-07');
+  assert.equal(status.parachute.month, '2026-11');
+  assert.equal(status.parachute.remaining, 2);
+
+  // Resume anchors lastActiveDate to today so streak stays intact without burning parachute
+  const resumed = h.game.resumeStreak();
+  assert.equal(resumed.paused, false);
+  assert.equal(resumed.days, 6);
+  assert.equal(resumed.lastActiveDate, '2026-11-06');
+  assert.equal(resumed.parachute.remaining, 2);
+
+  // Re-running init on the same day keeps streak 6; next day increments to 7
+  h.game.init();
+  assert.equal(h.game.getStreakDays(), 6);
+  h.advance(DAY);
+  h.game.init();
+  assert.equal(h.game.getStreakDays(), 7);
+});
+
+test('malformed streakParachute, conceptualFeats, and invalid lastActiveDate normalize safely', () => {
+  const manyDates = Array.from({ length: 40 }, (_, i) => `2026-10-${String((i % 28) + 1).padStart(2, '0')}`);
+  const h = harness({
+    streakDays: 5,
+    streakPaused: 'yes',
+    lastActiveDate: '2099-01-01', // future date (diffDays < 0)
+    streakParachute: { month: 'bad-month', remaining: 99, usedDates: ['bad', '2026-02-31', ...manyDates] },
+    conceptualFeats: {
+      hardSolved: -5,
+      errorRecoveries: '3',
+      strategyStreak: NaN,
+      bestStrategyStreak: Infinity,
+      crossModuleDays: 2,
+      calibratedSamples: null,
+      calibratedPass: 'true',
+      transferBridges: -1
+    }
+  });
+  // Future date falls back neutrally to 1 and today
+  assert.equal(h.game.getStreakDays(), 1);
+  assert.equal(h.game.getStreakStatus().lastActiveDate, '2026-10-07');
+  assert.equal(h.game.getStreakStatus().paused, false);
+  assert.equal(h.game.getStreakStatus().parachute.month, '2026-10');
+  assert.equal(h.game.getStreakStatus().parachute.remaining, 2);
+  assert.equal(h.game.getStreakStatus().parachute.usedDates.length, 31);
+
+  const feats = h.game.getConceptualFeats();
+  assert.equal(feats.hardSolved, 0);
+  assert.equal(feats.errorRecoveries, 0);
+  assert.equal(feats.strategyStreak, 0);
+  assert.equal(feats.bestStrategyStreak, 0);
+  assert.equal(feats.crossModuleDays, 2);
+  assert.equal(feats.calibratedSamples, 0);
+  assert.equal(feats.calibratedPass, false);
+  assert.equal(feats.transferBridges, 0);
+
+  // Snapshots cannot mutate live state
+  feats.hardSolved = 999;
+  const st = h.game.getStreakStatus();
+  st.parachute.remaining = 0;
+  st.parachute.usedDates.push('2026-10-07');
+  assert.equal(h.game.getConceptualFeats().hardSolved, 0);
+  assert.equal(h.game.getStreakStatus().parachute.remaining, 2);
+});
+
+test('conceptual achievements unlock from feats and unlockBadge is idempotent', () => {
+  const h = harness();
+  h.game.recordConceptualFeat('calibratedSamples', 14);
+  h.game.recordConceptualFeat('calibratedPass', true);
+  assert.equal(!!h.game.getUnlockedAchievements().calibrated_mind, false);
+  h.game.recordConceptualFeat('calibratedSamples', 15);
+  assert.equal(!!h.game.getUnlockedAchievements().calibrated_mind, true);
+
+  for (let i = 0; i < 4; i++) h.game.recordConceptualFeat('strategyStreak', 1);
+  h.game.recordConceptualFeat('strategyStreak', 0);
+  assert.equal(h.game.getConceptualFeats().strategyStreak, 0);
+  assert.equal(h.game.getConceptualFeats().bestStrategyStreak, 4);
+  assert.equal(!!h.game.getUnlockedAchievements().method_selector, false);
+  h.game.recordConceptualFeat('strategyStreak', 5);
+  assert.equal(!!h.game.getUnlockedAchievements().method_selector, true);
+
+  h.game.recordConceptualFeat('errorRecoveries', 3);
+  assert.equal(!!h.game.getUnlockedAchievements().error_alchemist, true);
+
+  h.game.recordConceptualFeat('hardSolved', 5);
+  assert.equal(!!h.game.getUnlockedAchievements().no_hint_hard, true);
+
+  h.game.recordConceptualFeat('transferBridges', 1);
+  assert.equal(!!h.game.getUnlockedAchievements().transfer_bridge, true);
+
+  const toastCountBefore = h.toasts.length;
+  assert.equal(h.game.unlockBadge('custom_proof', 'First Proof', 'Completed a structured proof'), true);
+  assert.equal(h.toasts.length, toastCountBefore + 1);
+  const firstRecord = plain(h.game.getUnlockedAchievements().custom_proof);
+  assert.equal(firstRecord.customTitle, 'First Proof');
+  assert.equal(firstRecord.customDesc, 'Completed a structured proof');
+  assert.equal(typeof firstRecord.unlockedAt, 'number');
+
+  h.advance(5000);
+  assert.equal(h.game.unlockBadge('custom_proof', 'Changed', 'Changed'), false);
+  assert.equal(h.toasts.length, toastCountBefore + 1);
+  assert.deepEqual(plain(h.game.getUnlockedAchievements().custom_proof), firstRecord);
 });

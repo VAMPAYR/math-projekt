@@ -13,8 +13,16 @@ function loadPaths() {
 function loadCurriculum() {
   const context = vm.createContext({ window: {} });
   const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const loaded = new Set();
   for (const match of index.matchAll(/<script\b[^>]*\bsrc=["'](js\/modules\/[^?"']+)/gi)) {
+    loaded.add(match[1]);
     vm.runInContext(fs.readFileSync(path.join(root, match[1]), 'utf8'), context, { filename: match[1] });
+  }
+  for (const extra of ['js/modules/m29_quant_stochastic.js', 'js/modules/m30_quant_ml_risk.js']) {
+    const extraPath = path.join(root, extra);
+    if (!loaded.has(extra) && fs.existsSync(extraPath)) {
+      vm.runInContext(fs.readFileSync(extraPath, 'utf8'), context, { filename: extra });
+    }
   }
   return context.window.MATH_MODULES;
 }
@@ -30,7 +38,7 @@ test('every curated pathway and relationship resolves to a registered lesson', (
     assert.ok(paths.resolve(modules, target), `Missing target ${target.join(':')}`);
     assert.ok(explanation.trim(), 'Each connection should explain the relationship');
   }
-  assert.equal(paths.availableStages(modules).length, 5);
+  assert.equal(paths.availableStages(modules).length, 6);
 });
 
 test('connections carry the module scope and work in both directions', () => {
