@@ -3,6 +3,68 @@
    Free-response, Step-builder, Matching, Fill-blanks, Multi-part
    ============================================================ */
 const ProblemEngine = (() => {
+  const hintUsedSet = new Set();
+  const viewStartMap = new Map();
+
+  function markCardShown(cardId) {
+    if (cardId && !viewStartMap.has(cardId)) viewStartMap.set(cardId, Date.now());
+  }
+
+  function getLatencyMs(cardId) {
+    const start = viewStartMap.get(cardId);
+    return typeof start === 'number' ? Math.max(0, Date.now() - start) : null;
+  }
+
+  function renderConfidenceHtml(cardId) {
+    if (window.EngagementEngine && typeof EngagementEngine.renderConfidenceBar === 'function') {
+      return EngagementEngine.renderConfidenceBar(cardId);
+    }
+    return '';
+  }
+
+  function consumeConfidence(cardId) {
+    if (!window.EngagementEngine) return null;
+    const raw = typeof EngagementEngine.getConfidence === 'function'
+      ? EngagementEngine.getConfidence(cardId)
+      : null;
+    if (typeof EngagementEngine.clearConfidence === 'function') {
+      EngagementEngine.clearConfidence(cardId);
+    }
+    return (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw <= 3) ? raw : null;
+  }
+
+  function recordTelemetry(payload) {
+    if (window.TelemetryAdaptive && typeof TelemetryAdaptive.recordAttempt === 'function') {
+      TelemetryAdaptive.recordAttempt(payload);
+    }
+  }
+
+  function recordReviewAttempt(moduleId, topicId, field, index, correct, conf) {
+    if (!window.ReviewEngine || typeof ReviewEngine.recordAttempt !== 'function') return false;
+    const isRecovery = typeof ReviewEngine.isRecoveryAttempt === 'function'
+      ? ReviewEngine.isRecoveryAttempt(moduleId, topicId, field, index)
+      : false;
+    const entry = { topicId, moduleId, field, index, correct };
+    if (conf !== null) entry.conf = conf;
+    ReviewEngine.recordAttempt(entry);
+    return isRecovery;
+  }
+
+  function evaluateCorrectBonus({ moduleId, topicId, field, difficulty, hintUsed, isRecovery }) {
+    if (!window.EngagementEngine || typeof EngagementEngine.evaluateBonus !== 'function') return;
+    const res = EngagementEngine.evaluateBonus({
+      moduleId,
+      topicId,
+      field,
+      difficulty: difficulty || 'medium',
+      correct: true,
+      hintUsed: !!hintUsed,
+      isRecovery: !!isRecovery
+    });
+    if (res && res.bonus && res.message && window.GameState && typeof GameState.showGameToast === 'function') {
+      GameState.showGameToast(res.message, 'bonus');
+    }
+  }
 
   function normalizeNestedProblems(problems, childKey) {
     if (!Array.isArray(problems)) return [];
@@ -51,6 +113,7 @@ const ProblemEngine = (() => {
 
     problems.forEach((prob, idx) => {
       const frId = `fr-${topicId}-${idx}`;
+      markCardShown(frId);
       const diffClass = prob.difficulty || 'medium';
       html += `
         <div class="exercise-card free-response-card" id="${frId}">
@@ -58,6 +121,7 @@ const ProblemEngine = (() => {
             <span class="exercise-badge ${diffClass}">${diffClass}</span>
             <span class="exercise-number">Problem ${idx + 1}</span>
           </div>
+          ${renderConfidenceHtml(frId)}
           <div class="exercise-question">${prob.question}</div>
           ${prob.setup ? `<div class="problem-setup">${prob.setup}</div>` : ''}
           <div class="free-response-input-area">
@@ -107,7 +171,14 @@ const ProblemEngine = (() => {
     moduleId = findTopicModule(topicId, moduleId)?.id;
 
     const isCorrect = checkAnswer(userAnswer, prob.accept, prob.type, prob.tolerance);
-    if (window.ReviewEngine) ReviewEngine.recordAttempt({ topicId, moduleId, field: 'freeResponse', index: probIdx, correct: isCorrect });
+    const conf = consumeConfidence(frId);
+    const hintUsed = hintUsedSet.has(frId);
+    const isRecovery = recordReviewAttempt(moduleId, topicId, 'freeResponse', probIdx, isCorrect, conf);
+    recordTelemetry({
+      moduleId, topicId, field: 'freeResponse', index: probIdx,
+      difficulty: prob.difficulty || 'medium', correct: isCorrect,
+      latencyMs: getLatencyMs(frId), hintUsed, conf, abandoned: false
+    });
 
     if (isCorrect) {
       input.classList.add('correct');
@@ -117,6 +188,10 @@ const ProblemEngine = (() => {
       document.getElementById(`${frId}-incorrect`).classList.remove('show');
       const result = GameState.recordCorrectAnswer(prob.difficulty, 'freeResponse', topicId, moduleId);
       GameState.showXPGain(result.xpGained);
+      evaluateCorrectBonus({
+        moduleId, topicId, field: 'freeResponse',
+        difficulty: prob.difficulty, hintUsed, isRecovery
+      });
     } else {
       input.classList.add('incorrect');
       document.getElementById(`${frId}-incorrect`).classList.add('show');
@@ -208,6 +283,7 @@ const ProblemEngine = (() => {
   function showFRHint(frId) {
     const hint = document.getElementById(`${frId}-hint`);
     if (hint) {
+      hintUsedSet.add(frId);
       hint.classList.toggle('show');
       setTimeout(() => MathEngine.renderAllMath(), 50);
     }
@@ -229,6 +305,7 @@ const ProblemEngine = (() => {
 
     problems.forEach((prob, idx) => {
       const sbId = `sb-${topicId}-${idx}`;
+      markCardShown(sbId);
       // Reset state: the DOM is rebuilt on every render with the same id,
       // so stale expectedNext would otherwise reject the correct first step.
       stepBuilderState[sbId] = { selected: [], expectedNext: 0, topicId, moduleId };
@@ -319,13 +396,27 @@ const ProblemEngine = (() => {
       // Check if complete
       if (sbs.selected.length === totalSteps) {
         document.getElementById(`${sbId}-correct`).classList.add('show');
+        recordTelemetry({
+          moduleId, topicId, field: 'stepBuilder', index: probIdx,
+          difficulty: 'medium', correct: true,
+          latencyMs: getLatencyMs(sbId), hintUsed: false, conf: null, abandoned: false
+        });
         const result = GameState.recordCorrectAnswer('medium', 'stepByStep', topicId, moduleId);
         GameState.showXPGain(result.xpGained);
+        evaluateCorrectBonus({
+          moduleId, topicId, field: 'stepBuilder',
+          difficulty: 'medium', hintUsed: false, isRecovery: false
+        });
       }
     } else {
       // Wrong step
       btn.classList.add('wrong-step');
       document.getElementById(`${sbId}-incorrect`).classList.add('show');
+      recordTelemetry({
+        moduleId, topicId, field: 'stepBuilder', index: probIdx,
+        difficulty: 'medium', correct: false,
+        latencyMs: getLatencyMs(sbId), hintUsed: false, conf: null, abandoned: false
+      });
       GameState.recordWrongAnswer();
       setTimeout(() => btn.classList.remove('wrong-step'), 800);
     }
@@ -546,6 +637,7 @@ const ProblemEngine = (() => {
 
     problems.forEach((prob, idx) => {
       const fbId = `fb-${topicId}-${idx}`;
+      markCardShown(fbId);
       const diffClass = prob.difficulty || 'medium';
 
       const displayHtml = renderFillBlankExpression(prob.expression);
@@ -611,12 +703,24 @@ const ProblemEngine = (() => {
       }
     });
 
+    const hintUsed = hintUsedSet.has(fbId);
+    const conf = consumeConfidence(fbId);
+    recordTelemetry({
+      moduleId, topicId, field: 'fillBlanks', index: probIdx,
+      difficulty: prob.difficulty || 'medium', correct: allCorrect,
+      latencyMs: getLatencyMs(fbId), hintUsed, conf, abandoned: false
+    });
+
     if (allCorrect) {
       card.dataset.solved = 'true';
       document.getElementById(`${fbId}-correct`).classList.add('show');
       document.getElementById(`${fbId}-incorrect`).classList.remove('show');
       const result = GameState.recordCorrectAnswer(prob.difficulty, 'freeResponse', topicId, moduleId);
       GameState.showXPGain(result.xpGained);
+      evaluateCorrectBonus({
+        moduleId, topicId, field: 'fillBlanks',
+        difficulty: prob.difficulty, hintUsed, isRecovery: false
+      });
     } else {
       document.getElementById(`${fbId}-incorrect`).classList.add('show');
       document.getElementById(`${fbId}-correct`).classList.remove('show');
@@ -646,6 +750,7 @@ const ProblemEngine = (() => {
 
     problems.forEach((prob, idx) => {
       const mpId = `mp-${topicId}-${idx}`;
+      markCardShown(mpId);
       html += `
         <div class="exercise-card multi-part-card" id="${mpId}">
           <div class="exercise-header">
@@ -704,6 +809,11 @@ const ProblemEngine = (() => {
     if (!userAnswer) return;
     const isCorrect = checkAnswer(userAnswer, part.accept, part.type, part.tolerance);
     const feedback = document.getElementById(`${mpId}-part-${partIdx}-feedback`);
+    recordTelemetry({
+      moduleId, topicId, field: 'multiPart', index: probIdx,
+      difficulty: prob.difficulty || 'hard', correct: isCorrect,
+      latencyMs: getLatencyMs(mpId), hintUsed: hintUsedSet.has(mpId), conf: null, abandoned: false
+    });
 
     if (isCorrect) {
       input.classList.add('correct');
@@ -727,6 +837,10 @@ const ProblemEngine = (() => {
         document.getElementById(`${mpId}-complete`).classList.add('show');
         const result = GameState.recordCorrectAnswer('hard', 'challenge', topicId, moduleId);
         GameState.showXPGain(result.xpGained);
+        evaluateCorrectBonus({
+          moduleId, topicId, field: 'multiPart',
+          difficulty: prob.difficulty || 'hard', hintUsed: hintUsedSet.has(mpId), isRecovery: false
+        });
       }
     } else {
       input.classList.add('incorrect');
@@ -788,6 +902,7 @@ const ProblemEngine = (() => {
 
     problems.forEach((prob, idx) => {
       const qcId = `qc-${topicId}-${idx}`;
+      markCardShown(qcId);
       const diffClass = prob.difficulty || 'medium';
       html += `
         <div class="exercise-card qc-card" id="${qcId}">
@@ -795,6 +910,7 @@ const ProblemEngine = (() => {
             <span class="exercise-badge ${diffClass}">${diffClass}</span>
             <span class="exercise-number">Comparison ${idx + 1}</span>
           </div>
+          ${renderConfidenceHtml(qcId)}
           ${prob.setup ? `<div class="qc-given">${prob.setup}</div>` : ''}
           <div class="qc-table">
             <div class="qc-quantity">
@@ -844,7 +960,15 @@ const ProblemEngine = (() => {
     card.dataset.answered = 'true';
 
     const correctIdx = prob.correctIndex;
-    if (window.ReviewEngine) ReviewEngine.recordAttempt({ topicId, moduleId, field: 'quantComparison', index: probIdx, correct: selectedIdx === correctIdx });
+    const isCorrect = selectedIdx === correctIdx;
+    const conf = consumeConfidence(qcId);
+    const hintUsed = hintUsedSet.has(qcId);
+    const isRecovery = recordReviewAttempt(moduleId, topicId, 'quantComparison', probIdx, isCorrect, conf);
+    recordTelemetry({
+      moduleId, topicId, field: 'quantComparison', index: probIdx,
+      difficulty: prob.difficulty || 'medium', correct: isCorrect,
+      latencyMs: getLatencyMs(qcId), hintUsed, conf, abandoned: false
+    });
     for (let i = 0; i < QC_CHOICES.length; i++) {
       const btn = document.getElementById(`${qcId}-opt-${i}`);
       if (!btn) continue;
@@ -853,10 +977,14 @@ const ProblemEngine = (() => {
       else if (i === selectedIdx) btn.classList.add('incorrect');
     }
 
-    if (selectedIdx === correctIdx) {
+    if (isCorrect) {
       document.getElementById(`${qcId}-correct`).classList.add('show');
       const result = GameState.recordCorrectAnswer(prob.difficulty, 'quantComparison', topicId, moduleId);
       GameState.showXPGain(result.xpGained);
+      evaluateCorrectBonus({
+        moduleId, topicId, field: 'quantComparison',
+        difficulty: prob.difficulty, hintUsed, isRecovery
+      });
     } else {
       const fb = document.getElementById(`${qcId}-incorrect`);
       const fbText = document.getElementById(`${qcId}-incorrect-text`);
@@ -885,6 +1013,7 @@ const ProblemEngine = (() => {
 
     problems.forEach((prob, idx) => {
       const msId = `ms-${topicId}-${idx}`;
+      markCardShown(msId);
       const diffClass = prob.difficulty || 'medium';
       html += `
         <div class="exercise-card ms-card" id="${msId}">
@@ -950,6 +1079,13 @@ const ProblemEngine = (() => {
     card.dataset.answered = 'true';
     const correctSet = new Set(prob.correctIndices);
     const isCorrect = selected.length === correctSet.size && selected.every(i => correctSet.has(i));
+    const hintUsed = hintUsedSet.has(msId);
+    const conf = consumeConfidence(msId);
+    recordTelemetry({
+      moduleId, topicId, field: 'multiSelect', index: probIdx,
+      difficulty: prob.difficulty || 'medium', correct: isCorrect,
+      latencyMs: getLatencyMs(msId), hintUsed, conf, abandoned: false
+    });
 
     prob.options.forEach((_, i) => {
       const btn = document.getElementById(`${msId}-opt-${i}`);
@@ -964,6 +1100,10 @@ const ProblemEngine = (() => {
       document.getElementById(`${msId}-correct`).classList.add('show');
       const result = GameState.recordCorrectAnswer(prob.difficulty, 'multiSelect', topicId, moduleId);
       GameState.showXPGain(result.xpGained);
+      evaluateCorrectBonus({
+        moduleId, topicId, field: 'multiSelect',
+        difficulty: prob.difficulty, hintUsed, isRecovery: false
+      });
     } else {
       const letters = prob.correctIndices.map(i => String.fromCharCode(65 + i)).join(', ');
       document.getElementById(`${msId}-incorrect-text`).innerHTML =
@@ -980,6 +1120,7 @@ const ProblemEngine = (() => {
   function togglePEHint(cardId) {
     const hint = document.getElementById(`${cardId}-hint`);
     if (hint) {
+      hintUsedSet.add(cardId);
       hint.classList.toggle('show');
       setTimeout(() => MathEngine.renderAllMath(), 50);
     }
@@ -1002,6 +1143,7 @@ const ProblemEngine = (() => {
 
     problems.forEach((prob, idx) => {
       const feId = `fe-${topicId}-${idx}`;
+      markCardShown(feId);
       const diffClass = prob.difficulty || 'medium';
       let blankCounter = 0;
       const stepsHtml = prob.steps.map((step, sIdx) => {
@@ -1082,12 +1224,24 @@ const ProblemEngine = (() => {
 
     if (!anyFilled) return;
 
+    const hintUsed = hintUsedSet.has(feId);
+    const conf = consumeConfidence(feId);
+    recordTelemetry({
+      moduleId, topicId, field: 'fadedExamples', index: probIdx,
+      difficulty: prob.difficulty || 'medium', correct: allCorrect,
+      latencyMs: getLatencyMs(feId), hintUsed, conf, abandoned: false
+    });
+
     if (allCorrect && card.dataset.solved !== 'true') {
       card.dataset.solved = 'true';
       document.getElementById(`${feId}-correct`).classList.add('show');
       document.getElementById(`${feId}-incorrect`).classList.remove('show');
       const result = GameState.recordCorrectAnswer(prob.difficulty, 'completion', topicId, moduleId);
       GameState.showXPGain(result.xpGained);
+      evaluateCorrectBonus({
+        moduleId, topicId, field: 'fadedExamples',
+        difficulty: prob.difficulty, hintUsed, isRecovery: false
+      });
     } else if (!allCorrect) {
       document.getElementById(`${feId}-incorrect-text`).innerHTML =
         'Fix the flagged steps and check again. Each blank builds on the steps above it.';
@@ -1115,6 +1269,7 @@ const ProblemEngine = (() => {
 
     problems.forEach((prob, idx) => {
       const ssId = `ss-${topicId}-${idx}`;
+      markCardShown(ssId);
       const diffClass = prob.difficulty || 'medium';
       html += `
         <div class="exercise-card strategy-card" id="${ssId}">
@@ -1122,6 +1277,7 @@ const ProblemEngine = (() => {
             <span class="exercise-badge ${diffClass}">${diffClass}</span>
             <span class="exercise-number">Scenario ${idx + 1}</span>
           </div>
+          ${renderConfidenceHtml(ssId)}
           <div class="exercise-question">${prob.scenario}</div>
           <div class="ss-question">Which method fits best?</div>
           <div class="exercise-options ss-options">
@@ -1158,6 +1314,15 @@ const ProblemEngine = (() => {
     card.dataset.answered = 'true';
 
     const correctIdx = prob.correctIndex;
+    const isCorrect = selectedIdx === correctIdx;
+    const conf = consumeConfidence(ssId);
+    const hintUsed = hintUsedSet.has(ssId);
+    const isRecovery = recordReviewAttempt(moduleId, topicId, 'strategySelect', probIdx, isCorrect, conf);
+    recordTelemetry({
+      moduleId, topicId, field: 'strategySelect', index: probIdx,
+      difficulty: prob.difficulty || 'medium', correct: isCorrect,
+      latencyMs: getLatencyMs(ssId), hintUsed, conf, abandoned: false
+    });
     prob.options.forEach((_, i) => {
       const btn = document.getElementById(`${ssId}-opt-${i}`);
       if (!btn) return;
@@ -1166,15 +1331,22 @@ const ProblemEngine = (() => {
       else if (i === selectedIdx) btn.classList.add('incorrect');
     });
 
-    if (selectedIdx === correctIdx) {
+    if (isCorrect) {
       document.getElementById(`${ssId}-correct`).classList.add('show');
       const result = GameState.recordCorrectAnswer(prob.difficulty, 'strategy', topicId, moduleId);
       GameState.showXPGain(result.xpGained);
+      evaluateCorrectBonus({
+        moduleId, topicId, field: 'strategySelect',
+        difficulty: prob.difficulty, hintUsed, isRecovery
+      });
     } else {
       const perChoice = prob.wrongExplanations && prob.wrongExplanations[selectedIdx];
       document.getElementById(`${ssId}-incorrect-text`).innerHTML =
         `${perChoice ? `<p>${perChoice}</p>` : ''}<p><strong>Better fit: ${String.fromCharCode(65 + correctIdx)}.</strong> ${prob.explanation || ''}</p>`;
       document.getElementById(`${ssId}-incorrect`).classList.add('show');
+      if (window.GameState && typeof GameState.recordConceptualFeat === 'function') {
+        GameState.recordConceptualFeat('strategyStreak', 0);
+      }
       GameState.recordWrongAnswer();
     }
 

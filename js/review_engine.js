@@ -22,7 +22,7 @@ const ReviewEngine = (() => {
   const INTERVALS = [0, 1 * DAY, 3 * DAY, 7 * DAY, 16 * DAY, 35 * DAY, 75 * DAY];
   const MAX_STRENGTH = INTERVALS.length - 1;
   // Which topic fields can be re-presented in a Review session.
-  const RENDERABLE = { exercises: 'mcq', quantComparison: 'qc', freeResponse: 'free' };
+  const RENDERABLE = { exercises: 'mcq', quantComparison: 'qc', freeResponse: 'free', strategySelect: 'strategy' };
 
   let store = { schemaVersion: SCHEMA_VERSION, items: {}, legacyItems: {} };
 
@@ -255,6 +255,19 @@ const ReviewEngine = (() => {
     return n ? { gap: sum / n, samples: n } : { gap: null, samples: 0 };
   }
 
+  function isRecoveryAttempt(moduleId, topicId, field, index) {
+    if (typeof topicId !== 'string' || !topicId || typeof field !== 'string' ||
+        !Number.isInteger(index) || index < 0) return false;
+    const resolvedModuleId = scopedModuleId(topicId, moduleId);
+    if (!resolvedModuleId) return false;
+    const it = store.items[itemKey(resolvedModuleId, topicId, field, index)];
+    if (!it || !(it.lapses > 0)) return false;
+    if (it.lastCorrect === false) return true;
+    const history = Array.isArray(it.history) ? it.history : [];
+    const prev = history.length >= 2 ? history[history.length - 2] : null;
+    return !!(prev && prev.c === 0 && Number.isFinite(prev.t) && (Date.now() - prev.t) >= LAPSE_DELAY);
+  }
+
   /* ---- Progress export/import wiring ---- */
   function exportData() { return store; }
   function importData(data) {
@@ -269,7 +282,7 @@ const ReviewEngine = (() => {
   return {
     init, load, save, recordAttempt,
     getDueItems, getDueCount, getDueCountForTopic, buildReviewQueue,
-    getRetentionStats, getFirstNightCount, getCalibrationGap,
+    getRetentionStats, getFirstNightCount, getCalibrationGap, isRecoveryAttempt,
     resolveItem, exportData, importData, RENDERABLE
   };
 })();

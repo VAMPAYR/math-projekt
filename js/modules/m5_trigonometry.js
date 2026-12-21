@@ -65,6 +65,10 @@ topics: [
   id: 'unit-circle',
   title: 'Angles, Radians & the Unit Circle',
   description: 'Measuring angles in radians and defining trig functions as coordinates on the unit circle.',
+  foundationRefs: [
+    { moduleId: 'foundations', topicId: 'basic-arithmetic', note: 'A ratio uses division to compare two quantities; check the denominator and the units.' },
+    { moduleId: 'geometry', topicId: 'triangles', note: 'Similar triangles have matching angles and proportional corresponding sides.' }
+  ],
   prereqRecap: [
     { term: 'Angle', definition: 'Formed by two rays sharing a common endpoint (vertex). Measured in degrees (360° = full rotation) or radians.' },
     { term: 'Circle', definition: 'The set of all points at distance $r$ (radius) from a center point.' },
@@ -120,7 +124,7 @@ topics: [
   </g>
   <line x1="220" y1="38" x2="220" y2="342" stroke="#94a3b8" stroke-width="1.15"/>
   <line x1="68" y1="190" x2="372" y2="190" stroke="#94a3b8" stroke-width="1.15"/>
-  <text x="377" y="194" fill="#94a3b8" font-size="11" font-family="Inter,sans-serif">x</text>
+  <text x="380" y="194" fill="#94a3b8" font-size="11" font-family="Inter,sans-serif">x</text>
   <text x="214" y="34" fill="#94a3b8" font-size="11" font-family="Inter,sans-serif">y</text>
   <circle cx="220" cy="190" r="130" fill="none" stroke="#3b82f6" stroke-width="2.25"/>
   <line x1="220" y1="190" x2="332.58" y2="125" stroke="#10b981" stroke-width="2"/>
@@ -130,7 +134,7 @@ topics: [
   <text x="254" y="182" fill="#e2e8f0" font-size="11" font-family="Inter,sans-serif">&theta; = 30&deg;</text>
   <text x="276" y="207" fill="#f59e0b" font-size="11" text-anchor="middle" font-family="Inter,sans-serif">cos &theta;</text>
   <text x="340" y="160" fill="#ef4444" font-size="11" font-family="Inter,sans-serif">sin &theta;</text>
-  <circle cx="350" cy="190" r="3.5" fill="#3b82f6"/><text x="356" y="187" fill="#94a3b8" font-size="10" font-family="Inter,sans-serif">(1, 0)</text>
+  <circle cx="350" cy="190" r="3.5" fill="#3b82f6"/><text x="354" y="176" fill="#94a3b8" font-size="10" font-family="Inter,sans-serif">(1, 0)</text>
   <circle cx="220" cy="60" r="3.5" fill="#3b82f6"/><text x="228" y="57" fill="#94a3b8" font-size="10" font-family="Inter,sans-serif">(0, 1)</text>
   <circle cx="90" cy="190" r="3.5" fill="#3b82f6"/><text x="43" y="206" fill="#94a3b8" font-size="10" font-family="Inter,sans-serif">(-1, 0)</text>
   <circle cx="220" cy="320" r="3.5" fill="#3b82f6"/><text x="228" y="336" fill="#94a3b8" font-size="10" font-family="Inter,sans-serif">(0, -1)</text>
@@ -205,12 +209,24 @@ topics: [
     </ul>
     ${WHY('Domain restriction', '<p>$\\sin x$ is not one-to-one on all of $\\mathbb{R}$ because it repeats every $2\\pi$. To define an inverse, restrict sine to $[-\\pi/2, \\pi/2]$, where it is one-to-one and covers all of $[-1,1]$. Cosine and tangent require similar restrictions.</p>')}
     <p>An inverse returns one principal angle. It does not list every solution of a trig equation. For example, $\\arcsin(1/2)=\\pi/6$, but $\\sin\\theta=1/2$ also holds at $5\\pi/6$ and after adding full turns. Also, $\\sin^{-1}x$ means $\\arcsin x$; the reciprocal is $1/\\sin x=\\csc x$.</p></div>
+    <div class="callout callout-key"><h4>What a trigonometric ratio compares</h4>
+    <p>For a chosen acute angle in a right triangle, sine compares the opposite length with the hypotenuse, cosine compares the adjacent length with the hypotenuse, and tangent compares opposite with adjacent. Dividing lengths measured in the same unit gives a dimensionless ratio. The angle must be named first because changing the reference angle changes which leg is opposite.</p>
+    <p>Take a 3–4–5 right triangle and choose the angle opposite the side of length 3. Its sine is $3/5$, cosine $4/5$, and tangent $3/4$. Doubling all sides gives 6–8–10, but the ratios remain $6/10=3/5$, $8/10=4/5$, and $6/8=3/4$. Similarity explains why the ratios depend on that angle rather than the triangle's overall size.</p>
+    <p>For the other acute angle, the legs exchange roles: sine is $4/5$ and tangent is $4/3$. For arbitrary rotations, the unit circle extends the definitions with signed coordinates. Tangent is $\\sin\\theta/\\cos\\theta$ only where $\\cos\\theta\\ne0$; it is undefined at a vertical direction. A ratio of unlike units, such as distance divided by time, instead represents a rate and keeps units.</p></div>
     <div class="callout callout-tip"><h4>Choose the angle, ratio, and unit</h4>
     <p>In a right triangle, name the angle first. The opposite and adjacent sides depend on that choice; the hypotenuse stays opposite the right angle. Choose the ratio containing the known side and the desired side. Use degrees when a question gives $^\\circ$, and radians when it gives $\\pi$ or a radian measure.</p>
     <p>For an ordinary sector with $0\\le\\theta\\le2\\pi$, arc length is $s=r\\theta$ and area is $\\tfrac12r^2\\theta$. Convert a degree angle before using these formulas. A negative rotation gives a signed angle; a physical arc length uses the magnitude of that angle.</p></div>
   ` },
   definition: { html: `<p><strong>Radian:</strong> The angle subtended by an arc of length equal to the radius. $1$ radian $\\approx 57.3°$.</p><p><strong>Unit Circle:</strong> Circle with center $(0,0)$ and radius 1.</p>` },
   examples: [{
+    title: 'Transfer a ratio between similar triangles',
+    problem: 'A right triangle has legs 3 m and 4 m and hypotenuse 5 m. A similar triangle has hypotenuse 15 m. For the corresponding angle opposite the 3 m leg, find both corresponding leg lengths.',
+    steps: [
+      { title: 'Identify the scale', content: '$15/5=3$, so the length scale is 3.', why: 'Corresponding sides of similar triangles have the same dimensionless scale factor.' },
+      { title: 'Scale each leg', content: 'The opposite leg is $3(3)=9$ m; the adjacent leg is $4(3)=12$ m.', why: 'Both lengths change by the same factor, while their ratios to the hypotenuse stay fixed.' },
+      { title: 'Check the ratios and the new condition', content: '$9/15=3/5$ and $12/15=4/5$. If only one leg were changed, the angle could change and similarity would need to be established again.', why: 'A ratio can be transferred only when the corresponding angle and similarity conditions hold.' }
+    ]
+  }, {
     title: 'Unit Circle Evaluation',
     problem: 'Find $\\sin(\\frac{5\\pi}{6})$ and $\\cos(\\frac{7\\pi}{4})$.',
     steps: [
@@ -304,6 +320,7 @@ topics: [
     }
     ],
   freeResponse: [
+    { difficulty: 'medium', question: 'A right triangle has an opposite leg of 6 cm and a hypotenuse of 10 cm for angle $\\theta$. A similar triangle has the corresponding hypotenuse 25 cm. Find the corresponding opposite leg in centimeters.', accept: [15], placeholder: 'Length in centimeters', hint: '<p>Keep the ratio of corresponding opposite side to hypotenuse the same.</p>', explanation: '$x/25=6/10$, so $x=25(6/10)=15$ cm. Both triangles have the same sine for the corresponding angle.' },
     { difficulty: 'easy', question: '$\\sin(\\frac{\\pi}{6}) =$?', accept: ['1/2', '0.5'], placeholder: 'e.g. 1/2', explanation: '$\\sin(30°) = \\frac{1}{2}$.' },
     { difficulty: 'easy', question: '$\\cos(0) =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Point $(1,0)$ on unit circle.' },
     { difficulty: 'easy', question: '$\\tan(\\frac{\\pi}{4}) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\sin/\\cos = 1$.' },
@@ -671,8 +688,8 @@ topics: [
     <p>Use when you have: <strong>SAS</strong> (two sides + included angle) or <strong>SSS</strong> (all three sides, to find angles).</p>
     ${WHY('Why the Law of Cosines works', '<p>Place $C$ at $(0,0)$, $B$ at $(a,0)$, and $A$ at $(b\\cos C,b\\sin C)$. The squared distance between $A$ and $B$ is $c^2=(a-b\\cos C)^2+(b\\sin C)^2$. Expand and use $\\sin^2C+\\cos^2C=1$ to obtain $c^2=a^2+b^2-2ab\\cos C$. The projection $b\\cos C$ becomes negative for an obtuse $C$, so the correction adds to $a^2+b^2$.</p>')}</div>
     <div class="callout callout-key"><h4>SSA can produce zero, one, or two triangles</h4>
-    <p>Given $A$, its opposite side $a$, and another side $b$, compute $q=b\\sin A/a$. If $q>1$, no triangle exists. If $0<q\\le1$, find $B_1=\\arcsin q$ and consider $B_2=180^\\circ-B_1$. Keep a candidate only if $A+B<180^\\circ$. When $B_1=B_2=90^\\circ$, count it once.</p>
-    <p>For an <strong>acute</strong> angle $A$, let $h=b\\sin A$: $a<h$ gives no triangle; $a=h$ gives one right triangle; $h<a<b$ gives two triangles; $a\\ge b$ gives one triangle. For a <strong>right or obtuse</strong> angle $A$, a triangle exists only when $a>b$, and that triangle is unique. At $a=b$ in this latter case, the remaining angle would be zero or negative.</p>
+    <p>Given $A$, its opposite side $a$, and another side $b$, compute $q=b\\sin A/a$. If $q>1$, no triangle exists. If $0< q\\le1$, find $B_1=\\arcsin q$ and consider $B_2=180^\\circ-B_1$. Keep a candidate only if $A+B<180^\\circ$. When $B_1=B_2=90^\\circ$, count it once.</p>
+    <p>For an <strong>acute</strong> angle $A$, let $h=b\\sin A$: $a< h$ gives no triangle; $a=h$ gives one right triangle; $h<a< b$ gives two triangles; $a\\ge b$ gives one triangle. For a <strong>right or obtuse</strong> angle $A$, a triangle exists only when $a>b$, and that triangle is unique. At $a=b$ in this latter case, the remaining angle would be zero or negative.</p>
     <p>The second candidate matters because $\\sin B=\\sin(180^\\circ-B)$. A calculator returns the acute candidate, so it cannot decide triangle uniqueness by itself.</p></div>
     <div class="callout callout-key"><h4>When to Use Which Law</h4>
     <ul>
