@@ -27,8 +27,10 @@ topics: [
     <p><strong>Why polynomials?</strong> Polynomials are the simplest class of functions beyond constants and lines. They model real phenomena: $h(t) = -16t^2 + v_0 t + h_0$ (projectile height), revenue = price times quantity, and area = length times width.</p>
     ${WHY('Why exponent rules?', '<p>Exponent rules are shortcuts derived from the definition. $x^3 \\cdot x^2 = (x \\cdot x \\cdot x)(x \\cdot x) = x^5 = x^{3+2}$. Once proven, these rules let us simplify without writing out all the factors.</p>')}
   ` },
-  hook: { html: `<div class="callout callout-puzzle"><h4> Puzzle: Area of a Garden</h4>
-    <p>A rectangular garden has length $(x + 3)$ meters and width $(x + 2)$ meters. What is its area? You need to multiply two binomials: $(x+3)(x+2)$. After this topic, you will know how.</p></div>` },
+  hook: { html: `<div class="callout callout-puzzle"><h4>Puzzle: The Garden You Can Cut Into Four Pieces</h4>
+    <p>A rectangular garden has length $(x + 3)$ meters and width $(x + 2)$ meters. What is its area?</p>
+    <p>Draw it: slice the length into $x$ and $3$, the width into $x$ and $2$. The garden falls into four rectangular patches with areas $x^2$, $2x$, $3x$, and $6$. Total: $x^2 + 5x + 6$.</p>
+    <p>You just multiplied two binomials geometrically. Every product rule in this topic (FOIL included) is this picture written in symbols: each term of one factor meets each term of the other exactly once, because each horizontal strip meets each vertical strip in exactly one patch.</p></div>` },
   formalDefinitions: [
       { term: 'Polynomial', symbol: '$p(x) = a_nx^n + a_{n-1}x^{n-1} + \\cdots + a_1x + a_0$', definition: 'A finite sum of terms of the form $a_kx^k$ where $k \\in \\mathbb{N} \\cup \\{0\\}$ and $a_k \\in \\mathbb{R}$. The degree is the highest power with nonzero coefficient.' },
       { term: 'Degree', symbol: '$\\deg(p)$', definition: 'The highest exponent appearing in the polynomial with a nonzero coefficient. $\\deg(3x^4 + x) = 4$. The zero polynomial has no defined degree.' },
@@ -36,9 +38,9 @@ topics: [
     ],
     mathGrammar: [
       { question: 'What does the exponent (the small raised number) mean?', answer: '$x^3$ means $x \\times x \\times x$ (multiply $x$ by itself 3 times). The exponent counts how many copies of the base you are multiplying together. $2^4 = 2 \\times 2 \\times 2 \\times 2 = 16$.' },
-      { question: 'Why does $x^0 = 1$?', answer: 'Follow the pattern: $x^3 = x \\cdot x \\cdot x$, $x^2 = x \\cdot x$, $x^1 = x$. Each time the exponent drops by 1, you divide by $x$. So $x^0 = x^1 \\div x = x \\div x = 1$. The pattern forces it. Math follows its own logic here, and $x^0 = 1$ is the only answer that keeps everything consistent.' },
+      { question: 'Why does $x^0 = 1$ when $x \\neq 0$?', answer: 'For nonzero $x$, the quotient rule gives $x^1 / x^1 = x^0 = 1$. The division in this argument requires $x \\neq 0$; it does not establish a value for $0^0$.' },
       { question: 'Why do exponents add when you multiply? ($x^a \\cdot x^b = x^{a+b}$)', answer: '$x^2 \\cdot x^3 = (x \\cdot x) \\cdot (x \\cdot x \\cdot x) = x^5$. You are just counting the total number of $x$\'s being multiplied. Two copies times three copies equals five copies.' },
-      { question: 'What is a square root and why does it exist?', answer: '$\\sqrt{x}$ asks: "What number, multiplied by itself, gives $x$?" $\\sqrt{9} = 3$ because $3 \\times 3 = 9$. It reverses what squaring does. Squaring makes things bigger; the square root brings them back. We need it to reverse the operation $x^2$, just as subtraction reverses addition.' }
+      { question: 'What is a square root and when does it reverse squaring?', answer: 'For a real input $x \\geq 0$, $\\sqrt{x}$ is the unique nonnegative number whose square is $x$. Both $3$ and $-3$ square to $9$, but $\\sqrt{9}=3$. Thus $\\sqrt{x^2}=|x|$: squaring is inverted by the principal square root only when the original input is restricted to $x \\geq 0$. Squaring a number between 0 and 1 makes it smaller, so it does not always make a number bigger.' }
     ],
     concept: { html: `
     <div class="callout callout-key"><h4>Exponent Rules</h4>
@@ -193,25 +195,24 @@ topics: [
     concept: { html: `
 
 <div class="math-diagram">
-<svg viewBox="0 0 340 200" width="340" height="200" xmlns="http://www.w3.org/2000/svg">
-  <rect x="40" y="40" width="120" height="80" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="2"/>
-  <rect x="160" y="40" width="80" height="80" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2"/>
-  <text x="100" y="85" fill="#3b82f6" font-size="14" text-anchor="middle" font-family="Inter,sans-serif">x²</text>
-  <text x="200" y="85" fill="#10b981" font-size="14" text-anchor="middle" font-family="Inter,sans-serif">3x</text>
-  <rect x="40" y="120" width="120" height="50" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="2"/>
-  <rect x="160" y="120" width="80" height="50" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="100" y="150" fill="#f59e0b" font-size="14" text-anchor="middle" font-family="Inter,sans-serif">2x</text>
-  <text x="200" y="150" fill="#8b5cf6" font-size="14" text-anchor="middle" font-family="Inter,sans-serif">6</text>
+<svg viewBox="0 0 380 230" width="380" height="230" xmlns="http://www.w3.org/2000/svg">
+  <rect x="40" y="40" width="120" height="120" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="160" y="40" width="80" height="120" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2"/>
+  <text x="100" y="105" fill="#3b82f6" font-size="14" text-anchor="middle" font-family="Inter,sans-serif">x²</text>
+  <text x="200" y="105" fill="#10b981" font-size="14" text-anchor="middle" font-family="Inter,sans-serif">3x</text>
+  <rect x="40" y="160" width="120" height="53.3333" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="160" y="160" width="80" height="53.3333" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="100" y="192" fill="#f59e0b" font-size="14" text-anchor="middle" font-family="Inter,sans-serif">2x</text>
+  <text x="200" y="192" fill="#8b5cf6" font-size="14" text-anchor="middle" font-family="Inter,sans-serif">6</text>
   <text x="100" y="30" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">x</text>
   <text x="200" y="30" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">3</text>
-  <text x="25" y="85" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">x</text>
-  <text x="25" y="150" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">2</text>
-  <text x="280" y="60" fill="#e2e8f0" font-size="11" font-family="Inter,sans-serif">(x+3)(x+2)</text>
-  <text x="280" y="80" fill="#94a3b8" font-size="11" font-family="Inter,sans-serif">= x²+5x+6</text>
-  <text x="135" y="188" fill="#e2e8f0" font-size="11" text-anchor="middle" font-family="Inter,sans-serif">Area model: factoring = finding rectangle dimensions</text>
+  <text x="25" y="105" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">x</text>
+  <text x="25" y="192" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">2</text>
+  <text x="260" y="85" fill="#e2e8f0" font-size="11" font-family="Inter,sans-serif">(x+3)(x+2)</text>
+  <text x="260" y="105" fill="#94a3b8" font-size="11" font-family="Inter,sans-serif">= x²+5x+6</text>
 </svg>
 </div>
-<p class="math-diagram-label">Area model: x² + 5x + 6 = (x+3)(x+2). Each cell is a term of the product.</p>
+<p class="math-diagram-label">Area model: x² + 5x + 6 = (x+3)(x+2). Each cell is a term of the product. The picture uses positive lengths; the algebraic identity holds for every real x.</p>
 
     <div class="callout callout-key"><h4>Factoring Strategy (Always Follow This Order)</h4>
     <ol>
@@ -438,7 +439,7 @@ topics: [
     { difficulty: 'hard', question: 'Solve $x^2 - 4x - 5 = 0$ by factoring. Solutions? Write as "a, b":', accept: ['5, -1', '-1, 5', '5,-1', '-1,5'], placeholder: 'e.g. 5, -1', explanation: '$(x-5)(x+1) = 0$. $x = 5$ or $x = -1$.' },
     { difficulty: 'easy', question: 'Simplify: $\\frac{x^2}{x} =$?', accept: ['x'], placeholder: 'Expression', explanation: '$x^{2-1} = x$.' },
     { difficulty: 'medium', question: 'What value of $x$ makes $\\frac{5}{x-3}$ undefined?', accept: [3, '3'], placeholder: 'Number', explanation: 'Denominator = 0 when $x = 3$. Division by zero is undefined.' },
-    { difficulty: 'hard', question: 'Solve: $\\frac{2}{x} + \\frac{3}{x+1} = 1$. $x =$?', accept: ['2, -1', '2,-1'], placeholder: 'Solutions', explanation: 'Multiply by $x(x+1)$: $2(x+1) + 3x = x(x+1)$. $5x + 2 = x^2 + x$. $x^2 - 4x - 2 = 0$... Actually: $2x+2+3x = x^2+x$, $5x+2=x^2+x$, $x^2-4x-2=0$...' },
+    { difficulty: 'hard', question: 'Solve $\\frac{2}{x} + \\frac{3}{x+1} = 1$, then enter the sum of its real solutions.', accept: [4], placeholder: 'Sum of the solutions', hint: '<p>Record the forbidden denominator values, clear denominators, and use the quadratic formula.</p>', explanation: 'The domain excludes $x=0$ and $x=-1$. Multiplying by $x(x+1)$ gives $2(x+1)+3x=x(x+1)$, so $x^2-4x-2=0$. The quadratic formula gives $x=2\\pm\\sqrt6$. Both roots are allowed, and their sum is $4$.', solution: 'For $x\\neq0,-1$, clear denominators: $2(x+1)+3x=x(x+1)$. Rearrange to $x^2-4x-2=0$, then solve to obtain $x=2\\pm\\sqrt6$. Neither root is $0$ or $-1$, so both satisfy the original equation. Their sum is $4$.' },
     { difficulty: 'medium', question: 'Simplify: $\\frac{x^2 - 1}{x + 1} =$?', accept: ['x-1', 'x - 1'], placeholder: 'Simplified', explanation: '$\\frac{(x-1)(x+1)}{x+1} = x - 1$ (for $x \\neq -1$).' },
     { difficulty: 'easy', question: 'A rational expression is undefined when the denominator equals:', accept: [0, '0', 'zero'], placeholder: 'Value', explanation: 'Division by zero is undefined.' },
     { difficulty: 'hard', question: 'Find vertical asymptote: $f(x) = \\frac{1}{x+2}$:', accept: ['x = -2', 'x=-2', '-2'], placeholder: 'x = ?', explanation: 'Set denominator = 0: $x + 2 = 0$, $x = -2$.' },

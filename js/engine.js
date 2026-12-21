@@ -11,13 +11,132 @@ const MathEngine = (() => {
   let modules = [];
   let progress = {};
   const backgroundTabState = {};
+  const graphCalculators = new Map();
+  let viewRevision = 0;
+  let dailySession = null;
+
+  function disposeVisualizations() {
+    viewRevision++;
+    graphCalculators.forEach(calc => calc.destroy());
+    graphCalculators.clear();
+    if (typeof Viz !== 'undefined' && Viz.destroyAll) Viz.destroyAll();
+  }
 
   /* ---- Constants ---- */
   const STORAGE_KEY = 'math_hero_progress';
   const GAME_STATE_STORAGE_KEY = 'math_hero_game_state';
   const STREAK_STORAGE_KEY = 'math_hero_streak';
+  const TELEMETRY_STORAGE_KEY = 'math_hero_telemetry';
+  const ENGAGEMENT_STORAGE_KEY = 'math_hero_engagement';
   const THEME_STORAGE_KEY = 'math_projekt_theme';
+  const SIDEBAR_COLLAPSED_KEY = 'math_projekt_sidebar_collapsed';
+  const OPEN_CATEGORIES_KEY = 'math_projekt_open_categories';
+  const MODULE_CATEGORIES = [
+    {
+      id: 'core-math',
+      title: 'Core Mathematics',
+      description: 'Foundations, meaning, algebra, geometry, precalculus, and trigonometry.',
+      moduleIds: ['foundations', 'mathematical-meaning', 'beginning-algebra', 'geometry', 'intermediate-algebra', 'algebra-advanced', 'precalculus', 'trigonometry']
+    },
+    {
+      id: 'calculus-prob',
+      title: 'Calculus & Probability',
+      description: 'Limits, differentiation, integration, series, multivariable calculus, and inference.',
+      moduleIds: ['calculus-1', 'calculus1', 'calculus-2', 'calculus2', 'calculus-3', 'calculus3', 'probability-statistics']
+    },
+    {
+      id: 'physics',
+      title: 'Theoretical Physics (Landau Prep)',
+      description: 'Mathematical methods, mechanics, fields, relativity, quantum theory, continuum, and kinetics.',
+      moduleIds: ['landau-math', 'landau-math-methods', 'landau-mechanics', 'landau-analytical-mechanics', 'landau-fields-relativity', 'landau-advanced-fields', 'landau-gravity', 'landau-quantum-statistical', 'landau-advanced-quantum', 'landau-quantum-methods', 'landau-continuum-kinetics', 'landau-advanced-kinetics']
+    },
+    {
+      id: 'quant-finance',
+      title: 'Quantitative Finance & Stochastic Modeling',
+      description: 'Inference, time series, optimization, Monte Carlo, pricing, risk sizing, and ML rigor.',
+      moduleIds: ['quant-stochastic', 'quant-ml-risk']
+    },
+    {
+      id: 'test-prep',
+      title: 'Exam Prep & Strategy (GRE)',
+      description: 'Quantitative reasoning formats, timing strategies, and cross-topic transfer drills.',
+      moduleIds: ['gre-quant']
+    }
+  ];
+  let openCategories = null;
   const EXPORT_SCHEMA_VERSION = 1;
+  const engineHintUsed = new Set();
+  const engineViewStart = new Map();
+  let seasonalSession = null;
+
+  function escHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escJsArg(value) {
+    return String(value == null ? '' : value)
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/\r/g, '\\r')
+      .replace(/\n/g, '\\n')
+      .replace(/</g, '\\x3c')
+      .replace(/>/g, '\\x3e')
+      .replace(/"/g, '&quot;');
+  }
+
+  function markEngineCardShown(cardId) {
+    if (cardId && !engineViewStart.has(cardId)) engineViewStart.set(cardId, Date.now());
+  }
+
+  function getEngineLatencyMs(cardId) {
+    const start = engineViewStart.get(cardId);
+    return typeof start === 'number' ? Math.max(0, Date.now() - start) : null;
+  }
+
+  function renderConfidenceHtml(cardId) {
+    if (window.EngagementEngine && typeof EngagementEngine.renderConfidenceBar === 'function') {
+      return EngagementEngine.renderConfidenceBar(cardId);
+    }
+    return '';
+  }
+
+  function consumeConfidence(cardId) {
+    if (!window.EngagementEngine) return null;
+    const raw = typeof EngagementEngine.getConfidence === 'function'
+      ? EngagementEngine.getConfidence(cardId)
+      : null;
+    if (typeof EngagementEngine.clearConfidence === 'function') {
+      EngagementEngine.clearConfidence(cardId);
+    }
+    return (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw <= 3) ? raw : null;
+  }
+
+  function recordEngineTelemetry(payload) {
+    if (window.TelemetryAdaptive && typeof TelemetryAdaptive.recordAttempt === 'function') {
+      TelemetryAdaptive.recordAttempt(payload);
+    }
+  }
+
+  function evaluateEngineBonus({ moduleId, topicId, field, difficulty, hintUsed, isRecovery }) {
+    if (!window.EngagementEngine || typeof EngagementEngine.evaluateBonus !== 'function') return;
+    const res = EngagementEngine.evaluateBonus({
+      moduleId,
+      topicId,
+      field,
+      difficulty: difficulty || 'medium',
+      correct: true,
+      hintUsed: !!hintUsed,
+      isRecovery: !!isRecovery
+    });
+    if (res && res.bonus && res.message && typeof GameState.showGameToast === 'function') {
+      GameState.showGameToast(res.message, 'bonus');
+    }
+  }
 
   /* ============================================================
      INITIALIZATION
@@ -27,6 +146,9 @@ const MathEngine = (() => {
     loadProgress();
     collectModules();
     GameState.init();
+    if (window.ReviewEngine) ReviewEngine.init();
+    if (window.TelemetryAdaptive && typeof TelemetryAdaptive.init === 'function') TelemetryAdaptive.init();
+    if (window.EngagementEngine && typeof EngagementEngine.init === 'function') EngagementEngine.init();
     renderSidebar();
     renderWelcome();
     setupGlobalListeners();
@@ -38,7 +160,8 @@ const MathEngine = (() => {
       const stored = localStorage.getItem(THEME_STORAGE_KEY);
       if (stored === 'dark' || stored === 'light') return stored;
     } catch (e) { /* silent */ }
-    return 'light';
+    /* Default to dark; light stays one click away and persists. */
+    return 'dark';
   }
 
   function applyTheme(theme) {
@@ -65,6 +188,10 @@ const MathEngine = (() => {
       localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     } catch (e) { /* silent */ }
     applyTheme(nextTheme);
+    /* Refresh figures without replacing inputs, feedback, or graph edits. */
+    if (typeof Viz !== 'undefined' && Viz.redrawAll) Viz.redrawAll();
+    graphCalculators.forEach(calc => calc.updateSettings({ invertedColors: nextTheme === 'dark' }));
+    initializeIntuitionLabs();
   }
 
   function collectModules() {
@@ -163,9 +290,10 @@ const MathEngine = (() => {
       'currentSessionCorrect',
       'currentSessionAttempted',
       'currentStreak',
-      'bestStreak'
+      'bestStreak',
+      'masterySchemaVersion'
     ];
-    const objectFields = ['achievements', 'dailyChallengeCompleted', 'modeStats', 'topicMastery'];
+    const objectFields = ['achievements', 'dailyChallengeCompleted', 'modeStats', 'topicMastery', 'legacyTopicMastery'];
     const expectedFields = [...numberFields, ...objectFields, 'lastActiveDate'];
     if (!expectedFields.some(field => Object.prototype.hasOwnProperty.call(value, field))) return false;
     if (value.lastActiveDate !== null
@@ -192,15 +320,29 @@ const MathEngine = (() => {
   }
 
   function buildProgressExport() {
+    const storage = {
+      [STORAGE_KEY]: progress,
+      [GAME_STATE_STORAGE_KEY]: GameState.getState(),
+      [STREAK_STORAGE_KEY]: readStoredJson(STREAK_STORAGE_KEY, null),
+      'math_hero_srs': window.ReviewEngine ? ReviewEngine.exportData() : null
+    };
+    if (window.TelemetryAdaptive && typeof TelemetryAdaptive.exportData === 'function') {
+      storage[TELEMETRY_STORAGE_KEY] = TelemetryAdaptive.exportData();
+    } else {
+      const savedTelemetry = readStoredJson(TELEMETRY_STORAGE_KEY, null);
+      if (savedTelemetry !== null) storage[TELEMETRY_STORAGE_KEY] = savedTelemetry;
+    }
+    if (window.EngagementEngine && typeof EngagementEngine.exportData === 'function') {
+      storage[ENGAGEMENT_STORAGE_KEY] = EngagementEngine.exportData();
+    } else {
+      const savedEngagement = readStoredJson(ENGAGEMENT_STORAGE_KEY, null);
+      if (savedEngagement !== null) storage[ENGAGEMENT_STORAGE_KEY] = savedEngagement;
+    }
     return {
       app: 'Math Projekt',
       schemaVersion: EXPORT_SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
-      storage: {
-        [STORAGE_KEY]: progress,
-        [GAME_STATE_STORAGE_KEY]: GameState.getState(),
-        [STREAK_STORAGE_KEY]: readStoredJson(STREAK_STORAGE_KEY, null)
-      }
+      storage
     };
   }
 
@@ -229,6 +371,7 @@ const MathEngine = (() => {
         <div class="progress-tools-actions">
           <button class="mark-complete-btn" type="button" onclick="MathEngine.exportProgressFile()">Export Progress</button>
           <button class="nav-btn primary" type="button" onclick="MathEngine.openImportProgressDialog()">Import Progress</button>
+          <button class="nav-btn" type="button" onclick="MathEngine.clearLocalTelemetry()">Clear Local Telemetry</button>
           <input id="progress-import-input" class="progress-import-input" type="file" accept="application/json,.json"
             onchange="MathEngine.importProgressFile(this.files[0]); this.value = ''">
         </div>
@@ -306,6 +449,21 @@ const MathEngine = (() => {
       showToast('Import failed. Streak progress has an invalid format.');
       return;
     }
+    const importedSrs = storage['math_hero_srs'];
+    if (importedSrs !== undefined && importedSrs !== null && (!isPlainObject(importedSrs) || !isPlainObject(importedSrs.items))) {
+      showToast('Import failed. Review schedule has an invalid format.');
+      return;
+    }
+    const importedTelemetry = storage[TELEMETRY_STORAGE_KEY];
+    if (importedTelemetry !== undefined && importedTelemetry !== null && !isPlainObject(importedTelemetry)) {
+      showToast('Import failed. Local telemetry data has an invalid format.');
+      return;
+    }
+    const importedEngagement = storage[ENGAGEMENT_STORAGE_KEY];
+    if (importedEngagement !== undefined && importedEngagement !== null && !isPlainObject(importedEngagement)) {
+      showToast('Import failed. Engagement data has an invalid format.');
+      return;
+    }
 
     try {
       if (importedProgress) {
@@ -319,6 +477,24 @@ const MathEngine = (() => {
       if (importedStreak !== undefined) {
         if (importedStreak === null) localStorage.removeItem(STREAK_STORAGE_KEY);
         else localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(importedStreak));
+      }
+      if (importedSrs && window.ReviewEngine) {
+        localStorage.setItem('math_hero_srs', JSON.stringify(importedSrs));
+        ReviewEngine.load();
+      }
+      if (importedTelemetry) {
+        if (window.TelemetryAdaptive && typeof TelemetryAdaptive.importData === 'function') {
+          TelemetryAdaptive.importData(importedTelemetry);
+        } else {
+          localStorage.setItem(TELEMETRY_STORAGE_KEY, JSON.stringify(importedTelemetry));
+        }
+      }
+      if (importedEngagement) {
+        if (window.EngagementEngine && typeof EngagementEngine.importData === 'function') {
+          EngagementEngine.importData(importedEngagement);
+        } else {
+          localStorage.setItem(ENGAGEMENT_STORAGE_KEY, JSON.stringify(importedEngagement));
+        }
       }
       closeProgressTools();
       updateProgressBar();
@@ -334,49 +510,161 @@ const MathEngine = (() => {
   /* ============================================================
      SIDEBAR NAVIGATION
      ============================================================ */
+  function getOpenCategories() {
+    if (openCategories) return openCategories;
+    openCategories = new Set(['core-math', 'additional']);
+    try {
+      const saved = JSON.parse(localStorage.getItem(OPEN_CATEGORIES_KEY) || 'null');
+      if (Array.isArray(saved)) openCategories = new Set(saved);
+    } catch (e) { /* use default */ }
+    return openCategories;
+  }
+
+  function saveOpenCategories() {
+    try {
+      localStorage.setItem(OPEN_CATEGORIES_KEY, JSON.stringify([...getOpenCategories()]));
+    } catch (e) { /* silent */ }
+  }
+
+  function getCategoryForModule(moduleId) {
+    const found = MODULE_CATEGORIES.find(cat => cat.moduleIds.includes(moduleId));
+    return found ? found.id : 'additional';
+  }
+
+  function groupModulesByCategory() {
+    const groups = MODULE_CATEGORIES.map(cat => ({ ...cat, modules: [] }));
+    const extra = { id: 'additional', title: 'Additional Topics', description: 'Supplementary modules.', modules: [] };
+    modules.forEach((mod, idx) => {
+      const entry = { mod, globalIndex: idx };
+      const group = groups.find(g => g.moduleIds.includes(mod.id));
+      if (group) group.modules.push(entry);
+      else extra.modules.push(entry);
+    });
+    if (extra.modules.length) groups.push(extra);
+    return groups.filter(g => g.modules.length > 0);
+  }
+
+  function toggleCategory(catId) {
+    const open = getOpenCategories();
+    if (open.has(catId)) open.delete(catId);
+    else open.add(catId);
+    saveOpenCategories();
+    renderSidebar();
+  }
+
+  function initSidebarState() {
+    const app = document.querySelector?.('.app-container');
+    if (!app || !app.classList) return;
+    let collapsed = false;
+    try {
+      collapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+    } catch (e) { /* default expanded */ }
+    app.classList.toggle('sidebar-collapsed', collapsed);
+    const btn = document.getElementById('hamburger-btn');
+    if (btn && typeof btn.setAttribute === 'function') {
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+  }
+
+  function toggleSidebarCollapse() {
+    closeMobileSidebar();
+    const app = document.querySelector?.('.app-container');
+    if (!app || !app.classList) return;
+    const collapsed = app.classList.toggle('sidebar-collapsed');
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed));
+    } catch (e) { /* silent */ }
+    const btn = document.getElementById('hamburger-btn');
+    if (btn && typeof btn.setAttribute === 'function') {
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+  }
+
   function renderSidebar() {
     const nav = document.getElementById('sidebar-nav');
     if (!nav) return;
     nav.innerHTML = '';
 
-    modules.forEach((mod, idx) => {
-      const isExpanded = currentModule === mod.id;
-      const div = document.createElement('div');
-      div.className = `nav-module${isExpanded ? ' expanded' : ''}`;
-      div.dataset.moduleId = mod.id;
+    const open = getOpenCategories();
+    if (currentModule) open.add(getCategoryForModule(currentModule));
+    const groups = groupModulesByCategory();
 
-      const header = document.createElement('div');
-      header.className = 'nav-module-header';
-      header.innerHTML = `
-        <span class="module-number">M${idx + 1}</span>
-        <span class="module-title">${mod.title}</span>
-        <span class="module-chevron" aria-hidden="true"></span>
+    groups.forEach(group => {
+      const catExpanded = open.has(group.id);
+      let catDone = 0, catTotal = 0;
+      group.modules.forEach(({ mod }) => {
+        const stats = getModuleStats(mod.id);
+        catDone += stats.done;
+        catTotal += stats.total;
+      });
+
+      const catEl = document.createElement('div');
+      catEl.className = `nav-category${catExpanded ? ' expanded' : ''}`;
+      catEl.dataset.categoryId = group.id;
+
+      const catHeader = document.createElement('button');
+      catHeader.type = 'button';
+      catHeader.className = 'nav-category-header';
+      if (typeof catHeader.setAttribute === 'function') catHeader.setAttribute('aria-expanded', catExpanded ? 'true' : 'false');
+      catHeader.innerHTML = `
+        <span class="nav-category-title">${group.title}</span>
+        <span class="nav-category-count">${catDone}/${catTotal}</span>
+        <span class="nav-category-chevron" aria-hidden="true"></span>
       `;
-      header.addEventListener('click', () => {
-        div.classList.toggle('expanded');
+      catHeader.addEventListener('click', () => {
+        const nowOpen = catEl.classList.toggle('expanded');
+        if (typeof catHeader.setAttribute === 'function') catHeader.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+        if (nowOpen) getOpenCategories().add(group.id);
+        else getOpenCategories().delete(group.id);
+        saveOpenCategories();
       });
-      div.appendChild(header);
+      catEl.appendChild(catHeader);
 
-      const topicList = document.createElement('div');
-      topicList.className = 'nav-topics';
-      mod.topics.forEach(topic => {
-        const isActive = currentModule === mod.id && currentTopic === topic.id;
-        const completed = isTopicComplete(mod.id, topic.id);
-        const mastery = GameState.getTopicMastery(topic.id);
-        const topicEl = document.createElement('div');
-        topicEl.className = `nav-topic${isActive ? ' active' : ''}`;
-        topicEl.innerHTML = `
-          <span class="topic-status${completed ? ' completed' : ''}">${completed ? '' : mastery.score > 0 ? Math.round(mastery.score) + '%' : ''}</span>
-          <span>${topic.title}</span>
+      const modContainer = document.createElement('div');
+      modContainer.className = 'nav-category-modules';
+
+      group.modules.forEach(({ mod, globalIndex }) => {
+        const isExpanded = currentModule === mod.id;
+        const div = document.createElement('div');
+        div.className = `nav-module${isExpanded ? ' expanded' : ''}`;
+        div.dataset.moduleId = mod.id;
+
+        const header = document.createElement('div');
+        header.className = 'nav-module-header';
+        header.innerHTML = `
+          <span class="module-number">M${globalIndex + 1}</span>
+          <span class="module-title">${mod.title}</span>
+          <span class="module-chevron" aria-hidden="true"></span>
         `;
-        topicEl.addEventListener('click', () => {
-          navigateTo(mod.id, topic.id);
-          closeMobileSidebar();
+        header.addEventListener('click', () => {
+          div.classList.toggle('expanded');
         });
-        topicList.appendChild(topicEl);
+        div.appendChild(header);
+
+        const topicList = document.createElement('div');
+        topicList.className = 'nav-topics';
+        mod.topics.forEach(topic => {
+          const isActive = currentModule === mod.id && currentTopic === topic.id;
+          const completed = isTopicComplete(mod.id, topic.id);
+          const mastery = GameState.getTopicMastery(topic.id, mod.id);
+          const topicEl = document.createElement('div');
+          topicEl.className = `nav-topic${isActive ? ' active' : ''}`;
+          topicEl.innerHTML = `
+            <span class="topic-status${completed ? ' completed' : ''}">${completed ? '' : mastery.score > 0 ? Math.round(mastery.score) + '%' : ''}</span>
+            <span>${topic.title}</span>
+          `;
+          topicEl.addEventListener('click', () => {
+            navigateTo(mod.id, topic.id);
+            closeMobileSidebar();
+          });
+          topicList.appendChild(topicEl);
+        });
+        div.appendChild(topicList);
+        modContainer.appendChild(div);
       });
-      div.appendChild(topicList);
-      nav.appendChild(div);
+
+      catEl.appendChild(modContainer);
+      nav.appendChild(catEl);
     });
   }
 
@@ -431,7 +719,13 @@ const MathEngine = (() => {
     let html = `
       <div class="welcome-screen">
         <h2>Mathematics</h2>
-        <p class="tagline">From counting to calculus. Every concept explained from first principles.</p>
+        <p class="tagline">Build mathematical foundations and connect them to models in physics.</p>
+        <section class="phase-section" aria-labelledby="path-entry-title">
+          <div class="phase-label concept">Explore the connections</div>
+          <h3 id="path-entry-title">A path from arithmetic to theoretical physics</h3>
+          <p>See how ideas build on each other, then choose a starting point that fits what you already know.</p>
+          <button type="button" class="nav-btn primary" onclick="MathEngine.showLearningPath()">Explore the learning path</button>
+        </section>
 
         <!-- Getting Started Guide -->
         <div class="welcome-guide">
@@ -442,20 +736,20 @@ const MathEngine = (() => {
           <div class="guide-body">
             <div class="guide-section">
               <h4>What is mathematics?</h4>
-              <p>Mathematics is the study of patterns, quantities, and structures. It begins with counting objects (1, 2, 3...) and builds upward: addition combines groups, multiplication repeats addition, algebra uses letters as placeholders for unknown numbers, and calculus measures change. Every topic on this platform grows from these foundations. If you can count to ten, you have everything you need to start.</p>
+              <p>Mathematics studies patterns, quantities, and structures. Addition can combine quantities; multiplication can count equal groups or scale a quantity. Algebra expresses relationships between values, and calculus studies limits, change, and accumulation. Begin with the foundations you need and return to them as new questions arise.</p>
             </div>
             <div class="guide-section">
               <h4>Mathematics is a language</h4>
-              <p>Mathematics has grammar, vocabulary, and syntax, like any formal language. The symbol $+$ tells the reader to combine. The symbol $=$ states equality between two expressions. A variable like $x$ represents a number that has not been identified yet. An equation is a sentence. A proof is a justified argument.</p>
-              <p>This platform treats mathematics as a language. Each Math Grammar block explains what a symbol means, why an operation exists, and when the operation applies. The goal is comprehension rather than memorization. Strong grammar lets learners build solutions to unfamiliar problems.</p>
+              <p>Mathematics has grammar, vocabulary, and syntax, like any formal language. The symbol $+$ can represent addition; $=$ states equality between two expressions. A variable such as $x$ may stand for an unknown, an input, or another object specified by context. An equation states a relationship. A proof is a justified argument.</p>
+              <p>Math Grammar blocks explain symbols, operations, and their conditions in selected topics. Use definitions alongside worked examples and practice to reason about unfamiliar problems.</p>
             </div>
             <div class="guide-section">
               <h4>Why study mathematics?</h4>
               <p>Mathematics trains a specific kind of thinking: identify the relevant quantities, remove irrelevant detail, define relationships, and reason precisely from those definitions. This skill transfers to engineering, medicine, finance, law, software, and research. The content matters because it builds a disciplined method for solving unfamiliar problems.</p>
             </div>
             <div class="guide-section">
-              <h4>You need zero prior knowledge</h4>
-              <p>Module 1 starts with the meaning of number and addition. Terms are defined before they carry technical weight. Formulas include reasoning, not only procedure. When a topic uses a concept from an earlier module, the topic recaps the needed definition at the top.</p>
+              <h4>Where to begin</h4>
+              <p>The foundations module starts with numbers and operations. Later lessons may assume earlier ideas. Use linked foundations and the learning path to revisit definitions or examples whenever a step feels unclear.</p>
             </div>
             <div class="guide-section">
               <h4>How each topic is organized</h4>
@@ -470,29 +764,8 @@ const MathEngine = (() => {
             </div>
             <div class="guide-section">
               <h4>Recommended path</h4>
-              <p>Start at Module 1 and work through in order. Each module builds on the one before it. The modules are:</p>
-              <ol>
-                <li><strong>Foundations</strong>: Numbers, arithmetic, sets, logic, proof</li>
-                <li><strong>Beginning Algebra</strong>: Variables, equations, inequalities</li>
-                <li><strong>Geometry</strong>: Points, lines, angles, triangles, circles</li>
-                <li><strong>Intermediate Algebra</strong>: Polynomials, factoring, rational expressions</li>
-                <li><strong>Advanced Algebra</strong>: Quadratics, exponentials, logarithms</li>
-                <li><strong>Precalculus</strong>: Functions, graphs, transformations</li>
-                <li><strong>Trigonometry</strong>: Angles, unit circle, identities</li>
-                <li><strong>Calculus 1A-1B</strong>: Limits, derivatives, applications</li>
-                <li><strong>Calculus 2A-2B</strong>: Integration, series, sequences</li>
-                <li><strong>Calculus 3A-3B</strong>: Vectors, multivariable functions, multiple integrals</li>
-                <li><strong>Probability &amp; Statistics</strong> : Counting, distributions, data analysis</li>
-              </ol>
-              <h4 style="margin-top: 1rem; color: var(--accent);">Planned Subjects</h4>
-              <p>Future modules may include:</p>
-              <ul>
-                <li><strong>Linear Algebra</strong>: vectors, matrices, eigenvalues, transformations</li>
-                <li><strong>Differential Equations</strong>: ODEs, systems, phase portraits</li>
-                <li><strong>Discrete Mathematics</strong>: logic, proofs, graph theory, combinatorics</li>
-                <li><strong>Number Theory</strong>: primes, modular arithmetic, cryptography</li>
-                <li><strong>Real Analysis</strong>: rigorous limits, continuity, measure theory</li>
-              </ul>
+              <p>Start with a foundation you want to strengthen, then follow connections to related ideas and applications. The learning path is a guide rather than a single mandatory order.</p>
+              <button type="button" class="nav-btn" onclick="MathEngine.showLearningPath()">Open the learning path</button>
               <p>Each topic has a Mark Complete button for progress tracking. Use the Progress tools to export or import saved progress.</p>
             </div>
             <div class="guide-section">
@@ -500,9 +773,9 @@ const MathEngine = (() => {
               <ul>
                 <li><strong>= </strong> means "equals" (the left side has the same value as the right)</li>
                 <li><strong>+ &minus; &times; &divide;</strong> are addition, subtraction, multiplication, division</li>
-                <li><strong>x, y, n</strong> are letters representing unknown numbers (variables)</li>
+                <li><strong>x, y, n</strong> are variables that may represent inputs, unknowns, or other quantities</li>
                 <li><strong>f(x)</strong> means "a function called f, applied to input x" (explained fully in Precalculus)</li>
-                <li>Anything else is defined the first time it appears</li>
+                <li>Check each topic's definitions and linked foundations for unfamiliar notation</li>
               </ul>
             </div>
           </div>
@@ -523,6 +796,14 @@ const MathEngine = (() => {
             <div class="xp-bar-fill-lg" style="width: ${GameState.getXPProgress()}%"></div>
           </div>
         </div>
+
+        ${renderRetentionStrip()}
+
+        ${renderStreakParachuteBar()}
+
+        ${renderTelemetryStrip()}
+
+        ${renderNextStepsSection()}
 
         <!-- Stats -->
         <div class="stats-dashboard">
@@ -560,6 +841,11 @@ const MathEngine = (() => {
 
         <!-- Game Actions -->
         <div class="game-actions">
+          <div class="game-action-btn review-action" onclick="MathEngine.showReviewSession()">
+
+            <div class="action-title">Review${(window.ReviewEngine && typeof ReviewEngine.getDueCount === 'function' && ReviewEngine.getDueCount() > 0) ? ` (${ReviewEngine.getDueCount()} due)` : ''}</div>
+            <div class="action-desc">Spaced retrieval that offsets forgetting. The heart of real learning.</div>
+          </div>
           <div class="game-action-btn" onclick="MathEngine.showDrillSelector()">
 
             <div class="action-title">Speed Drill</div>
@@ -585,67 +871,75 @@ const MathEngine = (() => {
             <div class="action-title">Mini Games</div>
             <div class="action-desc">Equation Balance, Pattern Finder, Expression Builder</div>
           </div>
+          <div class="game-action-btn" onclick="MathEngine.showLearningScience()">
+
+            <div class="action-title">How Learning Works</div>
+            <div class="action-desc">The evidence this app is built on: test, space, struggle</div>
+          </div>
+          ${window.EngagementEngine ? `
+          <div class="game-action-btn" onclick="MathEngine.showQuickSession()">
+            <div class="action-title">Quick 60s Session</div>
+            <div class="action-desc">Short, interleaved retrieval items with an honest stopping cue</div>
+          </div>` : ''}
+          ${window.SkillTree ? `
+          <div class="game-action-btn" onclick="MathEngine.showSkillTree()">
+            <div class="action-title">Skill Tree</div>
+            <div class="action-desc">Interactive mastery map across prerequisites and applications</div>
+          </div>` : ''}
+          ${renderSeasonActionCard()}
+          ${window.EngagementEngine ? `
+          <div class="game-action-btn" onclick="MathEngine.showSnapshotTools()">
+            <div class="action-title">Study Snapshot</div>
+            <div class="action-desc">Create or verify a local, checksum-protected progress code</div>
+          </div>` : ''}
+          ${window.MathGlossary ? `
+          <div class="game-action-btn" onclick="MathEngine.showGlossary()">
+            <div class="action-title">Glossary</div>
+            <div class="action-desc">Plain-English definitions, examples, and contrasts across every module</div>
+          </div>` : ''}
         </div>
 
-        <!-- Module Cards -->
-        <h3 style="text-align: left; margin-bottom: 16px; font-size: 20px;">Modules</h3>
-        <div class="module-cards">
+        <!-- Module Cards Grouped by Category -->
+        <h3 style="text-align: left; margin-bottom: 12px; font-size: 20px;">Modules by Category</h3>
     `;
 
-    modules.forEach(mod => {
-      const stats = getModuleStats(mod.id);
+    groupModulesByCategory().forEach(group => {
+      let groupDone = 0, groupTotal = 0;
+      group.modules.forEach(({ mod }) => {
+        const stats = getModuleStats(mod.id);
+        groupDone += stats.done;
+        groupTotal += stats.total;
+      });
       html += `
-        <div class="module-card" onclick="MathEngine.navigateTo('${mod.id}', '${mod.topics[0]?.id || ''}')">
-          <div class="card-number">Module ${modules.indexOf(mod) + 1}</div>
-          <h3>${mod.title}</h3>
-          <p>${mod.description}</p>
-          <div class="card-topics">${mod.topics.length} topics &middot; ${stats.done}/${stats.total} completed</div>
-        </div>
+        <section class="module-category-section" aria-label="${escHtml(group.title)}">
+          <div class="module-category-header">
+            <h4>${escHtml(group.title)}</h4>
+            <span class="module-category-meta">${group.modules.length} module${group.modules.length === 1 ? '' : 's'} &middot; ${groupDone}/${groupTotal} topics completed</span>
+          </div>
+          ${group.description ? `<p class="module-category-desc">${escHtml(group.description)}</p>` : ''}
+          <div class="module-cards">
       `;
+      group.modules.forEach(({ mod, globalIndex }) => {
+        const stats = getModuleStats(mod.id);
+        html += `
+          <div class="module-card" onclick="MathEngine.navigateTo('${mod.id}', '${mod.topics[0]?.id || ''}')">
+            <div class="card-number">Module ${globalIndex + 1}</div>
+            <h3>${mod.title}</h3>
+            <p>${mod.description}</p>
+            <div class="card-topics">${mod.topics.length} topics &middot; ${stats.done}/${stats.total} completed</div>
+          </div>
+        `;
+      });
+      html += `</div></section>`;
     });
 
-    html += `</div>
-
-        <!-- Planned Subjects -->
-        <div class="coming-soon-section">
-          <h3>Planned Subjects</h3>
-          <p>The following subjects are candidates for later modules:</p>
-          <div class="coming-soon-grid">
-            <div class="coming-soon-card">
-
-              <h4>Linear Algebra</h4>
-              <p>Vectors, matrices, eigenvalues, linear transformations, and systems of equations in higher dimensions.</p>
-            </div>
-            <div class="coming-soon-card">
-
-              <h4>Differential Equations</h4>
-              <p>Ordinary and partial differential equations. Modeling growth, decay, oscillation, and diffusion.</p>
-            </div>
-            <div class="coming-soon-card">
-
-              <h4>Number Theory</h4>
-              <p>Prime numbers, divisibility, modular arithmetic, and cryptography foundations.</p>
-            </div>
-            <div class="coming-soon-card">
-
-              <h4>Discrete Mathematics</h4>
-              <p>Logic, sets, graph theory, combinatorics, and the mathematics behind computer science.</p>
-            </div>
-            <div class="coming-soon-card">
-
-              <h4>Abstract Algebra</h4>
-              <p>Groups, rings, and fields. These structures explain symmetry, operations, and equation behavior.</p>
-            </div>
-            <div class="coming-soon-card">
-
-              <h4>Real Analysis</h4>
-              <p>Rigorous foundations of calculus. Sequences, series, continuity, and measure theory.</p>
-            </div>
-          </div>
-        </div>
+    html += `
 
     </div>`;
+    disposeVisualizations();
     content.innerHTML = html;
+    resetMathFlags();
+    renderAllMath();
   }
 
   function getModuleStats(moduleId) {
@@ -669,6 +963,7 @@ const MathEngine = (() => {
     const content = document.getElementById('content-inner');
     const breadcrumbs = document.getElementById('breadcrumbs');
     if (breadcrumbs) breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">Speed Drill</span>';
+    disposeVisualizations();
     content.innerHTML = SpeedDrill.renderDrillSelector();
     setTimeout(renderAllMath, 100);
   }
@@ -696,7 +991,8 @@ const MathEngine = (() => {
     modules.forEach(m => m.topics.forEach(t => allTopics.push({ mod: m, topic: t })));
 
     if (allTopics.length === 0) {
-      content.innerHTML = '<p>No topics available yet.</p>';
+      disposeVisualizations();
+    content.innerHTML = '<p>No topics available yet.</p>';
       return;
     }
 
@@ -707,10 +1003,10 @@ const MathEngine = (() => {
       const topic = topicData.topic;
       if (topic.exercises && topic.exercises.length > 0) {
         const ex = topic.exercises[(seed + i * 13) % topic.exercises.length];
-        problems.push({ ...ex, topicTitle: topic.title, topicId: topic.id });
+        problems.push({ ...ex, topicTitle: topic.title, topicId: topic.id, moduleId: topicData.mod.id });
       } else if (topic.freeResponse && topic.freeResponse.length > 0) {
         const fr = topic.freeResponse[(seed + i * 13) % topic.freeResponse.length];
-        problems.push({ ...fr, type: 'free', topicTitle: topic.title, topicId: topic.id });
+        problems.push({ ...fr, type: 'free', topicTitle: topic.title, topicId: topic.id, moduleId: topicData.mod.id });
       }
     }
 
@@ -724,12 +1020,15 @@ const MathEngine = (() => {
     `;
 
     const dcId = 'dc';
-    let correctCount = 0;
+    // A new mount gets unique card IDs, so a delayed action from an old view
+    // cannot submit the replacement card at the same index.
+    const challengeRevision = viewRevision + 1;
 
     problems.forEach((prob, idx) => {
-      const exId = `${dcId}-${idx}`;
+      const exId = `${dcId}-${challengeRevision}-${idx}`;
+      prob.cardId = exId;
       html += `
-        <div class="exercise-card" id="${exId}" style="text-align:left;">
+        <div class="exercise-card" id="${exId}" data-module-id="${prob.moduleId}" style="text-align:left;">
           <div class="exercise-header">
             <span class="exercise-badge ${prob.difficulty || 'medium'}">${prob.difficulty || 'medium'}</span>
             <span class="exercise-number">${prob.topicTitle}</span>
@@ -779,12 +1078,14 @@ const MathEngine = (() => {
         </div>
         <div class="exercise-feedback correct-feedback" id="${dcId}-complete" style="margin-top:24px;">
           <h4>Daily Challenge Complete</h4>
-          <p>+100 XP earned. Come back tomorrow for another challenge.</p>
+          <p id="dc-complete-text"></p>
         </div>
       </div>
     `;
 
+    disposeVisualizations();
     content.innerHTML = html;
+    dailySession = { revision: viewRevision, problems, solved: new Set(), completed: false };
 
     // Store problems for checking
     window._dailyProblems = problems;
@@ -795,37 +1096,558 @@ const MathEngine = (() => {
   }
 
   function checkDailyProblem(exId, idx) {
-    const prob = window._dailyProblems?.[idx];
-    if (!prob) return;
+    const daily = getDailyCard(exId, idx);
+    if (!daily) return;
+    const { prob, card, session } = daily;
 
     if (prob.type === 'free') {
       const input = document.getElementById(`${exId}-input`);
-      if (!input) return;
+      if (!input || input.disabled || card.dataset.checking === 'true') return;
       const userAnswer = input.value.trim();
       if (!userAnswer) return;
-      const isCorrect = ProblemEngine.checkAnswer(userAnswer, prob.accept, prob.type);
+      card.dataset.checking = 'true';
+      input.disabled = true;
+      card.querySelectorAll('button').forEach(button => { button.disabled = true; });
+      const isCorrect = ProblemEngine.checkAnswer(userAnswer, prob.accept, prob.type, prob.tolerance);
       if (isCorrect) {
+        card.dataset.solved = 'true';
+        session.solved.add(idx);
         input.classList.add('correct');
-        input.disabled = true;
-        document.getElementById(`${exId}-correct`).classList.add('show');
-        window._dailyCorrect++;
-        GameState.recordCorrectAnswer(prob.difficulty, 'freeResponse', prob.topicId);
+        document.getElementById(`${exId}-incorrect`)?.classList.remove('show');
+        document.getElementById(`${exId}-correct`)?.classList.add('show');
+        const result = GameState.recordCorrectAnswer(prob.difficulty || 'medium', 'freeResponse', prob.topicId, prob.moduleId);
+        GameState.showXPGain(result.xpGained);
+        finishDailyChallenge(session);
       } else {
         input.classList.add('incorrect');
-        document.getElementById(`${exId}-incorrect`).classList.add('show');
-        document.getElementById(`${exId}-incorrect-text`).innerHTML = prob.wrongHint || 'Try again.';
+        document.getElementById(`${exId}-incorrect`)?.classList.add('show');
+        const incorrectText = document.getElementById(`${exId}-incorrect-text`);
+        if (incorrectText) incorrectText.innerHTML = prob.wrongHint || 'Try again.';
         GameState.recordWrongAnswer();
-        setTimeout(() => { input.classList.remove('incorrect'); input.value = ''; }, 1500);
+        setTimeout(() => {
+          if (dailySession !== session || viewRevision !== session.revision || session.solved.has(idx)) return;
+          input.classList.remove('incorrect');
+          input.value = '';
+          input.disabled = false;
+          card.dataset.checking = 'false';
+          card.querySelectorAll('button').forEach(button => { button.disabled = false; });
+        }, 1500);
       }
     }
+    setTimeout(renderAllMath, 50);
+  }
 
-    // Check if all daily problems are complete
-    if (window._dailyCorrect >= window._dailyTotal) {
-      document.getElementById('dc-complete').classList.add('show');
-      GameState.recordDailyChallenge();
+  function getDailyCard(exId, idx) {
+    const session = dailySession;
+    if (!session || session.revision !== viewRevision || session.completed
+      || !Number.isInteger(idx) || idx < 0 || session.solved.has(idx)) return null;
+    const prob = session.problems[idx];
+    const card = document.getElementById(exId);
+    if (!prob || prob.cardId !== exId || !card || card.dataset.solved === 'true') return null;
+    return { session, prob, card };
+  }
+
+  function finishDailyChallenge(session) {
+    window._dailyCorrect = session.solved.size;
+    if (session.completed || session.problems.length === 0 || session.solved.size !== session.problems.length) return;
+    // Set this before calling GameState: neither a double click nor a
+    // reentrant completion callback may request a second daily reward.
+    session.completed = true;
+    const result = GameState.recordDailyChallenge();
+    document.getElementById('dc-complete')?.classList.add('show');
+    const text = document.getElementById('dc-complete-text');
+    if (text) text.textContent = result.completed
+      ? `+${result.xpGained} XP earned. Come back tomorrow for another challenge.`
+      : 'Today’s daily bonus has already been earned. Come back tomorrow for another challenge.';
+  }
+
+  /* ============================================================
+     SPACED-REPETITION REVIEW (retrieval practice that offsets forgetting)
+     ============================================================ */
+  function renderRetentionStrip() {
+    if (!window.ReviewEngine || typeof ReviewEngine.getRetentionStats !== 'function') return '';
+    const s = ReviewEngine.getRetentionStats();
+    if (s.tracked === 0) {
+      return `<div class="retention-strip retention-empty">
+        <p>Answer practice problems and this strip fills in. Every item you attempt is scheduled to resurface just before you would forget it, so studying becomes a fight against forgetting, not a one-time read.</p>
+      </div>`;
+    }
+    const fn = typeof ReviewEngine.getFirstNightCount === 'function' ? ReviewEngine.getFirstNightCount() : 0;
+    return `
+      <div class="retention-strip">
+        <div class="retention-item"><span class="retention-num">${s.due}</span><span class="retention-label">Due to review</span></div>
+        <div class="retention-item"><span class="retention-num">${s.retained}</span><span class="retention-label">Retained</span></div>
+        <div class="retention-item retention-warn"><span class="retention-num">${s.lapsing}</span><span class="retention-label">Slipping</span></div>
+        <div class="retention-item"><span class="retention-num">${s.tracked}</span><span class="retention-label">Tracked</span></div>
+      </div>
+      ${fn > 0 ? `<p class="firstnight-note">${fn} item${fn === 1 ? '' : 's'} from today ${fn === 1 ? 'is' : 'are'} scheduled for tomorrow morning, when your first night of sleep does most of the consolidation.</p>` : ''}
+    `;
+  }
+
+  function renderStreakParachuteBar() {
+    if (typeof GameState.getStreakStatus !== 'function') return '';
+    const status = GameState.getStreakStatus();
+    if (!status) return '';
+    const days = Number.isFinite(status.days) ? status.days : 0;
+    const paused = status.paused === true;
+    const remaining = status.parachute && Number.isFinite(status.parachute.remaining)
+      ? status.parachute.remaining
+      : 2;
+    const btnLabel = paused ? 'Resume Streak' : 'Pause Streak';
+    const note = paused
+      ? 'Streak is paused. Take the time you need and resume when ready.'
+      : `Monthly freezes remaining: ${remaining} / 2.`;
+    return `<div class="streak-parachute-bar${paused ? ' paused' : ''}" role="region" aria-label="Streak controls">
+      <div class="streak-parachute-info">
+        <strong>${days} day${days === 1 ? '' : 's'}</strong>
+        <span>${escHtml(note)}</span>
+      </div>
+      <button type="button" class="nav-btn streak-pause-btn" onclick="MathEngine.toggleStreakPause()">${btnLabel}</button>
+    </div>`;
+  }
+
+  function renderTelemetryStrip() {
+    if (!window.TelemetryAdaptive || typeof TelemetryAdaptive.getTodayMinutes !== 'function') return '';
+    const minutesToday = TelemetryAdaptive.getTodayMinutes();
+    const rolling = typeof TelemetryAdaptive.getSuccessRate === 'function'
+      ? TelemetryAdaptive.getSuccessRate()
+      : { rate: null, samples: 0 };
+    const rateLabel = rolling && rolling.samples > 0 && Number.isFinite(rolling.rate)
+      ? `${Math.round(rolling.rate * 100)}% (${rolling.samples} recent)`
+      : 'No attempts yet';
+
+    let calibrationHtml = '';
+    if (window.ReviewEngine && typeof ReviewEngine.getCalibrationGap === 'function'
+      && window.EngagementEngine && typeof EngagementEngine.formatCalibrationSummary === 'function') {
+      const cal = ReviewEngine.getCalibrationGap();
+      const summary = EngagementEngine.formatCalibrationSummary(cal);
+      calibrationHtml = `<div class="calibration-meter status-${escHtml(summary.status)}" aria-label="Confidence calibration">
+        <span class="calibration-label">Calibration: <strong>${escHtml(summary.label)}</strong></span>
+        <span class="calibration-detail">${escHtml(summary.detail)}</span>
+      </div>`;
     }
 
+    return `<section class="telemetry-dashboard" aria-label="Local study telemetry">
+      <div class="telemetry-stats">
+        <div class="telemetry-stat"><span class="telemetry-value">${minutesToday} min</span><span class="telemetry-label">Studied today</span></div>
+        <div class="telemetry-stat"><span class="telemetry-value">${escHtml(rateLabel)}</span><span class="telemetry-label">Target band: 80%</span></div>
+      </div>
+      ${calibrationHtml}
+    </section>`;
+  }
+
+  function renderNextStepsSection() {
+    if (!window.TelemetryAdaptive || typeof TelemetryAdaptive.getNextSteps !== 'function') return '';
+    const dueQueue = window.ReviewEngine && typeof ReviewEngine.getDueItems === 'function'
+      ? ReviewEngine.getDueItems(3)
+      : [];
+    const steps = TelemetryAdaptive.getNextSteps(modules, 3, {
+      dueQueue,
+      progress,
+      currentModuleId: currentModule
+    });
+    if (!Array.isArray(steps) || !steps.length) return '';
+
+    const cards = steps.map(step => {
+      const kind = escHtml(step.kind || 'progression');
+      const modArg = escJsArg(step.moduleId);
+      const topicArg = escJsArg(step.topicId);
+      return `<button type="button" class="next-step-card kind-${kind}" onclick="MathEngine.navigateTo('${modArg}','${topicArg}')">
+        <div class="next-step-top">
+          <span class="next-step-kind">${kind}</span>
+          <span class="next-step-diff">${escHtml(step.targetDifficulty || 'medium')}</span>
+        </div>
+        <div class="next-step-title">${escHtml(step.topicTitle || step.topicId)}</div>
+        <div class="next-step-reason">${escHtml(step.reason || '')}</div>
+        <div class="next-step-module">${escHtml(step.moduleTitle || step.moduleId)} &rarr;</div>
+      </button>`;
+    }).join('');
+
+    return `<section class="phase-section next-steps-section" aria-label="Recommended next steps">
+      <div class="phase-label concept">Next Steps</div>
+      <h3>Recommended Right Now</h3>
+      <div class="engagement-grid">${cards}</div>
+    </section>`;
+  }
+
+  function renderSeasonActionCard() {
+    if (!window.EngagementEngine || typeof EngagementEngine.getCurrentSeason !== 'function') return '';
+    const season = EngagementEngine.getCurrentSeason();
+    const prog = typeof EngagementEngine.getSeasonProgress === 'function'
+      ? EngagementEngine.getSeasonProgress(season.id)
+      : { solvedCount: 0, target: 6, completed: false };
+    const statusText = prog.completed
+      ? `Completed (${prog.solvedCount}/${prog.target})`
+      : `${prog.solvedCount}/${prog.target} solved &middot; ${season.daysRemaining}d left`;
+    return `<div class="game-action-btn season-action-btn" onclick="MathEngine.showSeasonalChallenge()">
+      <div class="action-title">6-Week Cycle Challenge</div>
+      <div class="action-desc">${escHtml(season.theme)} &middot; ${statusText}</div>
+    </div>`;
+  }
+
+  const REVIEW_QC_CHOICES = [
+    'Quantity A is greater.',
+    'Quantity B is greater.',
+    'The two quantities are equal.',
+    'The relationship cannot be determined from the information given.'
+  ];
+
+  function showReviewSession() {
+    currentModule = null;
+    currentTopic = null;
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">Review</span>';
+
+    const queue = window.ReviewEngine ? ReviewEngine.buildReviewQueue(15) : [];
+    if (queue.length === 0) {
+      disposeVisualizations();
+    content.innerHTML = `
+        <div class="review-session">
+          <div class="topic-header">
+            <div class="topic-module-label">Spaced Review</div>
+            <h2 class="topic-title">Nothing due right now</h2>
+            <p class="topic-description">Reviews appear here after you practice, each scheduled to resurface just before you would forget it. Come back when items are due, or open a topic and answer its practice problems to start the clock.</p>
+          </div>
+          <div class="callout callout-tip"><h4>Why waiting is the point</h4>
+          <p>Reviewing too soon is easy and teaches little. The schedule holds each item back until recalling it takes real effort, because that effort is what rebuilds the memory. Struggling to remember is not failure; it is the work.</p></div>
+          <button class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button>
+        </div>`;
+      return;
+    }
+
+    window._reviewQueue = queue;
+    window._reviewDone = 0;
+    window._reviewCorrect = 0;
+
+    let html = `
+      <div class="review-session">
+        <div class="topic-header">
+          <div class="topic-module-label">Spaced Review</div>
+          <h2 class="topic-title">Retrieve From Memory</h2>
+          <p class="topic-description">Answer from memory before checking. Straining to recall is exactly what offsets forgetting. Getting one wrong then seeing the answer is not a setback; it is the strongest cue for your brain to lock it in.</p>
+        </div>
+        <div class="review-progress"><span id="review-progress-text">0 / ${queue.length} reviewed</span></div>
+        <div class="review-items">
+    `;
+
+    queue.forEach((q, i) => {
+      const rvId = `rv-${i}`;
+      markEngineCardShown(rvId);
+      const diff = q.problem.difficulty || 'medium';
+      html += `
+        <div class="exercise-card review-card" id="${rvId}" data-topic="${q.topicId}">
+          <div class="exercise-header">
+            <span class="exercise-badge ${diff}">${diff}</span>
+            <span class="exercise-number">${q.topicTitle}</span>
+          </div>
+          ${renderConfidenceHtml(rvId)}
+      `;
+
+      if (q.kind === 'mcq') {
+        html += `<div class="exercise-question">${q.problem.question}</div><div class="exercise-options" id="${rvId}-options">`;
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+        (q.problem.options || []).forEach((opt, oIdx) => {
+          html += `<button class="option-btn" id="${rvId}-opt-${oIdx}" onclick="MathEngine.reviewAnswerMCQ(${i}, ${oIdx})"><span class="option-letter">${letters[oIdx]}</span><span>${opt}</span></button>`;
+        });
+        html += `</div>`;
+      } else if (q.kind === 'qc') {
+        html += `${q.problem.setup ? `<div class="qc-given">${q.problem.setup}</div>` : ''}
+          <div class="qc-table">
+            <div class="qc-quantity"><div class="qc-quantity-label">Quantity A</div><div class="qc-quantity-value">${q.problem.quantityA}</div></div>
+            <div class="qc-quantity"><div class="qc-quantity-label">Quantity B</div><div class="qc-quantity-value">${q.problem.quantityB}</div></div>
+          </div>
+          <div class="exercise-options" id="${rvId}-options">`;
+        REVIEW_QC_CHOICES.forEach((choice, oIdx) => {
+          html += `<button class="option-btn" id="${rvId}-opt-${oIdx}" onclick="MathEngine.reviewAnswerQC(${i}, ${oIdx})"><span class="option-letter">${String.fromCharCode(65 + oIdx)}</span><span>${choice}</span></button>`;
+        });
+        html += `</div>`;
+      } else if (q.kind === 'strategy') {
+        html += `<div class="exercise-question">${q.problem.scenario || q.problem.question || ''}</div>
+          <div class="ss-question">Which method fits best?</div>
+          <div class="exercise-options ss-options" id="${rvId}-options">`;
+        (q.problem.options || []).forEach((opt, oIdx) => {
+          html += `<button class="option-btn" id="${rvId}-opt-${oIdx}" onclick="MathEngine.reviewAnswerStrategy(${i}, ${oIdx})"><span class="option-letter">${String.fromCharCode(65 + oIdx)}</span><span>${opt}</span></button>`;
+        });
+        html += `</div>`;
+      } else {
+        html += `<div class="exercise-question">${q.problem.question}</div>
+          <div class="free-response-input-area"><div class="fr-input-group">
+            <input type="text" class="fr-input" id="${rvId}-input" placeholder="Recall the answer..." autocomplete="off"
+                   onkeydown="if(event.key==='Enter')MathEngine.reviewAnswerFree(${i})" />
+            <button class="fr-submit-btn" onclick="MathEngine.reviewAnswerFree(${i})">Check</button>
+          </div></div>`;
+      }
+
+      html += `
+          <div class="exercise-feedback correct-feedback" id="${rvId}-correct"><h4>Correct</h4><div id="${rvId}-correct-text"></div></div>
+          <div class="exercise-feedback incorrect-feedback" id="${rvId}-incorrect"><h4>Missed, now lock it in</h4><div id="${rvId}-incorrect-text"></div></div>
+        </div>`;
+    });
+
+    html += `
+        </div>
+        <div class="exercise-feedback correct-feedback" id="review-complete" style="margin-top:24px;">
+          <h4>Review complete</h4>
+          <p id="review-complete-text"></p>
+        </div>
+      </div>`;
+
+    disposeVisualizations();
+    content.innerHTML = html;
+    resetMathFlags();
+    renderAllMath();
+  }
+
+  function reviewItemExplanation(prob) {
+    if (!prob) return '';
+    return prob.correctExplanation || prob.explanation || buildCorrectFeedbackHtml(prob);
+  }
+
+  function finishReviewItem(i, correct) {
+    const q = window._reviewQueue[i];
+    if (q.done) return;
+    q.done = true;
+    window._reviewDone++;
+    if (correct) window._reviewCorrect++;
+    const txt = document.getElementById('review-progress-text');
+    if (txt) txt.textContent = `${window._reviewDone} / ${window._reviewQueue.length} reviewed`;
+    if (window._reviewDone >= window._reviewQueue.length) {
+      const done = document.getElementById('review-complete');
+      const dt = document.getElementById('review-complete-text');
+      if (dt) dt.innerHTML = `You retrieved ${window._reviewCorrect} of ${window._reviewQueue.length} from memory. Each item was rescheduled: the ones you got right move further out, the ones you missed come back soon. That spacing is what turns short-term recall into lasting memory.`;
+      if (done) done.classList.add('show');
+    }
     setTimeout(renderAllMath, 50);
+  }
+
+  function reviewRecordAndXp(q, correct, cardId) {
+    const conf = cardId ? consumeConfidence(cardId) : null;
+    const isRecovery = window.ReviewEngine && typeof ReviewEngine.isRecoveryAttempt === 'function'
+      ? ReviewEngine.isRecoveryAttempt(q.moduleId, q.topicId, q.field, q.index)
+      : false;
+    if (window.ReviewEngine) {
+      const entry = { topicId: q.topicId, moduleId: q.moduleId, field: q.field, index: q.index, correct };
+      if (conf !== null) entry.conf = conf;
+      ReviewEngine.recordAttempt(entry);
+    }
+    const difficulty = q.problem.difficulty || 'medium';
+    recordEngineTelemetry({
+      moduleId: q.moduleId,
+      topicId: q.topicId,
+      field: q.field,
+      index: q.index,
+      difficulty,
+      correct: !!correct,
+      latencyMs: cardId ? getEngineLatencyMs(cardId) : null,
+      hintUsed: cardId ? engineHintUsed.has(cardId) : false,
+      conf,
+      abandoned: false
+    });
+    const typeByKind = q.kind === 'qc' ? 'quantComparison'
+      : q.kind === 'free' ? 'freeResponse'
+      : q.kind === 'strategy' ? 'strategy'
+      : 'mcq';
+    if (correct) {
+      const r = GameState.recordCorrectAnswer(difficulty, typeByKind, q.topicId, q.moduleId);
+      GameState.showXPGain(r.xpGained);
+      evaluateEngineBonus({
+        moduleId: q.moduleId,
+        topicId: q.topicId,
+        field: q.field,
+        difficulty,
+        hintUsed: cardId ? engineHintUsed.has(cardId) : false,
+        isRecovery
+      });
+    } else {
+      if (q.kind === 'strategy' && typeof GameState.recordConceptualFeat === 'function') {
+        GameState.recordConceptualFeat('strategyStreak', 0);
+      }
+      GameState.recordWrongAnswer();
+    }
+  }
+
+  function reviewAnswerMCQ(i, selectedIdx) {
+    const q = window._reviewQueue?.[i];
+    if (!q || q.done) return;
+    const rvId = `rv-${i}`;
+    const correctIdx = q.problem.correctIndex;
+    document.querySelectorAll(`#${rvId}-options .option-btn`).forEach((b, bi) => {
+      b.classList.add('disabled');
+      if (bi === correctIdx) b.classList.add('correct');
+      else if (bi === selectedIdx) b.classList.add('incorrect');
+    });
+    const correct = selectedIdx === correctIdx;
+    if (correct) {
+      document.getElementById(`${rvId}-correct-text`).innerHTML = reviewItemExplanation(q.problem);
+      document.getElementById(`${rvId}-correct`).classList.add('show');
+    } else {
+      const wrong = q.problem.wrongExplanations && q.problem.wrongExplanations[selectedIdx];
+      document.getElementById(`${rvId}-incorrect-text`).innerHTML = `${wrong ? `<p>${wrong}</p>` : ''}<p><strong>Answer: ${String.fromCharCode(65 + correctIdx)}.</strong> ${reviewItemExplanation(q.problem)}</p>`;
+      document.getElementById(`${rvId}-incorrect`).classList.add('show');
+    }
+    reviewRecordAndXp(q, correct, rvId);
+    finishReviewItem(i, correct);
+  }
+
+  function reviewAnswerQC(i, selectedIdx) {
+    const q = window._reviewQueue?.[i];
+    if (!q || q.done) return;
+    const rvId = `rv-${i}`;
+    const correctIdx = q.problem.correctIndex;
+    document.querySelectorAll(`#${rvId}-options .option-btn`).forEach((b, bi) => {
+      b.classList.add('disabled');
+      if (bi === correctIdx) b.classList.add('correct');
+      else if (bi === selectedIdx) b.classList.add('incorrect');
+    });
+    const correct = selectedIdx === correctIdx;
+    if (correct) {
+      document.getElementById(`${rvId}-correct-text`).innerHTML = q.problem.explanation || '';
+      document.getElementById(`${rvId}-correct`).classList.add('show');
+    } else {
+      const wrong = q.problem.wrongExplanations && q.problem.wrongExplanations[selectedIdx];
+      document.getElementById(`${rvId}-incorrect-text`).innerHTML = `${wrong ? `<p>${wrong}</p>` : ''}<p><strong>Answer: ${String.fromCharCode(65 + correctIdx)}.</strong> ${q.problem.explanation || ''}</p>`;
+      document.getElementById(`${rvId}-incorrect`).classList.add('show');
+    }
+    reviewRecordAndXp(q, correct, rvId);
+    finishReviewItem(i, correct);
+  }
+
+  function reviewAnswerStrategy(i, selectedIdx) {
+    const q = window._reviewQueue?.[i];
+    if (!q || q.done) return;
+    const rvId = `rv-${i}`;
+    const correctIdx = q.problem.correctIndex;
+    document.querySelectorAll(`#${rvId}-options .option-btn`).forEach((b, bi) => {
+      b.classList.add('disabled');
+      if (bi === correctIdx) b.classList.add('correct');
+      else if (bi === selectedIdx) b.classList.add('incorrect');
+    });
+    const correct = selectedIdx === correctIdx;
+    if (correct) {
+      document.getElementById(`${rvId}-correct-text`).innerHTML = q.problem.explanation || 'Right method.';
+      document.getElementById(`${rvId}-correct`).classList.add('show');
+    } else {
+      const wrong = q.problem.wrongExplanations && q.problem.wrongExplanations[selectedIdx];
+      document.getElementById(`${rvId}-incorrect-text`).innerHTML = `${wrong ? `<p>${wrong}</p>` : ''}<p><strong>Better fit: ${String.fromCharCode(65 + correctIdx)}.</strong> ${q.problem.explanation || ''}</p>`;
+      document.getElementById(`${rvId}-incorrect`).classList.add('show');
+    }
+    reviewRecordAndXp(q, correct, rvId);
+    finishReviewItem(i, correct);
+  }
+
+  function reviewAnswerFree(i) {
+    const q = window._reviewQueue?.[i];
+    if (!q || q.done) return;
+    const rvId = `rv-${i}`;
+    const input = document.getElementById(`${rvId}-input`);
+    if (!input) return;
+    const val = input.value.trim();
+    if (!val) return;
+    const correct = ProblemEngine.checkAnswer(val, q.problem.accept, q.problem.type, q.problem.tolerance);
+    input.disabled = true;
+    input.classList.add(correct ? 'correct' : 'incorrect');
+    if (correct) {
+      document.getElementById(`${rvId}-correct-text`).innerHTML = q.problem.explanation || 'Correct.';
+      document.getElementById(`${rvId}-correct`).classList.add('show');
+    } else {
+      const ans = Array.isArray(q.problem.accept) ? q.problem.accept[0] : q.problem.accept;
+      document.getElementById(`${rvId}-incorrect-text`).innerHTML = `<p><strong>Answer: ${ans}.</strong> ${q.problem.explanation || ''}</p>`;
+      document.getElementById(`${rvId}-incorrect`).classList.add('show');
+    }
+    reviewRecordAndXp(q, correct, rvId);
+    finishReviewItem(i, correct);
+  }
+
+  /* ============================================================
+     SCIENCE OF LEARNING (why the app works the way it does)
+     ============================================================ */
+  function showLearningScience() {
+    currentModule = null;
+    currentTopic = null;
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) breadcrumbs.innerHTML = '<span class="current">How Learning Works</span>';
+    disposeVisualizations();
+    content.innerHTML = `
+      <div class="learning-science">
+        <div class="topic-header">
+          <div class="topic-module-label">Study methods</div>
+          <h2 class="topic-title">How to study and transfer ideas</h2>
+          <p class="topic-description">Use examples, explanation, practice, and feedback together. What works best depends on your knowledge, the material, and the task.</p>
+        </div>
+        <div class="phase-section">
+          <h3>Start with a worked example</h3>
+          <p>For an unfamiliar method, follow one solved problem and explain why each step is permitted. Cover the next step and predict it before revealing the explanation. Then solve a related problem with less help.</p>
+        </div>
+        <div class="phase-section">
+          <h3>Recall, check, and revisit</h3>
+          <p>After studying, try to reconstruct a definition or solution without looking, then compare it with feedback. Revisit the idea over several sessions. The review queue suggests intervals based on earlier answers; it cannot know exactly when you would forget an item.</p>
+        </div>
+        <div class="phase-section">
+          <h3>Contrast cases and transfer</h3>
+          <p>Mix related problem types once you can attempt them and ask which feature determines the method. For example, compare a differential equation with an initial value against one with boundary values. Change an assumption and check whether the original conclusion still follows. Use units, domains, a limiting case, or a second method to test your answer.</p>
+          <p>In one undergraduate physics study, interleaving improved memory and problem-solving performance under the studied conditions. Results depend on the learner, materials, and feedback. <a href="https://www.nature.com/articles/s41539-021-00110-x" target="_blank" rel="noopener noreferrer">Read the physics study</a>.</p>
+        </div>
+        <div class="phase-section">
+          <h3>Use success as evidence, not proof of mastery</h3>
+          <p>A correct numerical answer shows success on that question. To assess understanding, explain the reasoning, solve a new variation without prompts, and state when the method would fail. Mistakes can identify a useful gap when you inspect the feedback and retry.</p>
+          <p>Research on stepwise retrieval during worked examples found benefits for later recall and problem solving in the tasks studied; it did not establish improvement on every kind of conceptual transfer. <a href="https://doi.org/10.1016/j.learninstruc.2025.102196" target="_blank" rel="noopener noreferrer">Read the study</a>.</p>
+        </div>
+        <button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button>
+      </div>`;
+    resetMathFlags();
+    renderAllMath();
+  }
+
+  function pathCard(item, showDirection = false) {
+    const done = isTopicComplete(item.moduleId, item.topicId);
+    const status = done ? 'Completed' : 'Open lesson';
+    return `<button type="button" class="foundation-ref-card${done ? ' completed' : ''}"
+      onclick="MathEngine.navigateTo('${item.moduleId}','${item.topicId}')">
+      <div class="foundation-ref-top"><span class="foundation-ref-title">${item.topicTitle}</span>
+      <span class="foundation-ref-status">${status}</span></div>
+      <div class="foundation-ref-note">${showDirection ? `<strong>${item.direction}:</strong> ` : ''}${item.note}</div>
+      <div class="foundation-ref-module">${item.moduleTitle} &rarr;</div>
+    </button>`;
+  }
+
+  function renderLearningConnections(moduleId, topicId) {
+    const paths = window.MathLearningPaths;
+    if (!paths) return '';
+    const connections = paths.connections(modules, moduleId, topicId);
+    if (!connections.length) return '';
+    return `<section class="phase-section foundation-refs-section" aria-label="Connected lessons">
+      <div class="phase-label concept">Connections</div><h3>How this idea connects</h3>
+      <p class="phase-subtitle">Move between a foundation and an application. The notes explain why each link matters.</p>
+      <div class="foundation-refs-grid">${connections.map(item => pathCard(item, true)).join('')}</div>
+    </section>`;
+  }
+
+  function showLearningPath() {
+    currentModule = null;
+    currentTopic = null;
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) breadcrumbs.innerHTML = '<span class="current">Learning path</span>';
+    const paths = window.MathLearningPaths;
+    const stages = paths ? paths.availableStages(modules) : [];
+    disposeVisualizations();
+    content.innerHTML = `<div class="learning-path">
+      <div class="topic-header"><div class="topic-module-label">Connected learning</div>
+        <h2 class="topic-title">From foundations to theoretical physics</h2>
+        <p class="topic-description">Use this as a suggested route, not a rigid sequence. Some topics branch or can be studied in parallel. Each link opens the relevant lesson.</p>
+        <p>The available lessons offer preparation across mathematical and physical topics. The historical Landau minimum required substantially more depth; completing these pages alone does not certify examination readiness. See the <a href="https://chair.itp.ac.ru/index.php?lang=en&amp;sub=minimum" target="_blank" rel="noopener noreferrer">Landau Institute's subject list</a> and our <a href="docs/landau-coverage.html" target="_blank" rel="noopener noreferrer">coverage and remaining gaps</a>.</p>
+      </div>
+      ${stages.length ? stages.map(stage => `<section class="phase-section"><h3>${stage.title}</h3><p>${stage.description}</p><div class="foundation-refs-grid">${stage.items.map(item => pathCard(item)).join('')}</div></section>`).join('') : '<p>No learning-path lessons are available.</p>'}
+      <section class="phase-section"><h3>A practice cycle</h3><p>Study a worked example, predict a step, solve a related problem, and use the feedback. Return later, then compare problems that look similar but require different methods. Check the original conditions and explain where the method can fail.</p><button type="button" class="nav-btn" onclick="MathEngine.showLearningScience()">Read about study methods</button></section>
+      <button type="button" class="nav-btn" onclick="MathEngine.goHome()">Back to Home</button>
+    </div>`;
+    resetMathFlags();
+    renderAllMath();
   }
 
   /* ============================================================
@@ -861,7 +1683,10 @@ const MathEngine = (() => {
     }
 
     html += '</div></div>';
+    disposeVisualizations();
     content.innerHTML = html;
+    resetMathFlags();
+    renderAllMath();
   }
 
   /* ============================================================
@@ -906,7 +1731,11 @@ const MathEngine = (() => {
     const hasChallenges = topic.challenges && topic.challenges.length > 0;
     const hasExercises = topic.exercises && topic.exercises.length > 0;
     const hasFlashCards = topic.flashCards && topic.flashCards.length > 0;
-    const hasInteractive = hasFreeResponse || hasStepBuilder || hasMatching || hasFillBlanks || hasMultiPart;
+    const hasQuantComparison = topic.quantComparison && topic.quantComparison.length > 0;
+    const hasMultiSelect = topic.multiSelect && topic.multiSelect.length > 0;
+    const hasFadedExamples = topic.fadedExamples && topic.fadedExamples.length > 0;
+    const hasStrategySelect = topic.strategySelect && topic.strategySelect.length > 0;
+    const hasInteractive = hasFreeResponse || hasStepBuilder || hasMatching || hasFillBlanks || hasMultiPart || hasQuantComparison || hasMultiSelect || hasFadedExamples || hasStrategySelect;
     const selfStudyGuide = getSelfStudyGuide(topic, mod);
     const universityWalkthrough = getUniversityWalkthrough(topic, mod);
 
@@ -914,7 +1743,7 @@ const MathEngine = (() => {
       <button class="mode-btn active" onclick="MathEngine.switchMode('learn', '${moduleId}', '${topicId}')">Learn</button>
       ${hasFlashCards ? `<button class="mode-btn" onclick="MathEngine.switchMode('flashcards', '${moduleId}', '${topicId}')">Flash Cards</button>` : ''}
       ${hasExercises || hasInteractive ? `<button class="mode-btn" onclick="MathEngine.switchMode('practice', '${moduleId}', '${topicId}')">Practice</button>` : ''}
-      ${hasChallenges || hasMultiPart ? `<button class="mode-btn" onclick="MathEngine.switchMode('challenge', '${moduleId}', '${topicId}')">Challenge</button>` : ''}
+      ${hasChallenges || hasMultiPart || hasStepBuilder ? `<button class="mode-btn" onclick="MathEngine.switchMode('challenge', '${moduleId}', '${topicId}')">Challenge</button>` : ''}
     </div>`;
 
     html += renderLessonPath(topic, mod, {
@@ -940,11 +1769,20 @@ const MathEngine = (() => {
     /* Prerequisites Recap */
     if (topic.prereqRecap) html += renderPrereqRecap(topic.prereqRecap);
 
+    /* Curated links show how this topic relates to other lessons. */
+    html += renderLearningConnections(moduleId, topicId);
+
+    /* Explicit prerequisites supplied by a topic. */
+    if (topic.foundationRefs && topic.foundationRefs.length) {
+      html += renderFoundationRefs(topic.foundationRefs);
+    }
+
     /* Learning Content Phases */
     if (topic.hook) html += renderPhase('hook', 'Start Here', 'Puzzle', topic.hook);
     if (topic.whyExists) html += renderPhase('why-exists', 'Purpose', 'Motivation', topic.whyExists);
     if (topic.concept) html += renderPhase('concept', 'Core Concept', 'Concept', topic.concept);
     if (topic.definition) html += renderPhase('definition', 'Definition', 'Definition', topic.definition);
+    if (topic.abstraction) html += renderPhase('abstraction', 'The Abstraction', 'Generalize', topic.abstraction);
     html += renderIntuitionLab(topic, mod);
 
     if (universityWalkthrough) html += renderUniversityWalkthrough(universityWalkthrough);
@@ -990,12 +1828,22 @@ const MathEngine = (() => {
 
     /* Interactive Graph Explorer */
     if (topic.graphExplorer && topic.graphExplorer.length) {
-      html += renderGraphExplorer(topic.graphExplorer, 'Explore: ' + topic.title);
+      html += renderGraphExplorer(topic.graphExplorer, 'Explore: ' + topic.title, {
+        ...(mod.id === 'trigonometry' ? {
+          radians: true,
+          bounds: { left: -2 * Math.PI, right: 2 * Math.PI, bottom: -3, top: 3 }
+        } : {}),
+        ...topic.graphOptions
+      });
     }
 
     /* Interactive Problem Types */
     let practiceHtml = '';
+    if (topic.strategySelect) practiceHtml += ProblemEngine.renderStrategySelect(topic.strategySelect, moduleId, topicId);
+    if (topic.quantComparison) practiceHtml += ProblemEngine.renderQuantComparison(topic.quantComparison, moduleId, topicId);
     if (topic.exercises) practiceHtml += renderExercises(topic.exercises, moduleId, topicId);
+    if (topic.multiSelect) practiceHtml += ProblemEngine.renderMultiSelect(topic.multiSelect, moduleId, topicId);
+    if (topic.fadedExamples) practiceHtml += ProblemEngine.renderFadedExamples(topic.fadedExamples, moduleId, topicId);
     if (topic.freeResponse) practiceHtml += ProblemEngine.renderFreeResponse(topic.freeResponse, moduleId, topicId);
     if (topic.stepBuilder) practiceHtml += ProblemEngine.renderStepBuilder(topic.stepBuilder, moduleId, topicId);
     if (topic.matching) practiceHtml += ProblemEngine.renderMatching(topic.matching, moduleId, topicId);
@@ -1006,12 +1854,24 @@ const MathEngine = (() => {
     /* Stuck Guide */
     if (topic.stuckGuide) html += renderPhase('stuck', 'Strategy', 'Guide', topic.stuckGuide);
 
+    /* Module Glossary (collapsible plain-English reference) */
+    if (window.MathGlossary && typeof MathGlossary.renderModuleGlossary === 'function') {
+      html += MathGlossary.renderModuleGlossary(moduleId, mod.title);
+    }
+
     html += renderTopicReview(topic, mod, {
       hasExercises,
       hasInteractive,
       hasChallenges,
       hasMultiPart
     });
+
+    /* Socratic cliffhanger card */
+    if (window.EngagementEngine && typeof EngagementEngine.getCliffhanger === 'function'
+      && typeof EngagementEngine.renderCliffhangerCard === 'function') {
+      const cliff = EngagementEngine.getCliffhanger(modules, window.MathLearningPaths, moduleId, topicId);
+      if (cliff) html += EngagementEngine.renderCliffhangerCard(cliff);
+    }
 
     /* Navigation footer */
     const adj = getAdjacentTopics();
@@ -1030,13 +1890,19 @@ const MathEngine = (() => {
       </div>
     `;
 
+    disposeVisualizations();
     content.innerHTML = html;
     resetMathFlags();
     renderAllMath();
+    if (window.MathGlossary && typeof MathGlossary.enhanceContainer === 'function') {
+      MathGlossary.enhanceContainer(content, moduleId);
+    }
     initializeIntuitionLabs();
 
     if (topic.visualizations) {
+      const revision = viewRevision;
       setTimeout(() => {
+        if (revision !== viewRevision) return;
         topic.visualizations.forEach((viz, i) => {
           if (viz.render) viz.render(`viz-${topicId}-${i}`);
         });
@@ -1057,23 +1923,29 @@ const MathEngine = (() => {
       renderChallengeMode(moduleId, topicId);
     }
 
-    // Update active button
+    // Update active button. Normalize spaces so 'flashcards' matches the
+    // 'Flash Cards' label (otherwise that tab shows no active state).
     document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
     document.querySelectorAll('.mode-btn').forEach(btn => {
-      if (btn.textContent.toLowerCase().includes(mode)) btn.classList.add('active');
+      if (btn.textContent.toLowerCase().replace(/\s+/g, '').includes(mode)) btn.classList.add('active');
     });
   }
 
   function renderLessonPath(topic, mod, flags) {
     const items = [];
+    if (topic.foundationRefs?.length) items.push({ label: 'Foundations', target: 'lesson-foundations' });
     const firstConceptTarget = topic.hook ? 'lesson-hook' : topic.whyExists ? 'lesson-why-exists' : topic.concept ? 'lesson-concept' : null;
     if (firstConceptTarget) items.push({ label: 'Intuition', target: firstConceptTarget });
     if (topic.definition || topic.formalDefinitions?.length) items.push({ label: 'Rule', target: topic.definition ? 'lesson-definition' : 'lesson-formal-definitions' });
+    if (topic.abstraction) items.push({ label: 'Abstraction', target: 'lesson-abstraction' });
     if (getIntuitionLabType(topic, mod)) items.push({ label: 'Model', target: 'lesson-model' });
     if (flags.hasUniversityWalkthrough) items.push({ label: 'Reasoning', target: 'lesson-reasoning' });
     if (topic.examples?.length) items.push({ label: 'Example', target: 'lesson-examples' });
     if (flags.hasSelfStudyGuide) items.push({ label: 'Method', target: 'lesson-method' });
     if (flags.hasExercises || flags.hasInteractive || flags.hasChallenges || flags.hasMultiPart) items.push({ label: 'Practice', target: 'lesson-practice' });
+    if (window.MathGlossary && typeof MathGlossary.getForModule === 'function' && MathGlossary.getForModule(mod.id).length) {
+      items.push({ label: 'Glossary', target: 'lesson-glossary' });
+    }
     items.push({ label: 'Review', target: 'lesson-review' });
 
     return `
@@ -1097,6 +1969,10 @@ const MathEngine = (() => {
   }
 
   function getIntuitionLabType(topic, mod) {
+    /* Topic data can pin an exact lab type (or disable the lab with
+       intuitionLab: false) instead of relying on keyword matching. */
+    if (topic.intuitionLab === false) return null;
+    if (topic.intuitionLab && topic.intuitionLab.type) return topic.intuitionLab.type;
     const id = `${mod.id} ${topic.id} ${topic.title}`.toLowerCase();
     if (id.includes('probability') || id.includes('random') || id.includes('counting')) return 'probability';
     if (id.includes('trig') || id.includes('circle') || id.includes('radian')) return 'unit-circle';
@@ -1157,8 +2033,12 @@ const MathEngine = (() => {
 
   function renderIntuitionLab(topic, mod) {
     const type = getIntuitionLabType(topic, mod);
-    const copy = getIntuitionLabCopy(type);
+    let copy = getIntuitionLabCopy(type);
     if (!copy) return '';
+    /* Per-topic title/prompt/label overrides from topic.intuitionLab */
+    if (topic.intuitionLab && typeof topic.intuitionLab === 'object') {
+      copy = { ...copy, ...topic.intuitionLab };
+    }
     const labId = `lab-${topic.id}`.replace(/[^a-zA-Z0-9_-]/g, '-');
     const sliderConfig = getLabSliderConfig(type);
     const midValue = Number(((sliderConfig.min + sliderConfig.max) / 2).toFixed(2));
@@ -1202,7 +2082,7 @@ const MathEngine = (() => {
       probability: { min: 0.1, max: 0.9, step: 0.05, value: 0.5 },
       balance: { min: -2, max: 8, step: 0.5, value: 2 },
       geometry: { min: 25, max: 115, step: 5, value: 60 },
-      'logic-set': { min: 0, max: 8, step: 1, value: 3 }
+      'logic-set': { min: 0, max: 6, step: 1, value: 3 }
     };
     return configs[type] || { min: 0, max: 10, step: 1, value: 5 };
   }
@@ -1251,13 +2131,24 @@ const MathEngine = (() => {
       geometry: renderGeometryLab,
       'logic-set': renderLogicSetLab
     };
+    const sliderConfig = getLabSliderConfig(type);
+    if (!Number.isFinite(value)) return;
+    value = Math.max(sliderConfig.min, Math.min(sliderConfig.max, value));
     const result = renderers[type] ? renderers[type](value) : null;
     if (!result) return;
-    const sliderConfig = getLabSliderConfig(type);
     const progress = ((value - sliderConfig.min) / (sliderConfig.max - sliderConfig.min)) * 100;
     if (slider) slider.style.setProperty('--range-progress', `${Math.max(0, Math.min(100, progress))}%`);
     if (valueOutput) valueOutput.textContent = formatLabValue(type, value);
-    visual.innerHTML = result.svg;
+    const colors = {
+      '#111827': 'var(--bg-secondary)', '#1e293b': 'var(--bg-tertiary)',
+      '#334155': 'var(--bg-card)', '#e2e8f0': 'var(--text-primary)',
+      '#cbd5e1': 'var(--text-primary)', '#94a3b8': 'var(--text-secondary)',
+      '#64748b': 'var(--text-muted)', '#93c5fd': 'var(--accent-blue)',
+      '#86efac': 'var(--accent-green)', '#3b82f6': 'var(--accent-blue)',
+      '#10b981': 'var(--accent-green)', '#f59e0b': 'var(--accent-amber)',
+      '#ef4444': 'var(--accent-red)'
+    };
+    visual.innerHTML = result.svg.replace(/#[0-9a-f]{6}/gi, color => colors[color.toLowerCase()] || color);
     readout.innerHTML = result.readout;
     resetMathFlags();
     renderAllMath();
@@ -1269,7 +2160,7 @@ const MathEngine = (() => {
     for (let i = 0; i <= 120; i++) {
       const x = xMin + (i / 120) * (xMax - xMin);
       const y = fn(x);
-      if (!Number.isFinite(y)) {
+      if (!Number.isFinite(y) || y < yMin || y > yMax) {
         started = false;
         continue;
       }
@@ -1297,7 +2188,7 @@ const MathEngine = (() => {
         <path d="${base}" fill="none" stroke="#3b82f6" stroke-width="3"/>
         <path d="${moved}" fill="none" stroke="#10b981" stroke-width="3"/>
         <text x="48" y="30" fill="#cbd5e1" font-size="13">Base: f(x)</text>
-        <text x="190" y="30" fill="#cbd5e1" font-size="13">Changed: f(x - ${value}) ${value >= 0 ? '+' : '-'} ${Math.abs(value * 0.35).toFixed(1)}</text>
+        <text x="190" y="30" fill="#cbd5e1" font-size="13">Changed: f(x ${value < 0 ? '+' : '-'} ${Math.abs(value)}) ${value >= 0 ? '+' : '-'} ${Math.abs(value * 0.35).toFixed(2)}</text>
         <text x="48" y="286" fill="#94a3b8" font-size="12">Inside input changes move the graph horizontally.</text>
         <text x="48" y="304" fill="#94a3b8" font-size="12">Outside output changes move it vertically.</text>
       </svg>`,
@@ -1325,7 +2216,7 @@ const MathEngine = (() => {
         <text x="320" y="88" fill="#e2e8f0" font-size="15">Angle: ${value} degrees</text>
         <text x="320" y="126" fill="#f59e0b" font-size="15">cos(theta) = ${cos}</text>
         <text x="320" y="164" fill="#ef4444" font-size="15">sin(theta) = ${sin}</text>
-        <text x="320" y="216" fill="#94a3b8" font-size="12">The point is (cos theta, sin theta).</text>
+        <text x="305" y="216" fill="#94a3b8" font-size="12">Point: (cos theta, sin theta)</text>
       </svg>`,
       readout: `$\\theta = ${value}^\\circ$. The point is approximately $(${cos}, ${sin})$.`
     };
@@ -1342,21 +2233,22 @@ const MathEngine = (() => {
     const a = 1;
     const b = a + value;
     const slope = (f(b) - f(a)) / (b - a);
-    const lineY1 = f(a) + slope * (-3 - a);
-    const lineY2 = f(a) + slope * (4 - a);
+    const secant = plotPath(x => f(a) + slope * (x - a), -3, 4, -1, 8, width, height, pad);
+    const tangent = plotPath(x => f(a) + a * (x - a), -3, 4, -1, 8, width, height, pad);
     return {
       svg: `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Secant line approaching tangent line">
         <rect width="${width}" height="${height}" rx="8" fill="#111827"/>
         <line x1="${pad}" y1="${toY(0)}" x2="${width - pad}" y2="${toY(0)}" stroke="#64748b"/>
         <line x1="${toX(0)}" y1="${pad}" x2="${toX(0)}" y2="${height - pad}" stroke="#64748b"/>
         <path d="${path}" fill="none" stroke="#3b82f6" stroke-width="3"/>
-        <line x1="${toX(-3)}" y1="${toY(lineY1)}" x2="${toX(4)}" y2="${toY(lineY2)}" stroke="#10b981" stroke-width="2.5"/>
+        <path d="${tangent}" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4"/>
+        <path d="${secant}" fill="none" stroke="#10b981" stroke-width="2.5"/>
         <circle cx="${toX(a)}" cy="${toY(f(a))}" r="5" fill="#f59e0b"/>
         <circle cx="${toX(b)}" cy="${toY(f(b))}" r="5" fill="#10b981"/>
-        <text x="48" y="30" fill="#cbd5e1" font-size="13">f(x) = x^2 / 2</text>
+        <text x="48" y="30" fill="#cbd5e1" font-size="13">f(x) = x^2 / 2; dashed: tangent at x = 1</text>
         <text x="48" y="292" fill="#94a3b8" font-size="12">As the gap shrinks, the average rate of change becomes instantaneous rate of change.</text>
       </svg>`,
-      readout: `Gap $h = ${value.toFixed(1)}$. Secant slope $\\approx ${slope.toFixed(2)}$.`
+      readout: `Gap $h = ${value.toFixed(1)}$. Secant slope $= 1 + h/2 = ${slope.toFixed(2)}$. Tangent slope $= f'(1) = 1$.`
     };
   }
 
@@ -1386,8 +2278,8 @@ const MathEngine = (() => {
         ${rects}
         <path d="${path}" fill="none" stroke="#3b82f6" stroke-width="3"/>
         <text x="48" y="30" fill="#cbd5e1" font-size="13">Accumulation</text>
-        <text x="48" y="286" fill="#94a3b8" font-size="12">More pieces improve the estimate.</text>
-        <text x="48" y="304" fill="#94a3b8" font-size="12">Each rectangle covers less changing height.</text>
+        <text x="48" y="296" fill="#94a3b8" font-size="12">More pieces improve the estimate.</text>
+        <text x="48" y="313" fill="#94a3b8" font-size="12">Each rectangle covers less changing height.</text>
       </svg>`,
       readout: `${n} pieces. Estimated area $\\approx ${estimate.toFixed(2)}$.`
     };
@@ -1398,19 +2290,20 @@ const MathEngine = (() => {
     const expected = 10 * p;
     let bars = '';
     for (let i = 0; i < 10; i++) {
-      const filled = i < Math.round(expected);
-      bars += `<rect x="${55 + i * 42}" y="${filled ? 100 : 145}" width="28" height="${filled ? 92 : 47}" rx="4" fill="${filled ? '#10b981' : '#334155'}"/>`;
+      const x = 55 + i * 42;
+      bars += `<rect x="${x}" y="100" width="28" height="92" rx="4" fill="#334155"/>
+        <rect x="${x}" y="${192 - 92 * p}" width="28" height="${92 * p}" fill="#10b981"/>`;
     }
     return {
       svg: `<svg viewBox="0 0 520 260" role="img" aria-label="Probability expected count model">
         <rect width="520" height="260" rx="8" fill="#111827"/>
         <line x1="40" y1="192" x2="480" y2="192" stroke="#64748b"/>
         ${bars}
-        <text x="50" y="42" fill="#e2e8f0" font-size="14">Ten repeated trials</text>
-        <text x="50" y="66" fill="#94a3b8" font-size="12">Expected successes = trials times probability</text>
+        <text x="50" y="42" fill="#e2e8f0" font-size="14">Ten trials with the same success probability</text>
+        <text x="50" y="66" fill="#94a3b8" font-size="12">Each green fraction is p, not an observed result.</text>
         <text x="50" y="230" fill="#10b981" font-size="13">E[X] = 10 * ${p.toFixed(2)} = ${expected.toFixed(1)}</text>
       </svg>`,
-      readout: `Success probability $p = ${p.toFixed(2)}$. Expected successes in 10 trials: ${expected.toFixed(1)}.`
+      readout: `Success probability $p = ${p.toFixed(2)}$. Expected successes in 10 trials: ${expected.toFixed(1)}. A realized count is an integer; the expected count can be fractional.`
     };
   }
 
@@ -1440,16 +2333,36 @@ const MathEngine = (() => {
     const a = value;
     const b = 50;
     const c = 180 - a - b;
+    // Intersect rays with the stated base angles, then fit with one scale.
+    const ar = a * Math.PI / 180;
+    const br = b * Math.PI / 180;
+    const side = Math.sin(br) / Math.sin(ar + br);
+    const apexX = side * Math.cos(ar);
+    const apexY = side * Math.sin(ar);
+    const minX = Math.min(0, apexX);
+    const maxX = Math.max(1, apexX);
+    const scale = Math.min(440 / (maxX - minX), 190 / apexY);
+    const offset = (560 - (maxX - minX) * scale) / 2;
+    const ax = offset - minX * scale;
+    const bx = ax + scale;
+    const cx = ax + apexX * scale;
+    const cy = 250 - apexY * scale;
+    const arc = (x, y, p, q) => {
+      const first = Math.atan2(p[1] - y, p[0] - x);
+      const second = Math.atan2(q[1] - y, q[0] - x);
+      const sweep = Math.sin(second - first) > 0 ? 1 : 0;
+      return `M ${x + 23 * Math.cos(first)} ${y + 23 * Math.sin(first)} A 23 23 0 0 ${sweep} ${x + 23 * Math.cos(second)} ${y + 23 * Math.sin(second)}`;
+    };
     return {
-      svg: `<svg viewBox="0 0 560 300" role="img" aria-label="Triangle angle sum model">
-        <rect width="560" height="300" rx="8" fill="#111827"/>
-        <polygon points="120,235 440,235 ${170 + a * 1.6},65" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="3"/>
-        <circle cx="120" cy="235" r="28" fill="none" stroke="#10b981" stroke-width="2"/>
-        <circle cx="440" cy="235" r="28" fill="none" stroke="#f59e0b" stroke-width="2"/>
-        <circle cx="${170 + a * 1.6}" cy="65" r="28" fill="none" stroke="#ef4444" stroke-width="2"/>
-        <text x="118" y="218" fill="#10b981" font-size="14" text-anchor="middle">${a} deg</text>
-        <text x="438" y="218" fill="#f59e0b" font-size="14" text-anchor="middle">${b} deg</text>
-        <text x="${170 + a * 1.6 + 42}" y="70" fill="#ef4444" font-size="14">${c} deg</text>
+      svg: `<svg viewBox="0 0 560 310" role="img" aria-label="Triangle with interior angles ${a}, ${b}, and ${c} degrees, drawn to match the measurements">
+        <rect width="560" height="310" rx="8" fill="#111827"/>
+        <polygon points="${ax},250 ${bx},250 ${cx},${cy}" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="3"/>
+        <path d="${arc(ax, 250, [bx, 250], [cx, cy])}" fill="none" stroke="#10b981" stroke-width="2"/>
+        <path d="${arc(bx, 250, [cx, cy], [ax, 250])}" fill="none" stroke="#f59e0b" stroke-width="2"/>
+        <path d="${arc(cx, cy, [ax, 250], [bx, 250])}" fill="none" stroke="#ef4444" stroke-width="2"/>
+        <text x="${ax}" y="280" fill="#10b981" font-size="14" text-anchor="middle">${a} deg</text>
+        <text x="${bx}" y="280" fill="#f59e0b" font-size="14" text-anchor="middle">${b} deg</text>
+        <text x="${cx}" y="${cy - 18}" fill="#ef4444" font-size="14" text-anchor="middle">${c} deg</text>
       </svg>`,
       readout: `Angles: ${a} degrees, ${b} degrees, ${c} degrees. Sum $= 180^\\circ$.`
     };
@@ -1458,7 +2371,7 @@ const MathEngine = (() => {
   function renderLogicSetLab(value) {
     const overlap = Math.round(value);
     const onlyA = 8 - overlap;
-    const onlyB = 6 - Math.min(overlap, 6);
+    const onlyB = 6 - overlap;
     const union = onlyA + onlyB + overlap;
     return {
       svg: `<svg viewBox="0 0 560 280" role="img" aria-label="Venn diagram overlap model">
@@ -1472,7 +2385,7 @@ const MathEngine = (() => {
         <text x="280" y="238" fill="#cbd5e1" font-size="13" text-anchor="middle">A and B</text>
         <text x="370" y="238" fill="#86efac" font-size="13" text-anchor="middle">B only</text>
       </svg>`,
-      readout: `Union count $= ${onlyA} + ${overlap} + ${onlyB} = ${union}$. Overlap must be counted once.`
+      readout: `$|A| = 8$, $|B| = 6$. Union count $= ${onlyA} + ${overlap} + ${onlyB} = ${union}$. The overlap cannot exceed 6. The circles show membership regions; their areas do not represent counts.`
     };
   }
 
@@ -1482,7 +2395,11 @@ const MathEngine = (() => {
       + (topic.stepBuilder?.length || 0)
       + (topic.matching?.length || 0)
       + (topic.fillBlanks?.length || 0)
-      + (topic.multiPart?.length || 0);
+      + (topic.multiPart?.length || 0)
+      + (topic.quantComparison?.length || 0)
+      + (topic.multiSelect?.length || 0)
+      + (topic.fadedExamples?.length || 0)
+      + (topic.strategySelect?.length || 0);
     const checks = [
       'State the main definition without looking back.',
       'Explain why the central formula or rule works.',
@@ -1631,15 +2548,22 @@ const MathEngine = (() => {
       <div class="mode-selector">
         <button class="mode-btn" onclick="MathEngine.switchMode('learn', '${moduleId}', '${topicId}')">Learn</button>
         <button class="mode-btn active" onclick="MathEngine.switchMode('practice', '${moduleId}', '${topicId}')">Practice</button>
-        ${(topic.challenges || topic.multiPart) ? `<button class="mode-btn" onclick="MathEngine.switchMode('challenge', '${moduleId}', '${topicId}')">Challenge</button>` : ''}
+        ${(topic.challenges?.length || topic.multiPart?.length || topic.stepBuilder?.length) ? `<button class="mode-btn" onclick="MathEngine.switchMode('challenge', '${moduleId}', '${topicId}')">Challenge</button>` : ''}
       </div>
     `;
 
+    if (topic.strategySelect) html += ProblemEngine.renderStrategySelect(topic.strategySelect, moduleId, topicId);
+    if (topic.quantComparison) html += ProblemEngine.renderQuantComparison(topic.quantComparison, moduleId, topicId);
     if (topic.exercises) html += renderExercises(topic.exercises, moduleId, topicId);
+    if (topic.multiSelect) html += ProblemEngine.renderMultiSelect(topic.multiSelect, moduleId, topicId);
+    if (topic.fadedExamples) html += ProblemEngine.renderFadedExamples(topic.fadedExamples, moduleId, topicId);
     if (topic.freeResponse) html += ProblemEngine.renderFreeResponse(topic.freeResponse, moduleId, topicId);
+    if (topic.stepBuilder) html += ProblemEngine.renderStepBuilder(topic.stepBuilder, moduleId, topicId);
+    if (topic.multiPart) html += ProblemEngine.renderMultiPart(topic.multiPart, moduleId, topicId);
     if (topic.matching) html += ProblemEngine.renderMatching(topic.matching, moduleId, topicId);
     if (topic.fillBlanks) html += ProblemEngine.renderFillBlanks(topic.fillBlanks, moduleId, topicId);
 
+    disposeVisualizations();
     content.innerHTML = html;
     renderAllMath();
   }
@@ -1667,6 +2591,7 @@ const MathEngine = (() => {
     if (topic.stepBuilder) html += ProblemEngine.renderStepBuilder(topic.stepBuilder, moduleId, topicId);
     if (topic.multiPart) html += ProblemEngine.renderMultiPart(topic.multiPart, moduleId, topicId);
 
+    disposeVisualizations();
     content.innerHTML = html;
     renderAllMath();
   }
@@ -1680,8 +2605,9 @@ const MathEngine = (() => {
 
     const cards = topic.flashCards;
     const content = document.getElementById('content-inner');
-    const hasExercises = topic.exercises && topic.exercises.length > 0;
-    const hasChallenges = topic.challenges || topic.multiPart;
+    const hasExercises = ['exercises', 'freeResponse', 'stepBuilder', 'matching', 'fillBlanks', 'multiPart', 'quantComparison', 'multiSelect', 'fadedExamples', 'strategySelect']
+      .some(field => topic[field]?.length > 0);
+    const hasChallenges = topic.challenges?.length || topic.multiPart?.length || topic.stepBuilder?.length;
 
     let html = `
       <div class="topic-header">
@@ -1725,6 +2651,7 @@ const MathEngine = (() => {
     });
 
     html += '</div>';
+    disposeVisualizations();
     content.innerHTML = html;
     renderAllMath();
   }
@@ -1766,6 +2693,40 @@ const MathEngine = (() => {
         <div class="phase-label ${type}">${label}</div>
         <h3>${title}</h3>
         <div class="phase-content">${bodyHtml}</div>
+      </div>
+    `;
+  }
+
+  /* ---- Foundation Cross-Reference Renderer ----
+     Links a topic (GRE lessons use this) to the earlier lessons that
+     teach the underlying math, instead of duplicating that content. */
+  function renderFoundationRefs(refs) {
+    const cards = refs.map(ref => {
+      const mod = modules.find(m => m.id === ref.moduleId);
+      const topic = mod && mod.topics.find(t => t.id === ref.topicId);
+      if (!topic) return '';
+      const done = isTopicComplete(ref.moduleId, ref.topicId);
+      const mastery = GameState.getTopicMastery(ref.topicId, ref.moduleId).score || 0;
+      const status = done ? 'Completed' : mastery > 0 ? `${mastery}% mastered` : 'Not started yet';
+      return `
+        <button type="button" class="foundation-ref-card${done ? ' completed' : ''}"
+                onclick="MathEngine.navigateTo('${ref.moduleId}','${ref.topicId}')">
+          <div class="foundation-ref-top">
+            <span class="foundation-ref-title">${topic.title}</span>
+            <span class="foundation-ref-status">${status}</span>
+          </div>
+          ${ref.note ? `<div class="foundation-ref-note">${ref.note}</div>` : ''}
+          <div class="foundation-ref-module">${mod.title} &rarr;</div>
+        </button>
+      `;
+    }).join('');
+    if (!cards.trim()) return '';
+    return `
+      <div class="phase-section foundation-refs-section" id="lesson-foundations">
+        <div class="phase-label concept">Foundations</div>
+        <h3>Lessons This Topic Builds On</h3>
+        <p class="phase-subtitle">Each note identifies a connection to this topic. Review the linked lesson when useful, then return to apply the idea here.</p>
+        <div class="foundation-refs-grid">${cards}</div>
       </div>
     `;
   }
@@ -1813,8 +2774,26 @@ const MathEngine = (() => {
       html += `<div class="callout callout-key"><h4>Example ${exIdx + 1}: ${ex.title}</h4><p>${ex.problem}</p></div>`;
       html += '<div class="steps-container">';
       ex.steps.forEach((step, sIdx) => {
+        /* Self-explanation gate: a step with `predict` hides its content and
+           reason behind a prompt the learner must answer first. Predicting the
+           step before seeing it is generative work (germane load), not reading. */
+        const reasonHtml = `
+          ${step.content}
+          ${step.why ? `<div class="step-why">Reason: ${step.why}</div>` : ''}
+        `;
+        const bodyHtml = step.predict ? `
+          <div class="self-explain">
+            <div class="se-prompt"><span class="se-tag">Predict first</span>${step.predict}</div>
+            <textarea class="se-input" rows="2" placeholder="Commit your reasoning before revealing. Writing it, even roughly, is what builds the schema."></textarea>
+            <button class="se-reveal-btn" onclick="MathEngine.revealStepReasoning(this)">Reveal this step</button>
+          </div>
+          <div class="se-answer" hidden>
+            ${reasonHtml}
+            <div class="se-compare">Compare this with what you wrote. If you missed the key move, that gap is exactly what to remember.</div>
+          </div>
+        ` : reasonHtml;
         html += `
-          <div class="step" data-step="${exIdx}-${sIdx}">
+          <div class="step${step.predict ? ' step-gated' : ''}" data-step="${exIdx}-${sIdx}">
             <div class="step-header" onclick="MathEngine.toggleStep(this)">
               <span class="step-number">${sIdx + 1}</span>
               <span class="step-title">${step.title}</span>
@@ -1822,8 +2801,7 @@ const MathEngine = (() => {
             </div>
             <div class="step-body">
               <div class="step-content">
-                ${step.content}
-                ${step.why ? `<div class="step-why">Reason: ${step.why}</div>` : ''}
+                ${bodyHtml}
               </div>
             </div>
           </div>
@@ -1848,13 +2826,15 @@ const MathEngine = (() => {
 
     exercises.forEach((ex, idx) => {
       const exId = `ex-${topicId}-${idx}`;
+      markEngineCardShown(exId);
       const diffClass = ex.difficulty || 'medium';
       html += `
-        <div class="exercise-card" id="${exId}">
+        <div class="exercise-card" id="${exId}" data-module-id="${moduleId}">
           <div class="exercise-header">
             <span class="exercise-badge ${diffClass}">${diffClass}</span>
             <span class="exercise-number">Problem ${idx + 1}</span>
           </div>
+          ${renderConfidenceHtml(exId)}
           <div class="exercise-question">${ex.question}</div>
           <div class="exercise-options" id="${exId}-options">
       `;
@@ -1959,29 +2939,58 @@ const MathEngine = (() => {
      ============================================================ */
   function checkAnswer(btn, selectedIdx, correctIdx, exId) {
     const optionsContainer = document.getElementById(`${exId}-options`);
-    const buttons = optionsContainer.querySelectorAll('.option-btn');
-
-    if (btn.classList.contains('disabled')) return;
-    buttons.forEach(b => b.classList.add('disabled'));
-
-    // Determine difficulty from the exercise badge
     const card = document.getElementById(exId);
-    const badge = card?.querySelector('.exercise-badge');
-    const difficulty = badge?.textContent?.trim() || 'medium';
+    if (!optionsContainer || !card || !btn || !Number.isInteger(selectedIdx)) return;
+    const buttons = optionsContainer.querySelectorAll('.option-btn');
+    if (buttons[selectedIdx] !== btn || btn.disabled || btn.classList.contains('disabled')
+      || card.dataset.solved === 'true') return;
 
-    // Extract topicId from exId
     const parts = exId.split('-');
-    const topicId = parts.slice(1, -1).join('-');
+    const isDaily = parts[0] === 'dc';
+    const daily = isDaily ? getDailyCard(exId, Number(parts[parts.length - 1])) : null;
+    if (isDaily && !daily) return;
+    const exercise = isDaily ? daily.prob : findExerciseData(exId);
+    const moduleId = isDaily ? daily.prob.moduleId : card.dataset.moduleId || currentModule;
+    if (!exercise || !moduleId || (!isDaily && moduleId !== currentModule)
+      || !Array.isArray(exercise.options) || selectedIdx < 0 || selectedIdx >= exercise.options.length
+      || !Number.isInteger(exercise.correctIndex) || exercise.correctIndex < 0 || exercise.correctIndex >= exercise.options.length) return;
+    correctIdx = exercise.correctIndex;
 
-    if (selectedIdx === correctIdx) {
+    // Daily misses can be retried. A solved card and a standard MCQ are locked
+    // before scoring so repeat clicks cannot award credit twice.
+    if (!isDaily || selectedIdx === correctIdx) {
+      card.dataset.solved = 'true';
+      buttons.forEach(b => { b.classList.add('disabled'); b.disabled = true; });
+    }
+
+    const badge = card?.querySelector('.exercise-badge');
+    const difficulty = exercise.difficulty || badge?.textContent?.trim() || 'medium';
+
+    const topicId = isDaily ? daily.prob.topicId : parts.slice(1, -1).join('-');
+    const isCorrect = selectedIdx === correctIdx;
+    const isTopicEx = exId.indexOf('ex-') === 0 && !!topicId;
+    const exIdx = isTopicEx ? parseInt(parts[parts.length - 1], 10) : NaN;
+    const conf = consumeConfidence(exId);
+    const hintUsed = engineHintUsed.has(exId);
+    const isRecovery = (window.ReviewEngine && typeof ReviewEngine.isRecoveryAttempt === 'function' && isTopicEx && !isNaN(exIdx))
+      ? ReviewEngine.isRecoveryAttempt(moduleId, topicId, 'exercises', exIdx)
+      : false;
+
+    if (isCorrect) {
       btn.classList.add('correct');
-      document.getElementById(`${exId}-correct`).classList.add('show');
-      const result = GameState.recordCorrectAnswer(difficulty, 'mcq', topicId);
+      document.getElementById(`${exId}-incorrect`)?.classList.remove('show');
+      document.getElementById(`${exId}-correct`)?.classList.add('show');
+      if (isDaily) daily.session.solved.add(Number(parts[parts.length - 1]));
+      const result = GameState.recordCorrectAnswer(difficulty, 'mcq', topicId, moduleId);
       GameState.showXPGain(result.xpGained);
+      if (isDaily) finishDailyChallenge(daily.session);
+      evaluateEngineBonus({
+        moduleId, topicId, field: 'exercises',
+        difficulty, hintUsed, isRecovery
+      });
     } else {
       btn.classList.add('incorrect');
-      buttons[correctIdx].classList.add('correct');
-      const exercise = findExerciseData(exId);
+      if (!isDaily) buttons[correctIdx]?.classList.add('correct');
       const incorrectText = document.getElementById(`${exId}-incorrect-text`);
       if (exercise && exercise.wrongExplanations && exercise.wrongExplanations[selectedIdx]) {
         incorrectText.innerHTML = exercise.wrongExplanations[selectedIdx];
@@ -1994,6 +3003,27 @@ const MathEngine = (() => {
       GameState.recordWrongAnswer();
     }
 
+    // Feed the spaced-repetition scheduler (topic MCQ items only, not the
+    // cross-topic daily challenge whose exId begins with 'dc-').
+    if (window.ReviewEngine && isTopicEx && !isNaN(exIdx)) {
+      const entry = { topicId, moduleId, field: 'exercises', index: exIdx, correct: isCorrect };
+      if (conf !== null) entry.conf = conf;
+      ReviewEngine.recordAttempt(entry);
+    }
+
+    recordEngineTelemetry({
+      moduleId,
+      topicId,
+      field: isDaily ? 'dailyChallenge' : 'exercises',
+      index: !isNaN(exIdx) ? exIdx : (isDaily ? Number(parts[parts.length - 1]) : null),
+      difficulty,
+      correct: isCorrect,
+      latencyMs: getEngineLatencyMs(exId),
+      hintUsed,
+      conf,
+      abandoned: false
+    });
+
     setTimeout(renderAllMath, 50);
   }
 
@@ -2002,6 +3032,7 @@ const MathEngine = (() => {
     const idx = parseInt(parts[parts.length - 1]);
     const topicId = parts.slice(1, -1).join('-');
     for (const mod of modules) {
+      if (currentModule && mod.id !== currentModule) continue;
       const topic = mod.topics.find(t => t.id === topicId);
       if (topic && topic.exercises && topic.exercises[idx]) {
         return topic.exercises[idx];
@@ -2013,6 +3044,7 @@ const MathEngine = (() => {
   function showHint(exId) {
     const hint = document.getElementById(`${exId}-hint`);
     if (hint) {
+      engineHintUsed.add(exId);
       hint.classList.toggle('show');
       setTimeout(renderAllMath, 50);
     }
@@ -2031,20 +3063,33 @@ const MathEngine = (() => {
     const container = btn.previousElementSibling;
     if (container) {
       container.querySelectorAll('.step').forEach(s => s.classList.add('revealed'));
+      container.querySelectorAll('.self-explain').forEach(se => se.setAttribute('hidden', ''));
+      container.querySelectorAll('.se-answer').forEach(a => a.removeAttribute('hidden'));
       setTimeout(renderAllMath, 50);
     }
+  }
+
+  /* Self-explanation gate: reveal a worked step's reasoning after the learner
+     has committed a prediction. */
+  function revealStepReasoning(btn) {
+    const gate = btn.closest('.self-explain');
+    if (!gate) return;
+    const answer = gate.parentElement.querySelector('.se-answer');
+    gate.setAttribute('hidden', '');
+    if (answer) answer.removeAttribute('hidden');
+    setTimeout(renderAllMath, 50);
   }
 
   /* ============================================================
      INTERACTIVE GRAPH EXPLORER (Desmos)
      ============================================================ */
-  function renderGraphExplorer(expressions, title) {
+  function renderGraphExplorer(expressions, title, options = {}) {
     const containerId = 'desmos-' + Math.random().toString(36).substr(2, 8);
     let html = `
       <div class="graph-explorer">
         <div class="graph-explorer-header">
           <h4>${title || 'Interactive Graph Explorer'}</h4>
-          <p class="graph-explorer-hint">Type equations below or modify the preloaded ones. Watch the graph update in real time.</p>
+          <p class="graph-explorer-hint">Type equations below or modify the preloaded ones. Watch the graph update in real time.${options.radians ? ' Trigonometric inputs use radians; one full turn is 2π.' : ''}</p>
         </div>
         <div class="graph-explorer-container" id="${containerId}" style="width:100%;height:400px;border-radius:8px;overflow:hidden;"></div>
       </div>
@@ -2055,13 +3100,17 @@ const MathEngine = (() => {
       if (el && typeof Desmos !== 'undefined') {
         const calc = Desmos.GraphingCalculator(el, {
           expressions: true,
-          settingsMenu: false,
+          settingsMenu: true,
           zoomButtons: true,
           expressionsTopbar: false,
           border: false,
           keypad: false,
-          fontSize: 14
+          fontSize: 14,
+          degreeMode: false,
+          invertedColors: document.documentElement.dataset.theme === 'dark'
         });
+        graphCalculators.set(containerId, calc);
+        if (options.bounds) calc.setMathBounds(options.bounds);
         if (expressions && expressions.length) {
           expressions.forEach((expr, i) => {
             calc.setExpression({
@@ -2071,6 +3120,8 @@ const MathEngine = (() => {
             });
           });
         }
+      } else if (el) {
+        el.innerHTML = '<p class="topic-description" role="status">The interactive graph could not load. Check your internet connection and reload. The lesson figures and worked examples remain available.</p>';
       }
     }, 100);
 
@@ -2088,14 +3139,29 @@ const MathEngine = (() => {
       .replace(/&gt;/g, '\\gt ');
   }
 
+  function prepareFigures() {
+    document.querySelectorAll('.math-diagram svg').forEach(svg => {
+      const width = svg.viewBox?.baseVal.width || 0;
+      if (width < 480) return;
+      svg.classList.add('diagram-wide');
+      svg.style.setProperty('--diagram-min-width', `${Math.min(width, 520)}px`);
+      const container = svg.closest('.math-diagram');
+      container.classList.add('diagram-scroll');
+      container.tabIndex = 0;
+      container.setAttribute('role', 'region');
+      container.setAttribute('aria-label', `${svg.getAttribute('aria-label') || 'Mathematical figure'}. Scroll horizontally on a narrow screen to see the whole figure.`);
+    });
+  }
+
   function renderAllMath() {
+    prepareFigures();
     /* Guard: if KaTeX not loaded yet, retry */
     if (typeof katex === 'undefined') {
       setTimeout(renderAllMath, 200);
       return;
     }
     /* Universal selector: catch every container that could hold $...$ math */
-    document.querySelectorAll('.math-block, .phase-content, .step-content, .step-why, .exercise-question, .option-btn, .exercise-feedback, .hint-content, .callout, .prereq-term, .prereq-definition, .why-box-body, .topic-description, .free-response-card, .problem-setup, .fb-expression, .matching-grid, .mp-part-question, .mp-part-feedback, .drill-question, .sb-step-btn, .sb-placed-step, .drill-results, .match-item, .fc-back, .fc-front, .flash-card, .concept-text, .why-content, .definition-text, .example-text, #content-inner p, #content-inner li, #content-inner td, #content-inner h3, #content-inner h4, .solution-steps li, .solution-steps p, .formal-def-body, .formal-def-symbol, .mg-answer, .mg-question, .background-section p, .background-tab-panel, .balance-visual, .game-steps li, .game-prompt, .pattern-rule, .game-hint, .coming-soon-card p, .intuition-lab-readout, .topic-review-section').forEach(el => {
+    document.querySelectorAll('.math-block, .phase-content, .step-content, .step-why, .exercise-question, .option-btn, .exercise-feedback, .hint-content, .callout, .prereq-term, .prereq-definition, .why-box-body, .topic-description, .free-response-card, .problem-setup, .fb-expression, .matching-grid, .mp-part-question, .mp-part-feedback, .drill-question, .sb-step-btn, .sb-placed-step, .drill-results, .match-item, .fc-back, .fc-front, .flash-card, .concept-text, .why-content, .definition-text, .example-text, #content-inner p, #content-inner li, #content-inner td, #content-inner h3, #content-inner h4, .solution-steps li, .solution-steps p, .formal-def-body, .formal-def-symbol, .formal-def-term, .self-study-content, .self-study-card h4, .university-card-body, .university-card h4, .mg-answer, .mg-question, .background-section p, .background-tab-panel, .balance-visual, .game-steps li, .game-prompt, .pattern-rule, .game-hint, .coming-soon-card p, .intuition-lab-readout, .topic-review-section, .qc-given, .qc-quantity-value, .foundation-ref-note, .phase-subtitle, .se-prompt, .se-answer, .fe-step-body, .fe-blank-prompt, .fe-blank-result, .ss-question, .cliffhanger-question, .quick-session-card, .season-challenge-card, .skill-node, .skill-node-title, .glossary-card-detail, .glossary-card-plain, .glossary-plain, .glossary-formal, .glossary-example, .glossary-contrast, .glossary-popover-row, .glossary-popover-plain').forEach(el => {
       if (el.dataset.mathRendered === 'true') return;
       let html = el.innerHTML;
       if (!html.includes('$')) return; /* skip elements without math */
@@ -2109,7 +3175,10 @@ const MathEngine = (() => {
         }
       });
 
-      html = html.replace(/\$([^\$]+?)\$/g, (match, tex) => {
+      /* Inline math. The content class allows an escaped dollar (\$) so a
+         literal dollar sign inside math (e.g. $\$40$) does not split the
+         delimiters and corrupt the rest of the text block. */
+      html = html.replace(/\$((?:\\\$|[^\$])+?)\$/g, (match, tex) => {
         try {
           return katex.renderToString(normalizeTexForKatex(tex).trim(), { displayMode: false, throwOnError: false });
         } catch (e) {
@@ -2148,19 +3217,39 @@ const MathEngine = (() => {
      GLOBAL LISTENERS
      ============================================================ */
   function setupGlobalListeners() {
+    initSidebarState();
     const hamburger = document.getElementById('hamburger-btn');
+    const collapseBtn = document.getElementById('sidebar-collapse-btn');
     const sidebar = document.querySelector('.sidebar');
     const overlay = document.getElementById('sidebar-overlay');
 
     if (hamburger) {
       hamburger.addEventListener('click', () => {
-        sidebar.classList.toggle('open');
-        overlay.classList.toggle('active');
+        if (typeof window !== 'undefined' && window.innerWidth <= 1024) {
+          sidebar?.classList.toggle('open');
+          overlay?.classList.toggle('active');
+        } else {
+          toggleSidebarCollapse();
+        }
+      });
+    }
+    if (collapseBtn) {
+      collapseBtn.addEventListener('click', () => {
+        if (typeof window !== 'undefined' && window.innerWidth <= 1024) {
+          closeMobileSidebar();
+        } else {
+          toggleSidebarCollapse();
+        }
       });
     }
     if (overlay) {
       overlay.addEventListener('click', () => {
         closeMobileSidebar();
+      });
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 1024) closeMobileSidebar();
       });
     }
 
@@ -2169,6 +3258,32 @@ const MathEngine = (() => {
 
     const themeToggle = document.getElementById('theme-toggle-btn');
     if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
+  }
+
+  function showGlossary(moduleId = 'all') {
+    currentModule = null;
+    currentTopic = null;
+    closeMobileSidebar();
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) {
+      breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">Glossary</span>';
+    }
+    disposeVisualizations();
+    if (!window.MathGlossary || typeof MathGlossary.renderGlossaryPage !== 'function') {
+      if (content) content.innerHTML = '<div class="phase-section"><p>Glossary is unavailable.</p><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>';
+      return;
+    }
+    if (content) content.innerHTML = MathGlossary.renderGlossaryPage(modules, { selectedModule: moduleId });
+    resetMathFlags();
+    renderAllMath();
+  }
+
+  function filterGlossary() {
+    if (window.MathGlossary && typeof MathGlossary.filterGlossaryPage === 'function') {
+      MathGlossary.filterGlossaryPage(modules);
+    }
   }
 
   function closeMobileSidebar() {
@@ -2191,8 +3306,404 @@ const MathEngine = (() => {
         <span class="current">Mini Games</span>
       `;
     }
+    disposeVisualizations();
     content.innerHTML = MiniGames.renderGameSection();
     renderAllMath();
+  }
+
+  /* ============================================================
+     ENGAGEMENT, SKILL TREE, SEASONAL CYCLE & SNAPSHOT VIEWS
+     ============================================================ */
+  function showQuickSession() {
+    currentModule = null;
+    currentTopic = null;
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">Quick Session</span>';
+    disposeVisualizations();
+    if (!window.EngagementEngine || typeof EngagementEngine.startQuickSession !== 'function') {
+      if (content) content.innerHTML = '<div class="phase-section"><p>Quick session is unavailable.</p><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>';
+      return;
+    }
+    const html = EngagementEngine.startQuickSession(modules, window.MathLearningPaths);
+    if (content && html) content.innerHTML = html;
+    resetMathFlags();
+    renderAllMath();
+  }
+
+  function showSkillTree(filter = 'all') {
+    currentModule = null;
+    currentTopic = null;
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">Skill Tree</span>';
+    disposeVisualizations();
+    if (!window.SkillTree || typeof SkillTree.render !== 'function') {
+      if (content) content.innerHTML = '<div class="phase-section"><p>Skill tree is unavailable.</p><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>';
+      return;
+    }
+    const nextSteps = window.TelemetryAdaptive && typeof TelemetryAdaptive.getNextSteps === 'function'
+      ? TelemetryAdaptive.getNextSteps(modules, 3, { progress, currentModuleId: currentModule })
+      : [];
+    const treeHtml = SkillTree.render(modules, window.MathLearningPaths, filter, {
+      getMastery: (t, m) => GameState.getTopicMastery(t, m),
+      isComplete: isTopicComplete,
+      getDueCountForTopic: (t, m) => (window.ReviewEngine && typeof ReviewEngine.getDueCountForTopic === 'function'
+        ? ReviewEngine.getDueCountForTopic(t, m)
+        : 0),
+      nextSteps
+    });
+    if (content) {
+      content.innerHTML = `<div class="skill-tree-view">
+        <div class="topic-header">
+          <div class="topic-module-label">Mastery Map</div>
+          <h2 class="topic-title">Skill Tree</h2>
+          <p class="topic-description">Explore topics by readiness, spaced review status, and prerequisite connections.</p>
+        </div>
+        ${treeHtml}
+        <div style="margin-top:24px;"><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>
+      </div>`;
+    }
+    resetMathFlags();
+    renderAllMath();
+  }
+
+  function showSeasonalChallenge() {
+    currentModule = null;
+    currentTopic = null;
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">6-Week Cycle</span>';
+    disposeVisualizations();
+    if (!window.EngagementEngine || typeof EngagementEngine.getCurrentSeason !== 'function'
+      || typeof EngagementEngine.buildSeasonalChallenge !== 'function') {
+      if (content) content.innerHTML = '<div class="phase-section"><p>Seasonal cycle challenge is unavailable.</p><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>';
+      return;
+    }
+
+    const season = EngagementEngine.getCurrentSeason();
+    const items = EngagementEngine.buildSeasonalChallenge(modules);
+    const prog = EngagementEngine.getSeasonProgress(season.id);
+    const solvedSet = new Set(prog.solvedIds || []);
+    seasonalSession = { season, items };
+
+    let cardsHtml = '';
+    items.forEach((item, idx) => {
+      const cardId = `sc-${idx}`;
+      markEngineCardShown(cardId);
+      const prob = item.problem || {};
+      const diff = escHtml(prob.difficulty || 'medium');
+      const solved = solvedSet.has(item.itemId);
+      let bodyHtml = '';
+      if (item.kind === 'mcq') {
+        bodyHtml = `<div class="exercise-question">${prob.question || ''}</div>
+          <div class="exercise-options" id="${cardId}-options">
+            ${(prob.options || []).map((opt, oIdx) => `
+              <button type="button" class="option-btn" id="${cardId}-opt-${oIdx}"${solved ? ' disabled' : ''}
+                onclick="MathEngine.answerSeasonalItem(${idx}, ${oIdx})">
+                <span class="option-letter">${String.fromCharCode(65 + oIdx)}</span>
+                <span>${opt}</span>
+              </button>`).join('')}
+          </div>`;
+      } else if (item.kind === 'qc') {
+        bodyHtml = `${prob.setup ? `<div class="qc-given">${prob.setup}</div>` : ''}
+          <div class="qc-table">
+            <div class="qc-quantity"><div class="qc-quantity-label">Quantity A</div><div class="qc-quantity-value">${prob.quantityA || ''}</div></div>
+            <div class="qc-quantity"><div class="qc-quantity-label">Quantity B</div><div class="qc-quantity-value">${prob.quantityB || ''}</div></div>
+          </div>
+          <div class="exercise-options qc-options" id="${cardId}-options">
+            ${REVIEW_QC_CHOICES.map((choice, oIdx) => `
+              <button type="button" class="option-btn" id="${cardId}-opt-${oIdx}"${solved ? ' disabled' : ''}
+                onclick="MathEngine.answerSeasonalItem(${idx}, ${oIdx})">
+                <span class="option-letter">${String.fromCharCode(65 + oIdx)}</span>
+                <span>${choice}</span>
+              </button>`).join('')}
+          </div>`;
+      } else if (item.kind === 'strategy') {
+        bodyHtml = `<div class="exercise-question">${prob.scenario || prob.question || ''}</div>
+          <div class="ss-question">Which method fits best?</div>
+          <div class="exercise-options ss-options" id="${cardId}-options">
+            ${(prob.options || []).map((opt, oIdx) => `
+              <button type="button" class="option-btn" id="${cardId}-opt-${oIdx}"${solved ? ' disabled' : ''}
+                onclick="MathEngine.answerSeasonalItem(${idx}, ${oIdx})">
+                <span class="option-letter">${String.fromCharCode(65 + oIdx)}</span>
+                <span>${opt}</span>
+              </button>`).join('')}
+          </div>`;
+      } else {
+        bodyHtml = `<div class="exercise-question">${prob.question || ''}</div>
+          <div class="free-response-input-area"><div class="fr-input-group">
+            <input type="text" class="fr-input" id="${cardId}-input" placeholder="Your answer..." autocomplete="off"${solved ? ' disabled' : ''}
+              onkeydown="if(event.key==='Enter')MathEngine.answerSeasonalItem(${idx}, this.value)" />
+            <button type="button" class="fr-submit-btn"${solved ? ' disabled' : ''}
+              onclick="MathEngine.answerSeasonalItem(${idx}, (document.getElementById('${cardId}-input')||{}).value)">Check</button>
+          </div></div>`;
+      }
+
+      cardsHtml += `<div class="exercise-card season-challenge-card${solved ? ' solved' : ''}" id="${cardId}">
+        <div class="exercise-header">
+          <span class="exercise-badge ${diff}">${diff}</span>
+          <span class="exercise-number">${escHtml(item.topicTitle || item.topicId)}${solved ? ' &middot; Solved' : ''}</span>
+        </div>
+        ${solved ? '' : renderConfidenceHtml(cardId)}
+        ${bodyHtml}
+        <div class="exercise-feedback correct-feedback${solved ? ' show' : ''}" id="${cardId}-correct">
+          <h4>Solved</h4>
+          <div id="${cardId}-correct-text">${solved ? escHtml(prob.explanation || prob.correctExplanation || 'Completed in this cycle.') : ''}</div>
+        </div>
+        <div class="exercise-feedback incorrect-feedback" id="${cardId}-incorrect">
+          <h4>Not quite</h4>
+          <div id="${cardId}-incorrect-text"></div>
+        </div>
+      </div>`;
+    });
+
+    if (content) {
+      content.innerHTML = `<div class="season-challenge-view">
+        <div class="topic-header">
+          <div class="topic-module-label">6-Week Synthesis Cycle &middot; ${escHtml(season.id)}</div>
+          <h2 class="topic-title">${escHtml(season.theme)}</h2>
+          <p class="topic-description" id="season-progress-text">${prog.completed ? `Cycle complete (${prog.solvedCount} / ${prog.target}). You can review every problem below.` : `${prog.solvedCount} / ${prog.target} solved &middot; ${season.daysRemaining} day${season.daysRemaining === 1 ? '' : 's'} remaining in this rotation.`}</p>
+        </div>
+        <div class="season-items">${cardsHtml || '<p>No items available.</p>'}</div>
+        <div style="margin-top:24px;"><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>
+      </div>`;
+    }
+    resetMathFlags();
+    renderAllMath();
+  }
+
+  function answerSeasonalItem(itemIdx, answer) {
+    if (!seasonalSession || !Array.isArray(seasonalSession.items)) return;
+    const item = seasonalSession.items[itemIdx];
+    if (!item || !window.EngagementEngine) return;
+    const cardId = `sc-${itemIdx}`;
+    const card = document.getElementById(cardId);
+    if (!card || card.dataset.answered === 'true') return;
+
+    const prob = item.problem || {};
+    let isCorrect = false;
+    let feedbackHtml = '';
+
+    if (item.kind === 'free') {
+      const val = String(answer == null ? '' : answer).trim();
+      if (!val) return;
+      isCorrect = ProblemEngine.checkAnswer(val, prob.accept, prob.type, prob.tolerance);
+      const input = document.getElementById(`${cardId}-input`);
+      if (input) {
+        input.disabled = true;
+        input.classList.add(isCorrect ? 'correct' : 'incorrect');
+      }
+      const ans = Array.isArray(prob.accept) ? prob.accept[0] : prob.accept;
+      feedbackHtml = isCorrect
+        ? (prob.explanation || 'Correct.')
+        : `<p><strong>Answer: ${escHtml(ans)}.</strong> ${prob.explanation || ''}</p>`;
+    } else {
+      const selectedIdx = Number(answer);
+      if (!Number.isInteger(selectedIdx)) return;
+      const correctIdx = prob.correctIndex;
+      isCorrect = selectedIdx === correctIdx;
+      const opts = document.getElementById(`${cardId}-options`);
+      if (opts) {
+        opts.querySelectorAll('.option-btn').forEach((b, bi) => {
+          b.classList.add('disabled');
+          b.disabled = true;
+          if (bi === correctIdx) b.classList.add('correct');
+          else if (bi === selectedIdx) b.classList.add('incorrect');
+        });
+      }
+      const wrong = prob.wrongExplanations && prob.wrongExplanations[selectedIdx];
+      feedbackHtml = isCorrect
+        ? (prob.correctExplanation || prob.explanation || 'Correct.')
+        : `${wrong ? `<p>${wrong}</p>` : ''}<p><strong>Answer: ${String.fromCharCode(65 + correctIdx)}.</strong> ${prob.correctExplanation || prob.explanation || ''}</p>`;
+    }
+
+    card.dataset.answered = 'true';
+    const conf = consumeConfidence(cardId);
+    const isRecovery = window.ReviewEngine && typeof ReviewEngine.isRecoveryAttempt === 'function'
+      ? ReviewEngine.isRecoveryAttempt(item.moduleId, item.topicId, item.field, item.index)
+      : false;
+
+    if (window.ReviewEngine && typeof ReviewEngine.recordAttempt === 'function') {
+      const entry = { topicId: item.topicId, moduleId: item.moduleId, field: item.field, index: item.index, correct: isCorrect };
+      if (conf !== null) entry.conf = conf;
+      ReviewEngine.recordAttempt(entry);
+    }
+
+    recordEngineTelemetry({
+      moduleId: item.moduleId,
+      topicId: item.topicId,
+      field: item.field,
+      index: item.index,
+      difficulty: prob.difficulty || 'medium',
+      correct: isCorrect,
+      latencyMs: getEngineLatencyMs(cardId),
+      hintUsed: false,
+      conf,
+      abandoned: false
+    });
+
+    const updatedProg = EngagementEngine.recordSeasonItem(seasonalSession.season.id, item.itemId, isCorrect);
+    if (isCorrect) {
+      const textEl = document.getElementById(`${cardId}-correct-text`);
+      if (textEl) textEl.innerHTML = feedbackHtml;
+      document.getElementById(`${cardId}-correct`)?.classList.add('show');
+      const typeByKind = item.kind === 'qc' ? 'quantComparison'
+        : item.kind === 'free' ? 'freeResponse'
+        : item.kind === 'strategy' ? 'strategy'
+        : 'mcq';
+      const r = GameState.recordCorrectAnswer(prob.difficulty || 'medium', typeByKind, item.topicId, item.moduleId);
+      GameState.showXPGain(r.xpGained);
+      evaluateEngineBonus({
+        moduleId: item.moduleId,
+        topicId: item.topicId,
+        field: item.field,
+        difficulty: prob.difficulty || 'medium',
+        hintUsed: false,
+        isRecovery
+      });
+    } else {
+      const textEl = document.getElementById(`${cardId}-incorrect-text`);
+      if (textEl) textEl.innerHTML = feedbackHtml;
+      document.getElementById(`${cardId}-incorrect`)?.classList.add('show');
+      if (item.kind === 'strategy' && typeof GameState.recordConceptualFeat === 'function') {
+        GameState.recordConceptualFeat('strategyStreak', 0);
+      }
+      GameState.recordWrongAnswer();
+    }
+
+    const progText = document.getElementById('season-progress-text');
+    if (progText && updatedProg) {
+      progText.textContent = updatedProg.completed
+        ? `Cycle complete (${updatedProg.solvedCount} / ${updatedProg.target}). You can review every problem below.`
+        : `${updatedProg.solvedCount} / ${updatedProg.target} solved · ${seasonalSession.season.daysRemaining} day${seasonalSession.season.daysRemaining === 1 ? '' : 's'} remaining in this rotation.`;
+    }
+    setTimeout(renderAllMath, 50);
+  }
+
+  function toggleStreakPause() {
+    if (typeof GameState.getStreakStatus !== 'function') return;
+    const status = GameState.getStreakStatus();
+    if (status && status.paused) {
+      if (typeof GameState.resumeStreak === 'function') GameState.resumeStreak();
+      showToast('Streak resumed');
+    } else {
+      if (typeof GameState.pauseStreak === 'function') GameState.pauseStreak();
+      showToast('Streak paused');
+    }
+    renderWelcome();
+  }
+
+  function buildSnapshotCode() {
+    if (!window.EngagementEngine || typeof EngagementEngine.exportStudySnapshot !== 'function') return '';
+    const stats = getCompletionStats();
+    const gs = GameState.getState();
+    const masteredCount = Object.values(gs.topicMastery || {}).filter(t => t && t.score >= 100).length;
+    const cal = window.ReviewEngine && typeof ReviewEngine.getCalibrationGap === 'function'
+      ? ReviewEngine.getCalibrationGap()
+      : { gap: null };
+    const season = typeof EngagementEngine.getCurrentSeason === 'function'
+      ? EngagementEngine.getCurrentSeason()
+      : { id: '' };
+    const seasonProg = season.id && typeof EngagementEngine.getSeasonProgress === 'function'
+      ? EngagementEngine.getSeasonProgress(season.id)
+      : { solvedCount: 0 };
+    return EngagementEngine.exportStudySnapshot({
+      completedTopics: stats.done,
+      totalTopics: stats.total,
+      masteredCount,
+      accuracy: GameState.getAccuracy(),
+      calibrationGap: cal ? cal.gap : null,
+      seasonId: season.id,
+      seasonSolved: seasonProg.solvedCount || 0,
+      streakDays: GameState.getStreakDays()
+    });
+  }
+
+  function showSnapshotTools() {
+    currentModule = null;
+    currentTopic = null;
+    renderSidebar();
+    const content = document.getElementById('content-inner');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    if (breadcrumbs) breadcrumbs.innerHTML = '<span style="cursor:pointer" onclick="MathEngine.goHome()">Home</span><span class="separator">&rsaquo;</span><span class="current">Study Snapshot</span>';
+    disposeVisualizations();
+    if (!window.EngagementEngine || typeof EngagementEngine.exportStudySnapshot !== 'function') {
+      if (content) content.innerHTML = '<div class="phase-section"><p>Study snapshots are unavailable.</p><button type="button" class="nav-btn primary" onclick="MathEngine.goHome()">Back to Home</button></div>';
+      return;
+    }
+    const code = buildSnapshotCode();
+    if (content) {
+      content.innerHTML = `<div class="snapshot-tools">
+        <div class="topic-header">
+          <div class="topic-module-label">Zero-Backend Sharing</div>
+          <h2 class="topic-title">Study-Partner Snapshot</h2>
+          <p class="topic-description">Share a compact, checksum-protected summary code. No names, notes, or raw attempt histories leave this browser.</p>
+        </div>
+        <section class="phase-section">
+          <h3>Your Snapshot Code</h3>
+          <textarea id="snapshot-export-code" class="snapshot-textarea" readonly rows="4">${escHtml(code)}</textarea>
+          <div style="margin-top:12px;">
+            <button type="button" class="nav-btn primary" onclick="MathEngine.copyStudySnapshot()">Copy Snapshot Code</button>
+          </div>
+        </section>
+        <section class="phase-section">
+          <h3>Verify a Partner&rsquo;s Snapshot</h3>
+          <textarea id="snapshot-import-code" class="snapshot-textarea" rows="4" placeholder="Paste a snapshot code here..."></textarea>
+          <div style="margin-top:12px;">
+            <button type="button" class="nav-btn" onclick="MathEngine.verifyPastedSnapshot()">Verify Snapshot</button>
+          </div>
+          <div id="snapshot-verify-result" class="snapshot-verify-result"></div>
+        </section>
+        <button type="button" class="nav-btn" onclick="MathEngine.goHome()">Back to Home</button>
+      </div>`;
+    }
+  }
+
+  function copyStudySnapshot() {
+    const el = document.getElementById('snapshot-export-code');
+    const code = el ? el.value : buildSnapshotCode();
+    if (!code) return;
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(code).then(
+        () => showToast('Snapshot code copied'),
+        () => showToast('Select the code text and copy manually')
+      );
+      return;
+    }
+    showToast('Select the code text and copy manually');
+  }
+
+  function verifyPastedSnapshot() {
+    const input = document.getElementById('snapshot-import-code');
+    const out = document.getElementById('snapshot-verify-result');
+    if (!out || !window.EngagementEngine || typeof EngagementEngine.verifyStudySnapshot !== 'function') return;
+    const result = EngagementEngine.verifyStudySnapshot(input ? input.value : '');
+    if (!result.valid || !result.snapshot) {
+      out.innerHTML = `<div class="exercise-feedback incorrect-feedback show"><h4>Invalid snapshot</h4><p>${escHtml(result.error || 'Could not verify snapshot.')}</p></div>`;
+      return;
+    }
+    const s = result.snapshot;
+    const calText = s.calibrationGap === null ? 'No rated attempts' : `${Math.round(s.calibrationGap * 100)}% gap`;
+    out.innerHTML = `<div class="exercise-feedback correct-feedback show">
+      <h4>Checksum Verified (${escHtml(s.date)})</h4>
+      <p>${s.completedTopics} / ${s.totalTopics} topics completed &middot; ${s.masteredCount} mastered &middot; ${s.accuracy}% accuracy &middot; ${s.streakDays} day streak &middot; ${escHtml(calText)} &middot; Cycle ${escHtml(s.seasonId || 'N/A')} (${s.seasonSolved} solved).</p>
+    </div>`;
+  }
+
+  function clearLocalTelemetry() {
+    if (window.TelemetryAdaptive && typeof TelemetryAdaptive.clearData === 'function') {
+      TelemetryAdaptive.clearData();
+    } else {
+      try { localStorage.removeItem(TELEMETRY_STORAGE_KEY); } catch (e) { /* silent */ }
+    }
+    closeProgressTools();
+    if (currentModule && currentTopic) renderTopic(currentModule, currentTopic);
+    else renderWelcome();
+    showToast('Local telemetry cleared');
   }
 
   /* ============================================================
@@ -2228,9 +3739,31 @@ const MathEngine = (() => {
     importProgressFile,
     scrollToLessonSection,
     updateIntuitionLab,
+    revealStepReasoning,
+    showReviewSession,
+    reviewAnswerMCQ,
+    reviewAnswerQC,
+    reviewAnswerStrategy,
+    reviewAnswerFree,
+    showLearningScience,
+    showLearningPath,
+    showQuickSession,
+    showSkillTree,
+    showSeasonalChallenge,
+    answerSeasonalItem,
+    toggleStreakPause,
+    showSnapshotTools,
+    copyStudySnapshot,
+    verifyPastedSnapshot,
+    clearLocalTelemetry,
+    showGlossary,
+    filterGlossary,
+    toggleSidebarCollapse,
+    toggleCategory,
     toggleTheme
   };
 })();
+if (typeof window !== 'undefined') window.MathEngine = MathEngine;
 
 /* Initialize on DOM ready */
 document.addEventListener('DOMContentLoaded', () => {
