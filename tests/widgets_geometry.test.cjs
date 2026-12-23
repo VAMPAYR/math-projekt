@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const IDS = [
-  'triangle-angles', 'parallel-transversal', 'shear-area', 'similar-triangles', 'circle-unroll', 'circle-slices', 'polygon-angles', 'inscribed-angle',
+  'triangle-angles', 'parallel-transversal', 'crossing-angles', 'shear-area', 'similar-triangles', 'circle-unroll', 'circle-slices', 'polygon-angles', 'inscribed-angle',
   'distance-circle', 'rigid-motions', 'congruence-build', 'scale-solid', 'quadrilateral-family', 'altitude-similar', 'dilation', 'symmetry', 'triangle-centers',
   'sector', 'midpoint'
 ].map(name => `geometry.${name}`);
@@ -68,6 +68,7 @@ test('every listed widget registers with valid parameters', () => {
 const REACHED = {
   'triangle-angles': { straight: { tear: 1 }, exterior: { mode: 'exterior', tear: 1 }, right: { cx: -3.4, cy: 2.6 }, equilateral: { ax: -2, bx: 2, cx: 0, cy: 2.6 } },
   'parallel-transversal': { carried: { slide: 1 }, broken: { tilt: 12 }, square: { theta: 90 }, supplementary: { pair: 'cointerior', tilt: 10 } },
+  'crossing-angles': { beside: { mark: 'beside' }, square: { theta: 90 }, triple: { mark: 'beside', theta: 45 } },
   'shear-area': { lean: { shift: 3 }, rectangle: { shift: 1, proof: 1 }, doubled: { shape: 'triangle', proof: 1 }, 'area-five': { shape: 'triangle', base: 2.5, height: 4 } },
   'similar-triangles': { nine: { k: 3 }, 'double-area': { k: 1.41 }, 'equal-shadow': { scene: 'shadows', sun: 45 } },
   'circle-unroll': { turn: { roll: 1 }, three: { roll: 0.955 }, size: { d: 7 } },
@@ -193,6 +194,17 @@ test('angle pairs agree exactly when the lines are parallel', () => {
   near(state('parallel-transversal', { tilt: 7 }).difference, 7, 1e-9);
   /* Vertical angles share one crossing, so tilting the other line leaves them equal. */
   near(state('parallel-transversal', { pair: 'vertical', tilt: 7 }).difference, 0, 1e-9);
+});
+
+test('a crossing marks the opposite angle or both neighbors, and hides the size while it asks', () => {
+  near(state('crossing-angles', { theta: 37 }).blue, 37);
+  near(state('crossing-angles', { theta: 37, mark: 'beside' }).blue, 143);
+  near(state('crossing-angles', { theta: 37, mark: 'beside' }).total, 180);
+  const def = MathWidgets.get('geometry.crossing-angles');
+  assert.match(def.describe(state('crossing-angles', { theta: 37, mark: 'beside' })), /143/);
+  const asked = state('crossing-angles', { theta: 37, mark: 'beside', ask: true });
+  assert.doesNotMatch(def.describe(asked), /143/);
+  assert.equal(def.readout.filter(row => !row.show || row.show(asked)).map(row => row.label).join(), 'Yellow');
 });
 
 test('shearing keeps the area and changes the perimeter', () => {

@@ -110,7 +110,7 @@
     discover: ANSWERED,
     predict: ANSWERED.concat('then'),
     idea: [],
-    check: ANSWERED.concat('confidence'),
+    check: ANSWERED.concat('confidence', 'then'),
     define: ['term', 'symbol', 'statement', 'hypotheses'],
     counterexample: ANSWERED.concat('claim', 'drops'),
     limits: ANSWERED.concat('tests'),

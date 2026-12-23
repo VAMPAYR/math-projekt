@@ -1508,6 +1508,7 @@
       const now = known && known.derive ? Object.assign({}, call(known, 'derive', from), from) : from;
       call(view.figure, 'setState', card.answer.solution || goalState(card.answer.goal, known, now), { animate: 'glide' });
     }
+    if (card.then && view.figure) call(view.figure, 'setState', card.then.set, { animate: card.then.animate || 'glide' });
     view.walk = asList(card.reveal);
     view.walked = 1;
     openSheet({ tone: 'plain', title: 'Here is why', message: view.walk[0] });

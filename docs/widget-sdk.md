@@ -298,7 +298,7 @@ Every card has `type` and may have `id`, `title`, `body`, `figure`, and `more: {
 | `discover` | Manipulate first, before any theorem | |
 | `predict` | Commit to a guess; the figure then shows the result. Never scored | `then: { set, animate }` |
 | `idea` | One idea in at most 80 words | |
-| `check` | Retrieval with immediate feedback. Scored on the first try | `confidence: true` asks how sure the learner is before the result |
+| `check` | Retrieval with immediate feedback. Scored on the first try | `confidence: true` asks how sure the learner is before the result. `then: { set, animate }` changes the figure once the card is answered or explained, for example to replace a question mark with the value |
 | `define` | Formal statement | `term`, `symbol`, `statement`, `hypotheses: [text]` |
 | `counterexample` | What breaks when a hypothesis is dropped | `claim`, `drops`. With `claim` and no `answer`, the learner reads the claim first and then opens the case in `body` |
 | `limits` | Dimensions, limiting cases, symmetry, failure conditions | `tests: [{ name, result }]` |

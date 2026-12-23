@@ -280,6 +280,72 @@
     }
   });
 
+  /* ---------- One crossing and the names of its angles ---------- */
+  W.register({
+    id: 'geometry.crossing-angles',
+    title: 'Four angles at a crossing',
+    tags: ['geometry', 'angles', 'vertex', 'vertical angles', 'adjacent angles'],
+    params: {
+      theta: { default: 62, min: 25, max: 155, step: 1, label: 'Yellow angle' },
+      mark: { default: 'opposite', options: ['opposite', 'beside'], label: 'Which angles are blue' },
+      ask: { default: false, label: 'Show a question mark in place of the blue angle' },
+      names: { default: false, label: 'Name the vertex' },
+      letters: { default: false, label: 'Call the angles x, y, and z' }
+    },
+    view: w => (w < 480 ? { x: [-3.5, 3.5], y: [-2.9, 2.9] } : { x: [-4.6, 4.6], y: [-2.9, 2.9] }), equal: true, maxHeight: 380,
+    derive(s) {
+      const blue = s.mark === 'beside' ? 180 - s.theta : s.theta;
+      return { blue, total: s.theta + blue };
+    },
+    controls: [
+      { type: 'segmented', key: 'mark', label: 'Blue angles', hideLabel: true, options: [{ value: 'opposite', label: 'Opposite' }, { value: 'beside', label: 'Next to' }] }
+    ],
+    readout: [
+      { label: 'Yellow', value: s => `${fixed(s.theta)}°` },
+      { label: 'Blue', value: s => `${fixed(s.blue)}°`, show: s => !s.ask && s.mark === 'opposite' },
+      { label: 'Each blue', value: s => `${fixed(s.blue)}°`, show: s => !s.ask && s.mark === 'beside' },
+      { label: 'Yellow and one blue', value: s => `${fixed(s.total)}°`, show: s => !s.ask && s.mark === 'beside' }
+    ],
+    describe: s => `Two lines cross at a point, the vertex, and make four angles. The yellow angle measures ${fixed(s.theta)} degrees. ${s.mark === 'beside' ? `The two angles next to it are blue. Each shares a side with yellow and completes a straight line${s.ask ? '' : `, so each measures ${fixed(s.blue)} degrees`}.` : `The angle opposite it, across the vertex, is blue${s.ask ? '' : ` and also measures ${fixed(s.blue)} degrees`}.`}`,
+    goals: {
+      beside: { prompt: 'Mark the two angles next to the yellow one.', check: s => s.mark === 'beside', solution: { mark: 'beside' } },
+      square: { prompt: 'Turn the line until all four angles are equal.', check: s => Math.abs(s.theta - 90) < 0.6, solution: { theta: 90 } },
+      triple: { prompt: 'Mark the angles next to yellow and make each of them three times as large as yellow.', check: s => s.mark === 'beside' && Math.abs(s.theta - 45) < 0.6, solution: { mark: 'beside', theta: 45 } }
+    },
+    build(fig) {
+      const O = [0, 0];
+      const r = 0.95;
+      const turn = s => s.theta * RAD;
+      /* The four angles in order around the vertex: yellow, a neighbor, the opposite one, the other neighbor. */
+      const span = (s, k) => [k % 2 ? turn(s) : 0, k % 2 ? Math.PI : turn(s)].map(a => a + (k > 1 ? Math.PI : 0));
+      const middle = (s, k) => (span(s, k)[0] + span(s, k)[1]) / 2;
+      const blue = (s, k) => (s.mark === 'beside' ? k % 2 === 1 : k === 2);
+      const letter = ['x', 'y', 'z', 'y'];
+
+      [1, 2, 3].forEach(k => {
+        fig.arc(O, r, s => span(s, k)[0], s => span(s, k)[1], { close: 'sector', hue: 'cobalt', fill: 'solid', stroke: 'ink', width: 2.25, key: true, show: s => blue(s, k) });
+        fig.arc(O, r * 0.62, s => span(s, k)[0], s => span(s, k)[1], { stroke: 'muted', width: 2, show: s => !blue(s, k) && !(s.names && k === 2) });
+      });
+      fig.arc(O, r, 0, turn, { close: 'sector', hue: 'marigold', fill: 'solid', stroke: 'ink', width: 2.25, key: true });
+      fig.line(O, [1, 0], { stroke: 'ink', width: 3 });
+      fig.line(O, s => polar(O, 1, turn(s)), { stroke: 'ink', width: 3 });
+
+      /* The name of the vertex stands in an angle that is not colored, with a thin line to the point. */
+      const free = s => middle(s, s.mark === 'beside' ? 2 : 3);
+      fig.segment(s => polar(O, 0.14, free(s)), s => polar(O, 1.35, free(s)), { stroke: 'ink', width: 1.5, dash: '3 4', show: s => s.names });
+      fig.point(O, { r: 6, hue: 'ink', show: s => s.names });
+      tag(fig, s => polar(O, 1.35, free(s)), free, '\\text{vertex}', { gap: 4, wide: 52, priority: 3, show: s => s.names });
+
+      [0, 1, 2, 3].forEach(k => tag(fig, s => polar(O, r, middle(s, k)), s => middle(s, k),
+        s => (s.letters ? letter[k] : k && s.ask ? '?' : degrees(k ? s.blue : s.theta)),
+        { gap: 6, priority: 4, show: s => !k || blue(s, k) || (s.letters && k === 1) }));
+      fig.handle({
+        at: s => polar(O, 2.45, turn(s)), to: p => ({ theta: Math.atan2(Math.max(0.2, p[1]), p[0]) / RAD }), key: 'theta', snap: 1, step: 1, hue: 'ink',
+        name: 'Crossing line', valueText: s => `${fixed(s.theta)} degrees`
+      });
+    }
+  });
+
   /* ---------- Shear: a deck of cards ---------- */
   W.register({
     id: 'geometry.shear-area',

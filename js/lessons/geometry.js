@@ -199,37 +199,44 @@
         type: 'discover', id: 'two-lines',
         title: 'Turn one line',
         body: S`Drag the crossing line until the yellow angle reads $110^\circ$. Keep an eye on the blue angle across from it while you drag.`,
-        figure: { widget: 'geometry.parallel-transversal', params: { theta: 62, pair: 'vertical' }, controls: [], readout: true },
+        figure: { widget: 'geometry.crossing-angles', params: { theta: 62 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { state: 'theta', near: 110, tolerance: 1 }, prompt: S`Make the yellow angle $110^\circ$.` },
         reveal: S`The blue angle matched the yellow one the whole way. They sit opposite each other where the two lines cross, and turning one line changes both by the same amount.`
       },
       {
-        type: 'predict', id: 'neighbour',
+        type: 'idea', id: 'parts',
+        title: 'Names for the parts',
+        body: S`<p>The point where two lines cross is the <strong>vertex</strong> of all four angles there.</p><p><strong>Opposite</strong> angles, also called <strong>vertical angles</strong>, face each other across the vertex. <strong>Adjacent</strong> angles are <strong>next to</strong> each other: they share a side.</p><p>Switch between the two in the figure.</p>`,
+        figure: { widget: 'geometry.crossing-angles', params: { theta: 62, names: true }, controls: ['mark'], readout: false }
+      },
+      {
+        type: 'predict', id: 'neighbor',
         title: 'Look next door',
-        body: S`Soon the line will turn until the yellow angle reads $140^\circ$. Think about the angle right beside it, on the same straight line.`,
-        question: 'How large will that neighboring angle be?',
-        figure: { widget: 'geometry.parallel-transversal', params: { theta: 110, pair: 'vertical' }, controls: [], readout: true },
-        then: { set: { theta: 140 }, animate: 'glide' },
+        body: S`Now the two angles next to yellow are blue. Soon the line will turn until yellow reads $140^\circ$.`,
+        question: 'How large will each blue angle be?',
+        figure: { widget: 'geometry.crossing-angles', params: { theta: 110, mark: 'beside', ask: true }, controls: [], readout: false },
+        then: { set: { theta: 140, ask: false }, animate: 'glide' },
         answer: {
           kind: 'choice',
           options: [
             { text: S`$40^\circ$`, correct: true, feedback: S`Together the two angles fill a straight line, which is $180^\circ$.` },
-            { text: S`$140^\circ$`, feedback: S`That is the angle across the crossing. The neighbor shares a side with yellow and fills the rest of a straight line.` },
-            { text: S`$220^\circ$`, feedback: S`$220^\circ$ is what is left of a full turn. The neighbor only reaches to the straight line.` }
+            { text: S`$140^\circ$`, feedback: S`That is the opposite angle, across the vertex. A blue angle shares a side with yellow and fills the rest of a straight line.` },
+            { text: S`$220^\circ$`, feedback: S`$220^\circ$ is what is left of a full turn. A blue angle only reaches to the straight line.` }
           ]
         },
-        reveal: S`Yellow plus neighbor make a half turn, so the neighbor is $180^\circ - 140^\circ = 40^\circ$.`
+        reveal: S`Yellow and one blue angle make a half turn, so each blue angle is $180^\circ - 140^\circ = 40^\circ$.`
       },
       {
         type: 'idea', id: 'words',
-        title: 'Name what you saw',
-        body: S`<p>An angle measures the turn from one ray to another around a shared point, the <strong>vertex</strong>. A full turn is $360^\circ$ and a straight line is $180^\circ$.</p><p>Angles that add to $180^\circ$ are <strong>supplementary</strong>. Angles that add to $90^\circ$ are <strong>complementary</strong>. Two angles that face each other across a crossing are <strong>vertical angles</strong>.</p>`
+        title: 'Names for the sums',
+        body: S`<p>An angle measures the turn from one side to the other around the vertex. A full turn is $360^\circ$ and a straight line is $180^\circ$.</p><p>Two angles that add to $180^\circ$ are <strong>supplementary</strong>, like yellow and one blue angle. Two angles that add to $90^\circ$ are <strong>complementary</strong>.</p>`,
+        figure: { widget: 'geometry.crossing-angles', params: { theta: 140, mark: 'beside' }, controls: [], readout: true }
       },
       {
         type: 'derive', id: 'vertical-proof',
         title: 'Why opposite angles match',
-        body: S`Call the yellow angle $x$, the angle beside it $y$, and the blue angle $z$.`,
-        figure: { widget: 'geometry.parallel-transversal', params: { theta: 70, pair: 'vertical' }, controls: [], readout: false, locked: true },
+        body: S`Yellow is $x$, the angle next to it is $y$, and the blue angle opposite is $z$.`,
+        figure: { widget: 'geometry.crossing-angles', params: { theta: 70, letters: true }, controls: [], readout: false, locked: true },
         steps: [
           { tex: S`x + y = 180^\circ`, why: S`$x$ and $y$ sit together on one straight line.` },
           { ask: S`Which other line contains $y$?`, tex: S`y + z = 180^\circ`, why: S`$y$ and $z$ sit together on the second line.` },
@@ -240,17 +247,20 @@
       {
         type: 'check', id: 'crossing',
         title: 'Fill in a crossing',
-        body: S`Two lines cross. One of the four angles measures $37^\circ$.`,
-        question: 'How large, in degrees, is each angle next to it?',
+        body: S`Two lines cross. The yellow angle measures $37^\circ$, and the blue angles are next to it.`,
+        question: 'How large, in degrees, is each blue angle?',
+        figure: { widget: 'geometry.crossing-angles', params: { theta: 37, mark: 'beside', ask: true }, controls: [], readout: false, locked: true },
+        then: { set: { ask: false } },
         answer: {
           kind: 'number', accept: [143], tolerance: 0, unit: 'degrees', verify: () => 180 - 37,
           feedback: {
-            37: S`That is the angle opposite. The angle next to it shares a straight line with it.`,
+            37: S`That is the opposite angle. A blue angle shares a straight line with yellow.`,
+            106: S`That takes away both $37^\circ$ angles. Only one of them shares a straight line with a blue angle.`,
             53: S`$53^\circ$ completes a right angle. The two angles here complete a straight line.`,
             323: S`That is the rest of a full turn. Use the straight line.`
           }
         },
-        hint: 'Which two angles lie together on one line?',
+        hint: 'Follow one straight line. Which two angles sit side by side on it?',
         reveal: S`$180^\circ - 37^\circ = 143^\circ$. The four angles are $37, 143, 37, 143$, and they total $360^\circ$.`
       },
       {

@@ -310,7 +310,7 @@
 .lr-foot[data-tone='retry'] h3 { color: var(--retry); }
 .lr-message { margin-top: var(--s1); line-height: 1.45; overflow-wrap: anywhere; }
 .lr-message + .lr-message { margin-top: var(--s3); }
-.lr-why summary { width: max-content; min-height: 44px; padding: 0; color: var(--ink-2); }
+.lr-why summary { width: max-content; min-height: 44px; margin: var(--s2) 0 var(--s1) calc(-1 * var(--s3)); padding: 0 var(--s3); color: var(--ink-2); }
 .lr-why-body { padding-bottom: var(--s2); line-height: 1.5; }
 .lr-xp { align-self: start; padding: 4px 12px; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 

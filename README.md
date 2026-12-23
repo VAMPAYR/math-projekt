@@ -14,7 +14,7 @@ Each topic opens as a short card lesson: act on a figure, make a prediction, bui
 
 - **31 courses with 221 topics**, from number systems to linear algebra, vector calculus, probability, quantitative finance, GRE quantitative reasoning, and the mathematics and physics of the Landau theoretical minimum.
 - **Card lessons** with nine card types and seven kinds of answer, among them dragging a figure to a goal, filling slots in a formula, ordering a proof, and estimating.
-- **296 interactive figures**, 40 of them 3D labs. Each one also works with the keyboard, describes its state in words, and states what to look for. The 3D labs have a 2D version for browsers without WebGL.
+- **297 interactive figures**, 40 of them 3D labs. Each one also works with the keyboard, describes its state in words, and states what to look for. The 3D labs have a 2D version for browsers without WebGL.
 - **About 5,000 practice items** with hints and worked explanations, and more than 1,000 flash cards. Wrong options in newer items explain the slip behind them.
 - **Practice, Challenge, Flash Cards, spaced review, a speed drill, and three small games.**
 - **A reference page for every topic** with the full explanation, formal definitions, worked examples, and links to what comes before and after.
