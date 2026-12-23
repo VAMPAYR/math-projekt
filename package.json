@@ -1,0 +1,23 @@
+{
+  "name": "math-projekt",
+  "private": true,
+  "description": "Interactive mathematics and theoretical physics. The site itself needs no install or build; this manifest only covers contributor tooling.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node tools/serve.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "validate": "node tools/validate.cjs",
+    "qa": "node tools/visual_qa.cjs",
+    "vendor": "node tools/vendor.cjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",
+    "@fontsource-variable/gabarito": "5.3.1",
+    "@fontsource/atkinson-hyperlegible-mono": "5.3.1",
+    "esbuild": "0.28.2",
+    "katex": "0.19.1",
+    "motion": "15.0.3",
+    "playwright": "1.62.0",
+    "three": "0.188.0"
+  }
+}
