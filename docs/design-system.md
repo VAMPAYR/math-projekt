@@ -34,6 +34,8 @@ Light mode uses white stages on a cool gray page. Dark mode uses neutral charcoa
 
 Jade is reserved for correct answers. Persimmon-tinted feedback says "Not yet". Every state also has an icon and text, so color never carries meaning alone. Text and hue pairs meet a 4.5:1 contrast ratio.
 
+Lesson text calls cobalt "blue", persimmon "red", and marigold "yellow" in every course. It never says "orange", because the word fits both persimmon and marigold. It never says "black" or "white" either, because ink and paper trade places in dark mode. Say "thick", "dashed", "solid", or "open". All text uses American spelling: "meter", "center", "color", "labeled".
+
 ## Type
 
 Gabarito sets headings, buttons, and numerals in game surfaces. Atkinson Hyperlegible Next sets body text because it separates 1, l, I, 0, and O, which matters in mathematics. Atkinson Hyperlegible Mono sets data readouts. KaTeX sets all mathematics. Lesson body text is `--text-lg` with a measure of at most `--measure`.

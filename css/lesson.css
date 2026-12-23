@@ -251,7 +251,7 @@
 .lr-tray[data-locked='true'] .lr-tile { opacity: 0.45; }
 
 /* ---------- Estimate ---------- */
-.lr-est { --knob: 32px; display: grid; gap: var(--s2); }
+.lr-est { --knob: 32px; display: grid; gap: var(--s2); isolation: isolate; }
 .lr-est-value { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .lr-est-value[data-empty='true'] { color: var(--ink-2); font-size: var(--text-xl); font-weight: 600; line-height: calc(var(--text-3xl) * 1.2); }
 .lr-est-rail { position: relative; height: 56px; margin-top: var(--s6); }

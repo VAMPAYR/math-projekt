@@ -203,7 +203,8 @@
       on: { default: 5, min: 0, max: 63, discrete: true, label: 'Lamps that are on, as bits' },
       rows: { default: 3, min: 1, max: LOCKS, step: 1, discrete: true, label: 'Locks' },
       cols: { default: 3, min: 1, max: KEYRING, step: 1, discrete: true, label: 'Keys' },
-      cells: { default: [1, 2, 0], discrete: true, label: 'For each lock, the keys that open it, as bits' }
+      cells: { default: [1, 2, 0], discrete: true, label: 'For each lock, the keys that open it, as bits' },
+      symbols: { default: true, label: 'Write the lamp sentences in symbols too' }
     },
     view: w => (w < 480 ? { x: [-5, 5], y: [-0.05, 7.85] } : { x: [-6.7, 6.7], y: [-0.05, 6.45] }), equal: true, maxHeight: 400, pad: 6,
     derive(s) {
@@ -302,14 +303,14 @@
             const g = cards();
             return [card(ctx, c, ctx.len(g.w), ctx.len(g.h), ctx.state[key])]
               .concat(verdict(ctx, c[0] + ctx.len(g.w / 2) - (ctx.narrow ? 27 : 36), c[1], ctx.state[key]))
-              .concat(small(ctx, c[0] - ctx.len(g.text), c[1] + 13, words, { fill: 'ink' }));
+              .concat(small(ctx, c[0] - ctx.len(g.text), c[1] + (ctx.state.symbols ? 13 : 0), words, { fill: 'ink' }));
           }, { show: one, layer: 'fill' });
-          fig.label(() => { const c = center(); return [c[0] - cards().text, c[1] + fig.len(10)]; }, math, { prefer: 'c', pin: true, size: 'sm', halo: false, show: one });
+          fig.label(() => { const c = center(); return [c[0] - cards().text, c[1] + fig.len(10)]; }, math, { prefer: 'c', pin: true, size: 'sm', halo: false, show: s => one(s) && s.symbols });
         });
         fig.custom(ctx => {
           const c = ctx.px([0, cards().y[r]]);
           return [ctx.el('circle', { cx: c[0], cy: c[1], r: 11, fill: 'paper', stroke: 'ink', width: 2 }), print(ctx, c[0], c[1], '≠', { fill: 'ink' })];
-        }, { show: one, layer: 'front' });
+        }, { show: s => one(s) && s.symbols, layer: 'front' });
       });
 
       /* Two quantifiers: locks in rows, keys in columns. */

@@ -45,7 +45,7 @@
             { text: S`It stays $90^\circ$`, feedback: S`The aim alone does not fix the angle. The energy matters too.` }
           ]
         },
-        reveal: S`The angle depends on both aim and energy. For this force, $\tan(\theta/2) = 1/(Eb)$ with $E$ in joules and $b$ in metres.`
+        reveal: S`The angle depends on both aim and energy. For this force, $\tan(\theta/2) = 1/(Eb)$ with $E$ in joules and $b$ in meters.`
       },
       {
         type: 'check', id: 'disk',
@@ -168,7 +168,7 @@
       {
         type: 'limits', id: 'small-angle',
         title: 'Look straight ahead',
-        body: S`As $\theta \to 0$, the formula grows like $1/\theta^4$.`,
+        body: S`For this force, $d\sigma/d\Omega \propto 1/\sin^4(\theta/2)$. As $\theta \to 0$, it grows like $1/\theta^4$.`,
         question: 'What does this say about the total cross section?',
         answer: {
           kind: 'choice',
@@ -187,7 +187,7 @@
       {
         type: 'check', id: 'gravity',
         title: 'Catch a passing asteroid',
-        body: S`Far away it moves at $v = 5.6$ km/s. The planet has radius $R$ and escape speed $11.2$ km/s. A grazing path obeys $bv = R v_s$ with $v_s^2 = v^2 + v_{\rm esc}^2$.`,
+        body: S`Far away an asteroid moves at $v = 5.6$ km/s. The planet has radius $R$ and escape speed $v_{\rm esc} = 11.2$ km/s. Aimed a distance $b$ to the side, the asteroid just grazes the planet if $bv = R v_s$. Here $v_s$ is its speed at the surface, with $v_s^2 = v^2 + v_{\rm esc}^2$.`,
         question: S`The capture cross section $\pi b^2$ is how many times $\pi R^2$?`,
         figure: draw('A path aimed far above the planet bends inward and grazes the surface.', S`<circle cx="220" cy="90" r="30" fill="currentColor" fill-opacity="0.15"/><path d="${graze}" stroke-width="3"/><circle cx="240" cy="67.6" r="4" fill="currentColor"/><path d="M12 23H308M12 90H190M36 23V90" stroke-dasharray="4 5"/>` + say(50, 66, 'b') + say(220, 98, 'R') + say(262, 16, 'straight aim')),
         answer: {
@@ -262,14 +262,14 @@
       {
         type: 'idea', id: 'green',
         title: 'The Green function',
-        body: S`The string obeys $Lu = s$ with $L = -d^2/dx^2$, where $s$ is the load per metre over the tension. The <strong>Green function</strong> answers one point source, $LG = \delta$. The point answers add: $u(x) = \int G(x,y)\,s(y)\,dy$.`,
+        body: S`The string obeys $Lu = s$ with $L = -d^2/dx^2$, where $s$ is the load per meter over the tension. The <strong>Green function</strong> answers one point source, $LG = \delta$. The point answers add: $u(x) = \int G(x,y)\,s(y)\,dy$.`,
         figure: { widget: 'field.green-response', params: { load: 'uniform', n: 8 }, controls: [], readout: false, locked: true }
       },
       {
         type: 'check', id: 'spring',
         title: 'Add springs under the string',
         body: S`Now the string is endless, and springs under it pull it back: $L = -d^2/dx^2 + m^2$. The decaying answer is $G = e^{-m|x|}/(2m)$.`,
-        question: S`With $m = 5\ \mathrm{m^{-1}}$, what is $G$ at $x = 0.2$ m, in metres?`,
+        question: S`With $m = 5\ \mathrm{m^{-1}}$, what is $G$ at $x = 0.2$ m, in meters?`,
         figure: tentPicture,
         answer: {
           kind: 'number', accept: [0.0368], tolerance: 0.0008, unit: 'm', verify: () => Math.exp(-5 * 0.2) / (2 * 5),
@@ -355,7 +355,7 @@
         type: 'check', id: 'cutoff',
         title: 'Stop at a cutoff',
         body: S`Stop at $\Lambda$: $I(\Lambda,m) = \int_0^\Lambda \dfrac{q\,dq}{q^2+m^2} = \tfrac12 \ln\dfrac{\Lambda^2+m^2}{m^2}$. Take $\Lambda$ and $m$ in the same units.`,
-        question: S`About how large is $I$ when $\Lambda = 1000\,m$?`,
+        question: S`About how large is $I$ when $\Lambda$ is $1000$ times $m$?`,
         answer: { kind: 'estimate', min: 0, max: 30, step: 0.1, value: 6.9, tolerance: 0.6, verify: () => 0.5 * Math.log(1000 ** 2 + 1) },
         hint: S`$\ln 10 \approx 2.3$.`,
         reveal: S`$\tfrac12 \ln 10^6 = 3 \ln 10 \approx 6.9$. A cutoff a million times larger still gives a modest number, about $20.7$. It never stops growing.`
@@ -391,7 +391,7 @@
         },
         reveal: S`The decaying Green function needs $m > 0$. Changing the operator or the boundary changes $G$.`,
         tests: [
-          { name: 'Units', result: S`$m$ is in $\mathrm{m^{-1}}$, so $G$ is in metres.` },
+          { name: 'Units', result: S`$m$ is in $\mathrm{m^{-1}}$, so $G$ is in meters.` },
           { name: 'Logarithm', result: S`Its argument must be a pure number, such as $\Lambda/m$.` }
         ]
       },
@@ -622,8 +622,8 @@
       {
         type: 'predict', id: 'damp',
         title: 'Add more friction',
-        body: S`Light shakes the bound charges of a medium at their natural frequency. The quantity $\mathrm{Im}\,\chi$ measures absorption.`,
-        question: S`The damping doubles. What happens to $\mathrm{Im}\,\chi$ here?`,
+        body: S`Light shakes the bound charges of a medium at their natural frequency. The quantity $\mathrm{Im}\,\chi$, the red curve, measures absorption.`,
+        question: S`The damping doubles. What happens to $\mathrm{Im}\,\chi$ at this frequency?`,
         figure: { widget: 'field.lorentz-line', params: { w: 2, g: 0.4 }, controls: [], readout: true },
         then: { set: { g: 0.8 }, animate: 'glide' },
         answer: {
@@ -634,7 +634,7 @@
             { text: 'It stays the same', feedback: S`Friction is the only thing limiting the swing at resonance.` }
           ]
         },
-        reveal: S`At resonance $\mathrm{Im}\,\chi = \omega_p^2/(\gamma\omega_0)$. The peak gets lower and also wider.`
+        reveal: S`At the natural frequency $\omega_0$ the peak height goes as $1/\gamma$, where $\gamma$ is the damping. The peak gets lower and also wider.`
       },
       {
         type: 'idea', id: 'chi',
@@ -689,7 +689,7 @@
           tiles: ['positive', 'negative', 'unchanged', 'reversed'],
           solution: ['positive', 'negative', 'unchanged'],
           feedback: {
-            '0:negative': S`The damping term is $-i\gamma\omega$ below the line, which makes $\mathrm{Im}\,\chi$ positive.`,
+            '0:negative': S`The damping term is $-i\gamma\omega$ in the denominator, which makes $\mathrm{Im}\,\chi$ positive.`,
             '1:positive': S`Swapping $i$ for $-i$ in the waves swaps the sign of $\mathrm{Im}\,\chi$ too.`,
             '2:reversed': S`A passive medium always takes energy, however you write the waves.`
           }
@@ -806,7 +806,7 @@
         type: 'predict', id: 'flip',
         title: 'Change one sign',
         body: S`The coefficient $b$ changes from $+1$ to $-1$. The zoom stays at $\ln(\mu/\mu_0) = 3$, with $g_0 = 0.2$ at $\mu_0$.`,
-        question: S`What is $g$ there now?`,
+        question: S`What is $g$ at this zoom now?`,
         figure: { widget: 'field.running-coupling', params: { g0: 0.2, b: 1, L: 3 }, controls: [], readout: false },
         then: { set: { b: -1 }, animate: 'glide' },
         answer: {
@@ -898,7 +898,7 @@
         title: 'Trust it near the pole?',
         claim: S`The solution of $\mu\,dg/d\mu = b g^2$ predicts the coupling right up to its pole.`,
         body: S`Suppose the next term is also there: $\mu\,dg/d\mu = g^2 + g^3$.`,
-        question: S`The mark sits at $g = 1$. How large is the new term there, compared with $g^2$?`,
+        question: S`The blue point sits at $g = 1$. How large is the new term $g^3$ there, compared with $g^2$?`,
         figure: { widget: 'field.running-coupling', params: { g0: 0.2, b: 1, L: 4 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
@@ -908,7 +908,7 @@
             { text: 'Negligible', feedback: S`It would be negligible only for $g \ll 1$. Here it equals the term you kept.` }
           ]
         },
-        reveal: S`Past the mark, in the shaded part, the neglected term is the larger one. The pole lies there, so it says nothing certain about a real theory.`,
+        reveal: S`Past the blue point, in the shaded part, the neglected term is the larger one. The pole lies there, so it says nothing certain about a real theory.`,
         drops: 'Only the small-coupling assumption fails.'
       },
       {

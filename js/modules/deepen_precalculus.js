@@ -161,7 +161,7 @@
           [S`$y = x + 5$`, S`The constant 5 belongs to the remainder step, not to the quotient.`]
         ], 'Divide the numerator by the denominator.', S`$f(x) = x + 2 + \frac{3}{x + 1}$, and the fraction tends to 0.`),
         mc('hard', S`Which function has a hole at $x = 1$ and a vertical asymptote at $x = -1$?`, 1, S`$\frac{x - 1}{x^2 - 1}$`, [
-          [S`$\frac{x + 1}{x^2 - 1}$`, S`The cancelled factor is $x + 1$, so the hole is at $-1$.`],
+          [S`$\frac{x + 1}{x^2 - 1}$`, S`The canceled factor is $x + 1$, so the hole is at $-1$.`],
           [S`$\frac{1}{x^2 - 1}$`, S`No factor cancels, so both $\pm 1$ are asymptotes.`],
           [S`$\frac{x^2 - 1}{x - 1}$`, S`The denominator has no factor $x + 1$, so there is no asymptote at $-1$.`]
         ], 'A factor that cancels leaves a hole.', S`$\frac{x - 1}{(x - 1)(x + 1)}$ equals $\frac{1}{x + 1}$ except at $x = 1$.`)
@@ -203,7 +203,7 @@
             part(S`Find the horizontal asymptote value.`, 3, () => 3 / 1, S`Equal degrees give the ratio of leading coefficients.`),
             part(S`Check with a large input: compute $R(103)$, rounded to 3 significant figures.`, 3.03, () => 3 * (103 - 2) / (103 - 3), S`$R(103) = \frac{3 \cdot 101}{100} = 3.03$, close to 3.`, 0.001)
           ],
-          completionMessage: S`Factor first. The cancelled factor, the remaining denominator, and the leading terms each tell one part of the graph.`
+          completionMessage: S`Factor first. The canceled factor, the remaining denominator, and the leading terms each tell one part of the graph.`
         }
       ],
       strategySelect: [
@@ -220,7 +220,7 @@
         card('contrast', S`Can a graph cross a vertical asymptote? A horizontal one?`, S`Never a vertical one, since the function is undefined there. It can cross a horizontal one at finite $x$.`)
       ],
       verificationHabits: [
-        habit('Domain', S`List excluded values before cancelling factors.`),
+        habit('Domain', S`List excluded values before canceling factors.`),
         habit('Limiting case', S`Test one very large positive and one very large negative input against the end behavior.`),
         habit('Sign', S`Check one point in each interval between zeros and asymptotes.`)
       ],

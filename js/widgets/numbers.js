@@ -98,7 +98,8 @@
       jump2: { default: -4, min: -20, max: 20, step: 1, label: 'Second jump' },
       jumps: { default: 2, min: 1, max: 2, step: 1, discrete: true, label: 'Number of jumps' },
       fixStart: { default: false, label: 'Start stays in place' },
-      hop: { default: 1, min: 0, max: 1, label: 'Progress of the walk' }
+      hop: { default: 1, min: 0, max: 1, label: 'Progress of the walk' },
+      ask: { default: false, label: 'Show a question mark in place of the size of a jump' }
     },
     view: w => ({ x: w < 480 ? [-12, 12] : [-11.3, 11.3], y: [-4.9, 4.9] }), pad: 10, height: 312,
     derive(s) {
@@ -111,11 +112,12 @@
       { type: 'play', key: 'hop', label: 'Walk it', duration: 1900, show: s => s.mode === 'add' }
     ],
     readout: [
-      { label: 'Sum', show: s => s.mode === 'add', value: s => `$${tn(s.start)} ${s.jump < 0 ? '+ (' : '+ '}${tn(s.jump)}${s.jump < 0 ? ')' : ''}${s.jumps === 2 ? ` + ${wrapNegative(s.jump2)}` : ''} = ${tn(s.end)}$` },
+      { label: 'Sum', show: s => s.mode === 'add' && !s.ask, value: s => `$${tn(s.start)} ${s.jump < 0 ? '+ (' : '+ '}${tn(s.jump)}${s.jump < 0 ? ')' : ''}${s.jumps === 2 ? ` + ${wrapNegative(s.jump2)}` : ''} = ${tn(s.end)}$` },
       { label: 'Distance', show: s => s.mode !== 'add', value: s => String.raw`$\lvert ${tn(s.start)} - ${wrapNegative(s.first)} \rvert = ${tn(s.distance)}$` }
     ],
     describe(s) {
       if (s.mode !== 'add') return `Two points on a number line, at ${s.start} and ${s.first}. The distance between them is ${s.distance} units.`;
+      if (s.ask) return `A number line. The path starts at ${s.start}. A question mark stands in place of the jump.`;
       const step = j => (j === 0 ? 'a jump of zero' : `a jump of ${Math.abs(j)} to the ${j > 0 ? 'right' : 'left'}`);
       return `A number line. The path starts at ${s.start} and makes ${step(s.jump)}${s.jumps === 2 ? `, then ${step(s.jump2)}` : ''}. It ends at ${s.end}.`;
     },
@@ -177,7 +179,7 @@
           const d = j > 0 ? 1 : -1;
           return ctx.el('path', { d: `M${x + d * 9} ${y}L${x - d * 6} ${y - 8}L${x - d * 6} ${y + 8}Z`, hue, fill: 'solid', stroke: 'hue', width: 1.5 });
         }, { show: s => shown(s) && upto(s) > 0.55 });
-        fig.label(s => { const p = jumpAt(from(s), s[key], side(s), 0.5); return [p[0], p[1] + (s[key] ? 0 : side(s) * 1.3)]; }, s => `${s[key] > 0 ? '+' : ''}${tn(s[key])}`,
+        fig.label(s => { const p = jumpAt(from(s), s[key], side(s), 0.5); return [p[0], p[1] + (s[key] ? 0 : side(s) * 1.3)]; }, s => (s.ask ? '?' : `${s[key] > 0 ? '+' : ''}${tn(s[key])}`),
           { hue, prefer: s => side(s) * Math.PI / 2, r: 11, size: 'lg', show: s => shown(s) && upto(s) > 0.55, priority: 4 });
       };
       arc(0, s => s.start, 'jump', side1, 'cobalt');
@@ -352,7 +354,8 @@
       splitA: { default: 7, min: 0, max: 20, step: 1, label: 'Split of the width' },
       splitB: { default: 5, min: 0, max: 14, step: 1, label: 'Split of the height' },
       n1: { default: 2, min: 0, max: 8, step: 1, label: 'Width numerator' }, d1: { default: 3, min: 1, max: 8, step: 1, discrete: true, label: 'Width denominator' },
-      n2: { default: 1, min: 0, max: 8, step: 1, label: 'Height numerator' }, d2: { default: 4, min: 1, max: 8, step: 1, discrete: true, label: 'Height denominator' }
+      n2: { default: 1, min: 0, max: 8, step: 1, label: 'Height numerator' }, d2: { default: 4, min: 1, max: 8, step: 1, discrete: true, label: 'Height denominator' },
+      areas: { default: true, label: 'Show the area of each part of a whole rectangle' }
     },
     view: { x: [0, 20], y: [0, 14] }, equal: true, maxHeight: 420, pad: { l: 46, r: 44, t: 44, b: 46 },
     derive(s) {
@@ -368,7 +371,7 @@
       { type: 'stepper', key: 'd2', label: 'Rows', show: s => s.mode !== 'whole' }
     ],
     readout: [
-      { label: 'Parts', show: s => s.mode === 'whole', value: s => `$${areaParts(s).join(' + ')} = ${tn(s.a * s.b)}$` },
+      { label: 'Parts', show: s => s.mode === 'whole' && s.areas, value: s => `$${areaParts(s).join(' + ')} = ${tn(s.a * s.b)}$` },
       { label: 'Product', show: s => s.mode === 'whole', value: s => String.raw`$${tn(s.a)} \times ${tn(s.b)}$` },
       { label: 'Overlap', show: s => s.mode !== 'whole', value: s => {
         const [n1, n2] = [Math.min(s.n1, s.d1), Math.min(s.n2, s.d2)];
@@ -378,7 +381,7 @@
       } }
     ],
     describe: s => (s.mode === 'whole'
-      ? `A rectangle ${s.a} wide and ${s.b} high, split into parts with areas ${areaParts(s).join(', ')}. The total area is ${s.a * s.b}.`
+      ? `A rectangle ${s.a} wide and ${s.b} high, ${s.areas ? `split into parts with areas ${areaParts(s).join(', ')}. The total area is ${s.a * s.b}.` : `with the width split into ${s.a1} and ${s.a2} and the height into ${s.b1} and ${s.b2}.`}`
       : `A unit square cut into ${s.d1} columns and ${s.d2} rows. ${Math.min(s.n1, s.d1)} columns and ${Math.min(s.n2, s.d2)} rows are shaded. They overlap in ${Math.min(s.n1, s.d1) * Math.min(s.n2, s.d2)} of ${s.d1 * s.d2} cells.`),
     goals: {
       'ten-by-ten': { solution: s => ({ mode: 'whole', a: s.a >= 10 ? s.a : 14, b: s.b >= 10 ? s.b : 12, splitA: 10, splitB: 10 }), prompt: 'Split the rectangle so that one part is 10 by 10.', check: s => s.mode === 'whole' && [s.a1, s.a2].includes(10) && [s.b1, s.b2].includes(10) },
@@ -401,7 +404,7 @@
         return ctx.el('path', { d, stroke: 'paper', width: 1, opacity: 0.35 });
       }, { show: isWhole });
       range(4).forEach(i => fig.label(s => { const q = parts(s)[i]; return [q.x + q.w / 2, q.y + q.h / 2]; }, s => { const q = parts(s)[i]; return tn(q.w * q.h); },
-        { hue: 'paper', prefer: 'c', pin: true, size: 'lg', optional: true, show: s => { const q = parts(s)[i]; return isWhole(s) && q.w * fig.unit > 34 && q.h * fig.unit > 24; } }));
+        { hue: 'paper', prefer: 'c', pin: true, size: 'lg', optional: true, show: s => { const q = parts(s)[i]; return isWhole(s) && s.areas && q.w * fig.unit > 34 && q.h * fig.unit > 24; } }));
       const room = (s, v) => isWhole(s) && v * fig.unit > 16;
       fig.measure(s => [s.a1, 0], [0, 0], s => tn(s.a1), { show: s => room(s, s.a1), offset: 10 });
       fig.measure(s => [s.a, 0], s => [s.a1, 0], s => tn(s.a2), { show: s => room(s, s.a2), offset: 10 });
@@ -453,7 +456,8 @@
       p: { default: 35, min: 0, max: 150, step: 1, label: 'Percent' },
       p1: { default: 20, min: -90, max: 100, step: 1, label: 'First change' },
       p2: { default: -20, min: -90, max: 100, step: 1, label: 'Second change' },
-      steps: { default: 2, min: 1, max: 2, step: 1, discrete: true, label: 'Number of changes' }
+      steps: { default: 2, min: 1, max: 2, step: 1, discrete: true, label: 'Number of changes' },
+      ask: { default: false, label: 'Show a question mark in place of the shaded value' }
     },
     view: { x: [0, 1], y: [0, 10] }, height: 320,
     derive(s) {
@@ -465,12 +469,12 @@
       { type: 'segmented', key: 'mode', label: 'Question', hideLabel: true, options: [{ value: 'of', label: 'Percent of' }, { value: 'change', label: 'Percent change' }] }
     ],
     readout: [
-      { label: 'Part', show: s => s.mode === 'of', value: s => String.raw`$${tn(s.p)}\% \text{ of } ${tn(s.base)} = ${tn(s.part)}$` },
+      { label: 'Part', show: s => s.mode === 'of' && !s.ask, value: s => String.raw`$${tn(s.p)}\% \text{ of } ${tn(s.base)} = ${tn(s.part)}$` },
       { label: 'Value', show: s => s.mode !== 'of', value: s => String.raw`$${tn(s.base)} \times ${tn(1 + s.p1 / 100)}${s.steps === 2 ? String.raw` \times ${tn(1 + s.p2 / 100)}` : ''} = ${tn(s.final)}$` },
       { label: 'Total change', show: s => s.mode !== 'of', value: s => `${s.net > 1e-9 ? '+' : ''}${format(s.net)}%` }
     ],
     describe: s => (s.mode === 'of'
-      ? `A bar for ${format(s.base)} with a percent scale. ${format(s.p)} percent is shaded, which is ${format(s.part)}.`
+      ? `A bar for ${format(s.base)} with a percent scale. ${format(s.p)} percent is shaded${s.ask ? '' : `, which is ${format(s.part)}`}.`
       : `A value of ${format(s.base)} changes by ${format(s.p1)} percent to ${format(s.mid)}${s.steps === 2 ? `, then by ${format(s.p2)} percent to ${format(s.final)}` : ''}. The total change is ${format(s.net)} percent.`),
     goals: {
       back: { solution: s => { const p1 = s.p1 === 100 ? 100 : 25; return { mode: 'change', steps: 2, p1, p2: p1 === 100 ? -50 : -20 }; }, prompt: 'Raise the value, then lower it so that it returns to the start.', check: s => s.mode === 'change' && s.steps === 2 && s.p1 > 0 && near(s.final, s.base, s.base * 1e-6) },
@@ -545,8 +549,8 @@
         return out;
       }, { show: of });
       fig.label(s => [X(s, s.p / 100), MID + TALL / 2], s => `${tn(s.p, 0)}\\%`, { prefer: 'n', r: 18, pin: true, size: 'lg', hue: 'cobalt', show: of });
-      fig.label(s => [X(s, s.p / 100), MID - TALL / 2], s => tn(s.part), { prefer: 's', r: 18, pin: true, size: 'lg', hue: 'cobalt', show: of });
-      fig.handle({ at: s => [X(s, s.p / 100), MID], axis: 'x', key: 'p', snap: 1, step: 1, hue: 'cobalt', name: 'Percent', show: of, to: (p, s) => ({ p: level(s, p[0]) * 100 }), valueText: s => `${s.p} percent, ${format(s.part)}` });
+      fig.label(s => [X(s, s.p / 100), MID - TALL / 2], s => (s.ask ? '?' : tn(s.part)), { prefer: 's', r: 18, pin: true, size: 'lg', hue: 'cobalt', show: of });
+      fig.handle({ at: s => [X(s, s.p / 100), MID], axis: 'x', key: 'p', snap: 1, step: 1, hue: 'cobalt', name: 'Percent', show: of, to: (p, s) => ({ p: level(s, p[0]) * 100 }), valueText: s => `${s.p} percent${s.ask ? '' : `, ${format(s.part)}`}` });
     }
   });
 
@@ -859,12 +863,12 @@
     ],
     describe: s => (s.mode === 'fold'
       ? `A folded sheet. With exponent ${s.folds} it is ${format(s.layers)} high and ${format(1 / s.layers)} wide. The product of height and width stays 1.`
-      : `A square with side 10 to the power ${s.power} metres, about the size of ${SIZES_AT[s.power]}. A square ten times smaller sits in its center.`),
+      : `A square with side 10 to the power ${s.power} meters, about the size of ${SIZES_AT[s.power]}. A square ten times smaller sits in its center.`),
     goals: {
       eight: { solution: { mode: 'fold', n: 3 }, prompt: 'Fold until the stack is 8 units high.', check: s => s.mode === 'fold' && s.folds === 3 && near(s.n, 3, 0.02) },
       zero: { solution: { mode: 'fold', n: 0 }, prompt: 'Find the exponent that makes height and width equal.', check: s => s.mode === 'fold' && s.folds === 0 && near(s.n, 0, 0.02) },
       quarter: { solution: { mode: 'fold', n: -2 }, prompt: 'Unfold until the sheet is one quarter of a unit high.', check: s => s.mode === 'fold' && near(s.n, -2, 0.02) },
-      thousandth: { solution: { mode: 'scale', e: -3 }, prompt: 'Scale to one thousandth of a metre.', check: s => s.mode === 'scale' && near(s.e, -3, 0.02) }
+      thousandth: { solution: { mode: 'scale', e: -3 }, prompt: 'Scale to one thousandth of a meter.', check: s => s.mode === 'scale' && near(s.e, -3, 0.02) }
     },
     build(fig) {
       const fold = s => s.mode === 'fold';
@@ -1090,7 +1094,7 @@
       : `A straight number line from 0 to ${LINE_END}. The path ends at ${s.total}. Dots mark every number with the same remainder ${s.residue} after division by ${s.m}.`),
     goals: {
       zero: { solution: s => { const a = (s.m - (s.b % s.m)) % s.m; return a + s.b <= LINE_END ? { a, sum: true } : { a: s.m - 2, b: 2, sum: true }; }, prompt: 'Stop exactly at the top after at least one full turn.', check: s => s.residue === 0 && s.total > 0 },
-      'land-on-four': { solution: s => (s.sum && s.a + s.b === 14 ? { m: 10 } : { m: 10, a: 9, b: 5, sum: true }), prompt: 'Change the clock so that 14 stops at 4.', check: s => s.total === 14 && s.residue === 4 },
+      'land-on-four': { solution: s => (s.a + (s.sum ? s.b : 0) === 14 ? { m: 10 } : { m: 10, a: 9, b: 5, sum: true }), prompt: 'Change the clock so that 14 stops at 4.', check: s => s.total === 14 && s.residue === 4 },
       unrolled: { solution: { wrap: 0 }, prompt: 'Straighten the clock into a line.', goal: { state: 'wrap', between: [0, 0.02] } },
       'three-turns': { solution: s => { const total = Math.min(LINE_END, s.a + (s.sum ? s.b : 0)); const fits = range(15).map(i => i + 2).filter(m => Math.floor(total / m) === 3); return fits.length ? { m: fits[Math.floor(fits.length / 2)] } : { m: 4, a: 9, b: 5, sum: true }; }, prompt: 'Wind the line around the clock three full times.', check: s => s.turns === 3 }
     },
@@ -1215,7 +1219,7 @@
     return down.slice(1).filter(Boolean).length;
   }
   /* Lean of every tile at progress p, measured in tiles. A leaning tile rests on the next one: its upper corner
-     touches the neighbour's face, which gives the angle in closed form. */
+     touches the neighbor's face, which gives the angle in closed form. */
   function leans(s, count, p) {
     const angles = new Array(TILES + 1).fill(0);
     for (let k = count; k >= 1; k--) {
@@ -1878,7 +1882,8 @@
       b: { default: 3, min: -1, max: 5.5, step: 0.5, label: 'Distance limit' },
       x: { default: 4, min: -7.5, max: 7.5, step: 0.5, label: 'Test number' },
       mode: { default: 'less', options: ['less', 'greater'], label: 'Inequality' },
-      closed: { default: false, label: 'Include the ends' }
+      closed: { default: false, label: 'Include the ends' },
+      showTest: { default: true, label: 'Show the test number' }
     },
     view: { x: [-8, 8], y: [-2, 6.1] }, equal: true, minHeight: 250, maxHeight: 420, pad: 10,
     derive(s) {
@@ -1894,9 +1899,9 @@
     readout: [
       { label: 'Inequality', value: s => `$${barTex(s.a)} ${relTex(s)} ${tn(s.b)}$` },
       { label: 'Solution', hue: 'teal', value: s => `$${absSolution(s)}$` },
-      { label: 'Test', value: s => `$${barTex(s.a).replace('x', tn(s.x))} = ${tn(s.distance)}$ ${s.holds ? '✓' : '✗'}` }
+      { label: 'Test', show: s => s.showTest, value: s => `$${barTex(s.a).replace('x', tn(s.x))} = ${tn(s.distance)}$ ${s.holds ? '✓' : '✗'}` }
     ],
-    describe: s => `A number line with center ${format(s.a)} and distance limit ${format(s.b)}. The test number ${format(s.x)} is ${format(s.distance)} away from the center, so it ${s.holds ? 'satisfies' : 'does not satisfy'} the inequality. ${s.empty ? 'No number satisfies it.' : ''}`,
+    describe: s => `A number line with center ${format(s.a)} and distance limit ${format(s.b)}. ${s.showTest ? `The test number ${format(s.x)} is ${format(s.distance)} away from the center, so it ${s.holds ? 'satisfies' : 'does not satisfy'} the inequality. ` : ''}${s.empty ? 'No number satisfies it.' : ''}`,
     goals: {
       interval: { solution: { mode: 'less', closed: false, a: 2.5, b: 3.5 }, prompt: 'Make the solution $-1 < x < 6$.', check: s => s.mode === 'less' && !s.closed && near(s.low, -1, 1e-6) && near(s.high, 6, 1e-6) },
       boundary: { solution: s => { const b = s.b > 0 ? s.b : 2; return { b, x: s.a + b <= 7.5 ? s.a + b : s.a - b }; }, prompt: 'Place the test number exactly at the distance limit.', check: s => s.b > 0 && near(s.distance, s.b, 1e-6) },
@@ -1922,7 +1927,7 @@
       });
 
       /* The test number: its height on the graph swings down onto the distance along the axis. */
-      const far = s => s.distance > 0.2;
+      const far = s => s.showTest && s.distance > 0.2;
       const paint = s => (s.holds ? 'teal' : 'persimmon');
       fig.arc(s => [s.x, 0], s => s.distance, Math.PI / 2, s => (s.x >= s.a ? Math.PI : 0), { stroke: 'muted', width: 2, dash: '3 6', show: far });
       fig.segment(s => [s.x, 0], s => [s.x, s.distance], { hue: 'ink', width: 3.5, show: far });
@@ -1933,7 +1938,7 @@
       fig.segment(s => [s.a, 0], s => [s.a, -1.42], { hue: 'cobalt', width: 2.5, layer: 'grid' });
       fig.handle({ at: s => [s.a, -1.42], axis: 'x', key: 'a', snap: 0.5, step: 0.5, hue: 'cobalt', name: 'Center', to: p => ({ a: p[0] }), valueText: s => format(s.a), label: { tex: s => `${tn(s.a)}`, prefer: 'e', hue: 'cobalt' } });
       fig.handle({ at: s => [7.4, s.b], axis: 'y', key: 'b', snap: 0.5, step: 0.5, hue: 'persimmon', name: 'Distance limit', to: p => ({ b: p[1] }), valueText: s => format(s.b), label: { tex: s => tn(s.b), prefer: 'n', hue: 'persimmon' } });
-      fig.handle({ at: s => [s.x, 0], axis: 'x', key: 'x', snap: 0.5, step: 0.5, hue: 'ink', name: 'Test number', to: p => ({ x: p[0] }), valueText: s => `${format(s.x)}, distance ${format(s.distance)}` });
+      fig.handle({ at: s => [s.x, 0], axis: 'x', key: 'x', snap: 0.5, step: 0.5, hue: 'ink', name: 'Test number', show: s => s.showTest, to: p => ({ x: p[0] }), valueText: s => `${format(s.x)}, distance ${format(s.distance)}` });
     }
   });
   function barTex(a) { return String.raw`\lvert x${near(a, 0) ? '' : ` ${plus(-a)}`} \rvert`; }
@@ -2090,7 +2095,7 @@
           f.set({ t: 1 }, { source: 'learner', animate: 'glide', duration: 1700 });
         }, { label: s => `Send ${format(s.inputs[i])} into the machine` }));
 
-      /* The travelling number. A rejected number bounces off the hopper. */
+      /* The traveling number. A rejected number bounces off the hopper. */
       fig.custom(ctx => {
         const { state: s } = ctx;
         const x = s.inputs[s.input];
@@ -2265,6 +2270,8 @@
 
   /* ---------- Functions as arrows between dots ---------- */
   const LETTERS = [['1', '2', '3', '4', '5'], ['a', 'b', 'c', 'd', 'e'], ['p', 'q', 'r', 's', 't']];
+  /* The name of dot i in set A, B, or C. */
+  const dotName = (s, col, i) => (col === 0 ? s.namesA : col === 1 ? s.namesB : LETTERS[2])[i];
   const reachOf = (map, i, n) => { const v = map[i]; return v === undefined || v < 0 || v >= n ? -1 : v; };
   const BADGE = 32;
   const BADGE_GAP = 7;
@@ -2289,7 +2296,9 @@
       g: { default: [1, 0, 2, 1, 0], label: 'Target of each dot of B' },
       extra: { default: -1, min: -1, max: 4, step: 1, discrete: true, label: 'Second arrow from the first dot' },
       direct: { default: 0, min: 0, max: 1, label: 'Show only the combined map' },
-      badges: { default: 'all', options: ['all', 'function', 'none'], label: 'Badges: all four, only "function", or none' }
+      badges: { default: 'all', options: ['all', 'function', 'none'], label: 'Badges: all four, only "function", or none' },
+      namesA: { default: LETTERS[0], discrete: true, label: 'Names of the dots of A' },
+      namesB: { default: LETTERS[1], discrete: true, label: 'Names of the dots of B' }
     },
     /* The badges have a fixed height in pixels, so the room below the sets is set in pixels too. */
     view: w => (w < 480 ? { x: [-5, 5], y: [-3.05 - badgeRoom(w) * 10 / (w - 12), 3.95] } : { x: [-7, 7], y: [-3.05 - badgeRoom(w) * 14 / (w - 12), 3.95] }), equal: true, maxHeight: 440, pad: 6,
@@ -2309,13 +2318,13 @@
       { type: 'toggle', key: 'direct', label: 'Skip the middle', values: [0, 1], animate: 'glide', show: s => s.mode === 'two' }
     ],
     readout: [
-      { label: 'Map', value: s => (s.mode === 'one' ? s.fMap : s.both).map((v, i, all) => String.raw`$${LETTERS[0][i]} \mapsto ${v < 0 ? '?' : LETTERS[s.mode === 'one' ? 1 : 2][v]}${i < all.length - 1 ? ',' : ''}$`).join(' ') }
+      { label: 'Map', value: s => (s.mode === 'one' ? s.fMap : s.both).map((v, i, all) => String.raw`$${dotName(s, 0, i)} \mapsto ${v < 0 ? '?' : dotName(s, s.mode === 'one' ? 1 : 2, v)}${i < all.length - 1 ? ',' : ''}$`).join(' ') }
     ],
     describe(s) {
       const end = s.mode === 'one' ? 1 : 2;
       const map = s.mode === 'one' ? s.fMap : s.both;
       const facts = s.badges === 'none' ? '' : !s.isFunction ? 'It is not a function.' : s.badges === 'function' ? 'It is a function.' : `It is a function, ${s.injective ? 'injective' : 'not injective'} and ${s.surjective ? 'surjective' : 'not surjective'}${s.bijective ? ', so it is bijective' : ''}.`;
-      return `${s.mode === 'one' ? 'Arrows from set A to set B' : 'Arrows from A to B and from B to C, read together'}: ${map.map((v, i) => `${LETTERS[0][i]} goes to ${v < 0 ? 'nothing' : LETTERS[end][v]}`).join(', ')}.${s.extraTo >= 0 ? ` A second arrow leaves 1 for ${LETTERS[1][s.extraTo]}.` : ''} ${facts}`.trim();
+      return `${s.mode === 'one' ? 'Arrows from set A to set B' : 'Arrows from A to B and from B to C, read together'}: ${map.map((v, i) => `${dotName(s, 0, i)} goes to ${v < 0 ? 'nothing' : dotName(s, end, v)}`).join(', ')}.${s.extraTo >= 0 ? ` A second arrow leaves ${dotName(s, 0, 0)} for ${dotName(s, 1, s.extraTo)}.` : ''} ${facts}`.trim();
     },
     goals: {
       bijective: { solution: s => ({ mode: 'one', nB: s.nA, extra: -1, f: s.f.map((_, i) => (i < s.nA ? i : 0)) }), prompt: 'Make a bijective function.', check: s => s.bijective },
@@ -2355,7 +2364,7 @@
           const hit = map.includes(i);
           return [
             ctx.el('circle', { cx: x, cy: y, r: ctx.narrow ? 11 : 14, hue: 'teal', fill: hit ? 'solid' : 'paper', stroke: hit ? 'ink' : 'muted', width: 2.25 }),
-            print(ctx, x, y - 0.5, LETTERS[col][i], { fill: hit ? 'paper' : 'ink' })
+            print(ctx, x, y - 0.5, dotName(ctx.state, col, i).replace('-', '−'), { fill: hit ? 'paper' : 'ink' })
           ];
         }).reduce((all, pair) => all.concat(pair), []), { layer: 'front', show: s => col > 0 && seen[col](s), opacity: s => (col === 1 ? veil(s) : 1) });
       });
@@ -2395,9 +2404,9 @@
             list[i] = best;
             return { [key]: list };
           },
-          show: s => i < count(s) && show(s), valueText: s => { const v = goal(s); return v === undefined || v < 0 ? 'no target' : `to ${LETTERS[col + 1][v]}`; }
+          show: s => i < count(s) && show(s), valueText: s => { const v = goal(s); return v === undefined || v < 0 ? 'no target' : `to ${dotName(s, col + 1, v)}`; }
         });
-        if (col === 0) fig.label(() => [columns[0]() - 0.85, Y(0, i)], LETTERS[0][i], { prefer: 'w', r: 5, pin: true, show: s => i < s.nA });
+        if (col === 0) fig.label(() => [columns[0]() - 0.85, Y(0, i)], s => dotName(s, 0, i), { prefer: 'w', r: 5, pin: true, show: s => i < s.nA });
       });
       pull(0, 'f', 'fMap', s => s.nA, 'nB', 'cobalt', s => !(two(s) && s.direct > 0.5));
       pull(1, 'g', 'gMap', s => s.nB, 'nC', 'persimmon', s => two(s) && s.direct < 0.5);
@@ -2647,7 +2656,7 @@
     ],
     describe(s) {
       if (s.mode === 'compare') return `Ana has ${s.k} times as many coins as Ben plus ${s.d}. With ${format(s.x)} coins for Ben, both have ${format(s.sum)} together. The total should be ${s.total}.`;
-      if (s.mode === 'mixture') return `${s.v1} litres with ${s.p1} percent salt and ${format(s.y)} litres with ${s.p2} percent salt give a mix of ${format(s.mix, 1)} percent. The target is ${s.goalP} percent.`;
+      if (s.mode === 'mixture') return `${s.v1} liters with ${s.p1} percent salt and ${format(s.y)} liters with ${s.p2} percent salt give a mix of ${format(s.mix, 1)} percent. The target is ${s.goalP} percent.`;
       return `Ana needs ${s.wa} hours for a job and Ben ${s.wb} hours. After ${format(s.t)} hours together they have done ${format(s.done * 100, 0)} percent.`;
     },
     goals: {
@@ -2700,7 +2709,7 @@
       [s => s.p1, s => s.p2, s => s.goalP].forEach((p, i) => fig.label(s => [0, P(p(s))], s => `${tn(p(s))}\\%`, { size: 'sm', prefer: 'w', r: 8, optional: true, priority: i === 2 ? 3 : 1, hue: ['cobalt', 'persimmon', 'teal'][i], show: mixed }));
       fig.label(s => [V(s.v1) / 2, P(0)], s => String.raw`${s.v1}\text{ L}`, { prefer: 's', r: 3, pin: true, show: mixed });
       fig.label(s => [V(s.v1 + s.y / 2), P(0)], 'y', { prefer: 's', r: 3, pin: true, show: s => mixed(s) && s.y > 0.6 });
-      fig.handle({ at: s => [V(s.v1 + s.y), P(0) + 1.1], axis: 'x', key: 'y', snap: 0.5, step: 0.5, hue: 'persimmon', name: 'Litres of the second liquid', show: mixed, to: (p, s) => ({ y: p[0] * 16.5 - s.v1 }), valueText: s => `y is ${format(s.y)}, mix ${format(s.mix, 1)} percent` });
+      fig.handle({ at: s => [V(s.v1 + s.y), P(0) + 1.1], axis: 'x', key: 'y', snap: 0.5, step: 0.5, hue: 'persimmon', name: 'Liters of the second liquid', show: mixed, to: (p, s) => ({ y: p[0] * 16.5 - s.v1 }), valueText: s => `y is ${format(s.y)}, mix ${format(s.mix, 1)} percent` });
 
       /* Shared work: each hour adds a fixed share of the wall */
       const work = is('work');
@@ -2767,7 +2776,8 @@
       mirror: { default: true, label: 'Show the inverse' },
       c: { default: 3, min: -2, max: 6, step: 1, label: 'Number under the root' },
       d: { default: 3, min: -4, max: 6, step: 0.5, label: 'Where the line crosses the axis' },
-      squared: { default: 0, min: 0, max: 1, label: 'Both sides squared' }
+      squared: { default: 0, min: 0, max: 1, label: 'Both sides squared' },
+      family: { default: true, label: 'Show other powers in gray' }
     },
     view: { x: [-4.4, 8.2], y: [-3.7, 4.7] }, equal: true, maxHeight: 430,
     derive(s) {
@@ -2802,7 +2812,7 @@
 
       /* Powers and roots */
       const pow = (x, p) => (x < 0 ? NaN : Math.pow(x, p));
-      [1 / 3, 1 / 2, 2, 3].forEach(p => fig.curve(x => pow(x, p), { stroke: 'grid', width: 2, show: powers, layer: 'grid' }));
+      [1 / 3, 1 / 2, 2, 3].forEach(p => fig.curve(x => pow(x, p), { stroke: 'grid', width: 2, show: s => powers(s) && s.family, layer: 'grid' }));
       fig.curve(x => x, { stroke: 'muted', width: 2, dash: '2 7', show: powers, domain: [0, 9] });
       fig.curve((x, s) => pow(x, 1 / s.p), { hue: 'persimmon', width: 3, dash: '10 7', show: s => powers(s) && s.mirror });
       fig.curve((x, s) => pow(x, s.p), { hue: 'cobalt', width: 5, show: powers, key: true });

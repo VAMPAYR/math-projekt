@@ -38,7 +38,7 @@
   window.DeepenContent.add('calculus-3', {
     vectors: {
       freeResponse: [
-        F('hard', S`A boat heads due north at $4$ m/s relative to water that flows due east at $3$ m/s. The river lies along an east-west line and is $200$ m wide. How far downstream, in metres, does the boat land?`,
+        F('hard', S`A boat heads due north at $4$ m/s relative to water that flows due east at $3$ m/s. The river lies along an east-west line and is $200$ m wide. How far downstream, in meters, does the boat land?`,
           150, 1e-6, () => 3 * (200 / 4),
           S`Treat the two velocity components separately.`,
           S`Crossing takes $50$ s, and the current carries the boat $150$ m east.`)
@@ -69,12 +69,12 @@
     },
     'partial-derivatives': {
       exercises: [
-        M('medium', S`$T(x, y)$ is the temperature of a plate in degrees, with $x$ and $y$ in metres. What are the units of $\nabla T$?`,
-          S`Degrees per metre`,
+        M('medium', S`$T(x, y)$ is the temperature of a plate in degrees, with $x$ and $y$ in meters. What are the units of $\nabla T$?`,
+          S`Degrees per meter`,
           [[S`Degrees`, S`A derivative divides by the unit of the variable.`],
-            [S`Degrees per square metre`, S`That is the unit of a second derivative.`],
-            [S`Metres per degree`, S`The ratio is inverted.`]], 3,
-          S`Each component is a partial derivative.`, S`$\partial T/\partial x$ and $\partial T/\partial y$ are both in degrees per metre.`),
+            [S`Degrees per square meter`, S`That is the unit of a second derivative.`],
+            [S`Meters per degree`, S`The ratio is inverted.`]], 3,
+          S`Each component is a partial derivative.`, S`$\partial T/\partial x$ and $\partial T/\partial y$ are both in degrees per meter.`),
         M('hard', S`At $(0,0)$, $f(x,y) = x^2 - y^2$ has which kind of critical point?`,
           S`A saddle`,
           [[S`A local minimum`, S`Along the $y$ axis the values fall below $0$.`],
@@ -83,7 +83,7 @@
           S`Compute $D = f_{xx}f_{yy} - f_{xy}^2$.`, S`$D = (2)(-2) - 0 = -4 < 0$.`)
       ],
       freeResponse: [
-        F('hard', S`A closed rectangular box holds $8\ \text{m}^3$. Its least possible surface area is how many square metres?`,
+        F('hard', S`A closed rectangular box holds $8\ \text{m}^3$. Its least possible surface area is how many square meters?`,
           24, 1e-4, () => {
             let x = 1, y = 3;
             const area = (a, b) => 2 * (a * b + 8 / a + 8 / b);
@@ -97,7 +97,7 @@
           S`$x = y = z = 2$, so the area is $6 \cdot 4 = 24\ \text{m}^2$.`)
       ],
       multiPart: [
-        MP('hard', S`A hill has height $h(x, y) = 100 - x^2 - 2y^2$ metres, with $x$ and $y$ in metres. You stand at $(3, 2)$.`, [
+        MP('hard', S`A hill has height $h(x, y) = 100 - x^2 - 2y^2$ meters, with $x$ and $y$ in meters. You stand at $(3, 2)$.`, [
           P(S`What is your height?`, 83, 1e-6, () => 100 - 9 - 8, S`$100 - 9 - 8 = 83$ m.`),
           P(S`Find $|\nabla h|$ there, the steepest slope, to 2 decimals.`, 10, 6e-3, () => Math.hypot(der(x => 100 - x * x - 8, 3), der(y => 100 - 9 - 2 * y * y, 2)), S`$\nabla h = \langle -6, -8 \rangle$, of length $10$.`),
           P(S`Find the directional derivative toward the unit vector $\langle -1, 0 \rangle$.`, 6, 1e-6, () => der(t => 100 - (3 - t) ** 2 - 8, 0), S`$\langle -6, -8 \rangle \cdot \langle -1, 0 \rangle = 6$.`),

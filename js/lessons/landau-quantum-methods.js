@@ -20,7 +20,7 @@
       {
         type: 'predict', id: 'many',
         title: 'A thousand fresh copies',
-        body: S`Prepare $1000$ systems in this same state and measure each once. The chance of $3$ is $0.75$. Then repeat the whole run.`,
+        body: S`Prepare $1000$ systems in the state of the purple arrow and measure each once. The chance of $3$ is $0.75$. Then repeat the whole run.`,
         question: 'What happens to the number of 3s from run to run?',
         figure: { widget: 'quantum.spectral', params: { angle: 15 }, controls: [], readout: false },
         then: { set: { n: 1000 }, animate: 'glide' },
@@ -50,6 +50,7 @@
           feedback: {
             2.37: S`That weights by amplitudes. Square them first.`,
             2: S`The two outcomes are not equally likely: $\tfrac14$ and $\tfrac34$.`,
+            2.5: S`That swaps the two chances. The outcome $3$ has amplitude $\tfrac12$, so its chance is $\tfrac14$.`,
             0.75: S`That is one term. Add the other outcome's share.`
           }
         },
@@ -186,8 +187,8 @@
       {
         type: 'discover', id: 'shells',
         title: 'Find a hollow shell',
-        body: S`Each dot is one place a measurement of position might find the electron. On a nodal sphere it is never found. Change $n$ and $l$.`,
-        figure: { widget: 'lab.orbitals', params: { n: 2, l: 1, m: 0, cut: true }, controls: ['n', 'l'], readout: true },
+        body: S`Each dot is one place a measurement of position might find the electron. It is never found on a nodal sphere (yellow) or a nodal cone (teal, flat at the start). Change $n$ and $l$.`,
+        figure: { widget: 'lab.orbitals', params: { n: 2, l: 1, m: 0, cut: true, nodes: true }, controls: ['n', 'l'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'sphere' }, prompt: 'Find a state with one nodal sphere and no nodal cone.' },
         reveal: S`At $l = 0$ the cloud looks the same from every direction. One sphere of zero density splits the $n = 2$ cloud into two regions.`
       },
@@ -443,6 +444,8 @@
           kind: 'number', accept: [5], tolerance: 0, verify: () => (1 / 6) / (1 / 30),
           feedback: {
             0.2: S`Divide the energy integral by the norm, not the reverse.`,
+            '1/6': S`That is the energy integral alone. Divide it by $\int\psi^2 = 1/30$.`,
+            0.167: S`That is the energy integral alone. Divide it by $\int\psi^2 = 1/30$.`,
             10: S`The factor $\tfrac12$ is already in $1/6$.`
           }
         },
@@ -581,7 +584,7 @@
         type: 'predict', id: 'width',
         title: 'Double a barrier',
         body: S`A particle with $E = 2$ meets a barrier of height $4$ and width $1$. It is below the top.`,
-        question: S`Make the width $2$. Roughly how does the transmission change?`,
+        question: S`Make the width $2$. Roughly how does the transmission, the chance to get through, change?`,
         figure: { widget: 'quantum.tunneling', params: { E: 2, V: 4, L: 1 }, controls: [], readout: false },
         then: { set: { L: 2 }, animate: 'glide' },
         answer: {

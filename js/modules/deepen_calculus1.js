@@ -104,7 +104,7 @@
     },
     'derivative-applications': {
       freeResponse: [
-        F('hard', S`A lifeguard stands $30$ m from a straight shore. A swimmer is $40$ m offshore, $60$ m along the shore. The guard runs at $6$ m/s and swims at $2$ m/s. At what distance along the shore from the point nearest the guard should they enter the water? Give metres to 1 decimal.`,
+        F('hard', S`A lifeguard stands $30$ m from a straight shore. A swimmer is $40$ m offshore, $60$ m along the shore. The guard runs at $6$ m/s and swims at $2$ m/s. At what distance along the shore from the point nearest the guard should they enter the water? Give meters to 1 decimal.`,
           48.2, 0.06, () => {
             const time = x => Math.hypot(30, x) / 6 + Math.hypot(40, 60 - x) / 2;
             let a = 0, b = 60;
@@ -146,7 +146,7 @@
     },
     'integration-ftc': {
       freeResponse: [
-        F('easy', S`Water flows into a tank at $r(t) = 6 - t$ litres per minute. How many litres enter from $t = 0$ to $t = 4$?`,
+        F('easy', S`Water flows into a tank at $r(t) = 6 - t$ liters per minute. How many liters enter from $t = 0$ to $t = 4$?`,
           16, 1e-6, () => quad(t => 6 - t, 0, 4),
           S`Integrate the rate over the time interval.`,
           S`$\left[6t - \frac{t^2}{2}\right]_0^4 = 24 - 8 = 16$.`),
@@ -158,7 +158,7 @@
           12, 1e-6, () => quad(x => x ** 5 - 4 * x ** 3 + 2, -3, 3),
           S`Which terms are odd functions?`,
           S`The odd terms cancel over $[-3, 3]$, leaving $2 \cdot 6 = 12$.`),
-        F('hard', S`A particle has velocity $v(t) = t^2 - 4$ m/s for $0 \le t \le 3$. Find the total distance travelled, in metres, to 2 decimals.`,
+        F('hard', S`A particle has velocity $v(t) = t^2 - 4$ m/s for $0 \le t \le 3$. Find the total distance traveled, in meters, to 2 decimals.`,
           7.67, 6e-3, () => quad(t => Math.abs(t * t - 4), 0, 2) + quad(t => Math.abs(t * t - 4), 2, 3),
           S`Split at the time where the velocity changes sign.`,
           S`$\int_0^2 (4 - t^2)\,dt + \int_2^3 (t^2 - 4)\,dt = \frac{16}{3} + \frac{7}{3} = \frac{23}{3}$. The integral of $v$ alone gives displacement, $-3$ m.`),
@@ -171,7 +171,7 @@
           S`$H'(x) = \sqrt{1 + x^6} \cdot 2x$, so $H'(2) = 4\sqrt{65} \approx 32.25$.`)
       ],
       multiPart: [
-        MP('hard', S`A spring stretched $x$ metres pulls back with force $F(x) = 200x$ newtons. Build the work done in stretching it.`, [
+        MP('hard', S`A spring stretched $x$ meters pulls back with force $F(x) = 200x$ newtons. Build the work done in stretching it.`, [
           P(S`Estimate the work from $0$ to $0.4$ m with 4 equal right-endpoint rectangles, in joules.`, 20, 1e-6, () => [0.1, 0.2, 0.3, 0.4].reduce((s, x) => s + 200 * x * 0.1, 0),
             S`$200(0.1 + 0.2 + 0.3 + 0.4)(0.1) = 20$ J.`),
           P(S`Now evaluate the exact integral $\int_0^{0.4} 200x\,dx$.`, 16, 1e-6, () => quad(x => 200 * x, 0, 0.4),
@@ -191,7 +191,7 @@
           S`The integrand is unbounded at $0$, so the Fundamental Theorem does not apply across it. Both halves diverge.`)
       ],
       flashCards: [
-        K('distinguish', S`What do $\int_a^b v\,dt$ and $\int_a^b |v|\,dt$ measure for a velocity $v$?`, S`The first is displacement. The second is distance travelled.`),
+        K('distinguish', S`What do $\int_a^b v\,dt$ and $\int_a^b |v|\,dt$ measure for a velocity $v$?`, S`The first is displacement. The second is distance traveled.`),
         K('apply', S`Differentiate $\int_{g(x)}^{h(x)} f(t)\,dt$ for continuous $f$.`, S`$f(h(x))h'(x) - f(g(x))g'(x)$.`),
         K('recognize', S`What shortcut applies to integrals over $[-a, a]$?`, S`Odd integrands give $0$. Even integrands give twice the integral over $[0, a]$, provided the integral exists.`)
       ],

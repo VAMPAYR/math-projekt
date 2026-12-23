@@ -103,6 +103,10 @@
   /* ---------- Tear off the corners of a triangle ---------- */
   const TORN = [0, 0.5, -0.7, 0.35, -0.2, 0.8, -0.55, 0.25, -0.8, 0.45, -0.3, 0.6, 0];
   const CORNER_HUES = ['cobalt', 'persimmon', 'marigold'];
+  const CUTS = {
+    none: '', bisector: ' A dashed line from C halves the angle at C and meets side AB at M.', height: ' A dashed line of length h drops from C to side AB at a right angle.',
+    parallel: ' A line through C runs parallel to side AB. Copies of angles A and B stand at C, one on each side of angle C.'
+  };
   /* Points along a sector's arc. `rough` turns the clean arc into a torn edge. */
   const tornArc = (c, r, a, span, rough) => TORN.map((w, i) => polar(c, r * (1 + 0.075 * w * rough), a + span * i / (TORN.length - 1)));
   W.register({
@@ -111,7 +115,10 @@
     tags: ['geometry', 'triangles', 'angles', 'proof'],
     params: Object.assign(triangleParams([[-3.4, -0.9], [2.9, -0.9], [0.9, 3.3]], [-4.2, 4.2], [-1.5, 3.6]), {
       mode: { default: 'line', options: ['line', 'exterior'], label: 'Angles to collect' },
-      tear: { default: 0, min: 0, max: 1, label: 'Corners torn off' }
+      tear: { default: 0, min: 0, max: 1, label: 'Corners torn off' },
+      cut: { default: 'none', options: ['none', 'bisector', 'height', 'parallel'], label: 'Extra line through corner C' },
+      sides: { default: false, label: 'Name the sides a, b, and c' },
+      values: { default: true, label: 'Show the size of each angle' }
     }),
     view: w => (w < 480 ? { x: [-4.9, 4.9], y: [-4.7, 4.4] } : { x: [-6.4, 6.4], y: [-4.5, 4.2] }), equal: true, maxHeight: 430,
     derive(s) {
@@ -127,7 +134,7 @@
       { label: 'Three corners', value: s => `$${degrees(s.whole[0])} + ${degrees(s.whole[1])} + ${degrees(s.whole[2])} = 180^\\circ$`, show: s => s.mode === 'line' },
       { label: 'Outside angle at $B$', value: s => `$${degrees(s.whole[0])} + ${degrees(s.whole[2])} = ${degrees(s.whole[0] + s.whole[2])}$`, show: s => s.mode === 'exterior' }
     ],
-    describe: s => `A triangle with angles of ${s.whole[0]}, ${s.whole[1]}, and ${s.whole[2]} degrees. ${s.tear < 0.5 ? 'The three corners are still attached.'
+    describe: s => `${s.values ? `A triangle with angles of ${s.whole[0]}, ${s.whole[1]}, and ${s.whole[2]} degrees.` : 'A triangle with corners A, B, and C.'}${CUTS[s.cut]} ${s.tear < 0.5 ? 'The three corners are still attached.'
       : s.mode === 'line' ? 'The corners are torn off and placed side by side. They fill a straight angle of 180 degrees.'
         : `Corners A and C are torn off and placed outside corner B. They fill the outside angle of ${s.whole[0] + s.whole[2]} degrees.`}`,
     goals: {
@@ -173,8 +180,31 @@
           return [q.tip].concat(tornArc(q.tip, radius(shape(s)), q.start, q.span, rough(s)));
         }, { hue: CORNER_HUES[i], fill: 'solid', stroke: 'ink', width: 2.25, key: true });
         tag(fig, s => { const q = piece(s, i); return polar(q.tip, radius(shape(s)), q.start + q.span / 2); }, s => { const q = piece(s, i); return q.start + q.span / 2; },
-          s => degrees(s.whole[i]), { gap: 5, priority: 4, show: s => s.tear < 0.03 || s.tear > 0.93 });
+          s => degrees(s.whole[i]), { gap: 5, priority: 4, show: s => s.values && (s.tear < 0.03 || s.tear > 0.93) });
       });
+
+      /* An extra line through C, for proofs: the bisector to M, the height h, or the parallel to AB with copies of A and B. */
+      const along = s => { const t = shape(s); return heading(t[0], t[1]); };
+      const apex = s => shape(s)[2];
+      const foot = s => {
+        const [a, b, c] = shape(s);
+        const u = sub(b, a);
+        return mix(a, b, s.cut === 'height' ? dot(sub(c, a), u) / dot(u, u) : dist(c, a) / (dist(c, a) + dist(c, b)));
+      };
+      const bisector = s => s.cut === 'bisector';
+      const height = s => s.cut === 'height';
+      const parallel = s => s.cut === 'parallel';
+      fig.segment(apex, foot, { stroke: 'ink', width: 2.75, dash: '7 5', show: s => bisector(s) || height(s) });
+      fig.point(foot, { r: 5, hue: 'ink', show: bisector });
+      tag(fig, foot, s => along(s) - Math.PI / 2, 'M', { gap: 8, wide: 14, priority: 4, show: bisector });
+      fig.angle(s => shape(s)[1], foot, apex, { r: 14, stroke: 'ink', hue: 'ink', show: height });
+      tag(fig, s => mix(apex(s), foot(s), 0.6), along, 'h', { gap: 6, wide: 12, priority: 4, show: height });
+      fig.line(apex, s => add(apex(s), sub(shape(s)[1], shape(s)[0])), { stroke: 'ink', width: 3, show: parallel });
+      [[0, s => along(s) + Math.PI, 1], [1, along, -1]].forEach(([i, from, way]) => fig.arc(apex, s => radius(shape(s)), s => from(s) + Math.min(0, way * anglesOf(shape(s))[i]), s => from(s) + Math.max(0, way * anglesOf(shape(s))[i]),
+        { close: 'sector', hue: CORNER_HUES[i], fill: 'solid', stroke: 'ink', width: 2.25, show: parallel }));
+      /* Side a lies across from corner A, b from B, and c from C. */
+      [0, 1, 2].forEach(i => tag(fig, s => mix(shape(s)[(i + 1) % 3], shape(s)[(i + 2) % 3], 0.5), s => heading(shape(s)[(i + 1) % 3], shape(s)[(i + 2) % 3]) - Math.PI / 2, CORNERS[i],
+        { gap: 6, wide: 12, priority: 4, show: s => s.sides }));
       fig.label(landing, '180^\\circ', { prefer: 's', r: 7, size: 'lg', pin: true, show: s => done(s) && s.mode === 'line' });
       triangleKnobs(fig, { move, box: [-4.2, 4.2, -1.5, 3.6], hues: CORNER_HUES });
     }
@@ -195,13 +225,15 @@
       theta: { default: 62, min: 35, max: 145, step: 1, label: 'Angle of the crossing line' },
       tilt: { default: 0, min: -20, max: 20, step: 1, label: 'Tilt of the lower line' },
       pair: { default: 'corresponding', options: Object.keys(PAIRS), label: 'Pair of angles' },
-      slide: { default: 0, min: 0, max: 1, label: 'Position of the sliding copy' }
+      slide: { default: 0, min: 0, max: 1, label: 'Position of the sliding copy' },
+      inside: { default: false, label: 'Mark both lower angles between the lines' },
+      ask: { default: false, label: 'Show a question mark in place of each blue angle' }
     },
     view: w => (w < 480 ? { x: [-4.1, 4.1], y: [-3.6, 3.6] } : { x: [-5.8, 5.8], y: [-3.3, 3.3] }), equal: true, maxHeight: 400,
     derive(s) {
       const first = s.pair === 'cointerior' ? 180 - s.theta : s.theta;
       const second = s.pair === 'vertical' ? s.theta : s.theta - s.tilt;
-      return { first, second, difference: Math.abs(first - second), total: first + second };
+      return { first, second, beside: 180 - second, difference: Math.abs(first - second), total: first + second };
     },
     controls: [
       { type: 'segmented', key: 'pair', label: 'Angle pair', hideLabel: true, options: [{ value: 'corresponding', label: 'Corresponding' }, { value: 'alternate', label: 'Alternate' }, { value: 'cointerior', label: 'Co-interior' }, { value: 'vertical', label: 'Vertical' }] },
@@ -209,11 +241,11 @@
     ],
     readout: [
       { label: 'Yellow', value: s => `${fixed(s.first)}°` },
-      { label: 'Blue', value: s => `${fixed(s.second)}°` },
-      { label: 'Sum', value: s => `${fixed(s.total)}°`, show: s => s.pair === 'cointerior' },
-      { label: 'Difference', value: s => `${fixed(s.difference)}°`, show: s => s.pair !== 'cointerior' }
+      { label: 'Blue', value: s => `${fixed(s.second)}°`, show: s => !s.ask },
+      { label: 'Sum', value: s => `${fixed(s.total)}°`, show: s => !s.ask && s.pair === 'cointerior' },
+      { label: 'Difference', value: s => `${fixed(s.difference)}°`, show: s => !s.ask && s.pair !== 'cointerior' }
     ],
-    describe: s => (s.pair === 'vertical' ? `Two lines cross at ${fixed(s.theta)} degrees. The two marked angles face each other across the crossing. They are vertical angles, and both measure ${fixed(s.first)} degrees.` : `Two lines crossed by a third at ${fixed(s.theta)} degrees. The lower line is ${s.tilt ? `tilted by ${fixed(Math.abs(s.tilt))} degrees, so the lines are not parallel` : 'parallel to the upper one'}. The marked ${PAIRS[s.pair].name} measure ${fixed(s.first)} and ${fixed(s.second)} degrees${s.pair === 'cointerior' ? ` and add to ${fixed(s.total)}` : ''}.`),
+    describe: s => (s.inside || s.ask ? `Two lines crossed by a third. The lower line is ${s.tilt ? 'tilted, so the lines are not parallel' : 'parallel to the upper one'}. The yellow angle at the upper crossing measures ${fixed(s.first)} degrees. ${s.inside ? `Both lower angles between the lines are blue${s.ask ? '' : `, ${fixed(s.second)} and ${fixed(s.beside)} degrees`}` : `Its partner at the ${s.pair === 'vertical' ? 'same' : 'lower'} crossing is blue${s.ask ? '' : ` and measures ${fixed(s.second)} degrees`}`}.` : s.pair === 'vertical' ? `Two lines cross at ${fixed(s.theta)} degrees. The two marked angles face each other across the crossing. They are vertical angles, and both measure ${fixed(s.first)} degrees.` : `Two lines crossed by a third at ${fixed(s.theta)} degrees. The lower line is ${s.tilt ? `tilted by ${fixed(Math.abs(s.tilt))} degrees, so the lines are not parallel` : 'parallel to the upper one'}. The marked ${PAIRS[s.pair].name} measure ${fixed(s.first)} and ${fixed(s.second)} degrees${s.pair === 'cointerior' ? ` and add to ${fixed(s.total)}` : ''}.`),
     goals: {
       carried: { prompt: 'Carry the yellow angle to the other one and compare.', goal: { state: 'slide', between: [0.98, 1] }, solution: { slide: 1 } },
       broken: { prompt: 'Tilt the lower line until corresponding angles differ by at least $10^\\circ$.', check: s => s.pair === 'corresponding' && s.difference >= 10, solution: { pair: 'corresponding', tilt: 14 } },
@@ -244,7 +276,10 @@
       const first = s => (s.pair === 'cointerior' ? [Math.PI + turn(s), TAU] : s.pair === 'alternate' ? [Math.PI, Math.PI + turn(s)] : [0, turn(s)]);
       const second = s => (s.pair === 'vertical' ? [Math.PI, Math.PI + turn(s)] : [lean(s), turn(s)]);
       const partner = s => (s.pair === 'vertical' ? up(s) : low(s));
+      const other = s => [turn(s), lean(s) + Math.PI];
+      const inside = s => s.inside && both(s);
       fig.arc(partner, r + 0.13, s => second(s)[0], s => second(s)[1], { close: 'sector', hue: 'cobalt', fill: 'solid', stroke: 'ink', width: 2.25, key: true });
+      fig.arc(low, r + 0.13, s => other(s)[0], s => other(s)[1], { close: 'sector', hue: 'cobalt', fill: 'solid', stroke: 'ink', width: 2.25, show: inside });
       fig.arc(up, r, s => first(s)[0], s => first(s)[1], { close: 'sector', hue: 'marigold', fill: s => (s.slide > 0.02 ? 'soft' : 'solid'), stroke: 'ink', width: 2.25, key: true });
       const spun = s => (s.pair === 'alternate' ? -Math.PI : s.pair === 'vertical' ? Math.PI : 0) * phase(s.slide, 0, s.pair === 'alternate' ? 0.6 : 1);
       const carried = s => (s.pair === 'vertical' ? up(s) : mix(up(s), low(s), phase(s.slide, s.pair === 'alternate' ? 0.35 : 0, 1)));
@@ -266,7 +301,8 @@
 
       const label = (at, span, value, show) => tag(fig, s => polar(at(s), r + 0.13, (span(s)[0] + span(s)[1]) / 2), s => (span(s)[0] + span(s)[1]) / 2, value, { gap: 5, priority: 4, show });
       label(up, first, s => degrees(s.first));
-      label(partner, second, s => degrees(s.second));
+      label(partner, second, s => (s.ask ? '?' : degrees(s.second)));
+      label(low, other, s => (s.ask ? '?' : degrees(s.beside)), inside);
       tag(fig, s => polar(low(s), r + 0.13, lean(s) / 2), s => lean(s) / 2, s => degrees(Math.abs(s.tilt)), { hue: 'persimmon', gap: 8, show: missed });
       fig.handle({
         at: s => polar([0, 0], fig.narrow ? 3.2 : 2.95, turn(s)), to: p => ({ theta: Math.atan2(Math.max(0.2, p[1]), p[0]) / RAD }), key: 'theta', snap: 1, step: 1, hue: 'ink',
@@ -813,7 +849,9 @@
       b: { default: 325, label: 'Position of B in degrees' },
       p: { default: 72, label: 'Position of P in degrees' },
       others: { default: false, label: 'More viewpoints' },
-      why: { default: false, label: 'Show the two isosceles triangles' }
+      why: { default: false, label: 'Show the two isosceles triangles' },
+      chord: { default: false, label: 'Draw the chord AB' },
+      center: { default: false, label: 'Name the center O' }
     },
     view: { x: [-4.2, 4.2], y: [-3.35, 3.35] }, equal: true, maxHeight: 430,
     derive(s) {
@@ -830,7 +868,7 @@
       { label: 'At the circle', value: s => `${num(s.inscribed)}°` },
       { label: 'At the center', value: s => `${fixed(s.central)}°` }
     ],
-    describe: s => `Points A and B on a circle seen from a third point P on the circle. The angle at P is ${num(s.inscribed)} degrees. The angle at the center over the same arc is ${fixed(s.central)} degrees, twice as large.${Math.abs(s.central - 180) < 0.5 ? ' A B is a diameter, so the angle at P is a right angle.' : ''}`,
+    describe: s => `Points A and B on a circle seen from a third point P on the circle. The angle at P is ${num(s.inscribed)} degrees. The angle at the center over the same arc is ${fixed(s.central)} degrees, twice as large.${s.chord ? ' The straight chord AB is drawn.' : ''}${s.center ? ' The center is named O.' : ''}${Math.abs(s.central - 180) < 0.5 ? ' A B is a diameter, so the angle at P is a right angle.' : ''}`,
     goals: {
       thales: { prompt: 'Make the angle at $P$ exactly $90^\\circ$.', goal: { state: 'inscribed', near: 90, tolerance: 0.51 }, solution: s => ({ b: nearest(s.a + 180, s.b), p: Math.abs(mod(s.p - s.a, 180) - 90) < 75 ? s.p : nearest(s.a + 90, s.p) }) },
       sixty: { prompt: 'Make the angle at $P$ equal to $60^\\circ$.', goal: { state: 'inscribed', near: 60, tolerance: 0.51 }, solution: s => ({ b: nearest(s.a + 120, s.b), p: Math.abs(mod(s.p - s.a, 360) - 240) < 100 ? s.p : nearest(s.a + 240, s.p) }) },
@@ -875,7 +913,8 @@
       [[11, 'ink'], [7, 'cobalt']].forEach(([width, stroke]) => fig.arc([0, 0], R, s => s.from * RAD, s => (s.from + s.central) * RAD, { stroke, width }));
 
       /* The central angle is drawn as two copies of the angle at P. */
-      [0, 1].forEach(k => fig.arc([0, 0], 0.82, s => (s.from + k * s.inscribed) * RAD, s => (s.from + (k + 1) * s.inscribed) * RAD, { close: 'sector', hue: 'marigold', fill: k ? 0.55 : 'solid', stroke: 'ink', width: 2, key: true, show: s => !split(s) }));
+      const hub = s => (s.chord ? 0.55 : 0.82); // The chord needs the room below the center.
+      [0, 1].forEach(k => fig.arc([0, 0], hub, s => (s.from + k * s.inscribed) * RAD, s => (s.from + (k + 1) * s.inscribed) * RAD, { close: 'sector', hue: 'marigold', fill: k ? 0.55 : 'solid', stroke: 'ink', width: 2, key: true, show: s => !split(s) }));
       [[near, 'marigold'], [far, 'persimmon']].forEach(([end, hue]) => fig.angle(end, O, across, { hue, fill: 'solid', stroke: 'ink', width: 2, r: 36, show: split, square: false }));
       fig.polyline(s => [A(s), [0, 0], B(s)], { hue: 'cobalt', width: 3 });
       fig.angle(near, P, far, { hue: 'marigold', fill: 'solid', stroke: 'ink', width: 2.25, r: 38, key: true, show: s => !split(s) });
@@ -884,7 +923,11 @@
       fig.point([0, 0], { r: 4.5 });
 
       const middle = s => (s.from + s.inscribed) * RAD;
-      tag(fig, s => polar([0, 0], 0.82, middle(s)), middle, s => degrees(s.central), { gap: 6, priority: 4 });
+      fig.segment(A, B, { hue: 'jade', width: 4, show: s => s.chord });
+      /* The letter O stands toward the shorter of the arcs PA and PB, where the lines leave the most room. */
+      const roomy = s => { const [d, e] = [s.a, s.b].map(q => nearest(q, s.p) - s.p); return (s.p + (Math.abs(d) < Math.abs(e) ? d : e) / 2) * RAD; };
+      fig.label(O, 'O', { prefer: roomy, r: 8, halo: true, pin: true, priority: 3, show: s => s.center });
+      tag(fig, s => polar([0, 0], hub(s), middle(s)), middle, s => degrees(s.central), { gap: 6, priority: 4 });
       const view = s => heading(P(s), on(s.from + s.inscribed));
       tag(fig, s => polar(P(s), fig.len(38), view(s)), view, s => `${num(s.inscribed)}^\\circ`, { gap: 5, priority: 4, wide: 36 });
 
@@ -1451,7 +1494,7 @@
     id: 'geometry.quadrilateral-family',
     title: 'What stays true?',
     tags: ['geometry', 'quadrilaterals', 'polygons', 'definitions', 'proof'],
-    params: Object.assign({ kind: { default: 'parallelogram', options: Object.keys(ALWAYS), label: 'Shape' } }, ...[[-2.5, -1.25], [1, -1.25], [2.5, 1.25], [-1, 1.25]].map((p, i) => ({
+    params: Object.assign({ kind: { default: 'parallelogram', options: Object.keys(ALWAYS), label: 'Shape' }, middle: { default: false, label: 'Name the crossing of the diagonals M' } }, ...[[-2.5, -1.25], [1, -1.25], [2.5, 1.25], [-1, 1.25]].map((p, i) => ({
       [`${QUAD[i]}x`]: { default: p[0], min: -3.8, max: 3.8, step: 0.25, label: `Corner ${QUAD[i].toUpperCase()}, x` }, [`${QUAD[i]}y`]: { default: p[1], min: -2.3, max: 2.3, step: 0.25, label: `Corner ${QUAD[i].toUpperCase()}, y` }
     }))),
     /* The list needs a fixed width in pixels for its longest line. It stands beside the shape where both fit, and below it otherwise. */
@@ -1467,7 +1510,7 @@
     describe: s => {
       const now = PROPERTIES.filter(p => s[p[0]]).map(p => p[1].toLowerCase());
       const lucky = PROPERTIES.filter(p => s[p[0]] && !ALWAYS[s.kind].includes(p[0])).map(p => p[1].toLowerCase());
-      return `A ${s.kind} with draggable corners. True now: ${now.length ? now.join(', ') : s.onePair ? 'one pair of parallel sides' : 'none of the listed properties'}.${lucky.length ? ` True only for this position: ${lucky.join(', ')}.` : ''}`;
+      return `A ${s.kind} with draggable corners.${s.middle ? ' Its diagonals AC and BD cross at M.' : ''} True now: ${now.length ? now.join(', ') : s.onePair ? 'one pair of parallel sides' : 'none of the listed properties'}.${lucky.length ? ` True only for this position: ${lucky.join(', ')}.` : ''}`;
     },
     goals: {
       'equal-diagonals': { prompt: 'Drag the parallelogram until its diagonals are equal. Look at its angles.', check: s => s.kind === 'parallelogram' && s.equalDiagonals, solution: { kind: 'parallelogram', ...quadPatch([[-2.5, -1.25], [2.5, -1.25], [2.5, 1.25], [-2.5, 1.25]]) } },
@@ -1492,6 +1535,10 @@
       fig.angle(at(0), center, at(1), { hue: 'persimmon', fill: 'solid', stroke: 'ink', r: 20, width: 1.75, show: s => s.perpendicular });
       [0, 1, 2, 3].forEach(i => fig.angle(at((i + 3) % 4), at(i), at((i + 1) % 4), { hue: 'cobalt', fill: 'solid', stroke: 'ink', width: 2, r: 34, show: s => s.rightAngles }));
       fig.polygon(quadOf, { stroke: 'ink', width: 3 });
+      /* The letter M stands in the wider of the two gaps between the diagonals. */
+      const gap = s => { const u = heading(center(s), at(2)(s)); const d = mod(heading(center(s), at(3)(s)) - u, TAU); return d > Math.PI / 2 ? u + d / 2 : u + (d + Math.PI) / 2; };
+      fig.point(center, { r: 5, hue: 'ink', show: s => s.middle });
+      tag(fig, center, gap, 'M', { gap: 9, wide: 14, priority: 4, show: s => s.middle });
       /* Ticks for equal lengths, chevrons for parallel sides. */
       fig.custom(ctx => {
         const s = ctx.state;

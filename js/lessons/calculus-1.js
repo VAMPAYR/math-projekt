@@ -12,17 +12,17 @@
       {
         type: 'discover', id: 'hole',
         title: 'Aim at a missing point',
-        body: S`Drag the orange column narrower until every visible point of the line inside it sits in the teal band. The line has a hole at $x = 2$.`,
-        figure: { widget: 'calculus.limit-window', params: { fn: 'hole', eps: 1, delta: 1.4 }, controls: [], readout: true },
+        body: S`Drag the red column narrower until every visible point of the line inside it sits in the teal band. The line has a hole at $x = 2$.`,
+        figure: { widget: 'calculus.limit-window', params: { fn: 'hole', eps: 1, delta: 1.4, letters: 'none' }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'fit' }, prompt: 'Narrow the column until the line stays in the band.' },
         reveal: S`The point at $x = 2$ is missing, yet the nearby heights crowd around $3$. You never needed the value at $2$ to see where the line was going.`
       },
       {
         type: 'predict', id: 'tighter',
         title: 'Shrink the band',
-        body: S`Now the band gets much thinner.`,
-        question: 'Will some narrower column still work?',
-        figure: { widget: 'calculus.limit-window', params: { fn: 'hole', eps: 1, delta: 0.9 }, controls: [], readout: false },
+        body: S`Here the line stays in the teal band all the way across the red column. Soon the band gets much thinner.`,
+        question: 'Will some narrower column still keep the line in the band?',
+        figure: { widget: 'calculus.limit-window', params: { fn: 'hole', eps: 1, delta: 0.9, letters: 'none' }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -38,7 +38,7 @@
         type: 'idea', id: 'limit-idea',
         title: 'The limit',
         body: S`<p>When the heights of $f(x)$ settle toward one number $L$ as $x$ closes in on $a$, we call $L$ the <strong>limit</strong> and write</p><p>$$\lim_{x\to a} f(x) = L$$</p><p>The limit looks at the neighbors of $a$. It ignores what happens at $a$ itself.</p>`,
-        figure: { widget: 'calculus.limit-window', params: { fn: 'hole', eps: 0.5, delta: 0.45 }, controls: [], readout: false }
+        figure: { widget: 'calculus.limit-window', params: { fn: 'hole', eps: 0.5, delta: 0.45, letters: 'limit' }, controls: [], readout: false }
       },
       {
         type: 'check', id: 'cancel',
@@ -50,7 +50,7 @@
           verify: () => 5 + 5,
           feedback: {
             0: S`$0/0$ is a warning, not an answer. Factor the top and look at nearby inputs.`,
-            5: S`That is the input you approach. After cancelling, $f(x) = x + 5$ near $5$.`,
+            5: S`That is the input you approach. After canceling, $f(x) = x + 5$ near $5$.`,
             25: S`$25$ comes from the top alone. Factor $x^2 - 25 = (x-5)(x+5)$.`
           }
         },
@@ -61,7 +61,7 @@
         type: 'discover', id: 'jump',
         title: 'Break the window',
         body: S`This graph jumps at $x = 2$. Drag the teal band thinner until no column width can keep the graph inside it.`,
-        figure: { widget: 'calculus.limit-window', params: { fn: 'jump', level: 2.75, eps: 1.2, delta: 0.6 }, controls: [], readout: true },
+        figure: { widget: 'calculus.limit-window', params: { fn: 'jump', level: 2.75, eps: 1.2, delta: 0.6, letters: 'limit' }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'no-delta' }, prompt: 'Find a band no column can satisfy.' },
         reveal: S`Left of $2$ the graph heads to $2$. Right of $2$ it heads to $3.5$. No single $L$ is near both once the band is thinner than the gap, so no limit exists at $2$.`
       },
@@ -76,7 +76,7 @@
       {
         type: 'check', id: 'repair',
         title: 'Close the gap',
-        body: S`The two pieces miss each other at the break. Lift the right piece by its large orange handle until they meet.`,
+        body: S`The two pieces miss each other at the break. Lift the right piece by its large red handle until they meet.`,
         figure: { widget: 'functions.piecewise', params: { left: 'line', cut: 1, k: -1, m: 0.5, owner: 'right' }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'continuous' }, prompt: 'Make the graph continuous.' },
         reveal: S`Continuity asks the two one-sided limits and the value to agree. Once the right piece starts where the left piece ends, all three match.`
@@ -127,9 +127,10 @@
       {
         type: 'check', id: 'root-halving',
         title: 'Close in on it',
-        body: S`This is $\cos x - x$ on $[0, 1]$. Tap the half where the sign changes, again and again.`,
-        figure: { widget: 'calculus.interval-halving', params: { fn: 'cosine', a: 0, b: 1 }, controls: [], readout: false },
+        body: S`This is $\cos x - x$ on $[0, 1]$. The marks $+$ and $-$ give its sign at both ends and in the middle. Keep the half whose two ends have different signs, again and again.`,
+        figure: { widget: 'calculus.interval-halving', params: { fn: 'cosine', a: 0, b: 1, verdict: false }, controls: ['back'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'tenth' }, prompt: 'Trap the solution in an interval shorter than 0.1.' },
+        hint: 'If both ends show the same sign, step back and take the other half.',
         reveal: S`Each test cuts the search in half. Four halvings leave $0.6875$ to $0.75$. More of them close in on $c \approx 0.739$.`
       },
       {
@@ -138,7 +139,7 @@
         claim: S`If $f(a) < 0$ and $f(b) > 0$, then $f(c) = 0$ for some $c$ between $a$ and $b$.`,
         body: S`Here $f(-5) = -1.5$ and $f(0) = 2$.`,
         question: 'Why is there no zero between them?',
-        figure: { widget: 'functions.piecewise', params: { left: 'line', cut: -3, k: 2, m: 0, owner: 'right' }, controls: [], readout: false, locked: true },
+        figure: { widget: 'functions.piecewise', params: { left: 'line', cut: -3, k: 2, m: 0, owner: 'right', knobs: false }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'choice',
           options: [
@@ -235,7 +236,7 @@
         title: 'The derivative',
         term: 'Derivative at a',
         symbol: S`$f'(a) = \lim_{h\to0} \dfrac{f(a+h) - f(a)}{h}$`,
-        statement: S`The limit of secant slopes. It is the slope of the tangent line, and the instantaneous rate of change.`,
+        statement: S`The limit of secant slopes. It is the slope of the tangent line, and the instantaneous rate of change. Finding it is called <strong>differentiating</strong>.`,
         hypotheses: [S`$f$ is defined at $a$ and near it, on both sides.`, S`$h$ is never $0$ inside the fraction.`, 'The limit exists and is finite.']
       },
       {
@@ -265,8 +266,9 @@
       {
         type: 'check', id: 'read-zero',
         title: 'Read the trace',
-        figure: { widget: 'calculus.derivative-trace', params: { fn: 'cubic', x: 2.2, reach: 2.7 }, controls: [], readout: false, locked: true },
-        question: 'What does the curve do where the lower graph crosses zero?',
+        body: S`The lower graph is $f'$, the slope of the blue curve $f$. It crosses zero at two places. A dashed line joins each one to the point of $f$ above it.`,
+        figure: { widget: 'calculus.derivative-trace', params: { fn: 'cubic', x: -1.9, reach: 2.7 }, controls: [], readout: false, locked: true },
+        question: S`What does the blue curve $f$ do at those two points?`,
         answer: {
           kind: 'choice',
           options: [
@@ -293,13 +295,13 @@
         body: S`Two chains link three shafts. Turns of $x$ drive $u$, and turns of $u$ drive $y$.`,
         figure: { widget: 'calculus.chain-gears', params: { mode: 'gears', first: 2, second: 1.5 }, controls: ['first', 'second'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'six' }, prompt: 'Make y turn 6 times as fast as x.' },
-        reveal: S`The rates multiply, for example $3 \times 2 = 6$. This is the <strong>chain rule</strong>: $\dfrac{dy}{dx} = \dfrac{dy}{du}\cdot\dfrac{du}{dx}$ whenever both rates on the right exist.`
+        reveal: S`The rates multiply, for example $3 \times 2 = 6$. Write $\frac{dy}{dx}$ for the rate of $y$ per unit of $x$, which is the derivative. The <strong>chain rule</strong> says $\dfrac{dy}{dx} = \dfrac{dy}{du}\cdot\dfrac{du}{dx}$ whenever both rates on the right exist.`
       },
       {
         type: 'check', id: 'chain-slots',
         title: 'Outer, then inner',
-        body: S`Differentiate the outer power, then multiply by the rate of the inside.`,
-        question: S`Complete $\dfrac{d}{dx}(5x+1)^4$.`,
+        body: S`The slope of $u^n$ is $n\,u^{n-1}$. This is the <strong>power rule</strong>. Use it on the outer power, then multiply by the rate of the inside, $u = 5x + 1$.`,
+        question: S`Complete the derivative of $(5x+1)^4$.`,
         answer: {
           kind: 'slots',
           template: S`${'$'}{0} \cdot (5x+1)^3 \cdot {1}$`,
@@ -326,6 +328,8 @@
           solution: [S`$2x$`, S`$\cos x$`],
           feedback: {
             [S`0:$x^2$`]: S`The first slot takes the derivative of $x^2$.`,
+            [S`0:$\cos x$`]: S`$\cos x$ is the derivative of $\sin x$. The first slot takes the derivative of $x^2$.`,
+            [S`1:$2x$`]: S`$2x$ is the derivative of $x^2$. The last slot takes the derivative of $\sin x$.`,
             [S`1:$-\cos x$`]: S`The derivative of $\sin x$ is $+\cos x$. The minus sign belongs to $\cos x$.`
           }
         },
@@ -345,14 +349,15 @@
         type: 'check', id: 'cost',
         title: 'The cost of one more',
         body: S`A bakery's daily cost in USD for $q$ loaves is $C(q) = 40 + 3q + 0.01q^2$.`,
-        question: 'About how much does the next loaf cost when 100 are baked? Give the derivative.',
+        question: S`The bakery has made $100$ loaves. Use the derivative at $q = 100$ to estimate the cost of one more.`,
         answer: {
           kind: 'number', accept: [5], tolerance: 0, unit: 'USD per loaf',
           verify: () => 3 + 0.02 * 100,
           feedback: {
             440: S`$440$ is the total cost of $100$ loaves. Differentiate to get the cost per extra loaf.`,
             3: S`You dropped the curved term. The derivative of $0.01q^2$ is $0.02q$.`,
-            4: S`The derivative of $0.01q^2$ is $0.02q$, not $0.01q$.`
+            4: S`The derivative of $0.01q^2$ is $0.02q$, not $0.01q$.`,
+            5.01: S`That is the exact cost of loaf $101$, $C(101) - C(100)$. The derivative $C'(100)$ gives a quicker estimate.`
           }
         },
         reveal: S`$C'(q) = 3 + 0.02q$, so $C'(100) = 5$. The true cost of loaf $101$ is $5.01$ USD, very close.`
@@ -402,7 +407,7 @@
         type: 'idea', id: 'tangent-line',
         title: 'The linearization',
         body: S`<p>Keep the tangent line at $a$ and use it as a stand-in:</p><p>$$L(x) = f(a) + f'(a)\,(x - a)$$</p><p>Start at the known value $f(a)$. Add the slope times the step away from $a$.</p>`,
-        figure: { widget: 'calculus.linearize', params: { fn: 'root', a: 1, h: 1.2 }, controls: [], readout: true }
+        figure: { widget: 'calculus.linearize', params: { fn: 'root', a: 1, h: 1.2, showStep: true }, controls: [], readout: true }
       },
       {
         type: 'check', id: 'cube-root',
@@ -424,8 +429,8 @@
       {
         type: 'check', id: 'close',
         title: 'Keep the step small',
-        body: S`The line and the curve $\sqrt{x}$ part company as you step away. Drag the blue point until the error is below $0.01$ while the step is still at least $0.2$.`,
-        figure: { widget: 'calculus.linearize', params: { fn: 'root', a: 1, h: 1.8 }, controls: [], readout: true },
+        body: S`The line and the curve $\sqrt{x}$ part company as you step away. The teal bar on the axis is the step, from $a$ to the blue point. Drag the blue point until the error is below $0.01$ and the step is still at least $0.2$.`,
+        figure: { widget: 'calculus.linearize', params: { fn: 'root', a: 1, h: 1.8, showStep: true }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'close' }, prompt: 'Find a step of at least 0.2 with error below 0.01.' },
         reveal: S`Near the point the gap is tiny, and it grows faster than the step does.`
       },
@@ -433,14 +438,14 @@
         type: 'predict', id: 'tenth',
         title: 'Cut the step to a tenth',
         body: S`The step is $h = 0.5$. The bars show what each halving does to the error. Next the step drops to $0.05$.`,
-        question: 'How large will the error be?',
+        question: 'How large will the new error be, compared with the error now?',
         figure: { widget: 'calculus.linearize', params: { fn: 'root', a: 1, h: 0.5 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
-            { text: 'About a hundredth of its size', correct: true, feedback: S`The error behaves like a constant times $h^2$, and a tenth squared is a hundredth.` },
-            { text: 'About a tenth of its size', feedback: S`That is what happens to the step. The bars show the error falling faster than the step.` },
-            { text: 'About a quarter of its size', feedback: S`One halving gives about a quarter. A tenth is more than three halvings in a row.` }
+            { text: 'About a hundredth as large', correct: true, feedback: S`The error behaves like a constant times $h^2$, and a tenth squared is a hundredth.` },
+            { text: 'About a tenth as large', feedback: S`That is what happens to the step. The bars show the error falling faster than the step.` },
+            { text: 'About a quarter as large', feedback: S`One halving gives about a quarter. A tenth is more than three halvings in a row.` }
           ]
         },
         then: { set: { h: 0.05 }, animate: 'glide' },
@@ -451,7 +456,7 @@
         title: 'How far off can it be?',
         term: 'Linear error bound',
         symbol: S`$|f(x) - L(x)| \le \dfrac{M}{2}(x-a)^2$`,
-        statement: S`The tangent line misses by at most half of $M$ times the square of the step. $M$ caps the size of $f''$ on the way from $a$ to $x$.`,
+        statement: S`The tangent line misses by at most half of $M$ times the square of the step. $M$ caps the size of $f''$ on the way from $a$ to $x$. Here $f''$ is the <strong>second derivative</strong>, the slope of $f'$. It says how fast the slope of $f$ changes.`,
         hypotheses: [S`$f'$ is continuous on the closed interval from $a$ to $x$.`, S`$f''$ exists inside that interval.`, S`$|f''| \le M$ there.`]
       },
       {
@@ -473,9 +478,9 @@
       {
         type: 'check', id: 'tile',
         title: 'A measurement error',
-        body: S`A square tile measures $20$ cm on each side, give or take $0.1$ cm. Its area is $A = s^2$.`,
-        question: S`About how uncertain is the area? Use $dA = A'(s)\,ds$.`,
-        figure: { widget: 'calculus.product-rectangle', params: { u: 2.4, v: 2.4, du: 0.5, dv: 0.5, step: 1 }, controls: [], readout: false, locked: true },
+        body: S`A square tile has side $s = 20$ cm, give or take $ds = 0.1$ cm. Its area is $A = s^2$, and $dA = A'(s)\,ds$ estimates the error in the area.`,
+        question: 'About how uncertain is the area?',
+        figure: { widget: 'calculus.product-rectangle', params: { u: 2.4, v: 2.4, du: 0.5, dv: 0.5, step: 1 }, controls: [], readout: false, locked: true, caption: S`Here $u$ and $v$ are both the side $s$. Each colored strip is as wide as the error $ds$.` },
         answer: {
           kind: 'choice',
           options: [
@@ -493,12 +498,13 @@
         body: S`To find where $x^2 - 2$ is zero, follow the tangent to the axis and start again there.`,
         figure: { widget: 'calculus.newton', params: { fn: 'parabola', start: 0.6, n: 1, basins: false }, controls: ['n'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'root' }, prompt: S`Step until $f$ is within one millionth of zero.` },
-        reveal: S`Each step is a linearization solved for zero. Near a root where $f' \ne 0$, the number of correct digits roughly doubles each time.`
+        reveal: S`This is <strong>Newton's method</strong>. Each step is a linearization solved for zero. Near a root where $f' \ne 0$, the number of correct digits roughly doubles each time.`
       },
       {
         type: 'check', id: 'newton-slots',
         title: 'Write the step',
-        question: 'Build the Newton step.',
+        body: S`Newton's method goes from one guess, $x_n$, to the next guess, $x_{n+1}$: where the tangent at $x_n$ meets the axis.`,
+        question: 'Build the formula for the next guess.',
         answer: {
           kind: 'slots',
           template: S`$x_{n+1} = x_n - \dfrac{ {0} }{ {1} }$`,
@@ -592,8 +598,8 @@
         title: 'Critical points',
         term: 'Critical point',
         symbol: S`$f'(c) = 0$ or $f'(c)$ does not exist`,
-        statement: S`Inside the domain, a local maximum or minimum can only happen at a critical point.`,
-        hypotheses: [S`$c$ lies inside an interval of the domain, away from its ends.`, S`$f$ has a local extremum at $c$.`]
+        statement: S`At a <strong>local maximum</strong> the graph is at least as high as at every nearby point. At a <strong>local minimum</strong> it is at least as low. Inside the domain, either one can only happen at a critical point.`,
+        hypotheses: [S`$c$ lies inside an interval of the domain, away from its ends.`, S`$f$ has a local maximum or minimum at $c$. Either one is called a local extremum.`]
       },
       {
         type: 'check', id: 'signs',
@@ -657,7 +663,7 @@
       {
         type: 'check', id: 'tangent-chord',
         title: 'Match the average',
-        body: S`The chord joins the two ends of the curve. Drag $c$ until the tangent is parallel to it.`,
+        body: S`The teal chord joins the points $a$ and $b$ on the curve. Drag the red point $c$ until its tangent is parallel to the chord.`,
         figure: { widget: 'calculus.mean-value', params: { fn: 'cubic', a: -1.8, b: 2.1, c: 0.3 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'parallel' }, prompt: 'Find a tangent parallel to the chord.' },
         reveal: S`At some inner point the instantaneous slope equals the average slope. This is the <strong>mean value theorem</strong>, for a curve that is continuous on $[a,b]$ and differentiable inside.`
@@ -685,10 +691,10 @@
         answer: {
           kind: 'order',
           items: [
-            'Draw the situation and name the variable.',
+            'Draw the situation and name the variables.',
             'Write the quantity to optimize as a formula.',
-            'Use the constraint to reduce it to one variable.',
-            'State which values of the variable make sense.',
+            'Use the constraint, the equation that ties the variables together, to reduce the formula to one variable.',
+            'State which values of that one variable make sense.',
             'Solve for critical points, then compare them with the ends.'
           ],
           feedback: {
@@ -748,7 +754,7 @@
       {
         type: 'predict', id: 'twice-as-fast',
         title: 'Pull twice as fast',
-        body: S`At $3$ m out, the top falls at $0.75$ m/s. Now double the speed of the foot.`,
+        body: S`The foot is $3$ m out and moves at $1$ m/s, and the top falls at $0.75$ m/s. At this same spot, double the speed of the foot.`,
         question: 'What happens to the speed of the top?',
         figure: { widget: 'calculus.related-ladder', params: { x: 3, speed: 1 }, controls: [], readout: false, locked: true },
         answer: {
@@ -797,7 +803,7 @@
         title: 'Rates from a relation',
         term: 'Related rates',
         symbol: S`$\dfrac{d}{dt}F(x(t), y(t)) = 0$`,
-        statement: S`If an equation links quantities at every instant, differentiating it links their rates.`,
+        statement: S`If an equation links quantities at every instant, differentiating it links their rates. Here $F(x, y) = 0$ stands for the equation, such as $x^2 + y^2 - 25 = 0$ for the ladder.`,
         hypotheses: [S`The equation holds for all $t$ in an open interval.`, S`$x$ and $y$ are differentiable in $t$, and $F$ is differentiable.`, 'You substitute the instant only after differentiating.']
       },
       {
@@ -827,7 +833,7 @@
           template: S`${'$'}{0} \cdot \pi \cdot {1} \cdot {2}$`,
           tiles: ['2', '5', '3', '25'],
           solution: ['2', '5', '3'],
-          also: [['2', '3', '5']],
+          also: [['2', '3', '5'], ['5', '2', '3'], ['5', '3', '2'], ['3', '2', '5'], ['3', '5', '2']],
           feedback: {
             '1:25': S`Differentiate first: $dA/dt = 2\pi r\,dr/dt$. The radius appears once.`,
             '2:25': S`$25$ is $r^2$. The last factor is $dr/dt$.`
@@ -838,8 +844,8 @@
       {
         type: 'check', id: 'rectangle',
         title: 'Two rates at once',
-        body: S`A $4$ cm by $3$ cm rectangle grows wider at $1$ cm/s and shorter at $0.5$ cm/s. Shrink the time step and watch the three bars.`,
-        question: 'How fast does the area change?',
+        body: S`A rectangle is $4$ cm wide and $3$ cm tall. Its width grows at $1$ cm/s and its height shrinks at $0.5$ cm/s. Shrink the time step and watch the three bars.`,
+        question: 'How fast is the area changing at this instant?',
         figure: { widget: 'calculus.shrinking-rectangle', params: { x: 4, y: 3, rx: 1, ry: -0.5, dt: 1 }, controls: ['dt'], readout: false },
         answer: {
           kind: 'choice',
@@ -877,8 +883,11 @@
       {
         type: 'check', id: 'shadow',
         title: 'A shadow on the pavement',
-        body: S`A $6$ m lamp post lights a $1.8$ m walker, who walks straight away from it at $1.4$ m/s.`,
+        body: S`A $6$ m lamp post lights a $1.8$ m walker, who walks straight away from it at $1.4$ m/s. The walker is $x$ from the post, and the tip of the shadow is $p$ from the post.`,
         question: 'How fast does the tip of the shadow move, in m/s?',
+        figure: {
+          html: S`<svg viewBox="0 0 320 156" role="img" aria-label="A lamp on a post 6 meters tall. A walker 1.8 meters tall stands x from the post. The ray over the walker's head meets the ground at the tip of the shadow, p from the post." style="display:block;width:100%;max-width:440px;height:auto;margin:0 auto" fill="none" stroke="var(--fig-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" font-size="15" font-weight="600"><path d="M40 20L300 104" stroke="var(--marigold)"/><path d="M222 104H300" stroke="var(--fig-ink)" stroke-width="8" stroke-linecap="butt"/><path d="M24 104H312"/><path d="M40 104V20" stroke-width="4"/><circle cx="40" cy="20" r="7" fill="var(--marigold)"/><path d="M222 104V88" stroke="var(--cobalt)" stroke-width="6"/><circle cx="222" cy="83" r="4.5" fill="var(--cobalt)" stroke="none"/><g stroke-width="1.75"><path d="M40 124H124M140 124H222M40 119V129M222 119V129" stroke="var(--cobalt)"/><path d="M40 146H162M178 146H300M40 141V151M300 141V151" stroke="var(--persimmon)"/></g><g stroke="none" fill="var(--fig-ink)" text-anchor="middle"><text x="18" y="67">6 m</text><text x="212" y="96" text-anchor="end">1.8 m</text><text x="264" y="126">shadow</text><text x="132" y="129" font-style="italic">x</text><text x="170" y="150" font-style="italic">p</text></g></svg>`
+        },
         answer: {
           kind: 'number', accept: [2], tolerance: 0.01, unit: 'm/s',
           verify: () => 1.4 / (1 - 1.8 / 6),
@@ -887,7 +896,7 @@
             '1.4': S`The walker moves at $1.4$. The tip is farther out and moves faster.`
           }
         },
-        hint: S`Similar triangles: if the tip is $p$ from the post and the walker is $x$, then $\dfrac{p - x}{1.8} = \dfrac{p}{6}$.`,
+        hint: S`The shadow is $p - x$ long. Similar triangles give $\dfrac{p - x}{1.8} = \dfrac{p}{6}$.`,
         reveal: S`From similar triangles $p = x/0.7$, so $dp/dt = 1.4/0.7 = 2$ m/s, the same at every instant.`
       },
       {

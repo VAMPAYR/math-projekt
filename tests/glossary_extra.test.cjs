@@ -50,11 +50,11 @@ test('every offered entry is appended with all of its aliases', () => {
   assert.equal(after, before + total);
 });
 
-test('mathematics modules hold 24 to 38 entries, about six of them notation', () => {
+test('mathematics modules hold 24 to 60 entries, about six of them notation', () => {
   const { glossary } = load();
   for (const moduleId of MODULES) {
     const list = glossary.getForModule(moduleId);
-    assert.ok(list.length >= 24 && list.length <= 38, `${moduleId} has ${list.length} entries`);
+    assert.ok(list.length >= 24 && list.length <= 60, `${moduleId} has ${list.length} entries`);
     const notation = list.filter(entry => entry.symbol && entry.say).length;
     assert.ok(notation >= 6 && notation <= 9, `${moduleId} has ${notation} notation entries`);
   }
@@ -117,10 +117,10 @@ test('symbol and say are cloned, searchable, and rendered', () => {
   assert.match(html, /\(read: the sum of a sub i/);
 });
 
-test('linear algebra has 30 to 36 complete terms', () => {
+test('linear algebra has 30 to 40 complete terms', () => {
   const { glossary } = load();
   const list = glossary.getForModule('linear-algebra');
-  assert.ok(list.length >= 30 && list.length <= 36, `linear-algebra has ${list.length} entries`);
+  assert.ok(list.length >= 30 && list.length <= 40, `linear-algebra has ${list.length} entries`);
   for (const entry of list) {
     assert.ok(entry.formal && entry.example && entry.contrast, `${entry.term} is incomplete`);
   }

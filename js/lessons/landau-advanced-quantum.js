@@ -12,9 +12,9 @@
       {
         type: 'discover', id: 'push',
         title: 'Couple two levels',
-        body: S`Two states have their own energies, here $1.5$ and $-1.5$ in one energy unit. A coupling $g$ lets them mix. Raise it and watch both levels.`,
+        body: S`Two states have their own energies, $d$ and $-d$, here with $d = 1.5$ in one energy unit. A coupling $g$ lets them mix. Raise it and watch both levels.`,
         figure: { widget: 'quantum.two-level', params: { d: 1.5, g: 0 }, controls: ['g'], readout: true },
-        answer: { kind: 'manipulate', goal: { all: [{ state: 'gap', near: 5, tolerance: 0.05 }, { state: 'd', near: 1.5, tolerance: 0.01 }] }, solution: { d: 1.5, g: 2 }, prompt: S`Keep $d = 1.5$ and set the coupling so the gap is $5$.` },
+        answer: { kind: 'manipulate', goal: { all: [{ state: 'gap', near: 5, tolerance: 0.05 }, { state: 'd', near: 1.5, tolerance: 0.01 }] }, solution: { d: 1.5, g: 2 }, prompt: S`Keep $d = 1.5$ and set the coupling so the gap here, between the two small dots, is $5$.` },
         reveal: S`The upper level rises and the lower one falls. The exact levels are $\pm\sqrt{d^2 + g^2}$. At $d = 1.5$ and $g = 2$ they sit at $\pm 2.5$.`
       },
       {
@@ -37,7 +37,7 @@
       {
         type: 'idea', id: 'series',
         title: 'Expand in the coupling',
-        body: S`Write $H = H_0 + \lambda V$. $H_0$ is solved, $V$ is the disturbance, and $\lambda$ counts its powers. For an isolated level $n$:<br>$E_n \approx E_n^{(0)} + \lambda V_{nn} + \lambda^2 \sum_{m \ne n} \dfrac{|V_{mn}|^2}{E_n^{(0)} - E_m^{(0)}}$, with $V_{mn} = \langle m|V|n\rangle$. The dashed curves show this estimate.`,
+        body: S`Write $H = H_0 + \lambda V$. $H_0$ is solved, $V$ is the disturbance, and $\lambda$ counts its powers. For an isolated level $n$:<br>$E_n \approx E_n^{(0)} + \lambda V_{nn} + \lambda^2 \sum_{m \ne n} \dfrac{|V_{mn}|^2}{E_n^{(0)} - E_m^{(0)}}$, with $V_{mn} = \langle m|V|n\rangle$. The dashed red curves show this estimate.`,
         figure: { widget: 'quantum.two-level', params: { d: 2, g: 1, guess: true }, controls: ['g'], readout: true }
       },
       {
@@ -282,7 +282,7 @@
         type: 'limits', id: 'edges',
         title: 'Two equal resonators',
         body: S`Two identical circuits oscillate at the same frequency. A very weak link now joins them.`,
-        question: 'Which motions keep their shape?',
+        question: 'In which motions does each circuit keep its share of the motion?',
         answer: {
           kind: 'choice',
           options: [
@@ -316,7 +316,7 @@
       {
         type: 'discover', id: 'share',
         title: 'Share one up and one down',
-        body: S`Two spins of $\tfrac12$ make four states. Each tile sorted by total $j$ is one combination. Move the marker among them.`,
+        body: S`Two spins of $\tfrac12$ make four pairs, drawn as dots. The pair $\uparrow\downarrow$ has $m_1 = \tfrac12$ and $m_2 = -\tfrac12$. Each tile is one combination of pairs with total $j$. Move the marker among the tiles. Colored discs show the mix.`,
         figure: { widget: 'quantum.coupling', params: { a: 1, b: 1, drop: 0, m2: 2 }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'shared' }, prompt: S`Pick the total-1 state that shares $\uparrow\downarrow$ and $\downarrow\uparrow$ equally.` },
         reveal: S`Two product states have $m = 0$. They combine into two different states: one in the set of three with $j = 1$, one alone with $j = 0$.`
@@ -470,7 +470,7 @@
       {
         type: 'predict', id: 'slow',
         title: 'A long wave meets a small ball',
-        body: S`Particles hit a hard sphere of radius $a$. Its shadow has area $\pi a^2$. Now slow the particles until their wavelength is about $60$ times the radius.`,
+        body: S`Particles hit a hard sphere of radius $a$, with a shadow of area $\pi a^2$. The cross section $\sigma$ is the area of beam that gets scattered, all the bars together. Now slow the particles until their wavelength is about $60$ times the radius.`,
         question: S`What happens to the cross section $\sigma$?`,
         figure: { widget: 'quantum.partial-waves', params: { kind: 'hard', k: 2.5, l: 0 }, controls: [], readout: false },
         then: { set: { k: 0.1 }, animate: 'glide' },
@@ -485,10 +485,16 @@
         reveal: S`The cross section counts scattered particles per unit incoming flux. It is not the outline of the object. For slow particles on a hard sphere it tends to $4\pi a^2$.`
       },
       {
+        type: 'idea', id: 'waves',
+        title: 'Sort the beam into waves',
+        body: S`The beam splits into <strong>partial waves</strong>, one for each angular momentum: s, p, d for $l = 0, 1, 2$. The blue curve is one of them. Far away, its shift against the dashed wave is the <strong>phase shift</strong> $\delta_l$.`,
+        figure: { widget: 'quantum.partial-waves', params: { kind: 'hard', k: 1, l: 0 }, controls: ['l'], readout: true }
+      },
+      {
         type: 'idea', id: 'amplitude',
         title: 'Amplitude, then probability',
-        body: S`Far from the target, $\psi \approx e^{ikz} + f(\theta,\phi)\,\dfrac{e^{ikr}}{r}$: the incoming wave plus an outgoing one. The amplitude $f$ is a length. The rate per solid angle and unit incoming flux is $d\sigma/d\Omega = |f|^2$.`,
-        figure: { widget: 'quantum.partial-waves', params: { kind: 'hard', k: 1, l: 0 }, controls: ['l'], readout: true }
+        body: S`Far from the target, $\psi \approx e^{ikz} + f(\theta,\phi)\,\dfrac{e^{ikr}}{r}$: the incoming wave plus an outgoing one. The amplitude $f$ is a length. The rate per solid angle and unit incoming flux is $d\sigma/d\Omega = |f|^2$, the red curve.`,
+        figure: { widget: 'quantum.partial-waves', params: { kind: 'hard', k: 2.5, l: 0, show: 'angle' }, controls: [], readout: false }
       },
       {
         type: 'predict', id: 'angles',
@@ -628,7 +634,7 @@
       {
         type: 'discover', id: 'avoid',
         title: 'Find a pair that avoids itself',
-        body: S`The square maps the joint density of two particles in a box, one axis per particle. Change the kind of pair.`,
+        body: S`The square maps the joint density of two particles in a box, one axis per particle. On the dashed diagonal both are at one place. Change the kind of pair.`,
         figure: { widget: 'quantum.exchange', params: { kind: 'labelled', a: 1, b: 2 }, controls: ['kind'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'never' }, prompt: 'Choose a pair that is never found at one place together.' },
         reveal: S`For same-spin fermions the density vanishes on the diagonal $x_1 = x_2$. No force does this. The wave changes sign under swapping, so it must be zero where the places coincide.`
@@ -636,7 +642,7 @@
       {
         type: 'predict', id: 'gather',
         title: 'Now try bosons',
-        body: S`The dot marks $x_1 = x_2 = 0.3$: both particles at one point. This pair is labelled, so the two can be told apart.`,
+        body: S`The dot marks $x_1 = x_2 = 0.3$: both particles at one point. This pair is labeled, so the two can be told apart.`,
         question: 'Make them identical bosons. What happens to the density there?',
         figure: { widget: 'quantum.exchange', params: { kind: 'labelled', a: 1, b: 2, x: 0.3, y: 0.3 }, controls: [], readout: true },
         then: { set: { kind: 'bosons' }, animate: 'glide' },
@@ -693,7 +699,7 @@
       {
         type: 'check', id: 'helium',
         title: 'Two electrons, one orbital',
-        body: S`Two electrons share the lowest orbital of an atom, so the space part is $a(1)a(2)$.`,
+        body: S`Two electrons share the lowest orbital of an atom, so the space part is $a(1)a(2)$. Their spins form either the singlet, which is antisymmetric, or one of three symmetric states, the triplet.`,
         question: 'Complete the allowed state.',
         answer: {
           kind: 'slots',
@@ -713,7 +719,7 @@
         title: 'Fermions can meet',
         claim: 'Two fermions can never be found at the same place.',
         body: S`Two electrons in the spin singlet have a symmetric space part. The map shows it.`,
-        question: 'How likely are both at one point, compared with a labelled pair?',
+        question: 'How likely are both at one point, compared with a labeled pair?',
         figure: { widget: 'quantum.exchange', params: { kind: 'bosons', a: 1, b: 2, x: 0.3, y: 0.3 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
@@ -761,7 +767,7 @@
             { text: 'Yes, density vanishes', feedback: S`That is for equal positions, where the two orbitals must both be present.` }
           ]
         },
-        reveal: S`Interference needs overlap. Far apart, the pair behaves like labelled particles for local measurements.`,
+        reveal: S`Interference needs overlap. Far apart, the pair behaves like labeled particles for local measurements.`,
         tests: [
           { name: 'Normalization', result: S`$\Psi_\pm$ has norm $1$ only for orthogonal orbitals.` },
           { name: 'Same orbital', result: S`Fermion state is $0$, boson state is $a(1)a(2)$.` }
@@ -809,7 +815,7 @@
       {
         type: 'discover', id: 'tilt',
         title: 'Remove one valley',
-        body: S`At $T = 3$ there are two valleys. Drag the dot in the map of $T$ and $h$ to add a field.`,
+        body: S`At $T = 3$ there are two valleys. Drag the pink dot in the map of $T$ and $h$ to add a field.`,
         figure: { widget: 'stat.phase-diagram', params: { kind: 'field', T: 3, h: 0 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'alone' }, prompt: 'Keep the temperature at 4 or below and leave one valley.' },
         reveal: S`A field tilts the curve. A weak field keeps a second, higher valley. A strong field removes it, and the sign of $h$ chooses the side.`
@@ -937,9 +943,9 @@
       {
         type: 'discover', id: 'melt',
         title: 'Melt an ordered lattice',
-        body: S`Every spin points up, and neighbors prefer to agree. Raise the temperature, then press Run.`,
+        body: S`Every spin points up, and neighbors prefer to agree. Raise the temperature, then run at least $100$ rounds.`,
         figure: { widget: 'stat.ising', params: { T: 1.5, h: 0, start: 'up', sweeps: 0 }, controls: ['sweeps', 'T'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'melt' }, prompt: 'Heat until the average size of the magnetization falls below 0.25.' },
+        answer: { kind: 'manipulate', goal: { named: 'melt' }, prompt: S`Heat until the average $|m|$, the size of the magnetization, falls below $0.25$.` },
         reveal: S`Heat wins over agreement. The lattice has only $24$ by $24$ spins, so the change is rounded and has no sharp point.`
       },
       {

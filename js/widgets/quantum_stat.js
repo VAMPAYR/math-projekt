@@ -267,7 +267,7 @@
 
   /* ---------- Two particles in a box of length 1 ---------- */
   const boxState = (n, x) => sqrt(2) * sin(n * PI * x);
-  /* `swap` is +1 for bosons, -1 for fermions, 0 for labelled particles. Values between are only used to animate. */
+  /* `swap` is +1 for bosons, -1 for fermions, 0 for labeled particles. Values between are only used to animate. */
   function pairDensity(a, b, swap, x, y) {
     const [p, q] = [boxState(a, x) * boxState(b, y), boxState(b, x) * boxState(a, y)];
     if (a === b) return swap < 0 ? (1 + swap) * p * p : p * p;
@@ -1248,7 +1248,7 @@
     goals: {
       bound: { prompt: R`Bring $\Delta x\,\Delta p$ down to its lowest possible value.`, check: s => s.product < 0.5005, solution: { t: 0 } },
       double: { prompt: 'Stop when the packet is twice as wide as at the start.', check: s => abs(s.grown - 2) < 0.03, solution: s => (2 * sqrt(3) * s.s0 * s.s0 <= 4 ? { t: 2 * sqrt(3) * s.s0 * s.s0 } : { s0: 0.8, t: 2 * sqrt(3) * 0.64 }) },
-      still: { prompt: 'Make a packet that spreads without travelling, and wait until time 2 or later.', check: s => s.k0 < 0.05 && s.t >= 2, solution: s => ({ k0: 0, t: max(s.t, 2.5) }) },
+      still: { prompt: 'Make a packet that spreads without traveling, and wait until time 2 or later.', check: s => s.k0 < 0.05 && s.t >= 2, solution: s => ({ k0: 0, t: max(s.t, 2.5) }) },
       sharp: { prompt: R`Make the momentum known to within $\Delta p \le 0.25$. What does the packet look like?`, check: s => s.dp <= 0.2501, solution: { s0: 2 } }
     },
     build(fig) {
@@ -1728,19 +1728,19 @@
       return { swap, exists, here, plain, apart: exists ? pairDistance(s.a, s.b, swap) : 0, apartPlain: pairDistance(s.a, s.b, 0) };
     },
     controls: [
-      { type: 'segmented', key: 'kind', label: 'Pair', hideLabel: true, options: [{ value: 'labelled', label: 'Labelled' }, { value: 'bosons', label: 'Bosons' }, { value: 'fermions', label: 'Fermions' }], animate: null },
+      { type: 'segmented', key: 'kind', label: 'Pair', hideLabel: true, options: [{ value: 'labelled', label: 'Labeled' }, { value: 'bosons', label: 'Bosons' }, { value: 'fermions', label: 'Fermions' }], animate: null },
       { type: 'stepper', key: 'a', label: 'Level $a$' },
       { type: 'stepper', key: 'b', label: 'Level $b$' }
     ],
     readout: [
       { label: 'Density here', value: s => num(s.here), hue: 'iris' },
-      { label: 'Labelled pair', value: s => num(s.plain) },
+      { label: 'Labeled pair', value: s => num(s.plain) },
       { label: 'Typical distance', value: s => (s.exists ? num(s.apart) : 'none'), hue: 'persimmon' }
     ],
-    describe: s => `Two particles without interaction in a box of length 1, in levels ${s.a} and ${s.b}. ${s.kind === 'labelled' ? 'They can be told apart: particle 1 is in the first level and particle 2 in the second.' : s.exists ? `They are identical ${s.kind}${s.kind === 'bosons' ? ' without spin' : ' with the same spin'}, so the joint wave ${s.kind === 'bosons' ? 'keeps its sign' : 'changes sign'} when they swap.` : 'Two fermions with the same spin cannot share one level. No such state exists, and the density is zero everywhere.'} At places ${num(s.x)} and ${num(s.y)} the joint density is ${num(s.here)}, against ${num(s.plain)} for labelled particles. ${s.exists ? `The root mean square distance is ${num(s.apart)}, against ${num(s.apartPlain)} for labelled particles.` : ''}`,
+    describe: s => `Two particles without interaction in a box of length 1, in levels ${s.a} and ${s.b}. ${s.kind === 'labelled' ? 'They can be told apart: particle 1 is in the first level and particle 2 in the second.' : s.exists ? `They are identical ${s.kind}${s.kind === 'bosons' ? ' without spin' : ' with the same spin'}, so the joint wave ${s.kind === 'bosons' ? 'keeps its sign' : 'changes sign'} when they swap.` : 'Two fermions with the same spin cannot share one level. No such state exists, and the density is zero everywhere.'} At places ${num(s.x)} and ${num(s.y)} the joint density is ${num(s.here)}, against ${num(s.plain)} for labeled particles. ${s.exists ? `The root mean square distance is ${num(s.apart)}, against ${num(s.apartPlain)} for labeled particles.` : ''}`,
     goals: {
       never: { prompt: 'Choose a pair that is never found at one place together.', check: s => s.kind === 'fermions' && s.exists, solution: s => Object.assign({ kind: 'fermions' }, s.a === s.b ? { b: s.a % 4 + 1 } : {}) },
-      double: { prompt: 'With bosons in two different levels, find a place where the density is twice that of a labelled pair.', check: s => s.kind === 'bosons' && s.a !== s.b && s.plain > 0.05 && s.here / s.plain > 1.95 && s.here / s.plain < 2.05, solution: { kind: 'bosons', a: 1, b: 2, x: 0.3, y: 0.3 } },
+      double: { prompt: 'With bosons in two different levels, find a place where the density is twice that of a labeled pair.', check: s => s.kind === 'bosons' && s.a !== s.b && s.plain > 0.05 && s.here / s.plain > 1.95 && s.here / s.plain < 2.05, solution: { kind: 'bosons', a: 1, b: 2, x: 0.3, y: 0.3 } },
       forbidden: { prompt: 'Try to put two fermions with the same spin into one level.', check: s => !s.exists, solution: s => ({ kind: 'fermions', b: s.a }) },
       plain: { prompt: 'Find a pair of bosons for which exchange changes nothing.', check: s => s.kind === 'bosons' && s.a === s.b, solution: s => ({ kind: 'bosons', b: s.a }) }
     },
@@ -2663,6 +2663,7 @@
       newSample('New particles')
     ],
     readout: [
+      { label: 'Time $t$', value: s => num(s.t, 1) },
       { label: 'Push left', value: s => percent(s.left, 1), hue: 'cobalt' },
       { label: R`$D = \sigma_v^2 \tau$`, value: s => num(s.D), hue: 'persimmon' },
       { label: 'Area so far', value: s => num(s.part) }

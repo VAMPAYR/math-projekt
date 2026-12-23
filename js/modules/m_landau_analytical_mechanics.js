@@ -111,7 +111,7 @@
           ])
         ],
         exercises: [
-          choice('For a positive-energy harmonic oscillator, what does J = (1/2π)∮p dq measure?', ['Phase-space area divided by 2π', 'The ordinary spatial distance travelled in a period', 'The oscillator mass', 'The instantaneous kinetic energy'], 0, 'Visualize the closed orbit in the q–p plane.', 'The integral encloses phase-space area; dividing by 2π defines J.', {1:'The momentum factor gives the integral units of action.',2:'J varies with energy and frequency, not just mass.',3:'J is constant on the orbit while kinetic energy varies.'})
+          choice('For a positive-energy harmonic oscillator, what does J = (1/2π)∮p dq measure?', ['Phase-space area divided by 2π', 'The ordinary spatial distance traveled in a period', 'The oscillator mass', 'The instantaneous kinetic energy'], 0, 'Visualize the closed orbit in the q–p plane.', 'The integral encloses phase-space area; dividing by 2π defines J.', {1:'The momentum factor gives the integral units of action.',2:'J varies with energy and frequency, not just mass.',3:'J is constant on the orbit while kinetic energy varies.'})
         ],
         freeResponse: [number('For a harmonic oscillator with energy 12 J and angular frequency 4 rad/s, enter J in J·s.', 3, 'Divide the energy by the angular frequency.', 'J = E/ω = 12/4 = 3 J·s.')]
       },

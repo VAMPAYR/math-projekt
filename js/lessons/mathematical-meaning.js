@@ -12,8 +12,8 @@
       {
         type: 'discover', id: 'floor',
         title: 'Lay a floor',
-        body: S`This floor is measured in meters. Drag its corner knob to change the width and the height. Make it cover exactly $60$ square meters.`,
-        figure: { widget: 'numbers.area-product', params: { mode: 'whole', a: 8, b: 5, splitA: 8, splitB: 5 }, controls: [], readout: true },
+        body: S`This floor is measured in meters. Three knobs sit at its corner. Drag the middle one to change the width and the height. Make it cover exactly $60$ square meters.`,
+        figure: { widget: 'numbers.area-product', params: { mode: 'whole', a: 8, b: 5, splitA: 20, splitB: 14 }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'sixty' }, prompt: S`Set width times height to $60$.` },
         reveal: S`Meters times meters gives square meters, a new kind of quantity. The product counts unit squares: so many columns, each with the same number of squares.`
       },
@@ -225,8 +225,8 @@
       {
         type: 'discover', id: 'trim',
         title: 'Make a square reversible',
-        body: S`The blue curve is $y = x^2 - 2$. Its orange mirror image swaps input and output. Drag the two knobs on the $x$-axis to keep fewer inputs, until no two of them share an output.`,
-        figure: { widget: 'functions.inverse-mirror', params: { fn: 'square', lo: -3, hi: 3, x: 1.5 }, controls: [], readout: true },
+        body: S`The blue curve is $y = x^2 - 2$. Its red mirror image swaps input and output. Drag the two knobs on the $x$-axis to keep fewer inputs, until no two of them share an output.`,
+        figure: { widget: 'functions.inverse-mirror', params: { fn: 'square', lo: -3, hi: 3, x: 1 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'one-to-one' }, prompt: S`Keep one input for each output.` },
         hint: S`Cut away one side of the parabola.`,
         reveal: S`With only one side kept, each height comes from one input, so the step can be undone. For $x \ge 0$, take the height, add $2$, and take the square root: $\sqrt{y + 2}$. The set of inputs you keep is the <strong>domain</strong>.`
@@ -257,7 +257,7 @@
       {
         type: 'check', id: 'order-inverse',
         title: 'Undo in reverse',
-        question: S`To solve $3x - 4 = 17$, which operations undo the rule? Put them in order.`,
+        question: S`The rule $3x - 4$ gives the output $17$. Put the steps that undo the rule and find $x$ in order.`,
         answer: {
           kind: 'order',
           items: [
@@ -325,7 +325,7 @@
       {
         type: 'discover', id: 'break-it',
         title: 'Break the rule',
-        body: S`Arrows go from set $A$ to set $B$. Each input has one arrow. Change the picture so it stops being a function.`,
+        body: S`Arrows go from inputs in $A$ to outputs in $B$. This picture is a <strong>function</strong>, because each input has exactly one arrow. Change it so that it stops being a function.`,
         figure: { widget: 'algebra.function-arrows', params: { mode: 'one', nA: 3, nB: 3, badges: 'function' }, controls: ['extra'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'not-a-function' }, prompt: S`Give one input two outputs.` },
         reveal: S`A function promises one output for each input. A second arrow from $1$ breaks that promise, since you can no longer say what $1$ becomes.`
@@ -422,10 +422,10 @@
       {
         type: 'limits', id: 'vertical',
         title: 'Check a graph',
-        body: S`The blue curve is $y = x^2 - 2$. Its orange mirror image is $y^2 = x + 2$. Is the orange curve the graph of a function of $x$?`,
+        body: S`The blue curve is $y = x^2 - 2$. Its red mirror image is $y^2 = x + 2$. Is the red curve the graph of a function of $x$?`,
         figure: { widget: 'functions.inverse-mirror', params: { fn: 'square', x: 2, lo: -2.4, hi: 2.4, showDomain: false }, controls: [], readout: false, locked: true },
         tests: [
-          { name: 'Upright line', result: S`At $x = 2$ the dashed upright line meets the orange curve twice, at $y = 2$ and $y = -2$. So it is not a function of $x$.` },
+          { name: 'Upright line', result: S`At $x = 2$ the dashed upright line meets the red curve twice, at $y = 2$ and $y = -2$. So it is not a function of $x$.` },
           { name: 'Keep one half', result: S`With $y \ge 0$ only $y = \sqrt{x + 2}$ is left, one output for each input.` },
           { name: 'Domain', result: S`No real $y$ exists when $x < -2$.` }
         ]
@@ -451,7 +451,7 @@
         title: 'One more cup of each',
         body: S`A drink has $2$ cups of syrup and $3$ cups of water. You add one cup of each.`,
         question: S`How does the taste change?`,
-        figure: { widget: 'algebra.ratio-mixer', params: { ta: 2, tb: 3, a: 2, b: 3 }, controls: [], readout: true },
+        figure: { widget: 'algebra.ratio-mixer', params: { ta: 2, tb: 3, a: 2, b: 3 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -466,7 +466,7 @@
       {
         type: 'discover', id: 'lose-a-quarter',
         title: 'Up and down by the same percent',
-        body: S`The value rises by $20\%$ and then falls by $20\%$, and it ends below $200$. Change both percents, keep them equal, and make the total loss exactly one quarter.`,
+        body: S`A value of $200$ rises by $20\%$ and then falls by $20\%$, and it ends below $200$. Change both percents, keep them equal, and make the total loss exactly one quarter.`,
         figure: { widget: 'numbers.percent-bar', params: { mode: 'change', base: 200, p1: 20, p2: -20, steps: 2 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'quarter' }, prompt: S`Rise and fall by the same percent, and lose $25\%$ in total.` },
         hint: 'Try larger percents. The second one acts on a larger value.',
@@ -544,7 +544,7 @@
         type: 'check', id: 'cubes',
         title: 'Scale a volume',
         body: S`A sculptor doubles every length of a statue made of the same material.`,
-        question: S`Which factors belong to length, area, and volume?`,
+        question: S`By which factors do length, surface area, and mass grow?`,
         answer: {
           kind: 'slots',
           template: 'Length times {0}, surface area times {1}, mass times {2}.',
@@ -561,8 +561,8 @@
       {
         type: 'check', id: 'paint',
         title: 'Judge a scale-up',
-        body: S`A wall $3$ m wide needs $2$ L of paint. A wall of the same shape is $9$ m wide.`,
-        question: S`About how many liters does it need?`,
+        body: S`A wall $3$ m wide needs $2$ L of paint. A larger wall is $9$ m wide and has the same shape, so its height grew by the same factor.`,
+        question: S`About how many liters does the larger wall need?`,
         answer: { kind: 'estimate', min: 0, max: 40, step: 1, value: 18, tolerance: 2, unit: 'L', verify: () => 2 * (9 / 3) ** 2 },
         reveal: S`Paint covers area. Width times $3$ means area times $9$: $18$ L.`
       },
@@ -727,8 +727,9 @@
       {
         type: 'predict', id: 'circle-regions',
         title: 'Another pattern',
-        body: S`<p>Put points on a circle, join every pair with a straight line, and count the regions inside. No three lines meet at one inner point.</p><p>$2, 3, 4, 5$ points give $2, 4, 8, 16$ regions.</p>`,
+        body: S`<p>Put points on a circle, join every pair with a straight line, and count the regions inside. No three lines meet at one inner point. The figure shows $4$ points.</p><p>$2, 3, 4, 5$ points give $2, 4, 8, 16$ regions.</p>`,
         question: S`How many regions do $6$ points give?`,
+        figure: { html: S`<svg viewBox="0 0 320 180" role="img" aria-label="Four points on a circle, joined by six straight lines. The regions inside are numbered from 1 to 8." style="display:block;width:100%;max-width:200px;height:auto;margin:0 auto" fill="none" stroke="currentColor" stroke-width="2"><circle cx="160" cy="90" r="82"/><path d="M102 32H218V148H102ZM102 32L218 148M218 32L102 148"/><g fill="currentColor" stroke="none"><circle cx="102" cy="32" r="6"/><circle cx="218" cy="32" r="6"/><circle cx="218" cy="148" r="6"/><circle cx="102" cy="148" r="6"/></g><g fill="currentColor" stroke="none" font-size="19" font-weight="600" text-anchor="middle"><text x="160" y="27">1</text><text x="230" y="97">2</text><text x="160" y="167">3</text><text x="90" y="97">4</text><text x="160" y="63">5</text><text x="194" y="97">6</text><text x="160" y="131">7</text><text x="126" y="97">8</text></g></svg>` },
         answer: {
           kind: 'choice',
           options: [
@@ -778,8 +779,10 @@
       {
         type: 'check', id: 'write-it-down',
         title: 'Write down what you saw',
-        question: S`Two staircases with $n$ steps form one rectangle. Complete the count.`,
-        figure: { widget: 'reasoning.triangular-pairing', params: { n: 6, join: 1 }, controls: ['n'], readout: false },
+        body: S`Two staircases with $n$ steps form one rectangle. The figure starts with $n = 6$.`,
+        question: 'Fill in the sides of the rectangle for any number of steps.',
+        figure: { widget: 'reasoning.triangular-pairing', params: { n: 6, join: 1, ask: true }, controls: ['n'], readout: false },
+        then: { set: { ask: false } },
         answer: {
           kind: 'slots',
           template: S`$2\,(1 + 2 + \cdots + n) = {0} \cdot ({1})$`,
@@ -789,8 +792,8 @@
           feedback: {
             '1:n - 1': S`Count the bottom row of the rectangle. One staircase gives $n$ squares, and the other adds one more.`,
             '0:n - 1': S`Count the rows of the rectangle. There is one for each step of the staircase.`,
-            '0:2n': S`The left side already counts both staircases. Read the sides of the rectangle from the figure.`,
-            '1:2n': S`The left side already counts both staircases. Read the sides of the rectangle from the figure.`
+            '0:2n': S`The left side already counts both staircases. Count the rows and the columns of the rectangle.`,
+            '1:2n': S`The left side already counts both staircases. Count the rows and the columns of the rectangle.`
           }
         },
         hint: 'Count the rows, then the columns.',

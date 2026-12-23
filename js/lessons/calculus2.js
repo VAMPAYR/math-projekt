@@ -26,20 +26,21 @@
       {
         type: 'check', id: 'log-area',
         title: 'Area under a logarithm',
-        body: S`Take $x = e$. The rectangle is $e$ wide and $\ln e = 1$ high. The other part of the rectangle is $\int v\,du = \int_1^e x \cdot \tfrac{dx}{x}$.`,
-        question: S`Find $\int_1^e \ln x\,dx$.`,
+        body: S`Take $x = e$. The rectangle is $e$ wide and $\ln e = 1$ high. Its red part is $\int v\,du = \int_1^e x \cdot \tfrac{dx}{x}$.`,
+        figure: { widget: 'calculus.parts-rectangle', params: { fn: 'log', share: 0.41, amounts: false }, controls: [], readout: false, locked: true },
+        question: S`Find the blue part, $\int_1^e \ln x\,dx$.`,
         answer: {
           kind: 'number', accept: [1], tolerance: 0,
           verify: () => Math.E * Math.log(Math.E) - (Math.E - 1),
           feedback: {
-            '2.718': S`That is the whole rectangle. Remove the other part.`,
-            '2.72': S`That is the whole rectangle. Remove the other part.`,
-            '1.718': S`That is the other part, $\int v\,du = e - 1$. Subtract it from the rectangle.`,
-            '1.72': S`That is the other part, $\int v\,du = e - 1$. Subtract it from the rectangle.`
+            '2.718': S`That is the whole rectangle. Take away the red part.`,
+            '2.72': S`That is the whole rectangle. Take away the red part.`,
+            '1.718': S`That is the red part, $\int v\,du = e - 1$. Subtract it from the rectangle.`,
+            '1.72': S`That is the red part, $\int v\,du = e - 1$. Subtract it from the rectangle.`
           }
         },
-        hint: S`The other part is $\int_1^e 1\,dx$.`,
-        reveal: S`The rectangle has area $e$ and the other part has area $e - 1$. The difference is $1$.`
+        hint: S`The red part is $\int_1^e 1\,dx$.`,
+        reveal: S`The rectangle has area $e$ and the red part has area $e - 1$. The difference is $1$.`
       },
       {
         type: 'define', id: 'formula',
@@ -116,7 +117,7 @@
         title: 'A product with cosine',
         body: S`Now $u = x$ and $v = \sin x$. The two parts are $\int x\cos x\,dx$ and $\int \sin x\,dx$.`,
         figure: { widget: 'calculus.parts-rectangle', params: { fn: 'trig', share: 0.5 }, controls: [] },
-        answer: { kind: 'manipulate', goal: { named: 'quarter' }, prompt: S`Carry the upper limit to $\pi/2$.` },
+        answer: { kind: 'manipulate', goal: { named: 'quarter' }, prompt: S`Drag the point along the curve until $x$ reaches $\pi/2$, about $1.57$.` },
         reveal: S`At $x = \pi/2$ the rectangle has area $\tfrac{\pi}{2} \cdot 1$. The part $\int_0^{\pi/2} \sin x\,dx$ is $1$, so what remains is $\tfrac{\pi}{2} - 1$.`
       },
       {
@@ -187,8 +188,8 @@
       {
         type: 'predict', id: 'flip',
         title: 'A negative ratio',
-        body: S`Now each term is the previous one times $-0.9$.`,
-        question: 'What do the terms do in the long run?',
+        body: S`These bars still use the ratio $0.5$. Soon each term will be the previous one times $-0.9$.`,
+        question: 'What will the terms do in the long run?',
         figure: { widget: 'functions.sequences', params: { kind: 'geometric', first: 4, r: 0.5, n: 6 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
@@ -219,9 +220,9 @@
       },
       {
         type: 'check', id: 'find-n',
-        title: 'Find the place',
+        title: 'Find the first close term',
         body: S`Take $a_n = \dfrac{3n}{n+2}$, which tends to $3$. Its distance from $3$ is $\dfrac{6}{n+2}$.`,
-        question: S`From which $n$ on is the distance below $0.01$?`,
+        question: S`What is the first $n$ whose distance from $3$ is below $0.01$?`,
         answer: {
           kind: 'number', accept: [599], tolerance: 0,
           verify: () => Array.from({ length: 1000 }, (_, i) => i + 1).find(n => (3 * n) / (n + 2) > 2.99 + 1e-12),
@@ -304,7 +305,7 @@
         answer: {
           kind: 'choice',
           options: [
-            { text: 'No limit exists, so the equation is empty', correct: true, feedback: S`The terms are $1, 3, 7, 15$. Solving for $L$ assumes the limit exists.` },
+            { text: 'No limit exists, so solving for it proves nothing', correct: true, feedback: S`The terms are $1, 3, 7, 15$. Solving for $L$ assumes the limit exists.` },
             { text: S`The algebra gives $L = 1$`, feedback: S`$L = 2L + 1$ does give $L = -1$. The problem is earlier.` },
             { text: 'The limit of positive terms can be negative', feedback: S`A limit of positive terms is never negative. That is a sign that no limit exists.` }
           ]
@@ -326,7 +327,7 @@
         title: 'What you can do now',
         points: [
           S`Use $\varepsilon$ and $N$ to say what a limit is.`,
-          'Recognize arithmetic and geometric sequences and their long-run behaviour.',
+          'Recognize arithmetic and geometric sequences and their long-run behavior.',
           'Prove a limit exists before you solve for it.'
         ]
       }
@@ -393,9 +394,9 @@
       {
         type: 'discover', id: 'slide-bars',
         title: 'Bars against a curve',
-        body: S`Press the button and see where the leftover pieces go. The bars have heights $1/k^{1.5}$, and the curve is $1/x^{1.5}$.`,
+        body: S`The bars have heights $1/k^{1.5}$, and the curve is $1/x^{1.5}$. The purple pieces are what is left of the bars above the curve. Press the button and see where they go.`,
         figure: { widget: 'calculus.integral-test', params: { p: 1.5, n: 8, side: 'above', slide: 0 }, controls: ['slide-button'] },
-        answer: { kind: 'manipulate', goal: { named: 'stack' }, prompt: 'Slide the leftovers into the first column.' },
+        answer: { kind: 'manipulate', goal: { named: 'stack' }, prompt: 'Slide the purple leftovers into the first column.' },
         reveal: S`They fit inside one unit square, for any number of bars. So the bars exceed the area under the curve by less than $1$. Sum and area stay finite together.`
       },
       {
@@ -423,10 +424,10 @@
       {
         type: 'discover', id: 'trap',
         title: 'Trap the limit',
-        body: S`Signs now alternate: $1 - \tfrac12 + \tfrac13 - \cdots$. Consecutive partial sums lie on opposite sides of the total.`,
+        body: S`Signs now alternate: $1 - \tfrac12 + \tfrac13 - \cdots$. The total lies between each partial sum and the next one. The teal bar in each row covers that stretch.`,
         figure: { widget: 'calculus.series-sums', params: { series: 'alternating', n: 5 }, controls: ['n'] },
-        answer: { kind: 'manipulate', goal: { named: 'trap' }, prompt: 'Add terms until the bracket is shorter than 0.1.' },
-        reveal: S`The bracket has the length of the next term, $\tfrac{1}{N+1}$. Alternating shrinking terms tell you how close you are.`
+        answer: { kind: 'manipulate', goal: { named: 'trap' }, prompt: 'Add terms until the last teal bar is shorter than 0.1.' },
+        reveal: S`The last teal bar has the length of the next term, $\tfrac{1}{N+1}$. Alternating shrinking terms tell you how close you are.`
       },
       {
         type: 'counterexample', id: 'roots',
@@ -455,7 +456,7 @@
         type: 'check', id: 'spending',
         title: 'Money that circulates',
         body: S`A project pays USD $100$. Each receiver spends $80\%$ of what arrives, again and again.`,
-        question: 'What is the total spending, in USD?',
+        question: S`What do all the payments add up to, in USD, with the first $100$ included?`,
         answer: { kind: 'estimate', min: 0, max: 1000, step: 10, value: 500, tolerance: 30, unit: 'USD', verify: () => 100 / (1 - 0.8) },
         hint: S`The payments are $100, 80, 64, \ldots$`,
         reveal: S`$\tfrac{100}{1 - 0.8} = 500$. The model assumes the same share is spent in every round, which real economies only roughly follow.`
@@ -479,7 +480,7 @@
       {
         type: 'discover', id: 'partner',
         title: 'Find a partner',
-        body: S`Change $p$ and watch the ratio of the terms. Your series has the terms $\tfrac{3n+1}{n^3+2}$. The dashed line is $1/n^p$.`,
+        body: S`The blue dots are your terms, $\tfrac{3n+1}{n^3+2}$. The red dashed line is $1/n^p$. The lower graph shows your term divided by $1/n^p$. Change $p$ and watch that ratio.`,
         figure: { widget: 'calculus.test-chooser', params: { series: 'rational', family: 'p', p: 1 }, controls: ['p'] },
         answer: { kind: 'manipulate', goal: { named: 'match' }, prompt: S`Choose $p$ so the ratio settles on a number other than 0.` },
         reveal: S`At $p = 2$ the ratio tends to $3$. Far out, your terms behave like $3/n^2$, so the two series share a fate. $\sum 1/n^2$ converges.`
@@ -487,7 +488,7 @@
       {
         type: 'idea', id: 'first-look',
         title: 'Look at the size first',
-        body: S`<p>Before any clever test, ask where $a_n$ goes. If it does not go to $0$, the series <strong>diverges</strong> and you are done.</p><p>If it does go to $0$, keep looking. That alone proves nothing.</p>`
+        body: S`<p>Before any clever test, ask where $a_n$ goes. If it does not go to $0$, the series <strong>diverges</strong> and you are done. This is the <strong>term test</strong>.</p><p>If it does go to $0$, keep looking. That alone proves nothing.</p>`
       },
       {
         type: 'check', id: 'nth-term',
@@ -580,6 +581,7 @@
       {
         type: 'check', id: 'signs',
         title: 'Alternating signs',
+        body: S`The <strong>alternating test</strong>: when signs alternate and the sizes fall steadily to $0$, the series converges. It converges <strong>absolutely</strong> when even the sum of the sizes, $\sum |a_n|$, converges.`,
         question: S`Settle $\sum_{n \ge 1} (-1)^n \dfrac{n}{n^2+1}$. Put the argument in order.`,
         answer: {
           kind: 'order',
@@ -689,9 +691,9 @@
       {
         type: 'predict', id: 'wall',
         title: 'Past the wall',
-        body: S`Here is $\tfrac{1}{1-x}$ and a Taylor polynomial at $0$. The curve has a vertical wall at $x = 1$.`,
-        question: S`Raise the degree to $16$. Will the match extend past $x = 1$?`,
-        figure: { widget: 'calculus.taylor', params: { fn: 'geometric', n: 2, a: 0 }, controls: [], readout: false },
+        body: S`The blue curve is $\tfrac{1}{1-x}$. It has a vertical wall at $x = 1$, where it shoots up without bound. The red curve is its Taylor polynomial of degree $2$ at $0$. Soon the degree rises to $16$.`,
+        question: S`Will the red curve match the blue one past $x = 1$?`,
+        figure: { widget: 'calculus.taylor', params: { fn: 'geometric', n: 2, a: 0, showRadius: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -700,7 +702,7 @@
             { text: 'Yes, but only to the left of 0', feedback: S`A power series is symmetric in reach: distance $1$ on each side of the center.` }
           ]
         },
-        then: { set: { n: 16 }, animate: 'glide' },
+        then: { set: { n: 16, showRadius: true }, animate: 'glide' },
         reveal: S`The match tightens inside $|x| < 1$ and fails outside, on both sides of the center.`
       },
       {
@@ -723,7 +725,7 @@
       {
         type: 'discover', id: 'hidden-wall',
         title: 'A hidden wall',
-        body: S`$\tfrac{1}{1+x^2}$ is smooth on the whole line. Yet its series at $0$ has radius $1$. Move the center.`,
+        body: S`$\tfrac{1}{1+x^2}$ is smooth on the whole line. Yet its series at $0$ has radius $1$. Drag the red point, the center of the series.`,
         figure: { widget: 'calculus.taylor', params: { fn: 'runge', n: 8, a: 0 }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'wider-window' }, prompt: 'Move the center until the radius exceeds 1.5.' },
         reveal: S`The radius is $\sqrt{1 + a^2}$: the distance from $a$ to $\pm i$, where the formula blows up in the complex plane. Real graphs cannot show this wall.`
@@ -828,6 +830,7 @@
         type: 'check', id: 'ring-volume',
         title: 'Spin a gap',
         body: S`The region between $y = x^2$ and $y = 2x$, for $0 \le x \le 2$, spins around the $y$-axis.`,
+        figure: { widget: 'calculus.washer', params: { region: 'ring', method: 'shell', t: 0.5, amounts: false }, controls: [], readout: false, locked: true, caption: S`The solid, with one thin shell at $x = 1$. The same shell is unrolled beside it.` },
         question: S`Find the volume. Give 3 decimals or a multiple of $\pi$.`,
         answer: {
           kind: 'number', accept: [8.378], tolerance: 0.002,
@@ -1011,7 +1014,7 @@
         type: 'counterexample', id: 'twice',
         title: 'Traced twice',
         claim: S`The area inside $r = 4\cos\theta$ is $\tfrac12\int_0^{2\pi} r^2\,d\theta$.`,
-        body: S`The curve is a circle of radius $2$ centred at $(2, 0)$. From $0$ to $\pi$ the ray draws it once.`,
+        body: S`The curve is a circle of radius $2$ centerd at $(2, 0)$. From $0$ to $\pi$ the ray draws it once.`,
         question: 'By what factor is the claim too large?',
         answer: {
           kind: 'number', accept: [2], tolerance: 0,
@@ -1024,7 +1027,7 @@
       {
         type: 'check', id: 'apex',
         title: 'Top of a throw',
-        body: S`A ball follows $x = 20t$, $y = 15t - 5t^2$, in metres and seconds. Its highest point is at $t = 1.5$.`,
+        body: S`A ball follows $x = 20t$, $y = 15t - 5t^2$, in meters and seconds. Its highest point is at $t = 1.5$.`,
         question: 'What is its speed there?',
         answer: {
           kind: 'choice',
@@ -1056,7 +1059,7 @@
         type: 'discover', id: 'rest',
         title: 'Find the still line',
         body: S`Drag the starting point. The equation $y' = 1 - y$ gives a slope at every point, and the curve follows those slopes from your start.`,
-        figure: { widget: 'calculus.slope-field', params: { fn: 'cooling', x0: 0.4, y0: 2.8, showEuler: false }, controls: [] },
+        figure: { widget: 'calculus.slope-field', params: { fn: 'cooling', x0: 0.4, y0: 2.8, showEuler: false, restLines: 'hidden' }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'rest' }, prompt: 'Start where the solution stays level.' },
         reveal: S`At $y = 1$ the slope is zero, so nothing changes. That constant is an equilibrium. All other solutions approach it.`
       },
@@ -1086,7 +1089,7 @@
         type: 'discover', id: 'euler',
         title: 'Walk in steps',
         body: S`Shorten the step $h$ and watch the broken line. Euler's method follows the slope for one step, then reads it again. The smooth curve is the true solution of $y' = \tfrac35 y$.`,
-        figure: { widget: 'calculus.slope-field', params: { fn: 'growth', x0: 2, y0: 0.3, h: 0.8, showEuler: true }, controls: ['h'] },
+        figure: { widget: 'calculus.slope-field', params: { fn: 'growth', x0: 2, y0: 0.3, h: 0.8, showEuler: true, restLines: 'hidden' }, controls: ['h'] },
         answer: {
           kind: 'manipulate',
           goal: { all: [{ state: 'error', near: 0, tolerance: 0.1 }, { state: 'x0', near: 2, tolerance: 0.01 }, { state: 'y0', near: 0.3, tolerance: 0.01 }] },
@@ -1104,7 +1107,8 @@
           verify: () => [0, 1].reduce(y => y + 0.25 * (-2 * y), 4),
           feedback: {
             2: S`That is after one step. Take a second step from $y = 2$.`,
-            0: S`That takes both steps with the first slope. Recompute the slope at $y = 2$.`
+            0: S`That takes both steps with the first slope. Recompute the slope at $y = 2$.`,
+            1.47: S`That is the exact value, $4e^{-1}$. Euler's estimate takes two straight steps of $0.25$.`
           }
         },
         reveal: S`$4 \to 4 - 2 = 2 \to 2 - 1 = 1$. The exact value is $4e^{-1} \approx 1.47$.`
@@ -1113,7 +1117,7 @@
         type: 'derive', id: 'separate',
         title: 'Separate the variables',
         body: S`Solve $y' = ky$ with $y(0) = y_0 > 0$. The figure shows the case $k = \tfrac35$.`,
-        figure: { widget: 'calculus.slope-field', params: { fn: 'growth', x0: 0, y0: 0.5, showEuler: false }, controls: [], readout: false },
+        figure: { widget: 'calculus.slope-field', params: { fn: 'growth', x0: 0, y0: 0.5, showEuler: false, restLines: 'hidden' }, controls: [], readout: false },
         steps: [
           { ask: S`Move every $y$ to one side.`, tex: S`\frac{dy}{y} = k\,dt`, why: S`Valid while $y \neq 0$.` },
           { tex: S`\ln|y| = kt + C`, why: 'Integrate both sides.' },
@@ -1126,7 +1130,7 @@
         title: 'When a solution is unique',
         term: 'Existence and uniqueness',
         statement: S`For $y' = F(x, y)$ with $y(x_0) = y_0$, there is exactly one solution on some interval around $x_0$.`,
-        hypotheses: [S`$F$ is continuous near $(x_0, y_0)$.`, S`$\partial F/\partial y$ is continuous near $(x_0, y_0)$.`, 'The guarantee is local: the interval may be short.']
+        hypotheses: [S`$F$ is continuous near $(x_0, y_0)$.`, S`$\partial F/\partial y$, the derivative of $F$ in $y$ with $x$ held fixed, is continuous there too.`, 'The guarantee is local: the interval may be short.']
       },
       {
         type: 'check', id: 'separable',

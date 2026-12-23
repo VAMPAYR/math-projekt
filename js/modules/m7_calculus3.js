@@ -276,7 +276,7 @@
           <p>$\\frac{\\partial h}{\\partial x} = -2x$ measures the east-slope. $\\frac{\\partial h}{\\partial y} = -4y$ measures the north-slope. At $(1, 1)$: east-slope $= -2$, north-slope $= -4$. Walking north descends twice as fast.</p></div>` },
         concept: { html: `
           <h4>One variable at a time</h4>
-          <p>A metal plate has temperature $T(x, y) = 20 + 2x^2 + xy$ in °C, with $x$ and $y$ in metres. A probe sits at $(1, 3)$, where $T = 25$. Slide it in the $x$ direction only. Then $y$ stays at $3$, the formula becomes $20 + 2x^2 + 3x$, and its ordinary derivative at $x = 1$ is $7$ degrees per metre. Slide it in the $y$ direction only. Then $x$ stays at $1$, the formula is $22 + y$, and the slope is $1$ degree per metre.</p>
+          <p>A metal plate has temperature $T(x, y) = 20 + 2x^2 + xy$ in °C, with $x$ and $y$ in meters. A probe sits at $(1, 3)$, where $T = 25$. Slide it in the $x$ direction only. Then $y$ stays at $3$, the formula becomes $20 + 2x^2 + 3x$, and its ordinary derivative at $x = 1$ is $7$ degrees per meter. Slide it in the $y$ direction only. Then $x$ stays at $1$, the formula is $22 + y$, and the slope is $1$ degree per meter.</p>
           <p>These two slopes are the partial derivatives. For $f(x, y)$, the <strong>partial derivative</strong> $\\frac{\\partial f}{\\partial x}$ treats $y$ as a constant and differentiates with respect to $x$.</p>
           <h4>Put the slopes together</h4>
           <p>Now move the probe by $0.01$ in $x$ and $0.02$ in $y$. The slopes predict a change of $7(0.01) + 1(0.02) = 0.09$ degrees. The true change is $0.0904$. A function is <strong>differentiable</strong> at a point when the error of this prediction shrinks faster than the step. Continuous partial derivatives near the point guarantee it.</p>
@@ -286,7 +286,7 @@
           <p>The negative gradient $-\\nabla f$ points toward steepest <strong>descent</strong> (used in gradient descent optimization, the engine behind machine learning).</p></div>
           <p><strong>Directional Derivative:</strong> for differentiable $f$, the rate of change in the direction of the unit vector $\\hat{u}$ is</p>
           <div class="math-block">$$D_{\\hat{u}} f = \\nabla f \\cdot \\hat{u}$$</div>
-          <p>This explains why the gradient is the steepest direction. If $\\hat{u}$ makes angle $\\theta$ with $\\nabla f$, the rate is $\\|\\nabla f\\|\\cos\\theta$. It is largest at $\\theta = 0$, along the gradient. It is zero at $90°$, along the level curve. For the plate at $(1, 3)$ the steepest rate is $\\sqrt{7^2 + 1^2} \\approx 7.07$ degrees per metre. The vector $\\hat{u}$ must have length $1$, or the answer is scaled by its length.</p>
+          <p>This explains why the gradient is the steepest direction. If $\\hat{u}$ makes angle $\\theta$ with $\\nabla f$, the rate is $\\|\\nabla f\\|\\cos\\theta$. It is largest at $\\theta = 0$, along the gradient. It is zero at $90°$, along the level curve. For the plate at $(1, 3)$ the steepest rate is $\\sqrt{7^2 + 1^2} \\approx 7.07$ degrees per meter. The vector $\\hat{u}$ must have length $1$, or the answer is scaled by its length.</p>
           <p><strong>Second Partial Derivatives and the Hessian:</strong> differentiate each partial once more. The Hessian is the $2 \\times 2$ matrix that holds the four results.</p>
           <ul>
             <li>$f_{xx} = \\frac{\\partial^2 f}{\\partial x^2}$, $f_{yy} = \\frac{\\partial^2 f}{\\partial y^2}$, $f_{xy} = \\frac{\\partial^2 f}{\\partial y \\partial x}$</li>
@@ -435,10 +435,10 @@
           <p>Slice it into thin layers. Each layer has area $\\pi r^2$. Sum all layers. This is a <strong>double integral</strong>: $\\int\\int (4 - x^2 - y^2)\\,dA$.</p></div>` },
         concept: { html: `
           <h4>Add up small squares</h4>
-          <p>A square metal plate covers $0 \\leq x \\leq 2$, $0 \\leq y \\leq 2$, in metres. Its density at $(x, y)$ is $x^2 + y$ kilograms per square metre. What is its mass? Cut it into four squares of side $1$ and use the density at the centre of each: $0.75$, $2.75$, $1.75$, and $3.75$. Each square has area $1$, so the estimate is $9$ kg. Sixteen squares of side $0.5$ give $9.25$ kg. As the squares shrink, the estimates settle at $\\frac{28}{3} \\approx 9.33$ kg.</p>
+          <p>A square metal plate covers $0 \\leq x \\leq 2$, $0 \\leq y \\leq 2$, in meters. Its density at $(x, y)$ is $x^2 + y$ kilograms per square meter. What is its mass? Cut it into four squares of side $1$ and use the density at the center of each: $0.75$, $2.75$, $1.75$, and $3.75$. Each square has area $1$, so the estimate is $9$ kg. Sixteen squares of side $0.5$ give $9.25$ kg. As the squares shrink, the estimates settle at $\\frac{28}{3} \\approx 9.33$ kg.</p>
           <p>That limit is the <strong>double integral</strong> $\\iint_R f\\,dA$. If $f$ is a density, it gives a mass. If $f$ is a height and $f \\geq 0$, it gives the volume under the surface $z = f(x,y)$.</p>
           <h4>Integrate one direction at a time</h4>
-          <p>Slicing avoids the limit of sums. Fix $x$ and add along $y$: $\\int_0^2 (x^2 + y)\\,dy = 2x^2 + 2$. This is the mass per metre of width for a thin strip at $x$. Now add the strips: $\\int_0^2 (2x^2 + 2)\\,dx = \\frac{16}{3} + 4 = \\frac{28}{3}$. Slicing the other way gives $\\frac{8}{3} + 2y$ first, and then the same total.</p>
+          <p>Slicing avoids the limit of sums. Fix $x$ and add along $y$: $\\int_0^2 (x^2 + y)\\,dy = 2x^2 + 2$. This is the mass per meter of width for a thin strip at $x$. Now add the strips: $\\int_0^2 (2x^2 + 2)\\,dx = \\frac{16}{3} + 4 = \\frac{28}{3}$. Slicing the other way gives $\\frac{8}{3} + 2y$ first, and then the same total.</p>
           <div class="callout callout-key"><h4>Double Integrals</h4>
           <p><strong>Iterated Integrals (Fubini's Theorem):</strong> let $f$ be continuous and let $R$ be the region $a \\leq x \\leq b$, $g_1(x) \\leq y \\leq g_2(x)$ with continuous $g_1, g_2$. Then:</p>
           $$\\iint_R f(x,y)\\,dA = \\int_a^b \\int_{g_1(x)}^{g_2(x)} f(x,y)\\,dy\\,dx$$

@@ -12,10 +12,10 @@
       {
         type: 'discover', id: 'game',
         title: 'Answer a tolerance',
-        body: S`Here is a game. Someone names a tolerance around $L = 3$. You pick a distance around $x = 2$ that keeps the graph inside it.`,
+        body: S`Here is a game. Someone names a tolerance $\varepsilon$, the half-height of the teal band around $L = 3$. You answer with a distance $\delta$, the half-width of the red column around $a = 2$. Inside the column, the graph must stay in the band.`,
         figure: { widget: 'calculus.limit-window', params: { fn: 'curve', eps: 1, delta: 1.2 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'tight' }, prompt: 'Set the tolerance to 0.25 or less, then fit the column.' },
-        reveal: S`The tolerance is called $\varepsilon$ and your distance is called $\delta$. You may choose $\delta$ after seeing $\varepsilon$, and it may shrink as $\varepsilon$ does.`
+        reveal: S`You may choose your distance $\delta$ after seeing the tolerance $\varepsilon$, and $\delta$ may shrink as $\varepsilon$ does.`
       },
       {
         type: 'define', id: 'epsilon-delta',
@@ -67,13 +67,13 @@
       {
         type: 'predict', id: 'wobble',
         title: 'A restless graph',
-        body: S`Toward $x = 2$ this graph swings ever faster from $2$ to $4$. Suppose $\varepsilon = 0.5$ around $L = 3$.`,
-        question: 'Can any distance do the job?',
+        body: S`Toward $x = 2$ this graph swings ever faster between $2$ and $4$. Soon the teal band narrows to $\varepsilon = 0.5$ around $L = 3$.`,
+        question: 'Will any red column, however narrow, keep the graph in the band?',
         figure: { widget: 'calculus.limit-window', params: { fn: 'wobble', eps: 1.2, delta: 0.6 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
-            { text: 'No, however small', correct: true, feedback: S`Every column near $2$ still holds peaks at $4$ and troughs at $2$.` },
+            { text: 'No, none will', correct: true, feedback: S`Every column near $2$ still holds peaks at $4$ and troughs at $2$.` },
             { text: 'Yes, a tiny enough one', feedback: S`Shrink the column as far as you like. It still contains full swings from $2$ to $4$.` },
             { text: 'Yes, at x = 2 exactly', feedback: S`The point $x = 2$ is excluded, and a single point cannot make a column.` }
           ]
@@ -292,7 +292,7 @@
       {
         type: 'check', id: 'inverse',
         title: 'Flip the slope',
-        body: S`The mirror line $y = x$ turns $e^x$ into its inverse, and each tangent into a mirrored tangent. Drag the point.`,
+        body: S`The mirror line $y = x$ turns $e^x$ into its inverse, and each tangent into a mirrored tangent. Drag the blue point.`,
         figure: { widget: 'calculus.inverse-tangent-slopes', params: { fn: 'exp', a: 0.6 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'inverse-two' }, prompt: 'Make the slope of the inverse equal to 2.' },
         reveal: S`A reflection swaps rise and run: $(f^{-1})'(b) = 1/f'(a)$ with $b = f(a)$, provided $f'(a) \ne 0$. So $e^a = \frac12$.`
@@ -374,7 +374,7 @@
       {
         type: 'discover', id: 'meet',
         title: 'Two ratios',
-        body: S`Top and bottom of this quotient both vanish at $0$. The readout shows the ratio of heights and the ratio of slopes. Drag $x$ toward $0$.`,
+        body: S`Take the ratio $f(x)/g(x)$, with $f(x) = e^x - 1$ in blue and $g(x) = x + \sin x$ in purple. Both are $0$ at $x = 0$. Compare the ratio of their heights with the ratio of their slopes as you drag $x$ toward $0$.`,
         figure: { widget: 'calculus.lhopital', params: { fn: 'simple', x: 0.8 }, controls: ['x'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'meet' }, prompt: 'Make the two ratios agree to 0.02, without using x = 0.' },
         reveal: S`Both ratios settle on $\frac12$. Near $0$ each function is close to its tangent line, so the ratio of the heights matches the ratio of the slopes.`
@@ -458,6 +458,7 @@
       {
         type: 'check', id: 'which-forms',
         title: 'Undecided forms',
+        body: S`A form is <strong>indeterminate</strong> when the limits of its parts do not settle the limit of the whole, as with $0/0$.`,
         question: 'Pick every indeterminate form.',
         answer: {
           kind: 'multi',
@@ -606,7 +607,7 @@
         title: 'Not one interval',
         claim: S`If $f' = 0$ everywhere $f$ is defined, then $f$ is constant.`,
         body: S`Let $f(x) = 1$ for $x > 0$ and $f(x) = -1$ for $x < 0$.`,
-        question: 'Why does the proof fail?',
+        question: 'Why does the proof on the last card fail for this f?',
         answer: {
           kind: 'choice',
           options: [
@@ -630,7 +631,7 @@
         type: 'check', id: 'sine-bound',
         title: 'A bound for free',
         body: S`The derivative of $\sin x$ is $\cos x$, and $|\cos x| \le 1$.`,
-        question: S`What does the theorem give for any $a$ and $b$?`,
+        question: S`What does the mean value theorem give for any $a$ and $b$?`,
         answer: {
           kind: 'choice',
           options: [
@@ -646,7 +647,7 @@
         type: 'check', id: 'find-c',
         title: 'Find the point',
         body: S`Take $f(x) = 1/x$ on $[1, 4]$.`,
-        question: S`Which $c$ does the theorem promise?`,
+        question: S`Which $c$ does the mean value theorem promise?`,
         answer: {
           kind: 'number', accept: [2], tolerance: 0,
           verify: () => Math.sqrt(-1 / ((1 / 4 - 1) / (4 - 1))),
@@ -726,7 +727,7 @@
       {
         type: 'check', id: 'pure-inflection',
         title: 'Bend without turning',
-        body: S`Now build a curve that changes its bend but has no highest or lowest point inside.`,
+        body: S`At an <strong>inflection point</strong> the bend switches, from upward to downward or back. Build a curve that has one, with no highest or lowest point inside.`,
         figure: { widget: 'calculus.sketch-strips', params: { rise: '++++', bend: '++++' }, readout: true },
         answer: { kind: 'manipulate', goal: { named: 'pure-inflection' }, prompt: 'Draw an inflection with no maximum or minimum.' },
         reveal: S`Keep $f'$ at one sign and switch $f''$. The sign of the slope and the sign of the bend are independent facts.`
@@ -992,7 +993,7 @@
       {
         type: 'check', id: 'substitute',
         title: 'Change the variable',
-        body: S`In $\int_0^2 \frac{2x}{1+x^2}\,dx$, set $u = x^2$. Drag the end of the axis from $2$ to $4$ and watch the orange strip.`,
+        body: S`In $\int_0^2 \frac{2x}{1+x^2}\,dx$, set $u = x^2$. Drag the blue point on the axis from $2$ to $4$ and watch the red strip.`,
         figure: { widget: 'calculus.substitution', params: { fn: 'square', t: 0, rescale: true }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'changed' }, prompt: 'Change the variable completely.' },
         reveal: S`Each strip changes width, and its height rescales so the area stays. That is $du = 2x\,dx$.`

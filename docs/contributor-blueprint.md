@@ -193,6 +193,9 @@ Never put a key in code, a URL, a test, or a log. Keys belong in a field of type
 - **Make numbers checkable.** Every numeric answer in a new topic or lesson has `verify`, a function that computes the answer from the givens. Use another route than the explanation. A function that returns the same constant checks nothing.
 - **Use wrong options that name a real slip.** Each wrong option comes from a mistake that a learner makes, and its message names that mistake. Do not write "Incorrect" alone.
 - **Keep one idea per card.** Ask before you tell.
+- **Ask about what the figure marks.** The object in the question is the object that the figure colors and labels. Name it by that color, letter, or label. If "that line" or "the other angle" fits two objects, the card is broken.
+- **Show a word before you use it.** Point to a new word in a labeled figure, then use it in a question. Do not define words that an earlier course teaches. One short naming card in a lesson is enough.
+- **Try to misread it.** Answer the question in every sensible way. If a careful reader can reach a wrong option, change the wording or the figure. If a slip is likely, give it its own feedback.
 - **Respect the learner.** No countdown pressure in lessons, no guilt about missed days, no leaderboards, and no celebration after a wrong answer. Feedback says "Not yet" and explains.
 - **Write plainly.** Use short sentences and active verbs. The content checker rejects a list of inflated words; `BANNED` in `tools/check_content.cjs` holds it.
 

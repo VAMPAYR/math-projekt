@@ -78,7 +78,7 @@
       {
         type: 'derive', id: 'why',
         title: 'Why a root gives a factor',
-        body: S`Divide $P(x)$ by $x - c$.`,
+        body: S`Divide $P(x)$ by $x - c$. Call the quotient $Q(x)$ and the remainder $r$.`,
         steps: [
           { tex: S`P(x) = (x - c)\,Q(x) + r`, why: S`Division leaves a remainder of degree below $1$, so $r$ is a constant.` },
           { ask: S`What happens if you set $x = c$?`, tex: S`P(c) = r`, why: S`The first term vanishes because $c - c = 0$.` },
@@ -152,7 +152,7 @@
       {
         type: 'check', id: 'box',
         title: 'Fold a tray',
-        body: S`Cut squares of side $x$ from a $10$ by $8$ sheet and fold up the sides. The volume is $V(x) = x(10-2x)(8-2x)$.`,
+        body: S`Cut a square of side $x$ from each corner of a $10$ by $8$ sheet, and fold up the sides. The volume is $V(x) = x(10-2x)(8-2x)$.`,
         question: S`At which $x$ is $V(x) = 0$? Pick every one.`,
         answer: {
           kind: 'multi',
@@ -217,7 +217,7 @@
       {
         type: 'check', id: 'down',
         title: 'Build from roots',
-        body: S`Drag the handles until the curve opens downward and crosses at $-1$ and $3$.`,
+        body: S`Drag the handles until the curve opens downward and crosses the $x$-axis at $-1$ and $3$.`,
         figure: { widget: 'algebra.parabola', params: { a: 1, h: 0, k: -1 }, readout: true },
         answer: { kind: 'manipulate', goal: { named: 'opens-down' }, prompt: S`Open downward with roots $-1$ and $3$.` },
         hint: 'The vertex lies midway between the roots.',
@@ -366,11 +366,11 @@
       {
         type: 'check', id: 'half',
         title: 'Find the input',
-        body: S`The blue curve is $y = 4^x$. Move along it until the height is $2$. The next card names the other curve.`,
-        figure: { widget: 'functions.exp-log', params: { b: 4, x: 1, mode: 'inverse' }, controls: [], readout: true },
+        body: S`The curve is $y = 4^x$. Drag the blue point along it until the height is $2$.`,
+        figure: { widget: 'functions.exp-log', params: { b: 4, x: 1, mode: 'inverse', partner: false }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'height-two' }, prompt: 'Find the input where the height is 2.' },
         hint: S`Which power of $4$ is a square root?`,
-        reveal: S`$x = \tfrac12$, since $4^{1/2} = \sqrt4 = 2$. So $\log_4 2 = \tfrac12$.`
+        reveal: S`$x = \tfrac12$, since $4^{1/2} = \sqrt4 = 2$. The next card writes this as $\log_4 2 = \tfrac12$.`
       },
       {
         type: 'define', id: 'log',

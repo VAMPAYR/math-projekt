@@ -12,7 +12,7 @@
       {
         type: 'discover', id: 'machine',
         title: 'Name the hidden rule',
-        body: S`Press numbers to send them into the machine. It does the same thing to each one. Then choose the rule that matches every result.`,
+        body: S`Press numbers to send them into the machine. In the rules below, $x$ is the number you send in, and $2x$ means $2$ times $x$.`,
         figure: { widget: 'algebra.function-machine', params: { rule: 'linear', guess: 'none' }, controls: ['guess'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'found' }, prompt: S`Test at least three inputs, then pick the rule.` },
         hint: S`What comes out for $0$? How much does the result grow when the input grows by $1$?`,
@@ -78,7 +78,7 @@
       {
         type: 'discover', id: 'strips',
         title: 'Widen a square',
-        body: S`The blue square is $x$ by $x$. Each green strip is $x$ tall and $1$ wide. Drag the knob on the right side until the rectangle is $x + 4$ wide.`,
+        body: S`The blue square is $x$ by $x$. Each green strip is $x$ tall and $1$ wide. Drag the green knob at the right edge until the rectangle is $x + 4$ wide.`,
         figure: { widget: 'algebra.tiles', params: { mode: 'expand', a: 1, b: 0, x: 4 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { all: [{ state: 'a', is: 4 }, { state: 'b', is: 0 }] }, prompt: S`Add strips on the right until there are $4$.` },
         reveal: S`One rectangle, two descriptions: height $x$ times width $x + 4$, or one square and four strips. So $x(x + 4) = x^2 + 4x$ for any length $x$.`
@@ -103,6 +103,7 @@
           solution: ['6', '12'],
           feedback: {
             '1:3': S`The $4$ multiplies the $3$ as well as the $x$.`,
+            '1:14': S`The $2$ in $2x$ counts copies of $x$. It joins the $4x$, and the $12$ stays alone.`,
             '0:4': S`The loose $2x$ joins the $4x$.`,
             '0:14': S`$2x$ and $12$ are not like terms, so they stay apart.`
           }
@@ -195,7 +196,7 @@
         answer: {
           kind: 'choice',
           options: [
-            { text: 'The right side becomes heavier', correct: true, feedback: S`The left now holds $8$ and the right $9$.` },
+            { text: 'The right side becomes heavier', correct: true, feedback: S`The box hides $5$. The left now holds $5 + 3 = 8$, and the right still holds $9$.` },
             { text: 'The scale stays level', feedback: S`The left lost a weight and the right did not, so the two totals differ.` },
             { text: 'The left side becomes heavier', feedback: S`Removing a weight makes that pan lighter.` }
           ]
@@ -341,7 +342,7 @@
       {
         type: 'discover', id: 'coins',
         title: 'Find Ben\'s coins',
-        body: S`Ana has $3$ times as many coins as Ben, plus $4$ more. Together they have $44$. Drag the knob on the top bar until the two bars fill the total.`,
+        body: S`Ana has $3$ times as many coins as Ben, plus $4$ more. Together they have $44$. Drag the knob on Ben's bar until the bar named Both is as long as the bar named Total.`,
         figure: { widget: 'algebra.word-bars', params: { mode: 'compare', k: 3, d: 4, total: 44, x: 6 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'compare' }, prompt: S`Make the two amounts add to $44$.` },
         reveal: S`Ben has $10$ coins and Ana has $34$. The picture is the equation $x + (3x + 4) = 44$: each blue tile is one copy of Ben's amount.`
@@ -354,6 +355,7 @@
       {
         type: 'check', id: 'consecutive',
         title: 'Three in a row',
+        body: S`Consecutive even integers follow one another with no even number left out, like $4, 6, 8$.`,
         question: S`Three consecutive even integers add to $78$. Which equation models them, with $n$ the smallest?`,
         answer: {
           kind: 'choice',
@@ -369,9 +371,9 @@
       {
         type: 'discover', id: 'mixture',
         title: 'Mix two salt waters',
-        body: S`You have $4$ liters of $10\%$ salt water. Add $40\%$ salt water until the mix is $20\%$. Drag the orange knob.`,
+        body: S`You have $4$ liters of $10\%$ salt water. Add $40\%$ salt water until the mix is $20\%$. Drag the red knob. The thick line shows how strong the mix is.`,
         figure: { widget: 'algebra.word-bars', params: { mode: 'mixture', v1: 4, p1: 10, p2: 40, goalP: 20, y: 5 }, controls: [], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'mixture' }, prompt: S`Bring the mixed level to the target.` },
+        answer: { kind: 'manipulate', goal: { named: 'mixture' }, prompt: S`Bring the thick line to the target.` },
         reveal: S`You need $2$ liters. The salt in the parts equals the salt in the whole: $0.1 \cdot 4 + 0.4 \cdot 2 = 0.2 \cdot 6$.`
       },
       {
@@ -489,7 +491,7 @@
         title: 'Take away a debt',
         body: S`Your balance of $3$ USD includes a debt, written $-5$. Someone takes the debt away.`,
         question: S`Where does $3 - (-5)$ land?`,
-        figure: { widget: 'numbers.line-jumps', params: { mode: 'add', start: 3, jump: 0, jumps: 1 }, controls: [], readout: false },
+        figure: { widget: 'numbers.line-jumps', params: { mode: 'add', start: 3, jump: 0, jumps: 1, ask: true }, controls: [], readout: false },
         answer: {
           kind: 'choice', keepOrder: true,
           options: [
@@ -498,7 +500,7 @@
             { text: S`$-8$`, feedback: S`The jump starts at $3$ and goes right, so it cannot end below zero.` }
           ]
         },
-        then: { set: { jump: 5 }, animate: true },
+        then: { set: { jump: 5, ask: false }, animate: true },
         reveal: S`Losing a debt makes you richer. Subtraction adds the opposite: $3 - (-5) = 3 + 5 = 8$.`
       },
       {
@@ -568,7 +570,7 @@
           kind: 'number', accept: [-9], verify: () => -4 + (-3) * (-5) - 20,
           feedback: {
             '-39': S`$(-3)(-5)$ is $+15$, not $-15$.`,
-            '15': S`That is only the product. Now add $-4$ and subtract $20$.`,
+            '15': S`Did you add $-4$ and $-3$ first, or stop at the product? Multiply first: $(-3)(-5) = 15$. Then work out $-4 + 15 - 20$.`,
             '9': S`Watch the last step: $11 - 20$ is negative.`
           }
         },
@@ -629,16 +631,17 @@
       {
         type: 'idea', id: 'rules',
         title: 'What keeps the order',
-        body: S`<p>Adding or subtracting any number slides both points together, so the order stays.</p><p>Multiplying or dividing by a positive number stretches or shrinks the line, so the order stays.</p><p>Multiplying or dividing by a negative number also mirrors it, so you <strong>reverse</strong> the sign.</p><p>Multiplying by $0$ sends every number to $0$ and destroys the comparison.</p>`
+        body: S`<p>Adding or subtracting any number slides both points together, so the order stays.</p><p>Multiplying or dividing by a positive number stretches or shrinks the line, so the order stays.</p><p>Multiplying or dividing by a negative number also mirrors it, so you <strong>reverse</strong> the inequality sign: $<$ becomes $>$, and $>$ becomes $<$.</p><p>Multiplying by $0$ sends every number to $0$ and destroys the comparison.</p>`
       },
       {
         type: 'check', id: 'flip',
         title: 'Divide by a negative',
+        body: S`The sign $\le$ means "less than or equal to", and $\ge$ means "greater than or equal to".`,
         question: S`Solve $-4x + 3 \le 19$.`,
         answer: {
           kind: 'choice',
           options: [
-            { text: S`$x \ge -4$`, correct: true, feedback: S`Subtract $3$, then divide by $-4$ and reverse the sign.` },
+            { text: S`$x \ge -4$`, correct: true, feedback: S`Subtract $3$, then divide by $-4$ and turn $\le$ into $\ge$.` },
             { text: S`$x \le -4$`, feedback: S`Dividing by $-4$ reverses $\le$. Test $x = 0$: $3 \le 19$ holds, so $0$ must be in the set.` },
             { text: S`$x \ge 4$`, feedback: S`$19 - 3 = 16$, and $16 \div (-4)$ is negative.` },
             { text: S`$x \ge -\dfrac{11}{2}$`, feedback: S`You reversed the sign correctly. Subtract $3$ from $19$ first: $-4x \le 16$.` }
@@ -649,7 +652,7 @@
       {
         type: 'discover', id: 'picture',
         title: 'Read it from a graph',
-        body: S`For each $x$, the blue line shows the height $2x - 1$. The flat orange line stays at height $3$.`,
+        body: S`For each $x$, the blue line shows the height $2x - 1$. The flat red line stays at height $3$.`,
         figure: { widget: 'algebra.lines-system', params: { m1: 2, b1: -1, m2: 0, b2: 3 }, controls: [], readout: false, locked: true },
         question: 'For which $x$ is the blue line lower, so that ${2x - 1 < 3}$?',
         answer: {
@@ -731,7 +734,7 @@
         question: S`What is the largest number of cartridges you can buy with the printer?`,
         answer: {
           kind: 'number', accept: [6], verify: () => Math.floor((200 - 80) / 18),
-          feedback: { '7': S`$80 + 7 \cdot 18 = 206$, which is over $200$. Round down.`, '11': S`Pay for the printer first.` }
+          feedback: { '7': S`$80 + 7 \cdot 18 = 206$, which is over $200$. Round down.`, '6.67': S`The division is right. Cartridges come whole, so round down.`, '11': S`Pay for the printer first.` }
         },
         reveal: S`$80 + 18n \le 200$ gives $n \le 6.67$. A whole number of cartridges means $6$.`
       },
@@ -754,7 +757,7 @@
       {
         type: 'discover', id: 'meet',
         title: 'Move the lines to a point',
-        body: S`Each line shows all pairs that satisfy one equation. Drag the knobs on the lines until both pass through $(1, 2)$.`,
+        body: S`Each point on a line is a pair $(x, y)$ that fits the equation of that line. Drag the knobs until both lines pass through $(1, 2)$, the point $1$ to the right and $2$ up.`,
         figure: { widget: 'algebra.lines-system', params: { m1: 1, b1: -2, m2: -0.5, b2: 2.5 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'meet' }, prompt: S`Make the lines meet at $(1, 2)$.` },
         reveal: S`A crossing point lies on both lines, so it satisfies both equations. That is a solution of the system.`
@@ -776,7 +779,7 @@
             { text: S`$(3, 4)$`, correct: true, feedback: S`$3 + 8 = 11$ and $9 - 4 = 5$.` },
             { text: S`$(5, 3)$`, feedback: S`It fits the first equation, $5 + 6 = 11$, but $15 - 3 = 12$.` },
             { text: S`$(2, 1)$`, feedback: S`It fits the second, $6 - 1 = 5$, but $2 + 2 = 4$.` },
-            { text: S`$(4, 3)$`, feedback: S`$4 + 6 = 10$, one short of $11$.` }
+            { text: S`$(4, 3)$`, feedback: S`The first number is $x$ and the second is $y$. So $4 + 2 \cdot 3 = 10$, one short of $11$.` }
           ]
         },
         reveal: S`Only $(3, 4)$ passes both tests. A pair must satisfy every equation in the system.`
@@ -804,15 +807,15 @@
       {
         type: 'predict', id: 'same-slope',
         title: 'Turn one line',
-        body: S`The orange line will turn to slope $1$, like the blue line. Their intercepts differ.`,
+        body: S`The red line will turn until it is as steep as the blue line and climbs the same way. It will still cross the $y$-axis at a different height.`,
         question: S`How many points will they share?`,
         figure: { widget: 'algebra.lines-system', params: { m1: 1, b1: -2, m2: -0.5, b2: 2.5 }, controls: [], readout: false },
         answer: {
           kind: 'choice', keepOrder: true,
           options: [
-            { text: 'None', correct: true, feedback: S`Equal slopes and different intercepts give parallel lines.` },
+            { text: 'None', correct: true, feedback: S`The lines are equally steep, so the gap between them stays the same. Such lines are called <strong>parallel</strong>.` },
             { text: 'One', feedback: S`A shared point needs the lines to close in on each other. These keep the same gap.` },
-            { text: 'Infinitely many', feedback: S`That needs the same intercept too.` }
+            { text: 'Infinitely many', feedback: S`For that, both lines must also cross the $y$-axis at the same height.` }
           ]
         },
         then: { set: { m2: 1 }, animate: true },
@@ -821,7 +824,8 @@
       {
         type: 'check', id: 'eliminate',
         title: 'Eliminate y',
-        question: S`Solve $3x + 2y = 16$ and $5x - 2y = 8$. Add the equations.`,
+        body: S`Add the two left sides, and add the two right sides.`,
+        question: S`What do $3x + 2y = 16$ and $5x - 2y = 8$ give for $x$?`,
         answer: {
           kind: 'slots',
           template: '${0}x = {1}$, so $x = {2}$.',
@@ -838,10 +842,10 @@
       {
         type: 'discover', id: 'same',
         title: 'Infinitely many',
-        body: S`Now make the orange line lie exactly on top of the blue line $y = x - 2$.`,
+        body: S`Now make the red line lie exactly on top of the blue line $y = x - 2$.`,
         figure: { widget: 'algebra.lines-system', params: { m1: 1, b1: -2, m2: 0.5, b2: 1 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'same' }, prompt: S`Make a system with infinitely many solutions.` },
-        hint: S`Match the slope first, then slide the intercept.`,
+        hint: S`Turn the red line until it is as steep as the blue one. Then slide it up or down.`,
         reveal: S`When one equation is a multiple of the other, it adds no new information.`
       },
       {
@@ -853,7 +857,7 @@
           kind: 'choice',
           options: [
             { text: S`$x + y = 1$ and $2x + 2y = 5$`, correct: true, feedback: S`Doubling the first gives $2x + 2y = 2$, which contradicts $5$.` },
-            { text: S`$x + y = 1$ and $x - y = 5$`, feedback: S`The slopes differ, so there is one solution, $(3, -2)$.` },
+            { text: S`$x + y = 1$ and $x - y = 5$`, feedback: S`One line falls and the other climbs, so they cross once, at $(3, -2)$.` },
             { text: S`$x = 2$ and $y = 3$`, feedback: S`These cross once, at $(2, 3)$.` }
           ]
         },
@@ -863,12 +867,12 @@
       {
         type: 'derive', id: 'why-eliminate',
         title: 'Why adding is allowed',
-        body: S`Suppose $(x, y)$ satisfies both $E_1: a = b$ and $E_2: c = d$.`,
+        body: S`Suppose $(x, y)$ fits both equations. Call the two sides of the first equation $a$ and $b$, and the two sides of the second $c$ and $d$. Then $a = b$ and $c = d$.`,
         steps: [
-          { tex: S`a + c = b + c`, why: S`Add the same number $c$ to both sides of $E_1$.` },
+          { tex: S`a + c = b + c`, why: S`Add the same number $c$ to both sides of $a = b$.` },
           { tex: S`a + c = b + d`, why: S`Since $c = d$, swap $c$ for $d$ on the right.`, ask: S`What can replace $c$ on the right?` },
           { text: S`So every solution of the system also solves the sum.`, why: S`Nothing is lost.` },
-          { text: S`Keep $E_2$ too. From the sum and $E_2$ you can subtract and recover $E_1$, so nothing new appears.`, why: S`The new system has the same solutions.` }
+          { text: S`Keep the second equation too. Subtract it from the sum and the first equation comes back, so nothing new appears.`, why: S`The new system has the same solutions.` }
         ]
       },
       {
@@ -889,7 +893,7 @@
         points: [
           'Read a solution as the point where the two lines meet.',
           'Choose substitution when a variable is alone, and elimination when coefficients match or are opposites.',
-          'Recognize parallel lines and repeated equations from the slopes and intercepts.'
+          'Recognize parallel lines, which share no point, and repeated equations, which share every point.'
         ]
       }
     ]
@@ -902,7 +906,7 @@
       {
         type: 'discover', id: 'build-a-line',
         title: 'Build a line',
-        body: S`Make the line cross the $y$-axis at $-3$ and rise $2$ units for each unit to the right. The blue knob moves the crossing. The orange knob changes the rise.`,
+        body: S`Make the line cross the $y$-axis at $-3$ and rise $2$ units for each unit to the right. The blue knob moves the crossing. The red knob changes the rise.`,
         figure: { widget: 'lines.slope-intercept', params: { mode: 'form', drag: 'line', m: 0.5, b: 2, run: 2 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'build' }, prompt: S`Build $y = 2x - 3$.` },
         hint: 'Move the blue knob first. With a run of 2, how large must the rise be?',
@@ -911,7 +915,7 @@
       {
         type: 'idea', id: 'slope-form',
         title: 'Two numbers, one line',
-        body: S`<p>In $y = mx + b$, the number $b$ is the value at $x = 0$ and $m$ is the <strong>slope</strong>.</p><p>The slope is rise over run, $m = \dfrac{y_2 - y_1}{x_2 - x_1}$. On a line that is not vertical, any two points give the same ratio.</p>`
+        body: S`<p>In $y = mx + b$, the number $b$ is the height at $x = 0$, called the <strong>intercept</strong>, and $m$ is the <strong>slope</strong>.</p><p>The slope is rise over run. For two points $(x_1, y_1)$ and $(x_2, y_2)$ on the line, $m = \dfrac{y_2 - y_1}{x_2 - x_1}$. On a line that is not vertical, any two points give the same ratio.</p>`
       },
       {
         type: 'discover', id: 'same-ratio',
@@ -927,7 +931,7 @@
         question: S`What is the slope of the line through $(2, 7)$ and $(6, -1)$?`,
         answer: {
           kind: 'number', accept: [-2], verify: () => (-1 - 7) / (6 - 2),
-          feedback: { '2': S`The line falls from $7$ to $-1$, so the rise is negative.`, '-0.5': S`That is run over rise. Put the change in $y$ on top.` }
+          feedback: { '2': S`The line falls from $7$ to $-1$, so the rise is negative.`, '-1.5': S`From $7$ down to $-1$ is $8$ steps, because $-1 - 7 = -8$.`, '-0.5': S`That is run over rise. Put the change in $y$ on top.` }
         },
         reveal: S`$\dfrac{-1 - 7}{6 - 2} = \dfrac{-8}{4} = -2$. Keep the points in the same order on top and bottom.`
       },
@@ -951,7 +955,7 @@
       {
         type: 'check', id: 'from-point',
         title: 'Finish the equation',
-        question: S`A line has slope $3$ and passes through $(2, 1)$. Complete it.`,
+        question: S`A line has slope $3$ and passes through $(2, 1)$. Complete its equation.`,
         answer: {
           kind: 'slots',
           template: '$y = {0}x + ({1})$',
@@ -968,10 +972,10 @@
       {
         type: 'discover', id: 'right-angle',
         title: 'Cross at a right angle',
-        body: S`The orange line has slope $-\tfrac{1}{2}$. Turn the blue line until the two cross at a right angle.`,
+        body: S`The red line has slope $-\tfrac{1}{2}$. Turn the blue line until the two cross at a right angle.`,
         figure: { widget: 'algebra.lines-system', params: { m1: 1, b1: -1, m2: -0.5, b2: 2.5 }, controls: [], readout: true },
-        answer: { kind: 'manipulate', goal: { state: 'm1', near: 2, tolerance: 0.01 }, prompt: S`Turn the blue line so that it is perpendicular to the orange line.` },
-        reveal: S`The slope is $2$. Perpendicular non-vertical lines have slopes that multiply to $-1$, as $2 \cdot (-\tfrac{1}{2})$ does.`
+        answer: { kind: 'manipulate', goal: { state: 'm1', near: 2, tolerance: 0.01 }, prompt: S`Turn the blue line until it meets the red line at a right angle.` },
+        reveal: S`The slope is $2$. Lines that cross at a right angle are <strong>perpendicular</strong>. If neither is vertical, they have slopes that multiply to $-1$, as $2 \cdot (-\tfrac{1}{2})$ does.`
       },
       {
         type: 'define', id: 'slope-define',
@@ -1029,8 +1033,8 @@
       {
         type: 'discover', id: 'interval',
         title: 'Keep numbers close',
-        body: S`The shaded band shows every $x$ closer to a center than a limit. Drag the blue center and the orange limit until the band runs from $-1$ to $6$.`,
-        figure: { widget: 'algebra.absolute-distance', params: { a: 1, b: 2, x: 4, mode: 'less' }, controls: [], readout: true },
+        body: S`The green band on the number line holds every number whose distance from the center is less than the limit. Drag the blue center and the red limit until the band runs from $-1$ to $6$.`,
+        figure: { widget: 'algebra.absolute-distance', params: { a: 1, b: 2, x: 4, mode: 'less', showTest: false }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'interval' }, prompt: S`Make the solution $-1 < x < 6$.` },
         reveal: S`The center is the midpoint, $2.5$, and the limit is half the width, $3.5$: $|x - 2.5| < 3.5$.`
       },
@@ -1060,15 +1064,15 @@
       {
         type: 'predict', id: 'farther',
         title: 'Flip the question',
-        body: S`The band now shows $|x - 1| < 3$.`,
-        question: S`What will "farther than $3$" look like?`,
-        figure: { widget: 'algebra.absolute-distance', params: { a: 1, b: 3, x: 5, mode: 'less' }, controls: [], readout: false },
+        body: S`The green band shows $|x - 1| < 3$: every number closer than $3$ units to the center $1$.`,
+        question: S`Where are the numbers farther than $3$ units from the center $1$?`,
+        figure: { widget: 'algebra.absolute-distance', params: { a: 1, b: 3, x: 5, mode: 'less', showTest: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
-            { text: 'Two rays that point away from each other', correct: true, feedback: S`$x < -2$ or $x > 4$.` },
-            { text: 'One band between the same ends', feedback: S`Numbers between the ends are closer than $3$.` },
-            { text: 'A single point', feedback: S`Many numbers lie farther than $3$ away.` }
+            { text: 'On both sides, outside the band', correct: true, feedback: S`$x < -2$ or $x > 4$. Each part goes on without end in one direction and is called a <strong>ray</strong>.` },
+            { text: 'Only to the right of the band', feedback: S`Distance counts both ways. The number $-5$ is $6$ units from $1$.` },
+            { text: 'Inside the band', feedback: S`Numbers between the ends are closer than $3$ units.` }
           ]
         },
         then: { set: { mode: 'greater' }, animate: true },

@@ -12,7 +12,7 @@
       {
         type: 'discover', id: 'double',
         title: 'Double the square',
-        body: S`The map $w = z^2$ bends a grid. Drag $z$ and watch the square at it. The $w$ plane is drawn at half scale, so trust the quotients: $3 + 4i$ has length $5$, and tiny sides grow $5$ times.`,
+        body: S`Drag $z$. The map $w = z^2$ carries its square to the lower grid, drawn at half scale. Each quotient below is the change in $w$ divided by a tiny step in $z$. A quotient of $3 + 4i$ has length $5$, so that step grows $5$ times.`,
         figure: { widget: 'field.conformal', params: { map: 'square', x: 1.1, y: 0.5 }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'stretch-two' }, prompt: S`Find a point where tiny sides come out twice as long.` },
         reveal: S`Every point at distance $1$ from the origin works. A tiny square there doubles its sides, may turn, and keeps its right angles. The square you see is large enough to bend a little.`
@@ -153,7 +153,7 @@
       {
         type: 'discover', id: 'cancel',
         title: 'Catch two, get zero',
-        body: S`Walk the loop and a running total of $\oint f\,dz$ builds up. Each cross is a point where $f$ blows up. Drag the loop and its size handle, and compare the total with the labels on the crosses inside.`,
+        body: S`Walk the loop and a running total of $\oint f\,dz$ builds up. Each cross is a pole, a point where $f$ blows up. Drag the loop and its size handle, and compare the total with the labels on the crosses inside.`,
         figure: { widget: 'field.contour-poles', params: { fn: 'three', cx: -1.7, cy: -0.1, r: 1, turn: 1 }, controls: ['walk'] },
         answer: { kind: 'manipulate', goal: { named: 'cancel' }, prompt: 'Enclose two crosses and still bring the total back to zero.' },
         reveal: S`Each enclosed cross adds its label times $2\pi i$, and $1$ and $-1$ cancel. A zero total does not mean the inside is free of trouble.`
@@ -199,7 +199,7 @@
         title: 'A louder blow-up',
         body: S`$1/z^2$ blows up faster than $1/z$. Drag the loop around the origin and read the total.`,
         figure: { widget: 'field.contour-poles', params: { fn: 'double', cx: -1.7, cy: -0.1, r: 1, turn: 1 }, controls: ['walk'] },
-        answer: { kind: 'manipulate', goal: { named: 'double-zero' }, prompt: 'Enclose the singularity.' },
+        answer: { kind: 'manipulate', goal: { named: 'double-zero' }, prompt: 'Enclose the pole.' },
         reveal: S`The total is $0$, because $1/z^2$ has no $1/z$ term. How fast a function blows up does not set its residue.`
       },
       {
@@ -298,7 +298,7 @@
         type: 'discover', id: 'steady',
         title: 'Hold the swing steady',
         body: S`The plane holds two marks, mirror images of each other. The curve is the signal in time that they describe. Drag the upper mark and watch the curve.`,
-        figure: { widget: 'field.laplace-poles', params: { sigma: -0.6, omega: 3, drive: 'push' }, controls: [] },
+        figure: { widget: 'field.laplace-poles', params: { sigma: -0.6, omega: 3, drive: 'push', sides: false }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'swing' }, prompt: 'Make the swing keep the same height forever.' },
         reveal: S`Both marks sit on the vertical axis. Left of it the swing fades. The distance from the horizontal axis sets how fast the signal swings.`
       },
@@ -307,8 +307,8 @@
         title: 'Step to the right',
         body: S`Soon both marks move to the right of the vertical axis, to real part $+0.4$. They stay $3$ units from the horizontal axis.`,
         question: 'What will the signal do?',
-        figure: { widget: 'field.laplace-poles', params: { sigma: 0, omega: 3, drive: 'push' }, controls: [] },
-        then: { set: { sigma: 0.4 }, animate: 'glide' },
+        figure: { widget: 'field.laplace-poles', params: { sigma: 0, omega: 3, drive: 'push', sides: false }, controls: [] },
+        then: { set: { sigma: 0.4, sides: true }, animate: 'glide' },
         answer: {
           kind: 'choice',
           options: [
@@ -508,7 +508,8 @@
         type: 'check', id: 'best-cut',
         title: 'Stop in time',
         body: S`The integrand of $\int_0^\infty e^{-\lambda x}/(1+x)\,dx$ peaks at its end, $x = 0$. Expanding $1/(1+x)$ gives the terms $\pm n!/\lambda^{n+1}$. Here $\lambda = 8$. More terms help only for a while.`,
-        figure: { widget: 'field.saddle', params: { mode: 'end', rate: 8, terms: 1 }, controls: [] },
+        figure: { widget: 'field.saddle', params: { mode: 'end', rate: 8, terms: 1, mark: false }, controls: [] },
+        then: { set: { mark: true } },
         answer: { kind: 'manipulate', goal: { named: 'best-cut' }, prompt: 'Keep the number of terms with the smallest error.' },
         hint: S`Drag the point on the graph of errors to its lowest place.`,
         reveal: S`Eight terms leave an error near $0.1\%$ of the integral. The terms $n!/\lambda^{n+1}$ shrink while $n < \lambda$ and grow afterwards, so the full series diverges.`
@@ -595,7 +596,7 @@
       {
         type: 'check', id: 'drum-zero',
         title: 'Find the drum rim',
-        body: S`A round drum's symmetric shapes follow $J_0(kr)$, a wave that fades as it spreads. The rim cannot move, so the curve must be $0$ there. Slide the point along the curve.`,
+        body: S`A round drum skin vibrates. At distance $r$ from its center, the height of a symmetric shape follows $J_0(kr)$ with a constant $k$: a wave that fades as it spreads. The rim cannot move, so the curve must be $0$ there. Slide the point along the curve.`,
         figure: { widget: 'field.special-functions', params: { kind: 'bessel', look: 'graph', n: 0, r: 1 }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'first-zero' }, prompt: S`Move to the first zero of $J_0$.` },
         reveal: S`The first zero is near $2.405$. The lowest note of a drum of radius $R$ has $kR = 2.405$, so its wave number is $k = 2.405/R$.`
@@ -764,7 +765,7 @@
         type: 'check', id: 'smooth',
         title: 'Smooth it from inside',
         body: S`The northern half of the surface is held at $1$ and the southern half at $-1$. Nothing inside is a source. The ring marks where you read the potential. Drag it.`,
-        figure: { widget: 'field.sphere-modes', params: { shape: 'halves', r: 0.9 }, controls: [] },
+        figure: { widget: 'field.sphere-modes', params: { shape: 'halves', r: 0.9, compare: true }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'smooth' }, prompt: S`Move inward until mode $3$ is below $5\%$ of mode $1$.` },
         hint: S`Inside, mode $\ell$ shrinks like $(r/R)^\ell$, so mode $3$ loses two more powers than mode $1$.`,
         reveal: S`On the surface mode $3$ has $7/12$ of the size of mode $1$. Inside it loses an extra $(r/R)^2$, so you need $r < 0.29R$. The jump at the equator has become a smooth tilt.`
@@ -835,7 +836,7 @@
       {
         type: 'discover', id: 'one-percent',
         title: 'Find where it slips',
-        body: S`The school formula $T_0 = 2\pi\sqrt{L/g}$ ignores how far the pendulum swings. Release it at different angles and compare with the true period.`,
+        body: S`A pendulum's period is its time to swing there and back. The school formula $T_0 = 2\pi\sqrt{L/g}$ uses its length $L$ and gravity $g$, and ignores how far it swings. Release it at different angles and compare with the true period.`,
         figure: { widget: 'field.pendulum-period', params: { amp: 60, length: 1 }, controls: ['amp'] },
         answer: { kind: 'manipulate', goal: { named: 'one-percent' }, prompt: S`Find where the formula is off by $1\%$.` },
         reveal: S`Near $23^\circ$ the true period is already $1\%$ longer. The formula is a small-angle limit.`
@@ -920,7 +921,7 @@
           solution: [S`$z^n$`, S`$\dfrac{1}{1-z}$`],
           feedback: {
             [S`0:$\dfrac{z^n}{n!}$`]: S`$(1)_n = n!$, which cancels the $n!$ below.`,
-            [S`1:$e^z$`]: S`The exponential has $n!$ in the denominator. Here it cancelled.`
+            [S`1:$e^z$`]: S`The exponential has $n!$ in the denominator. Here it canceled.`
           }
         },
         reveal: S`$\,{}_2F_1(1,b;b;z) = 1/(1-z)$, for $|z| < 1$. A named function should reduce to ones you know.`

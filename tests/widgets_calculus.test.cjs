@@ -192,6 +192,25 @@ test('Taylor polynomials settle inside the radius of convergence and never beyon
   near(state('taylor', { fn: 'runge', n: 1, a: 1 }).newest, -0.5);
 });
 
+test('a figure that hides a letter, a wall, or a verdict hides it from the description too', () => {
+  const say = (id, patch) => get(id).describe(state(id, patch));
+  const shown = (id, patch) => get(id).readout.filter(r => !r.show || r.show(state(id, patch))).map(r => r.label).join(', ');
+  assert.match(say('limit-window'), /around L = 3\.00 /);
+  assert.match(say('limit-window', { letters: 'none' }), /around height 3\.00 .* from height 3\.00\./);
+  assert.equal(shown('limit-window', { letters: 'none' }), 'Band, Column, Curve in the column');
+  assert.equal(shown('limit-window'), '$\\varepsilon$, $\\delta$, Curve in the column');
+  assert.match(say('taylor', { fn: 'log' }), /radius of convergence is 1\.00\./);
+  assert.ok(!/radius/i.test(say('taylor', { fn: 'log', showRadius: false }) + shown('taylor', { fn: 'log', showRadius: false })));
+  assert.equal(get('interval-halving').params.verdict.default, true);
+  const [parts, solid] = [{ fn: 'log', share: 0.41 }, { region: 'ring', method: 'shell', t: 0.5 }];
+  assert.match(say('parts-rectangle', parts), /up to x = 2\.72: 1\.00/);
+  assert.match(say('parts-rectangle', { ...parts, amounts: false }), /up to x = 2\.72\. The part to the left/);
+  assert.equal(shown('parts-rectangle', { ...parts, amounts: false }), '$x$, Rectangle $uv$');
+  assert.match(say('washer', solid), / of 8\.38\.$/);
+  assert.match(say('washer', { ...solid, amounts: false }), /Its area is 6\.28\.$/);
+  assert.equal(shown('washer', { ...solid, amounts: false }), 'Area of the slice');
+});
+
 test('bounds on the partial sums always contain the limit', () => {
   for (let n = 1; n <= 40; n++) {
     [{ series: 'alternating' }, { series: 'squares' }, { series: 'geometric', r: 0.8 }, { series: 'geometric', r: -0.7 }].forEach(patch => {

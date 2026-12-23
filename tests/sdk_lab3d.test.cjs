@@ -594,6 +594,12 @@ test('the labs register and describe every preset in words', () => {
   });
 });
 
+test('a card without the target b does not speak of it', () => {
+  const def = lab('lab.subspaces');
+  assert.match(def.describe(stateOf(def)), /The target/);
+  assert.doesNotMatch(def.describe(stateOf(def, { target: false })), /target/);
+});
+
 test('each goal can be reached and stays unmet elsewhere', () => {
   const cases = [
     ['lab.solids-explorer', 'net', { unfold: 1 }, {}],

@@ -5,6 +5,10 @@
   const S = String.raw;
   const register = (topicId, spec) => window.LessonLibrary.register('landau-analytical-mechanics', topicId, spec);
 
+  /* Still drawings. They take the text color, so both themes work. */
+  const still = (label, height, inner) => ({ html: `<svg viewBox="0 0 320 ${height}" role="img" aria-label="${label}" style="display:block;width:100%;max-width:440px;height:auto;margin:0 auto" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" font-size="15" font-weight="600">${inner}</svg>` });
+  const word = (x, y, text) => `<text x="${x}" y="${y}" fill="currentColor" stroke="none" text-anchor="middle">${text}</text>`;
+
   register('constraints-rolling', {
     objective: S`Use the rolling condition to reduce a model, and say when friction can no longer enforce it.`,
     minutes: 8,
@@ -112,7 +116,7 @@
         title: 'Fill in the kinetic energy',
         body: S`Both bodies roll with speed $v$. A thin hoop has $\beta = 1$. A solid ball has $\beta = \tfrac25$.`,
         question: 'Place the coefficients.',
-        figure: { widget: 'mech.rolling', params: { mode: 'race', hub: 0.9 }, controls: [], readout: false, locked: true },
+        figure: still('A thin hoop and a solid ball of equal size roll to the right on level ground, both with speed v.', 128, '<path d="M14 98H306"/><circle cx="82" cy="62" r="33" stroke-width="5"/><circle cx="222" cy="62" r="35" fill="currentColor" fill-opacity="0.22"/><path d="M82 62H140M131 56L140 62L131 68M222 62H280M271 56L280 62L271 68"/>' + word(150, 67, 'v') + word(290, 67, 'v') + word(82, 119, 'hoop') + word(222, 119, 'solid ball')),
         answer: {
           kind: 'slots',
           template: S`Hoop: $T =$ {0} $Mv^2$. Solid ball: $T =$ {1} $Mv^2$.`,
@@ -132,8 +136,8 @@
         claim: 'A wheel on a fixed incline always rolls without slipping.',
         title: 'Steepen the ramp',
         body: S`Rolling needs friction $f = Mg\sin\alpha\,\beta/(1+\beta)$, and friction is at most $\mu Mg\cos\alpha$. Take a disk, $\beta = \tfrac12$, with $\mu = 0.2$.`,
-        figure: { widget: 'mech.rolling', params: { mode: 'race', hub: 0.7 }, controls: [], readout: false, locked: true },
-        question: 'What is the steepest slope, in degrees, on which it can still roll?',
+        figure: still('A disk rolls down a slope of angle alpha. Its weight Mg points straight down, and the friction f at the contact point pushes up the slope.', 156, '<path d="M40 35L290 140H40Z"/><path d="M250 140A40 40 0 0 1 253.1 124.5" stroke-width="2"/><circle cx="155.8" cy="53.3" r="26.5"/><circle cx="155.8" cy="53.3" r="3.5" fill="currentColor" stroke="none"/><path d="M155.8 53.3V118M149.8 109L155.8 118L161.8 109M142.3 85.6L99 67.4M104.9 76.6L99 67.4L109.6 65.5"/>' + word(238, 134, 'α') + word(178, 118, 'Mg') + word(108, 94, 'f')),
+        question: 'What is the steepest slope, in degrees, on which the disk can still roll?',
         answer: {
           kind: 'number', accept: [31], tolerance: 0.5, unit: 'degrees', verify: () => Math.atan(0.2 * 1.5 / 0.5) * 180 / Math.PI,
           feedback: {
@@ -184,7 +188,7 @@
       {
         type: 'predict', id: 'lopsided',
         title: 'Lift one ball',
-        body: S`Two balls on light rods turn about a vertical axle. Now the first ball moves up and its partner moves down.`,
+        body: S`Two balls on light rods turn about a vertical axle. Now the ball on the right moves up and its partner moves down.`,
         question: S`Where will the angular momentum $\mathbf L$ point?`,
         figure: { widget: 'lab.inertia', params: { ax: 1, az: 0 }, controls: [], readout: false },
         then: { set: { az: 0.7 }, animate: 'glide' },
@@ -209,7 +213,7 @@
       {
         type: 'discover', id: 'kept',
         title: 'Find a parallel direction',
-        body: S`Read this matrix as an inertia tensor, the probe $\mathbf v$ as $\boldsymbol\omega$, and its image as $\mathbf L$. Turn $\mathbf v$.`,
+        body: S`Read the matrix $A$ as an inertia tensor. Then the blue arrow $\mathbf v$ is the spin $\boldsymbol\omega$, and the red arrow $A\mathbf v$ is $\mathbf L$. Turn $\mathbf v$.`,
         figure: { widget: 'linear.eigen-2d', params: { a: 2, b: 1, c: 1, d: 2, theta: 12, showPlot: false }, controls: ['theta'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'align' }, prompt: S`Make $\mathbf L$ parallel to $\boldsymbol\omega$.` },
         reveal: S`Two perpendicular directions work. They are the principal axes of this tensor. Along each one $\mathbf L = I\boldsymbol\omega$, with one number $I$ for that axis.`
@@ -311,15 +315,15 @@
       {
         type: 'limits', id: 'sphere',
         title: 'Make all moments equal',
-        body: S`Now $I_1 = I_2 = I_3 = 2$. Here $\mathbf v$ stands for $\boldsymbol\omega$ and its image for $\mathbf L$.`,
+        body: S`Now $I_1 = I_2 = I_3 = 3$. Here the blue arrow $\mathbf v$ stands for $\boldsymbol\omega$, and the red arrow $A\mathbf v$ for $\mathbf L$.`,
         question: S`Which directions of $\boldsymbol\omega$ are principal?`,
-        figure: { widget: 'linear.eigen-2d', params: { a: 2, b: 0, c: 0, d: 2, theta: 25, showPlot: false }, controls: [], readout: false },
+        figure: { widget: 'linear.eigen-2d', params: { a: 3, b: 0, c: 0, d: 3, theta: 25, showPlot: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
-            { text: 'Every direction', correct: true, feedback: S`$\mathbf L = 2\boldsymbol\omega$ everywhere, so the cross product vanishes.` },
-            { text: 'Only the two coordinate axes', feedback: S`The probe at $25^\circ$ is on neither axis, and its image lies on the same line.` },
-            { text: 'No direction', feedback: S`The image never leaves the line of $\mathbf v$.` }
+            { text: 'Every direction', correct: true, feedback: S`$\mathbf L = 3\boldsymbol\omega$ everywhere, so the cross product vanishes.` },
+            { text: 'Only the two coordinate axes', feedback: S`The arrow $\mathbf v$ at $25^\circ$ is on neither axis, and $A\mathbf v$ lies on the same line.` },
+            { text: 'No direction', feedback: S`$A\mathbf v$ never leaves the line of $\mathbf v$.` }
           ]
         },
         reveal: S`The terms $(I_3 - I_2)\omega_2\omega_3$ vanish, and each equation becomes $I\dot\omega_i = \tau_i$. That is the familiar law for a fixed axis.`,
@@ -630,7 +634,7 @@
       {
         type: 'check', id: 'where',
         title: 'Follow the particle',
-        body: S`Use $m = 0.5$ kg, $p_0 = 3$ kg m/s, and $\beta = 2$ m.`,
+        body: S`The free particle keeps $\partial S/\partial p_0 = q - p_0t/m$ at a constant value $\beta$. Use $m = 0.5$ kg, $p_0 = 3$ kg m/s, and $\beta = 2$ m.`,
         question: S`Where is the particle at $t = 4$ s, in meters?`,
         answer: {
           kind: 'number', accept: [26], tolerance: 0, unit: 'm', verify: () => 2 + 3 * 4 / 0.5,
@@ -656,7 +660,7 @@
         type: 'limits', id: 'bottom',
         title: 'Shrink the orbit',
         body: S`Let the energy of an oscillator fall to zero.`,
-        question: 'What happens to the two new coordinates?',
+        question: S`What happens to its action $J$ and its angle $\theta$?`,
         answer: {
           kind: 'choice',
           options: [
@@ -712,7 +716,7 @@
       {
         type: 'discover', id: 'corner',
         title: 'Turn it through a corner',
-        body: S`A fixed center repels the particle with $V = \kappa/r$. Move the aim point until it leaves at right angles to its start.`,
+        body: S`A fixed center repels a particle, which has the potential energy $V = \kappa/r$ at distance $r$. Drag the blue point on the left until the particle leaves at right angles to its start.`,
         figure: { widget: 'mech.scattering', params: { b: 1.8, E: 2 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'right' }, prompt: 'Aim for a right-angle turn.' },
         reveal: S`The sideways offset without the force is the impact parameter $b$. Here $\kappa = 2$ J m and $E = 2$ J, and $b = 0.5$ m turns the path by $90^\circ$.`
@@ -737,7 +741,7 @@
       {
         type: 'idea', id: 'conserve',
         title: 'Two numbers stay fixed',
-        body: S`A central force has no torque about the center, so angular momentum $L = \mu v b$ is constant. Energy is constant too. Press Shoot and watch.`,
+        body: S`A central force has no torque about the center, so the angular momentum $L = \mu v b$ is constant. Here $\mu$ is the mass of the particle, and $v$ is its speed far away. Energy is constant too. Press Shoot and watch.`,
         figure: { widget: 'mech.scattering', params: { b: 1, E: 2 }, controls: ['clock'], readout: true }
       },
       {
@@ -786,7 +790,7 @@
       {
         type: 'discover', id: 'ninth',
         title: 'Throw back one ninth',
-        body: S`Of a beam of radius $3$ m, those aimed inside a small disk turn past $90^\circ$. Change the energy until the disk holds one ninth.`,
+        body: S`A beam of particles has radius $3$ m. Those aimed inside the small green disk turn past $90^\circ$. Change the energy until that disk holds one ninth of the beam.`,
         figure: { widget: 'mech.scattering', params: { b: 1.5, E: 2 }, controls: ['E'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'ninth' }, prompt: 'Throw back one ninth of the beam.' },
         reveal: S`One ninth of the area needs a disk of one third the radius, $1$ m. With $\kappa = 2$ J m that is $E = 1$ J.`
@@ -795,7 +799,7 @@
         type: 'check', id: 'back-area',
         title: 'Area that bounces back',
         body: S`Take $\kappa = 2$ J m and $E = 2$ J. Particles turn by more than $90^\circ$ when $b < \kappa/(2E)$.`,
-        question: S`What is that cross section, in $\mathrm{m^2}$?`,
+        question: S`What is the cross section for turning by more than $90^\circ$, in $\mathrm{m^2}$?`,
         figure: { widget: 'mech.scattering', params: { b: 0.5, E: 2 }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'number', accept: [0.785], tolerance: 0.005, unit: 'm²', verify: () => Math.PI * (2 / (2 * 2)) ** 2,
@@ -836,7 +840,7 @@
         claim: 'A total cross section is always a finite area.',
         title: 'Count the tiny deflections',
         body: S`For $\kappa/r$, the area that turns by more than $\chi_0$ is $\pi\,(\kappa/2E)^2\cot^2(\chi_0/2)$.`,
-        question: S`What happens as the smallest counted angle $\chi_0$ goes to zero?`,
+        question: S`What happens to this area as $\chi_0$, the smallest turn you count, goes to zero?`,
         figure: { widget: 'mech.scattering', params: { b: 2.8, E: 2 }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'choice',

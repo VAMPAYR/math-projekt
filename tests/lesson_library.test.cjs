@@ -68,6 +68,7 @@ test('the validator names structural mistakes precisely', () => {
 });
 
 test('the validator checks answers, not only their shape', () => {
+  reports((s, c) => { c[0].question = 'What is 60 degrees?'; }, /answer\.prompt.*cannot be answered/);
   reports((s, c) => { delete c[4].answer.options[1].feedback; }, /options\[1\].*feedback|feedback.*options\[1\]/);
   reports((s, c) => { c[4].answer.options[0].correct = false; }, /correct/);
   reports((s, c) => { c[6].answer.solution = ['6', '10']; }, /10/);

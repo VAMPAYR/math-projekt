@@ -12,12 +12,12 @@
 <h4>Existence comes first</h4>
 <p>A continuous function on a closed, bounded interval attains a maximum and a minimum. Drop a hypothesis and this can fail: $f(x)=x$ on $(0,1)$ has neither, and $f(x)=1/x$ on $(0,1]$ has no maximum.</p>
 <h4>One full line of reasoning</h4>
-<p>An open box has a square base of side $x$ metres and volume $32$ cubic metres. Which shape uses the least material? The height is $32/x^2$, so the area is $S(x)=x^2+128/x$ for $x > 0$. Then $S'(x)=2x-128/x^2$, which is zero only when $x^3=64$, so $x=4$. The derivative is negative before $4$ and positive after it, so $S(4)=48$ square metres is the absolute minimum. The height is $2$ metres.</p>
+<p>An open box has a square base of side $x$ meters and volume $32$ cubic meters. Which shape uses the least material? The height is $32/x^2$, so the area is $S(x)=x^2+128/x$ for $x > 0$. Then $S'(x)=2x-128/x^2$, which is zero only when $x^3=64$, so $x=4$. The derivative is negative before $4$ and positive after it, so $S(4)=48$ square meters is the absolute minimum. The height is $2$ meters.</p>
 <h4>Checks</h4>
 <ul>
 <li>Limits: $S$ grows without bound as $x\to0^+$ and as $x\to\infty$, so a minimum must lie between.</li>
-<li>Units: each term of $S$ is an area once $128$ carries cubic metres.</li>
-<li>Neighbours: $S(3.9)$ and $S(4.1)$ should both exceed $48$.</li>
+<li>Units: each term of $S$ is an area once $128$ carries cubic meters.</li>
+<li>Neighbors: $S(3.9)$ and $S(4.1)$ should both exceed $48$.</li>
 </ul>
 <h4>Why the sign of the derivative gives the shape</h4>
 <p>The mean value theorem says that for a differentiable $f$, the change $f(b)-f(a)$ equals $f'(c)(b-a)$ for some $c$ between them. If $f' > 0$ on an interval, every such change over $b > a$ is positive. This turns information about single points into a statement about the whole interval. It needs an interval: $-1/x$ has positive derivative on both sides of $0$ but falls from $1$ to $-1$ across the gap.</p>`
@@ -35,7 +35,7 @@
 <h4>Checks</h4>
 <p>Differentiate an antiderivative to recover the integrand. Test the sign and size of a definite result: a positive integrand over an increasing interval needs a positive answer. Equal limits must give zero, and swapping limits must change the sign.</p>
 <h4>Accumulation in context</h4>
-<p>The same statement reads as physics. If $v(t)$ is velocity, then $\int_a^b v(t)\,dt$ is the change in position, or displacement. Distance travelled needs $\int_a^b|v(t)|\,dt$, because motion backward would otherwise cancel motion forward. The units multiply: metres per second times seconds gives metres.</p>`,
+<p>The same statement reads as physics. If $v(t)$ is velocity, then $\int_a^b v(t)\,dt$ is the change in position, or displacement. Distance traveled needs $\int_a^b|v(t)|\,dt$, because motion backward would otherwise cancel motion forward. The units multiply: meters per second times seconds gives meters.</p>`,
     'derivatives-rules': String.raw`
 <h4>Where the product rule comes from</h4>
 <p>A derivative measures the change in output per unit change in input, in the limit of small changes. Think of $fg$ as the area of a rectangle and split the change into two parts:</p>
@@ -91,7 +91,7 @@
 <h4>Slope and length</h4>
 <p>If $x'(t)\ne0$, then $t$ can be recovered from $x$ near that point, and the chain rule $y'(t)=\frac{dy}{dx}x'(t)$ gives</p>
 <p>$$\frac{dy}{dx}=\frac{y'(t)}{x'(t)}.$$</p>
-<p>A short piece of the curve is nearly a straight segment with legs $x'\,dt$ and $y'\,dt$. Pythagoras and addition give the length $\int_\alpha^\beta\sqrt{x'(t)^2+y'(t)^2}\,dt$. This needs continuous derivatives. It measures distance travelled, so a path traced twice counts twice.</p>
+<p>A short piece of the curve is nearly a straight segment with legs $x'\,dt$ and $y'\,dt$. Pythagoras and addition give the length $\int_\alpha^\beta\sqrt{x'(t)^2+y'(t)^2}\,dt$. This needs continuous derivatives. It measures distance traveled, so a path traced twice counts twice.</p>
 <p>When $x'=0$ and $y'\ne0$, the tangent is vertical. When both vanish, the formula decides nothing and the curve may have a corner or cusp.</p>
 <h4>Polar coordinates and area</h4>
 <p>Set $x=r\cos\theta$ and $y=r\sin\theta$. A thin angular slice is nearly a circular sector with area $\tfrac12r^2\,d\theta$. Summing gives</p>
@@ -183,14 +183,14 @@
 <p>A moving point has a position $\vec r(t)$ at each time. How fast does it move, in which direction, and how is that changing?</p>
 <h4>Why components work</h4>
 <p>The velocity is the limit of displacement over elapsed time, $\vec r\,\prime(t)=\lim_{h\to0}\frac{\vec r(t+h)-\vec r(t)}{h}$. Vector subtraction and scaling act on each component separately, so a vector limit exists exactly when every component limit exists. As $h$ shrinks, the chord from one position to the next turns into the tangent direction.</p>
-<p>Speed is the length $|\vec r\,\prime(t)|$. Distance travelled is $\int_a^b|\vec r\,\prime(t)|\,dt$, while displacement is $\vec r(b)-\vec r(a)$. A full lap has zero displacement and positive distance.</p>
+<p>Speed is the length $|\vec r\,\prime(t)|$. Distance traveled is $\int_a^b|\vec r\,\prime(t)|\,dt$, while displacement is $\vec r(b)-\vec r(a)$. A full lap has zero displacement and positive distance.</p>
 <h4>Acceleration can turn without speeding up</h4>
-<p>Differentiate speed squared: $\frac{d}{dt}(\vec v\cdot\vec v)=2\,\vec v\cdot\vec a$. If speed is constant, then $\vec a$ is perpendicular to $\vec v$ or is zero. For circular motion $\vec r=\langle R\cos\omega t,R\sin\omega t\rangle$, the acceleration is $-\omega^2\vec r$. It points to the centre with size $v^2/R$.</p>
+<p>Differentiate speed squared: $\frac{d}{dt}(\vec v\cdot\vec v)=2\,\vec v\cdot\vec a$. If speed is constant, then $\vec a$ is perpendicular to $\vec v$ or is zero. For circular motion $\vec r=\langle R\cos\omega t,R\sin\omega t\rangle$, the acceleration is $-\omega^2\vec r$. It points to the center with size $v^2/R$.</p>
 <p>A tangent direction needs $\vec r\,\prime\ne\vec 0$. The curve $\langle t^2,t^3\rangle$ has smooth components, yet its velocity vanishes at $t=0$ and the path has a cusp.</p>
 <h4>One full line of reasoning</h4>
-<p>A ball leaves the ground at $20$ metres per second, $30$ degrees above horizontal. Ignore air resistance, so $\vec a=\langle0,-9.8\rangle$. Integrate once and use the initial velocity:</p>
+<p>A ball leaves the ground at $20$ meters per second, $30$ degrees above horizontal. Ignore air resistance, so $\vec a=\langle0,-9.8\rangle$. Integrate once and use the initial velocity:</p>
 <p>$$\vec v=\langle 10\sqrt3,\;10-9.8t\rangle.$$</p>
-<p>Integrate again from the origin: $\vec r=\langle 10\sqrt3\,t,\;10t-4.9t^2\rangle$. The ball lands when $t=10/4.9\approx2.04$ seconds, at a range of about $35.3$ metres. Its highest point is at $t=10/9.8$, about $5.10$ metres up.</p>
+<p>Integrate again from the origin: $\vec r=\langle 10\sqrt3\,t,\;10t-4.9t^2\rangle$. The ball lands when $t=10/4.9\approx2.04$ seconds, at a range of about $35.3$ meters. Its highest point is at $t=10/9.8$, about $5.10$ meters up.</p>
 <h4>Checks</h4>
 <ul>
 <li>Each integration adds a constant vector. Confirm both initial conditions.</li>
@@ -215,7 +215,7 @@
 <h4>One full line of reasoning</h4>
 <p>Take $\vec F=\langle y,x\rangle$ from $(0,0)$ to $(1,2)$. Since $\vec F=\nabla(xy)$, the value is $1\cdot2-0=2$.</p>
 <h4>Checks</h4>
-<p>Compute it on two paths. On the line $\langle t,2t\rangle$ the integrand is $4t$. On the parabola $\langle t,2t^2\rangle$ it is $6t^2$. Both integrate to $2$ on $[0,1]$. Force in newtons times distance in metres gives joules.</p>
+<p>Compute it on two paths. On the line $\langle t,2t\rangle$ the integrand is $4t$. On the parabola $\langle t,2t^2\rangle$ it is $6t^2$. Both integrate to $2$ on $[0,1]$. Force in newtons times distance in meters gives joules.</p>
 <h4>Circulation</h4>
 <p>Take $\vec F=\langle -y,x\rangle$ counterclockwise on the unit circle. With $\vec r=\langle\cos t,\sin t\rangle$, the field and velocity are equal, so the integrand is $1$ and the integral is $2\pi$. A nonzero loop integral shows that no potential exists. A zero result on one loop proves nothing.</p>
 <p>The integral $\int_C f\,ds$ along arc length is different. It adds a scalar, such as density, and does not change sign when you reverse the path.</p>`
@@ -278,7 +278,7 @@
 <p>The slope $0.9$ is the difference in predicted $y$ between cases one unit apart in $x$, in $y$ units per $x$ unit. It does not say that changing one case's $x$ would change its $y$. The slope also equals $r\,s_y/s_x$, so $r$ and $b$ share a sign but measure different things. A steep line can have weak correlation.</p>
 <p>Plot residuals against $x$. A curve suggests that a straight line is the wrong form. A widening fan suggests unequal spread. Standard inference about the slope assumes these patterns are absent and that observations are independent.</p>`,
     'descriptive-statistics': String.raw`
-<h4>Why there are two centres</h4>
+<h4>Why there are two centers</h4>
 <p>A summary replaces many values with one. Which one depends on how you count misses. The mean makes $\sum(x_i-c)^2$ as small as possible: the derivative is zero when $\sum(x_i-c)=0$. The median makes $\sum|x_i-c|$ as small as possible: moving past it brings you closer to fewer values and farther from more. Squaring gives distant values much more weight.</p>
 <h4>Why standard deviation divides by n minus 1</h4>
 <p>The sample variance is $s^2=\frac{1}{n-1}\sum(x_i-\bar x)^2$. The deviations are measured from the sample's own mean, which sits closer to the data than the population mean does. Dividing by $n-1$ corrects the average shortfall for independent random samples. It needs $n\ge2$. If the data are the whole population, divide by $n$.</p>
@@ -287,12 +287,12 @@
 <h4>Checks</h4>
 <ul>
 <li>Deviations from the mean sum to zero.</li>
-<li>Adding a constant shifts the centre and leaves spread unchanged.</li>
+<li>Adding a constant shifts the center and leaves spread unchanged.</li>
 <li>Multiplying by $k$ multiplies $s$ by $|k|$, and $s$ keeps the units of the data.</li>
 </ul>
 <h4>Quartiles and displays</h4>
 <p>The interquartile range is the upper quartile minus the lower quartile. Software uses slightly different quartile rules, so small samples can give different answers. State the rule when it matters.</p>
-<p>A histogram shows shape, but the choice of bin width can hide or invent clusters. Try two widths. A box plot compares centres and spreads compactly, yet it cannot show two peaks. In a right skewed set the mean often exceeds the median, as here, but this is a tendency and not a theorem, so look at the data.</p>`
+<p>A histogram shows shape, but the choice of bin width can hide or invent clusters. Try two widths. A box plot compares centers and spreads compactly, yet it cannot show two peaks. In a right skewed set the mean often exceeds the median, as here, but this is a tendency and not a theorem, so look at the data.</p>`
   });
 
   teach('landau-math', {
@@ -397,13 +397,13 @@
 <p>$$[\ell(\ell+1)-m(m+1)]\int_{-1}^{1}P_\ell P_m\,dx=0.$$</p>
 <p>For distinct nonnegative orders the bracket is nonzero. The norm is $\int_{-1}^1P_\ell^2\,dx=2/(2\ell+1)$, which explains the factor in the coefficient formula.</p>
 <h4>Choosing the radial part</h4>
-<p>An axisymmetric solution of Laplace's equation combines terms $(A_\ell r^\ell+B_\ell r^{-\ell-1})P_\ell(\cos\theta)$. Inside a ball, a finite value at the centre removes $B_\ell$. Outside, decay at infinity removes $A_\ell$.</p>
+<p>An axisymmetric solution of Laplace's equation combines terms $(A_\ell r^\ell+B_\ell r^{-\ell-1})P_\ell(\cos\theta)$. Inside a ball, a finite value at the center removes $B_\ell$. Outside, decay at infinity removes $A_\ell$.</p>
 <h4>One full line of reasoning</h4>
 <p>Let the potential on a sphere of radius $R$ be $\cos^2\theta$, in chosen units. Since $x^2=\tfrac13+\tfrac23P_2(x)$, only two modes occur. Inside,</p>
 <p>$$V=\frac13+\frac23\left(\frac rR\right)^2P_2(\cos\theta).$$</p>
 <p>Outside, replace the factors by $R/r$ for $\ell=0$ and $(R/r)^3$ for $\ell=2$.</p>
 <h4>Checks</h4>
-<p>At $r=R$ the sum returns $\cos^2\theta$. At the centre $V=\tfrac13$, the average of $\cos^2\theta$ over the sphere, as the mean value property of harmonic functions requires.</p>
+<p>At $r=R$ the sum returns $\cos^2\theta$. At the center $V=\tfrac13$, the average of $\cos^2\theta$ over the sphere, as the mean value property of harmonic functions requires.</p>
 <h4>Where the polynomials come from</h4>
 <p>Separate Laplace's equation in spherical coordinates and set $x=\cos\theta$. A power series solution for a general separation constant misbehaves at $x=\pm1$, the two poles of the sphere. It stays finite at both only when the constant is $\ell(\ell+1)$ and the series stops. So regularity selects the integer orders.</p>
 <p>A recurrence builds them: $(\ell+1)P_{\ell+1}=(2\ell+1)xP_\ell-\ell P_{\ell-1}$. It gives $P_3=(5x^3-3x)/2$. Check that $P_3(1)=1$ and that $P_3$ is odd.</p>

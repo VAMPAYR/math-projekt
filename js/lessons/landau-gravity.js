@@ -87,8 +87,8 @@
       {
         type: 'check', id: 'iss',
         title: 'Weightless with gravity on',
-        body: S`At $400$ km altitude, the Earth's pull is $g\,(R/(R+h))^2$ with $R = 6371$ km and $g = 9.81\,\mathrm{m/s^2}$.`,
-        question: S`About what is it, in $\mathrm{m/s^2}$?`,
+        body: S`A space station circles the Earth at the altitude $h = 400$ km. The pull on each kilogram there is $g\,(R/(R+h))^2$, with $R = 6371$ km and $g = 9.81\,\mathrm{m/s^2}$.`,
+        question: S`About how strong is gravity at the station, in $\mathrm{m/s^2}$?`,
         answer: { kind: 'estimate', min: 0, max: 10, step: 0.1, value: 8.7, tolerance: 0.3, unit: 'm/s²', verify: () => 9.81 * (6371 / 6771) ** 2 },
         reveal: S`Gravity there is about $89$ percent of its surface value. Astronauts float because station and crew fall together.`
       },
@@ -96,7 +96,7 @@
         type: 'counterexample', id: 'tides',
         claim: 'Free fall removes every trace of gravity.',
         title: 'Two balls, ten meters apart',
-        body: S`Near Earth's surface, two balls $10$ m apart fall side by side for $10$ s down an airless shaft. Each falls toward the center, so $\ddot d = -g\,d/R$ with $R = 6.37\times10^6$ m.`,
+        body: S`Near the ground, two balls $10$ m apart fall side by side for $10$ s, without air. Each falls toward Earth's center, so the gap $d$ obeys $\ddot d = -g\,d/R$ with $R = 6.37\times10^6$ m.`,
         figure: { html: sketch('Two balls falling toward the center of the Earth along converging lines', ball(100, 25, 8) + ball(220, 25, 8) + arrow(103, 38, 132, 110) + arrow(217, 38, 188, 110) + '<path d="M100 25L220 25" stroke-dasharray="4 6"/><path d="M60 168Q160 120 260 168"/>' + word(160, 16, '10 m') + word(160, 163, 'Earth')) },
         question: 'By how much does the gap shrink, in millimeters?',
         answer: {
@@ -123,8 +123,8 @@
       {
         type: 'limits', id: 'small-lab',
         title: 'Shrink the laboratory',
-        body: S`Test $\ddot d = -g\,d/R$.`,
-        question: 'What happens to the tide if you halve the separation?',
+        body: S`The tide is the relative acceleration $\ddot d = -g\,d/R$ of two balls that fall a distance $d$ apart.`,
+        question: S`What happens to the tide if you halve the separation $d$?`,
         answer: {
           kind: 'choice',
           options: [
@@ -216,7 +216,7 @@
       {
         type: 'check', id: 'sort',
         title: 'Sort three pairs',
-        body: S`Use $c = 1$. Each pair is written as $(\Delta t, \Delta x)$.`,
+        body: S`Use $c = 1$. Each pair of events is written as $(\Delta t, \Delta x)$. Null is another word for lightlike.`,
         question: 'Name the separations.',
         answer: {
           kind: 'slots',
@@ -237,7 +237,7 @@
       {
         type: 'predict', id: 'order',
         title: 'Which came first?',
-        body: S`At rest, P follows O with $c\Delta t = 0.6$ m and $\Delta x = 1.6$ m. A rider passes O at $0.7c$, heading toward P.`,
+        body: S`For you, at rest, event P comes after event O, with $c\Delta t = 0.6$ m and $\Delta x = 1.6$ m. A rider passes O at $0.7c$, heading toward the place of P.`,
         question: 'For the rider, when does P happen?',
         figure: { widget: 'lab.light-cone', params: { x: 1.6, y: 0, ct: 0.6, beta: 0 }, controls: [], readout: false },
         then: { set: { beta: 0.7 }, animate: 'glide' },
@@ -332,7 +332,7 @@
       {
         type: 'check', id: 'polar',
         title: 'Slide past a post',
-        body: S`A puck slides straight at $2$ m/s across flat ice. Its nearest distance to a post is $4$ m. Around the post, a straight path obeys $\ddot r = r\dot\phi^2$.`,
+        body: S`A puck slides straight at $2$ m/s across flat ice. Its nearest distance to a post is $4$ m. Call the distance from the post to the puck $r$, and the direction angle of that line $\phi$. A straight path obeys $\ddot r = r\dot\phi^2$.`,
         figure: { html: sketch('A puck on a straight line above a post, four meters away at its nearest point', '<path d="M30 40H215"/><path d="M160 48V132" stroke-dasharray="4 6"/>' + ball(160, 40, 8) + arrow(215, 40, 270, 40) + ball(160, 140, 6) + word(182, 95, '4 m') + word(240, 25, '2 m/s') + word(160, 166, 'post')) },
         question: S`At the nearest point, what is $\ddot r$, in $\mathrm{m/s^2}$?`,
         answer: {
@@ -384,7 +384,7 @@
         symbol: S`$\ddot x^\mu + \Gamma^\mu_{\alpha\beta}\,\dot x^\alpha \dot x^\beta = 0$`,
         statement: S`A path whose tangent is carried along itself without turning. Dots are derivatives in $\lambda$; repeated indices are summed. That free bodies follow such paths is a separate law of physics.`,
         hypotheses: [
-          S`$\lambda$ is an affine parameter; a massive body may use proper time.`,
+          S`$\lambda$ is an affine parameter: it grows evenly along the path. A massive body may use its proper time.`,
           'For the law: no force other than gravity acts on the body.',
           'For the law: the body is too small to disturb the geometry.'
         ]
@@ -711,6 +711,7 @@
       {
         type: 'check', id: 'poisson',
         title: 'The source equation',
+        body: S`Matter has the mass density $\rho$, and $\Phi$ is its Newtonian potential.`,
         question: 'Fill in Poisson\'s equation for the potential.',
         answer: {
           kind: 'slots',
@@ -728,8 +729,8 @@
       {
         type: 'predict', id: 'far-light',
         title: 'Aim light farther out',
-        body: S`At aim $b = 9$, light turns $40^\circ$ near a black hole, while the weak-field rule $4GM/(bc^2)$ says $25.5^\circ$. Now $b$ doubles.`,
-        question: 'What happens to the gap between them?',
+        body: S`Aimed to miss a black hole by $b = 9\,GM/c^2$, light turns by $40^\circ$. The weak-field rule $4GM/(bc^2)$ says $25.5^\circ$. Now $b$ doubles.`,
+        question: 'What happens to the gap between the true angle and the rule?',
         figure: { widget: 'relativity.orbits', params: { what: 'light', b: 9 }, controls: [], readout: false },
         then: { set: { b: 18 }, animate: 'glide' },
         answer: {
@@ -746,9 +747,9 @@
         type: 'counterexample', id: 'light-half',
         claim: 'The Newtonian limit gives the right bending of light.',
         title: 'Light against string',
-        body: S`A tight string feels only the curved space. Find a bend of $10^\circ$ or more, with half as much for the string.`,
+        body: S`The yellow line is light. The blue line is a tight string, which feels only the curved space.`,
         figure: { widget: 'lab.curved-space', params: { rs: 0.3, closest: 1.6, string: true }, controls: ['closest'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'double' }, solution: { closest: 2.6 }, prompt: 'Move the ray until the condition holds.' },
+        answer: { kind: 'manipulate', goal: { named: 'double' }, solution: { closest: 2.6 }, prompt: S`Bend the light by $10^\circ$ or more, and the string by half as much.` },
         reveal: S`Light moves at $c$, so both the time and space parts of the metric matter. In weak fields each gives half of $4GM/(bc^2)$.`,
         drops: 'The slow-body assumption is essential. Light is never slow.'
       },
@@ -768,7 +769,7 @@
       {
         type: 'limits', id: 'constant',
         title: 'Shift the potential',
-        question: S`Add a constant to $\Phi$. What changes for a falling body?`,
+        question: S`Add a constant to $\Phi$ everywhere. What happens to a falling body?`,
         answer: {
           kind: 'choice',
           options: [
@@ -861,7 +862,7 @@
         title: 'Move the held clock closer',
         body: S`A rocket holds the clock ever nearer to $r = r_s$.`,
         question: 'What happens to its time, divided by that of the far clock?',
-        figure: { html: sketch('Clocks held at three distances from a black disk', ball(60, 85, 40) + ball(130, 85, 7) + ball(200, 85, 7) + ball(280, 85, 7) + word(60, 145, 'mass') + word(130, 115, 'near') + word(280, 115, 'far')) },
+        figure: { html: sketch('Clocks held at three distances from a solid disk, the mass', ball(60, 85, 40) + ball(130, 85, 7) + ball(200, 85, 7) + ball(280, 85, 7) + word(60, 145, 'mass') + word(130, 115, 'near') + word(280, 115, 'far')) },
         answer: {
           kind: 'choice',
           options: [

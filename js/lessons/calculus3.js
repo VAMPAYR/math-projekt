@@ -38,6 +38,7 @@
       {
         type: 'check', id: 'compute-cross',
         title: 'Compute a normal',
+        body: S`The components of $\mathbf{u}\times\mathbf{v}$ are $u_2v_3 - u_3v_2$, then $u_3v_1 - u_1v_3$, then $u_1v_2 - u_2v_1$. Each is a signed area made from the other two components.`,
         question: S`Fill in $\mathbf{u}\times\mathbf{v}$ for $\mathbf{u} = \langle 1, 2, 0\rangle$ and $\mathbf{v} = \langle 0, 1, 3\rangle$.`,
         answer: {
           kind: 'slots',
@@ -110,9 +111,9 @@
       {
         type: 'check', id: 'box-volume',
         title: 'Estimate a box',
-        body: S`A slanted box has edges $\langle 2,0,0\rangle$, $\langle 1,3,0\rangle$, and $\langle 1,1,2\rangle$.`,
+        body: S`A slanted box has edges $\mathbf{v} = \langle 2,0,0\rangle$, $\mathbf{w} = \langle 1,3,0\rangle$, and $\mathbf{u} = \langle 1,1,2\rangle$.`,
         question: 'What is its volume?',
-        figure: { widget: 'linear.matrix-grid', params: { a: 2, c: 0, b: 1, d: 3, showLetter: false, showMatrix: false, firstName: '\\mathbf{v}', secondName: '\\mathbf{w}' }, controls: [], readout: false, locked: true, caption: S`The base of the box, seen from above. The third edge climbs $2$.` },
+        figure: { widget: 'linear.matrix-grid', params: { a: 2, c: 0, b: 1, d: 3, ask: true, showLetter: false, showMatrix: false, firstName: '\\mathbf{v}', secondName: '\\mathbf{w}' }, controls: [], readout: false, locked: true, caption: S`The base of the box, seen from above. The edge $\mathbf{u}$ rises $2$ above it.` },
         answer: { kind: 'estimate', min: 0, max: 24, step: 1, value: 12, tolerance: 1, verify: () => 2 * 3 * 2 },
         reveal: S`The base is a parallelogram of area $2 \cdot 3 = 6$ on the floor. The height is the third component, $2$. Volume $6 \cdot 2 = 12$, whatever the lean.`
       },
@@ -145,7 +146,7 @@
         type: 'check', id: 'wrench',
         title: 'Turn a wrench',
         body: S`You push with $80$ N at the end of a $0.25$ m wrench, at $30^\circ$ to the handle. The turning effect is the torque $\mathbf{r}\times\mathbf{F}$.`,
-        question: 'How large is the torque, in newton metres?',
+        question: 'How large is the torque, in newton meters?',
         answer: {
           kind: 'number', accept: [10], tolerance: 0.01, unit: 'N·m',
           verify: () => 0.25 * 80 * Math.sin(Math.PI / 6),
@@ -176,7 +177,7 @@
       {
         type: 'discover', id: 'walk-level',
         title: 'Keep your height',
-        body: S`You stand on a hillside seen from above. Turn your heading with the slider and watch how steeply the ground rises.`,
+        body: S`You stand on a hillside seen from above. The blue line $\mathbf{u}$ is your heading. Turn it with the slider and watch how steeply the ground rises.`,
         figure: { widget: 'multi.gradient', params: { land: 'hills', x: -0.35, y: 0.95, angle: 155 }, controls: ['angle'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'level' }, prompt: 'Find a heading along which your height stays level.' },
         reveal: S`Your level heading runs along the contour line under your feet. The gradient arrow $\nabla f$ stands at a right angle to it and points straight uphill.`
@@ -290,7 +291,7 @@
         type: 'check', id: 'area-error',
         title: 'Errors in an area',
         body: S`You measure a sheet as $20 \pm 0.1$ cm by $10 \pm 0.1$ cm.`,
-        question: 'About how large can the error in its area be, in square centimetres?',
+        question: 'About how large can the error in its area be, in square centimeters?',
         answer: { kind: 'estimate', min: 0, max: 8, step: 0.1, value: 3, tolerance: 0.2, unit: 'cm²', verify: () => 10 * 0.1 + 20 * 0.1 },
         reveal: S`$dA = w\,dh + h\,dw$, so at most $20(0.1) + 10(0.1) = 3$ cm². The longer side multiplies the error in the shorter one.`
       },
@@ -331,7 +332,7 @@
       {
         type: 'discover', id: 'rates-tree',
         title: 'Two ways to feel time',
-        body: S`Time $t$ moves $x$ and $y$, and each of them moves $z$. Drag the knob on each link to set its rate.`,
+        body: S`Time $t$ moves $x$ and $y$, and each of them moves $z$. The label $\partial z/\partial x$ is the rate of $z$ when only $x$ moves. Drag the knob on each link to set its rate.`,
         figure: { widget: 'multi.chain-tree', params: { xt: 1.5, yt: 1, zx: 2, zy: -1 }, controls: ['pulse'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'six' }, prompt: S`Make $z$ change six times as fast as $t$.` },
         reveal: S`Along each branch the two rates multiply. The two branches then add.`
@@ -379,7 +380,7 @@
         type: 'check', id: 'can',
         title: 'A changing can',
         body: S`A can has radius $3$ cm, growing at $0.1$ cm/s, and height $10$ cm, shrinking at $0.2$ cm/s. Here $V = \pi r^2 h$.`,
-        question: 'Estimate the rate of change of the volume, in cubic centimetres per second.',
+        question: 'Estimate the rate of change of the volume, in cubic centimeters per second.',
         answer: { kind: 'estimate', min: -20, max: 20, step: 0.1, value: 13.2, tolerance: 1, unit: 'cm³/s', verify: () => Math.PI * (2 * 3 * 10 * 0.1 - 9 * 0.2) },
         reveal: S`$V_r = 2\pi rh = 60\pi$ and $V_h = \pi r^2 = 9\pi$. So $V' = 60\pi(0.1) - 9\pi(0.2) = 4.2\pi \approx 13.2$. The volume rises.`
       },
@@ -424,7 +425,7 @@
         title: 'Two inputs',
         body: S`Now $z = f(x,y)$ with $x = s + t$ and $y = st$. Hold $s$ fixed and change $t$.`,
         question: S`Complete $\partial z/\partial t$.`,
-        figure: { widget: 'multi.chain-tree', params: { xt: 1, yt: 2, zx: 1, zy: 1, held: true }, controls: [], readout: false, caption: S`The bars show one moment, when $s = 2$ and $f_x = f_y = 1$.` },
+        figure: { widget: 'multi.chain-tree', params: { xt: 1, yt: 2, zx: 1, zy: 1, held: true, bars: false }, controls: [], readout: false },
         answer: {
           kind: 'slots',
           template: S`$\dfrac{\partial z}{\partial t} = f_x \cdot {0} + f_y \cdot {1}$`,
@@ -515,7 +516,7 @@
         title: 'A block in space',
         body: S`This block is bounded by two spheres, two cones, and two half planes. It sits at distance $\rho = 1$.`,
         question: S`At distance $\rho = 2$ with the same steps, how many times as large is it?`,
-        figure: { widget: 'lab.spherical-element', params: { r: 1, phi: 70, d: 0.4 }, controls: [], readout: true },
+        figure: { widget: 'lab.spherical-element', params: { r: 1, phi: 70, d: 0.4, ask: true }, controls: [], readout: true },
         answer: {
           kind: 'choice',
           options: [
@@ -524,7 +525,7 @@
             { text: 'About eight times', feedback: S`The radial edge stays $d\rho$, so only two directions grow.` }
           ]
         },
-        then: { set: { r: 2 }, animate: 'glide' },
+        then: { set: { r: 2, ask: false }, animate: 'glide' },
         reveal: S`The volume grows like $\rho^2$.`
       },
       {
@@ -558,6 +559,7 @@
       {
         type: 'check', id: 'elements',
         title: 'Name the elements',
+        body: S`Cylindrical coordinates are polar coordinates $r$ and $\theta$ on the floor, plus a height $z$.`,
         question: 'Complete both volume elements.',
         answer: {
           kind: 'slots',
@@ -577,7 +579,7 @@
         title: 'Shrink the square',
         body: S`The polar map carries a square of the $(r,\theta)$ plane to a curved patch. The dashed parallelogram has area $|J|$ times the square.`,
         figure: { widget: 'multi.jacobian-map', params: { map: 'polar', u: 1.4, v: 0.5, h: 0.8 }, controls: ['h'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'settle' }, prompt: S`Bring the area ratio within $5$ percent of $|J|$.` },
+        answer: { kind: 'manipulate', goal: { named: 'settle' }, prompt: S`Bring “Patch ÷ square” within $5$ percent of $|J|$.` },
         reveal: S`A small square is stretched almost evenly, so its area grows by the factor $|J|$ at the corner. For the polar map $|J| = r$, the extra factor you already know.`
       },
       {
@@ -592,8 +594,8 @@
         type: 'check', id: 'ellipse',
         title: 'Area of an ellipse',
         body: S`The map $x = 2u$, $y = 3v$ carries the unit disk onto the region $\dfrac{x^2}{4} + \dfrac{y^2}{9} \le 1$.`,
-        question: 'About how large is its area?',
-        figure: { widget: 'linear.matrix-grid', params: { a: 2, b: 0, c: 0, d: 3, showLetter: false, showMatrix: false, firstName: '2\\mathbf{e}_1', secondName: '3\\mathbf{e}_2' }, controls: [], readout: false, locked: true, caption: S`Each unit square of the $(u,v)$ grid becomes a $2$ by $3$ rectangle.` },
+        question: 'About how large is the area of the ellipse?',
+        figure: { widget: 'linear.matrix-grid', params: { a: 2, b: 0, c: 0, d: 3, ask: true, showLetter: false, showMatrix: false, firstName: '2', secondName: '3' }, controls: [], readout: false, locked: true, caption: S`Each unit square of the $(u,v)$ grid becomes a $2$ by $3$ rectangle.` },
         answer: { kind: 'estimate', min: 0, max: 40, step: 0.1, value: 18.8, tolerance: 0.8, verify: () => 6 * Math.PI },
         reveal: S`$J = 2\cdot3 = 6$, so every small patch grows sixfold. The area is $6\pi \approx 18.8$.`
       },
@@ -726,7 +728,7 @@
         type: 'check', id: 'road',
         title: 'Design a bend',
         body: S`A road must let cars hold $20$ m/s while the sideways acceleration stays at most $4$ m/s². Model the bend as a circle.`,
-        question: 'What is the smallest radius, in metres?',
+        question: 'What is the smallest radius, in meters?',
         answer: {
           kind: 'number', accept: [100], tolerance: 0, unit: 'm',
           verify: () => 20 ** 2 / 4,
@@ -739,7 +741,7 @@
         type: 'check', id: 'integrate',
         title: 'Run time backward',
         body: S`A ball starts at the origin with velocity $\langle 6, 8\rangle$ m/s. Its acceleration is $\langle 0, -10\rangle$ m/s².`,
-        question: 'Complete its position after t seconds, in metres.',
+        question: 'Complete its position after t seconds, in meters.',
         answer: {
           kind: 'slots',
           template: S`$\mathbf{r}(t) = \langle {0},\; {1} \rangle$`,
@@ -755,7 +757,7 @@
       },
       {
         type: 'check', id: 'helix-length',
-        title: 'Distance travelled',
+        title: 'Distance traveled',
         body: S`Arc length adds the speed: $L = \int |\mathbf{r}'(t)|\,dt$.`,
         question: S`About how long is one turn of $\mathbf{r} = \langle \cos t, \sin t, t\rangle$?`,
         answer: { kind: 'estimate', min: 0, max: 15, step: 0.1, value: 8.9, tolerance: 0.4, verify: () => 2 * Math.PI * Math.SQRT2 },
@@ -764,9 +766,9 @@
       {
         type: 'counterexample', id: 'round-trip',
         title: 'Back where you began',
-        claim: S`The length of $\int \mathbf{v}\,dt$ is the distance travelled.`,
+        claim: S`The length of $\int \mathbf{v}\,dt$ is the distance traveled.`,
         body: S`A runner goes once around a circle of radius $50$ m.`,
-        question: S`What is $\left|\int \mathbf{v}\,dt\right|$ over the lap, in metres?`,
+        question: S`What is $\left|\int \mathbf{v}\,dt\right|$ over the lap, in meters?`,
         answer: {
           kind: 'number', accept: [0], tolerance: 0, unit: 'm',
           verify: () => { let x = 0; let y = 0; const dt = Math.PI / 180; for (let i = 0; i < 360; i++) { const t = (i + 0.5) * dt; x -= 50 * Math.sin(t) * dt; y += 50 * Math.cos(t) * dt; } return Math.round(Math.hypot(x, y) * 1e6) / 1e6; },
@@ -798,7 +800,7 @@
       {
         type: 'discover', id: 'no-work',
         title: 'Walk for free',
-        body: S`Arrows show a force at every point. Drag the start, the end, and the bend of your path.`,
+        body: S`Arrows show a force at every point. Drag the start, the end, and the bend of your path. The readout “Whole path” is the total work.`,
         figure: { widget: 'multi.line-integral', params: { field: 'swirl' }, controls: ['t'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'zero-work' }, prompt: 'Shape a path on which the total work is zero.' },
         reveal: S`Where the path runs along the force, work adds. Against it, work subtracts. Across it, nothing happens.`
@@ -808,7 +810,7 @@
         title: 'Bend the route',
         body: S`This force field is different. The start and end stay put, and only the middle of the path moves.`,
         question: 'Will the total work change?',
-        figure: { widget: 'multi.line-integral', params: { field: 'slope', my: 1.2 }, controls: [], readout: true },
+        figure: { widget: 'multi.line-integral', params: { field: 'slope', my: 1.2, compare: false }, controls: [], readout: true },
         answer: {
           kind: 'choice',
           options: [
@@ -817,7 +819,7 @@
             { text: 'Yes, in every force field', feedback: S`The swirl behaved that way. This field does not.` }
           ]
         },
-        then: { set: { my: -1.4, mx: 1.5 }, animate: 'glide' },
+        then: { set: { my: -1.4, mx: 1.5, compare: true }, animate: 'glide' },
         reveal: S`The work is the same. Fields with this property are called conservative.`
       },
       {
@@ -891,7 +893,7 @@
       {
         type: 'check', id: 'use-potential',
         title: 'Skip the path',
-        question: S`What is the work of the same field from $(0,0)$ to $(2,1)$, along any path?`,
+        question: S`What work does $\mathbf{F} = \langle 2xy,\; x^2 + 3\rangle$ do from $(0,0)$ to $(2,1)$, along any path?`,
         answer: {
           kind: 'number', accept: [7], tolerance: 0,
           verify: () => (2 * 2 * 1 + 3 * 1) - 0,
@@ -910,7 +912,7 @@
       {
         type: 'check', id: 'which-conserve',
         title: 'Spot the gradients',
-        question: S`Which fields pass the test $P_y = Q_x$ on the whole plane? Pick every one.`,
+        question: S`Which fields $\langle P, Q\rangle$ pass the test $P_y = Q_x$ on the whole plane? Pick every one.`,
         answer: {
           kind: 'multi',
           options: [
@@ -928,8 +930,8 @@
         title: 'A hole matters',
         claim: S`If $P_y = Q_x$ at every point of the domain, the field is conservative.`,
         body: S`The field $\dfrac{\langle -y, x\rangle}{x^2+y^2}$ passes the test away from the origin. On a circle of radius $2$ it points along the path with size $\tfrac12$.`,
-        question: 'About how much work does it do once counterclockwise around that circle?',
-        figure: { widget: 'multi.field-flow', params: { field: 'whirl', px: 2, py: 0 }, controls: [], readout: false, locked: true, caption: S`Because $P_y = Q_x$, the paddle wheel does not turn. The flow still circles the hole.` },
+        question: 'About how much work does it do once counterclockwise around the red circle?',
+        figure: { widget: 'multi.field-flow', params: { field: 'whirl', loop: 2 }, controls: [], readout: false, locked: true, caption: S`The red circle has radius $2$. The field is undefined at the open dot in the middle.` },
         answer: { kind: 'estimate', min: -10, max: 10, step: 0.1, value: 6.3, tolerance: 0.4, verify: () => 0.5 * 2 * Math.PI * 2 },
         reveal: S`The force lines up with every step, so nothing cancels. The work is size times length: $\tfrac12 \cdot 4\pi = 2\pi \approx 6.3$. A potential would give $0$ around a loop, so none exists on this domain.`,
         drops: S`The domain must also have no holes (simply connected). Here the origin is missing.`
@@ -941,7 +943,7 @@
           { name: 'Reversal', result: S`Work changes sign. The scalar integral $\int_C f\,ds$ does not.` },
           { name: 'Speed', result: 'Walking the same route faster gives the same work.' },
           { name: 'Perpendicular force', result: 'A force that stays perpendicular to the path does no work.' },
-          { name: 'Units', result: 'Newtons times metres give joules.' }
+          { name: 'Units', result: 'Newtons times meters give joules.' }
         ]
       },
       {
@@ -964,8 +966,8 @@
         type: 'discover', id: 'tile-the-dome',
         title: 'Tile a dome',
         body: S`Flat tiles cover a curved dome. Use more, smaller tiles and compare their total with the true area.`,
-        figure: { widget: 'lab.surface-area', params: { skin: 'dome', n: 4 }, controls: ['n'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'close' }, prompt: 'Miss the area by less than a fifth of a percent.' },
+        figure: { widget: 'lab.surface-area', params: { skin: 'dome', n: 4, arrows: false }, controls: ['n'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'close' }, prompt: 'Bring the miss below 0.2 percent.' },
         reveal: S`Each tile lies nearly flat against a small piece of the dome. Their areas add to a number that settles as the tiles shrink.`
       },
       {
@@ -1004,13 +1006,13 @@
         title: 'Rain on a dome',
         body: S`Rain falls straight down, steadily. A flat disk tarp and a dome cover the same circle of ground.`,
         question: 'Which one catches more water each second?',
-        figure: { widget: 'lab.surface-area', params: { skin: 'dome', n: 10, u: 0.94, v: 0.2 }, controls: [], readout: false },
+        figure: { widget: 'lab.surface-area', params: { skin: 'dome', n: 10, u: 0.94, v: 0.2, arrows: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
             { text: 'They catch the same amount', correct: true, feedback: S`Every drop headed for the disk would meet the dome, and no other drop does.` },
-            { text: 'The dome, because it has more area', feedback: S`The extra cloth is steep, so each square metre of it meets less rain.` },
-            { text: 'The disk, because it is flat', feedback: S`Flat helps each square metre, but the disk has fewer of them.` }
+            { text: 'The dome, because it has more area', feedback: S`The extra cloth is steep, so each square meter of it meets less rain.` },
+            { text: 'The disk, because it is flat', feedback: S`Flat helps each square meter, but the disk has fewer of them.` }
           ]
         },
         then: { set: { v: 0.95 }, animate: 'glide' },
@@ -1028,7 +1030,7 @@
         type: 'check', id: 'uniform',
         title: 'Uniform flow',
         body: S`The flow is $\mathbf{F} = \langle 2, 1, 3\rangle$ m/s. A flat $4$ m² window lies level.`,
-        question: 'What is the upward flux, in cubic metres per second?',
+        question: 'What is the upward flux, in cubic meters per second?',
         answer: {
           kind: 'number', accept: [12], tolerance: 0, unit: 'm³/s',
           verify: () => (2 * 0 + 1 * 0 + 3 * 1) * 4,
@@ -1103,7 +1105,7 @@
       {
         type: 'discover', id: 'glue-cells',
         title: 'Glue the cells',
-        body: S`Each cell has a small loop of circulation around it. Watch the arrows on the edges that meet.`,
+        body: S`A field does work once around the edge of each cell. That work is the cell's <strong>circulation</strong>, the number inside it. Watch the arrows on the edges that meet.`,
         figure: { widget: 'multi.green-cells', params: { apart: 1 }, controls: ['apart'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'join' }, prompt: 'Push the cells together.' },
         reveal: S`Each shared edge is walked once in each direction, so it cancels. Only the outer rim survives, yet the total is the same.`
@@ -1132,16 +1134,16 @@
       {
         type: 'discover', id: 'membrane',
         title: 'Stretch a membrane',
-        body: S`A membrane hangs on a fixed circular rim. The field's curl passes through it. Pull the membrane far from flat.`,
+        body: S`A membrane hangs on a fixed red rim, and the blue arrows are the field's curl. A flat disk on this rim would have area $6.16$. Pull the membrane far from flat.`,
         figure: { widget: 'lab.stokes', params: { field: 'mixed', h: 0.8 }, controls: ['h', 'ripple'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'double' }, prompt: 'Stretch it to more than twice the disk area.' },
+        answer: { kind: 'manipulate', goal: { named: 'double' }, prompt: 'Give the membrane more than twice the area of the flat disk.' },
         reveal: S`The area doubled and the flux of the curl did not move. It equals the circulation around the rim, and the rim never changed.`
       },
       {
         type: 'define', id: 'stokes',
         title: 'Stokes',
         term: 'Stokes theorem',
-        statement: S`$\displaystyle\oint_C \mathbf{F}\cdot d\mathbf{r} = \iint_S (\nabla\times\mathbf{F})\cdot\mathbf{n}\,dS$, where $C$ is the boundary of $S$.`,
+        statement: S`$\displaystyle\oint_C \mathbf{F}\cdot d\mathbf{r} = \iint_S (\nabla\times\mathbf{F})\cdot\mathbf{n}\,dS$, where $C$ is the boundary of $S$ and $\nabla\times\mathbf{F}$ is the curl.`,
         hypotheses: [S`$S$ is bounded, piecewise smooth, and two-sided.`, S`$C$ follows the right hand rule: thumb along $\mathbf{n}$, fingers along $C.$`, S`$\mathbf{F}$ has continuous partials on all of $S.$`]
       },
       {
@@ -1162,7 +1164,7 @@
       {
         type: 'discover', id: 'box',
         title: 'Cancel a source',
-        body: S`Dots mark sources and drains in a flow. The arrows on the box sides show what crosses them.`,
+        body: S`Flow comes out of the sources, marked $+$, and vanishes into the drain, marked $-$. The arrows on the box sides show what crosses them.`,
         figure: { widget: 'multi.flux-box', params: {}, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'cancel' }, prompt: 'Box a source and a drain so the flux is zero.' },
         reveal: S`The net outflow equals what the sources inside make, minus what the drains inside swallow. Flow from a source outside enters the box and leaves it again, so it adds nothing.`
@@ -1179,7 +1181,7 @@
         type: 'define', id: 'divergence',
         title: 'Divergence theorem',
         term: 'Divergence theorem',
-        statement: S`$\displaystyle\iint_{\partial E} \mathbf{F}\cdot\mathbf{n}\,dS = \iiint_E \nabla\cdot\mathbf{F}\,dV$, the outward flux equals the total source strength inside.`,
+        statement: S`$\displaystyle\iint_{\partial E} \mathbf{F}\cdot\mathbf{n}\,dS = \iiint_E \nabla\cdot\mathbf{F}\,dV$. The outward flux through the surface $\partial E$ equals the total source strength inside. For $\mathbf{F} = \langle P, Q, R\rangle$, the divergence is $\nabla\cdot\mathbf{F} = P_x + Q_y + R_z$.`,
         hypotheses: [S`$E$ is a bounded solid with piecewise smooth boundary.`, S`$\mathbf{n}$ points outward.`, S`$\mathbf{F}$ has continuous partials on all of $E.$`]
       },
       {
@@ -1195,7 +1197,7 @@
             2: S`$2$ is the divergence. Multiply by the volume.`
           }
         },
-        hint: 'Add the three diagonal partial derivatives.',
+        hint: S`Differentiate the first component in $x$, the second in $y$, and the third in $z$. Add the results.`,
         reveal: S`$\nabla\cdot\mathbf{F} = 2 + 1 - 1 = 2$, so the flux is $2\cdot5 = 10$, whatever the shape.`
       },
       {

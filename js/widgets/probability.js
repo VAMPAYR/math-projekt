@@ -2129,6 +2129,7 @@
       counts: { default: [], label: 'Observed counts that replace the rolls, 2 to 6 of them' },
       model: { default: [], label: 'Expected shares; an empty list means equal shares' },
       names: { default: ['1', '2', '3', '4', '5', '6'], label: 'Category names' },
+      ask: { default: false, label: 'Leave chi-square out of the picture, for a card that asks for it' },
       /* Sample 1 happens to land on the cutoff although the die is fair. Sample 5 is close to the average chi-square of 5. */
       seed: Object.assign({}, seedParam, { default: 5 })
     },
@@ -2148,11 +2149,11 @@
       Object.assign(newSample(undefined, 'Roll again'), { show: s => s.counts.length < 2 })
     ],
     readout: [
-      { label: '$\\chi^2$', value: s => s.chi.toFixed(2), hue: 'persimmon' },
+      { label: '$\\chi^2$', value: s => (s.ask ? '?' : s.chi.toFixed(2)), hue: 'persimmon' },
       { label: 'Cutoff at 5%', value: s => s.critical.toFixed(2) },
-      { label: '$p$', value: s => small(s.pValue), hue: 'persimmon' }
+      { label: '$p$', value: s => small(s.pValue), hue: 'persimmon', show: s => !s.ask }
     ],
-    describe: s => `Observed counts ${s.observed.map((v, i) => `${s.names[i] || i + 1}: ${v}`).join(', ')}, against expected counts ${s.expected.map(v => trim(v, 1)).join(', ')}. The contributions ${s.parts.map(v => v.toFixed(2)).join(', ')} add up to chi-square ${s.chi.toFixed(2)} with ${s.df} degrees of freedom. The area to the right is p = ${small(s.pValue)}.`,
+    describe: s => `Observed counts ${s.observed.map((v, i) => `${s.names[i] || i + 1}: ${v}`).join(', ')}, against expected counts ${s.expected.map(v => trim(v, 1)).join(', ')}. ${s.ask ? `Chi-square is left for you to work out. Its curve has ${s.df} degrees of freedom and the 5% cutoff at ${s.critical.toFixed(2)}.` : `The contributions ${s.parts.map(v => v.toFixed(2)).join(', ')} add up to chi-square ${s.chi.toFixed(2)} with ${s.df} degrees of freedom. The area to the right is p = ${small(s.pValue)}.`}`,
     goals: {
       surprise: { prompt: 'Load the die until chi-square passes the 5% cutoff.', check: s => s.pValue < 0.05, solution: SOLVE.loadDie },
       'subtle-load': { prompt: 'Load the six by 10% or less and still pass the 5% cutoff.', check: s => s.bias > 0 && s.bias <= 0.1001 && s.pValue < 0.05, solution: SOLVE.subtleLoad }
@@ -2179,18 +2180,19 @@
       const pdf = (x, s) => Math.min(chi2Pdf(Math.max(x, 1e-6), s.df), peak(s));
       const zero = s => low.Y(0, s);
       low.area(pdf, 0, null, { hue: 'muted', fill: 0.14 });
-      low.area(pdf, 0, s => [s.chi, reach()], { hue: 'persimmon', fill: 0.5 });
+      const told = s => !s.ask;
+      low.area(pdf, 0, s => [s.chi, reach()], { hue: 'persimmon', fill: 0.5, show: told });
       low.curve(pdf, { stroke: 'ink', width: 2.75 });
       low.xAxis();
       /* The contributions laid end to end reach exactly to chi-square. */
       const parts = fig.follow(s => s.parts, 'snap');
       const chain = s => { let x = 0; return parts().map((v, i) => { const out = { i, from: x, to: x + v }; x += v; return out; }); };
-      fig.tiles(s => chain(s).map(c => ({ x: low.X((c.from + c.to) / 2, s), y: zero(s) - 11, w: Math.max(0, low.X(c.to, s) - low.X(c.from, s) - 1), h: 17, opacity: c.i % 2 ? 0.62 : 1 })), { hue: 'persimmon', stroke: false, key: true });
-      range(count).forEach(i => fig.label(s => { const c = chain(s)[i]; return [low.X((c.from + c.to) / 2, s), zero(s) - 11]; }, s => s.names[i] || String(i + 1), { text: true, prefer: 'c', pin: true, size: 'sm', hue: 'paper', show: s => low.X(s.parts[i], s) - low.X(0, s) > 14 }));
-      fig.segment(s => [low.X(s.chi, s), zero(s) - 20], s => [low.X(s.chi, s), low.Y(peak(s) * 0.62, s)], { hue: 'persimmon', width: 3 });
+      fig.tiles(s => chain(s).map(c => ({ x: low.X((c.from + c.to) / 2, s), y: zero(s) - 11, w: Math.max(0, low.X(c.to, s) - low.X(c.from, s) - 1), h: 17, opacity: c.i % 2 ? 0.62 : 1 })), { hue: 'persimmon', stroke: false, key: true, show: told });
+      range(count).forEach(i => fig.label(s => { const c = chain(s)[i]; return [low.X((c.from + c.to) / 2, s), zero(s) - 11]; }, s => s.names[i] || String(i + 1), { text: true, prefer: 'c', pin: true, size: 'sm', hue: 'paper', show: s => told(s) && low.X(s.parts[i], s) - low.X(0, s) > 14 }));
+      fig.segment(s => [low.X(s.chi, s), zero(s) - 20], s => [low.X(s.chi, s), low.Y(peak(s) * 0.62, s)], { hue: 'persimmon', width: 3, show: told });
       fig.segment(s => [low.X(s.critical, s), zero(s)], s => [low.X(s.critical, s), low.Y(peak(s) * 0.4, s)], { stroke: 'ink', width: 2, dash: '5 5' });
       fig.label(s => [low.X(s.critical, s), low.Y(peak(s) * 0.4, s)], '5% cutoff', { text: true, prefer: 'ne', r: 4, size: 'sm' });
-      fig.label(s => [low.X(s.chi, s), low.Y(peak(s) * 0.62, s)], s => `\\chi^2 = ${s.chi.toFixed(2)}`, { prefer: 'ne', r: 5, hue: 'persimmon' });
+      fig.label(s => [low.X(s.chi, s), low.Y(peak(s) * 0.62, s)], s => `\\chi^2 = ${s.chi.toFixed(2)}`, { prefer: 'ne', r: 5, hue: 'persimmon', show: told });
     }
   });
 

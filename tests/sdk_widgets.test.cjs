@@ -171,6 +171,9 @@ test('reference widgets register, mount clean, and state true mathematics', () =
     assert.equal(state('reasoning.sum-of-odds', { n }).sum, sum);
   }
   assert.equal(state('reasoning.triangular-pairing', { n: 7 }).total, 28);
+  const joined = ask => W.get('reasoning.triangular-pairing').describe(state('reasoning.triangular-pairing', { n: 6, join: 1, ask }));
+  assert.match(joined(false), /6 high and 7 wide/);
+  assert.doesNotMatch(joined(true), /7/);
   [[true, true], [true, false], [false, true], [false, false]].forEach(([p, q]) => assert.equal(state('reasoning.implication-switch', { p, q }).lamp, !(p && !q)));
   const pyth = state('reasoning.pythagoras-dissection', { a: 4 });
   assert.ok(Math.abs(pyth.cc - Math.hypot(4, 6) ** 2) < 1e-9);

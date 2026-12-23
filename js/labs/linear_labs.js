@@ -617,6 +617,7 @@
     tags: ['linear algebra', 'column space', 'null space', 'rank', 'linear systems'],
     params: Object.assign({
       preset: { default: 'two' }, t: { default: 1, min: 0, max: 1, step: 0.01 }, fiber: { default: false },
+      target: { default: true, label: 'Show the target b' },
       x1: { default: -0.7, min: -RANGE, max: RANGE }, x2: { default: -0.5, min: -RANGE, max: RANGE }, x3: { default: 0.7, min: -RANGE, max: RANGE }
     }, entryParams(RANKS.two, 2)),
     constrain: presetRule(RANKS),
@@ -638,7 +639,7 @@
       { label: 'Null space', hue: 'jade', value: s => SPACES[3 - s.rank] },
       { label: 'Image of x', hue: 'persimmon', value: s => list(s.image) }
     ],
-    describe: s => `A grid of points in space and its image under a matrix of rank ${s.rank}${s.t < 0.995 ? `, ${Math.round(100 * s.t)} percent of the way there` : ''}. The images fill ${SPACES[s.rank]}. The vectors that land on the origin form ${SPACES[3 - s.rank]}${s.rank === 2 ? ` along ${list(plainDirection(s.f.v[2]))}` : ''}. The vector x is ${list(s.x)}, and its image is ${list(s.image)}. The target b is at ${list(s.b)}.${s.fiber ? ` ${s.rank === 3 ? 'No other vector has the same image as x.' : `The vectors with the same image as x form ${SPACES[3 - s.rank]} through x.`}` : ''}`,
+    describe: s => `A grid of points in space and its image under a matrix of rank ${s.rank}${s.t < 0.995 ? `, ${Math.round(100 * s.t)} percent of the way there` : ''}. The images fill ${SPACES[s.rank]}. The vectors that land on the origin form ${SPACES[3 - s.rank]}${s.rank === 2 ? ` along ${list(plainDirection(s.f.v[2]))}` : ''}. The vector x is ${list(s.x)}, and its image is ${list(s.image)}.${s.target ? ` The target b is at ${list(s.b)}.` : ''}${s.fiber ? ` ${s.rank === 3 ? 'No other vector has the same image as x.' : `The vectors with the same image as x form ${SPACES[3 - s.rank]} through x.`}` : ''}`,
     goals: {
       line: { prompt: 'Find a matrix that flattens space onto a line.', check: s => s.rank === 1 && s.t > 0.98, solution: choose(RANKS, 'one', { t: 1 }) },
       keep: { prompt: 'Find a matrix that flattens nothing.', check: s => s.rank === 3 && s.t > 0.98, solution: choose(RANKS, 'three', { t: 1 }) },
@@ -671,8 +672,8 @@
       kit.points([[0, 0, 0]], { hue: 'jade', size: 1.5, show: s => s.rank === 3 });
       kit.label(s => (rank2(s) ? scale(orientUp(v(2)(s)), 2.3) : rank1(s) ? at(v(1)(s), v(2)(s), 1.7, 1.7) : [0, 0, 0]), String.raw`\text{null space}`, { hue: 'jade', prefer: s => (s.rank === 1 ? 'n' : 'e'), gap: 12, priority: 3, occlude: false });
       /* The target: a ring that lies in the column plane, or a hoop around the column line. */
-      kit.polyline(s => Array.from({ length: 40 }, (_, i) => add(s.b, at(u(1)(s), u(rank1(s) ? 2 : 0)(s), 0.17 * Math.cos(i * 9 * DEG), 0.17 * Math.sin(i * 9 * DEG)))), { closed: true, hue: 'marigold', width: 4 });
-      kit.label(s => s.b, String.raw`\mathbf b`, { hue: 'marigold', prefer: 'e', gap: 18, priority: 4, occlude: false });
+      kit.polyline(s => Array.from({ length: 40 }, (_, i) => add(s.b, at(u(1)(s), u(rank1(s) ? 2 : 0)(s), 0.17 * Math.cos(i * 9 * DEG), 0.17 * Math.sin(i * 9 * DEG)))), { closed: true, hue: 'marigold', width: 4, show: s => s.target });
+      kit.label(s => s.b, String.raw`\mathbf b`, { hue: 'marigold', prefer: 'e', gap: 18, priority: 4, occlude: false, show: s => s.target });
       kit.arrow({ to: s => s.shown, hue: 'persimmon', width: 1.3, key: true });
       kit.arrow({ to: s => s.x, hue: 'cobalt', width: 1.3, key: true });
       kit.label(s => beyond(s.shown), s => (s.t > 0.99 ? (norm(s.image) < 0.02 ? String.raw`A\mathbf x=\mathbf 0` : String.raw`A\mathbf x`) : ''), { hue: 'persimmon', prefer: 'c', priority: 5, occlude: false });
@@ -696,7 +697,7 @@
       fig.segment(...line(s => s.x, v(2), 2.2), { hue: 'jade', width: 3.4, show: s => s.fiber && s.rank === 2 });
       fig.dots(s => LATTICE.map(p => { const [x, y] = flat(apply(s.now, p)); return { x, y, hue: 'iris' }; }), { r: 2.4 });
       fig.point([0, 0], { hue: 'jade', r: 6, show: rank(3) });
-      fig.point(s => flat(s.b), { hue: 'marigold', open: true, r: 9, label: { tex: String.raw`\mathbf b`, prefer: 'e' } });
+      fig.point(s => flat(s.b), { hue: 'marigold', open: true, r: 9, label: { tex: String.raw`\mathbf b`, prefer: 'e' }, show: s => s.target });
       fig.vector([0, 0], s => flat(s.shown), { hue: 'persimmon', label: { tex: s => (s.t > 0.99 ? String.raw`A\mathbf x` : ''), prefer: 'w' } });
       fig.vector([0, 0], s => flat(s.x), { hue: 'cobalt', label: String.raw`\mathbf x` });
       /* The knob keeps x2 as it is. A move along the page would run beside the null line (1, 1, 1) and never meet it. */

@@ -55,7 +55,7 @@ topics: [
   ` },
   concept: { html: `
     <h4>Follow a drone</h4>
-    <p>A drone leaves the point $(1, 2, 0)$ with steady velocity $\\langle 2, 1, 2 \\rangle$ metres per second. After $t$ seconds it is at $(1 + 2t,\\ 2 + t,\\ 2t)$. At $t = 3$ it is at $(7, 5, 6)$. Its speed is the length of the velocity, $\\sqrt{2^2 + 1^2 + 2^2} = 3$ m/s, so it has flown $9$ m. One starting point and one direction vector describe the whole path.</p>
+    <p>A drone leaves the point $(1, 2, 0)$ with steady velocity $\\langle 2, 1, 2 \\rangle$ meters per second. After $t$ seconds it is at $(1 + 2t,\\ 2 + t,\\ 2t)$. At $t = 3$ it is at $(7, 5, 6)$. Its speed is the length of the velocity, $\\sqrt{2^2 + 1^2 + 2^2} = 3$ m/s, so it has flown $9$ m. One starting point and one direction vector describe the whole path.</p>
 
 <div class="math-diagram">
 <svg viewBox="0 0 350 280" width="350" height="280" xmlns="http://www.w3.org/2000/svg">
@@ -226,7 +226,7 @@ topics: [
     ],
     concept: { html: `
     <h4>Stand on a mountain pass</h4>
-    <p>Near a pass, the height in hundreds of metres is $h(x, y) = 4 - x^2 + y^2$, with the pass at the origin. Walk along the $x$ axis and the height is $4 - x^2$, so the ground falls on both sides. Walk along the $y$ axis and the height is $4 + y^2$, so the ground rises on both sides. Each walk keeps one variable fixed and leaves an ordinary function of the other. The slope of that slice is a partial derivative. Both slopes are zero at the pass, yet it is neither a peak nor a valley.</p>
+    <p>Near a pass, the height in hundreds of meters is $h(x, y) = 4 - x^2 + y^2$, with the pass at the origin. Walk along the $x$ axis and the height is $4 - x^2$, so the ground falls on both sides. Walk along the $y$ axis and the height is $4 + y^2$, so the ground rises on both sides. Each walk keeps one variable fixed and leaves an ordinary function of the other. The slope of that slice is a partial derivative. Both slopes are zero at the pass, yet it is neither a peak nor a valley.</p>
 
 <div class="math-diagram">
 <svg viewBox="0 0 400 200" width="400" height="200" xmlns="http://www.w3.org/2000/svg">

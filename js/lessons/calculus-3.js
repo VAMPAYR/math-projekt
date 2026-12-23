@@ -13,7 +13,7 @@
         type: 'discover', id: 'two-walks',
         title: 'Walk to the target',
         body: S`Change how many times you walk arrow $\mathbf{u}$ and then arrow $\mathbf{v}$. Negative amounts walk backward.`,
-        figure: { widget: 'linear.combination', params: { a: 1, b: -0.5 }, controls: ['a', 'b'], readout: true },
+        figure: { widget: 'linear.combination', params: { a: 1, b: -0.5, kind: false }, controls: ['a', 'b'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'reach' }, prompt: 'Finish your walk on the target.' },
         reveal: S`Two of $\mathbf{u}$ and two of $\mathbf{v}$ end on the target. Each arrow is a fixed step with a length and a direction. You chose only how much of each to take.`
       },
@@ -22,7 +22,7 @@
         title: 'Double both amounts',
         body: S`Now you take one $\mathbf{u}$ and then one $\mathbf{v}$.`,
         question: 'You double both amounts. Where does the walk end?',
-        figure: { widget: 'linear.combination', params: { a: 1, b: 1 }, controls: [], readout: true },
+        figure: { widget: 'linear.combination', params: { a: 1, b: 1, kind: false }, controls: [], readout: true },
         answer: {
           kind: 'choice',
           options: [
@@ -38,13 +38,13 @@
         type: 'idea', id: 'components',
         title: 'One number per axis',
         body: S`<p>A <strong>vector</strong> records a step: so much along $x$, so much along $y$. Here $\mathbf{u} = \langle 2, 0.5\rangle$ and $\mathbf{v} = \langle -1, 1\rangle$.</p><p>Add vectors component by component. Scale every component by the same number. The length comes from the right triangle: $\|\langle a, b\rangle\| = \sqrt{a^2 + b^2}$.</p>`,
-        figure: { widget: 'linear.combination', params: { a: 2, b: 2 }, controls: ['a', 'b'], readout: true }
+        figure: { widget: 'linear.combination', params: { a: 2, b: 2, kind: false }, controls: ['a', 'b'], readout: true }
       },
       {
         type: 'check', id: 'drone',
         title: 'Three directions',
-        body: S`A drone moves by $\langle 2, -3, 6\rangle$ metres: east, north, and up.`,
-        question: 'How far is it from where it started, in metres?',
+        body: S`A drone moves by $\langle 2, -3, 6\rangle$ meters: east, north, and up.`,
+        question: 'How far is it from where it started, in meters?',
         answer: {
           kind: 'number', accept: [7], tolerance: 0, unit: 'm',
           verify: () => Math.hypot(2, -3, 6),
@@ -60,7 +60,7 @@
       {
         type: 'discover', id: 'shadow-zero',
         title: 'Cast no shadow',
-        body: S`The thick bar is the shadow of $\mathbf{v}$ on the line of $\mathbf{u}$. Drag the arrow tips.`,
+        body: S`The thick bar is the shadow of $\mathbf{v}$ on the line of $\mathbf{u}$. The readout finds one number in two ways. That number is the <strong>dot product</strong> of $\mathbf{u}$ and $\mathbf{v}$. Drag the arrow tips.`,
         figure: { widget: 'linear.dot-projection', params: { ux: 3, uy: 1, vx: 1, vy: 3 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'perpendicular' }, prompt: 'Make the dot product zero with two nonzero arrows.' },
         reveal: S`The shadow vanishes when the arrows meet at a right angle. The component sum $u_1v_1 + u_2v_2$ reaches $0$ at the same moment.`
@@ -68,8 +68,8 @@
       {
         type: 'derive', id: 'two-formulas',
         title: 'Why both counts agree',
-        body: S`In the last figure, the component sum and length times shadow gave the same number. To see why, join the tips of $\mathbf{u}$ and $\mathbf{v}$ to make a triangle.`,
-        figure: { widget: 'linear.dot-projection', params: { ux: 4, uy: 0, vx: 2, vy: 3 }, controls: [], readout: false },
+        body: S`In the last figure, the component sum and length times shadow gave the same number. To see why, look at the triangle that the new arrow $\mathbf{u} - \mathbf{v}$ closes. It joins the two tips.`,
+        figure: { widget: 'linear.dot-projection', params: { ux: 4, uy: 0, vx: 2, vy: 3, third: true }, controls: [], readout: false },
         steps: [
           { text: S`The third side of the triangle is $\mathbf{u} - \mathbf{v}$.`, why: S`Walking $\mathbf{v}$ and then $\mathbf{u} - \mathbf{v}$ ends at the tip of $\mathbf{u}$.` },
           { ask: 'What does the law of cosines say about that side?', tex: S`\|\mathbf{u}-\mathbf{v}\|^2 = \|\mathbf{u}\|^2 + \|\mathbf{v}\|^2 - 2\|\mathbf{u}\|\,\|\mathbf{v}\|\cos\theta`, why: S`Here $\theta$ is the angle between the two arrows.` },
@@ -117,7 +117,7 @@
             { any: [{ state: 'vx', between: [1.25, 4.5] }, { state: 'vx', between: [-4.5, 0.75] }] }
           ] },
           solution: { ux: 2, uy: 1, vx: 2, vy: 0 },
-          prompt: S`Keep $\mathbf{u}$ and move $\mathbf{v}$ elsewhere with product $4$.`
+          prompt: S`Keep $\mathbf{u}$. Drag $\mathbf{v}$ to a new place $\mathbf{w}$ where the dot product is again $4$.`
         },
         hint: S`Slide the tip of $\mathbf{v}$ at right angles to $\mathbf{u}$. Try $\langle 2, 0\rangle$.`,
         reveal: S`Every tip on one line across $\mathbf{u}$ casts the same shadow.`,
@@ -133,6 +133,7 @@
         title: 'Read the floor',
         body: S`$\mathbf{u} = \langle 4, 0, 0\rangle$ and $\mathbf{v} = \langle 1, 3, 0\rangle$ lie flat on the floor. The $z$ axis points up.`,
         question: S`What is $\mathbf{u}\times\mathbf{v}$?`,
+        figure: { widget: 'linear.matrix-grid', params: { a: 4, c: 0, b: 1, d: 3, ask: true, showLetter: false, showMatrix: false, firstName: '\\mathbf{u}', secondName: '\\mathbf{v}' }, controls: [], readout: false, locked: true, caption: 'The floor, seen from above.' },
         answer: {
           kind: 'choice',
           options: [
@@ -165,6 +166,7 @@
           kind: 'number', accept: [100], tolerance: 0.5, unit: 'J',
           verify: () => 40 * Math.cos(Math.PI / 3) * 5,
           feedback: {
+            20: S`$20$ N is the part of the pull along the ground. Multiply it by the $5$ m.`,
             200: S`That counts all $40$ N. Only the part of the pull along the ground does work.`,
             173: S`That uses $\sin 60^\circ$, the upward part of the pull. The motion is horizontal.`,
             173.2: S`That uses $\sin 60^\circ$, the upward part of the pull. The motion is horizontal.`
@@ -291,7 +293,7 @@
         type: 'counterexample', id: 'partials-not-enough',
         title: 'Two slopes are not enough',
         claim: 'If both partial derivatives exist at a point, the function is continuous there.',
-        body: S`This surface is $\dfrac{xy}{x^2+y^2}$, with the value $0$ at the origin. It is flat along both axes, so both slopes there are $0$. Drag the starts of the two paths.`,
+        body: S`A <strong>partial derivative</strong> is the slope along one axis. This surface, $\frac{xy}{x^2+y^2}$ with $0$ at the origin, is flat along both axes, so both are $0$ there. Drag the starts of the two paths.`,
         figure: { widget: 'lab.two-paths', params: { surface: 'ridge', a: 20, b: 290 }, controls: ['t'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'widest' }, prompt: 'Make the two arrival heights differ as much as possible.' },
         hint: S`Try one path along $y = x$ and the other along $y = -x$.`,
@@ -301,12 +303,12 @@
       {
         type: 'idea', id: 'differentiable',
         title: 'Flat when magnified',
-        body: S`<p>A stronger property repairs this. $f$ is <strong>differentiable</strong> at a point when one plane fits so well that the error divided by the distance goes to $0$, from every side.</p><p>A differentiable function is continuous. If $f_x$ and $f_y$ exist nearby and are continuous at the point, then $f$ is differentiable there.</p>`
+        body: S`<p>A stronger property repairs this. $f$ is <strong>differentiable</strong> at a point when one plane fits so well that the error divided by the distance goes to $0$, from every side.</p><p>A differentiable function is continuous. Write $f_x$ and $f_y$ for the partial derivatives along $x$ and $y$. If both exist nearby and are continuous at the point, then $f$ is differentiable there.</p>`
       },
       {
         type: 'check', id: 'order-the-logic',
         title: 'Chain the properties',
-        question: 'Order the properties from strongest to weakest.',
+        question: 'Order the properties so that each one guarantees the next.',
         answer: {
           kind: 'order',
           items: [
@@ -354,7 +356,7 @@
         type: 'discover', id: 'level-the-plane',
         title: 'Level the plane',
         body: S`A flat plane touches a hill at one point. Drag that point across the floor until the plane is level.`,
-        figure: { widget: 'lab.tangent-plane', params: { surface: 'hill', px: 0.9, py: -0.7 }, controls: ['slices'], readout: true },
+        figure: { widget: 'lab.tangent-plane', params: { surface: 'hill', px: 0.9, py: -0.7, gradient: false }, controls: ['slices'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'level' }, prompt: 'Find the point where the plane is flat.' },
         reveal: S`At the summit both slopes, $f_x$ and $f_y$, are zero. Anywhere else the plane tilts, and the two numbers say how much in each direction.`
       },
@@ -363,7 +365,7 @@
         title: 'Step east',
         body: S`The point stands at $(0.5, -0.4)$ on the hill. East is the direction of increasing $x$.`,
         question: S`Here $f_x \approx -0.67$. One small step east goes where?`,
-        figure: { widget: 'lab.tangent-plane', params: { surface: 'hill', px: 0.5, py: -0.4 }, controls: [], readout: true },
+        figure: { widget: 'lab.tangent-plane', params: { surface: 'hill', px: 0.5, py: -0.4, gradient: false }, controls: [], readout: true },
         answer: {
           kind: 'choice',
           options: [
@@ -379,7 +381,7 @@
         type: 'idea', id: 'freeze-one',
         title: 'Freeze one variable',
         body: S`<p>The <strong>partial derivative</strong> $f_x$ is the slope of the slice where $y$ stays fixed. To compute it, treat $y$ as a constant and differentiate in $x$. For $f_y$, swap the roles.</p><p>Drag the point and watch each slice and its slope.</p>`,
-        figure: { widget: 'lab.tangent-plane', params: { surface: 'waves', px: 0.4, py: 0.3 }, controls: ['surface', 'slices'], readout: true }
+        figure: { widget: 'lab.tangent-plane', params: { surface: 'waves', px: 0.4, py: 0.3, gradient: false }, controls: ['surface', 'slices'], readout: true }
       },
       {
         type: 'check', id: 'two-slopes',
@@ -411,6 +413,7 @@
           kind: 'number', accept: [12], tolerance: 0,
           verify: () => 6 * 1 ** 2 * 2,
           feedback: {
+            4: S`That is $f_y = 2x^3y$ at the point. Differentiate it once more, in $x$.`,
             24: S`That is $f_{xx} = 6xy^2$. Differentiate once in each variable.`,
             2: S`That is $f_{yy} = 2x^3$. One of the two steps must be in $x$.`
           }
@@ -444,8 +447,8 @@
       {
         type: 'discover', id: 'hidden-saddle',
         title: 'Hide a saddle',
-        body: S`Each slider sets one second partial of $f = \tfrac12 f_{xx}x^2 + f_{xy}xy + \tfrac12 f_{yy}y^2$. The origin is a level point. It is a <strong>saddle</strong> when $f$ rises in one direction and falls in another.`,
-        figure: { widget: 'lab.critical-points', params: { a: 0.9, c: 0.5, b: 0 }, controls: ['a', 'c', 'b'], readout: true },
+        body: S`Each slider sets one second partial of $f = \tfrac12 f_{xx}x^2 + f_{xy}xy + \tfrac12 f_{yy}y^2$, which is level at the origin. At a <strong>saddle</strong>, $f$ rises in one direction and falls in another.`,
+        figure: { widget: 'lab.critical-points', params: { a: 0.9, c: 0.5, b: 0, test: false }, controls: ['a', 'c', 'b'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'hidden' }, prompt: S`Keep $f_{xx}$ and $f_{yy}$ positive and still make a saddle.` },
         reveal: S`A large $f_{xy}$ bends the surface down along a diagonal, although both axis slices curve up. You must test all directions, and the axes are only two of them.`
       },
@@ -464,7 +467,7 @@
       {
         type: 'check', id: 'classify',
         title: 'Classify the point',
-        question: S`What is the origin for $f = x^2 + 4xy + y^2$?`,
+        question: S`What kind of point is the origin for $f = x^2 + 4xy + y^2$?`,
         answer: {
           kind: 'choice',
           options: [
@@ -482,7 +485,7 @@
         title: 'When D is zero',
         claim: S`A flat point with $D = 0$ is never a minimum.`,
         body: S`Look at $g = x^4 + y^4$ and $h = x^4 - y^4.$ All second partials of both vanish at the origin.`,
-        question: 'What are the two points?',
+        question: 'What does each function have at the origin?',
         answer: {
           kind: 'choice',
           options: [
@@ -524,17 +527,17 @@
       {
         type: 'discover', id: 'highest-on-track',
         title: 'Stay on the track',
-        body: S`You may stand only on the ellipse. Your score is $x + 2y$, and the straight lines join points with equal score. Drag your point around.`,
-        figure: { widget: 'multi.lagrange', params: { aim: 'plane', track: 'ellipse', t: 130 }, controls: [], readout: true },
+        body: S`You may stand only on the ellipse. Your score is $x + 2y$, and each straight line joins points with equal score. On the yellow part of the track the score is higher than yours. Drag your point around.`,
+        figure: { widget: 'multi.lagrange', params: { aim: 'plane', track: 'ellipse', t: 130, arrows: false }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'max' }, prompt: 'Reach the highest score on the track.' },
         reveal: S`Off the track the score keeps rising. On the track, the best point is the last one the score lines reach.`
       },
       {
         type: 'predict', id: 'how-they-meet',
         title: 'At the best point',
-        body: S`Think about the score line that passes through the best point.`,
-        question: 'How does that line meet the track there?',
-        figure: { widget: 'multi.lagrange', params: { aim: 'plane', track: 'ellipse', t: 110 }, controls: [], readout: true },
+        body: S`The thick line is the score line through your point. Your point is about to slide to the best place on the track, and the line moves with it.`,
+        question: 'How will the thick line meet the track there?',
+        figure: { widget: 'multi.lagrange', params: { aim: 'plane', track: 'ellipse', t: 110, arrows: false }, controls: [], readout: true },
         answer: {
           kind: 'choice',
           options: [
@@ -549,7 +552,7 @@
       {
         type: 'idea', id: 'gradients-align',
         title: 'Two arrows, one line',
-        body: S`<p>The gradient of $f$ is perpendicular to its score line. The gradient of $g$ is perpendicular to the track $g = c$.</p><p>Line and track touch, so the two gradients lie along one line:</p><p>$$\nabla f = \lambda\,\nabla g$$</p><p>The number $\lambda$ is the <strong>Lagrange multiplier</strong>. Drag the point and watch the arrows.</p>`,
+        body: S`<p>Call the score $f$ and the track $g = c$. The gradient $\nabla f$ is perpendicular to the score line, and $\nabla g$ to the track.</p><p>At the best point, line and track touch, so the two gradients lie along one line:</p><p>$$\nabla f = \lambda\,\nabla g$$</p><p>The number $\lambda$ is the <strong>Lagrange multiplier</strong>. Drag the point and watch the arrows.</p>`,
         figure: { widget: 'multi.lagrange', params: { aim: 'product', track: 'circle', t: 100 }, controls: ['aim', 'track'], readout: true }
       },
       {
@@ -569,7 +572,9 @@
           verify: () => Math.sqrt(2 * 18),
           feedback: {
             18: S`$18$ is the constraint value. Find the point first, then add its coordinates.`,
-            3: S`$3$ is each coordinate. The question asks for $x + y$.`
+            3: S`$3$ is each coordinate. The question asks for $x + y$.`,
+            4.24: S`$\sqrt{18} \approx 4.24$ is the radius. The sum has that value on an axis. Between the axes it is larger.`,
+            4.243: S`$\sqrt{18} \approx 4.243$ is the radius. The sum has that value on an axis. Between the axes it is larger.`
           }
         },
         hint: S`$\langle 1,1\rangle = \lambda\langle 2x, 2y\rangle$ tells you how $x$ and $y$ compare.`,
@@ -617,7 +622,7 @@
         type: 'counterexample', id: 'cusp',
         title: 'A sharp point',
         claim: 'Every constrained minimum satisfies the multiplier equation.',
-        body: S`Minimize $f = x$ on the curve $y^2 = x^3$. Every point of the curve has $x \ge 0$.`,
+        body: S`Minimize $f = x$ on the curve $y^2 = x^3$. Write the curve as $g = y^2 - x^3 = 0$. Every point of the curve has $x \ge 0$.`,
         question: 'What happens at the minimum?',
         answer: {
           kind: 'choice',
@@ -627,7 +632,7 @@
             { text: 'There is no minimum', feedback: S`$x \ge 0$ on the curve and $x = 0$ is reached at the origin.` }
           ]
         },
-        hint: S`Write $g = y^2 - x^3$ and find $\nabla g$ at the origin.`,
+        hint: S`Find the point with the smallest $x$. Then compute $\nabla g$ there.`,
         reveal: 'The minimum exists, at the sharp tip of the curve.',
         drops: S`The theorem needs $\nabla g \neq \mathbf{0}$. Check the points where it vanishes separately.`
       },
@@ -637,7 +642,7 @@
         claim: 'Gradients line up only at the highest and lowest points of a path.',
         body: S`This path is an ellipse on the floor, lifted onto a bowl.`,
         figure: { widget: 'lab.lagrange', params: { field: 'bowl', limit: 'ellipse', t: 0.35 }, controls: ['t'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'local' }, prompt: 'Line up the gradients at a point that is neither.' },
+        answer: { kind: 'manipulate', goal: { named: 'local' }, prompt: 'Line up the gradients at a point that is neither the highest nor the lowest.' },
         hint: 'The angle reaches zero at four places on this path. Compare their heights.',
         reveal: S`This point beats only its neighbors on the path.`,
         drops: S`The equation $\nabla f = \lambda\nabla g$ lists candidates. Compare the heights of all of them to find the largest and the smallest.`
@@ -717,31 +722,31 @@
         type: 'discover', id: 'columns',
         title: 'Fill the dome',
         body: S`Square columns stand under a curved roof. Each is as tall as the roof above its middle. Make them thinner.`,
-        figure: { widget: 'lab.double-integral', params: { n: 4, roof: 'dome', region: 'square' }, controls: ['n'], readout: true },
+        figure: { widget: 'lab.double-integral', params: { n: 4, roof: 'dome', region: 'square', tag: false }, controls: ['n'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'close' }, prompt: 'Get within 1 percent of the volume.' },
         reveal: S`Thinner columns follow the roof more closely. The total settles on one number, the volume under the surface.`
       },
       {
         type: 'predict', id: 'halve-width',
         title: 'Halve the width',
-        body: S`With $4$ columns along each side, the total overshoots by about $0.67$.`,
-        question: S`With $8$ along each side, about how large is the miss?`,
-        figure: { widget: 'lab.double-integral', params: { n: 4, roof: 'dome', region: 'square' }, controls: [], readout: true },
+        body: S`With $4$ columns along each side, their sum is $28.40$. The excess over the volume is about $0.67$.`,
+        question: S`With $8$ per side, how large is the excess?`,
+        figure: { widget: 'lab.double-integral', params: { n: 4, roof: 'dome', region: 'square', tag: false }, controls: [], readout: true },
         answer: {
           kind: 'choice',
           options: [
-            { text: S`About $0.17$, a quarter`, correct: true, feedback: S`For this roof, halving the width divides the miss by four.` },
-            { text: S`About $0.33$, half`, feedback: S`Each middle-height column balances its first-order error, so the miss shrinks faster.` },
+            { text: S`About $0.17$, a quarter`, correct: true, feedback: S`For this roof, halving the width divides the excess by four.` },
+            { text: S`About $0.33$, half`, feedback: S`Each middle-height column balances its first-order error, so the excess shrinks faster.` },
             { text: S`About $0.67$, unchanged`, feedback: S`Four times as many columns follow the curve far more closely.` }
           ]
         },
         then: { set: { n: 8 }, animate: 'snap' },
-        reveal: S`The miss falls from about $0.67$ to $0.17$.`
+        reveal: S`The sum falls to $27.90$. The excess is now $0.17$, a quarter of $0.67$.`
       },
       {
         type: 'idea', id: 'the-integral',
         title: 'The double integral',
-        body: S`<p>Cut the region $R$ into small pieces of area $\Delta A$. Multiply each by the height above it and add.</p><p>The limit of these sums is the <strong>double integral</strong></p><p>$$\iint_R f\,dA$$</p><p>It adds a quantity spread over an area: volume from height, mass from density, people from population per square kilometre.</p>`,
+        body: S`<p>Cut the region $R$ into small pieces of area $\Delta A$. Multiply each by the height above it and add.</p><p>The limit of these sums is the <strong>double integral</strong></p><p>$$\iint_R f\,dA$$</p><p>It adds a quantity spread over an area: volume from height, mass from density, people from population per square kilometer.</p>`,
         figure: { widget: 'lab.double-integral', params: { n: 6, roof: 'dome', region: 'disc' }, controls: ['n', 'region'], readout: true }
       },
       {
@@ -774,7 +779,7 @@
       {
         type: 'discover', id: 'sweep-region',
         title: 'Sweep a curved region',
-        body: S`This region lies between $y = x^2$ and $y = 2x$. Drag the sweep and watch each strip stretch from the lower curve to the upper one.`,
+        body: S`This region lies between $y = x^2$ and $y = 2x$. Drag the red knob along the $x$ axis and watch each strip stretch from the lower curve to the upper one.`,
         figure: { widget: 'multi.region-order', params: { region: 'lens', order: 'dydx', p: 0.15 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'half' }, prompt: 'Stop when the strips cover half the area.' },
         reveal: S`You stopped at $x = 1$. The inner limits change with $x$, and the outer limits are plain numbers: the first and last strip.`
@@ -783,7 +788,8 @@
         type: 'check', id: 'write-limits',
         title: 'Turn the strips',
         question: S`Cut the same region into level strips instead, for $0 \le y \le 4$. Fill in the inner limits.`,
-        figure: { widget: 'multi.region-order', params: { region: 'lens', order: 'dydx', p: 0.6 }, controls: [], readout: false },
+        figure: { widget: 'multi.region-order', params: { region: 'lens', order: 'dxdy', p: 0.6, ask: true }, controls: [], readout: false },
+        then: { set: { ask: false } },
         answer: {
           kind: 'slots',
           template: S`from $x = {0}$ to $x = {1}$`,
@@ -853,7 +859,7 @@
       {
         type: 'check', id: 'average-height',
         title: 'Average height',
-        body: S`The dome holds a volume of $27.73$ over a square of area $16$. Picture it melting into a flat slab.`,
+        body: S`The dome holds a volume of $27.73$ over a square of area $16$. Picture it melting into a flat slab on the same square.`,
         question: 'How high is the slab?',
         figure: { widget: 'lab.double-integral', params: { n: 12, roof: 'dome', region: 'square' }, controls: [], readout: true },
         answer: { kind: 'estimate', min: 0, max: 3, step: 0.01, value: 1.73, tolerance: 0.1, verify: () => (416 / 15) / 16 },

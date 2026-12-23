@@ -54,7 +54,7 @@
         habit('Sign', S`Counts of regions can never be negative. A negative region means the given numbers conflict or an overlap was subtracted twice.`)
       ],
       counterexamples: [
-        counter(S`If $A \cup C = B \cup C$, then $A = B$.`, S`Take $A = \{1\}$, $B = \{2\}$, $C = \{1,2\}$. Both unions equal $\{1,2\}$, yet $A \ne B$.`, S`Union cannot be cancelled like addition. The overlap with $C$ is lost.`),
+        counter(S`If $A \cup C = B \cup C$, then $A = B$.`, S`Take $A = \{1\}$, $B = \{2\}$, $C = \{1,2\}$. Both unions equal $\{1,2\}$, yet $A \ne B$.`, S`Union cannot be canceled like addition. The overlap with $C$ is lost.`),
         counter(S`$A \setminus B = B \setminus A$ for all sets.`, S`With $A = \{1,2\}$ and $B = \{2\}$, $A \setminus B = \{1\}$ and $B \setminus A = \emptyset$.`, S`Difference depends on order. It is symmetric only when $A = B$.`)
       ]
     },

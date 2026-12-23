@@ -1490,8 +1490,8 @@
       if (card.type === 'counterexample') openCase(card);
     }
     renderBar();
-    /* When the figure plays the result, the figure is what must stay in view. */
-    uncover((result.done && card.then && view.stage.querySelector('.lr-figure')) || call(control, 'focal'));
+    /* When the figure plays the result of a guess, the figure is what must stay in view. */
+    uncover((result.done && card.then && card.type === 'predict' && view.stage.querySelector('.lr-figure')) || call(control, 'focal'));
     view.bar.querySelector('.lr-go').focus({ preventScroll: true });
   }
 

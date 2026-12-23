@@ -14,7 +14,7 @@
         type: 'discover', id: 'paint',
         title: 'Paint two circles',
         body: S`Here are twelve numbered dots and two circles. Each circle collects some of the dots. Press a region to paint it, and press again to clear it.`,
-        figure: { widget: 'reasoning.set-regions', params: { mask: 0 }, controls: [], readout: true },
+        figure: { widget: 'reasoning.set-regions', params: { mask: 0 }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'union' }, prompt: S`Paint every dot that is in $A$, in $B$, or in both.` },
         reveal: S`You painted all three regions of the two circles. Mathematicians call this the union of $A$ and $B$. A dot in both circles belongs to it once.`
       },
@@ -87,7 +87,8 @@
       {
         type: 'check', id: 'formula',
         title: 'Build the counting rule',
-        question: 'Fill in the rule that you have been using.',
+        body: S`Two bars ask "how many?": $|A|$ is the number of elements of $A$.`,
+        question: 'Fill in the rule that counts a union.',
         answer: {
           kind: 'slots',
           template: S`$|A \cup B| = {0} + {1} - {2}$`,
@@ -97,11 +98,12 @@
           feedback: {
             [S`2:$|A \setminus B|$`]: S`The elements only in $A$ were counted once, which is right. Take out the ones that were counted twice.`,
             [S`0:$|A \cap B|$`]: S`Start with the two full circles. The shared part is the correction at the end.`,
-            [S`0:$|A \setminus B|$`]: S`That would work with $|B|$ and no correction. This rule starts from both full sizes.`
+            [S`0:$|A \setminus B|$`]: S`That would work with $|B|$ and no correction. This rule starts from both full sizes.`,
+            [S`1:$|A \setminus B|$`]: S`$A \setminus B$ leaves the shared part out. This rule adds the two full sizes first.`
           }
         },
         hint: 'Add the two sizes. Then correct for what was counted twice.',
-        reveal: S`The bars $|A|$ mean the number of elements of $A$. The rule holds for any two finite sets. When nothing is shared, the last term is $0$.`
+        reveal: S`Adding both sizes counts the shared elements twice, so one copy is taken away. The rule holds for any two finite sets. When nothing is shared, the last term is $0$.`
       },
       {
         type: 'define', id: 'definition',
@@ -209,16 +211,16 @@
       {
         type: 'check', id: 'squeeze',
         title: 'Squeeze one in',
-        body: S`Between $6.28$ and $6.29$ there seems to be no room. Each lower ruler magnifies one step of the ruler above ten times.`,
+        body: S`Between $6.28$ and $6.29$ there seems to be no room. Each lower ruler magnifies one step of the ruler above ten times. The four markers together set one number.`,
         figure: { widget: 'numbers.place-zoom', params: { value: 3.142, levels: 4 }, controls: [], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'between-hundredths' }, prompt: S`Set the marker strictly between $6.28$ and $6.29$.` },
-        hint: 'Move the marker to 6.28 on the top rulers, then step along the finer ruler.',
+        answer: { kind: 'manipulate', goal: { named: 'between-hundredths' }, prompt: S`Make the number larger than $6.28$ and smaller than $6.29$.` },
+        hint: 'Work from the top: set the first marker to 6, the next to 6.2, and the next to 6.28. Then move the lowest one.',
         reveal: S`Something like $6.285$ fits. Between any two different rationals there is another, such as their average. So there is no "next" fraction.`
       },
       {
         type: 'check', id: 'sort',
         title: 'Which are fractions?',
-        body: S`A number is <strong>rational</strong> when it equals $\frac{p}{q}$ for integers $p$ and $q$ with $q \ne 0$.`,
+        body: S`A number is <strong>rational</strong> when it equals $\frac{p}{q}$ for integers $p$ and $q$ with $q \ne 0$. The square root $\sqrt{2}$ is the positive number whose square is $2$.`,
         question: 'Pick every rational number.',
         answer: {
           kind: 'multi',
@@ -263,8 +265,8 @@
         symbol: S`$\mathbb{Q}$`,
         statement: S`A real number $x$ is rational when $x = \frac{p}{q}$ for some integers $p$ and $q$ with $q \ne 0$.`,
         hypotheses: ['$p$ and $q$ are integers.', S`$q \ne 0$, so that $p \div q$ exists.`],
-        body: S`The marker is at $1.4142$, a rational number close to $\sqrt{2}$. Rationals come as close as you like, and none equals it.`,
-        figure: { widget: 'numbers.place-zoom', params: { value: 1.4142, levels: 4 }, controls: [], readout: false, locked: true }
+        body: S`The markers show $1.414$, a rational number close to $\sqrt{2}$. Rationals come as close as you like, and none equals it.`,
+        figure: { widget: 'numbers.place-zoom', params: { value: 1.414, levels: 4 }, controls: [], readout: false, locked: true }
       },
       {
         type: 'counterexample', id: 'closed',
@@ -288,7 +290,8 @@
         title: 'Multiply in your head',
         body: S`The reals obey the <strong>distributive law</strong> $a(b - c) = ab - ac$. To find $7 \times 18$, start from a rectangle that is a little too wide, then take a strip away.`,
         question: 'Fill in the split.',
-        figure: { widget: 'numbers.area-product', params: { a: 20, b: 7, splitA: 18, splitB: 7 }, controls: [], readout: false, locked: true },
+        figure: { widget: 'numbers.area-product', params: { a: 20, b: 7, splitA: 18, splitB: 7, areas: false }, controls: [], readout: false, locked: true },
+        then: { set: { areas: true } },
         answer: {
           kind: 'slots',
           template: S`$7 \times 18 = 7 \times {0} - 7 \times {1}$`,
@@ -434,7 +437,7 @@
         body: S`The top bar shows $\frac34$ of a loaf. The bottom bar shows one portion, $\frac38$ of a loaf. To count portions, cut the bars into pieces of one size.`,
         figure: { widget: 'numbers.fraction-bars', params: { n1: 3, d1: 4, n2: 3, d2: 8 }, controls: ['cut1', 'cut2'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'aligned' }, prompt: 'Make all pieces the same size.' },
-        reveal: S`The loaf holds $6$ eighths, and a portion takes $3$. So $\frac34 \div \frac38 = 6 \div 3 = 2$ portions. Dividing by a fraction asks how many of it fit.`
+        reveal: S`The top bar holds $6$ eighths, and a portion takes $3$. So $\frac34 \div \frac38 = 6 \div 3 = 2$ portions. Dividing by a fraction asks how many of it fit.`
       },
       {
         type: 'derive', id: 'flip',
@@ -471,7 +474,8 @@
         title: 'Estimate before you compute',
         body: S`A theater sells $812$ tickets, and about $49\%$ of them are sold online. The bar marks half.`,
         question: 'About how many tickets are sold online?',
-        figure: { widget: 'numbers.percent-bar', params: { mode: 'of', base: 812, p: 50 }, controls: [], readout: false, locked: true },
+        figure: { widget: 'numbers.percent-bar', params: { mode: 'of', base: 812, p: 50, ask: true }, controls: [], readout: false, locked: true },
+        then: { set: { p: 49, ask: false } },
         answer: { kind: 'estimate', min: 0, max: 812, step: 1, value: 398, tolerance: 25, unit: 'tickets', verify: () => 0.49 * 812 },
         reveal: S`$49\%$ is just under half, and half of $812$ is $406$. Taking away $1\%$, about $8$, leaves about $398$. An estimate like this catches a slipped decimal point.`
       },
@@ -520,7 +524,7 @@
       {
         type: 'idea', id: 'prime',
         title: 'Primes are the atoms',
-        body: S`<p>A whole number above $1$ that is not prime is <strong>composite</strong>. Every composite number breaks into primes, in only one way apart from order:</p><p>$$360 = 2^3 \cdot 3^2 \cdot 5$$</p><p>The number $1$ is neither prime nor composite. It has only one factor.</p>`
+        body: S`<p>A whole number above $1$ that is not prime is <strong>composite</strong>. Every composite number breaks into primes, in only one way apart from order:</p><p>$$360 = 2 \times 2 \times 2 \times 3 \times 3 \times 5$$</p><p>For short, write $360 = 2^3 \cdot 3^2 \cdot 5$. The dot means "times", and the small $3$ says that there are three twos.</p><p>The number $1$ is neither prime nor composite. It has only one factor.</p>`
       },
       {
         type: 'check', id: 'spot',
@@ -568,6 +572,7 @@
           kind: 'number', accept: [12], tolerance: 0,
           verify: () => { let a = 84, b = 36; while (b) [a, b] = [b, a % b]; return a; },
           feedback: {
+            4: S`$4$ divides both, and a larger number also does. Dividing by $4$ leaves $21$ and $9$, which still share a factor.`,
             6: S`$6$ divides both, and a larger number also does. Follow the cuts to the end: $84 = 2 \cdot 36 + 12$.`,
             48: S`$48 = 84 - 36$ is one cut. Keep going with $48$ and $36$.`
           }
@@ -582,7 +587,7 @@
         symbol: S`$a \mid b$`,
         statement: S`For integers $a$ and $b$ with $a \ne 0$, we write $a \mid b$ when $b = ak$ for some integer $k$.`,
         hypotheses: [S`$a$, $b$, and $k$ are integers.`, S`$a \ne 0$.`],
-        body: S`So $4 \mid 12$, because $12 = 4 \cdot 3$. Also $a \mid 0$ for every $a \ne 0$, because $0 = a \cdot 0$. The figure shows every positive divisor of $12$.`,
+        body: S`So $4 \mid 12$, because $12 = 4 \cdot 3$. Also $a \mid 0$ for every $a \ne 0$, because $0 = a \cdot 0$. The blue tiles in the figure are all the positive divisors of $12$.`,
         figure: { widget: 'numbers.divisor-lattice', params: { mode: 'one', p: 2, q: 3, a: 2, b: 1 }, controls: [], readout: false, locked: true }
       },
       {
@@ -659,7 +664,7 @@
       {
         type: 'discover', id: 'taste',
         title: 'Keep the same taste',
-        body: S`A drink recipe uses $2$ cups of syrup to $3$ cups of water. Your mix has $5$ and $4$. Change the amounts until a bigger batch tastes like the recipe.`,
+        body: S`A drink recipe uses $2$ cups of syrup to $3$ cups of water. Your mix has $5$ cups of syrup and $4$ of water. Change the amounts until a bigger batch tastes like the recipe.`,
         figure: { widget: 'algebra.ratio-mixer', params: { ta: 2, tb: 3, a: 5, b: 4 }, readout: true },
         answer: { kind: 'manipulate', goal: { named: 'same-taste' }, prompt: 'Make a bigger batch with the same taste.' },
         reveal: S`Any batch with syrup and water in the ratio $2 : 3$ works, such as $4$ and $6$. Both amounts were multiplied by the same number.`
@@ -690,7 +695,7 @@
       {
         type: 'check', id: 'back',
         title: 'Find the way back',
-        body: S`The price rose $25\%$. Drag the second change until the jacket costs $80$ again.`,
+        body: S`The price rose $25\%$. The lower knob sets the second change. Drag it until the jacket costs $80$ dollars again.`,
         figure: { widget: 'numbers.percent-bar', params: { mode: 'change', base: 80, p1: 25, p2: -25 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'back' }, prompt: 'Return the price to its start.' },
         hint: S`What fraction of $100$ must you remove to reach $80$?`,
@@ -798,17 +803,17 @@
       {
         type: 'discover', id: 'lamp',
         title: 'Turn off the lamp',
-        body: S`This circuit stands for "if $P$ then $Q$". The lamp shines when that sentence is true. Flip the switches.`,
-        figure: { widget: 'reasoning.implication-switch', params: { p: true, q: true }, readout: true },
+        body: S`This circuit stands for "if $P$ then $Q$". The lamp shines when that sentence is true. Flip the switches. The table keeps your results, with T for true and F for false.`,
+        figure: { widget: 'reasoning.implication-switch', params: { p: true, q: true }, readout: false },
         answer: { kind: 'manipulate', goal: { named: 'broken' }, prompt: 'Make the lamp go dark.' },
         reveal: S`Only one setting darkens it: $P$ true and $Q$ false. The sentence promised $Q$ whenever $P$ holds, and this breaks the promise.`
       },
       {
         type: 'predict', id: 'vacuous',
         title: 'When nothing happens',
-        body: S`"If it rains ($P$), I carry an umbrella ($Q$)." The figure shows a rainy day with an umbrella. Today is dry, and I carry none.`,
-        question: 'Is the sentence true today?',
-        figure: { widget: 'reasoning.implication-switch', params: { p: true, q: true }, controls: [], readout: true },
+        body: S`"If it rains ($P$), I carry an umbrella ($Q$)." The figure shows yesterday, with rain and an umbrella. Today is dry, and I carry none.`,
+        question: 'Is the sentence true on this dry day?',
+        figure: { widget: 'reasoning.implication-switch', params: { p: true, q: true }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -880,7 +885,7 @@
         body: S`What does it mean to deny $P \to Q$? The table shows two columns that agree in every row. Here is the reason.`,
         figure: { widget: 'logic.truth-table', params: { f: 'not-if', g: 'p-and-not-q', fill: false }, controls: [], readout: false, locked: true },
         steps: [
-          { text: S`$P \to Q$ is equivalent to $\neg P \vee Q$.`, why: S`Both are false only when $P$ is true and $Q$ is false.` },
+          { text: S`$P \to Q$ is equivalent to $\neg P \vee Q$: they are true in the same cases. The sign for this is $\equiv$.`, why: S`Both are false only when $P$ is true and $Q$ is false.` },
           { tex: S`\neg(P \to Q) \equiv \neg(\neg P \vee Q)`, why: 'Equivalent statements have equivalent negations.' },
           { ask: S`Deny "A or B".`, tex: S`\equiv \neg\neg P \wedge \neg Q`, why: S`To deny "or", deny both parts. This is De Morgan's law.` },
           { tex: S`\equiv P \wedge \neg Q`, why: 'Two negations cancel.' },
@@ -899,7 +904,9 @@
           solution: ['the ground is not wet', 'it did not rain'],
           feedback: {
             '0:the ground is wet': S`That is the converse direction. The contrapositive also denies: start from "not wet".`,
-            '0:it did not rain': S`Denying both parts without swapping gives the inverse. Swap them as well.`
+            '0:it did not rain': S`Denying both parts without swapping gives the inverse. Swap them as well.`,
+            '0:it rained': S`That is how the original starts. The contrapositive starts from the second part, denied.`,
+            '1:it rained': S`The contrapositive denies this part too. Go from dry ground to no rain.`
           }
         },
         reveal: S`If the sentence is true, then dry ground shows that it did not rain. The next card tests whether the two sentences always agree.`
@@ -970,7 +977,7 @@
         title: 'An empty shelf',
         body: S`Three lamps stand on a shelf, and "every lamp is on" is true. Now all three lamps are taken away.`,
         question: 'Is "every lamp is on" still true for the empty shelf?',
-        figure: { widget: 'logic.quantifiers', params: { mode: 'one', n: 3, on: 7 }, controls: [], readout: false },
+        figure: { widget: 'logic.quantifiers', params: { mode: 'one', n: 3, on: 7, symbols: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -1013,7 +1020,7 @@
       {
         type: 'check', id: 'some-in-b',
         title: 'Say it in symbols',
-        body: S`"Every dot in $A$ is in $B$" reads $\forall x\,(x \in A \to x \in B)$. Now "some dot in $A$ is in $B$" is false, because the circles share no dot.`,
+        body: S`Write $x \in A$ for "$x$ is in $A$". Then "every dot in $A$ is in $B$" reads $\forall x\,(x \in A \to x \in B)$. In the figure, "some dot in $A$ is in $B$" is false, because the circles share no dot.`,
         question: 'Which symbols say "some dot in A is in B"?',
         figure: { widget: 'reasoning.set-regions', params: { mask: 0, ax: -1.4, ay: 0.4, bx: 2.6, by: -0.9 }, controls: [], readout: false, locked: true },
         answer: {
@@ -1097,7 +1104,7 @@
           kind: 'multi',
           options: [
             { text: 'A black swan on this lake', correct: true, feedback: S`It is a swan on the lake without the property.` },
-            { text: 'A grey swan on this lake', correct: true, feedback: S`Grey is not white, so one is enough.` },
+            { text: 'A gray swan on this lake', correct: true, feedback: S`Gray is not white, so one is enough.` },
             { text: 'A black duck on this lake', feedback: S`The claim is about swans. A duck is outside its domain.` },
             { text: 'A black swan in another country', feedback: S`The domain is this lake.` }
           ]
@@ -1124,7 +1131,7 @@
       {
         type: 'discover', id: 'see-it',
         title: 'A proof you can see',
-        body: S`A square of side $7$ has a smaller square of side $3$ removed. Press the button to cut the leftover shape and move a piece.`,
+        body: S`A square of side $a = 7$ has a smaller square of side $b = 3$ removed. Press "Cut and move" to cut the leftover shape and move a piece.`,
         figure: { widget: 'reasoning.visual-proof-difference-squares', params: { b: 3 }, readout: true },
         answer: { kind: 'manipulate', goal: { named: 'rearranged' }, prompt: 'Turn the L-shape into one rectangle.' },
         reveal: S`The rectangle measures $4$ by $10$, so $7^2 - 3^2 = 4 \times 10$. Cutting and moving keeps area, which is why the two sides agree.`
@@ -1132,8 +1139,8 @@
       {
         type: 'predict', id: 'other-b',
         title: 'Another size',
-        body: S`Now remove a square of side $5$ instead.`,
-        question: S`Will $7^2 - b^2$ still equal $(7 - b)(7 + b)$?`,
+        body: S`The figure shows $b = 3$ again. Soon $b$ will change to $5$.`,
+        question: S`Does $7^2 - b^2$ equal $(7 - b)(7 + b)$ for every size $b$ between $0$ and $7$?`,
         figure: { widget: 'reasoning.visual-proof-difference-squares', params: { b: 3, move: 0 }, controls: [], readout: true },
         answer: {
           kind: 'choice',
@@ -1273,8 +1280,10 @@
           verify: () => 12 * 2 + 1,
           feedback: {
             24: S`$24$ people could fill each month with exactly two. You need one more.`,
+            3: S`Three people can share a month, and usually they do not. The number must force a trio, whatever the birthdays are.`,
             13: S`$13$ guarantees two in one month. Three needs more.`,
-            36: S`$36$ is enough and more than needed. Find the largest crowd with no trio.`
+            36: S`$36$ is enough and more than needed. Find the largest crowd with no trio.`,
+            37: S`$37$ guarantees four in one month. Three needs fewer people.`
           }
         },
         hint: 'How large can a group be with at most two per month?',
@@ -1300,7 +1309,7 @@
       {
         type: 'discover', id: 'topple',
         title: 'Stop after four',
-        body: S`Each tile knocks the next one over. Drag the gap marker under the row to break one link, then let go.`,
+        body: S`Each tile knocks the next one over. Drag the pink gap marker under the row to break one link. Then press "Let go".`,
         figure: { widget: 'numbers.dominoes', params: { bases: 1, needs: 1 }, controls: ['t'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'stop-at-four' }, prompt: 'Make exactly four tiles fall.' },
         hint: 'Put the gap right after tile 4.',
@@ -1311,7 +1320,7 @@
         title: 'Nobody pushes',
         body: S`Now every link holds, but no tile is pushed by hand.`,
         question: 'How many tiles fall?',
-        figure: { widget: 'numbers.dominoes', params: { bases: 0, needs: 1, t: 0 }, controls: [], readout: true },
+        figure: { widget: 'numbers.dominoes', params: { bases: 0, needs: 1, t: 0 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -1405,12 +1414,13 @@
       {
         type: 'check', id: 'recursion',
         title: 'Follow a recursive rule',
-        body: S`A <strong>recursion</strong> builds each term from earlier ones. Here $a_1 = 1$ and $a_{n} = 2a_{n-1} + 3$ for $n \ge 2$.`,
-        question: S`What is $a_4$?`,
+        body: S`A <strong>recursion</strong> builds each term from earlier ones. The first term is $a_1 = 1$. For $n \ge 2$, term number $n$ is $a_{n} = 2a_{n-1} + 3$: double the term before it, then add $3$.`,
+        question: S`What is the fourth term, $a_4$?`,
         answer: {
           kind: 'number', accept: [29], tolerance: 0,
           verify: () => { let a = 1; for (let n = 2; n <= 4; n++) a = 2 * a + 3; return a; },
           feedback: {
+            9: S`That doubles the number $3$. The small $3$ in $a_3$ only counts terms, so double the value of the third term.`,
             13: S`That is $a_3$. Apply the rule once more.`,
             61: S`That is $a_5$. Count the steps from $a_1$: three of them reach $a_4$.`
           }
@@ -1455,17 +1465,17 @@
       {
         type: 'discover', id: 'clock',
         title: 'Same place, different number',
-        body: S`A line of length $14$ is wound round a clock. It stops at $2$ on a $12$-hour face. Change the number of hours on the face.`,
-        figure: { widget: 'numbers.clock', params: { m: 12, a: 9, b: 5 }, controls: ['m'], readout: true },
+        body: S`The blue line has length $14$ and is wound round a clock. It stops at $2$ on a $12$-hour face. Change the number of hours on the face.`,
+        figure: { widget: 'numbers.clock', params: { m: 12, a: 14, sum: false }, controls: ['m'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'land-on-four' }, prompt: S`Make $14$ stop at $4$.` },
         reveal: S`On a face of $10$ or $5$ hours, $14$ and $4$ land on one mark. For that clock they count as the same.`
       },
       {
         type: 'predict', id: 'three-twenty-three',
         title: 'Three and twenty-three',
-        body: S`The clock now has $10$ hours.`,
+        body: S`The clock now has $10$ hours. The blue line has length $3$. Soon it will grow to $23$.`,
         question: S`Do $3$ and $23$ stop at the same mark?`,
-        figure: { widget: 'numbers.clock', params: { m: 10, a: 3, b: 5, sum: false }, controls: [], readout: true },
+        figure: { widget: 'numbers.clock', params: { m: 10, a: 3, b: 5, sum: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -1710,8 +1720,8 @@
       {
         type: 'check', id: 'compose',
         title: 'Order of two machines',
-        body: S`Let $g(x) = x + 2$ and $f(x) = 2x$. The arrows carry the input $1$ through $g$ first and then through $f$.`,
-        question: 'Fill in both compositions.',
+        body: S`Let $g(x) = x + 2$ and $f(x) = 2x$. The arrows carry the input $1$ through $g$ first and then through $f$. This <strong>composition</strong> is written $f(g(x))$.`,
+        question: 'Fill in the rule for each order.',
         figure: { widget: 'functions.composition', params: { x: 1, g: 'plus', f: 'double', order: 'fg' }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'slots',
@@ -1745,8 +1755,9 @@
         type: 'counterexample', id: 'plus-minus',
         title: 'Two outputs',
         claim: S`The rule "send $x$ to a real number whose square is $x$" is a function on $\{0, 1, 4\}$.`,
-        question: 'In the figure, one dot sends two arrows. Which inputs cause that here?',
-        figure: { widget: 'algebra.function-arrows', params: { mode: 'one', nA: 3, nB: 4, f: [0, 1, 3, 0, 0], extra: 2, badges: 'function' }, controls: [], readout: false, locked: true },
+        body: S`$A$ holds the inputs $0$, $1$, and $4$. Each arrow goes to one number whose square is the input.`,
+        question: S`Which inputs could send a second arrow to another number in $B$?`,
+        figure: { widget: 'algebra.function-arrows', params: { mode: 'one', nA: 3, nB: 5, f: [2, 3, 4, 0, 0], namesA: ['0', '1', '4'], namesB: ['-2', '-1', '0', '1', '2'], badges: 'none' }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'choice',
           options: [

@@ -13,7 +13,7 @@
         type: 'discover', id: 'cart',
         title: 'Roll the cart',
         body: S`Drag the end of the shaded area. The upper graph is a cart's velocity over time. Below the axis the cart rolls backward. The lower graph records the signed area so far, which is how far ahead of its start the cart is.`,
-        figure: { widget: 'calculus.accumulator', params: { fn: 'line', a: 0, x: 1 }, controls: [] },
+        figure: { widget: 'calculus.accumulator', params: { fn: 'line', a: 0, x: 1, ahead: false }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'peak' }, prompt: 'Stop where the cart is farthest ahead of its start.' },
         reveal: S`The lead grows while the velocity is positive. It peaks at $t = 3$, the moment the velocity crosses zero. After that the cart rolls backward.`
       },
@@ -22,7 +22,7 @@
         title: 'Keep rolling',
         body: S`The velocity keeps falling until $t = 6$, as far below zero as it started above.`,
         question: S`Where is the cart at $t = 6$?`,
-        figure: { widget: 'calculus.accumulator', params: { fn: 'line', a: 0, x: 3 }, controls: [], readout: false },
+        figure: { widget: 'calculus.accumulator', params: { fn: 'line', a: 0, x: 3, ahead: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -32,7 +32,7 @@
           ]
         },
         then: { set: { x: 6 }, animate: 'glide' },
-        reveal: S`The two triangles each have area $3$. One counts forward and one counts backward, so the net change is $3 - 3 = 0$. The cart still travelled $6$ units in all.`
+        reveal: S`The two triangles each have area $3$. One counts forward and one counts backward, so the net change is $3 - 3 = 0$. The cart still traveled $6$ units in all.`
       },
       {
         type: 'idea', id: 'net-change',
@@ -43,8 +43,8 @@
       {
         type: 'check', id: 'net-number',
         title: 'Net or total',
-        body: S`Another cart has velocity $v(t) = 6 - 2t$ metres per second for $0 \le t \le 5$.`,
-        question: S`Find $\int_0^5 v(t)\,dt$ in metres.`,
+        body: S`Another cart has velocity $v(t) = 6 - 2t$ meters per second for $0 \le t \le 5$.`,
+        question: S`Find $\int_0^5 v(t)\,dt$ in meters.`,
         answer: {
           kind: 'number', accept: [5], tolerance: 0, unit: 'm',
           verify: () => 6 * 5 - 5 * 5,
@@ -195,7 +195,7 @@
       {
         type: 'predict', id: 'no-rescale',
         title: 'Keep the old heights',
-        body: S`Suppose someone moves the edges to $u = x^2$ but leaves every strip at its old height.`,
+        body: S`Suppose someone moves both edges of every strip from $x$ to $u = x^2$, but leaves the strip at its old height.`,
         question: 'What happens to the total area?',
         figure: { widget: 'calculus.substitution', params: { fn: 'square', t: 0, rescale: true }, controls: [], readout: false },
         answer: {
@@ -417,7 +417,7 @@
       {
         type: 'check', id: 'river',
         title: 'Measure a river',
-        body: S`Depths across a $20$ m river, every $5$ m, are $0, 2, 3, 2, 0$ m. Join neighbouring points by straight lines.`,
+        body: S`Depths across a $20$ m river, every $5$ m, are $0, 2, 3, 2, 0$ m. Join neighboring points by straight lines.`,
         question: S`What is the cross-section area in $\text{m}^2$?`,
         answer: {
           kind: 'number', accept: [35], tolerance: 0, unit: 'm²',
@@ -433,7 +433,8 @@
       {
         type: 'check', id: 'weights',
         title: 'Simpson weights',
-        question: S`For four strips of width $h$, fill in Simpson's weights.`,
+        body: S`Four strips of width $h$ have five edges. The curve's heights there are $f_0, f_1, f_2, f_3, f_4$, from left to right. One parabola covers two strips, with area $\tfrac{h}{3}(f_{\text{left}} + 4 f_{\text{mid}} + f_{\text{right}})$.`,
+        question: S`Add the two parabolas to get Simpson's estimate $S_4$. Fill in the weights.`,
         answer: {
           kind: 'slots',
           template: S`$S_4 = \tfrac{h}{3}\,\big(f_0 + {0}\,(f_1 + f_3) + {1}\,f_2 + f_4\big)$`,
@@ -445,7 +446,7 @@
             '1:1': S`$f_2$ belongs to both parabolas, so it appears twice.`
           }
         },
-        reveal: S`Each pair of strips gives $\tfrac{h}{3}(f_{\text{left}} + 4 f_{\text{mid}} + f_{\text{right}})$. Adding two pairs counts $f_2$ twice.`
+        reveal: S`The first parabola gives $f_0 + 4f_1 + f_2$, and the second gives $f_2 + 4f_3 + f_4$. The sum counts the shared height $f_2$ twice.`
       },
       {
         type: 'derive', id: 'blend',
@@ -470,14 +471,14 @@
         type: 'counterexample', id: 'agreement',
         title: 'Two estimates agree',
         claim: 'If two successive estimates agree, the answer is right.',
-        body: S`Apply the trapezoid rule to $\cos(2\pi x)$ on $[0, 2]$ with $2$ strips. It reads $x = 0, 1, 2$.`,
-        question: S`What value does $T_2$ give?`,
+        body: S`Apply the trapezoid rule to $\cos(2\pi x)$ on $[0, 2]$ with $2$ strips. It reads the curve at $x = 0, 1, 2$.`,
+        question: S`What estimate does it give?`,
         answer: {
           kind: 'number', accept: [2], tolerance: 0,
           verify: () => 1 * (Math.cos(0) / 2 + Math.cos(2 * Math.PI) + Math.cos(4 * Math.PI) / 2),
           feedback: { 0: S`That is the true integral. The rule sees only the three samples, all equal to $1$.` }
         },
-        reveal: S`All three samples are $1$, so $T_2 = 2$. The true integral is $0$. $T_1$ also gives $2$, so two estimates agree and both are wrong.`,
+        reveal: S`All three samples are $1$, so the estimate is $2$. The true integral is $0$. With one strip the rule also gives $2$, so two estimates agree and both are wrong.`,
         drops: S`Agreement is no guarantee. A derivative bound is, because it limits how fast $f$ can wiggle between samples.`
       },
       {
@@ -501,7 +502,7 @@
         type: 'check', id: 'car',
         title: 'Distance from a log',
         body: S`A car's speed at $t = 0, 2, 4, 6, 8$ s is $0, 9, 16, 21, 24$ m/s.`,
-        question: 'Estimate the distance with Simpson, in metres.',
+        question: 'Estimate the distance with Simpson, in meters.',
         answer: { kind: 'estimate', min: 0, max: 200, step: 1, value: 117, tolerance: 5, unit: 'm', verify: () => (2 / 3) * (0 + 4 * 9 + 2 * 16 + 4 * 21 + 24) },
         hint: S`The weights are $1, 4, 2, 4, 1$ and the factor is $\tfrac{2}{3}$.`,
         reveal: S`$\tfrac23 (0 + 36 + 32 + 84 + 24) = \tfrac{352}{3} \approx 117$ m. All five readings lie on one parabola, and Simpson is exact for that parabola.`
@@ -570,7 +571,7 @@
       {
         type: 'discover', id: 'border',
         title: 'The borderline',
-        body: S`The lower graph shows how much each further factor of ten adds.`,
+        body: S`The upper curve is $1/x^p$, and the slider sets the power $p$. The solid blocks on the lower graph show how much area each further factor of ten adds.`,
         figure: { widget: 'calculus.improper-tail', params: { p: 1.5, k: 2 }, controls: ['p'] },
         answer: { kind: 'manipulate', goal: { named: 'even' }, prompt: S`Find the $p$ where every factor of ten adds the same area.` },
         reveal: S`At $p = 1$ each factor of ten adds $\ln 10 \approx 2.30$. There are endlessly many factors of ten, so $\int_1^\infty \tfrac{dx}{x}$ diverges, although $\tfrac1x \to 0$.`
@@ -664,11 +665,11 @@
       {
         type: 'check', id: 'leak',
         title: 'Total leak',
-        body: S`A tank leaks at $6e^{-t/4}$ litres per hour, forever.`,
-        question: 'About how many litres leak out in total?',
+        body: S`A tank leaks at $6e^{-t/4}$ liters per hour, forever.`,
+        question: 'About how many liters leak out in total?',
         answer: { kind: 'estimate', min: 0, max: 60, step: 1, value: 24, tolerance: 3, unit: 'L', verify: () => 6 * 4 },
         hint: S`Integrate from $0$ to $t$, then let $t$ grow.`,
-        reveal: S`$\int_0^t 6e^{-s/4}\,ds = 24\,(1 - e^{-t/4}) \to 24$ litres. A leak that never stops can still be finite.`
+        reveal: S`$\int_0^t 6e^{-s/4}\,ds = 24\,(1 - e^{-t/4}) \to 24$ liters. A leak that never stops can still be finite.`
       },
       {
         type: 'recap', id: 'keep',
@@ -689,16 +690,16 @@
       {
         type: 'discover', id: 'reach',
         title: 'Stretch the fit',
-        body: S`Raise the degree and watch the curve marked $P$ follow the wave. It is a polynomial built from $\sin x$ at the single point $0$.`,
-        figure: { widget: 'calculus.taylor', params: { fn: 'sine', n: 1, a: 0 }, controls: ['n'] },
-        answer: { kind: 'manipulate', goal: { named: 'reach-pi' }, prompt: S`Raise the degree until the error at $x = \pi$ is below 0.1.` },
+        body: S`Raise the degree and watch the curve marked $P$ follow the wave. It is a polynomial built from $\sin x$ at the single point $0$. The teal bar on the axis shows how far the two curves agree to within $0.1$.`,
+        figure: { widget: 'calculus.taylor', params: { fn: 'sine', n: 1, a: 0, showRadius: false }, controls: ['n'] },
+        answer: { kind: 'manipulate', goal: { named: 'reach-pi' }, prompt: S`Raise the degree until the curves agree out to $x = \pi$, about $3.14$.` },
         reveal: S`Degree $7$ is enough. Each new odd power extends the match, although all the information came from the single point $x = 0$.`
       },
       {
         type: 'idea', id: 'match',
         title: 'Match the derivatives',
         body: S`<p>A Taylor polynomial copies the function at one point. It has the same value there, the same slope, the same bending, and so on up to the degree you choose.</p><p>Each extra derivative you match removes one more kind of mismatch.</p>`,
-        figure: { widget: 'calculus.taylor', params: { fn: 'exp', n: 2, a: 0 }, controls: ['n'] }
+        figure: { widget: 'calculus.taylor', params: { fn: 'exp', n: 2, a: 0, showRadius: false }, controls: ['n'] }
       },
       {
         type: 'check', id: 'fill-quadratic',
@@ -721,6 +722,7 @@
       {
         type: 'derive', id: 'factorial',
         title: 'Where the factorial comes from',
+        body: S`Write $p^{(k)}$ for the $k$-th derivative of $p$: differentiate $k$ times. So $p^{(2)}$ is $p''$.`,
         steps: [
           { text: S`Write $p(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3 + \cdots$`, why: 'The unknowns are the coefficients.' },
           { ask: S`Differentiate $x^k$ exactly $k$ times.`, tex: S`\frac{d^k}{dx^k} x^k = k!`, why: S`The factors $k, k-1, \ldots, 1$ come down one at a time.` },
@@ -807,7 +809,7 @@
         type: 'counterexample', id: 'flat',
         title: 'A flat point',
         claim: 'A function with every derivative is equal to its Taylor series near the center.',
-        body: S`Let $f(x) = e^{-1/x^2}$ with $f(0) = 0$. All its derivatives at $0$ are $0$.`,
+        body: S`A <strong>Taylor series</strong> is a Taylor polynomial that never stops: it has a term for every power. Let $f(x) = e^{-1/x^2}$ with $f(0) = 0$. All its derivatives at $0$ are $0$.`,
         question: S`What does its series at $0$ give at $x = 1$?`,
         answer: {
           kind: 'choice',
@@ -832,7 +834,7 @@
       {
         type: 'check', id: 'relativity',
         title: 'Recover an old formula',
-        body: S`Relativity gives kinetic energy $mc^2(\gamma - 1)$ with $\gamma = (1 - v^2/c^2)^{-1/2}$.`,
+        body: S`An object of mass $m$ moves at speed $v$, and $c$ is the speed of light. Relativity gives its kinetic energy as $mc^2(\gamma - 1)$, with $\gamma = (1 - v^2/c^2)^{-1/2}$.`,
         question: 'Put the steps in order to find it for slow speeds.',
         answer: {
           kind: 'order',

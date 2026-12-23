@@ -342,6 +342,7 @@
   }
   /* A half-width on the slider grid: `part` of the widest one that serves the tolerance. */
   const columnFor = (s, eps, part) => Math.max(1, floor(limitBest(s.fn, limitLevel(s), eps) * part * 50 + 1e-6)) / 50;
+  const plain = v => String(round(100 * v) / 100);
   W.register(Object.assign(stage(400, 340), {
     id: 'calculus.limit-window',
     title: 'A window for every tolerance',
@@ -350,7 +351,8 @@
       fn: { default: 'curve', options: Object.keys(LIMITS), label: 'Function' },
       eps: { default: 1, min: 0.05, max: 1.6, step: 0.05, label: 'Tolerance epsilon' },
       delta: { default: 1.2, min: 0.02, max: 1.6, step: 0.02, label: 'Half-width delta' },
-      level: { default: 2.75, min: 1.5, max: 4, step: 0.05, label: 'Proposed limit in the jump case' }
+      level: { default: 2.75, min: 1.5, max: 4, step: 0.05, label: 'Proposed limit in the jump case' },
+      letters: { default: 'all', options: ['all', 'limit', 'none'], label: 'Letters used: all, only L and a, or none' }
     },
     derive(s) {
       const L = limitLevel(s);
@@ -363,12 +365,14 @@
       { type: 'slider', key: 'level', label: 'Proposed limit $L$', show: s => s.fn === 'jump' }
     ],
     readout: [
-      { label: '$\\varepsilon$', value: s => num(s.eps), hue: 'teal' },
-      { label: '$\\delta$', value: s => num(s.delta), hue: 'persimmon' },
+      { label: '$\\varepsilon$', value: s => num(s.eps), hue: 'teal', show: s => s.letters === 'all' },
+      { label: '$\\delta$', value: s => num(s.delta), hue: 'persimmon', show: s => s.letters === 'all' },
+      { label: 'Band', value: s => `${plain(s.L - s.eps)} to ${plain(s.L + s.eps)}`, hue: 'teal', show: s => s.letters !== 'all' },
+      { label: 'Column', value: s => `${plain(2 - s.delta)} to ${plain(2 + s.delta)}`, hue: 'persimmon', show: s => s.letters !== 'all' },
       { label: 'Curve in the column', value: s => (s.fits ? 'stays in the band' : 'leaves the band') }
     ],
-    describe: s => `The graph of ${LIMITS[s.fn].say}. The band around L = ${num(s.L)} has half-height ${num(s.eps)}. The column around x = 2 has half-width ${num(s.delta)}. ${s.fits
-      ? 'Every point of the curve inside the column stays inside the band.' : `Part of the curve inside the column leaves the band: it gets as far as ${num(s.reach)} from L.`}${s.best === 0 ? ' No half-width works for this tolerance.' : ''}`,
+    describe: s => `The graph of ${LIMITS[s.fn].say}. The band around ${s.letters === 'none' ? 'height' : 'L ='} ${num(s.L)} has half-height ${num(s.eps)}. The column around x = 2 has half-width ${num(s.delta)}. ${s.fits
+      ? 'Every point of the curve inside the column stays inside the band.' : `Part of the curve inside the column leaves the band: it gets as far as ${num(s.reach)} from ${s.letters === 'none' ? `height ${num(s.L)}` : 'L'}.`}${s.best === 0 ? ' No half-width works for this tolerance.' : ''}`,
     goals: {
       fit: { prompt: 'Narrow the column until the curve stays inside the band.', check: s => s.fits, solution: s => (s.best > 0 ? { delta: columnFor(s, s.eps, 0.8) } : s.fn === 'jump' && limitReach('jump', s.level, 0.4) > 1.15 ? { level: 2.75, eps: 1.2, delta: 0.4 } : { eps: 1.2, delta: columnFor(s, 1.2, 0.8) }) },
       tight: { prompt: 'Set $\\varepsilon$ to 0.25 or less and find a $\\delta$ that still works.', check: s => s.eps <= 0.25 + 1e-9 && s.fits, solution: s => { const fn = s.fn === 'hole' ? 'hole' : 'curve'; return Object.assign({ eps: 0.25, delta: columnFor({ fn }, 0.25, 0.8) }, fn === s.fn ? {} : { fn }); } },
@@ -396,11 +400,12 @@
         .filter(q => q[1] > 0.4 && q[1] < 4.6).sort((p, q) => abs(q[1] - s.L) - abs(p[1] - s.L))[0] || [NaN, NaN];
       P.label(escape, 'escapes', { text: true, hue: 'rose', prefer: 'nw', r: 12, show: s => !s.fits, optional: true, priority: 2 });
 
-      P.label(s => [0, s.L], 'L', { prefer: 'w', r: 9, pin: true, hue: 'teal' });
-      P.label([LIMIT_AT, 0], 'a', { prefer: 's', r: 9, pin: true, hue: 'persimmon' });
+      P.label(s => [0, s.L], s => (s.letters === 'none' ? plain(s.L) : 'L'), { prefer: 'w', r: 9, pin: true, hue: 'teal' });
+      P.label([LIMIT_AT, 0], s => (s.letters === 'none' ? '2' : 'a'), { prefer: 's', r: 9, pin: true, hue: 'persimmon' });
       const EDGE = 4.2;
-      P.segment(s => [EDGE, s.L], s => [EDGE, s.L + s.eps], { hue: 'teal', width: 4, label: { tex: '\\varepsilon', size: 'lg', optional: true }, labelAt: 0.5 });
-      P.segment([LIMIT_AT, 0], s => [LIMIT_AT + s.delta, 0], { hue: 'persimmon', width: 5, label: { tex: '\\delta', size: 'lg', optional: true }, labelAt: 0.5, labelSide: 'right' });
+      const greek = s => s.letters === 'all';
+      P.segment(s => [EDGE, s.L], s => [EDGE, s.L + s.eps], { hue: 'teal', width: 4, label: { tex: '\\varepsilon', size: 'lg', optional: true, show: greek }, labelAt: 0.5 });
+      P.segment([LIMIT_AT, 0], s => [LIMIT_AT + s.delta, 0], { hue: 'persimmon', width: 5, label: { tex: '\\delta', size: 'lg', optional: true, show: greek }, labelAt: 0.5, labelSide: 'right' });
       P.knob('eps', s => [EDGE, s.L + s.eps], (p, s) => p[1] - s.L, { axis: 'y', step: 0.05, hue: 'teal', name: 'Tolerance epsilon', valueText: s => num(s.eps) });
       P.knob('delta', s => [LIMIT_AT + s.delta, 0], p => p[0] - LIMIT_AT, { axis: 'x', step: 0.02, hue: 'persimmon', name: 'Half-width delta', valueText: s => num(s.delta) });
     }
@@ -739,7 +744,8 @@
     params: {
       fn: { default: 'wave', options: Object.keys(AREA), label: 'Function' },
       a: { default: 0, min: 0, max: 3, step: 0.1, label: 'Start of the area' },
-      x: { default: 1.2, min: 0, max: 6.28, step: 0.05, label: 'End of the area' }
+      x: { default: 1.2, min: 0, max: 6.28, step: 0.05, label: 'End of the area' },
+      ahead: { default: true, label: 'Show the rest of the area graph as a dashed line' }
     },
     derive(s) {
       const { f, F } = LIB[s.fn];
@@ -781,7 +787,7 @@
       V.frame({ step: [1, 1], title: '$A(x)$, the area so far', hue: 'teal', corner: 'axis' });
       U.area(f, 0, s => [s.a, s.end], { hue: 'teal', hueBelow: 'rose', fill: 0.3 });
       U.curve(f, { hue: 'cobalt', width: 3.25 });
-      V.curve(A, { hue: 'teal', domain: s => [s.a, 6.6], width: 2.5, opacity: 0.35, dash: '3 7' });
+      V.curve(A, { hue: 'teal', domain: s => [s.a, 6.6], width: 2.5, opacity: 0.35, dash: '3 7', show: s => s.ahead });
       V.curve(A, { hue: 'teal', domain: s => [s.a, s.end], width: 4 });
       fig.segment(s => U.at([s.end, 0])(s), s => V.at([s.end, A(s.end, s)])(s), { stroke: 'muted', width: 1.75, dash: '2 6' });
       U.segment(s => [s.end, 0], s => [s.end, f(s.end)], { hue: 'persimmon', width: 5.5, key: true });
@@ -1413,7 +1419,8 @@
     params: {
       fn: { default: 'sine', options: Object.keys(TAYLOR), label: 'Function' },
       n: { default: 1, min: 0, max: TAYLOR_MAX, step: 1, discrete: true, label: 'Degree' },
-      a: { default: 0, min: -4, max: 4, step: 0.1, label: 'Center of the expansion' }
+      a: { default: 0, min: -4, max: 4, step: 0.1, label: 'Center of the expansion' },
+      showRadius: { default: true, label: 'Show where the match can never reach' }
     },
     derive(s) {
       const t = TAYLOR[s.fn];
@@ -1430,9 +1437,9 @@
     readout: [
       { label: 'Newest term', value: s => termTex(s.newest, s.n, s.center), hue: 'persimmon' },
       { label: 'Agrees to 0.1 up to a distance of', value: s => (s.match > 11.9 ? 'over 12' : num(s.match)), hue: 'teal' },
-      { label: 'Radius of convergence', value: s => num(s.radius) }
+      { label: 'Radius of convergence', value: s => num(s.radius), show: s => s.showRadius }
     ],
-    describe: s => `The graph of ${TAYLOR[s.fn].say} and its Taylor polynomial of degree ${s.n} centered at x = ${num(s.center)}. They agree to within 0.1 up to a distance of ${s.match > 11.9 ? 'more than 12' : num(s.match)} from the center. The radius of convergence is ${Number.isFinite(s.radius) ? num(s.radius) : 'infinite'}.`,
+    describe: s => `The graph of ${TAYLOR[s.fn].say} and its Taylor polynomial of degree ${s.n} centered at x = ${num(s.center)}. They agree to within 0.1 up to a distance of ${s.match > 11.9 ? 'more than 12' : num(s.match)} from the center.${s.showRadius ? ` The radius of convergence is ${Number.isFinite(s.radius) ? num(s.radius) : 'infinite'}.` : ''}`,
     goals: {
       'reach-pi': { prompt: 'For $\\sin x$ with center 0, raise the degree until the error at $x = \\pi$ is below 0.1.', check: s => s.fn === 'sine' && abs(s.center) < 0.05 && s.atPi < 0.1, solution: s => Object.assign({ n: 7 }, s.fn === 'sine' ? {} : { fn: 'sine' }, abs(s.center) < 0.05 ? {} : { a: 0 }) },
       wall: { prompt: 'Choose a function with a finite radius and raise the degree to 12 or more. Does the match pass the boundary?', check: s => Number.isFinite(s.radius) && s.n >= 12, solution: s => (Number.isFinite(s.radius) ? { n: 12 } : { fn: 'geometric', n: 12 }) },
@@ -1443,7 +1450,7 @@
       const f = blend(fig, 'fn', keys)(k => TAYLOR[k].f);
       const c = fig.follow(s => s.coefficients, 'glide');
       const P = plot(fig, { box: whole, x: followRange(fig, s => TAYLOR[s.fn].x), y: followRange(fig, s => TAYLOR[s.fn].y) });
-      const finiteR = s => Number.isFinite(s.radius);
+      const finiteR = s => s.showRadius && Number.isFinite(s.radius);
       /* Outside the radius no degree helps. */
       [-1, 1].forEach(k => {
         P.draw((s, { m, X, Y }) => {
@@ -1749,7 +1756,8 @@
     params: {
       region: { default: 'dome', options: Object.keys(SOLIDS), label: 'Region' },
       method: { default: 'washer', options: ['washer', 'shell'], label: 'Way of slicing' },
-      t: { default: 0.4, min: 0, max: 1, step: 0.01, label: 'Position of the slice' }
+      t: { default: 0.4, min: 0, max: 1, step: 0.01, label: 'Position of the slice' },
+      amounts: { default: true, label: 'Tell the volumes; false keeps them out of the readout and the description' }
     },
     derive(s) {
       const washer = s.method === 'washer';
@@ -1768,11 +1776,11 @@
     ],
     readout: [
       { label: 'Area of the slice', value: s => inPi(s.area), hue: 'persimmon' },
-      { label: 'Volume so far', value: s => inPi(s.volume), hue: 'teal' },
-      { label: 'Whole solid', value: s => inPi(s.total) }
+      { label: 'Volume so far', value: s => inPi(s.volume), hue: 'teal', show: s => s.amounts },
+      { label: 'Whole solid', value: s => inPi(s.total), show: s => s.amounts }
     ],
     describe: s => `${SOLIDS[s.region].say.replace(/^./, m => m.toUpperCase())} turns around the vertical axis. ${s.method === 'washer'
-      ? `A horizontal slice at height ${num(s.q)} has outer radius ${num(s.big)} and inner radius ${num(s.small)}.` : `A shell at radius ${num(s.q)} has height ${num(s.height)}; unrolled it is ${num(TAU * s.q)} long.`} Its area is ${num(s.area)}. The slices so far hold ${num(s.volume)} of ${num(s.total)}.`,
+      ? `A horizontal slice at height ${num(s.q)} has outer radius ${num(s.big)} and inner radius ${num(s.small)}.` : `A shell at radius ${num(s.q)} has height ${num(s.height)}; unrolled it is ${num(TAU * s.q)} long.`} Its area is ${num(s.area)}.${s.amounts ? ` The slices so far hold ${num(s.volume)} of ${num(s.total)}.` : ''}`,
     goals: {
       full: { prompt: 'Sweep the slice through the whole solid.', check: s => s.t > 0.99, solution: { t: 1 } },
       half: { prompt: 'Stop when the slices hold half of the volume.', check: s => abs(s.volume / s.total - 0.5) < 0.012, solution: s => { const full = s.method === 'washer' ? 4 : 2; return { t: round(100 * bisect(t => simpson(q => sliceArea(s.region, s.method, q), 0, t * full) - s.total / 2, 0.01, 1)) / 100 }; } },
@@ -2071,7 +2079,8 @@
     tags: ['calculus', 'integrals', 'integration by parts'],
     params: {
       fn: { default: 'log', options: Object.keys(PARTS), label: 'Integral' },
-      share: { default: 0.45, min: 0.02, max: 1, step: 0.01, label: 'Upper limit, as a fraction of its range' }
+      share: { default: 0.45, min: 0.02, max: 1, step: 0.01, label: 'Upper limit, as a fraction of its range' },
+      amounts: { default: true, label: 'Tell the two areas; false keeps them out of the readout and the description' }
     },
     derive(s) {
       const c = PARTS[s.fn];
@@ -2082,10 +2091,10 @@
     readout: [
       { label: '$x$', value: s => num(s.x) },
       { label: 'Rectangle $uv$', value: s => num(s.box, 3) },
-      { label: '$\\int u\\,dv$', value: s => num(s.udv, 3), hue: 'cobalt' },
-      { label: '$\\int v\\,du$', value: s => num(s.vdu, 3), hue: 'persimmon' }
+      { label: '$\\int u\\,dv$', value: s => num(s.udv, 3), hue: 'cobalt', show: s => s.amounts },
+      { label: '$\\int v\\,du$', value: s => num(s.vdu, 3), hue: 'persimmon', show: s => s.amounts }
     ],
-    describe: s => `A curve splits a rectangle of width v = ${num(s.v)} and height u = ${num(s.u)}. The part below the curve is the integral of ${PARTS[s.fn].say} up to x = ${num(s.x)}: ${num(s.udv, 3)}. The part to the left of the curve is ${num(s.vdu, 3)}. Together they fill the rectangle, ${num(s.box, 3)}.`,
+    describe: s => `A curve splits a rectangle of width v = ${num(s.v)} and height u = ${num(s.u)}. The part below the curve is the integral of ${PARTS[s.fn].say} up to x = ${num(s.x)}${s.amounts ? `: ${num(s.udv, 3)}. The part to the left of the curve is ${num(s.vdu, 3)}. Together they fill the rectangle, ${num(s.box, 3)}.` : '. The part to the left of the curve fills the rest of the rectangle.'}`,
     goals: {
       one: { prompt: 'For $\\int \\ln x\\,dx$, choose the upper limit so that the integral equals 1.', check: s => s.fn === 'log' && abs(s.udv - 1) < 0.03, solution: s => Object.assign({ share: 0.41 }, s.fn === 'log' ? {} : { fn: 'log' }) },
       halves: { prompt: 'Find an upper limit where the two parts are equal.', check: s => s.box > 0.1 && abs(s.udv - s.vdu) < 0.02 * s.box, solution: s => { const c = PARTS[s.fn]; const [share] = rootsOf(q => { const x = lerp(c.x[0], c.x[1], q); return c.udv(x) - c.vdu(x); }, 0.3, 1); return share ? { share: round(share * 100) / 100 } : { fn: 'log', share: 0.93 }; } },
@@ -2179,7 +2188,8 @@
     params: {
       fn: { default: 'root', options: Object.keys(LINEAR), label: 'Function' },
       a: { default: 1, min: -2, max: 3.4, step: 0.05, label: 'Point of tangency' },
-      h: { default: 1.8, min: -4, max: 4, step: 0.05, label: 'Step from the point of tangency' }
+      h: { default: 1.8, min: -4, max: 4, step: 0.05, label: 'Step from the point of tangency' },
+      showStep: { default: false, label: 'Mark the step on the horizontal axis' }
     },
     derive(s) {
       const c = LINEAR[s.fn];
@@ -2219,6 +2229,10 @@
       P.curve(f, { hue: 'cobalt', width: 3.5 });
       P.line(s => [s.at, f(s.at), LIB[s.fn].d(s.at)], { hue: 'persimmon', width: 3 });
       P.segment(s => [s.x, 0], s => [s.x, Math.min(f(s.x), line(s.x, s))], { stroke: 'muted', dash: '2 6', width: 1.75 });
+      /* The step lies on the axis, from under the point of tangency to under the blue point. */
+      P.segment(s => [s.at, 0], s => [s.at, f(s.at)], { stroke: 'muted', dash: '2 6', width: 1.75, show: s => s.showStep });
+      P.segment(s => [s.at, 0], s => [s.x, 0], { hue: 'teal', width: 6, show: s => s.showStep });
+      P.label(s => [(s.at + s.x) / 2, 0], s => `step ${num(abs(s.step))}`, { text: true, hue: 'teal', prefer: 'n', r: 9, priority: 4, show: s => s.showStep });
       P.segment(s => [s.x, f(s.x)], s => [s.x, line(s.x, s)], { stroke: 'ink', width: 5, key: true });
       P.label(s => [s.x, (f(s.x) + line(s.x, s)) / 2], 'error', { text: true, either: ['e', 'w', s => s.step > 0], r: 9, optional: true, show: s => s.error > 0.12 });
       P.point(s => [s.x, line(s.x, s)], { hue: 'persimmon', r: 6 });
@@ -2309,7 +2323,7 @@
   const SIGNS = range(16).map(i => range(4).map(k => (i & (8 >> k) ? '-' : '+')).join(''));
   const SKETCH_FINE = 20;
   /* One parabola for each stretch of equal signs. The slope is linear in x, runs between 0 and 1 in size, and never hits 0 inside a stretch.
-     Neighbours share a slope whenever the signs allow it. When they do not, the graph must have a corner. */
+     Neighbors share a slope whenever the signs allow it. When they do not, the graph must have a corner. */
   function sketch(rise, bend) {
     const runs = [];
     range(4).forEach(i => { const last = runs[runs.length - 1]; if (last && last.r === rise[i] && last.b === bend[i]) last.to = i + 1; else runs.push({ from: i, to: i + 1, r: rise[i], b: bend[i], grows: rise[i] === bend[i] }); });
@@ -2489,7 +2503,7 @@
 
   /* ---------- Limit comparison ---------- */
   const lg = Math.log10;
-  /* Each series: log10 of its nth term, its leading behaviour, and the constant in front. */
+  /* Each series: log10 of its nth term, its leading behavior, and the constant in front. */
   const TERMS = {
     rational: { tex: '\\dfrac{3n+1}{n^3+2}', say: '3n plus 1 over n cubed plus 2', at: n => lg((3 * n + 1) / (n * n * n + 2)), p: 2, c: 3 },
     root: { tex: '\\dfrac{2\\sqrt{n}}{n^2+1}', say: '2 root n over n squared plus 1', at: n => lg(2 * sqrt(n) / (n * n + 1)), p: 1.5, c: 2 },
@@ -3010,7 +3024,8 @@
       fn: { default: 'square', options: Object.keys(HALVED), label: 'Function' },
       a: { default: 0, min: 0, max: 3, step: 0.1, label: 'Left end of the first interval' },
       b: { default: 3, min: 0, max: 3, step: 0.1, label: 'Right end of the first interval' },
-      path: { default: '', label: 'Halves kept so far, L or R for each step' }
+      path: { default: '', label: 'Halves kept so far, L or R for each step' },
+      verdict: { default: true, label: 'Name the half where the sign changes' }
     },
     derive(s) {
       const { f } = HALVED[s.fn];
@@ -3076,9 +3091,11 @@
       ['L', 'R'].forEach((key, i) => {
         const box = s => { const [l, b, r] = side(fig.width, fig.height, fig.narrow); const c = (l + r) / 2; return i ? [c + 3, b + 3, r - 3, b + STRIP - 5] : [l + 3, b + 3, c - 3, b + STRIP - 5]; };
         const mine = s => s.side === key;
-        fig.rect(s => box(s).slice(0, 2), s => box(s)[2] - box(s)[0], s => box(s)[3] - box(s)[1], { round: 12, hue: s => (mine(s) ? 'iris' : 'muted'), fill: s => (mine(s) ? 0.22 : 0.06), stroke: 'hue', width: 2.25 })
-          .onPress((s, g) => { if (s.steps < HALVINGS && s.width > 0) g.set({ path: s.path + key }, { source: 'learner', animate: 'glide' }); }, { label: s => `Keep the ${i ? 'right' : 'left'} half: ${mine(s) ? 'the sign changes' : 'both ends have the same sign'}` });
-        fig.label(s => { const [x0, y0, x1, y1] = box(s); return [(x0 + x1) / 2, (y0 + y1) / 2]; }, s => (mine(s) ? 'sign change' : 'same sign'), { text: true, size: 'sm', prefer: 'c', pin: true, hue: s => (mine(s) ? 'iris' : 'ink') });
+        const lit = s => mine(s) || !s.verdict;
+        const half = `Keep the ${i ? 'right' : 'left'} half`;
+        fig.rect(s => box(s).slice(0, 2), s => box(s)[2] - box(s)[0], s => box(s)[3] - box(s)[1], { round: 12, hue: s => (lit(s) ? 'iris' : 'muted'), fill: s => (lit(s) ? 0.22 : 0.06), stroke: 'hue', width: 2.25 })
+          .onPress((s, g) => { if (s.steps < HALVINGS && s.width > 0) g.set({ path: s.path + key }, { source: 'learner', animate: 'glide' }); }, { label: s => (s.verdict ? `${half}: ${mine(s) ? 'the sign changes' : 'both ends have the same sign'}` : half) });
+        fig.label(s => { const [x0, y0, x1, y1] = box(s); return [(x0 + x1) / 2, (y0 + y1) / 2]; }, s => (!s.verdict ? half : mine(s) ? 'sign change' : 'same sign'), { text: true, size: 'sm', prefer: 'c', pin: true, hue: s => (lit(s) ? 'iris' : 'ink') });
       });
       /* A new function starts from the first interval again, unless a lesson set the state. */
       let last = fig.target.fn;

@@ -94,7 +94,7 @@
       {
         type: 'check', id: 'laws',
         title: 'Match moment to law',
-        body: S`Multiply the gas equation by $\psi$ and integrate over velocity.`,
+        body: S`Multiply the kinetic equation for $f$ by $\psi$ and integrate over velocity.`,
         question: 'Which balance law does each choice give?',
         answer: {
           kind: 'slots',
@@ -425,7 +425,7 @@
         title: 'The model and its range',
         term: 'BGK relaxation model',
         symbol: S`$C = -\dfrac{f - f_M}{\tau}$`,
-        statement: S`Collisions are modelled as a steady pull toward a local Maxwell distribution. It is an approximation to the true collision term.`,
+        statement: S`Collisions are modeled as a steady pull toward a local Maxwell distribution. It is an approximation to the true collision term.`,
         hypotheses: [S`$\tau > 0$, here independent of particle velocity.`, S`$f_M$ has the same density, momentum, and energy as $f$.`, 'The gas is dilute and classical.']
       },
       {
@@ -450,8 +450,8 @@
       {
         type: 'check', id: 'knudsen',
         title: 'Is the gas a fluid?',
-        body: S`At $1$ Pa, air molecules travel about $7$ mm between collisions. A vacuum gap has gradients over $5$ mm.`,
-        question: S`What does $\mathrm{Kn} = \ell/L$ tell you?`,
+        body: S`At $1$ Pa, air molecules travel about $\ell = 7$ mm between collisions. A vacuum gap has gradients over $L = 5$ mm.`,
+        question: S`What does the Knudsen number $\mathrm{Kn} = \ell/L$ tell you?`,
         answer: {
           kind: 'choice',
           options: [
@@ -728,7 +728,7 @@
         title: 'Heat a box of fermions',
         body: S`Each point is a state of motion. Its bead size is the mean number of particles there. Raise the temperature.`,
         figure: { widget: 'lab.occupation', params: { kind: 'fermion', N: 14, T: 0 }, controls: ['temperature'] },
-        answer: { kind: 'manipulate', goal: { named: 'blur' }, prompt: 'Heat until the central state holds fewer than one particle on average.' },
+        answer: { kind: 'manipulate', goal: { named: 'blur' }, prompt: 'Heat until the red bead, the lowest state, holds fewer than one particle on average.' },
         reveal: S`Cold fermions fill the lowest states, two spins each. Heat moves some probability from inside the filled region to states just outside.`
       },
       {
@@ -769,7 +769,7 @@
       {
         type: 'discover', id: 'quarter',
         title: 'Find a quarter filling',
-        body: S`The curve shows the mean number in a fermion state against its energy. Drag the marked energy.`,
+        body: S`The solid curve shows the mean number in a fermion state against its energy. Drag the pink point along it.`,
         figure: { widget: 'stat.fermi-bose', params: { kind: 'fermi', mu: 2, T: 0.5, E: 1.2 }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'quarter' }, prompt: S`Find a state with a mean number of $1/4$.` },
         reveal: S`There $e^{x} = 3$. The state lies above $\mu$ by $k_BT \ln 3$.`

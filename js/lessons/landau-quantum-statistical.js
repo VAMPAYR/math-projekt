@@ -12,7 +12,7 @@
       {
         type: 'discover', id: 'dark',
         title: 'Open two paths, get nothing',
-        body: S`Two paths reach one detector. Each path has an arrow, its amplitude. Change the second arrow until nothing arrives.`,
+        body: S`Two paths reach one detector. Each path has an arrow, its amplitude. The chance is the squared length of the purple sum. Change the red arrow until nothing arrives.`,
         figure: { widget: 'quantum.amplitudes', params: { r1: 0.5, r2: 0.4, phase: 60 }, controls: ['phase', 'r2'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'dark' }, prompt: 'Bring the chance at the detector to zero, with both paths open.' },
         reveal: S`Arrows of equal length pointing opposite ways add to nothing. Each path alone would give a chance of $0.25$. Together they give $0$.`
@@ -70,9 +70,9 @@
       {
         type: 'check', id: 'stripe',
         title: 'Find a dark stripe',
-        body: S`Each extra wavelength of path turns an arrow through one full turn. Drag the reading place along the screen.`,
+        body: S`Each extra wavelength of path turns an arrow through one full turn. Drag the pink mark along the screen.`,
         figure: { widget: 'quantum.double-slit', params: { n: 1500, mark: 0, x: 0.03 }, controls: [], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'dark' }, prompt: 'Stop at a place where the two arrows cancel.' },
+        answer: { kind: 'manipulate', goal: { named: 'dark' }, prompt: 'Stop on a dark stripe, where the arrows of the two paths cancel.' },
         reveal: S`The paths differ by half a wavelength, or by one and a half. Then $\varphi = 180^\circ$, and the cross term $-2|a||b|$ removes everything.`
       },
       {
@@ -196,7 +196,7 @@
       {
         type: 'discover', id: 'sharp-p',
         title: 'Make the momentum sharp',
-        body: S`Units here set $\hbar = 1$. Change the starting spread and watch both numbers.`,
+        body: S`Units here set $\hbar = 1$. The blue bar marks the spread $\Delta x$ of position, and the red bar marks the spread $\Delta p$ of momentum. Change the starting spread and watch both bars.`,
         figure: { widget: 'quantum.wavepacket', params: { s0: 0.8, t: 0 }, controls: ['s0'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'sharp' }, prompt: S`Make $\Delta p$ at most $0.25$.` },
         reveal: S`A spread $\Delta p = 0.25$ needs $\Delta x = 2$. At time zero this Gaussian keeps $\Delta x\,\Delta p = \tfrac12$.`
@@ -241,7 +241,7 @@
       {
         type: 'check', id: 'spin-spread',
         title: 'Sharp here, spread there',
-        body: S`A spin is prepared as $|0\rangle$, up along $z$. The observables $\sigma_z$ and $\sigma_x$ each have outcomes $\pm 1$.`,
+        body: S`A spin is prepared as $|0\rangle$, up along $z$. Measured along $z$, the observable $\sigma_z$ gives $+1$ every time. Measured along $x$, $\sigma_x$ gives $+1$ or $-1$ with even odds.`,
         question: 'Fill in the two spreads.',
         answer: {
           kind: 'slots',
@@ -492,7 +492,7 @@
       {
         type: 'discover', id: 'nodes',
         title: 'Climb to a new shape',
-        body: S`A particle moves between two hard walls. The curve is its wave. Step through the levels and count the zero crossings.`,
+        body: S`A particle moves between two hard walls. The blue curve is its wave. Step through the levels and count the zero crossings.`,
         figure: { widget: 'quantum.well', params: { L: 2, n: 1, state: 'one' }, controls: ['n'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'two-nodes' }, prompt: 'Show a wave that crosses zero twice inside the walls.' },
         reveal: S`Level $3$ has two crossings. Each step up adds one crossing and raises the energy.`
@@ -695,7 +695,7 @@
       {
         type: 'discover', id: 'to-y',
         title: 'Turn the arrow to y',
-        body: S`This ball holds every spin state. Now the arrow points along $+x$. Make a measurement along $y$ certain to give $+$.`,
+        body: S`This ball holds every spin state. Now the blue arrow points along $+x$. The yellow share of the measured axis is the chance of $+$. Make a measurement along $y$ certain to give $+$.`,
         figure: { widget: 'lab.bloch', params: { ux: 1, uy: 0, uz: 0, basis: 'z' }, controls: ['gate-s', 'basis'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'sure' }, prompt: S`Get a $+$ result every time along $y$.` },
         reveal: S`The S gate is a quarter turn about $z$, taking $+x$ to $+y$. In amplitudes it multiplies $b$ by $i$.`
@@ -714,7 +714,7 @@
       {
         type: 'check', id: 'tilted',
         title: 'Tilt the last gate',
-        body: S`Gate $1$ points up and passes half of the atoms. Drag the arrow of gate $3$.`,
+        body: S`Gate $1$ points up and passes half of the atoms. Drag the arrow of gate $3$. The chance to pass all counts every atom, also those that gate $1$ stops.`,
         figure: { widget: 'quantum.spin-gates', params: { a1: 0, a2: 90, a3: 180, middle: false }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { state: 'passed', near: 0.375, tolerance: 0.004 }, prompt: S`Let gate $3$ pass three quarters of the atoms that leave gate $1$.`, solution: { a3: 60 } },
         reveal: S`At $60^\circ$ the chance is $\cos^2 30^\circ = \tfrac34$. Of all atoms, $\tfrac12\cdot\tfrac34 = 37.5$ percent get through.`
@@ -803,7 +803,7 @@
       {
         type: 'check', id: 'count',
         title: 'Count the ways',
-        body: S`Now take $4$ labelled balls. A split says only how many are on each side. An arrangement says which balls.`,
+        body: S`Now take $4$ labeled balls. A split says only how many are on each side. An arrangement says which balls.`,
         question: 'How many arrangements have two balls on each side?',
         answer: {
           kind: 'number', accept: [6], tolerance: 0, verify: () => (4 * 3) / (2 * 1),
@@ -1105,9 +1105,9 @@
       {
         type: 'discover', id: 'sphere',
         title: 'Widen the filled ball',
-        body: S`Each dot is a state of motion in a box. Cold fermions fill the lowest ones, two per dot. Add particles.`,
+        body: S`Each dot is a state of motion in a box. Cold fermions, such as electrons, fill the lowest ones, two per dot. The purple ball holds them. Its radius starts at $1.19$ steps.`,
         figure: { widget: 'lab.occupation', params: { kind: 'fermion', N: 14, T: 0 }, controls: ['number'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'double' }, prompt: 'Make the filled ball twice as wide as it is now.' },
+        answer: { kind: 'manipulate', goal: { named: 'double' }, prompt: 'Add particles until the ball is twice as wide as at the start.' },
         reveal: S`About $8$ times as many particles. The number of states in a ball grows with the cube of its radius.`
       },
       {
@@ -1149,12 +1149,12 @@
             '0:6': S`With labels, "1 in $a$, 2 in $b$" differs from the reverse.`
           }
         },
-        reveal: S`$3\times3 = 9$ labelled. Bosons: $3$ pairs plus $3$ doubles. Fermions: the $3$ pairs only.`
+        reveal: S`$3\times3 = 9$ labeled. Bosons: $3$ pairs plus $3$ doubles. Fermions: the $3$ pairs only.`
       },
       {
         type: 'discover', id: 'half',
         title: 'Find the half-filled state',
-        body: S`The solid curve shows the mean number of fermions in a state of energy $E$. Drag the point along it.`,
+        body: S`The solid curve shows the mean number of fermions in a state of energy $E$. Drag the pink point along it.`,
         figure: { widget: 'stat.fermi-bose', params: { kind: 'fermi', mu: 2, T: 0.5, E: 1.2 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'half' }, prompt: 'Find where the state is filled half of the time.' },
         reveal: S`At $E = \mu$ the filling is exactly one half, at any temperature above zero.`
@@ -1184,7 +1184,7 @@
       {
         type: 'predict', id: 'cool',
         title: 'Cool the bosons',
-        body: S`A hundred bosons share the states of a box while warm. The temperature will drop sharply.`,
+        body: S`A hundred bosons share the states of a box while warm. The red bead is the lowest state. The temperature will drop sharply.`,
         question: 'Where will most of them end up?',
         figure: { widget: 'lab.occupation', params: { kind: 'boson', N: 100, T: 6 }, controls: [], readout: false },
         then: { set: { T: 0.5 }, animate: 'glide' },
@@ -1242,7 +1242,7 @@
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
-          'Count joint states for labelled particles, bosons, and fermions.',
+          'Count joint states for labeled particles, bosons, and fermions.',
           'Read the Fermi and Bose filling laws and their classical limit.',
           'Apply exclusion to complete states, including spin.'
         ]
@@ -1573,8 +1573,8 @@
       {
         type: 'predict', id: 'raise',
         title: 'Raise the chemical potential',
-        body: S`Fermion states exchange particles with a reservoir. The curve shows each state's mean filling. The reservoir's $\mu$ is about to rise from $1$ to $3.5$.`,
-        question: 'What happens to the step in the curve?',
+        body: S`Fermion states exchange particles with a reservoir. The solid curve shows each state's mean filling. The reservoir's $\mu$ is about to rise from $1$ to $3.5$.`,
+        question: 'What happens to the step in the solid curve?',
         figure: { widget: 'stat.fermi-bose', params: { kind: 'fermi', mu: 1, T: 0.3, E: 2 }, controls: [], readout: false },
         then: { set: { mu: 3.5 }, animate: 'glide' },
         answer: {
@@ -1723,7 +1723,7 @@
       {
         type: 'discover', id: 'melt',
         title: 'Melt the magnet',
-        body: S`Each tile is a spin that prefers to agree with its neighbors. All start up. Heat them and run at least $100$ rounds.`,
+        body: S`Each tile is a spin, $+1$ for up or $-1$ for down, that prefers to agree with its neighbors. Their mean is the magnetization $m$. All start up. Heat them and run at least $100$ rounds.`,
         figure: { widget: 'stat.ising', params: { T: 1.5, h: 0, start: 'up', sweeps: 0 }, controls: ['T', 'sweeps'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'melt' }, prompt: S`Destroy the order: bring the average $|m|$ below $0.25$.` },
         reveal: S`Heat favors the many disordered patterns. For an infinite square lattice the order vanishes above $kT \approx 2.27\,J$.`
@@ -1809,7 +1809,7 @@
         type: 'limits', id: 'mf-limits',
         title: 'How good is mean field?',
         body: S`On a square lattice each spin has $z = 4$ neighbors, so mean field gives $kT_c = 4J$. The exact result is $2.269\,J$.`,
-        question: 'By what percentage does mean field overestimate?',
+        question: 'By what percentage of the exact value is mean field too high?',
         answer: {
           kind: 'estimate', min: 0, max: 100, step: 1, value: 76, tolerance: 8, unit: '%', verify: () => 100 * (4 - 2.269) / 2.269
         },

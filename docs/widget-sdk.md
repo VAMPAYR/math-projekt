@@ -305,7 +305,7 @@ Every card has `type` and may have `id`, `title`, `body`, `figure`, and `more: {
 | `derive` | Steps revealed one at a time | `steps: [{ tex or text, why, label, ask }]`. `tex` is display TeX without `$`; `text` is a sentence that may contain `$...$`; `ask` is a prompt shown before the step opens |
 | `recap` | Closing list | `points` |
 
-`check` and `predict` need an `answer`. `discover`, `counterexample`, and `limits` may have one. The heading is `title`; without it, `question` becomes the heading. `question` is the sentence right above the controls, so a card with a scene and a question uses `body` for the scene.
+`check` and `predict` need an `answer`. `discover`, `counterexample`, and `limits` may have one. The heading is `title`; without it, `question` becomes the heading. `question` is the sentence right above the controls, so a card with a scene and a question uses `body` for the scene. A `manipulate` card has no `question`: its `prompt` says what to do.
 
 `source: { field, index }` links a card to a practice item of the same topic, for example `{ field: 'freeResponse', index: 3 }`. A linked card feeds the spaced-review schedule. Use it only when the card asks what that item asks.
 

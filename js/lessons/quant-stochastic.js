@@ -284,13 +284,13 @@
         type: 'counterexample', id: 'arch',
         title: 'Uncorrelated, yet predictable',
         claim: 'Returns with no correlation from day to day are independent.',
-        body: S`Model: $r_t = \sigma_t z_t$. The $z_t$ are independent, with symmetric sign. The level $\sigma_t$ persists.`,
+        body: S`Model: $r_t = \sigma_t z_t$, with independent $z_t$ of symmetric sign. Shading marks high $\sigma_t$.`,
         figure: { widget: 'fin.regimes', params: { day: 60, truth: true, seed: 1 }, controls: [], readout: false },
-        question: 'After a very large move today, what about tomorrow?',
+        question: S`After a very large move today, what will tomorrow's move be like?`,
         answer: {
           kind: 'choice',
           options: [
-            { text: 'Likely large, sign unknown', correct: true, feedback: S`The storm probably persists, and $z_{t+1}$ has a symmetric sign.` },
+            { text: 'Likely large, sign unknown', correct: true, feedback: S`A large move points to high $\sigma_t$, a storm. Storms last for days, and $z_{t+1}$ has a symmetric sign.` },
             { text: 'Same sign as today', feedback: S`The sign comes from the fresh $z_{t+1}$, which is independent of today.` },
             { text: 'Nothing: returns are uncorrelated', feedback: S`Correlation measures straight-line links only. The sizes are linked through $\sigma_t$.` }
           ]
@@ -464,7 +464,7 @@
         title: 'The KKT conditions',
         term: 'Karush-Kuhn-Tucker conditions',
         symbol: S`$\nabla f + \sum \lambda_i \nabla g_i + \sum \nu_j \nabla h_j = 0$`,
-        statement: S`Minimize $f$ with every $g_i \le 0$ and $h_j = 0$. A feasible point is a global minimum exactly when multipliers $\lambda_i \ge 0$ and $\nu_j$ exist that balance the slopes as above, with every $\lambda_i g_i = 0$.`,
+        statement: S`Minimize $f$ with every $g_i \le 0$ and $h_j = 0$. A feasible point is a global minimum exactly when multipliers $\lambda_i \ge 0$ and $\nu_j$ exist with two properties. The slopes balance as above, so the point is stationary. Every $\lambda_i g_i = 0$, which is called complementary slackness.`,
         hypotheses: [
           S`$f$ and every $g_i$ are convex and differentiable.`,
           S`Every $h_j$ is affine (linear plus a constant).`,
@@ -474,7 +474,7 @@
       {
         type: 'check', id: 'slackness',
         title: 'Write the conditions',
-        body: S`Minimize $f(x) = x^2/2$ with $x \ge 2$, written as $2 - x \le 0$. At the solution, fill the slots.`,
+        body: S`Minimize $f(x) = x^2/2$ with $x \ge 2$, written as $2 - x \le 0$. Its multiplier is $\lambda$. Write the conditions before you solve them, so $x$ is still unknown.`,
         question: 'Complete stationarity and complementary slackness.',
         answer: {
           kind: 'slots',
@@ -482,7 +482,7 @@
           tiles: [S`$\lambda$`, S`$(2 - x)$`, S`$x$`, S`$2$`],
           solution: [S`$\lambda$`, S`$(2 - x)$`],
           feedback: {
-            '0:$2$': S`$2$ is the wall's position. The balancing term is the multiplier times the slope of $2 - x$, which is $-\lambda$.`,
+            '0:$2$': S`$x = 2$ is the solution, which you do not know yet. The balancing term is the multiplier times the slope of $2 - x$, which is $-\lambda$.`,
             '1:$x$': S`Slackness multiplies $\lambda$ by the constraint $g = 2 - x$, which is zero when the wall is touched.`,
             '1:$2$': S`$\lambda \cdot 2 = 0$ would force $\lambda = 0$, yet the wall is pushing here.`
           }
@@ -546,7 +546,7 @@
       {
         type: 'discover', id: 'quarter-error',
         title: 'Buy a sharper estimate',
-        body: S`Random draws estimate a call's model price: its mean discounted payoff under the risk-neutral model. Multiply the draws and watch the standard error.`,
+        body: S`A call option pays when a share ends above a set price. Random draws of the share estimate its model price: the mean payoff, discounted to today's money. Multiply the draws and watch the standard error.`,
         figure: { widget: 'fin.monte-carlo', params: { payoff: 'call', method: 'plain', n: 100, seed: 1, ahead: false }, controls: ['four'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'quarter' }, prompt: 'Cut the standard error to a quarter.' },
         reveal: S`It took $1600$ draws, $16$ times as many. Each factor of $4$ in draws halves the error.`
@@ -630,7 +630,7 @@
       {
         type: 'check', id: 'control-slots',
         title: 'Build the corrected draw',
-        body: S`The discounted share price $C$ has known mean $S_0$ under the risk-neutral model.`,
+        body: S`Each draw gives a payoff $Y$ and a final share price. Discounted, that price is the control $C$. The model fixes its mean at $S_0$, the share price today.`,
         question: 'Complete the corrected draw.',
         answer: {
           kind: 'slots',
@@ -713,7 +713,7 @@
       {
         type: 'discover', id: 'floor',
         title: 'Put a floor under a share',
-        body: S`The line shows what your position pays at the end, for each final share price. You hold one share. A put pays $\max(K - S_T, 0)$.`,
+        body: S`The line shows what your position pays at the end, for each final share price $S_T$. You hold one share. A put option has a set price $K$, the strike, and pays $\max(K - S_T, 0)$.`,
         figure: { widget: 'fin.payoff', params: { shares: 1, calls: 0, puts: 0, bonds: 0 }, controls: ['puts', 'calls'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'protect' }, prompt: S`Make sure you never end below the strike $K$.` },
         reveal: S`Share plus put pays $\max(S_T, K)$. The put fills in exactly what the share loses below $K$.`
@@ -729,7 +729,7 @@
       {
         type: 'check', id: 'parity',
         title: 'Price the put',
-        body: S`No arbitrage, dividends, or trading costs. A share costs 50 USD. A call costs 7.50 USD. A bond paying the strike costs 48.50 USD. Call and put are European, with the same strike and date.`,
+        body: S`No arbitrage, dividends, or trading costs. A share costs 50 USD. A call costs 7.50 USD. A bond paying the strike costs 48.50 USD. Call and put are European: each pays only on its end date. They share one strike and date.`,
         question: 'What must the put cost, in USD?',
         answer: {
           kind: 'number', accept: [6], tolerance: 0.001, unit: 'USD', verify: () => 7.5 + 48.5 - 50,
@@ -963,7 +963,7 @@
         title: 'Stall the typical path',
         body: S`Geometric Brownian motion with real-world drift $\mu = 8\%$ per year: $dS = \mu S\,dt + \sigma S\,dW$. Raise the volatility.`,
         figure: { widget: 'fin.paths', params: { kind: 'geometric', drift: 0.08, vol: 0.2, t: 10, count: 40, seed: 1 }, controls: ['vol'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'drag' }, prompt: 'Make the median path go nowhere.' },
+        answer: { kind: 'manipulate', goal: { named: 'drag' }, prompt: 'Make the median, the blue line, end where it began, at 100.' },
         reveal: S`Itô gives $d\ln S = (\mu - \tfrac12\sigma^2)\,dt + \sigma\,dW$. So $\mu$ is not the drift of the log price. At $\sigma = 0.4$ the log drift is $0.08 - 0.08 = 0$. The mean still grows like $e^{\mu t}$, pulled up by rare large paths. For pricing, $r$ replaces $\mu$, and the log drift is $r - \tfrac12\sigma^2$.`
       },
       {
@@ -1001,16 +1001,16 @@
       {
         type: 'counterexample', id: 'smile',
         title: 'One volatility for all?',
-        claim: 'A single volatility prices every strike and maturity.',
-        body: S`Invented index-style data.`,
+        claim: 'One volatility fits every option price.',
+        body: S`Invented data. The height is the volatility that matches each market price.`,
         figure: { widget: 'lab.vol-surface', params: {}, controls: [], readout: false },
-        question: 'Low strikes quote higher volatility. How does the at-the-money volatility price a low-strike put?',
+        question: S`How does the volatility at $K = F$, the middle, price a put with low strike $K$?`,
         answer: {
           kind: 'choice',
           options: [
             { text: 'Too low', correct: true, feedback: S`The market uses a higher volatility there, and a put is worth more with more volatility.` },
             { text: 'Too high', feedback: S`The market volatility at low strikes is higher than yours, not lower.` },
-            { text: 'Unchanged', feedback: S`The model value of a put rises with $\sigma$, so a different $\sigma$ gives a different price.` }
+            { text: 'The same as the market', feedback: S`The model value of a put rises with $\sigma$, so a different $\sigma$ gives a different price.` }
           ]
         },
         reveal: S`The <strong>smile</strong> shows that market prices do not fit one constant $\sigma$. Traders quote a different implied $\sigma$ per strike, which keeps the formula but drops the model's assumption.`,
@@ -1045,7 +1045,7 @@
           options: [
             { text: 'The value curves, and the hedge is straight', correct: true, feedback: S`The holding matches the slope at 100 USD, so it covers only small moves.` },
             { text: 'The interest rate changed overnight', feedback: S`One night of interest is tiny next to a 30% move.` },
-            { text: 'The drift of the share is unknown', feedback: S`The drift already cancelled from the hedge. The size of the move is the problem.` }
+            { text: 'The drift of the share is unknown', feedback: S`The drift already canceled from the hedge. The size of the move is the problem.` }
           ]
         },
         reveal: S`For a move $\delta S$ the error is about $\tfrac12 V_{SS}(\delta S)^2$ when the move is moderate, and larger moves need the whole curve. With jumps of uncertain size, shares and a bond cannot copy the option, so the market is incomplete.`

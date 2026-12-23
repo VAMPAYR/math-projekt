@@ -474,6 +474,22 @@ test('the fourteen labs register and describe every choice in words', () => {
   });
 });
 
+test('a card can hold back a name or a value that the reader is about to find', () => {
+  [
+    ['lab.tangent-plane', { gradient: false }, ['Steepness $|\\nabla f|$'], /gradient/],
+    ['lab.critical-points', { test: false }, ['Hessian', 'Determinant'], /determinant/],
+    ['lab.spherical-element', { ask: true }, ['Factor $\\rho^2\\sin\\phi$', 'Factor \u00d7 steps'], /factor/i],
+    ['lab.surface-area', { arrows: false }, [], /cross product/]
+  ].forEach(([id, patch, gone, words]) => {
+    const def = lab(id);
+    const listed = s => def.readout.filter(r => !r.show || r.show(s)).map(r => r.label);
+    const [open, quiet] = [stateOf(def), stateOf(def, patch)];
+    gone.forEach(label => { assert.ok(listed(open).includes(label), `${id} shows ${label}`); assert.ok(!listed(quiet).includes(label), `${id} hides ${label}`); });
+    assert.match(def.describe(open), words, id);
+    assert.doesNotMatch(def.describe(quiet), words, id);
+  });
+});
+
 const REACHED = {
   'lab.tangent-plane': { level: { px: 0, py: 0 }, steepest: { px: 1.1, py: 0 }, oneWay: { px: 0, py: -0.8 }, diagonal: { px: -0.7, py: -0.7 } },
   'lab.critical-points': { saddle: { c: -0.5 }, maximum: { a: -0.9, c: -0.5 }, hidden: { b: 0.8 }, undecided: { c: 0 }, settle: { t: 1 } },

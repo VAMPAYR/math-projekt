@@ -288,6 +288,12 @@ test('derived quantities follow the formulas on the page', () => {
   const die = state('prob.chi-square', { counts: [5, 8, 9, 8, 10, 20] });
   near(die.chi, 13.4);
   near(die.critical, 11.070497693516351, 1e-7);
+  /* While the card asks for chi-square, neither the text nor the readout states it or p. */
+  const quiz = state('prob.chi-square', { counts: [45, 25, 20], names: ['V', 'M', 'C'], ask: true });
+  const quizDef = MathWidgets.get('prob.chi-square');
+  assert.ok(!/11\.67|7\.50|0\.83|p = /.test(quizDef.describe(quiz)), quizDef.describe(quiz));
+  assert.deepEqual(Array.from(quizDef.readout.filter(r => !r.show || r.show(quiz)), r => r.value(quiz)), ['?', '5.99']);
+  assert.ok(quizDef.describe(Object.assign({}, quiz, { ask: false })).includes('11.67'));
   const mixed = state('prob.simpson', { mixA: 0.8, mixB: 0.2 });
   near(mixed.allA, 0.77);
   near(mixed.allB, 0.83);

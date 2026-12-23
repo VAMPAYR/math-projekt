@@ -263,7 +263,7 @@
   const count = value => (Number.isFinite(value) ? value : 0);
   const sortIds = ids => [...new Set(ids.filter(id => typeof id === 'string' && id))].sort((a, b) => a.localeCompare(b));
 
-  /** Merges neighbours with the same role and starts with a learner turn, which every provider accepts. */
+  /** Merges neighbors with the same role and starts with a learner turn, which every provider accepts. */
   function cleanMessages(messages) {
     const out = [];
     for (const { role, content } of messages || []) {
@@ -655,7 +655,7 @@
       `**${entry.term}.** ${entry.plain}`,
       entry.formal && `Formally: ${entry.formal}`,
       entry.example && `Example: ${entry.example}`,
-      entry.contrast ? `Do not confuse it with a neighbour: ${entry.contrast}` : '',
+      entry.contrast ? `Do not confuse it with a neighbor: ${entry.contrast}` : '',
       'Can you give a case that almost fits this meaning but fails?'
     ].filter(Boolean).join('\n\n');
   }

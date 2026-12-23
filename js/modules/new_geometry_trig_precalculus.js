@@ -916,7 +916,7 @@
 <h4>The difference quotient</h4>
 <p>Call the start $x$ and the step $h \neq 0$. The <strong>difference quotient</strong> is $\dfrac{f(x+h) - f(x)}{h}$. For $f(x) = x^2$:</p>
 <p>$$\frac{(x+h)^2 - x^2}{h} = \frac{2xh + h^2}{h} = 2x + h.$$</p>
-<p>Cancelling $h$ is legal because $h \neq 0$. For $f(x) = 1/x$, combine the fractions first: $\frac{1}{x+h} - \frac1x = \frac{-h}{x(x+h)}$, so the quotient is $\frac{-1}{x(x+h)}$. Note that $f(x+h)$ is not $f(x) + h$ or $f(x) + f(h)$. Replace every $x$ by $(x+h)$.</p>
+<p>Canceling $h$ is legal because $h \neq 0$. For $f(x) = 1/x$, combine the fractions first: $\frac{1}{x+h} - \frac1x = \frac{-h}{x(x+h)}$, so the quotient is $\frac{-1}{x(x+h)}$. Note that $f(x+h)$ is not $f(x) + h$ or $f(x) + f(h)$. Replace every $x$ by $(x+h)$.</p>
 <h4>Increasing and decreasing</h4>
 <p>A function is <strong>increasing</strong> on an interval if $x_1 < x_2$ always gives $f(x_1) < f(x_2)$ there, and <strong>decreasing</strong> if it gives $f(x_1) > f(x_2)$. So an increasing function has a positive average rate over every subinterval. On a graph, read left to right. State these intervals using $x$-values. The function $x^2$ decreases on $(-\infty, 0]$ and increases on $[0, \infty)$.</p>
 <h4>Piecewise functions</h4>

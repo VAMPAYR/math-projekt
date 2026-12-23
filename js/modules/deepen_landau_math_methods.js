@@ -124,7 +124,7 @@
         F('medium', S`Let $u = x^2 - y^2$ and choose its harmonic conjugate $v$ with $v(0,0) = 0$. Enter $v(2,3)$.`, 12, 1e-6,
           () => { const h = 1e-5, u = (x, y) => x * x - y * y; return simpson(x => -(u(x, h) - u(x, -h)) / (2 * h), 0, 2) + simpson(y => (u(2 + h, y) - u(2 - h, y)) / (2 * h), 0, 3); },
           S`Integrate $v_x = -u_y$ and $v_y = u_x$ along two segments.`, S`$v = 2xy$, so $v(2,3) = 12$.`),
-        F('medium', S`A plane ideal flow has complex potential $w(z) = 2z^2$ in m$^2$/s, with $z$ in metres. Enter the speed $|w'(z)|$ in m/s at $(1,1)$, to 3 decimals.`, 5.657, 0.0006,
+        F('medium', S`A plane ideal flow has complex potential $w(z) = 2z^2$ in m$^2$/s, with $z$ in meters. Enter the speed $|w'(z)|$ in m/s at $(1,1)$, to 3 decimals.`, 5.657, 0.0006,
           () => { const h = 1e-5, phi = (x, y) => 2 * (x * x - y * y); return Math.hypot((phi(1 + h, 1) - phi(1 - h, 1)) / (2 * h), (phi(1, 1 + h) - phi(1, 1 - h)) / (2 * h)); },
           S`The speed is the modulus of the derivative.`, S`$|4z| = 4\sqrt2 \approx 5.657$ m/s.`),
         F('hard', S`Compute $\oint \overline z\,dz$ counterclockwise around the unit circle. Enter the imaginary part to 3 decimals.`, 6.283, 0.0006,

@@ -50,7 +50,7 @@
         K('why', S`Why can a table of values suggest a wrong limit?`, S`A table samples only chosen points. A function such as $\sin(\pi/x)$ is $0$ at every $x = 1/n$ and still has no limit at $0$.`)
       ],
       verificationHabits: [
-        H('Domain', S`Note where the formula is undefined before simplifying. Cancelling a factor changes the domain, though not the limit.`),
+        H('Domain', S`Note where the formula is undefined before simplifying. Canceling a factor changes the domain, though not the limit.`),
         H('Special value', S`Evaluate at a point close to the target, on both sides, and compare with your limit.`),
         H('Limiting case', S`For limits at infinity, keep only the fastest growing term in each part and check that you get the same value.`),
         H('Failure condition', S`Before quoting a limit law, confirm that each separate limit exists and that no denominator tends to zero.`)
@@ -66,7 +66,7 @@
     },
     derivatives: {
       exercises: [
-        M('medium', S`$s(t)$ is the distance in metres after $t$ seconds. What are the units of $s''(t)$?`,
+        M('medium', S`$s(t)$ is the distance in meters after $t$ seconds. What are the units of $s''(t)$?`,
           S`$\text{m/s}^2$`,
           [[S`$\text{m/s}$`, S`That is the unit of $s'$. Each derivative divides by one more unit of time.`],
             [S`$\text{m}^2/\text{s}^2$`, S`The second derivative is not the square of the first derivative.`],

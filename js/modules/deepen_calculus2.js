@@ -130,7 +130,7 @@
     },
     'series-convergence': {
       freeResponse: [
-        F('hard', S`A ball dropped from $2$ m rebounds to $\frac{3}{5}$ of its previous height each time. Find the total distance it travels, in metres.`,
+        F('hard', S`A ball dropped from $2$ m rebounds to $\frac{3}{5}$ of its previous height each time. Find the total distance it travels, in meters.`,
           8, 1e-6, () => 2 + series(n => 2 * 2 * 0.6 ** n, 1, 200),
           S`Every height after the drop is covered twice.`,
           S`$2 + 2 \cdot \frac{1.2}{1 - 0.6} = 8$ m.`)
@@ -278,7 +278,7 @@
           S`Area is $\int y\,x'(t)\,dt$.`, S`$\int_0^{2\pi} (1 - \cos t)^2\,dt = 3\pi \approx 9.4248$, three times the rolling disk.`),
         F('hard', S`Find the length of one arch of the cycloid $x = t - \sin t$, $y = 1 - \cos t$, $0 \le t \le 2\pi$.`, 8, 1e-6, () => quad(t => Math.hypot(1 - Math.cos(t), Math.sin(t)), 0, 2 * Math.PI, 20000),
           S`Simplify $2 - 2\cos t = 4\sin^2(t/2)$.`, S`$\int_0^{2\pi} 2\sin\frac{t}{2}\,dt = 8$.`),
-        F('hard', S`A projectile follows $x = 30t$, $y = 40t - 5t^2$ (metres, seconds). Find the slope of the path at $t = 6$. Give a fraction or 4 decimals.`, [-0.6667, '-2/3'], 6e-5, () => der(t => 40 * t - 5 * t * t, 6) / der(t => 30 * t, 6),
+        F('hard', S`A projectile follows $x = 30t$, $y = 40t - 5t^2$ (meters, seconds). Find the slope of the path at $t = 6$. Give a fraction or 4 decimals.`, [-0.6667, '-2/3'], 6e-5, () => der(t => 40 * t - 5 * t * t, 6) / der(t => 30 * t, 6),
           S`Slope is $y'(t)/x'(t)$.`, S`$\frac{40 - 60}{30} = -\frac{2}{3}$: it is descending.`)
       ],
       multiPart: [

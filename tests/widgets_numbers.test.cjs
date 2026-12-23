@@ -319,6 +319,33 @@ test('function arrows: hidden badges also stay out of the description', () => {
   assert.match(text({ badges: 'function', extra: 2 }), /It is not a function\.$/);
   assert.doesNotMatch(text({ badges: 'function' }), /jective/);
   assert.doesNotMatch(text({ badges: 'none' }), /jective|a function/);
+  assert.match(text({ namesA: ['0', '1', '4'], namesB: ['-2', '-1', '0', '1', '2'], nB: 5, f: [2, 3, 4], extra: 1 }), /0 goes to 0, 1 goes to 1, 4 goes to 2\. A second arrow leaves 0 for -1\./);
+});
+
+test('a hidden area or value also stays out of the readout and the description', () => {
+  const texts = (id, patch) => [def(id).describe(full(id, patch))].concat(def(id).readout.filter(r => r.show(full(id, patch))).map(r => r.value(full(id, patch)))).join(' ');
+  const split = { a: 20, b: 7, splitA: 18, splitB: 7 };
+  assert.match(texts('numbers.area-product', split), /126/);
+  assert.doesNotMatch(texts('numbers.area-product', Object.assign({ areas: false }, split)), /126|140/);
+  assert.match(texts('numbers.percent-bar', { mode: 'of', base: 812, p: 50 }), /406/);
+  assert.doesNotMatch(texts('numbers.percent-bar', { mode: 'of', base: 812, p: 50, ask: true }), /406/);
+});
+
+test('a hidden jump or test number also stays out of the readout and the description', () => {
+  const texts = (id, patch) => { const s = full(id, patch); return [def(id).describe(s)].concat(def(id).readout.filter(r => !r.show || r.show(s)).map(r => r.value(s))).join(' '); };
+  const walk = { mode: 'add', start: 3, jump: 5, jumps: 1 };
+  assert.match(texts('numbers.line-jumps', walk), /ends at 8/);
+  assert.doesNotMatch(texts('numbers.line-jumps', Object.assign({ ask: true }, walk)), /5|8|ends/);
+  const band = { a: 1, b: 2, x: 4.5, mode: 'less' };
+  assert.match(texts('algebra.absolute-distance', band), /test number 4\.5/i);
+  assert.doesNotMatch(texts('algebra.absolute-distance', Object.assign({ showTest: false }, band)), /test|4\.5/i);
+});
+
+test('clock: "Show me" keeps a single line of length 14', () => {
+  const start = { a: 14, sum: false };
+  const { solution } = def('numbers.clock').goals['land-on-four'];
+  assert.deepEqual(plain(solution(full('numbers.clock', start))), { m: 10 });
+  assert.ok(met('numbers.clock', 'land-on-four', Object.assign({ m: 10 }, start)));
 });
 
 test('function machine: every rule can be guessed, found, and reached with New machine', () => {

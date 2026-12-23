@@ -119,7 +119,7 @@
       exercises: [
         mc('medium', S`Which expression equals $\frac{x - 5}{5 - x}$ for $x \neq 5$?`, 0, S`$-1$`, [
           [S`$1$`, S`The numerator and denominator are opposites, not equal. $5 - x = -(x - 5)$.`],
-          [S`$0$`, S`Cancelling a factor leaves a quotient of 1 times the sign, never 0.`],
+          [S`$0$`, S`Canceling a factor leaves a quotient of 1 times the sign, never 0.`],
           [S`It cannot be simplified.`, S`Factoring $-1$ out of the denominator exposes the common factor.`]
         ], 'Factor $-1$ out of the denominator.', S`$\frac{x - 5}{-(x - 5)} = -1$ whenever $x \neq 5$.`),
         mc('hard', S`Simplify $\frac{1}{x} - \frac{1}{x + 1}$ for $x \neq 0, -1$.`, 2, S`$\frac{1}{x(x + 1)}$`, [
@@ -171,7 +171,7 @@
       ],
       flashCards: [
         card('define', S`What is an extraneous solution?`, S`A value produced by the solving steps that does not satisfy the original equation, often because it makes a denominator 0.`),
-        card('contrast', S`Cancelling a factor and cancelling a term: which is allowed?`, S`Only common factors of the whole numerator and denominator cancel. In $\frac{x + 3}{3}$ the 3 is a term and stays.`),
+        card('contrast', S`Canceling a factor and canceling a term: which is allowed?`, S`Only common factors of the whole numerator and denominator cancel. In $\frac{x + 3}{3}$ the 3 is a term and stays.`),
         card('use', S`How do you combine rates of two workers?`, S`Add the fraction of the job each finishes per unit time, then take the reciprocal to get the joint time.`)
       ],
       verificationHabits: [

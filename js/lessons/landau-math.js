@@ -5,6 +5,12 @@
   const S = String.raw;
   const register = (topicId, spec) => window.LessonLibrary.register('landau-math', topicId, spec);
 
+  /* A still drawing: a ray bends as it enters the slower half. The drawn angles are 40 and 23.7 degrees. */
+  const word = (x, y, text) => `<text x="${x}" y="${y}" text-anchor="middle" fill="var(--fig-ink)" stroke="none">${text}</text>`;
+  const refraction = {
+    html: `<svg viewBox="0 0 320 186" role="img" aria-label="A light ray crosses a vertical boundary, from a half with n1 equal to 1 into a shaded half with n2 equal to 1.6. It makes an angle theta 1 of 40 degrees with the dashed normal before the boundary, and an unknown angle theta 2 after it." style="display:block;width:100%;max-width:440px;height:auto;margin:0 auto" fill="none" stroke="var(--fig-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" font-size="15" font-weight="600"><path d="M160 4H316V182H160Z" fill="var(--cobalt-soft)" stroke="none"/><path d="M160 4V182"/><path d="M28 95H300" stroke-width="2" stroke-dasharray="3 7"/><path d="M118 95A42 42 0 0 0 127.8 122M212 95A52 52 0 0 0 207.6 74.1" stroke-width="2"/><path d="M76 165.5L160 95L256 53M244 52.1L256 53L248.6 62.4" stroke="var(--cobalt)" stroke-width="4"/>${word(82, 28, 'n₁ = 1')}${word(236, 28, 'n₂ = 1.6')}${word(84, 117, 'θ₁ = 40°')}${word(247, 87, 'θ₂ = ?')}${word(268, 115, 'normal')}</svg>`
+  };
+
   register('complex-phase', {
     objective: S`Describe turning and oscillating motion with one complex exponential, and say when taking the real part is safe.`,
     minutes: 10,
@@ -152,14 +158,14 @@
         type: 'limits', id: 'checks',
         title: 'Test the exponent',
         body: 'An exponent has no units. Check every phase before you trust it.',
-        question: S`Here $t$ is in seconds, $x$ in metres, $\omega$ in $\mathrm{s^{-1}}$, and $k$ in $\mathrm{m^{-1}}$. Which expressions are allowed?`,
+        question: S`Here $t$ is in seconds, $x$ in meters, $\omega$ in $\mathrm{s^{-1}}$, and $k$ in $\mathrm{m^{-1}}$. Which expressions are allowed?`,
         answer: {
           kind: 'multi',
           options: [
             { text: S`$e^{i(kx - \omega t)}$`, correct: true, feedback: S`Both terms are pure numbers.` },
             { text: S`$e^{-i\omega t}$`, correct: true, feedback: S`A negative rate turns clockwise. It is a valid phase.` },
-            { text: S`$e^{i(x - \omega t)}$`, feedback: S`$x$ carries metres and $\omega t$ carries none.` },
-            { text: S`$e^{ik t}$`, feedback: S`$kt$ has units of seconds per metre.` }
+            { text: S`$e^{i(x - \omega t)}$`, feedback: S`$x$ carries meters and $\omega t$ carries none.` },
+            { text: S`$e^{ik t}$`, feedback: S`$kt$ has units of seconds per meter.` }
           ]
         },
         reveal: S`Only a pure number can be a phase. Each allowed product pairs a rate with its own variable.`,
@@ -195,8 +201,8 @@
       {
         type: 'predict', id: 'opposite',
         title: 'Pull them apart',
-        body: S`The lower chart shows the in-step swing over time. Soon the second cart starts on the opposite side.`,
-        question: 'How will that swing compare with the in-step one?',
+        body: S`The lower chart shows the in-step swing over time. Soon the second cart starts on the opposite side, and the carts swing against each other.`,
+        question: 'How fast will they swing against each other, compared with now?',
         figure: { widget: 'field.coupled-modes', params: { a: 0.6, b: 0.6, kappa: 0.8 }, controls: [], readout: false },
         then: { set: { b: -0.6 }, animate: 'glide' },
         answer: {
@@ -373,7 +379,7 @@
       {
         type: 'check', id: 'continuity',
         title: 'Write the conservation law',
-        body: S`Heat, charge, or mass has density $\rho$, current $\mathbf J$, and a source rate $s$ per volume. In any fixed volume, what accumulates equals what is made minus what flows out.`,
+        body: S`Heat, charge, or mass has density $\rho$. Its current $\mathbf J$ points along the flow, with size equal to the amount that crosses a unit area per second. Sources make $s$ per volume and second. In any fixed volume, what accumulates equals what is made minus what flows out.`,
         question: 'Build the local law.',
         answer: {
           kind: 'slots',
@@ -395,7 +401,7 @@
         body: S`A paddle wheel tests local rotation. Switch the field and watch it.`,
         figure: { widget: 'lab.vector-field', params: { flow: 'swirl', probe: 'wheel' }, controls: ['flow'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'circling' }, prompt: 'Find a field that circles while the upright wheel stays still.' },
-        reveal: S`In the field named Vortex, the flow is faster near the centre. The water circles, yet a wheel held anywhere off the centre does not spin. Curl measures spin at a point. The shape of the paths does not settle it.`
+        reveal: S`In the field named Vortex, the flow is faster near the center. The water circles, yet a wheel held anywhere off the center does not spin. Curl measures spin at a point. The shape of the paths does not settle it.`
       },
       {
         type: 'define', id: 'theorems',
@@ -409,7 +415,7 @@
         type: 'counterexample', id: 'wire',
         title: 'A wire through the middle',
         claim: 'Zero curl everywhere the field exists means zero circulation around every loop.',
-        body: S`Around a long straight wire carrying current $I$, $\mathbf B$ circles the wire with size $\mu_0 I/2\pi r$. Its curl is zero for $r > 0$.`,
+        body: S`Around a long straight wire carrying current $I$, the magnetic field $\mathbf B$ circles the wire. Its size is $\mu_0 I/2\pi r$, with $\mu_0$ a constant of nature. Its curl is zero for $r > 0$.`,
         question: 'What is the circulation around a circle of radius $r$ about the wire?',
         answer: {
           kind: 'choice',
@@ -443,7 +449,8 @@
           kind: 'number', accept: [1], tolerance: 0.001, unit: 'W/m²', verify: () => (8 * Math.PI * 0.25) / (2 * Math.PI * 1),
           feedback: {
             4: S`That treats everything out to $1$ m as producing heat. Only the rod does.`,
-            2: S`That is the current at the rod surface. At $1$ m the same power crosses twice the circumference.`
+            2: S`That is the current at the rod surface. At $1$ m the same power crosses twice the circumference.`,
+            6.28: S`That is the power in watts from each meter of rod. Divide it by the area it crosses at $1$ m.`
           }
         },
         hint: 'Use a coaxial cylinder of length $L$. Equate the power made inside with the flux out of the side.',
@@ -490,7 +497,7 @@
       {
         type: 'discover', id: 'diagonal',
         title: 'Turn until it is simple',
-        body: S`A crystal conducts better in some directions. Its conductivity is a table of numbers. Turn the measuring axes and watch the table.`,
+        body: S`A crystal conducts better in some directions. An electric push along the first axis $e_1$ drives the current $Te_1$, often at an angle to the push. The table $T$ lists the strengths. Turn the measuring axes and watch it.`,
         figure: { widget: 'field.tensor-rotate', params: { a: 6, b: 2, c: 3, angle: 0 }, controls: ['angle'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'principal' }, prompt: 'Turn the axes until the off-diagonal entry vanishes.' },
         reveal: S`In these axes each component of the push drives only its own component of the response. They are the principal axes. The crystal stayed put. Only your description of it changed.`
@@ -529,7 +536,7 @@
       {
         type: 'derive', id: 'law',
         title: 'Why the table transforms',
-        body: S`A field $\mathbf E$ drives a current $\mathbf J = \sigma\mathbf E$. The arrows are physical. Their components depend on the axes.`,
+        body: S`An electric field $\mathbf E$, the push, drives a current $\mathbf J = \sigma\mathbf E$. The conductivity $\sigma$ is the table called $T$ in the figures. The arrows are physical. Their components depend on the axes.`,
         steps: [
           { tex: S`\mathbf E' = R\mathbf E, \quad \mathbf J' = R\mathbf J`, why: S`A turn of orthonormal axes changes both component lists by one orthogonal matrix $R$, with $R^{-1} = R^T$.` },
           { ask: S`Which table must connect $\mathbf J'$ to $\mathbf E'$?`, tex: S`\mathbf J' = R\,\sigma\,\mathbf E = (R\sigma R^T)\,\mathbf E'`, why: S`Insert $\mathbf E = R^T\mathbf E'$.` },
@@ -635,14 +642,14 @@
         type: 'predict', id: 'more-friction',
         title: 'Add more friction',
         body: S`A mass on a spring is pulled aside and released. Friction grows with its speed. Soon the damping becomes $2.5$ times stronger.`,
-        question: 'Will the mass be back near rest sooner?',
+        question: 'Will the position settle at zero sooner?',
         figure: { widget: 'field.oscillator-response', params: { mode: 'free', g: 0.8 }, controls: [], readout: false },
         then: { set: { g: 2 }, animate: 'glide' },
         answer: {
           kind: 'choice',
           options: [
             { text: 'No, it takes longer', correct: true, feedback: S`The spring struggles against the drag, and the last part of the return is slow.` },
-            { text: 'Yes, it settles sooner', feedback: S`Friction also slows the trip back to rest. The point in the lower chart moved down to a slower decay rate.` },
+            { text: 'Yes, it settles sooner', feedback: S`Friction also slows the trip back to zero. The point in the lower chart moved down to a slower decay rate.` },
             { text: 'It makes no difference', feedback: S`The point in the lower chart moved. The decay rate depends on the damping.` }
           ]
         },
@@ -675,6 +682,7 @@
           kind: 'number', accept: [1], tolerance: 0, unit: 's⁻¹', verify: () => 5 - Math.sqrt(25 - 9),
           feedback: {
             9: S`That is the faster rate. The slower one survives to late times.`,
+            '-1': S`That is $\lambda$, the factor in $e^{\lambda t}$. A decay rate is its size, without the minus sign.`,
             4: S`$4$ is the square root. The roots are $-5 \pm 4$.`,
             5: S`$\gamma$ alone is the decay rate only up to critical damping. Here $\gamma > \omega_0$.`
           }
@@ -737,8 +745,8 @@
       {
         type: 'check', id: 'resonance',
         title: 'Push at the natural rhythm',
-        body: S`A slow push of size $F_0$ displaces a unit mass on a spring by $F_0/k$. Now push at $\omega = \omega_0 = 1$ with damping $\gamma = 0.1$.`,
-        question: S`How many times larger than $F_0/k$ is the steady swing?`,
+        body: S`A unit mass hangs on a spring of stiffness $k$. A slow push of size $F_0$ moves it by $F_0/k$. Now the push swings back and forth at $\omega = \omega_0 = 1$, with damping $\gamma = 0.1$.`,
+        question: S`How many times $F_0/k$ does the steady swing reach on each side?`,
         answer: { kind: 'estimate', min: 0, max: 10, step: 0.5, value: 5, tolerance: 0.6, unit: '×', verify: () => 1 / Math.sqrt((1 - 1) ** 2 + (2 * 0.1 * 1) ** 2) },
         hint: S`At $\omega = \omega_0$ the spring and inertia terms cancel. Only friction balances the push.`,
         reveal: S`Friction alone resists: $2\gamma\omega X = F_0$, so $X/(F_0/k) = \omega_0/2\gamma = 5$. With no friction at all, no steady swing exists, and the motion grows in proportion to $t$.`
@@ -746,8 +754,8 @@
       {
         type: 'check', id: 'rlc',
         title: 'The same law in a circuit',
-        body: S`A series circuit obeys $L\ddot q + R\dot q + q/C = 0$, with $L = 1$ H and $C = 0.01$ F.`,
-        question: 'Which resistance, in ohms, gives critical damping?',
+        body: S`In a series circuit the charge $q$ obeys $L\ddot q + R\dot q + q/C = 0$. Here $R$ is the resistance, $L = 1$ H, and $C = 0.01$ F.`,
+        question: S`Which resistance $R$, in ohms, gives critical damping?`,
         answer: {
           kind: 'number', accept: [20], tolerance: 0, unit: 'Ω', verify: () => 2 * Math.sqrt(1 / 0.01),
           feedback: {
@@ -762,7 +770,7 @@
         title: 'Check the forced response',
         body: S`The steady amplitude is $X = \dfrac{F_0/m}{\sqrt{(\omega_0^2-\omega^2)^2 + (2\gamma\omega)^2}}$.`,
         figure: { widget: 'field.oscillator-response', params: { mode: 'driven', g: 0.15, w: 0.6 }, controls: [], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'opposite' }, prompt: S`Raise the push frequency $\omega$ until the mass lags by $165^\circ$ or more.` },
+        answer: { kind: 'manipulate', goal: { named: 'opposite' }, prompt: S`Drag the blue point to a push frequency $\omega$ with a delay of $165^\circ$ or more.` },
         reveal: S`For a fast push, inertia wins: $X \approx F_0/m\omega^2$, and the delay approaches $180^\circ$. For a slow push, $X$ tends to $F_0/k$, the static stretch, with no delay.`,
         tests: [
           { name: 'Dimensions', result: S`$\gamma$ and $\omega$ carry $\mathrm{s^{-1}}$, so the square root carries $\mathrm{s^{-2}}$ and $X$ is a length.` }
@@ -876,7 +884,7 @@
           items: [
             'A square wave, which jumps',
             'A triangle wave, continuous with corners in its slope',
-            'The odd arch wave above, with continuous slope and a jumping second derivative'
+            S`The odd wave of arches $x(\pi - x)$, with continuous slope and a jumping second derivative`
           ],
           feedback: {
             0: 'A jump is the roughest feature here, so it needs the most high frequencies.',
@@ -888,7 +896,7 @@
       {
         type: 'check', id: 'energy',
         title: 'Where the energy sits',
-        body: S`Parseval says the average of $f^2$ is the sum of the averages of each mode squared. For the unit square wave, $b_1 = 4/\pi$.`,
+        body: S`The average of $f^2$ measures the energy of a signal. Parseval says it is the sum of the averages of each mode squared. For the unit square wave, $b_1 = 4/\pi$.`,
         question: 'What share of the signal energy does the first harmonic carry?',
         figure: { widget: 'field.fourier', params: { shape: 'square', n: 1 }, controls: [], readout: false, locked: true, caption: 'The square wave and its first harmonic. The pale bars are the harmonics left out.' },
         answer: { kind: 'estimate', min: 0, max: 100, step: 1, value: 81, tolerance: 4, unit: '%', verify: () => 100 * ((4 / Math.PI) ** 2 / 2) },
@@ -936,7 +944,7 @@
         title: 'Let a hot block cool',
         body: S`A rod has a hot block on it and cold ends. Advance the clock and watch the temperature, mode by mode.`,
         figure: { widget: 'field.heat-modes', params: { profile: 'block', ends: 'zero', from: 0.6, to: 1.6, clock: 0.2 }, controls: ['clock'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'one-shape' }, prompt: 'Wait until only the slowest wave is left.' },
+        answer: { kind: 'manipulate', goal: { named: 'one-shape' }, prompt: 'Wait until only bar 1 is left in the lower chart.' },
         reveal: S`Sharp detail disappears first. What survives is one broad sine arch, whatever the starting shape, as long as that shape contains some of it.`
       },
       {
@@ -958,7 +966,8 @@
           kind: 'number', accept: [0.039], tolerance: 0.0006, unit: 's', verify: () => Math.log(2) / (2 * 9),
           feedback: {
             0.116: S`The rate grows with $n^2$, here $9$, not with $n$.`,
-            0.056: S`That is $1/18$, the time to fall by the factor $e$. Half takes $\ln 2$ times that.`
+            0.056: S`That is $1/18$, the time to fall by the factor $e$. Half takes $\ln 2$ times that.`,
+            0.347: S`That is the time for mode $1$. Mode $n$ decays at the rate $\kappa n^2$.`
           }
         },
         reveal: S`$e^{-18t} = \tfrac12$ gives $t = \ln 2/18 \approx 0.039$ s.`
@@ -1019,7 +1028,7 @@
         type: 'check', id: 'two-loads',
         title: 'Superpose two pushes',
         body: S`On $(0,1)$ with held ends, $G = x(1-\xi)$ for $x \le \xi$, and $\xi(1-x)$ for $x \ge \xi$.`,
-        question: S`A push of $4$ acts at $0.25$, and a push of $2$ at $0.75$. What is $u(0.5)$?`,
+        question: S`A push of $4$ acts at $0.25$, and a push of $2$ at $0.75$. What is the lift $u$ at $x = 0.5$?`,
         answer: {
           kind: 'number', accept: [0.75], tolerance: 0.001, verify: () => 4 * 0.25 * 0.5 + 2 * 0.5 * 0.25,
           feedback: {
@@ -1069,13 +1078,13 @@
         },
         reveal: S`The impulse sets the velocity to $1/m$. The equation alone also allows motion before $\tau$. The condition of rest before the tap selects the causal response.`,
         tests: [
-          { name: 'Units', result: S`An impulse in $\mathrm{N\,s}$ divided by $m\omega_0$ in $\mathrm{kg/s}$ gives metres.` }
+          { name: 'Units', result: S`An impulse in $\mathrm{N\,s}$ divided by $m\omega_0$ in $\mathrm{kg/s}$ gives meters.` }
         ]
       },
       {
         type: 'check', id: 'scaling',
         title: 'Cook a thicker slab',
-        body: S`A slab $2$ cm thick, with both faces held hot, takes $5$ minutes to approach its final temperature at the centre.`,
+        body: S`A slab $2$ cm thick, with both faces held hot, takes $5$ minutes to approach its final temperature at the center.`,
         question: S`About how many minutes does a $6$ cm slab of the same material take?`,
         answer: { kind: 'estimate', min: 0, max: 90, step: 1, value: 45, tolerance: 5, unit: 'min', verify: () => 5 * (6 / 2) ** 2 },
         hint: S`The slowest mode decays at a rate $\kappa(\pi/L)^2$.`,
@@ -1103,7 +1112,7 @@
         body: S`The ends of a path are pinned. Drag the five inner corners and watch its length.`,
         figure: { widget: 'field.path-action', params: { mode: 'length' }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'shortest' }, prompt: 'Make the path as short as you can.' },
-        reveal: S`Each corner sits best halfway between its neighbours. When no single corner can improve, the path is straight. A local condition at every point gives the global shape.`
+        reveal: S`Each corner sits best halfway between its neighbors. When no single corner can improve, the path is straight. A local condition at every point gives the global shape.`
       },
       {
         type: 'predict', id: 'light',
@@ -1117,7 +1126,7 @@
           options: [
             { text: 'More in the fast half', correct: true, feedback: S`A longer fast leg buys a shorter slow leg.` },
             { text: 'It is the straight line', feedback: S`The straight line is shortest, but length is not the quantity being minimized.` },
-            { text: 'More in the slow half', feedback: S`Every extra metre there costs more time.` }
+            { text: 'More in the slow half', feedback: S`Every extra meter there costs more time.` }
           ]
         },
         reveal: S`In the units of the figure, the straight line takes $5.81$ and the bent path $5.78$. The path bends at the boundary, and that bend is refraction.`
@@ -1150,8 +1159,9 @@
       {
         type: 'check', id: 'snell',
         title: 'Recover a law of optics',
-        body: S`For light, $L = n(x)\sqrt{1 + y'^2}$. The boundary is a line of constant $x$, so $L_y = 0$ on both sides. Then $L_{y'} = n\sin\theta$ keeps one value along the whole path, with $\theta$ measured from the normal.`,
-        question: S`With $n_1 = 1$, $n_2 = 1.6$, and $\theta_1 = 40^\circ$, what is $\theta_2$ in degrees?`,
+        body: S`For light, $L = n(x)\sqrt{1 + y'^2}$. The number $n$ says how many times slower light travels than in empty space. Nothing depends on $y$, so $L_y = 0$. Then $L_{y'} = n\sin\theta$ keeps one value along the whole path.`,
+        question: S`The angles are measured from the dashed normal, and $\theta_1 = 40^\circ$. What is $\theta_2$ in degrees?`,
+        figure: refraction,
         answer: {
           kind: 'number', accept: [23.7], tolerance: 0.15, unit: 'degrees', verify: () => Math.asin(Math.sin(40 * Math.PI / 180) / 1.6) * 180 / Math.PI,
           feedback: {
@@ -1164,7 +1174,7 @@
       {
         type: 'discover', id: 'throw',
         title: 'Throw a ball with action',
-        body: S`Now the horizontal axis is time. The action adds kinetic energy minus potential energy. Drag the height at each moment.`,
+        body: S`Now the horizontal axis is time. The action adds up kinetic energy, from speed, minus potential energy, from height. Drag the height at each moment.`,
         figure: { widget: 'field.path-action', params: { mode: 'throw', bend: [0.3, -0.1, 0.5, 0, 0.4] }, controls: ['relax'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'throw' }, prompt: 'Lower the action until it is within 0.1 of the least.' },
         reveal: S`The best history is a parabola. Height lowers the action, because potential energy is subtracted. Climbing raises it, because speed costs kinetic energy. The parabola is the best trade.`
@@ -1172,7 +1182,7 @@
       {
         type: 'check', id: 'newton',
         title: 'Read the equation of motion',
-        body: S`Use $L = \tfrac12 m\dot y^2 - mgy$ with time as the variable.`,
+        body: S`A ball of mass $m$ at height $y$ has $L = \tfrac12 m\dot y^2 - mgy$, its kinetic minus its potential energy. The variable is time.`,
         question: 'Fill in the Euler-Lagrange equation.',
         answer: {
           kind: 'slots',

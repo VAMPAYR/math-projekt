@@ -1306,7 +1306,7 @@
     formalDefinitions: [
       def('Order rules', '$a \\lt b,\\ c \\lt 0 \\Rightarrow ac \\gt bc$', 'Adding any number keeps the direction. Multiplying by a positive number keeps it, and by a negative number reverses it.'),
       def('Absolute value inequalities', '$|u| \\lt r \\iff -r \\lt u \\lt r$', 'Holds for $r \\gt 0$. Also $|u| \\gt r \\iff u \\lt -r$ or $u \\gt r$, for $r \\ge 0$.'),
-      def('Critical values', '', 'For a rational expression in lowest terms, the zeros of the numerator and of the denominator. Between neighboring critical values the sign is constant. If a common factor was cancelled, its zero stays excluded from the solution.'),
+      def('Critical values', '', 'For a rational expression in lowest terms, the zeros of the numerator and of the denominator. Between neighboring critical values the sign is constant. If a common factor was canceled, its zero stays excluded from the solution.'),
       def('Multiplicity rule', '$(x - c)^k$', 'For a polynomial or rational expression in lowest terms, the sign changes at $c$ when $k$ is odd and stays the same when $k$ is even.')
     ],
     examples: [

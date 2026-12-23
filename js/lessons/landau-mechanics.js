@@ -15,7 +15,7 @@
         body: S`Drag the top of the ramp upward. Stop just before the block starts to slip. Do not pull on it.`,
         figure: { widget: 'mech.forces', controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'edge' }, prompt: 'Raise the slope until the block is just about to slip.' },
-        reveal: S`The block rests, so the forces add to zero. Friction supplies what rest needs, up to a limit $\mu_s N$. With $\mu_s = 0.5$ the limit is reached where $\tan\theta = 0.5$, near $26.6^\circ$.`
+        reveal: S`The block rests, so the forces add to zero. Friction supplies what rest needs, up to a limit $\mu_s N$. Here $N$ is the push of the ramp on the block, and $\mu_s$ is the friction coefficient of the two surfaces. With $\mu_s = 0.5$ the block slips near $26.6^\circ$, where $\tan\theta = 0.5$ for the slope angle $\theta$.`
       },
       {
         type: 'predict', id: 'heavier',
@@ -32,7 +32,7 @@
             { text: 'It slides, being heavier', feedback: S`A heavier block pulls harder downhill, but it also presses harder, which raises the friction limit by the same factor.` }
           ]
         },
-        reveal: S`Both sides of $mg\sin\theta \le \mu_s mg\cos\theta$ carry one factor of $m$, so it cancels.`
+        reveal: S`On a slope of angle $\theta$, the downhill pull is $mg\sin\theta$ and the friction limit is $\mu_s mg\cos\theta$. Both carry one factor of $m$, so it cancels.`
       },
       {
         type: 'idea', id: 'model',
@@ -245,7 +245,7 @@
       {
         type: 'discover', id: 'cross',
         title: 'Climb the barrier',
-        body: S`A ball starts from rest on the side of the left valley. Drag the energy line up until the ball can just reach the other valley.`,
+        body: S`A ball starts from rest on the side of the left valley. The dashed level line marks its total energy $E$. Drag the knob at the right end of this line up, until the ball can just reach the other valley.`,
         figure: { widget: 'mech.potential-well', controls: ['t', 'rewind'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'cross' }, prompt: 'Give the ball just enough energy to cross.' },
         reveal: S`The height of the curve is the potential energy $U$. The ball can be only where $U \le E$, because kinetic energy $E - U$ cannot be negative. The barrier is $3$ J.`
@@ -489,17 +489,18 @@
       {
         type: 'check', id: 'floating',
         title: 'A floating cylinder',
-        body: S`A $0.5$ kg cylinder floats upright in water. Its cross-section is $50\ \mathrm{cm^2}$. Push it down a little and the extra buoyancy pushes back.`,
-        question: S`What is the period, in seconds?`,
+        body: S`A $0.5$ kg cylinder floats upright in water. Its cross-section is $S = 50\ \mathrm{cm^2}$. Push it down a little and the extra buoyancy pushes back. Let go, and it bobs up and down.`,
+        question: S`How long does one full bob take, in seconds?`,
         answer: {
           kind: 'number', accept: [0.63], tolerance: 0.02, unit: 's', verify: () => 2 * Math.PI / Math.sqrt(1000 * 9.81 * 0.005 / 0.5),
           feedback: {
             9.9: S`That is $\omega$ in rad/s. The period is $2\pi/\omega$.`,
-            0.1: S`That is $1/\omega$. A full cycle is $2\pi$ radians.`
+            0.1: S`That is $1/\omega$. A full cycle is $2\pi$ radians.`,
+            0.063: S`Check the area. One square meter holds $10^4\ \mathrm{cm^2}$, so $S = 0.005\ \mathrm{m^2}$.`
           }
         },
-        hint: S`Water has $\rho = 1000\ \mathrm{kg/m^3}$, and $g = 9.81\ \mathrm{m/s^2}$. The restoring force is $\rho g A\,\xi$.`,
-        reveal: S`$k = \rho g A = 49\ \mathrm{N/m}$, $\omega = \sqrt{49/0.5} \approx 9.9$ rad/s, $T = 2\pi/\omega \approx 0.63$ s. Water drag and water carried along are ignored.`
+        hint: S`Water has the density $\rho = 1000\ \mathrm{kg/m^3}$, and $g = 9.81\ \mathrm{m/s^2}$. Pushed down by $\xi$, the cylinder gets the extra buoyancy $\rho g S\,\xi$.`,
+        reveal: S`$k = \rho g S = 49\ \mathrm{N/m}$, $\omega = \sqrt{49/0.5} \approx 9.9$ rad/s, $T = 2\pi/\omega \approx 0.63$ s. Water drag and water carried along are ignored.`
       },
       {
         type: 'recap', id: 'keep',
@@ -583,7 +584,7 @@
         type: 'check', id: 'near-far',
         title: 'Fast when close',
         body: S`At its farthest point, $1.8$ AU from the star, this planet moves at $15.7$ km/s. Its nearest point is at $0.6$ AU.`,
-        question: 'How fast is it there, in km/s?',
+        question: 'How fast is it at its nearest point, in km/s?',
         figure: { widget: 'lab.orbit', params: { e: 0.5 }, controls: ['run'], readout: false },
         answer: {
           kind: 'number', accept: [47.1], tolerance: 0.1, unit: 'km/s', verify: () => 15.7 * 1.8 / 0.6,
@@ -607,8 +608,11 @@
         type: 'counterexample', id: 'wrong-origin',
         title: 'Measure from the rim',
         claim: S`A planet on a circle keeps the same angular momentum about any fixed point.`,
-        body: S`A planet circles at speed $v$ and radius $R$. Measure $L$ about a fixed point $P$ on the circle itself.`,
-        question: S`At $P$, $L = 0$. What is $L$ at the opposite side, in units of $mRv$?`,
+        body: S`A planet of mass $m$ circles at speed $v$ and radius $R$. Measure $L$ about the fixed point $P$ on the circle. At $P$, $L = 0$.`,
+        question: S`What is $L$ when the planet is opposite $P$, in units of $mRv$?`,
+        figure: {
+          html: '<svg viewBox="0 12 320 136" role="img" aria-label="A circle with its center marked and a radius R drawn. The point P sits on the left of the circle. The planet is at the right, opposite P, and its velocity v points straight up." style="display:block;width:100%;max-width:440px;height:auto;margin:0 auto" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" font-size="15" font-weight="600"><circle cx="150" cy="80" r="62"/><path d="M150 80L194 124" stroke-width="1.75" stroke-dasharray="4 5"/><circle cx="150" cy="80" r="4.5" fill="currentColor" stroke="none"/><circle cx="88" cy="80" r="5.5" fill="currentColor" stroke="none"/><circle cx="212" cy="80" r="9" fill="currentColor" stroke="none"/><path d="M212 80V26M206 36L212 26L218 36"/><g fill="currentColor" stroke="none"><text x="72" y="85" text-anchor="middle">P</text><text x="160" y="110" text-anchor="middle">R</text><text x="140" y="70" text-anchor="middle">center</text><text x="228" y="85" text-anchor="start">planet</text><text x="228" y="38" text-anchor="start">v</text></g></svg>'
+        },
         answer: {
           kind: 'number', accept: [2], tolerance: 0, unit: 'mRv', verify: () => { const [r, v] = [[2, 0], [0, 1]]; return r[0] * v[1] - r[1] * v[0]; },
           feedback: {
@@ -622,7 +626,7 @@
       {
         type: 'discover', id: 'radius',
         title: 'Only the distance matters',
-        body: S`Constant angular momentum leaves one unknown, the distance $r$. The curve adds the energy of turning to the energy of gravity. Drag the energy line down.`,
+        body: S`Constant angular momentum leaves one unknown, the distance $r$. The solid curve adds the two dashed ones, the energy of turning and the energy of gravity. Drag the knob of the red energy line down.`,
         figure: { widget: 'mech.effective-potential', controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'circle' }, prompt: 'Lower the energy until the distance never changes.' },
         reveal: S`The curve is called the effective potential. At its bottom no energy is left for motion in $r$, so the orbit is a circle.`
@@ -630,7 +634,7 @@
       {
         type: 'check', id: 'slot-ueff',
         title: 'Build the effective potential',
-        body: S`With angular momentum $\ell = mr^2\dot\theta$, the energy becomes a one-dimensional energy.`,
+        body: S`Gravity gives the potential $U(r)$. The angular momentum $\ell = mr^2\dot\theta$ stays constant, so it can replace $\dot\theta$. The energy is then $E = \tfrac12 m\dot r^2 + U_{\rm eff}(r)$, with the effective potential $U_{\rm eff}$.`,
         question: 'Fill in the two terms.',
         answer: {
           kind: 'slots',
@@ -751,7 +755,7 @@
       {
         type: 'check', id: 'pendulum-slots',
         title: 'Do the pendulum',
-        body: S`Use the angle $\theta$: $L = \tfrac12 m\ell^2\dot\theta^2 - mg\ell(1 - \cos\theta)$.`,
+        body: S`A bob of mass $m$ on a string of length $\ell$ hangs at the angle $\theta$ from straight down: $L = \tfrac12 m\ell^2\dot\theta^2 - mg\ell(1 - \cos\theta)$.`,
         question: 'Fill in the two derivatives.',
         figure: { widget: 'mech.pendulum', params: { amp: 40 }, controls: [], readout: false, locked: true },
         answer: {
@@ -769,7 +773,7 @@
       {
         type: 'check', id: 'cyclic',
         title: 'Spot the constant',
-        body: S`A puck $m$ slides on a frictionless table. Its string runs through a hole to a hanging weight $M$: $L = \tfrac12 (m + M)\dot r^2 + \tfrac12 m r^2\dot\theta^2 - Mgr$.`,
+        body: S`A puck of mass $m$ slides on a frictionless table. Its string runs through a hole to a hanging mass $M$. The puck is at distance $r$ and angle $\theta$ around the hole: $L = \tfrac12 (m + M)\dot r^2 + \tfrac12 m r^2\dot\theta^2 - Mgr$.`,
         question: 'Which quantity stays constant?',
         figure: { widget: 'mech.effective-potential', params: { kind: 'string' }, controls: [], readout: false, locked: true },
         answer: {
@@ -800,7 +804,7 @@
       {
         type: 'limits', id: 'atwood-limits',
         title: 'Test the pulley answer',
-        body: S`In general $\ddot x = g(m_1 - m_2)/(m_1 + m_2)$.`,
+        body: S`For any two masses, let $x$ be the drop of $m_1$. Then $\ddot x = g(m_1 - m_2)/(m_1 + m_2)$.`,
         question: 'Which statements are correct?',
         answer: {
           kind: 'multi',
@@ -808,7 +812,7 @@
             { text: S`Equal masses give $\ddot x = 0$.`, correct: true, feedback: S`Neither side wins, so the speed stays constant.` },
             { text: S`$m_2 = 0$ gives $\ddot x = g$.`, correct: true, feedback: S`A single mass falls freely.` },
             { text: S`Doubling both masses doubles $\ddot x$.`, feedback: S`Both top and bottom double, so the ratio is unchanged.` },
-            { text: S`A heavier $m_2$ gives a negative $\ddot x$.`, correct: true, feedback: S`Negative $\ddot x$ means that the first mass accelerates upward, as it must when it is the lighter one.` }
+            { text: S`$m_2 > m_1$ gives a negative $\ddot x$.`, correct: true, feedback: S`Negative $\ddot x$ means that $m_1$ accelerates upward, as it must when it is the lighter one.` }
           ]
         },
         reveal: S`All limits match what a pulley must do. The model ignores the pulley's mass and friction.`,
@@ -972,7 +976,7 @@
         type: 'check', id: 'canonical-momentum',
         title: 'A charge in a magnetic field',
         body: S`For a charge $e$ in a magnetic field with vector potential $\mathbf A$, the Lagrangian is $\tfrac12 mv^2 + e\,\mathbf v \cdot \mathbf A$.`,
-        question: 'What is the canonical momentum?',
+        question: S`What is the canonical momentum $\partial L/\partial\mathbf v$, the one conjugate to the position?`,
         answer: {
           kind: 'choice',
           options: [
@@ -986,7 +990,7 @@
       {
         type: 'check', id: 'beam',
         title: 'Squeeze a beam',
-        body: S`Magnetic lenses carry a particle beam from one waist to a second waist half as wide. At a waist, the patch of sideways positions and momenta is an upright ellipse. No friction acts.`,
+        body: S`A waist is a place where a beam is narrowest. Magnetic lenses carry a particle beam from one waist to a second waist half as wide. At a waist, the patch of sideways positions and momenta is an upright ellipse. No friction acts.`,
         question: 'What happens to the spread of the sideways momenta?',
         answer: {
           kind: 'choice',
@@ -1042,7 +1046,7 @@
       {
         type: 'discover', id: 'together',
         title: 'Leave the spring alone',
-        body: S`One motion never uses the spring. Drag the bobs, then let go. Watch the band of the spring.`,
+        body: S`One motion never uses the spring. Drag the bobs, then let go. Watch the purple band in the chart, the share of the energy in the spring.`,
         figure: { widget: 'mech.coupled-modes', params: { ahead: false }, controls: ['t', 'rewind'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'together' }, prompt: 'Start both bobs so that the spring never stretches.' },
         reveal: S`Equal starts make equal swings, so the spring keeps its length. Each bob also keeps its own energy. This is the second normal mode.`
@@ -1056,7 +1060,7 @@
       {
         type: 'derive', id: 'sum-difference',
         title: 'Add and subtract',
-        body: S`Small swings, $m\ddot x_1 = -\tfrac{mg}{\ell}x_1 - k(x_1 - x_2)$, and the same with the labels swapped.`,
+        body: S`Bobs of mass $m$ hang on strings of length $\ell$, joined by a spring of stiffness $k$. They sit $x_1$ and $x_2$ to the side. For small swings, $m\ddot x_1 = -\tfrac{mg}{\ell}x_1 - k(x_1 - x_2)$, and the same with the labels swapped.`,
         steps: [
           { tex: S`s = x_1 + x_2, \quad d = x_1 - x_2`, why: S`The system looks the same when the bobs swap, so try even and odd combinations.` },
           { ask: 'What does adding the two equations give?', tex: S`\ddot s = -\dfrac{g}{\ell}s`, why: S`The spring forces cancel.` },
@@ -1255,10 +1259,10 @@
         type: 'counterexample', id: 'balance',
         title: 'Balance the wheel',
         claim: S`$\mathbf L$ lies along the axle only if every mass sits level with the center.`,
-        body: S`The first pair stays tilted. Drag a ball of the second pair.`,
+        body: S`The yellow pair stays tilted. Drag a ball of the teal pair.`,
         figure: { widget: 'lab.inertia', params: { second: true }, controls: [], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'balance' }, prompt: S`Bring $\mathbf L$ back to the axle with the second pair.` },
-        reveal: S`The sideways part of $\mathbf L$ is $-\omega\sum m x z$. The second pair makes this sum zero, so the axle is now a principal axis of the whole body.`,
+        answer: { kind: 'manipulate', goal: { named: 'balance' }, prompt: S`Bring $\mathbf L$ back to the axle with the teal pair.` },
+        reveal: S`The sideways part of $\mathbf L$ is $-\omega\sum m x z$. The teal pair makes this sum zero, so the axle is now a principal axis of the whole body.`,
         drops: S`No mass has to be level. Only the sum $\sum m x z$ must vanish. A garage does this when it adds small weights to a car wheel.`
       },
       {
@@ -1281,8 +1285,8 @@
       {
         type: 'check', id: 'precession',
         title: 'The slow turn',
-        body: S`A fast wheel has spin momentum $I\omega$. Gravity acts at distance $d$ from the pivot with the axle level.`,
-        question: 'Fill in the precession rate.',
+        body: S`The slow circling of the axle is called precession. The wheel has mass $m$ and spin momentum $I\omega$. Its axle is level, and gravity acts at distance $d$ from the post.`,
+        question: S`Fill in the precession rate $\Omega$, in radians per second.`,
         answer: {
           kind: 'slots',
           template: S`$\Omega =$ {0} $/$ {1}.`,
@@ -1326,6 +1330,7 @@
             2.167: S`The shift is $d = 0.5$ m, half the length.`
           }
         },
+        hint: S`Add up $r^2\,dm$ from the end of the rod. Or use the parallel axis rule: a shift of the axis by $d$ from the center of mass adds $Md^2$.`,
         reveal: S`The parallel axis rule, $I = I_{CM} + Md^2$, gives $\tfrac16 + \tfrac12 = \tfrac23\ \mathrm{kg\,m^2}$.`
       },
       {

@@ -192,6 +192,7 @@
       ta: { default: TARGET.a, min: -4, max: 4 }, tb: { default: TARGET.b, min: -4, max: 4 }, tc: { default: TARGET.c, min: -3, max: 3 }, td: { default: TARGET.d, min: -3, max: 3 },
       showLetter: { default: true, label: 'Show the letter' },
       showMatrix: { default: true, label: 'Show the matrix' },
+      ask: { default: false, label: 'Leave the area and the orientation for the reader to find' },
       firstName: { default: IMAGE_NAMES[0], label: 'Name of the first arrow, in TeX' }, secondName: { default: IMAGE_NAMES[1], label: 'Name of the second arrow, in TeX' }
     },
     view: { x: [-4.8, 4.8], y: [-3.4, 3.4] }, equal: true, pad: 8, maxHeight: 460,
@@ -212,12 +213,12 @@
       { type: 'toggle', key: 'target', label: 'Target' }
     ],
     readout: [
-      { label: 'Determinant', value: s => txt(s.det, 3), hue: IMAGE },
-      { label: 'Orientation', value: s => s.orientation }
+      { label: 'Determinant', value: s => txt(s.det, 3), hue: IMAGE, show: s => !s.ask },
+      { label: 'Orientation', value: s => s.orientation, show: s => !s.ask }
     ],
     describe: s => `A grid and its image under a matrix. ${s.firstName === IMAGE_NAMES[0] && s.secondName === IMAGE_NAMES[1]
       ? `The point (1, 0) lands on ${pairText([s.a, s.c])} and (0, 1) lands on ${pairText([s.b, s.d])}.`
-      : `The arrow ${spoken(s.firstName)} ends at ${pairText([s.a, s.c])} and the arrow ${spoken(s.secondName)} ends at ${pairText([s.b, s.d])}.`} The unit square becomes a parallelogram with signed area ${txt(s.det, 3)}. Orientation is ${s.orientation}.`,
+      : `The arrow ${spoken(s.firstName)} ends at ${pairText([s.a, s.c])} and the arrow ${spoken(s.secondName)} ends at ${pairText([s.b, s.d])}.`} ${s.ask ? 'The two arrows are sides of the shaded shape.' : `The unit square becomes a parallelogram with signed area ${txt(s.det, 3)}. Orientation is ${s.orientation}.`}`,
     goals: {
       'area-two': { prompt: 'Give the unit square the area 2 without flipping it.', check: s => Math.abs(s.det - 2) < 0.02, solution: { a: 2, c: 0, b: 0.5, d: 1 } },
       collapse: { prompt: 'Flatten the plane onto a line. Keep both arrows longer than zero.', check: s => Math.abs(s.det) < 0.01 && s.first > 0.2 && s.second > 0.2, solution: { a: 2, c: 1, b: 1, d: 0.5 } },
@@ -261,7 +262,8 @@
       ux: { default: 3, min: -4.5, max: 4.5, step: 0.5 }, uy: { default: 1, min: -3, max: 3, step: 0.5 },
       vx: { default: 1, min: -4.5, max: 4.5, step: 0.5 }, vy: { default: 3, min: -3, max: 3, step: 0.5 },
       story: { default: 'dot', options: ['dot', 'work'], label: 'Vectors, or force and displacement' },
-      showArea: { default: false, label: 'Show the product as an area' }
+      showArea: { default: false, label: 'Show the product as an area' },
+      third: { default: false, label: 'Draw u - v from the tip of v to the tip of u' }
     },
     view: { x: [-4.8, 4.8], y: [-3.5, 3.5] }, equal: true, pad: 8, maxHeight: 460,
     derive(s) {
@@ -282,7 +284,7 @@
     ],
     describe(s) {
       const [first, second] = s.story === 'work' ? ['Displacement d', 'force F'] : ['Vector u', 'vector v'];
-      return `${first} is ${pairText(s.u)} and ${second} is ${pairText(s.v)}, ${txt(s.angle, 0)} degrees apart. The shadow of the second on the line of the first has signed length ${txt(s.along)}. The ${s.story === 'work' ? 'work' : 'dot product'} is ${txt(s.dot)}.`;
+      return `${first} is ${pairText(s.u)} and ${second} is ${pairText(s.v)}, ${txt(s.angle, 0)} degrees apart. The shadow of the second on the line of the first has signed length ${txt(s.along)}. The ${s.story === 'work' ? 'work' : 'dot product'} is ${txt(s.dot)}.${s.third ? ` A third arrow, u minus v, runs from the tip of v to the tip of u. Its length is ${txt(norm(sub(s.u, s.v)))}.` : ''}`;
     },
     goals: {
       perpendicular: { prompt: 'Make the dot product zero with two arrows that are not zero.', check: s => Math.abs(s.dot) < 1e-6 && s.lu > 0.4 && s.lv > 0.4, solution: s => (s.lu > 0.4 && Math.abs(s.uy) <= 4.5 && Math.abs(s.ux) <= 3 ? { vx: -s.uy, vy: s.ux } : { ux: 3, uy: 1, vx: -1, vy: 3 }) },
@@ -304,6 +306,7 @@
       fig.segment(s => s.v, s => s.foot, { stroke: 'ink', width: 2, dash: '5 6' });
       fig.angle(s => s.v, s => s.foot, s => (Math.abs(s.along) > 0.3 ? O : s.u), { fill: false, stroke: 'ink', width: 1.75, r: 20, show: s => norm(sub(s.v, s.foot)) > 0.4 });
       fig.segment(O, s => s.foot, { hue: sign, width: 12, opacity: 0.5, key: true });
+      fig.vector(s => s.v, s => s.u, { hue: 'marigold', width: 4, show: s => s.third, label: { tex: '\\mathbf{u} - \\mathbf{v}', priority: 4 }, labelAt: 0.5 });
       fig.vector(O, s => s.u, { stroke: 'ink', hue: 'ink', width: 3.5, label: { tex: work ? '\\mathbf{d}' : '\\mathbf{u}', hue: 'ink', priority: 4 }, labelAt: 0.8, labelSide: 'right' });
       fig.vector(O, s => s.v, { hue: 'cobalt', width: 4, label: { tex: work ? '\\mathbf{F}' : '\\mathbf{v}', priority: 4 }, labelAt: 0.7 });
       tipKnob(fig, 'ux', 'uy', { hue: 'ink', name: work ? 'Displacement' : 'Vector u' });
@@ -321,7 +324,8 @@
       ux: { default: 2, min: -4, max: 4, step: 0.5 }, uy: { default: 0.5, min: -3, max: 3, step: 0.5 },
       vx: { default: -1, min: -4, max: 4, step: 0.5 }, vy: { default: 1, min: -3, max: 3, step: 0.5 },
       tx: { default: 2, min: -4.5, max: 4.5 }, ty: { default: 3, min: -3.2, max: 3.2 },
-      edit: { default: false, label: 'Move u and v' }
+      edit: { default: false, label: 'Move u and v' },
+      kind: { default: true, label: 'Say whether the arrows are independent' }
     },
     view: { x: [-4.8, 4.8], y: [-3.5, 3.5] }, equal: true, pad: 8, maxHeight: 460,
     derive(s) {
@@ -340,9 +344,9 @@
     ],
     readout: [
       { label: 'Combination', value: s => `$${linearTex(s.a, s.b, '\\mathbf{u}', '\\mathbf{v}')} = ${pairTex(s.tip)}$` },
-      { label: 'Arrows', value: s => (s.independent ? 'independent' : 'dependent') }
+      { label: 'Arrows', value: s => (s.independent ? 'independent' : 'dependent'), show: s => s.kind }
     ],
-    describe: s => `Arrows u ${pairText(s.u)} and v ${pairText(s.v)} are ${s.independent ? 'independent' : 'dependent, so their combinations stay on one line'}. The path ${txt(s.a)} times u, then ${txt(s.b)} times v ends at ${pairText(s.tip)}. The target is at ${pairText([s.tx, s.ty])}, ${txt(s.miss)} away.`,
+    describe: s => `Arrows u ${pairText(s.u)} and v ${pairText(s.v)} ${!s.kind ? 'start at the origin' : s.independent ? 'are independent' : 'are dependent, so their combinations stay on one line'}. The path ${txt(s.a)} times u, then ${txt(s.b)} times v ends at ${pairText(s.tip)}. The target is at ${pairText([s.tx, s.ty])}, ${txt(s.miss)} away.`,
     goals: {
       reach: { prompt: 'Choose $a$ and $b$ so that the path ends on the target.', goal: { state: 'miss', between: [0, 0.02] }, solution: s => (s.need && s.need.every(v => Math.abs(v) <= 3) ? { a: s.need[0], b: s.need[1] }
         : { ux: 2, uy: 0.5, vx: -1, vy: 1, a: (s.tx + s.ty) / 2.5, b: (2 * s.ty - 0.5 * s.tx) / 2.5 }) },
@@ -395,7 +399,8 @@
       c: { default: 1, min: -8, max: 8, step: 0.25 }, d: { default: 2, min: -8, max: 8, step: 0.25 },
       theta: { default: 12, min: -180, max: 180, step: 1, label: 'Direction of v' },
       showLines: { default: false, label: 'Show the kept directions' },
-      showPlot: { default: true, label: 'Show the plot of trace and determinant. Read once, when the figure opens' }
+      showPlot: { default: true, label: 'Show the plot of trace and determinant. Read once, when the figure opens' },
+      values: { default: true, label: 'Say the eigenvalues' }
     },
     ...TWIN,
     view: (w, s) => (s.showPlot === false ? { x: [0, 5], y: [0, 5] } : TWIN.view(w)),
@@ -410,12 +415,12 @@
     },
     controls: [{ type: 'slider', key: 'theta', label: 'Turn $\\mathbf{v}$', unit: '°', hue: 'cobalt' }],
     readout: [
-      { label: 'Eigenvalues', value: s => (s.kinds === 'real' ? s.pairs.map(p => txt(p.value)).join(' and ') : `${txt(s.re)} ± ${txt(s.im)}i`) },
+      { label: 'Eigenvalues', value: s => (s.kinds === 'real' ? s.pairs.map(p => txt(p.value)).join(' and ') : `${txt(s.re)} ± ${txt(s.im)}i`), show: s => s.values },
       { label: 'Angle to its image', value: s => `${txt(s.off, 0)}°` }
     ],
     describe: s => `The probe v points at ${txt(s.theta, 0)} degrees. ${s.aligned
-      ? `Its image lies on the same line, ${txt(s.factor)} times as long. This is an eigenvector.` : `The line of its image is ${txt(s.off, 0)} degrees away.`} Trace ${txt(s.tr)}, determinant ${txt(s.det)}. ${s.kinds === 'real'
-      ? `The eigenvalues are ${s.pairs.map(p => txt(p.value)).join(' and ')}.` : 'The eigenvalues are complex, so no direction is kept.'}`,
+      ? `Its image lies on the same line, ${txt(s.factor)} times as long.${s.values ? ' This is an eigenvector.' : ''}` : `The line of its image is ${txt(s.off, 0)} degrees away.`}${!s.values ? '' : ` Trace ${txt(s.tr)}, determinant ${txt(s.det)}. ${s.kinds === 'real'
+      ? `The eigenvalues are ${s.pairs.map(p => txt(p.value)).join(' and ')}.` : 'The eigenvalues are complex, so no direction is kept.'}`}`,
     goals: {
       align: { prompt: 'Turn $\\mathbf{v}$ until its image lies on the same line.', check: s => s.aligned, solution: s => {
         if (!s.pairs.length) return { a: 2, b: 1, c: 1, d: 2, theta: 45 };
@@ -571,7 +576,8 @@
       ux: { default: 2, min: -4, max: 4, step: 0.5 }, uy: { default: 0.5, min: -3, max: 3, step: 0.5 },
       vx: { default: -0.5, min: -4, max: 4, step: 0.5 }, vy: { default: 1.5, min: -3, max: 3, step: 0.5 },
       wx: { default: 2.5, min: -4, max: 4, step: 0.5 }, wy: { default: -1.5, min: -3, max: 3, step: 0.5 },
-      count: { default: 2, min: 1, max: 3, step: 1, discrete: true, label: 'Arrows' }
+      count: { default: 2, min: 1, max: 3, step: 1, discrete: true, label: 'Arrows' },
+      kind: { default: true, label: 'Say whether the arrows are independent' }
     },
     view: { x: [-4.8, 4.8], y: [-3.5, 3.5] }, equal: true, pad: 8, maxHeight: 460,
     derive(s) {
@@ -589,9 +595,9 @@
     controls: [{ type: 'segmented', key: 'count', label: 'Arrows', options: [{ value: 1, label: '1' }, { value: 2, label: '2' }, { value: 3, label: '3' }] }],
     readout: [
       { label: 'Reach', value: s => ['only the origin', 'a line', 'the whole plane'][s.rank], hue: IMAGE },
-      { label: 'Arrows', value: s => (s.independent ? 'independent' : 'dependent') }
+      { label: 'Arrows', value: s => (s.independent ? 'independent' : 'dependent'), show: s => s.kind }
     ],
-    describe: s => `${s.count} arrow${s.count > 1 ? 's' : ''} from the origin: ${s.list.map(p => pairText(p)).join(', ')}. Their combinations fill ${['only the origin', 'one line', 'the whole plane'][s.rank]}. The arrows are ${s.independent ? 'independent' : 'dependent: at least one of them adds nothing new'}.${s.mixOfW ? ` The third arrow equals ${txt(s.mixOfW[0])} u plus ${txt(s.mixOfW[1])} v.` : ''}`,
+    describe: s => `${s.count} arrow${s.count > 1 ? 's' : ''} from the origin: ${s.list.map(p => pairText(p)).join(', ')}. Their combinations fill ${['only the origin', 'one line', 'the whole plane'][s.rank]}.${!s.kind ? '' : ` The arrows are ${s.independent ? 'independent' : 'dependent: at least one of them adds nothing new'}.`}${s.mixOfW ? ` The third arrow equals ${txt(s.mixOfW[0])} u plus ${txt(s.mixOfW[1])} v.` : ''}`,
     goals: {
       collapse: { prompt: 'Turn the arrows until together they reach only one line.', check: s => s.count >= 2 && s.rank === 1 && s.zero === 0, solution: s => Object.assign({ ux: 2, uy: 0.5, vx: -2, vy: -0.5 }, s.count === 1 ? { count: 2 } : {}, s.count === 3 ? { wx: 4, wy: 1 } : {}) },
       'one-too-many': { prompt: 'Use three arrows. Can they be independent in the plane?', check: s => s.count === 3 && s.rank === 2, solution: { count: 3, ux: 2, uy: 0.5, vx: -0.5, vy: 1.5, wx: 2.5, wy: -1.5 } },
@@ -704,7 +710,9 @@
     tags: ['linear algebra', 'kernel', 'image', 'rank', 'nullity', 'linear-algebra::subspaces-rank-nullity'],
     params: {
       px: { default: 1.5, min: -2.75, max: 2.75, step: 0.25 }, py: { default: 1, min: -2.75, max: 2.75, step: 0.25 },
-      rank: { default: 1, min: 0, max: 2, step: 1, discrete: true, label: 'Rank of the map' }
+      rank: { default: 1, min: 0, max: 2, step: 1, discrete: true, label: 'Rank of the map' },
+      words: { default: true, label: 'Name the kernel, the image, and the rank. Without the names, the lost line appears only once it is found' },
+      ring: { default: true, label: 'Show the target ring' }
     },
     ...TWIN,
     derive(s) {
@@ -714,11 +722,13 @@
     },
     controls: [{ type: 'segmented', key: 'rank', label: 'Rank', options: [{ value: 0, label: '0' }, { value: 1, label: '1' }, { value: 2, label: '2' }] }],
     readout: [
-      { label: 'Kernel', value: s => ['a point', 'a line', 'the plane'][s.nullity], hue: 'persimmon' },
-      { label: 'Image', value: s => ['a point', 'a line', 'the plane'][s.rank], hue: 'teal' },
-      { label: 'Rank + nullity', value: s => `${s.rank} + ${s.nullity} = 2` }
+      { label: 'Kernel', value: s => ['a point', 'a line', 'the plane'][s.nullity], hue: 'persimmon', show: s => s.words },
+      { label: 'Image', value: s => ['a point', 'a line', 'the plane'][s.rank], hue: 'teal', show: s => s.words },
+      { label: 'Rank + nullity', value: s => `${s.rank} + ${s.nullity} = 2`, show: s => s.words },
+      { label: 'Input', value: s => `$\\mathbf{x} = ${pairTex(s.input)}$`, hue: 'cobalt', show: s => !s.words },
+      { label: 'Output', value: s => `$A\\mathbf{x} = ${pairTex(s.out)}$`, hue: 'cobalt', show: s => !s.words }
     ],
-    describe: s => `The input ${pairText(s.input)} goes to ${pairText(s.out)}. The map has rank ${s.rank}. Its kernel is ${['only the origin', 'the line through (1, −1)', 'the whole plane'][s.nullity]} and its image is ${['only the origin', 'the line through (2, 1)', 'the whole plane'][s.rank]}. ${s.rank === 1 ? 'Every input on one dashed line has the same output.' : ''}`,
+    describe: s => !s.words ? `The input ${pairText(s.input)} goes to the output ${pairText(s.out)}.${s.rank === 1 ? ' All outputs lie on the line through (2, 1).' : ''}` : `The input ${pairText(s.input)} goes to ${pairText(s.out)}. The map has rank ${s.rank}. Its kernel is ${['only the origin', 'the line through (1, −1)', 'the whole plane'][s.nullity]} and its image is ${['only the origin', 'the line through (2, 1)', 'the whole plane'][s.rank]}. ${s.rank === 1 ? 'Every input on one dashed line has the same output.' : ''}`,
     goals: {
       kernel: { prompt: 'With the rank-one map, find an input different from zero whose output is zero.', check: s => s.rank === 1 && s.lost, solution: { rank: 1, px: 1.5, py: -1.5 } },
       ring: { prompt: 'Find an input that lands on the ring.', check: s => s.hit, solution: { rank: 1, px: -1.5, py: -0.5 } },
@@ -732,18 +742,18 @@
       const whole = side => s => { const b = side.box(s); return [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]; };
       left.clip(fig.polygon(whole(left), { hue: 'persimmon', fill: true, stroke: 'none', layer: 'back', show: s => s.nullity === 2 }));
       right.clip(fig.polygon(whole(right), { hue: 'teal', fill: true, stroke: 'none', layer: 'back', show: s => s.rank === 2 }));
-      left.clip(fig.line(left.on(O), left.on([1, -1]), { hue: 'persimmon', width: 14, opacity: 0.35, show: s => s.nullity === 1, layer: 'fill' }));
+      left.clip(fig.line(left.on(O), left.on([1, -1]), { hue: 'persimmon', width: 14, opacity: 0.35, show: s => s.nullity === 1 && (s.words || s.lost), layer: 'fill' }));
       right.clip(fig.line(right.on(O), right.on([2, 1]), { hue: 'teal', width: 14, opacity: 0.35, show: s => s.rank === 1, layer: 'fill' }));
-      left.clip(fig.line(left.on(s => s.input), left.on(s => add(s.input, [1, -1])), { hue: 'cobalt', width: 2.25, dash: '7 6', show: s => s.rank === 1 }));
+      left.clip(fig.line(left.on(s => s.input), left.on(s => add(s.input, [1, -1])), { hue: 'cobalt', width: 2.25, dash: '7 6', show: s => s.words && s.rank === 1 }));
 
       const lattice = [];
       for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) lattice.push([i, j]);
-      const together = (p, s) => s.rank === 1 && Math.abs(p[0] + p[1] - s.px - s.py) < 0.01;
+      const together = (p, s) => s.words && s.rank === 1 && Math.abs(p[0] + p[1] - s.px - s.py) < 0.01;
       fig.dots(s => lattice.map(p => { const q = left.at(p, s); return { x: q[0], y: q[1], r: together(p, s) ? 6 : 4, hue: together(p, s) ? 'cobalt' : 'muted' }; }), { layer: 'main' });
       fig.dots(s => lattice.map(p => { const q = right.at(send(p), s); return { x: q[0], y: q[1], r: 4, hue: 'muted' }; }), { layer: 'main' });
-      fig.label(left.on([1.75, -1.75]), '\\text{kernel}', { hue: 'persimmon', prefer: 'ne', r: 12, show: s => s.nullity === 1 });
-      fig.label(right.on([1.7, 0.85]), '\\text{image}', { hue: 'teal', prefer: 'nw', r: 12, show: s => s.rank === 1 });
-      fig.circle(right.on(RING), () => fig.len(12), { fill: s => (s.hit ? 'marigold' : 'paper'), stroke: 'ink', width: 2.5, show: s => s.rank > 0 });
+      fig.label(left.on([1.75, -1.75]), s => (s.words ? '\\text{kernel}' : '\\text{sent to } \\mathbf{0}'), { hue: 'persimmon', prefer: 'ne', r: 12, show: s => s.nullity === 1 && (s.words || s.lost) });
+      fig.label(right.on([1.7, 0.85]), s => (s.words ? '\\text{image}' : '\\text{all outputs}'), { hue: 'teal', prefer: 'nw', r: 12, show: s => s.rank === 1 });
+      fig.circle(right.on(RING), () => fig.len(12), { fill: s => (s.hit ? 'marigold' : 'paper'), stroke: 'ink', width: 2.5, show: s => s.ring && s.words && s.rank > 0 });
       fig.vector(right.on(O), right.on(() => send([fig.state.px, fig.state.py])), { hue: 'cobalt', width: 4 });
       fig.point(right.on(() => send([fig.state.px, fig.state.py])), { hue: 'cobalt', r: 7, key: true, label: { tex: 'A\\mathbf{x}', priority: 4, r: 14 } });
       fig.vector(left.on(O), left.on(s => s.input), { hue: 'cobalt', width: 4 });
@@ -781,15 +791,16 @@
       { label: 'Squared error', value: s => `$${paren(s.rest[0])}^2 + ${paren(s.rest[1])}^2 = ${num(s.error)}$`, hue: 'persimmon' },
       { label: 'Angle', value: s => `${txt(s.angle, 0)}°` }
     ],
-    describe: s => `Data points (1, ${txt(s.y1)}) and (2, ${txt(s.y2)}) with the line y = ${txt(s.m)} x. The residuals are ${txt(s.rest[0])} and ${txt(s.rest[1])}, with squared error ${txt(s.error)}. In measurement space the residual meets the line of possible fits at ${txt(s.angle, 0)} degrees. The least error, ${txt(s.least)}, occurs at slope ${txt(s.best)}.`,
+    describe: s => `Data points (1, ${txt(s.y1)}) and (2, ${txt(s.y2)}) with the line y = ${txt(s.m)} x. The residuals are ${txt(s.rest[0])} and ${txt(s.rest[1])}, with squared error ${txt(s.error)}. In measurement space the residual meets the line of possible fits at ${txt(s.angle, 0)} degrees.${s.off < 0.026 ? ` The least error, ${txt(s.least)}, occurs at slope ${txt(s.best)}.` : ''}`,
     goals: {
       'right-angle': { prompt: 'Slide the fit until the residual meets the line at a right angle.', check: s => s.off < 0.026, solution: s => (s.best <= 1.6 ? { m: s.best } : { y1: 2, y2: 1, m: 0.8 }) },
       'zero-error': { prompt: 'Move the measurements so that some line through the origin fits both exactly, and find that line.', check: s => s.error < 0.01 && norm(s.b) > 0.4, solution: { y1: 1, y2: 2, m: 1 } }
     },
     build(fig) {
-      const range = [-0.6, 3.4];
+      /* The room above 3 keeps a tip at the top clear of the titles. */
+      const range = [-0.6, 4];
       const data = pane(fig, { box: FIRST, x: range, y: range, grid: [1, 1], title: 'Data and line' });
-      const space = pane(fig, { box: SECOND, x: range, y: range, grid: [1, 1], title: 'Both measurements in one arrow' });
+      const space = pane(fig, { box: SECOND, x: range, y: range, grid: [1, 1], title: 'Data as one arrow' });
       const best = s => s.off < 0.026;
       [0, 1].forEach(i => {
         const x = i + 1;
@@ -834,7 +845,8 @@
     params: {
       stage: { default: 0, min: 0, max: 3, label: 'Stage' },
       s1: { default: 2.5, min: 0, max: 3.4, step: 0.1, label: 'First singular value' }, s2: { default: 1, min: 0, max: 2.6, step: 0.1, label: 'Second singular value' },
-      va: { default: 40, min: -90, max: 90, step: 5, label: 'Direction of the first input axis' }, ua: { default: 25, min: -90, max: 90, step: 5, label: 'Direction of the first output axis' }
+      va: { default: 40, min: -90, max: 90, step: 5, label: 'Direction of the first input axis' }, ua: { default: 25, min: -90, max: 90, step: 5, label: 'Direction of the first output axis' },
+      names: { default: true, label: 'Write the matrix factors and the names of the arrows' }
     },
     view: { x: [-4, 4], y: [-2.9, 2.9] }, equal: true, pad: 8, maxHeight: 460,
     derive(s) {
@@ -847,7 +859,7 @@
     },
     controls: [{ type: 'segmented', key: 'stage', label: 'Stage', hideLabel: true, animate: { stiffness: 40, damping: 12.7 }, options: [{ value: 0, label: 'Circle' }, { value: 1, label: 'Rotate' }, { value: 2, label: 'Stretch' }, { value: 3, label: 'Rotate' }] }],
     readout: [
-      { label: 'Singular values', value: s => `${txt(s.s1)} and ${txt(s.s2)}` },
+      { label: 'Singular values', value: s => `${txt(s.s1)} and ${txt(s.s2)}`, show: s => s.names },
       { label: 'Area factor', value: s => `$${num(s.s1)} \\cdot ${num(s.s2)} = ${num(s.area)}$`, hue: IMAGE }
     ],
     describe: s => `${['The unit circle with two perpendicular arrows.', 'The circle after the first rotation. The arrows lie on the axes.', 'The circle stretched along the axes into an ellipse.', 'The ellipse after the second rotation. This is the image under the whole matrix.'][s.step]} The stretch factors are ${txt(s.s1)} and ${txt(s.s2)}, so area is multiplied by ${txt(s.area)}. The arrows stay perpendicular at every stage.`,
@@ -866,10 +878,10 @@
       /* Beads show where each point of the circle goes. */
       fig.dots(s => Array.from({ length: 24 }, (_, i) => { const p = svdStage(s, polar(1, i * TAU / 24 + s.va * DEG)); return { x: p[0], y: p[1], r: 3.6, hue: IMAGE }; }));
       [['one', E1], ['two', E2]].forEach(([key, hue], i) => {
-        fig.vector(O, s => s[key], { hue, width: 4.5, label: { tex: s => names[s.step][i], priority: 4 }, labelAt: 0.55, labelSide: i ? 'left' : 'right' });
+        fig.vector(O, s => s[key], { hue, width: 4.5, label: { tex: s => (s.names ? names[s.step][i] : num(s.step < 2 ? 1 : i ? s.s2 : s.s1)), priority: 4 }, labelAt: 0.55, labelSide: i ? 'left' : 'right' });
       });
       fig.angle(s => s.one, O, s => s.two, { fill: false, stroke: 'ink', width: 1.75, r: 20, show: s => norm(s.two) > 0.35 && norm(s.one) > 0.35 });
-      corner(fig, s => ['I', 'V^{\\mathsf T}', '\\Sigma V^{\\mathsf T}', `U\\Sigma V^{\\mathsf T} = ${matrixTex(s.a, s.b, s.c, s.d)}`][s.step]);
+      corner(fig, s => ['I', 'V^{\\mathsf T}', '\\Sigma V^{\\mathsf T}', `U\\Sigma V^{\\mathsf T} = ${matrixTex(s.a, s.b, s.c, s.d)}`][s.step], { show: s => s.names });
       const lead = () => fig.len(15);
       const turn = (key, stage, name, size) => fig.handle({
         at: s => polar(size(s) + lead(), s[key] * DEG),
@@ -1157,7 +1169,8 @@
     tags: ['multivariable', 'optimization', 'constraint', 'lagrange multiplier', 'calculus-3::constrained-optimization'],
     params: {
       aim: { default: 'plane', options: Object.keys(AIMS), label: 'Quantity' }, track: { default: 'ellipse', options: Object.keys(TRACKS), label: 'Constraint' },
-      t: { default: 130, min: 0, max: 360, label: 'Place on the track' }
+      t: { default: 130, min: 0, max: 360, label: 'Place on the track' },
+      arrows: { default: true, label: 'Show the two gradients and the multiplier' }
     },
     view: { x: [-4.1, 4.1], y: [-2.8, 2.8] }, equal: true, pad: 0, maxHeight: 460,
     derive(s) {
@@ -1180,9 +1193,9 @@
     readout: [
       { label: 'Value', value: s => txt(s.value), hue: 'teal' },
       { label: 'Track with a larger value', value: s => `${txt(s.better, 0)}%`, hue: 'marigold' },
-      { label: 'Multiplier', value: s => (s.tangent ? `$\\nabla f = ${num(s.multiplier)}\\,\\nabla g$` : 'none here') }
+      { label: 'Multiplier', value: s => (s.tangent ? `$\\nabla f = ${num(s.multiplier)}\\,\\nabla g$` : 'none here'), show: s => s.arrows }
     ],
-    describe: s => `A point at ${pairText(s.p)} moves on a ${s.track}. The value there is ${txt(s.value)}. On ${txt(s.better, 0)} percent of the track the value is larger. The two gradients differ in direction by ${txt(s.turn, 0)} degrees. ${s.tangent ? 'The level curve touches the track without crossing it.' : 'The level curve crosses the track, so moving along the track changes the value.'}`,
+    describe: s => `A point at ${pairText(s.p)} moves on a ${s.track}. The value there is ${txt(s.value)}. On ${txt(s.better, 0)} percent of the track the value is larger. ${s.arrows ? `The two gradients differ in direction by ${txt(s.turn, 0)} degrees. ` : ''}${s.tangent ? 'The level curve touches the track without crossing it.' : 'The level curve crosses the track, so moving along the track changes the value.'}`,
     goals: {
       max: { prompt: 'Move the point until no part of the track has a larger value.', check: s => s.atTop, solution: s => ({ t: trackBest(s.aim, s.track, 1) }) },
       min: { prompt: 'Find the smallest value on the track.', check: s => s.atBottom, solution: s => ({ t: trackBest(s.aim, s.track, -1) }) },
@@ -1206,8 +1219,8 @@
       fig.contour((x, y, s) => AIMS[s.aim].f(x, y), s => [s.value], { hue: 'teal', width: 4 });
       fig.point([1.1, 1.3], { r: 7, fill: 'ink', show: s => s.aim === 'distance', label: { tex: '\\text{post}', prefer: 's' } });
       const reach = 1;
-      fig.vector(s => s.p, s => add(s.p, mul(unit(s.gg), reach * 1.4)), { hue: 'ink', stroke: 'ink', width: 3.5, label: { tex: '\\nabla g', hue: 'ink', priority: 4 } });
-      fig.vector(s => s.p, s => add(s.p, mul(unit(s.gf), reach)), { hue: 'persimmon', width: 5, label: { tex: '\\nabla f', priority: 4 }, show: s => norm(s.gf) > 1e-6 });
+      fig.vector(s => s.p, s => add(s.p, mul(unit(s.gg), reach * 1.4)), { hue: 'ink', stroke: 'ink', width: 3.5, label: { tex: '\\nabla g', hue: 'ink', priority: 4 }, show: s => s.arrows });
+      fig.vector(s => s.p, s => add(s.p, mul(unit(s.gf), reach)), { hue: 'persimmon', width: 5, label: { tex: '\\nabla f', priority: 4 }, show: s => s.arrows && norm(s.gf) > 1e-6 });
       fig.handle({
         at: s => s.p,
         to(p, s) {
@@ -1265,7 +1278,8 @@
     params: {
       field: { default: 'rotation', options: Object.keys(FLOWS), label: 'Field' },
       px: { default: 1.6, min: -4, max: 4, step: 0.1 }, py: { default: 0.8, min: -2.6, max: 2.6, step: 0.1 },
-      clock: { default: 0.6, min: 0, max: 60, label: 'Time' }
+      clock: { default: 0.6, min: 0, max: 60, label: 'Time' },
+      loop: { default: 0, min: 0, max: 2.4, step: 0.1, label: 'Radius of a loop around the center. Zero shows the probe instead' }
     },
     view: { x: [-3.9, 3.9], y: [-2.7, 2.7] }, equal: true, pad: 0, maxHeight: 460,
     derive(s) {
@@ -1279,10 +1293,10 @@
       { type: 'play', key: 'clock', label: 'Let it flow', from: 0, to: 60, duration: 60000, loop: true }
     ],
     readout: [
-      { label: 'Divergence at the probe', value: s => txt(s.div), hue: 'persimmon' },
-      { label: 'Curl', value: s => txt(s.curl), hue: 'persimmon' }
+      { label: 'Divergence at the probe', value: s => txt(s.div), hue: 'persimmon', show: s => !s.loop },
+      { label: 'Curl', value: s => txt(s.curl), hue: 'persimmon', show: s => !s.loop }
     ],
-    describe: s => `Particles drift in a ${s.field} field. The probe is at ${pairText([s.px, s.py], 1)}. Divergence there is ${txt(s.div)}, so a small patch ${s.div > 0.02 ? 'grows' : s.div < -0.02 ? 'shrinks' : 'keeps its area'}. Curl is ${txt(s.curl)}, so a small paddle wheel ${s.curl > 0.02 ? 'turns counterclockwise' : s.curl < -0.02 ? 'turns clockwise' : 'does not turn'}.`,
+    describe: s => s.loop ? `Particles drift in a ${s.field} field. A circle of radius ${txt(s.loop, 1)} runs counterclockwise around the center at (0, 0).` : `Particles drift in a ${s.field} field. The probe is at ${pairText([s.px, s.py], 1)}. Divergence there is ${txt(s.div)}, so a small patch ${s.div > 0.02 ? 'grows' : s.div < -0.02 ? 'shrinks' : 'keeps its area'}. Curl is ${txt(s.curl)}, so a small paddle wheel ${s.curl > 0.02 ? 'turns counterclockwise' : s.curl < -0.02 ? 'turns clockwise' : 'does not turn'}.`,
     goals: {
       spread: { prompt: 'Find a field in which a small patch grows.', check: s => s.div > 0.2, solution: { field: 'source' } },
       squeeze: { prompt: 'Find a field in which a small patch shrinks.', check: s => s.div < -0.2, solution: { field: 'sink' } },
@@ -1341,10 +1355,17 @@
       /* The probe: a small disc, the shape the flow gives it a moment later, and a paddle wheel. */
       const size = () => fig.len(40);
       const center = s => [s.px, s.py];
-      fig.circle(center, size, { fill: 'paper', stroke: false, opacity: 0.8 });
-      fig.parametric((t, s) => { const m = flowMatrix(s.j, 0.42); const v = polar(size(), t); return [s.px + m[0] * v[0] + m[1] * v[1], s.py + m[2] * v[0] + m[3] * v[1]]; }, [0, TAU], { hue: 'persimmon', fill: true, stroke: 'hue', width: 3, closed: true, samples: 72, clip: false, key: true });
-      fig.circle(center, size, { stroke: 'ink', width: 1.75, dash: '5 5' });
+      const probe = s => !s.loop;
+      const looped = s => s.loop > 0;
+      fig.circle(O, s => s.loop, { hue: 'persimmon', stroke: 'hue', width: 4, show: looped, key: true });
+      [20, 110, 200, 290].forEach(a => fig.vector(s => polar(s.loop, (a - 5) * DEG), s => polar(s.loop, (a + 5) * DEG), { hue: 'persimmon', width: 4, show: looped }));
+      fig.segment(O, s => polar(s.loop, -35 * DEG), { stroke: 'ink', width: 2, dash: '5 5', show: looped, label: { tex: s => num(s.loop), hue: 'ink', priority: 4 } });
+      fig.point(O, { fill: 'paper', stroke: 'ink', width: 2.5, r: 6, show: looped });
+      fig.circle(center, size, { fill: 'paper', stroke: false, opacity: 0.8, show: probe });
+      fig.parametric((t, s) => { const m = flowMatrix(s.j, 0.42); const v = polar(size(), t); return [s.px + m[0] * v[0] + m[1] * v[1], s.py + m[2] * v[0] + m[3] * v[1]]; }, [0, TAU], { hue: 'persimmon', fill: true, stroke: 'hue', width: 3, closed: true, samples: 72, clip: false, key: true, show: probe });
+      fig.circle(center, size, { stroke: 'ink', width: 1.75, dash: '5 5', show: probe });
       fig.custom(ctx => {
+        if (ctx.state.loop) return null;
         const c = ctx.px(center(ctx.state));
         const a = -ctx.state.curl / 2 * ctx.state.clock * 0.9;
         return Array.from({ length: 4 }, (_, i) => {
@@ -1353,7 +1374,7 @@
           return ctx.el('path', { d: `M${c[0] + x * 13} ${c[1] + y * 13}L${c[0] + x * 33} ${c[1] + y * 33}`, hue: 'persimmon', stroke: i ? 'ink' : 'hue', width: i ? 3.5 : 6 });
         });
       });
-      fig.handle({ x: 'px', y: 'py', snap: 0.1, step: 0.1, hue: 'persimmon', name: 'Probe', constrain: p => [clamp(p[0], fig.bounds.x[0] + 0.5, fig.bounds.x[1] - 0.5), clamp(p[1], -2.2, 2.2)], valueText: s => `divergence ${txt(s.div)}, curl ${txt(s.curl)}` });
+      fig.handle({ x: 'px', y: 'py', snap: 0.1, step: 0.1, hue: 'persimmon', name: 'Probe', show: probe, constrain: p => [clamp(p[0], fig.bounds.x[0] + 0.5, fig.bounds.x[1] - 0.5), clamp(p[1], -2.2, 2.2)], valueText: s => `divergence ${txt(s.div)}, curl ${txt(s.curl)}` });
     }
   });
 
@@ -1383,7 +1404,8 @@
       ax: { default: -2.6, min: -4, max: 4, step: 0.1 }, ay: { default: -0.6, min: -1.7, max: 1.7, step: 0.1 },
       bx: { default: 2.6, min: -4, max: 4, step: 0.1 }, by: { default: -0.6, min: -1.7, max: 1.7, step: 0.1 },
       mx: { default: 0, min: -4, max: 4, step: 0.1 }, my: { default: 0.6, min: -1.7, max: 1.7, step: 0.05 },
-      t: { default: 0.62, min: 0, max: 1, step: 0.01, label: 'Walk' }
+      t: { default: 0.62, min: 0, max: 1, step: 0.01, label: 'Walk' },
+      compare: { default: true, label: 'Say the work of the straight path' }
     },
     view: w => (w < 480 ? { x: [-3.3, 3.3], y: [-4.1, 2.1] } : { x: [-4.4, 4.4], y: [-4.1, 2.1] }), equal: true, pad: 0, maxHeight: 460,
     derive(s) {
@@ -1405,9 +1427,9 @@
     readout: [
       { label: 'Work so far', value: s => txt(s.sofar), hue: 'cobalt' },
       { label: 'Whole path', value: s => txt(s.work) },
-      { label: 'Straight path', value: s => txt(s.straight) }
+      { label: 'Straight path', value: s => txt(s.straight), show: s => s.compare }
     ],
-    describe: s => `A path from ${pairText(s.a, 1)} through ${pairText(s.m, 1)} to ${pairText(s.b, 1)} in a ${s.field} field. After ${Math.round(s.t * 100)} percent of the walk the force has done work ${txt(s.sofar)}. The whole path gives ${txt(s.work)} and the straight path gives ${txt(s.straight)}.`,
+    describe: s => `A path from ${pairText(s.a, 1)} through ${pairText(s.m, 1)} to ${pairText(s.b, 1)} in a ${s.field} field. After ${Math.round(s.t * 100)} percent of the walk the force has done work ${txt(s.sofar)}. The whole path gives ${txt(s.work)}${s.compare ? ` and the straight path gives ${txt(s.straight)}` : ''}.`,
     goals: {
       'path-matters': { prompt: 'Bend the path until its work differs from the straight path by at least 5.', check: s => Math.abs(s.difference) >= 5, solution: { field: 'swirl', ax: -2.6, ay: -0.6, bx: 2.6, by: -0.6, mx: 0, my: 1.2 } },
       'same-work': { prompt: 'Find a field in which a strongly bent path and the straight path give the same work.', check: s => s.bend > 1 && Math.abs(s.difference) < 0.01 && Math.abs(s.work) > 0.2, solution: { field: 'slope', ax: -2.6, ay: -0.6, bx: 2.6, by: -0.6, mx: 0, my: 1.2 } },
@@ -1698,7 +1720,8 @@
     params: {
       region: { default: 'lens', options: Object.keys(REGIONS), label: 'Region' },
       order: { default: 'dydx', options: ['dydx', 'dxdy'], label: 'Order' },
-      p: { default: 0.45, min: 0, max: 1, step: 0.01, label: 'Sweep' }
+      p: { default: 0.45, min: 0, max: 1, step: 0.01, label: 'Sweep' },
+      ask: { default: false, label: 'Question marks for the ends of a level strip. The two boundary curves of the lens carry their equations' }
     },
     view: w => (w < 480 ? { x: [0, 5], y: [0, 4.6] } : { x: [0, 8], y: [0, 5] }), equal: true, pad: 6, maxHeight: 450,
     derive(s) {
@@ -1718,7 +1741,7 @@
       { label: 'Area swept', value: s => txt(s.swept, 3), hue: 'cobalt' },
       { label: 'Whole region', value: s => txt(s.total, 3) }
     ],
-    describe: s => `A ${s.region} region cut into ${s.upright ? 'vertical' : 'horizontal'} strips. At ${s.upright ? 'x' : 'y'} = ${txt(s.at)} the strip runs from ${txt(s.from)} to ${txt(s.to)}. The strips up to here cover ${txt(s.swept, 3)} of the area ${txt(s.total, 3)}. This order needs ${s.pieces === 1 ? 'one integral' : 'two integrals'}.`,
+    describe: s => s.ask ? `A ${s.region} region cut into ${s.upright ? 'vertical' : 'horizontal'} strips. The marked strip lies at ${s.upright ? 'x' : 'y'} = ${txt(s.at)}. Its two ends are yours to find.` : `A ${s.region} region cut into ${s.upright ? 'vertical' : 'horizontal'} strips. At ${s.upright ? 'x' : 'y'} = ${txt(s.at)} the strip runs from ${txt(s.from)} to ${txt(s.to)}. The strips up to here cover ${txt(s.swept, 3)} of the area ${txt(s.total, 3)}. This order needs ${s.pieces === 1 ? 'one integral' : 'two integrals'}.`,
     goals: {
       switch: { prompt: 'Cut the region into level strips instead.', check: s => s.order === 'dxdy', solution: { order: 'dxdy' } },
       whole: { prompt: 'Sweep across the whole region.', check: s => s.p > 0.995, solution: { p: 1 } },
@@ -1762,10 +1785,10 @@
       const open = s => Math.abs(s.to - s.from) > 0.02;
       const small = fig.narrow ? 'sm' : undefined;
       /* The upper bound of an upright strip sits just past the strip, on the side away from the boundary curve. */
-      fig.label(ends[1], s => `y = ${named(region(s).highTex, s.at)}`, facing(fig, s => (s.region === 'tent' && s.at > 1 ? 0.35 : -0.5), { hue: 'persimmon', size: small, r: 11, pin: true, priority: 3, show: s => s.upright && open(s) }));
+      fig.label(ends[1], s => (s.ask ? 'y =\\ ?' : `y = ${named(region(s).highTex, s.at)}`), facing(fig, s => (s.region === 'tent' && s.at > 1 ? 0.35 : -0.5), { hue: 'persimmon', size: small, r: 11, pin: true, priority: 3, show: s => s.upright && open(s) }));
       ends.forEach((at, i) => {
         fig.point(at, { hue: 'persimmon', r: 6.5, show: open });
-        fig.label(at, s => { const r = region(s); return s.upright ? `y = ${r.lowTex}` : `x = ${i ? r.rightTex : r.leftTex}`; },
+        fig.label(at, s => { const r = region(s); return s.ask ? `${s.upright ? 'y' : 'x'} =\\ ?` : s.upright ? `y = ${r.lowTex}` : `x = ${i ? r.rightTex : r.leftTex}`; },
           facing(fig, s => (s.upright ? 'se' : i ? 'e' : 'w'), { hue: 'persimmon', size: small, r: 11, priority: 3, show: s => open(s) && !(i && s.upright) }));
       });
       fig.segment(s => plot.at(s.upright ? [s.at, s.outer && 0] : [0, s.at], s), ends[0], { hue: 'persimmon', width: 1.75, dash: '4 5' });
@@ -1774,7 +1797,11 @@
         to(p, s) { const q = plot.back(p, s); return { p: ((s.upright ? q[0] : q[1]) - s.outer[0]) / (s.outer[1] - s.outer[0]) }; },
         key: 'p', snap: 0.01, step: 0.01, hue: 'persimmon', name: 'Sweep position', valueText: s => `${s.upright ? 'x' : 'y'} is ${txt(s.at)}, area ${txt(s.swept, 3)}`
       });
-      fig.label(s => [plot.at(O, s)[0], plot.box(s)[3]], s => region(s)[s.order], { prefer: 'se', pin: true, r: 12, priority: 6, size: fig.narrow ? 'sm' : undefined });
+      fig.label(s => [plot.at(O, s)[0], plot.box(s)[3]], s => region(s)[s.order], { prefer: 'se', pin: true, r: 12, priority: 6, size: fig.narrow ? 'sm' : undefined, show: s => !s.ask });
+      /* With the strip ends hidden, the reader works from the equations of the two curves. */
+      const lens = s => s.ask && s.region === 'lens';
+      fig.label(s => plot.at([1.8, 3.6], s), 'y = 2x', { hue: 'ink', size: small, prefer: 'w', r: 12, show: lens });
+      fig.label(s => plot.at([1.55, 1.55 * 1.55], s), 'y = x^2', { hue: 'ink', size: small, prefer: 'e', r: 12, show: lens });
     }
   });
 
@@ -2010,10 +2037,12 @@
     params: {
       xt: rateParam(1.5, 'Rate of x'), yt: rateParam(1, 'Rate of y'), zx: rateParam(2, 'Rate of z in x'), zy: rateParam(-1, 'Rate of z in y'),
       pulse: { default: 0, min: 0, max: 1, label: 'Nudge' },
-      held: { default: false, label: 'Show a second input, held fixed' }
+      held: { default: false, label: 'Show a second input, held fixed' },
+      bars: { default: true, label: 'Show the contributions as bars, and the rates as numbers' }
     },
-    view: w => (w < 480 ? { x: [-3.35, 3.35], y: [-6.35, 2.8] } : { x: [-3.5, 7.6], y: [-2.8, 2.8] }), equal: true, pad: 4,
-    minHeight: 640, height: w => (w < 480 ? Math.round(w * 1.365) : Math.round(clamp(w * 0.51, 240, 440))),
+    /* Without the bars, the picture needs no room for them. */
+    view: (w, s) => (s && s.bars === false ? { x: [-3.35, 3.35], y: [-2.8, 2.8] } : w < 480 ? { x: [-3.35, 3.35], y: [-6.35, 2.8] } : { x: [-3.5, 7.6], y: [-2.8, 2.8] }), equal: true, pad: 4,
+    minHeight: 640, height: (w, s) => (s && s.bars === false ? Math.round(clamp(w * 0.84, 240, 400)) : w < 480 ? Math.round(w * 1.365) : Math.round(clamp(w * 0.51, 240, 440))),
     derive: s => ({ viaX: s.zx * s.xt, viaY: s.zy * s.yt, total: s.zx * s.xt + s.zy * s.yt }),
     controls: [
       { type: 'play', key: 'pulse', label: 'Nudge t', from: 0, to: 1, duration: 2800 }
@@ -2050,7 +2079,7 @@
         const out = l.to === 'x' || l.from === 'x' ? -1 : 1;
         const lift = l.to === 'z' ? 1 : -1;
         const free = () => (l.key === 'yt' ? mix(link(l, 0.5), [1.5, -1.15], shift()) : link(l, 0.5));
-        fig.label(free, s => (s.held && fig.narrow ? l.tex(true) : `${l.tex(s.held)} = ${num(s[l.key])}`), facing(fig, s => (s.held && l.from === 't' ? (out < 0 ? Math.PI : 0) : Math.atan2(lift * 0.72, out * 0.7)), {
+        fig.label(free, s => (s.held && (fig.narrow || !s.bars) ? l.tex(true) : `${l.tex(s.held)} = ${num(s[l.key])}`), facing(fig, s => (s.held && l.from === 't' ? (out < 0 ? Math.PI : 0) : Math.atan2(lift * 0.72, out * 0.7)), {
           /* With a second input the lower left branch is steep, and its knob needs more room beside it. */
           hue: l.hue, size: fig.narrow ? 'sm' : undefined, r: s => (s.held && l.key === 'xt' ? 32 : 22), priority: 4
         }));
@@ -2085,13 +2114,13 @@
       const tall = v => v * (fig.narrow ? 0.15 : 0.25);
       const wide = () => (fig.narrow ? 1.9 : 1.3);
       const BARS = [['viaX', 'cobalt', 'x'], ['viaY', 'persimmon', 'y'], ['total', 'iris', null]];
-      fig.segment(() => add(base(), [-1.62 * wide(), 0]), () => add(base(), [1.62 * wide(), 0]), { stroke: 'muted', width: 1.75 });
+      fig.segment(() => add(base(), [-1.62 * wide(), 0]), () => add(base(), [1.62 * wide(), 0]), { stroke: 'muted', width: 1.75, show: s => s.bars });
       BARS.forEach(([key, hue, via], i) => {
         const x = () => base()[0] + (i - 1) * wide() * 1.06;
         const top = s => base()[1] + tall(s[key]);
-        fig.rect(s => [x() - 0.42, Math.min(base()[1], top(s))], 0.84, s => Math.abs(tall(s[key])), { hue, fill: 'solid', stroke: 'none', round: 4, key: i === 2 });
-        fig.label(s => [x(), top(s)], s => num(s[key]), facing(fig, s => (s[key] < 0 ? 's' : 'n'), { hue, r: 5, pin: true, priority: 5 }));
-        fig.label(s => [x(), base()[1]], via ? `\\text{via }${via}` : '\\text{total}', facing(fig, s => (s[key] < 0 ? 'n' : 's'), { hue: 'ink', size: 'sm', r: 6, pin: true, priority: 5 }));
+        fig.rect(s => [x() - 0.42, Math.min(base()[1], top(s))], 0.84, s => Math.abs(tall(s[key])), { hue, fill: 'solid', stroke: 'none', round: 4, key: i === 2, show: s => s.bars });
+        fig.label(s => [x(), top(s)], s => num(s[key]), facing(fig, s => (s[key] < 0 ? 's' : 'n'), { hue, r: 5, pin: true, priority: 5, show: s => s.bars }));
+        fig.label(s => [x(), base()[1]], via ? `\\text{via }${via}` : '\\text{total}', facing(fig, s => (s[key] < 0 ? 'n' : 's'), { hue: 'ink', size: 'sm', r: 6, pin: true, priority: 5, show: s => s.bars }));
       });
     }
   });

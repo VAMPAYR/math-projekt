@@ -65,7 +65,7 @@
       ],
       counterexamples: [
         counter(S`$(x + y)^2 = x^2 + y^2$.`, S`At $x = y = 1$ the left side is $4$ and the right side is $2$.`, S`The cross term $2xy$ is missing.`),
-        counter(S`$\frac{x + 3}{x} = 3$ after cancelling $x$.`, S`At $x = 3$ the fraction is $\frac{6}{3} = 2$.`, S`You may cancel factors, never single terms of a sum.`)
+        counter(S`$\frac{x + 3}{x} = 3$ after canceling $x$.`, S`At $x = 3$ the fraction is $\frac{6}{3} = 2$.`, S`You may cancel factors, never single terms of a sum.`)
       ]
     },
 

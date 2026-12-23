@@ -37,7 +37,7 @@
       {
         type: 'check', id: 'river-curl',
         title: 'Put a number on the twist',
-        body: S`That flow has $v_x = ay$, $v_y = v_z = 0$, with $a = 0.8\ \mathrm{s^{-1}}$ and $y$ in metres.`,
+        body: S`The water of the straight river has $v_x = ay$, $v_y = v_z = 0$, with $a = 0.8\ \mathrm{s^{-1}}$ and $y$ in meters above the middle.`,
         question: S`What is $(\nabla\times\mathbf v)_z = \partial_x v_y - \partial_y v_x$, in $\mathrm{s^{-1}}$?`,
         answer: {
           kind: 'number', accept: [-0.8], tolerance: 0.001, unit: '1/s', verify: () => 0 - 0.8,
@@ -111,7 +111,7 @@
         title: 'A loop around the vortex',
         claim: 'If the curl is zero all along a loop, the circulation around it is zero.',
         body: S`The vortex is $\mathbf v = \dfrac{k}{r^2}(-y, x)$ with $k = 0.8\ \mathrm{m^2/s}$. Its curl is zero for $r > 0$. The speed is $k/r$.`,
-        question: S`What is the circulation around a circle of radius $1$ m, in $\mathrm{m^2/s}$?`,
+        question: S`What is the circulation around a circle of radius $1$ m centered on the axis, in $\mathrm{m^2/s}$?`,
         figure: { widget: 'lab.vector-field', params: { flow: 'vortex', probe: 'wheel' }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'number', accept: [5.03], tolerance: 0.03, unit: 'm²/s', verify: () => 2 * Math.PI * 0.8,
@@ -203,7 +203,7 @@
         body: S`Change the charges and drag the probe.`,
         figure: { widget: 'field.charges', params: { q1: 2, q2: -1, x1: -1, y1: 0, x2: 1, y2: 0, px: 0, py: 1, showLevels: false }, controls: ['q1', 'q2'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'null' }, prompt: 'Find a place where the two pushes cancel.' },
-        reveal: S`Cancelling needs two arrows of equal length and opposite direction. Equal like charges do this halfway between them. There the potential is not zero.`
+        reveal: S`Canceling needs two arrows of equal length and opposite direction. Equal like charges do this halfway between them. There the potential is not zero.`
       },
       {
         type: 'check', id: 'potential-sum',
@@ -224,7 +224,7 @@
         type: 'predict', id: 'dent',
         title: 'Dent the surface',
         body: S`Three charged lines cross the page. The loop is a slice of a closed surface. Read its net flux.`,
-        question: 'Dents will cross no charge. What happens to the net flux?',
+        question: 'The loop now gets dents, but it never crosses a charge. What happens to the net flux?',
         figure: { widget: 'field.gauss-2d', params: { dent: 0, x1: 0.1, y1: -0.4 }, controls: [], readout: true },
         then: { set: { dent: 1 }, animate: 'glide' },
         answer: {
@@ -249,8 +249,8 @@
         type: 'counterexample', id: 'empty',
         title: 'No charge inside',
         claim: 'If a closed surface holds no charge, the field on it is zero.',
-        body: S`All three lines are now outside.`,
-        question: 'What does the law fix?',
+        body: S`The charged lines are now outside the loop.`,
+        question: S`What does Gauss's law tell you here?`,
         figure: { widget: 'field.gauss-2d', params: { x1: -2, y1: 1.5, x2: 2, y2: 1.5, x3: 2, y3: -1.3 }, controls: [], readout: true },
         answer: {
           kind: 'choice',
@@ -456,7 +456,8 @@
       {
         type: 'check', id: 'lorentz',
         title: 'Write the whole force',
-        question: 'Build the force on a charge q.',
+        body: S`A charge $q$ moves with velocity $\mathbf v$ through an electric field $\mathbf E$ and a magnetic field $\mathbf B$.`,
+        question: 'Build the total force on the charge.',
         answer: {
           kind: 'slots',
           template: S`$\mathbf F = q\,($ {0} $+$ {1} $)$`,
@@ -531,7 +532,7 @@
         type: 'derive', id: 'displacement',
         title: 'The missing term',
         body: S`A current $I$ charges two parallel plates. Choose a loop around the wire.`,
-        figure: { widget: 'field.current-field', params: { arrange: 'one', I1: 3, cx: 0.8, cy: 0, r: 1.7 }, controls: [], readout: false, locked: true },
+        figure: { html: '<svg viewBox="0 0 320 156" role="img" aria-label="A wire carries the current I to the left one of two parallel plates. A loop surrounds the wire. One flat surface fills the loop and is crossed by the wire. A second surface on the same loop bulges out and passes between the plates." style="display:block;width:100%;max-width:440px;height:auto;margin:0 auto" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" font-size="15" font-weight="600"><path d="M12 78H150M196 78H308M24 72L33 78L24 84"/><path d="M150 50V106M196 50V106" stroke-width="5"/><ellipse cx="74" cy="78" rx="10" ry="36" fill="currentColor" fill-opacity="0.22" stroke-width="3.5"/><path d="M74 42C122 8 173 13 173 78S122 148 74 114" stroke-dasharray="5 6" stroke-width="2"/><g fill="currentColor" stroke="none" text-anchor="middle"><text x="28" y="64">I</text><text x="52" y="146">flat surface</text><text x="238" y="28">bulged surface</text><text x="222" y="126">plates</text></g></svg>' },
         steps: [
           { text: S`A flat surface on the loop is crossed by the wire. It carries current $I$.`, why: S`Ampère's law gives $\mu_0 I$.` },
           { text: S`A bulged surface passes between the plates. No charge crosses it.`, why: 'The same law now gives zero. The two answers clash.' },
@@ -544,7 +545,7 @@
         title: 'Inside the gap',
         body: S`A wire brings $5$ A to a plate. A loop in the gap collects all the electric flux between the plates.`,
         question: S`What is $\oint\mathbf B\cdot d\boldsymbol\ell$ for that loop, in $\mu$T·m?`,
-        figure: { widget: 'field.current-field', params: { arrange: 'one', I1: 5, cx: 0.8, cy: 0, r: 1.7 }, controls: [], readout: false, caption: S`The wire outside the gap. Take $\mu_0 = 4\pi\times10^{-7}$ T·m/A.` },
+        figure: { html: '<svg viewBox="0 0 320 142" role="img" aria-label="A wire brings 5 amperes to the left one of two parallel plates. In the gap, arrows show the electric field from plate to plate. A loop in the gap surrounds all of these arrows." style="display:block;width:100%;max-width:440px;height:auto;margin:0 auto" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" font-size="15" font-weight="600"><path d="M12 66H112M208 66H308M60 60L69 66L60 72"/><path d="M112 30V102M208 30V102" stroke-width="5"/><path d="M120 42H198M120 66H198M120 90H198M191 37L198 42L191 47M191 61L198 66L191 71M191 85L198 90L191 95" stroke-width="1.75"/><ellipse cx="156" cy="66" rx="13" ry="50" stroke-width="4"/><g fill="currentColor" stroke="none" text-anchor="middle"><text x="60" y="50">5 A</text><text x="182" y="34">E</text><text x="156" y="136">loop in the gap</text></g></svg>', caption: S`Take $\mu_0 = 4\pi\times10^{-7}$ T·m/A.` },
         answer: {
           kind: 'number', accept: [6.28], tolerance: 0.03, unit: 'µT·m', verify: () => 4 * Math.PI * 1e-7 * 5 * 1e6,
           feedback: {
@@ -558,7 +559,7 @@
         type: 'check', id: 'continuity',
         title: 'What the old law forbids',
         body: S`Ampère's old law reads $\nabla\times\mathbf B = \mu_0\mathbf J$. Take the divergence of both sides.`,
-        question: 'What does this force on every current?',
+        question: 'What must then hold for every current?',
         answer: {
           kind: 'choice',
           options: [
@@ -665,7 +666,7 @@
         type: 'predict', id: 'slab',
         title: 'Slide in an insulator',
         body: S`Picture two isolated charged plates with two empty layers between them. An insulator that polarizes will fill the right layer.`,
-        question: 'What happens to the electric field there?',
+        question: 'What happens to the electric field in the right layer?',
         figure: { widget: 'field.dielectric', params: { e1: 1, e2: 1, D: 3 }, controls: [], readout: false },
         then: { set: { e2: 3 }, animate: 'glide' },
         answer: {
@@ -695,7 +696,7 @@
       {
         type: 'check', id: 'capacitor',
         title: 'Read the voltmeter',
-        body: S`Isolated plates show $12$ V with vacuum between them. A material with $\varepsilon_r = 5$ now fills the whole gap.`,
+        body: S`Isolated plates show $12$ V with vacuum between them. A material of relative permittivity $\varepsilon_r = 5$, meaning $\varepsilon = 5\,\varepsilon_0$, now fills the whole gap.`,
         figure: { widget: 'field.dielectric', params: { e1: 1, e2: 1 }, controls: [], readout: false },
         question: 'What voltage do they show now, in volts?',
         answer: {
@@ -743,7 +744,7 @@
       {
         type: 'derive', id: 'boundary',
         title: 'Cross a boundary',
-        body: S`Free charge $\sigma$ per area sits on the surface between materials 1 and 2. The normal $\hat{\mathbf n}$ points from 1 to 2.`,
+        body: S`Free charge $\sigma$ per area sits on the surface between materials 1 and 2. The normal $\hat{\mathbf n}$ points from 1 to 2. The subscript $n$ marks the part of a field along $\hat{\mathbf n}$, and $t$ the part along the surface.`,
         figure: { widget: 'field.dielectric', params: { e1: 1.5, e2: 3, sheet: 2 }, controls: [], readout: false, locked: true },
         steps: [
           { text: S`Surround a patch with a very flat box, one face on each side.`, why: 'The thin sides then carry no flux.' },
@@ -755,7 +756,7 @@
       {
         type: 'check', id: 'sheet',
         title: 'A charged boundary',
-        body: S`$D_{1n} = 3$ nC/m², the boundary holds $+2$ nC/m² of free charge, and material 2 has $\varepsilon = 2.5\,\varepsilon_0$. Fields are normal. $\varepsilon_0 = 8.854\times10^{-12}$ F/m.`,
+        body: S`$D_{1n} = 3$ nC/m², the boundary holds $+2$ nC/m² of free charge, and material 2 has $\varepsilon = 2.5\,\varepsilon_0$. All fields point along the normal. $\varepsilon_0 = 8.854\times10^{-12}$ F/m.`,
         question: S`What is $E_2$, in V/m?`,
         answer: {
           kind: 'number', accept: [226], tolerance: 2, unit: 'V/m', verify: () => (3e-9 + 2e-9) / (2.5 * 8.854e-12),
@@ -787,8 +788,8 @@
       {
         type: 'limits', id: 'extreme',
         title: 'Push the permittivity',
-        body: S`Plates keep a fixed free charge.`,
-        question: S`As $\varepsilon_r \to \infty$, what is the field inside?`,
+        body: S`Two plates keep a fixed free charge. A material of relative permittivity $\varepsilon_r$ fills the gap between them.`,
+        question: S`As $\varepsilon_r \to \infty$, what happens to the field $E$ in the material?`,
         answer: {
           kind: 'choice',
           options: [
@@ -853,7 +854,7 @@
         title: 'How far a muon flies',
         body: S`At rest a muon lives $2.2\ \mu$s on average. One flies past the lab at $0.9c$. Use $c = 3.00\times10^8$ m/s.`,
         figure: { widget: 'relativity.clocks', params: { beta: 0.9 }, controls: [], readout: false },
-        question: 'How far does it travel on average in the lab, in metres?',
+        question: 'How far does it travel on average in the lab, in meters?',
         answer: {
           kind: 'number', accept: [1363], tolerance: 20, unit: 'm', verify: () => 0.9 * 3.0e8 * 2.2e-6 / Math.sqrt(1 - 0.9 ** 2),
           feedback: {
@@ -866,8 +867,8 @@
       {
         type: 'check', id: 'muon-view',
         title: 'The same trip, for the muon',
-        body: S`In the lab that stretch of ground is $1363$ m long. In the muon's own frame the ground rushes past at $0.9c$ for $2.2\ \mu$s.`,
-        question: 'How long is the stretch for the muon?',
+        body: S`In the lab the muon crosses a stretch of ground $1363$ m long and then decays. In the muon's own frame this ground rushes past at $0.9c$ for $2.2\ \mu$s.`,
+        question: 'How long is this stretch of ground for the muon?',
         answer: {
           kind: 'choice',
           options: [
@@ -881,7 +882,7 @@
       {
         type: 'predict', id: 'order',
         title: 'Which came first?',
-        body: S`For you, event O happens here at $t = 0$, and a second event at $t = 2$ s, $4$ light-seconds away. An observer passes you at O, moving toward it at $0.6c$.`,
+        body: S`For you, event O happens here at $t = 0$, and a second event at $t = 2$ s, $4$ light-seconds away. An observer passes you at O and moves at $0.6c$ toward the place of the second event.`,
         question: 'For that observer, when does the second event happen?',
         figure: { widget: 'relativity.spacetime', params: { x: 4, t: 2, beta: 0 }, controls: [], readout: false },
         then: { set: { beta: 0.6 }, animate: 'glide' },
@@ -913,7 +914,7 @@
       },
       {
         type: 'check', id: 'proper',
-        title: 'Time on the traveller',
+        title: 'Time on the traveler',
         body: S`In the lab two flashes are $5\ \mu$s and $900$ m apart. A probe coasts at steady speed from one to the other. Take $c = 300$ m/$\mu$s.`,
         question: "How much time passes on the probe's own clock, in μs?",
         answer: {
@@ -942,7 +943,7 @@
         title: 'Test a tidy rule',
         claim: 'If one event is earlier for you, it is earlier for everyone.',
         body: S`In your frame event B is $1200$ m from A and happens $2\ \mu$s after it. Light covers only $600$ m in that time.`,
-        question: S`At what speed $v/c$ toward B are they simultaneous?`,
+        question: S`An observer moves from A toward B at speed $v$ and finds A and B simultaneous. What is $v/c$?`,
         answer: {
           kind: 'number', accept: [0.5], tolerance: 0.001, verify: () => 600 / 1200,
           feedback: {
@@ -1089,7 +1090,7 @@
         title: 'Try a wave',
         body: S`Take $\mathord{k = 8}$ and $\mathord{m = 6}$, in units with $\mathord{c = \hbar = 1}$. Put $\phi = \cos(kx - \omega t)$ into<br>$\partial_t^2\phi - \partial_x^2\phi + m^2\phi = 0$`,
         question: S`What is the positive $\omega$?`,
-        figure: { widget: 'field.superposition', params: { A2: 0 }, controls: ['t'], readout: false, caption: 'A travelling trial wave.' },
+        figure: { widget: 'field.superposition', params: { A2: 0 }, controls: ['t'], readout: false, caption: 'A traveling trial wave.' },
         answer: {
           kind: 'number', accept: [10], tolerance: 0, verify: () => Math.sqrt(8 ** 2 + 6 ** 2),
           feedback: {
@@ -1285,7 +1286,7 @@
       {
         type: 'discover', id: 'running',
         title: 'Look closer at a charge',
-        body: S`A model coupling $g$ depends on the energy scale $\mu$ of the probe. Higher energy probes shorter distances.`,
+        body: S`The coupling $g$ is the strength of a charge as a probe finds it. In this model it depends on the energy $\mu$ of the probe, and it equals $g_0$ at a reference energy $\mu_0$. Higher energy probes shorter distances.`,
         figure: { widget: 'field.running-coupling', params: { L: 1, b: 1 }, controls: ['L'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'double' }, prompt: S`Raise the scale until $g$ is twice $g_0$.` },
         reveal: S`In QED the coupling also grows at short distance, though very slowly: $\alpha$ is about $1/137$ at low energy and $1/128$ near $91$ GeV. Virtual pairs screen the charge.`

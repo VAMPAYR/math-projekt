@@ -207,6 +207,30 @@ test('a crossing marks the opposite angle or both neighbors, and hides the size 
   assert.equal(def.readout.filter(row => !row.show || row.show(asked)).map(row => row.label).join(), 'Yellow');
 });
 
+test('both lower angles between parallel lines are marked, and their sizes stay hidden while it asks', () => {
+  const def = definition('parallel-transversal');
+  const both = { theta: 72, pair: 'alternate', inside: true };
+  near(state('parallel-transversal', both).second, 72);
+  near(state('parallel-transversal', both).beside, 108);
+  near(state('parallel-transversal', { ...both, tilt: 10 }).beside, 118);
+  assert.match(def.describe(state('parallel-transversal', both)), /72 and 108 degrees/);
+  const asked = state('parallel-transversal', { ...both, ask: true });
+  assert.doesNotMatch(def.describe(asked), /108/);
+  assert.equal(def.describe(asked).match(/72/g).length, 1, 'only the yellow angle is given');
+  assert.equal(def.readout.filter(row => !row.show || row.show(asked)).map(row => row.label).join(), 'Yellow');
+});
+
+test('a triangle can carry a line for a proof and hide the size of its angles', () => {
+  const def = definition('triangle-angles');
+  assert.match(def.describe(state('triangle-angles')), /angles of \d+, \d+, and \d+ degrees/);
+  assert.doesNotMatch(def.describe(state('triangle-angles', { values: false })), /\d/);
+  assert.match(def.describe(state('triangle-angles', { cut: 'parallel' })), /parallel to side AB/);
+  assert.match(def.describe(state('triangle-angles', { cut: 'bisector' })), /halves the angle at C/);
+  assert.match(def.describe(state('triangle-angles', { cut: 'height' })), /at a right angle/);
+  assert.match(definition('inscribed-angle').describe(state('inscribed-angle', { chord: true, center: true })), /chord AB is drawn.*named O/);
+  assert.match(definition('quadrilateral-family').describe(state('quadrilateral-family', { middle: true })), /cross at M/);
+});
+
 test('shearing keeps the area and changes the perimeter', () => {
   const [upright, leaning] = [state('shear-area'), state('shear-area', { shift: 4 })];
   near(upright.area, 12);

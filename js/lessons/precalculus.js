@@ -20,8 +20,8 @@
       {
         type: 'predict', id: 'swap',
         title: 'Swap the order',
-        body: S`Keep the input $x = 1$. This time square first and add $2$ second.`,
-        question: 'What comes out?',
+        body: S`The figure still adds $2$ first, so $1$ ends at $9$. Now swap the two machines: square first and add $2$ second. The input stays $x = 1$.`,
+        question: 'What comes out of the swapped chain?',
         figure: { widget: 'functions.composition', params: { x: 1, g: 'plus', f: 'square', order: 'fg' }, controls: [], readout: false },
         answer: {
           kind: 'choice',
@@ -42,6 +42,7 @@
       {
         type: 'check', id: 'which-rules',
         title: 'Spot the functions',
+        body: 'A pair lists the input first and the output second.',
         question: 'Which of these give exactly one output for each input? Pick every one.',
         answer: {
           kind: 'multi',
@@ -75,7 +76,7 @@
         type: 'counterexample', id: 'simplified',
         title: 'Do not trust the short form',
         claim: S`If $f(g(x))$ simplifies to $x$, then every real $x$ is allowed.`,
-        body: S`Both machines take a reciprocal, so $f(g(x)) = x$ after simplifying.`,
+        body: S`Both machines take a reciprocal, so $f(g(x))$ simplifies to the short form $x$.`,
         figure: { widget: 'functions.composition', params: { x: 2, g: 'reciprocal', f: 'reciprocal' }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { state: 'x', near: 0, tolerance: 0.01 }, prompt: 'Find the input that the short form allows and the chain refuses.' },
         reveal: S`At $x = 0$ the first step computes $1/0$, which has no value. Simplifying afterwards cannot repair a step that never ran.`,
@@ -132,7 +133,7 @@
         title: 'Models add limits',
         body: S`A formula can accept more than the situation does.`,
         tests: [
-          { name: 'A falling stone', result: S`$h(t) = 45 - 5t^2$ metres accepts any $t$. The model holds only from release, $t = 0$, to landing, $t = 3$ seconds.` },
+          { name: 'A falling stone', result: S`$h(t) = 45 - 5t^2$ meters accepts any $t$. The model holds only from release, $t = 0$, to landing, $t = 3$ seconds.` },
           { name: 'Range of the stone', result: S`On that interval the height runs from $45$ m down to $0$ m.` },
           { name: 'Ticket counts', result: S`A price for $n$ tickets makes sense for whole numbers $n \ge 0$ only.` }
         ]
@@ -179,8 +180,8 @@
       {
         type: 'predict', id: 'plus-inside',
         title: 'A plus inside',
-        body: S`Here $f(x) = |x|$. Look at $g(x) = f(x + 2)$, where the $2$ sits inside the brackets.`,
-        question: 'Which way will the graph move?',
+        body: S`The blue curve $g$ starts on top of $f(x) = |x|$. Then its rule changes to $g(x) = f(x + 2)$, with the $2$ inside the brackets.`,
+        question: 'Which way will the blue curve move?',
         figure: { widget: 'functions.transformer', params: { base: 'abs', h: 0, k: 0, showTarget: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
@@ -201,8 +202,8 @@
       {
         type: 'check', id: 'write-rule',
         title: 'Name this curve',
-        body: S`This square root curve starts at $(2, -1)$.`,
-        question: 'Fill in its formula.',
+        body: S`The blue curve $g$ is a moved copy of the square root curve. It starts at $(2, -1)$.`,
+        question: 'Fill in the formula of the blue curve.',
         figure: { widget: 'functions.transformer', params: { base: 'root', h: 2, k: -1, showTarget: false }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'slots',
@@ -283,7 +284,7 @@
       {
         type: 'check', id: 'odd-cube',
         title: 'Swap left and right',
-        body: S`The grey curve is $f(x) = x^3$. The blue curve is $g(x) = f(-x)$.`,
+        body: S`The gray curve is $f(x) = x^3$. The blue curve is $g(x) = f(-x)$.`,
         question: 'Which rule do the two curves show?',
         figure: { widget: 'functions.transformer', params: { base: 'cube', b: -1, showTarget: false }, controls: [], readout: false, locked: true },
         answer: {
@@ -323,7 +324,7 @@
       {
         type: 'discover', id: 'level-line',
         title: 'Level the line',
-        body: S`The line passes through $P$ and $Q$ on the curve $y = x^2$. Drag $Q$ until the line is flat.`,
+        body: S`The red line passes through $P$ and $Q$ on the curve $y = x^2$. The lower graph shows its slope. Drag $Q$ until the line is flat.`,
         figure: { widget: 'calculus.secant-tangent', params: { fn: 'square', a: -1.2, h: 0.6, showTangent: false }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { all: [{ state: 'slope', near: 0, tolerance: 0.11 }, { state: 'run', between: [1, 3] }] }, solution: { h: 2.4 }, prompt: 'Make the slope of the line zero, with Q well to the right of P.' },
         reveal: S`The line is flat when $Q$ is as high as $P$. With $P$ at $x = -1.2$, that happens at $x = 1.2$. The curve dips in between, and the line ignores that.`
@@ -331,8 +332,8 @@
       {
         type: 'predict', id: 'shrink',
         title: 'Move Q close',
-        body: S`$P$ is at $x = -1$, $Q$ is at $x = 2$, and the slope is $1$. Now $Q$ moves to $x = -0.5$.`,
-        question: S`What sign will the slope have?`,
+        body: S`$P$ is at $x = -1$ and $Q$ is at $x = 2$. The red line has slope $1$. Now $Q$ moves to $x = -0.5$.`,
+        question: S`What sign will the slope of the red line have?`,
         figure: { widget: 'calculus.secant-tangent', params: { fn: 'square', a: -1, h: 3, showTangent: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
@@ -353,13 +354,13 @@
       {
         type: 'check', id: 'tank',
         title: 'Fill a tank',
-        body: S`A tank holds $40$ litres after $5$ minutes and $130$ litres after $20$ minutes.`,
+        body: S`A tank holds $40$ liters after $5$ minutes and $130$ liters after $20$ minutes.`,
         question: 'What is the average filling rate?',
         answer: {
           kind: 'number', accept: [6], tolerance: 0, unit: 'L/min',
           verify: () => (130 - 40) / (20 - 5),
           feedback: {
-            90: S`$90$ litres is the change in volume. Divide it by the $15$ minutes it took.`,
+            90: S`$90$ liters is the change in volume. Divide it by the $15$ minutes it took.`,
             6.5: S`$130 \div 20$ measures from an empty tank at time $0$. Use the two readings.`
           }
         },
@@ -382,7 +383,7 @@
           { tex: S`\dfrac{f(x+h) - f(x)}{h}`, why: S`This is the average rate of change from $x$ to $x + h$.` },
           { ask: S`What is $f(x+h)$?`, tex: S`\dfrac{(x^2 + 2xh + h^2) - x^2}{h}`, why: S`Replace every $x$ in the rule by $x + h$, inside brackets.` },
           { tex: S`\dfrac{h(2x + h)}{h}`, why: S`The $x^2$ terms cancel, and $h$ is a common factor.` },
-          { ask: 'When may you cancel $h$?', tex: S`2x + h \quad (h \ne 0)`, why: S`Cancelling divides by $h$, so $h$ must not be zero.` }
+          { ask: 'When may you cancel $h$?', tex: S`2x + h \quad (h \ne 0)`, why: S`Canceling divides by $h$, so $h$ must not be zero.` }
         ]
       },
       {
@@ -441,7 +442,7 @@
         answer: {
           kind: 'number', accept: [8], tolerance: 0, unit: 'USD',
           verify: () => 2 * Math.ceil(100 / 30),
-          feedback: { 6: S`$100/30 = 3.33\ldots$, and the floor gives $3$. A started half hour counts, so round up.`, 4: S`Each block lasts half an hour, or $30$ minutes, so count blocks of $30$.` }
+          feedback: { 6: S`$100/30 = 3.33\ldots$, and the floor gives $3$. A started half hour counts, so round up.`, 4: S`$4$ is the number of started half hours. Each of them costs USD 2.`, 6.67: S`That charges for part of a block. Every started block costs the full USD 2.` }
         },
         hint: 'How many half hours have started?',
         reveal: S`The fee is $2\lceil 100/30 \rceil = 8$ USD. Its graph is a staircase: flat on each block, so the average rate inside one block is $0$.`
@@ -462,7 +463,7 @@
         tests: [
           { name: 'A straight line', result: S`For $f(x) = mx + c$ the quotient is $m$ for every $x$ and $h$.` },
           { name: 'Very small steps', result: S`For $x^2$ the quotient approaches $2x$, which calculus calls the derivative. Setting $h = 0$ in the fraction gives $0/0$.` },
-          { name: 'Units', result: S`Metres over seconds gives metres per second.` }
+          { name: 'Units', result: S`Meters over seconds gives meters per second.` }
         ]
       },
       {
@@ -485,7 +486,7 @@
         title: 'What you can do now',
         points: [
           'Find an average rate of change and give its units and sign.',
-          S`Simplify a difference quotient, cancelling $h$ only because $h \ne 0$.`,
+          S`Simplify a difference quotient, canceling $h$ only because $h \ne 0$.`,
           'Say why a positive average does not prove that a function rises everywhere.'
         ]
       }
@@ -499,7 +500,7 @@
       {
         type: 'discover', id: 'match-bars',
         title: 'Height meets slope',
-        body: S`The blue bar is the height of the curve. The red bar is its slope at the same point. Change the base until they are equally long.`,
+        body: S`The blue bar is the height of the curve at the point. The thin straight line touches the curve there. Its slope is the red bar: the rise for one step to the right. Change the base until the bars are equally long.`,
         figure: { widget: 'functions.exp-log', params: { b: 2, x: 0.8, mode: 'slope' }, controls: ['b'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'natural-base' }, prompt: 'Make the two bars the same length.' },
         reveal: S`The base is about $2.72$, the number $e$. For $e^x$ the slope equals the height at every point. Drag the point and watch the two stay equal.`
@@ -660,7 +661,7 @@
         type: 'predict', id: 'three-together',
         title: 'Stack three roots',
         body: S`All three roots move to $x = 1$, giving $(x - 1)^3$.`,
-        question: 'How will the curve pass through 1?',
+        question: S`How will the curve meet the horizontal axis at $x = 1$?`,
         figure: { widget: 'functions.polynomial-roots', params: { n: 3, r1: -3, r2: -0.5, r3: 2 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
@@ -752,7 +753,7 @@
       {
         type: 'discover', id: 'hole',
         title: 'Mend a wall',
-        body: S`This is $\dfrac{x + 1}{x - 1.5}$. The dashed wall sits at $1.5$. Drag the zero of the top to the same place.`,
+        body: S`This is $\dfrac{x + 1}{x - 1.5}$. The upright dashed line at $x = 1.5$ is the wall. The blue point on the axis is the zero of the top. Drag it to the wall.`,
         figure: { widget: 'functions.rational', params: { zeros: 1, poles: 1, z1: -1, p1: 1.5 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'hole' }, prompt: 'Turn the wall into a single missing point.' },
         reveal: S`Top and bottom now share one factor. It cancels and leaves the height $1$ everywhere except at one input, where the original fraction is $0/0$. That point is missing.`
@@ -763,7 +764,7 @@
         term: 'Vertical asymptote and hole',
         symbol: S`$R(x) = \dfrac{P(x)}{Q(x)}$`,
         statement: S`At a root $c$ of $Q$, cancel common factors. If $Q$ still vanishes, $x = c$ is a vertical asymptote. If not, the graph has a hole.`,
-        hypotheses: [S`$P$ and $Q$ are polynomials.`, S`$Q$ is not the zero polynomial.`, S`The point $c$ stays outside the domain even after cancelling.`]
+        hypotheses: [S`$P$ and $Q$ are polynomials.`, S`$Q$ is not the zero polynomial.`, S`The point $c$ stays outside the domain even after canceling.`]
       },
       {
         type: 'predict', id: 'double-bottom',
@@ -780,7 +781,7 @@
           ]
         },
         then: { set: { z1: 1 }, animate: 'glide' },
-        reveal: S`The fraction equals $1/(x - 1)$ for $x \ne 1$, so its size still grows without bound near $1$. Cancelling makes a hole only when the bottom factor cancels completely.`
+        reveal: S`The fraction equals $1/(x - 1)$ for $x \ne 1$, so its size still grows without bound near $1$. Canceling makes a hole only when the bottom factor cancels completely.`
       },
       {
         type: 'check', id: 'order-analysis',
@@ -796,7 +797,7 @@
           ],
           feedback: {
             0: S`Factoring comes first. You cannot see common factors before it.`,
-            1: S`Note the excluded inputs before cancelling, or you lose $x = 2$.`,
+            1: S`Note the excluded inputs before canceling, or you lose $x = 2$.`,
             2: S`Cancel before you decide between holes and walls.`
           }
         },
@@ -859,7 +860,7 @@
       {
         type: 'discover', id: 'fixed',
         title: 'The point that stays',
-        body: S`The red line is the mirror image of $y = 2x - 1$ in the dashed line. Drag the blue point until it and its image coincide.`,
+        body: S`The blue line $f$ is $y = 2x - 1$. The red line $f^{-1}$ is its mirror image in the dashed line. Drag the blue point until it and its image coincide.`,
         figure: { widget: 'functions.inverse-mirror', params: { fn: 'line', x: 2.2, lo: -3, hi: 3, showDomain: false }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'on-mirror' }, prompt: 'Find the point that the mirror does not move.' },
         reveal: S`Reflecting swaps the coordinates. Only a point with $x = y$ stays put, here $(1, 1)$.`
@@ -867,9 +868,9 @@
       {
         type: 'predict', id: 'parabola',
         title: 'Mirror a parabola',
-        body: S`The blue curve is $y = x^2 - 2$. The red curve is its mirror image.`,
+        body: S`The blue curve is $y = x^2 - 2$. The red curve is its mirror image in the dashed line.`,
         question: 'Is the red curve the graph of a function?',
-        figure: { widget: 'functions.inverse-mirror', params: { fn: 'square', x: 1, lo: -3, hi: 3, showDomain: false }, controls: [], readout: false },
+        figure: { widget: 'functions.inverse-mirror', params: { fn: 'square', x: 0, lo: -3, hi: 3, showDomain: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -937,7 +938,7 @@
         answer: {
           kind: 'number', accept: [3], tolerance: 0,
           verify: () => (10 - 4) / 2,
-          feedback: { 24: S`That is $f(10)$, which runs forward. Ask which input gives $10$.` }
+          feedback: { 24: S`That is $f(10)$, which runs forward. Ask which input gives $10$.`, '1/24': S`That is $1/f(10)$, the claim itself. Ask which input gives $10$.` }
         },
         reveal: S`$f(3) = 10$, so $f^{-1}(10) = 3$. Yet $1/f(10) = 1/24$.`,
         drops: S`The $-1$ marks the undoing function. It is not an exponent.`
@@ -970,7 +971,7 @@
         type: 'limits', id: 'care',
         title: 'Swaps to watch',
         tests: [
-          { name: 'Units', result: S`If $f$ maps seconds to metres, $f^{-1}$ maps metres to seconds.` },
+          { name: 'Units', result: S`If $f$ maps seconds to meters, $f^{-1}$ maps meters to seconds.` },
           { name: 'Domain and range', result: S`They trade places. $2^x$ has positive outputs, so $\log_2$ accepts positive inputs.` },
           { name: 'Flat stretch', result: S`A constant piece sends many inputs to one output, so the function has no inverse.` },
           { name: 'The other side', result: S`If you keep $x \le 0$ for $f(x) = x^2 - 2$, the inverse is $-\sqrt{y + 2}$.` }
@@ -979,7 +980,7 @@
       {
         type: 'check', id: 'fall',
         title: 'Time a fall',
-        body: S`A dropped stone falls $d = 4.9t^2$ metres in $t$ seconds, ignoring air.`,
+        body: S`A dropped stone falls $d = 4.9t^2$ meters in $t$ seconds, ignoring air.`,
         question: 'About how long does a 30 m fall take?',
         answer: { kind: 'estimate', min: 0, max: 8, step: 0.1, value: 2.5, tolerance: 0.2, unit: 's', verify: () => Math.sqrt(30 / 4.9) },
         reveal: S`$t = \sqrt{d/4.9} = \sqrt{30/4.9} \approx 2.5$ s. Only the positive root has meaning, because the stone falls after release.`
@@ -1003,15 +1004,15 @@
       {
         type: 'discover', id: 'slice',
         title: 'Slice the cone',
-        body: S`Tilt the flat plane. The red curve is its cut through the cone.`,
+        body: S`Tilt the flat plane. The red curve is its cut through the cone. At first it is a closed oval.`,
         figure: { widget: 'lab.cone-sections', params: { tilt: 20, shift: 1.15, half: 35 }, controls: ['tilt'], readout: false },
-        answer: { kind: 'manipulate', goal: { named: 'parabola' }, prompt: 'Tilt until the oval opens into one curve.' },
+        answer: { kind: 'manipulate', goal: { named: 'parabola' }, prompt: 'Tilt the plane until it runs parallel to the side of the cone.' },
         reveal: S`The side of this cone rises at $55^\circ$. At that tilt the plane runs parallel to it and never meets the far side. This borderline curve is a parabola.`
       },
       {
         type: 'predict', id: 'steeper',
         title: 'Tilt past the edge',
-        body: S`The plane now runs steeper than the side of the cone.`,
+        body: S`Here the plane is parallel to the side of the cone. Next it tilts further, until it is steeper than the side.`,
         question: 'What will the cut look like?',
         figure: { widget: 'lab.cone-sections', params: { tilt: 55, shift: 0.9, half: 35 }, controls: [], readout: false },
         answer: {
@@ -1028,7 +1029,7 @@
       {
         type: 'discover', id: 'string',
         title: 'Spread the foci',
-        body: S`A string of length $10$ is pinned at two points, the foci, and a pencil stretches it. <strong>Eccentricity</strong> is $0$ when the foci meet. Drag a focus outward.`,
+        body: S`A string of length $10$ is pinned at two points, the foci, and a pencil stretches it. <strong>Eccentricity</strong> is $0$ when the foci meet. Drag the red focus outward.`,
         figure: { widget: 'functions.conic-focus', params: { kind: 'ellipse', sum: 10, c: 3 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'eccentricity' }, prompt: S`Bring the eccentricity to $0.80$.` },
         reveal: S`The oval got flatter, and its two distances still add to $10$. Each focus now sits $4$ from the center, and half the string is $5$: $4/5 = 0.8$.`
@@ -1045,7 +1046,7 @@
         type: 'derive', id: 'b-squared',
         title: 'Find the height',
         body: S`Put the pencil at the top of the oval, $(0, b)$.`,
-        figure: { widget: 'functions.conic-focus', params: { kind: 'ellipse', sum: 10, c: 3, t: Math.PI / 2 }, controls: [], readout: false, locked: true },
+        figure: { widget: 'functions.conic-focus', params: { kind: 'ellipse', sum: 10, c: 3, t: Math.PI / 2, parts: 'named' }, controls: [], readout: false, locked: true },
         steps: [
           { ask: 'How do the two string pieces compare?', text: S`By symmetry both pieces have the same length.`, why: S`The top point is as far from one focus as from the other.` },
           { tex: S`\text{each piece} = a`, why: S`Together they make $2a$.` },
@@ -1055,8 +1056,10 @@
       {
         type: 'check', id: 'semi-minor',
         title: 'Use the triangle',
-        body: S`A gardener drives in two pegs $24$ m apart, ties one end of a $26$ m rope to each, and traces an oval bed with the rope pulled tight.`,
-        question: 'How far is the top of the bed from the center, in metres?',
+        body: S`Two pegs stand $24$ m apart. A gardener ties one end of a $26$ m rope to each and traces an oval bed with the rope pulled tight. The line marked $?$ runs from the center to the top edge.`,
+        question: S`How long is the line marked $?$ in meters?`,
+        figure: { widget: 'functions.conic-focus', params: { kind: 'ellipse', sum: 10.4, c: 4.8, unit: 2.5, t: Math.PI / 2, parts: 'ask' }, controls: [], readout: false, locked: true },
+        then: { set: { parts: 'named' } },
         answer: {
           kind: 'number', accept: [5], tolerance: 0, unit: 'm',
           verify: () => Math.sqrt(13 * 13 - 12 * 12),
@@ -1068,7 +1071,7 @@
       {
         type: 'discover', id: 'directrix',
         title: 'A point and a line',
-        body: S`The bars compare two distances from a point on the curve: to the focus, and straight down to the dashed line, the directrix. Drag that point.`,
+        body: S`The bars compare two distances from the point on the curve. The blue one runs to the focus. The red one runs straight down to the dashed line, the <strong>directrix</strong>. Drag the point along the curve.`,
         figure: { widget: 'functions.conic-focus', params: { kind: 'parabola', p: 1, t: 2.6 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { state: 'd1', near: 3, tolerance: 0.15 }, solution: { p: 1, t: 5.15 }, prompt: S`Find a point about $3$ from the focus.` },
         reveal: S`The two distances changed together and stayed equal all the way. A <strong>parabola</strong> is every point equally far from a focus and a directrix.`,
@@ -1080,9 +1083,10 @@
       {
         type: 'check', id: 'difference',
         title: 'Keep the difference',
-        body: S`On this <strong>hyperbola</strong> the distances to the two foci always differ by $4$. Each focus is $3$ from the center.`,
-        question: 'How far is each vertex, the turning point of a branch, from the center?',
-        figure: { widget: 'functions.conic-focus', params: { kind: 'hyperbola', diff: 4, c: 3, t: 0.9 }, controls: [], readout: false },
+        body: S`On this <strong>hyperbola</strong> the distances to the two foci always differ by $4$. Each focus is $3$ from the center. A <strong>vertex</strong> is the turning point of a branch, and the line marked $?$ runs to one from the center.`,
+        question: 'How far is each vertex from the center?',
+        figure: { widget: 'functions.conic-focus', params: { kind: 'hyperbola', diff: 4, c: 3, t: 2.9, parts: 'ask' }, controls: [], readout: false },
+        then: { set: { parts: 'named' } },
         answer: {
           kind: 'choice',
           options: [
@@ -1126,7 +1130,7 @@
         type: 'check', id: 'orbit',
         title: 'How round is our orbit?',
         body: S`Earth's orbit has $a \approx 149.6$ million km and $e \approx 0.0167$. The Sun sits at one focus, $c = ae$ from the center.`,
-        question: 'How much farther is the farthest point than the closest?',
+        question: 'How much farther from the Sun is Earth at its farthest point than at its closest?',
         answer: { kind: 'estimate', min: 0, max: 30, step: 0.5, value: 5, tolerance: 1, unit: 'million km', verify: () => 2 * 149.6 * 0.0167 },
         reveal: S`The distances are $a + c$ and $a - c$, so they differ by $2c = 2ae \approx 5$ million km. The orbit is nearly a circle.`
       },
@@ -1150,7 +1154,7 @@
       {
         type: 'discover', id: 'both',
         title: 'Satisfy two equations',
-        body: S`Move the point until both $2x - y = 3$ and $x + 2y = 4$ hold.`,
+        body: S`Move the point labeled $(1, 2)$ until both $2x - y = 3$ and $x + 2y = 4$ hold.`,
         figure: { widget: 'linear.row-picture', params: { x: 1, y: 2, system: 'one' }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'solve' }, prompt: 'Make both equations true.' },
         reveal: S`The answer $(2, 1)$ is where the two lines cross. In the picture named "Columns: one path", the same numbers say how much of each arrow you need to reach the target.`
@@ -1175,7 +1179,7 @@
       {
         type: 'idea', id: 'row-ops',
         title: 'Three safe moves',
-        body: S`<p>Write a system as a <strong>matrix</strong> of numbers. You may swap rows, multiply a row by a nonzero number, or add a multiple of one row to another.</p><p>Each move can be undone, so the solutions stay the same.</p>`
+        body: S`<p>Write a system as a table of numbers, its <strong>augmented matrix</strong>. The equation $x + 2y = 5$ becomes the row $[1\;2 \mid 5]$, with the right side after the bar.</p><p>You may swap rows, multiply a row by a nonzero number, or add a multiple of one row to another. Each move can be undone, so the solutions stay the same.</p>`
       },
       {
         type: 'check', id: 'clear-x',
@@ -1198,8 +1202,8 @@
       {
         type: 'discover', id: 'collapse',
         title: 'Flatten the plane',
-        body: S`The two arrows are the columns of a $2 \times 2$ matrix. Drag an arrow until the whole grid collapses to a line.`,
-        figure: { widget: 'linear.matrix-grid', params: { a: 2, c: 0.5, b: 0.5, d: 1.5 }, controls: [], readout: true },
+        body: S`Each arrow shows one column of a $2 \times 2$ matrix: across, then up. Drag an arrow until the whole grid collapses to a line.`,
+        figure: { widget: 'linear.matrix-grid', params: { a: 2, c: 0.5, b: 0.5, d: 1.5, firstName: S`\text{column 1}`, secondName: S`\text{column 2}` }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'collapse' }, prompt: 'Make the two arrows lie on one line.' },
         reveal: S`Every point now lands on that line, so many inputs share an output. The area factor, the determinant, is $0$.`
       },
@@ -1208,7 +1212,7 @@
         title: 'The determinant',
         term: 'Determinant of a 2 by 2 matrix',
         symbol: S`$\det \begin{pmatrix} a & b \\ c & d \end{pmatrix} = ad - bc$`,
-        statement: S`A square system $Ax = v$ has exactly one solution for every $v$ precisely when $\det A \ne 0$.`,
+        statement: S`Write a system as $Ax = v$: the matrix $A$ holds the coefficients, $x$ the unknowns, and $v$ the right sides. When $A$ is square, the system has exactly one solution for every $v$ precisely when $\det A \ne 0$.`,
         hypotheses: [S`$A$ is square.`, S`The test concerns the coefficient matrix, not the right side.`]
       },
       {
@@ -1236,7 +1240,7 @@
         type: 'check', id: 'area',
         title: 'Scale an area',
         body: S`This matrix turns the unit square into the shaded shape. It stretches every area by the same factor, $|\det A|$.`,
-        question: S`A flower bed has area $4$. What is its area afterwards?`,
+        question: S`Another shape has area $4$. What area does it have after the same matrix acts on it?`,
         figure: { widget: 'linear.matrix-grid', params: { a: 3, c: 1, b: 1, d: 2, showLetter: false }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'choice',
@@ -1310,7 +1314,7 @@
       {
         type: 'discover', id: 'ten',
         title: 'Aim for ten',
-        body: S`Each bar is a running total: $4$, then $4 + 4r$, and so on. Choose the multiplier $r$ so the totals level off at $10$.`,
+        body: S`Each bar is one term: $4$, then $4r$, then $4r^2$, and so on. Each starts at the height where the last one ended, so its end marks the running total. $S_{10}$ is the total of ten terms. Choose $r$ so the totals level off at $10$.`,
         figure: { widget: 'functions.sequences', params: { kind: 'geometric', first: 4, r: 0.5, n: 10, stack: 1 }, controls: ['r'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'limit-ten' }, prompt: 'Make the totals approach 10.' },
         reveal: S`From a first term of $4$, the ratio $r = 0.6$ works: the totals approach $4 / (1 - 0.6) = 10$. Every added piece is $0.6$ times the piece before it, and that fades fast enough for the total to settle.`
@@ -1353,7 +1357,7 @@
         answer: {
           kind: 'number', accept: [2295], tolerance: 0,
           verify: () => Array.from({ length: 30 }, (_, i) => 4 + 5 * i).reduce((a, b) => a + b, 0),
-          feedback: { 149: S`$149$ is the last term. Now add all $30$.`, 4590: S`That is $30$ times first plus last. Each pair covers two terms, so halve.` }
+          feedback: { 149: S`$149$ is the last term. Now add all $30$.`, 4590: S`That is $30$ times first plus last. Each pair covers two terms, so halve.`, 2370: S`That takes $154$ as the last term. From term $1$ to term $30$ there are $29$ steps of $5$.` }
         },
         hint: 'Pair the first term with the last.',
         reveal: S`The last term is $4 + 29 \cdot 5 = 149$. Then $S = 30 \cdot (4 + 149)/2 = 2295$.`
@@ -1401,6 +1405,7 @@
       {
         type: 'check', id: 'fourth-power',
         title: 'Expand a fourth power',
+        body: S`To expand, take an $x$ or a $y$ from each of the four factors, just as a path steps left or right in each row. So the coefficients are the path counts in row $4$.`,
         question: 'Fill in the missing coefficients.',
         answer: {
           kind: 'slots',
@@ -1418,6 +1423,7 @@
       {
         type: 'check', id: 'odd-bars',
         title: 'Read sigma notation',
+        body: S`The sign $\sum$ asks for a sum. Put each whole number $k$, from the lower number up to the upper one, into the rule, and add the results.`,
         figure: { widget: 'functions.sigma-bars', params: { rule: 'odd', from: 3, to: 7 }, controls: [], readout: false, locked: true },
         question: S`The blue bars show $\sum_{k=3}^{7} (2k + 1)$. What is the sum?`,
         answer: {
@@ -1435,7 +1441,7 @@
         type: 'check', id: 'multiplier',
         title: 'Money that circulates',
         body: S`A town spends USD 100 million on a bridge. Each recipient spends $80\%$ of what they receive, and so on.`,
-        question: 'About how much spending happens in total, in millions?',
+        question: 'About how much spending happens in total, in millions, counting the bridge itself?',
         answer: { kind: 'estimate', min: 100, max: 1000, step: 10, value: 500, tolerance: 30, unit: 'million USD', verify: () => 100 / (1 - 0.8) },
         reveal: S`$100 + 80 + 64 + \cdots = 100 / (1 - 0.8) = 500$. The model assumes the same share each round and endless rounds.`
       },
@@ -1458,7 +1464,7 @@
       {
         type: 'discover', id: 'quarter',
         title: 'A quarter turn',
-        body: S`The red arrow $zw$ is the product of the arrows $z$ and $w$. Drag $w$ until $zw$ is $z$ turned $90^\circ$ counterclockwise with the same length.`,
+        body: S`Each arrow is a complex number $a + bi$: $a$ across and $b$ up. The red arrow $zw$ is the product of $z$ and $w$. Drag $w$ until $zw$ is $z$ turned $90^\circ$ counterclockwise with the same length.`,
         figure: { widget: 'functions.complex-multiply', params: { mode: 'product', zx: 1.4, zy: 0.7, wx: 0.6, wy: 1.4 }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'quarter-turn' }, prompt: 'Make the product a quarter turn of z.' },
         reveal: S`$w = i$, the point $(0, 1)$. Multiplying by $i$ turns every arrow $90^\circ$ counterclockwise. Doing it twice turns by $180^\circ$, so $i^2 = -1$.`
@@ -1466,15 +1472,15 @@
       {
         type: 'predict', id: 'half-turn',
         title: 'Turn twice',
-        body: S`Now replace $w = i$ by $w = -1$.`,
-        question: 'What happens to z?',
+        body: S`The blue arrow $z$ stays where it is. Now replace $w = i$ by $w = -1$.`,
+        question: S`Where will the red arrow $zw$ point, compared with $z$?`,
         figure: { widget: 'functions.complex-multiply', params: { mode: 'product', zx: 1.4, zy: 0.7, wx: 0, wy: 1 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
-            { text: 'It turns by 180 degrees', correct: true, feedback: S`$-1$ is $i \cdot i$, two quarter turns.` },
-            { text: 'It reflects in the real axis', feedback: S`A mirror would keep the real part. Multiplying by $-1$ changes both signs.` },
-            { text: 'It gets shorter', feedback: S`The length of $-1$ is $1$, so lengths stay.` }
+            { text: S`The opposite way: $z$ turned by $180^\circ$`, correct: true, feedback: S`$-1$ is $i \cdot i$, two quarter turns.` },
+            { text: S`To the mirror image of $z$ in the real axis`, feedback: S`A mirror would keep the real part. Multiplying by $-1$ changes both signs.` },
+            { text: S`The same way as $z$, but shorter`, feedback: S`The length of $-1$ is $1$, so lengths stay. Its angle is $180^\circ$, so the direction changes.` }
           ]
         },
         then: { set: { wx: -1, wy: 0 }, animate: 'glide' },
@@ -1488,7 +1494,7 @@
       {
         type: 'discover', id: 'negative-r',
         title: 'Point backwards',
-        body: S`In polar form the ray turns and $r$ says how far to go along it. Turn until $r$ is negative.`,
+        body: S`The ray from the center turns to the angle $\theta$. The rule $r = 3\cos 2\theta$ says how far to go along it. Drag the end of the ray until $r$ is negative.`,
         figure: { widget: 'functions.polar', params: { curve: 'rose', k: 2, theta: 0.5235987755982988 }, controls: ['theta'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'negative' }, prompt: 'Find an angle where r is negative.' },
         reveal: S`A negative $r$ means: go the distance $|r|$ in the opposite direction, at $\theta + 180^\circ$.`
@@ -1523,7 +1529,7 @@
         type: 'counterexample', id: 'arctan',
         title: 'The calculator slip',
         claim: S`The argument of $a + bi$ is $\arctan(b/a)$.`,
-        body: S`For $-\sqrt{3} - i$ the formula gives $30^\circ$.`,
+        body: S`A calculator returns $\arctan(b/a)$ as the angle between $-90^\circ$ and $90^\circ$ whose tangent is $b/a$. For $-\sqrt{3} - i$ it gives $30^\circ$.`,
         question: 'What is the true argument, in degrees from 0 to 360?',
         answer: {
           kind: 'number', accept: [210], tolerance: 0, unit: 'degrees',
@@ -1560,7 +1566,7 @@
         type: 'discover', id: 'unity',
         title: 'Return to one',
         body: S`Drag $z$ until its third power lands on $1$. Do not choose $z = 1$ itself.`,
-        figure: { widget: 'functions.complex-multiply', params: { mode: 'powers', zx: 0.9, zy: 0.5, n: 3 }, controls: [], readout: true },
+        figure: { widget: 'functions.complex-multiply', params: { mode: 'powers', zx: 0.9, zy: 0.5, n: 3, roots: false }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'root-of-unity' }, prompt: 'Find z other than 1 with z cubed equal to 1.' },
         reveal: S`$z$ sits $120^\circ$ or $240^\circ$ around the unit circle. Three turns of $120^\circ$ make one full circle, and three of $240^\circ$ make two.`
       },
@@ -1577,7 +1583,7 @@
       {
         type: 'check', id: 'antenna',
         title: 'Two phases',
-        body: S`An engineer writes a signal as $3$ at angle $20^\circ$. A filter multiplies it by a complex number of length $0.5$ and angle $50^\circ$.`,
+        body: S`An engineer writes a signal as a complex number of length $3$ and angle $20^\circ$. A filter multiplies it by another one, of length $0.5$ and angle $50^\circ$.`,
         question: 'About what is the output length?',
         answer: { kind: 'estimate', min: 0, max: 5, step: 0.1, value: 1.5, tolerance: 0.2, verify: () => 3 * 0.5 },
         reveal: S`Lengths multiply: $3 \cdot 0.5 = 1.5$. The angle becomes $20^\circ + 50^\circ = 70^\circ$. This models a single frequency.`

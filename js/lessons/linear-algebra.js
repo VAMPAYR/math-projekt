@@ -13,7 +13,7 @@
         type: 'discover', id: 'aim',
         title: 'Aim with two arrows',
         body: S`Slide $a$ and $b$. The path goes $a$ copies of $\mathbf u = (2, 0.5)$, then $b$ copies of $\mathbf v = (-1, 1)$.`,
-        figure: { widget: 'linear.combination', controls: ['a', 'b'] },
+        figure: { widget: 'linear.combination', params: { kind: false }, controls: ['a', 'b'] },
         answer: { kind: 'manipulate', goal: { named: 'reach' }, prompt: 'End the path on the target.' },
         reveal: S`Two copies of $\mathbf u$ and two copies of $\mathbf v$ give $(4, 1) + (-2, 2) = (2, 3)$, which is the target.`
       },
@@ -22,7 +22,7 @@
         title: 'Move the target',
         body: S`The target now sits low on the left, at $(-3, -2)$. Neither arrow points down.`,
         question: S`Can $\mathbf u$ and $\mathbf v$ still reach it?`,
-        figure: { widget: 'linear.combination', params: { a: 0, b: 0, tx: -3, ty: -2 }, controls: [] },
+        figure: { widget: 'linear.combination', params: { a: 0, b: 0, tx: -3, ty: -2, kind: false }, controls: [] },
         answer: {
           kind: 'choice',
           options: [
@@ -38,7 +38,7 @@
         type: 'idea', id: 'combination',
         title: 'Combinations and span',
         body: S`<p>A sum $a\mathbf u + b\mathbf v$ is a <strong>linear combination</strong>. The numbers $a$ and $b$ may be any real numbers.</p><p>The set of all points you can reach this way is the <strong>span</strong> of $\mathbf u$ and $\mathbf v$. Drag the arrow tips and watch the grid of reachable points change.</p>`,
-        figure: { widget: 'linear.combination', params: { edit: true }, controls: ['a', 'b'] }
+        figure: { widget: 'linear.combination', params: { edit: true, kind: false }, controls: ['a', 'b'] }
       },
       {
         type: 'check', id: 'recipe',
@@ -63,7 +63,7 @@
         type: 'discover', id: 'flatten',
         title: 'Shrink the reach',
         body: S`The dots mark whole-number combinations of $\mathbf u$ and $\mathbf v$. Drag the arrow tips.`,
-        figure: { widget: 'linear.span', controls: [] },
+        figure: { widget: 'linear.span', params: { kind: false }, controls: [] },
         answer: {
           kind: 'manipulate', prompt: 'Turn the arrows until they reach only one line.',
           goal: { named: 'collapse' }
@@ -75,7 +75,7 @@
         title: 'Hire a third arrow',
         body: S`These two arrows already fill the plane. A third arrow $\mathbf w = (2.5, -1.5)$ is about to join.`,
         question: 'What happens to the set of reachable points?',
-        figure: { widget: 'linear.span', params: { count: 2 }, controls: [] },
+        figure: { widget: 'linear.span', params: { count: 2, kind: false }, controls: [] },
         answer: {
           kind: 'choice',
           options: [
@@ -91,7 +91,7 @@
         type: 'idea', id: 'zero-test',
         title: 'Find spares with zero',
         body: S`<p>If $\mathbf w = a\mathbf u + b\mathbf v$, then $a\mathbf u + b\mathbf v - \mathbf w = \mathbf 0$. The arrows make a closed loop with coefficients that are not all zero.</p><p>So ask one question of any list: can you build the zero vector without setting every amount to zero?</p>`,
-        figure: { widget: 'linear.span', params: { count: 3 }, controls: ['count'] }
+        figure: { widget: 'linear.span', params: { count: 3, kind: false }, controls: ['count'] }
       },
       {
         type: 'define', id: 'independence',
@@ -151,7 +151,7 @@
         title: 'Two foods, two nutrients',
         body: S`One serving of food P holds $(4, 2)$ grams of protein and fat: arrow $\mathbf u$. One serving of Q holds $(3, 1.5)$ grams: arrow $\mathbf v$. The target is $3$ g of each.`,
         question: 'Can some amounts of P and Q hit the target?',
-        figure: { widget: 'linear.combination', params: { ux: 4, uy: 2, vx: 3, vy: 1.5, a: 0.5, b: 0, tx: 3, ty: 3 }, controls: ['a', 'b'], readout: false },
+        figure: { widget: 'linear.combination', params: { ux: 4, uy: 2, vx: 3, vy: 1.5, a: 0.5, b: 0, tx: 3, ty: 3, kind: false }, controls: ['a', 'b'], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -165,6 +165,7 @@
       {
         type: 'limits', id: 'count',
         title: 'Count before you compute',
+        body: S`Write $\mathbb R^n$ for the set of all vectors with $n$ entries. The plane is $\mathbb R^2$.`,
         tests: [
           { name: 'One vector', result: S`It is independent exactly when it is not $\mathbf 0$.` },
           { name: 'Two arrows closing up', result: S`The span stays a whole plane until $\mathbf v$ lies exactly on the line of $\mathbf u$. Then it drops to that line.` },
@@ -200,7 +201,7 @@
         type: 'discover', id: 'match',
         title: 'Match the dashed frame',
         body: S`Drag the two arrow tips. The whole grid follows them, and so does the letter.`,
-        figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1, target: true, ta: 2, tb: -1, tc: 1, td: 1, firstName: 'T\\mathbf{e}_1', secondName: 'T\\mathbf{e}_2' }, controls: [] },
+        figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1, target: true, ta: 2, tb: -1, tc: 1, td: 1, ask: true, showMatrix: false, firstName: '\\text{from }(1,0)', secondName: '\\text{from }(0,1)' }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'match' }, prompt: 'Make your square sit on the dashed one.' },
         reveal: S`You set two points, $(2, 1)$ and $(-1, 1)$, and every other point fell into place.`
       },
@@ -209,7 +210,7 @@
         title: 'Watch the grid lines',
         body: S`The plain grid is about to move so that $(1,0)$ lands on $(2,1)$ and $(0,1)$ lands on $(-1,1)$.`,
         question: 'What will straight, evenly spaced grid lines become?',
-        figure: { widget: 'linear.matrix-grid', params: { a: 2, c: 1, b: -1, d: 1, t: 0, firstName: 'T\\mathbf{e}_1', secondName: 'T\\mathbf{e}_2' }, controls: [] },
+        figure: { widget: 'linear.matrix-grid', params: { a: 2, c: 1, b: -1, d: 1, t: 0, ask: true, showMatrix: false, firstName: '\\text{from }(1,0)', secondName: '\\text{from }(0,1)' }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -225,7 +226,7 @@
         type: 'idea', id: 'two-arrows',
         title: 'Two arrows decide',
         body: S`<p>Any point is $(x,y) = x\mathbf e_1 + y\mathbf e_2$, where $\mathbf e_1 = (1,0)$ and $\mathbf e_2 = (0,1)$.</p><p>A linear map $T$ keeps sums and multiples, so $T(x,y) = x\,T\mathbf e_1 + y\,T\mathbf e_2$. The recipe for a point never changes. Only the two arrows move.</p>`,
-        figure: { widget: 'linear.matrix-grid', params: { a: 2, c: 1, b: -1, d: 1, firstName: 'T\\mathbf{e}_1', secondName: 'T\\mathbf{e}_2' }, controls: [] }
+        figure: { widget: 'linear.matrix-grid', params: { a: 2, c: 1, b: -1, d: 1, ask: true, showMatrix: false, firstName: 'T\\mathbf{e}_1', secondName: 'T\\mathbf{e}_2' }, controls: [], readout: false }
       },
       {
         type: 'check', id: 'follow',
@@ -245,9 +246,8 @@
       {
         type: 'check', id: 'quarter',
         title: 'Make a quarter turn',
-        body: S`Start from the plain grid. Turn the whole plane a quarter turn clockwise.`,
-        question: S`Where must $\mathbf e_1$ and $\mathbf e_2$ land?`,
-        figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1, firstName: 'T\\mathbf{e}_1', secondName: 'T\\mathbf{e}_2' }, controls: [] },
+        body: S`Start from the plain grid. Find where $\mathbf e_1$ and $\mathbf e_2$ land when the whole plane makes a quarter turn clockwise.`,
+        figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1, ask: true, showMatrix: false, firstName: 'T\\mathbf{e}_1', secondName: 'T\\mathbf{e}_2' }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { all: [{ state: 'a', near: 0, tolerance: 0.01 }, { state: 'c', near: -1, tolerance: 0.01 }, { state: 'b', near: 1, tolerance: 0.01 }, { state: 'd', near: 0, tolerance: 0.01 }] }, prompt: 'Drag both tips to their new homes.' },
         hint: S`A clockwise turn carries east to south.`,
         reveal: S`$\mathbf e_1$ goes to $(0,-1)$ and $\mathbf e_2$ goes to $(1,0)$. Write those as columns: $\begin{pmatrix}0 & 1\\ -1 & 0\end{pmatrix}$.`
@@ -347,7 +347,7 @@
           { name: 'Arrows on one line', result: 'Unless both are zero, the grid folds flat onto that line, and different points collide.' },
           { name: 'Shape of a product', result: S`$AB$ exists only when the number of columns of $A$ equals the number of rows of $B$.` }
         ],
-        question: S`A $2 \times 3$ matrix times a $3 \times 4$ matrix has how many columns?`,
+        question: S`How many columns does the product of a $2 \times 3$ matrix and a $3 \times 4$ matrix have?`,
         answer: {
           kind: 'number', accept: [4], tolerance: 0, verify: () => [[2, 3], [3, 4]].pop().pop(),
           feedback: { 2: 'Two is the number of rows.', 3: 'The two threes are the inner size, which the product uses up.' }
@@ -381,7 +381,7 @@
       {
         type: 'predict', id: 'parallel',
         title: 'Change one equation',
-        body: S`The second equation becomes $-2x + y = 1$. The first stays $2x - y = 3$.`,
+        body: S`The picture still shows $2x - y = 3$ and $x + 2y = 4$. The second equation is about to become $-2x + y = 1$.`,
         question: 'How many points will satisfy both?',
         figure: { widget: 'linear.row-picture', params: { system: 'one' }, controls: [] },
         answer: {
@@ -404,9 +404,9 @@
       {
         type: 'discover', id: 'eliminate',
         title: 'Turn a line flat',
-        body: S`Here $x + y = 3$ and $3x - y = 5$. The slider adds $k$ copies of the first equation to the second.`,
+        body: S`Row 1 is $x + y = 3$ and row 2 starts as $3x - y = 5$. The slider adds $k$ copies of row 1 to row 2.`,
         figure: { widget: 'linear.elimination', controls: ['k'] },
-        answer: { kind: 'manipulate', goal: { named: 'eliminate' }, prompt: S`Remove $x$ from the second equation.` },
+        answer: { kind: 'manipulate', goal: { named: 'eliminate' }, prompt: S`Remove $x$ from row 2.` },
         reveal: S`With $k = -3$, the second row reads $-4y = -4$, so $y = 1$. Then $x + 1 = 3$ gives $x = 2$.`
       },
       {
@@ -548,7 +548,7 @@
         type: 'discover', id: 'vanish',
         title: 'Make an input vanish',
         body: S`“Inputs” holds an arrow $\mathbf x$, and “Outputs” shows where a matrix $A$ sends it. Drag $\mathbf x$ and watch $A\mathbf x$.`,
-        figure: { widget: 'linear.null-image', controls: [] },
+        figure: { widget: 'linear.null-image', params: { words: false }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'kernel' }, prompt: 'Send a nonzero input to zero.' },
         reveal: S`Every input along the line through $(1,-1)$ lands on the origin. The map cannot tell those inputs apart from $\mathbf 0$.`
       },
@@ -557,13 +557,13 @@
         title: 'Slide along the line',
         body: S`Now $\mathbf x$ will move from $(0.5, 1)$ to $(2, -0.5)$, a step of $(1.5, -1.5)$.`,
         question: S`What will $A\mathbf x$ do?`,
-        figure: { widget: 'linear.null-image', params: { px: 0.5, py: 1 }, controls: [] },
+        figure: { widget: 'linear.null-image', params: { px: 0.5, py: 1, words: false }, controls: [] },
         answer: {
           kind: 'choice',
           options: [
             { text: 'Stay exactly where it is', correct: true, feedback: S`The step lies in the direction $A$ sends to zero, so it adds nothing to the output.` },
-            { text: 'Move along the output line', feedback: S`That happens for steps outside the lost direction. This step is a multiple of $(1,-1)$.` },
-            { text: 'Move off the output line', feedback: S`Every output of this map lies on one line, whatever the input.` }
+            { text: 'Move along the teal line', feedback: S`That happens for steps outside the lost direction. This step is a multiple of $(1,-1)$.` },
+            { text: 'Move off the teal line', feedback: S`Every output of this map lies on one line, whatever the input.` }
           ]
         },
         then: { set: { px: 2, py: -0.5 }, animate: 'glide' },
@@ -572,13 +572,13 @@
       {
         type: 'idea', id: 'two-spaces',
         title: 'Lost and reached',
-        body: S`<p>The inputs sent to $\mathbf 0$ form the <strong>null space</strong> (or kernel). The outputs $A$ can produce form the <strong>column space</strong> (or image).</p><p>Change the rank and watch both.</p>`,
-        figure: { widget: 'linear.null-image', controls: ['rank'] }
+        body: S`<p>The inputs sent to $\mathbf 0$ form the <strong>null space</strong> (or kernel). The outputs $A$ can produce form the <strong>column space</strong> (or image).</p><p>The <strong>rank</strong> counts the independent directions among the outputs, and the <strong>nullity</strong> counts those that are lost. Change the rank and watch.</p>`,
+        figure: { widget: 'linear.null-image', params: { ring: false }, controls: ['rank'] }
       },
       {
         type: 'check', id: 'twins',
         title: 'Find a twin input',
-        body: S`This map gives the same output to two inputs exactly when their difference is a multiple of $(1,-1)$.`,
+        body: S`The rank $1$ map you just used gives the same output to two inputs exactly when their difference is a multiple of $(1,-1)$.`,
         question: S`Which input has the same output as $(2,0)$?`,
         answer: {
           kind: 'choice',
@@ -631,7 +631,7 @@
         type: 'discover', id: 'lose-a-plane',
         title: 'Lose a whole plane',
         body: S`This matrix acts on space. Its outputs fill a plane, and every input on the dashed line goes to the origin. Try the other matrices.`,
-        figure: { widget: 'lab.subspaces', params: { preset: 'two' }, controls: ['preset'] },
+        figure: { widget: 'lab.subspaces', params: { preset: 'two', target: false }, controls: ['preset'] },
         answer: { kind: 'manipulate', goal: { named: 'line' }, prompt: 'Make the null space a plane.' },
         reveal: S`Losing a plane leaves only a line of outputs. Compare the three matrices: outputs plus lost inputs give $1 + 2$, $2 + 1$, and $3 + 0$ dimensions. The total is always $3$, the dimension of the input space.`
       },
@@ -639,12 +639,12 @@
         type: 'idea', id: 'rank-nullity',
         title: 'Count the directions',
         body: S`<p>Call the dimension of the column space the <strong>rank</strong> and that of the null space the <strong>nullity</strong>. For an $m \times n$ matrix,</p><p>$$\text{rank} + \text{nullity} = n.$$</p><p>Row reduce $A$. A column that holds the first nonzero entry of a row is a <strong>pivot</strong> column, and it adds one to the rank. Every other column adds one direction to the null space.</p>`,
-        figure: { widget: 'linear.null-image', params: { rank: 2 }, controls: ['rank'] }
+        figure: { widget: 'linear.null-image', params: { rank: 2, ring: false }, controls: ['rank'] }
       },
       {
         type: 'check', id: 'budget',
         title: 'Split the budget',
-        question: S`A $5 \times 8$ matrix has rank $3$. Build the equation.`,
+        question: S`A $5 \times 8$ matrix has rank $3$. Complete $\text{rank} + \text{nullity} = n$.`,
         answer: {
           kind: 'slots',
           template: S`$3 +$ ${'{0}'} $=$ ${'{1}'}`,
@@ -682,17 +682,17 @@
       {
         type: 'check', id: 'pendulum',
         title: 'Weigh a pendulum',
-        body: S`At a fixed swing angle, a pendulum's period $t$ may depend on length $\ell$, gravity $g$, and mass $m$. Write each unit as powers of (mass, length, time). That $3 \times 4$ matrix has rank $3$.`,
-        question: 'How many independent dimensionless combinations exist?',
+        body: S`At a fixed swing angle, a pendulum's period $t$ may depend on length $\ell$, gravity $g$, and mass $m$. Give each of the four a column: its unit's powers of mass, length, and time. That $3 \times 4$ matrix has rank $3$.`,
+        question: S`How many independent products of powers of $t$, $\ell$, $g$, and $m$ have no unit?`,
         answer: {
           kind: 'number', accept: [1], tolerance: 0, verify: () => 4 - 3,
           feedback: {
             0: S`The matrix has $4$ columns, one per quantity. Rank $3$ leaves one direction over.`,
-            3: S`$3$ is the rank. The dimensionless products live in the null space.`,
+            3: S`$3$ is the rank. The products without a unit live in the null space.`,
             4: 'Four is the number of quantities. Subtract the rank.'
           }
         },
-        hint: 'A dimensionless product is a vector of exponents that the matrix sends to zero.',
+        hint: 'List the four exponents of a product as a vector. The product has no unit when the matrix sends that vector to zero.',
         reveal: S`Nullity is $4 - 3 = 1$. The combination is $g t^2 / \ell$, and mass cannot appear. So $t = C\sqrt{\ell / g}$ for a constant $C$ that units cannot fix.`
       },
       {
@@ -732,7 +732,7 @@
         body: S`The purple shape is the image of the unit square. Its area starts at $1$. Drag the arrow tips.`,
         figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1 }, controls: [] },
         answer: {
-          kind: 'manipulate', prompt: 'Give the square area 2 without flipping it.',
+          kind: 'manipulate', prompt: 'Give the purple shape area 2 without flipping it.',
           goal: { named: 'area-two' }
         },
         reveal: S`Many shapes work: a long rectangle or a slanted parallelogram. The readout calls their area the determinant.`
@@ -763,8 +763,8 @@
       {
         type: 'check', id: 'sides',
         title: 'Measure a field',
-        body: S`A parallelogram field has sides along $(5,1)$ and $(2,3)$, in hundreds of meters.`,
-        question: 'What is its area in hectares?',
+        body: S`Two sides of a parallelogram field are the arrows $(5,1)$ and $(2,3)$, in units of $100$ meters. A hectare is a square with sides of $100$ meters.`,
+        question: 'What is the area of the field in hectares?',
         answer: {
           kind: 'number', accept: [13], tolerance: 0, verify: () => 5 * 3 - 2 * 1,
           feedback: {
@@ -773,14 +773,13 @@
             7: S`That is $5 \cdot 2 - 1 \cdot 3$. Pair each first entry with the other side's second entry: $5 \cdot 3$ and $2 \cdot 1$.`
           }
         },
-        hint: S`One square of side $100$ m is one hectare.`,
+        hint: S`Put the two arrows into the columns of a matrix.`,
         reveal: S`$\det\begin{pmatrix}5 & 2\\1 & 3\end{pmatrix} = 15 - 2 = 13$.`
       },
       {
         type: 'check', id: 'mirror',
         title: 'Turn the letter over',
-        body: S`Areas can be kept while the plane is turned over.`,
-        question: 'What sign does the determinant take for a mirror image?',
+        body: S`A map can keep every area and still turn the plane over, as a mirror does. Watch the sign of the determinant.`,
         figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1 }, controls: [] },
         answer: {
           kind: 'manipulate', prompt: 'Make the letter F read backward.',
@@ -818,7 +817,7 @@
       {
         type: 'check', id: 'eliminate',
         title: 'Eliminate, then multiply',
-        body: S`Subtract twice row 1 of $\begin{pmatrix}2 & 1\\4 & 5\end{pmatrix}$ from row 2. That is a shear, so the determinant stays.`,
+        body: S`Subtract twice row 1 of $\begin{pmatrix}2 & 1\\4 & 5\end{pmatrix}$ from row 2. That is a shear, so the determinant stays. The first nonzero entry left in each row is its pivot.`,
         question: 'Write the determinant as a product of the pivots.',
         answer: {
           kind: 'slots',
@@ -888,14 +887,14 @@
         body: S`Two measurements: $2$ at $x = 1$ and $1$ at $x = 2$. The line $y = mx$ cannot pass through both. Slide $m$. The shaded squares add up to the squared error.`,
         figure: { widget: 'linear.least-squares', controls: ['m'] },
         answer: { kind: 'manipulate', goal: { named: 'right-angle' }, prompt: 'Make the squared error as small as you can.' },
-        reveal: S`At $m = 0.8$ the squared error is $1.8$, the smallest possible. Now look at “Both measurements in one arrow”. The two misses form one arrow $\mathbf r$, and it meets the line of possible fits at exactly $90^\circ$.`
+        reveal: S`At $m = 0.8$ the squared error is $1.8$, the smallest possible. Now look at “Data as one arrow”. The two misses form one arrow $\mathbf r$, and it meets the line of possible fits at exactly $90^\circ$.`
       },
       {
         type: 'predict', id: 'new-data',
         title: 'Change the data',
-        body: S`The measurements become $1$ at $x = 1$ and $3$ at $x = 2$.`,
-        question: 'Where will the best slope be?',
-        figure: { widget: 'linear.least-squares', params: { m: 0.8 }, controls: [] },
+        body: S`The measurements are now $1$ at $x = 1$ and $3$ at $x = 2$. The line still has the old slope, $0.8$.`,
+        question: 'Which slope fits best now?',
+        figure: { widget: 'linear.least-squares', params: { y1: 1, y2: 3, m: 0.8 }, controls: [] },
         answer: {
           kind: 'choice',
           options: [
@@ -904,13 +903,13 @@
             { text: S`$1.5$`, feedback: S`That passes through the second point exactly and leaves all the error on the first.` }
           ]
         },
-        then: { set: { y1: 1, y2: 3, m: 1.4 }, animate: 'glide' },
+        then: { set: { m: 1.4 }, animate: 'glide' },
         reveal: S`The best fit balances the two misses, weighted by how much $m$ moves each one.`
       },
       {
         type: 'discover', id: 'zero-dot',
         title: 'Make a dot product vanish',
-        body: S`The dot product $\mathbf u \cdot \mathbf v = u_1 v_1 + u_2 v_2$ is a signed shadow length times a length. Drag the arrows.`,
+        body: S`The dot product $\mathbf u \cdot \mathbf v = u_1 v_1 + u_2 v_2$ is the length of $\mathbf u$ times the signed length of the thick purple bar, the shadow of $\mathbf v$. Drag the arrows.`,
         figure: { widget: 'linear.dot-projection', controls: [] },
         answer: {
           kind: 'manipulate', prompt: 'Make the dot product zero.',
@@ -932,7 +931,7 @@
           kind: 'number', accept: [1.3], tolerance: 0.001, verify: () => (4 * 1 + 3 * 3) / (1 * 1 + 3 * 3),
           feedback: {
             13: S`That is $\mathbf a \cdot \mathbf b$. Divide by $\mathbf a \cdot \mathbf a = 10$.`,
-            0.52: S`You divided by $\mathbf b \cdot \mathbf b$. Divide by the length of the line you project onto, $\mathbf a \cdot \mathbf a$.`
+            0.52: S`You divided by $\mathbf b \cdot \mathbf b$. You land on $\mathbf a$, so divide by its squared length, $\mathbf a \cdot \mathbf a$.`
           }
         },
         hint: S`Require $\mathbf a \cdot (\mathbf b - t\mathbf a) = 0$.`,
@@ -1006,8 +1005,7 @@
       {
         type: 'check', id: 'exact',
         title: 'Remove all error',
-        body: S`In “Both measurements in one arrow”, drag the tip of $\mathbf b$ to change the data. Find values that a line $y = mx$ fits exactly, then set $m$.`,
-        question: 'When can the error reach zero?',
+        body: S`In “Data as one arrow”, drag the tip of $\mathbf b$ to change the data. Find values that a line $y = mx$ fits exactly, then set $m$.`,
         figure: { widget: 'linear.least-squares', controls: ['m'] },
         answer: { kind: 'manipulate', goal: { named: 'zero-error' }, prompt: 'Bring the squared error to zero.' },
         reveal: S`The error vanishes exactly when the data vector lies on the line of possible fits, $y_2 = 2y_1$.`
@@ -1050,7 +1048,7 @@
         type: 'discover', id: 'keep-line',
         title: 'Find a line that stays',
         body: S`Here $\mathbf v$ has length $1$ and $A\mathbf v$ is where the matrix sends it. Turn $\mathbf v$.`,
-        figure: { widget: 'linear.eigen-2d', params: { a: 2, b: 1, c: 1, d: 2 , showPlot: false }, controls: ['theta'] },
+        figure: { widget: 'linear.eigen-2d', params: { a: 2, b: 1, c: 1, d: 2, showPlot: false, values: false }, controls: ['theta'] },
         answer: {
           kind: 'manipulate', prompt: S`Put both arrows on one line, with $A\mathbf v$ the longer one.`,
           goal: { any: [{ state: 'theta', near: 45, tolerance: 0.6 }, { state: 'theta', near: -135, tolerance: 0.6 }] }
@@ -1062,7 +1060,7 @@
         title: 'Hunt for another',
         body: S`You have one kept line at $45^\circ$. Another one exists.`,
         question: 'At which angle is it?',
-        figure: { widget: 'linear.eigen-2d', params: { a: 2, b: 1, c: 1, d: 2, theta: 45 , showPlot: false }, controls: [] },
+        figure: { widget: 'linear.eigen-2d', params: { a: 2, b: 1, c: 1, d: 2, theta: 45, showPlot: false, values: false }, controls: [] },
         answer: {
           kind: 'choice',
           options: [
@@ -1097,10 +1095,10 @@
       {
         type: 'discover', id: 'flip-3d',
         title: 'Find a reversed direction',
-        body: S`This matrix swaps $x$ and $y$, and stretches $z$ by $1.4$. Drag $\mathbf v$ around the sphere.`,
+        body: S`This matrix $A$ swaps $x$ and $y$, and stretches $z$ by $1.4$. Drag $\mathbf v$ around the sphere.`,
         figure: { widget: 'lab.eigenvectors', params: { preset: 'swap' }, controls: ['reveal'] },
         answer: {
-          kind: 'manipulate', prompt: S`Find a direction that $A$ points backward.`,
+          kind: 'manipulate', prompt: S`Find a $\mathbf v$ whose image $A\mathbf v$ points exactly backward.`,
           goal: { named: 'reversed' }
         },
         reveal: S`$\mathbf v = (1,-1,0)$ becomes $(-1,1,0) = -\mathbf v$. Swapping flips the difference of $x$ and $y$.`
@@ -1117,15 +1115,15 @@
         type: 'counterexample', id: 'turn',
         title: 'A matrix that keeps nothing',
         claim: 'Every square matrix keeps some real direction.',
-        body: S`$R = \begin{pmatrix}0 & -1\\1 & 0\end{pmatrix}$ turns every arrow by $90^\circ$. Drag $\mathbf v$ and look for a kept line.`,
+        body: S`$A = \begin{pmatrix}0 & -1\\1 & 0\end{pmatrix}$ turns every arrow by $90^\circ$. Drag $\mathbf v$ and look for a kept line.`,
         question: 'Why can no real eigenvalue exist?',
-        figure: { widget: 'linear.eigen-2d', params: { a: 0, b: -1, c: 1, d: 0, theta: 20 , showPlot: false }, controls: [], readout: false },
+        figure: { widget: 'linear.eigen-2d', params: { a: 0, b: -1, c: 1, d: 0, theta: 20, showPlot: false, values: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
             { text: 'No nonzero arrow stays on its own line', correct: true, feedback: S`Every image is perpendicular to its input.` },
-            { text: S`$R$ preserves length, so $\lambda = 1$`, feedback: S`Length is kept, yet the direction changes, so $R\mathbf v \ne \mathbf v$.` },
-            { text: S`$R$ has no inverse`, feedback: S`$\det R = 1$, so it has an inverse: the turn the other way.` }
+            { text: S`$A$ preserves length, so $\lambda = 1$`, feedback: S`Length is kept, yet the direction changes, so $A\mathbf v \ne \mathbf v$.` },
+            { text: S`$A$ has no inverse`, feedback: S`$\det A = 1$, so it has an inverse: the turn the other way.` }
           ]
         },
         drops: 'Real eigenvalues are not guaranteed. The eigenvalues here are complex.',
@@ -1139,7 +1137,7 @@
           { tex: S`(A - \lambda I)\mathbf v = \mathbf 0`, why: S`Move $\lambda\mathbf v$ to the left. $I$ lets us factor out $\mathbf v$.` },
           { ask: 'What must be true of a matrix that sends a nonzero vector to zero?', tex: S`\det(A - \lambda I) = 0`, why: 'It loses a direction, so it flattens area.' },
           { tex: S`\lambda^2 - (a + d)\lambda + (ad - bc) = 0`, why: S`Expand for $A$ with rows $(a,b)$ and $(c,d)$.` },
-          { text: 'The sum of the eigenvalues is the trace and their product is the determinant.', why: 'Compare with the two roots of a quadratic.' }
+          { text: S`The eigenvalues add up to $a + d$, called the <strong>trace</strong>. Their product is the determinant $ad - bc$.`, why: 'Compare with the two roots of a quadratic.' }
         ]
       },
       {
@@ -1162,9 +1160,9 @@
       {
         type: 'predict', id: 'many-steps',
         title: 'Apply it many times',
-        body: S`This matrix stretches one line by $1.1$ and another by $0.6$. The arrow will be multiplied $14$ times.`,
-        question: 'Where will it point?',
-        figure: { widget: 'linear.power-iteration', params: { n: 1 }, controls: [] },
+        body: S`This matrix stretches one line by $1.1$ and another by $0.6$. The blue arrow $A\mathbf x$ is one step from the start $\mathbf x$. It is about to take $13$ more.`,
+        question: 'Where will the blue arrow point?',
+        figure: { widget: 'linear.power-iteration', params: { n: 1 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -1179,7 +1177,7 @@
       {
         type: 'check', id: 'springs',
         title: 'Two coupled masses',
-        body: S`Two equal masses sit between walls, joined by three equal springs. They obey $\ddot{\mathbf x} = -\omega_0^2 K \mathbf x$ with $K = \begin{pmatrix}2 & -1\\-1 & 2\end{pmatrix}$. Each eigenvalue of $K$ gives $\omega^2 / \omega_0^2$.`,
+        body: S`Two equal masses sit between walls, joined by three equal springs. They obey $\ddot{\mathbf x} = -\omega_0^2 K \mathbf x$ with $K = \begin{pmatrix}2 & -1\\-1 & 2\end{pmatrix}$. Each eigenvalue of $K$ equals $\omega^2 / \omega_0^2$ for one frequency $\omega$ of the pair.`,
         question: 'The faster frequency is how many times the slower one?',
         answer: { kind: 'estimate', min: 1, max: 4, step: 0.01, value: 1.73, tolerance: 0.15, unit: '×', verify: () => Math.sqrt((2 + 1) / (2 - 1)) },
         hint: 'Try the two masses moving together, then moving opposite.',
@@ -1215,16 +1213,16 @@
         type: 'discover', id: 'three-moves',
         title: 'Take a circle apart',
         body: S`A matrix is about to reshape this circle in three moves. Step through them.`,
-        figure: { widget: 'linear.svd-2d', controls: ['stage'] },
+        figure: { widget: 'linear.svd-2d', params: { names: false }, controls: ['stage'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'finish' }, prompt: 'Reach the last move.' },
         reveal: S`Turn, stretch along the axes, turn again. The two arrows stay perpendicular all the way.`
       },
       {
         type: 'predict', id: 'collapse',
         title: 'Remove one stretch',
-        body: S`The second stretch factor is about to drop to $0$.`,
+        body: S`The red arrow was stretched by $2.5$ and the teal arrow by $1$. The teal factor is about to drop to $0$.`,
         question: 'What will the ellipse become?',
-        figure: { widget: 'linear.svd-2d', params: { stage: 3 }, controls: [] },
+        figure: { widget: 'linear.svd-2d', params: { stage: 3, names: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -1245,8 +1243,7 @@
       {
         type: 'check', id: 'keep-area',
         title: 'Keep the area',
-        body: S`At the stretch stage, the knobs set $\sigma_1$ and $\sigma_2$. The area factor is $\sigma_1\sigma_2$.`,
-        question: 'Can a shape change keep the area?',
+        body: S`At the stretch stage, the knobs set $\sigma_1$ and $\sigma_2$. The area factor is $\sigma_1\sigma_2$. A new shape can still have the old area.`,
         figure: { widget: 'linear.svd-2d', params: { stage: 2 }, controls: ['stage'] },
         answer: {
           kind: 'manipulate', prompt: 'Make a long ellipse with the area of the circle.',
@@ -1322,7 +1319,7 @@
       {
         type: 'check', id: 'recipe',
         title: 'Compute one by hand',
-        question: 'Put the steps in order.',
+        question: S`Put the steps for finding $U$, $\Sigma$, and $V$ in order.`,
         answer: {
           kind: 'order',
           items: [
@@ -1343,7 +1340,7 @@
         type: 'check', id: 'compress',
         title: 'Shrink an image',
         body: S`A $100 \times 100$ grayscale image is stored as $10\,000$ numbers. Keep the $5$ largest $\sigma_i$ with their $\mathbf u_i$ and $\mathbf v_i$.`,
-        question: 'About what percent of the numbers remain?',
+        question: 'How many numbers do you store now, as a percent of the original count?',
         answer: { kind: 'estimate', min: 0, max: 60, step: 1, value: 10, tolerance: 3, unit: '%', verify: () => Math.round(100 * 5 * (100 + 100 + 1) / 10000) },
         reveal: S`Each term stores $201$ numbers, so $5$ terms store $1005$: about $10\%$. No matrix of rank $5$ or less has a smaller squared error. How good it looks depends on how fast the $\sigma_i$ fall.`
       },

@@ -5,6 +5,13 @@
   const S = String.raw;
   const register = (topicId, spec) => window.LessonLibrary.register('quant-ml-risk', topicId, spec);
 
+  /* A still drawing that names the parts of an order book. One step of USD 0.01 is 32 wide. */
+  const word = (x, y, text, color = 'fig-ink') => `<text x="${x}" y="${y}" text-anchor="middle" fill="var(--${color})" stroke="none">${text}</text>`;
+  const bar = (x, height, color) => `<path d="M${x - 9} 130v${-height}h18v${height}Z" fill="var(--${color})" stroke="none"/>`;
+  const bookNames = {
+    html: `<svg viewBox="0 0 320 176" role="img" aria-label="An order book. Waiting buyers stand on the left, and the highest price among them, the bid, is 99.98. Waiting sellers stand on the right, and the lowest price among them, the offer, is 100.02. The mid price, 100.00, is halfway. The spread is the gap from bid to offer." style="display:block;width:100%;max-width:440px;height:auto;margin:0 auto" fill="none" stroke="var(--fig-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" font-size="15" font-weight="600">${[36, 48, 60].map((h, i) => bar(96 - 32 * i, h, i ? 'cobalt-soft' : 'cobalt') + bar(224 + 32 * i, h, i ? 'persimmon-soft' : 'persimmon')).join('')}<path d="M14 130H306"/><path d="M160 68V130" stroke-dasharray="2 6"/><path d="M96 80V68H224V80" stroke-width="2"/>${word(52, 40, 'buyers', 'cobalt')}${word(268, 40, 'sellers', 'persimmon')}${word(160, 58, 'spread')}${word(96, 148, 'bid')}${word(160, 148, 'mid price')}${word(224, 148, 'offer')}${word(96, 167, '99.98')}${word(160, 167, '100.00')}${word(224, 167, '100.02')}</svg>`
+  };
+
   register('kelly-sharpe-drawdowns', {
     objective: S`Choose a stake by long-run growth, and say what a Sharpe ratio and a drawdown each leave out.`,
     minutes: 9,
@@ -112,9 +119,9 @@
       {
         type: 'discover', id: 'bunch',
         title: 'Reorder the same weeks',
-        body: S`These weekly returns have a yearly Sharpe ratio of $1$: weekly mean over weekly standard deviation, times $\sqrt{52}$, at a zero risk-free rate. Bunching only reorders them.`,
+        body: S`These weekly returns have a yearly Sharpe ratio of $1$: weekly mean over weekly standard deviation, times $\sqrt{52}$. The risk-free rate, what a safe deposit earns, is taken as zero. A drawdown is a fall from the last peak. Bunching only reorders the weeks.`,
         figure: { widget: 'fin.drawdown', params: {}, controls: ['bunch'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'deeper' }, prompt: 'Make the deepest fall from a peak twice as deep.' },
+        answer: { kind: 'manipulate', goal: { named: 'deeper' }, prompt: 'Double the deepest drawdown, from 16.5% to 33% or more.' },
         reveal: S`The final value and this Sharpe ratio do not move, because neither looks at the order. The drawdown does. The factor $\sqrt{52}$ assumes uncorrelated weeks, and bunched weeks break that assumption.`
       },
       {
@@ -179,8 +186,8 @@
       {
         type: 'predict', id: 'cancel',
         title: 'Cancel the market',
-        body: S`This holding moves one for one with the market, plus noise of its own. Selling the market short offsets market moves.`,
-        question: S`Short one full unit. What standard deviation of monthly returns remains?`,
+        body: S`This holding moves one for one with the market, plus noise of its own. Selling the market short gains what the market loses.`,
+        question: S`Add one full unit short. What standard deviation of monthly returns remains?`,
         figure: { widget: 'fin.factor-fit', params: { beta: 1, market: 4, noise: 3, hedge: 0 }, controls: [], readout: true },
         then: { set: { hedge: 1 }, animate: 'glide' },
         answer: {
@@ -191,19 +198,19 @@
             { text: S`$1$%, the total minus the market`, feedback: S`Total risk was $5$% and the market part $4$%. Risks of unrelated parts do not subtract like lengths on one line.` }
           ]
         },
-        reveal: S`A hedge can cancel only what the two positions share. The $3$% of own risk stays, so market-neutral differs from riskless.`
+        reveal: S`The short position is a hedge. It can cancel only what the two positions share. The $3$% of own risk stays, so market-neutral differs from riskless.`
       },
       {
         type: 'idea', id: 'model',
         title: 'Two unrelated parts',
-        body: S`Write a holding's excess return as $R = \alpha + \beta F_m + \varepsilon$. $F_m$ is the market factor, $\beta$ the sensitivity to it, and $\varepsilon$ the own part, uncorrelated with $F_m$. Their risks are the legs of a right triangle.`,
+        body: S`Write a holding's excess return, what it earns beyond a safe deposit, as $R = \alpha + \beta F_m + \varepsilon$. $\alpha$ is a constant, $F_m$ the market factor, $\beta$ the sensitivity to it, and $\varepsilon$ the own part, uncorrelated with $F_m$. Their risks are the legs of a right triangle.`,
         figure: { widget: 'fin.factor-fit', params: { beta: 1, market: 4, noise: 3 }, controls: [], readout: false }
       },
       {
         type: 'check', id: 'add-risks',
         title: 'Add the legs',
-        body: S`A holding has $\beta = 0.5$. Monthly market volatility is $4$%, and its own volatility is $1.5$%.`,
-        question: S`What is its total monthly volatility, in percent?`,
+        body: S`Volatility is the standard deviation of returns. Per month, the market has volatility $4$%. A holding has $\beta = 0.5$, and its own part $\varepsilon$ has volatility $1.5$%.`,
+        question: S`What is the holding's total monthly volatility, in percent?`,
         answer: {
           kind: 'number', accept: [2.5], tolerance: 0.01, unit: '%', verify: () => Math.sqrt((0.5 * 4) ** 2 + 1.5 ** 2),
           feedback: {
@@ -283,7 +290,7 @@
           options: [
             { text: S`It rises from about $4.5$% to $14$%`, correct: true, feedback: S`The variance is $200(1-\rho)$ in percent squared: $20$ at $\rho = 0.9$ and $200$ at $\rho = 0$.` },
             { text: S`It stays, as each volatility is unchanged`, feedback: S`Portfolio variance has a cross term $2b_1b_2\rho\sigma_1\sigma_2$. It changes with $\rho$.` },
-            { text: S`It falls, as the factors are now separate`, feedback: S`Here the positive correlation was doing the cancelling. Without it the two variances add.` }
+            { text: S`It falls, as the factors are now separate`, feedback: S`Here the positive correlation was doing the canceling. Without it the two variances add.` }
           ]
         },
         reveal: S`With exposures $+1$ and $-1$, the offset depends on the two factors moving together. Correlations measured in one period can change sharply in another.`,
@@ -333,13 +340,19 @@
         title: 'Walk the book',
         body: S`Each bar is a queue of shares at one price. A buy takes the cheapest sellers first. Change the order size.`,
         figure: { widget: 'fin.order-book', params: { ahead: false }, controls: ['size'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'touch' }, prompt: S`Send the largest buy that pays only the best offer.` },
-        reveal: S`Only the first queue trades at the best offer. Its cost against the mid price is $2$ basis points, half the spread of $4$. One basis point is $0.01$%.`
+        answer: { kind: 'manipulate', goal: { named: 'touch' }, prompt: S`Send the largest buy that uses only one price step.` },
+        reveal: S`Only the first queue of sellers trades at the lowest price, $100.02$. A larger order pays more, because it has to walk to the next queues.`
+      },
+      {
+        type: 'idea', id: 'names',
+        title: 'Names in the book',
+        body: S`The <strong>bid</strong> is the highest price a waiting buyer will pay. The <strong>offer</strong> is the lowest price a waiting seller will take. The <strong>mid price</strong> lies halfway. The <strong>spread</strong> is the gap: here $4$ <strong>basis points</strong> (bp), each $0.01$%.`,
+        figure: bookNames
       },
       {
         type: 'predict', id: 'wider',
         title: 'A wider spread',
-        body: S`This buy of $1200$ shares costs $4.3$ basis points per share against the mid price. The spread now widens from $4$ to $10$.`,
+        body: S`This buy of $1200$ shares costs $4.3$ basis points per share against the mid price. The spread now widens from $4$ to $10$ basis points.`,
         question: 'What is the cost per share then?',
         figure: { widget: 'fin.order-book', params: { size: 1200, ahead: false }, controls: [], readout: true },
         then: { set: { spread: 10, ahead: true }, animate: 'glide' },
@@ -365,14 +378,14 @@
             0.04: S`That is in percent. A basis point is one hundredth of a percent.`
           }
         },
-        reveal: S`$0.02 / 50 = 0.0004$, or $4$ basis points. A backtest that fills every trade at the mid price leaves this out.`
+        reveal: S`$0.02 / 50 = 0.0004$, or $4$ basis points. A backtest scores a strategy on past prices. One that trades at the mid price leaves this cost out.`
       },
       {
         type: 'define', id: 'root-law',
         title: 'The square-root law',
         term: 'One-way execution cost',
         symbol: S`$c(Q) = s + \eta\sigma\sqrt{Q/V}$`,
-        statement: S`An empirical rule, fitted to trade records. Cost as a fraction of value is the relative half-spread $s$, plus impact that grows with the square root of order size $Q$ over daily volume $V$. $\sigma$ is daily volatility and $\eta$ a fitted constant.`,
+        statement: S`An empirical rule, fitted to trade records. Cost as a fraction of value is the relative half-spread $s$, plus impact: the price move that your own order causes. Impact grows with the square root of order size $Q$ over daily volume $V$. $\sigma$ is daily volatility and $\eta$ a fitted constant.`,
         hypotheses: [
           S`$Q$ is a small part of $V$.`,
           S`The order is worked over hours, as many small trades.`,
@@ -391,7 +404,7 @@
       {
         type: 'discover', id: 'horizon',
         title: 'Fast or slow',
-        body: S`Trading faster raises impact. Trading slower leaves shares exposed to price moves. Change the hours and watch the total $J$.`,
+        body: S`Trading faster raises impact. Trading slower leaves shares exposed to price moves. The horizon $\tau$ is the number of hours you take. Change it and watch the total cost $J$.`,
         figure: { widget: 'fin.execution', params: { ahead: false }, controls: ['horizon'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'best' }, prompt: 'Find the horizon with the least total cost.' },
         reveal: S`The total is least at $4$ hours, where the two costs are equal in this model. Faster adds more impact than it saves in risk, and slower does the reverse.`
@@ -428,8 +441,8 @@
         type: 'counterexample', id: 'adverse',
         title: 'Earning the spread?',
         claim: S`A resting buy order at the bid earns half the spread whenever it fills.`,
-        body: S`You bid USD $99.99$ with the mid price at USD $100.00$. After a fill, the mid drops to $99.96$ with chance $0.6$, and stays with chance $0.4$.`,
-        question: S`Marked at the new mid, what is your mean gain per share, in cents?`,
+        body: S`Your order waits in the book at a bid of USD $99.99$, with the mid price at USD $100.00$. It fills when a seller accepts it. The mid price then drops to $99.96$ with chance $0.6$, and stays with chance $0.4$.`,
+        question: S`Valued at the new mid price, what is your mean gain per share, in cents?`,
         answer: {
           kind: 'number', accept: [-1.4], tolerance: 0.01, unit: 'cents', verify: () => 0.6 * (9996 - 9999) + 0.4 * (10000 - 9999),
           feedback: {
@@ -473,8 +486,8 @@
       {
         type: 'predict', id: 'shuffle',
         title: 'Shuffle the test days',
-        body: S`Row $t$ has a label that reads prices from day $t$ to day $t+5$. One block of $10$ rows is held out. $10$ training labels share days with it.`,
-        question: 'Hold out 10 random rows instead. How many training labels then overlap?',
+        body: S`A model learns to predict each row's label. The label of row $t$ reads prices from day $t$ to day $t+5$. The yellow block is held out for testing, and $10$ training labels share days with it.`,
+        question: 'Hold out 10 random rows instead. How many training labels then share days with them?',
         figure: { widget: 'fin.purged-split', params: {}, controls: [], readout: true },
         then: { set: { split: 'random' }, animate: 'glide' },
         answer: {
@@ -542,7 +555,7 @@
       {
         type: 'discover', id: 'star',
         title: 'Search for a star',
-        body: S`Each of these simulated strategies has a true Sharpe ratio of $0$. Try more of them, and keep only the best backtest.`,
+        body: S`A backtest scores a strategy on past data. The live years come after it. Each of these simulated strategies has a true Sharpe ratio of $0$. Try more of them, and keep only the best backtest.`,
         figure: { widget: 'fin.overfit', params: {}, controls: ['trials'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'mirage' }, prompt: 'Find a winner with a Sharpe ratio above 1.5 in the backtest and below 0.5 live.' },
         reveal: S`Searching raises the best backtest, by luck alone. The live years give the winner a fresh draw, with no memory of why it won.`

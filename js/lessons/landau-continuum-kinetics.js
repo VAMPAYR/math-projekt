@@ -83,7 +83,7 @@
           path('M12 18H308M12 78H308') + arrow(232, 48, 300, 48) + word(264, 38, '2 m/s') + word(142, 53, '1 s of water') + span(90, 94, 206, 94) + word(56, 99, '2 m') + word(262, 99, '0.003 m²')),
         title: 'Count kilograms per second',
         body: S`Water, $1000\ \mathrm{kg/m^3}$, moves at $2$ m/s along a pipe of cross section $0.003\ \mathrm{m^2}$.`,
-        question: 'What mass crosses it each second?',
+        question: 'What mass leaves the pipe per second?',
         answer: {
           kind: 'number', accept: [6], tolerance: 0, unit: 'kg/s', verify: () => 1000 * 2 * 0.003,
           feedback: {
@@ -379,7 +379,7 @@
       {
         type: 'discover', id: 'free-cut',
         title: 'Find a cut with no force',
-        body: S`The block is pulled along one axis. Drag the direction of the cut.`,
+        body: S`The block is pulled along one axis. Drag $\mathbf n$, which points straight out of the yellow cut.`,
         figure: { widget: 'lab.stress-cube', params: { load: 'pull' }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'free' }, prompt: 'Find a cut that feels no force at all.' },
         reveal: S`A cut that runs along the pull carries nothing. No material needs to pull across it.`
@@ -444,6 +444,7 @@
       {
         type: 'check', id: 'invariants',
         title: 'Turn the axes, not the body',
+        body: S`A symmetric tensor in the plane, such as stress, has three components: $T_{11}$, $T_{22}$, and $T_{12}$. The slider turns the axes $\mathbf e_1$ and $\mathbf e_2$.`,
         question: 'Which stay the same at every angle?',
         figure: { widget: 'field.tensor-rotate', params: { a: 6, b: 2, c: 3 }, controls: ['angle'], readout: false },
         answer: {
@@ -734,7 +735,7 @@
           word(28, 74, '10⁻⁶', 'fig-ink', 14) + word(125, 76, '1', 'fig-ink', 14) + [[195, 188, 'fish'], [238.6, 237, 'swimmer'], [287.8, 292, 'ship']].map(([x, t, name]) => path(`M${x} 42L${t} 84`, edge('persimmon'), 'stroke-width="2"') + spot(x, 42, 5.5, solid('persimmon')) + word(t, 99, name, 'fig-ink', 14)).join(''), 106),
         title: 'Swim as a bacterium',
         body: S`A bacterium $2\ \mathrm{\mu m}$ long swims at $30\ \mathrm{\mu m/s}$ in water. Take $\rho = 1000\ \mathrm{kg/m^3}$ and $\eta = 10^{-3}$ Pa·s.`,
-        question: S`Where on the ruler does it belong?`,
+        question: S`What is its Reynolds number, its place on the ruler?`,
         answer: {
           kind: 'choice',
           options: [
@@ -919,7 +920,7 @@
           path('M50 10H270V80H50Z', 'fill:var(--teal-soft);stroke:none') + hatch(30, 6, 20, 78) + hatch(270, 6, 20, 78) + path('M50 6V84M270 6V84', '', 'stroke-width="4"') + [105, 160, 215].map(x => span(x, 22, x, 68, 'persimmon')).join('') + span(54, 97, 128, 97) + span(192, 97, 266, 97) + word(160, 102, '2 m'), 108),
         title: 'Fit waves in a slab',
         body: S`A steel layer $2$ m thick is clamped on both faces, so they cannot move. Shear waves with $c_T = 3100$ m/s cross it straight from face to face.`,
-        question: 'What is the lowest frequency, in Hz?',
+        question: 'What is the lowest frequency of a standing shear wave in the layer, in Hz?',
         answer: {
           kind: 'number', accept: [775], tolerance: 1, unit: 'Hz', verify: () => 3100 / (2 * 2),
           feedback: {
@@ -985,7 +986,7 @@
         type: 'discover', id: 'forget',
         title: 'Let the discs forget',
         body: S`All discs start at one speed. Let them collide. The curve named "Excess of H" measures how far the speeds are from equilibrium.`,
-        figure: { widget: 'stat.gas-relax', params: { start: 'one' }, controls: ['t'], readout: false },
+        figure: { widget: 'stat.gas-relax', params: { start: 'one' }, controls: ['t'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'relax' }, prompt: 'Run until the excess of H is below 0.15.' },
         reveal: S`Collisions share out the speeds, yet the mean square speed, and so the energy, never changes. Relaxation loses memory while conserving some totals.`
       },
@@ -1123,9 +1124,9 @@
       {
         type: 'discover', id: 'slices',
         title: 'Build a flow from pushes',
-        body: S`Liquid flows between two flat plates, seen here as the two ends of the graph. Height is speed. Each arrow is pressure pushing one slice of liquid.`,
+        body: S`Liquid flows between two flat plates, seen here as the two ends of the graph. Height is speed. Each red arrow is pressure pushing one slice of liquid. The figure calls it a point load.`,
         figure: { widget: 'field.green-response', params: { load: 'uniform', n: 3 }, controls: ['n'], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'smooth' }, prompt: 'Use enough pushes to match the smooth curve within 1%.' },
+        answer: { kind: 'manipulate', goal: { named: 'smooth' }, prompt: 'Use enough point loads to bring the gap to the smooth load below 1%.' },
         reveal: S`A pressure spread evenly gives a parabola, zero at both walls. A round pipe has the same kind of profile, with one difference in the factor.`
       },
       {

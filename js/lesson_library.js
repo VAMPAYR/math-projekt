@@ -422,6 +422,7 @@
       }
       if (a.kind === 'manipulate') {
         text(a.prompt, `${spot}.prompt`, LIMITS.prompt);
+        if (card.title && card.question) add(spot, 'a figure task says what to do in answer.prompt; a question beside it cannot be answered');
         if (!card.figure || !card.figure.widget) add(spot, 'manipulate needs a widget figure on the card');
         else if (card.figure.locked === true) add(spot, 'the figure is locked, so the goal cannot be reached');
         goal(a.goal, `${spot}.goal`, def);

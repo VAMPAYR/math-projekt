@@ -572,3 +572,16 @@ test('the field solves the equation of Laplace, meets the boundary, and loses hi
   /* Outside, mode 1 falls as the square of the distance: a quarter at twice the radius. */
   near(F.reach(1, 2), 0.25, 1e-12);
 });
+
+test('a figure can keep its answer back, and reads out the ratio that a task names', () => {
+  const tell = (id, patch) => MathWidgets.get(id).describe(state(id, patch));
+  assert.match(tell('field.saddle', { mode: 'end', rate: 8 }), /smallest with 8 terms/);
+  assert.doesNotMatch(tell('field.saddle', { mode: 'end', rate: 8, mark: false }), /smallest/);
+  assert.equal(state('field.laplace-poles').sides, true);
+  const rows = patch => { const s = state('field.sphere-modes', patch); return Array.from(MathWidgets.get('field.sphere-modes').readout).filter(r => !r.show || r.show(s)).map(r => [r.label, r.value(s)]); };
+  assert.deepEqual(rows({}).map(r => r[0]), ['Radius', 'Kept by mode', 'Missing']);
+  /* On the sphere the ratio is 0.875 / 1.5, and inside it falls with the square of the radius. */
+  assert.deepEqual(rows({ compare: true, r: 1 })[1], ['Mode 3 against mode 1', '58.3%']);
+  assert.deepEqual(rows({ compare: true, r: 0.2 })[1], ['Mode 3 against mode 1', '2.3%']);
+  assert.match(tell('field.sphere-modes', { compare: true, r: 0.2 }), /Mode 3 has 2\.3 percent of the size of mode 1/);
+});

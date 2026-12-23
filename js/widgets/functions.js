@@ -490,7 +490,7 @@
   });
 
   /* ---------- Rational functions from their factors ---------- */
-  /* Cancels common factors. A cancelled pole leaves a hole unless another copy of it stays. */
+  /* Cancels common factors. A canceled pole leaves a hole unless another copy of it stays. */
   function reduceFactors(zeros, poles) {
     const top = zeros.slice();
     const bottom = [];
@@ -570,7 +570,7 @@
       fig.curve((x, s) => rational(s).f(x), { hue: 'cobalt', width: 3.5, key: true });
       fig.dots(s => { const r = rational(s); return r.holes.map(x => ({ x, y: r.f(x) })); }, { hue: 'cobalt', r: 7, fill: 'paper', stroke: 'hue', width: 3 });
       fig.label(s => { const r = rational(s); return r.holes.length ? [r.holes[0], r.f(r.holes[0])] : [NaN, NaN]; }, 'hole', { text: true, size: 'sm', prefer: 'ne', r: 13, priority: 3 });
-      RATIO_P.forEach((key, i) => fig.handle({ x: key, y: poleY, axis: 'x', snap: 0.5, hue: 'persimmon', name: `Pole ${i + 1}`, show: s => i < s.poles, valueText: s => `${say(s[key])}${cancelled(s, key) ? ', cancelled' : ''}` }));
+      RATIO_P.forEach((key, i) => fig.handle({ x: key, y: poleY, axis: 'x', snap: 0.5, hue: 'persimmon', name: `Pole ${i + 1}`, show: s => i < s.poles, valueText: s => `${say(s[key])}${cancelled(s, key) ? ', canceled' : ''}` }));
       RATIO_Z.forEach((key, i) => fig.handle({ x: key, y: 0, axis: 'x', snap: 0.5, hue: 'cobalt', name: `Zero ${i + 1}`, show: s => i < s.zeros, valueText: s => say(s[key]) }));
     }
   });
@@ -583,7 +583,8 @@
     params: {
       b: { default: 2, min: 1.2, max: 4, step: 0.02, label: 'Base b' },
       x: { default: 0.8, min: -2.5, max: 4, step: 0.05, label: 'Position x' },
-      mode: { default: 'slope', options: ['slope', 'inverse'], label: 'Picture' }
+      mode: { default: 'slope', options: ['slope', 'inverse'], label: 'Picture' },
+      partner: { default: true, label: 'Show the logarithm beside the power' }
     },
     view: { x: [-3.2, 4.8], y: [-2.6, 4.8] }, equal: true,
     derive(s) {
@@ -600,10 +601,11 @@
       { label: 'Slope', value: s => say(s.slope, 2), hue: 'persimmon', show: s => s.mode === 'slope' },
       { label: 'Slope ÷ height', value: s => say(s.ratio, 3), show: s => s.mode === 'slope' },
       { label: 'Power', value: s => `$${num(s.b)}^{${num(s.px)}} = ${num(s.height)}$`, hue: 'cobalt', show: s => s.mode === 'inverse' },
-      { label: 'Logarithm', value: s => `$\\log_{${num(s.b)}} ${num(s.height)} = ${num(s.px)}$`, hue: 'persimmon', show: s => s.mode === 'inverse' }
+      { label: 'Logarithm', value: s => `$\\log_{${num(s.b)}} ${num(s.height)} = ${num(s.px)}$`, hue: 'persimmon', show: s => s.mode === 'inverse' && s.partner }
     ],
     describe: s => (s.mode === 'slope'
       ? `The curve y = ${say(s.b)} to the x. At x = ${say(s.px)} the height is ${say(s.height)} and the tangent has slope ${say(s.slope)}. Slope divided by height is ${say(s.ratio, 3)} at every point.`
+      : !s.partner ? `The curve y = ${say(s.b)} to the x. At x = ${say(s.px)} the height is ${say(s.height)}.`
       : `The curve y = ${say(s.b)} to the x and its mirror image, the logarithm with base ${say(s.b)}. The point (${say(s.px)}, ${say(s.height)}) reflects to (${say(s.height)}, ${say(s.px)}).`),
     goals: {
       'natural-base': { solution: { b: 2.72 }, prompt: 'Find the base for which the slope equals the height at every point.', goal: { state: 'ratio', near: 1, tolerance: 0.0081 } },
@@ -612,7 +614,7 @@
     },
     build(fig) {
       const slope = s => s.mode === 'slope';
-      const log = s => !slope(s);
+      const log = s => !slope(s) && s.partner;
       const equal = s => near(s.ratio, 1, 0.0081);
       fig.grid();
       fig.axes();
@@ -620,7 +622,7 @@
       fig.parametric((t, s) => [Math.pow(s.b, t), t], [-3.5, 5], { hue: 'persimmon', width: 3.5, show: log, key: true });
       fig.label(s => { const t = 4.1; return [t, Math.log(t) / Math.log(s.b)]; }, 'y = \\log_b x', { hue: 'persimmon', prefer: 's', show: log });
       fig.curve((x, s) => Math.pow(s.b, x), { hue: 'cobalt', width: 3.5, key: true });
-      fig.label(s => [-2.2, Math.pow(s.b, -2.2)], 'y = b^x', { hue: 'cobalt', prefer: 'n' });
+      fig.label(s => [-2.2, Math.pow(s.b, -2.2)], s => (s.partner ? 'y = b^x' : `y = ${num(s.b)}^x`), { hue: 'cobalt', prefer: 'n' });
       /* Height beside the rise of the tangent over a run of one. */
       const run = s => [s.px + 1, s.height];
       const rise = s => [s.px + 1, s.height + s.slope];
@@ -760,7 +762,9 @@
       diff: { default: 4, min: 1, max: 6, step: 0.5, label: 'Difference of distances (hyperbola)' },
       c: { default: 3, min: 0, max: 5, step: 0.1, label: 'Distance from center to focus' },
       p: { default: 1, min: 0.4, max: 2, step: 0.1, label: 'Distance from vertex to focus (parabola)' },
-      t: { default: 0.6, min: 0, max: TAU, label: 'Position of the point' }
+      t: { default: 0.6, min: 0, max: TAU, label: 'Position of the point' },
+      parts: { default: 'none', options: ['none', 'named', 'ask'], label: 'Named lengths from the center; ask puts a question mark on one of them' },
+      unit: { default: 1, min: 0.1, max: 100, label: 'Real length of one unit of the picture' }
     },
     view: { x: [-6, 6], y: [-6.15, 4.2] }, equal: true, maxHeight: 460,
     derive: conic,
@@ -771,14 +775,14 @@
       { type: 'play', key: 't', label: 'Trace', loop: true, duration: 9000 }
     ],
     readout: [
-      { label: 'Distances', value: s => (s.kind === 'ellipse' ? `$${s.d1.toFixed(2)} + ${s.d2.toFixed(2)} = ${num(s.d1 + s.d2)}$` : s.kind === 'parabola' ? `$${s.d1.toFixed(2)} = ${s.d2.toFixed(2)}$` : `$|${s.d1.toFixed(2)} - ${s.d2.toFixed(2)}| = ${num(Math.abs(s.d1 - s.d2))}$`) },
+      { label: 'Distances', value: s => { const [d1, d2] = [s.d1 * s.unit, s.d2 * s.unit]; return s.kind === 'ellipse' ? `$${d1.toFixed(2)} + ${d2.toFixed(2)} = ${num(d1 + d2)}$` : s.kind === 'parabola' ? `$${d1.toFixed(2)} = ${d2.toFixed(2)}$` : `$|${d1.toFixed(2)} - ${d2.toFixed(2)}| = ${num(Math.abs(d1 - d2))}$`; } },
       { label: 'Eccentricity', value: s => say(s.e, 2) }
     ],
     describe: s => (s.kind === 'parabola'
-      ? `A parabola with its focus ${say(s.p)} above the vertex. The point is ${say(s.d1)} from the focus and ${say(s.d2)} from the directrix, so the two distances are equal.`
+      ? `A parabola with its focus ${say(s.p * s.unit)} above the vertex. The point is ${say(s.d1 * s.unit)} from the focus and ${say(s.d2 * s.unit)} from the directrix, so the two distances are equal.`
       : s.kind === 'ellipse'
-        ? `An ellipse with foci ${say(s.half)} from its center. The distances from the point to the foci are ${say(s.d1)} and ${say(s.d2)}. They add up to ${say(s.sum)} for every point of the curve.`
-        : `A hyperbola with foci ${say(s.half)} from its center. The distances from the point to the foci are ${say(s.d1)} and ${say(s.d2)}. They differ by ${say(2 * s.a)} for every point of the curve.`),
+        ? `An ellipse with foci ${say(s.half * s.unit)} from its center. The distances from the point to the foci are ${say(s.d1 * s.unit)} and ${say(s.d2 * s.unit)}. They add up to ${say(s.sum * s.unit)} for every point of the curve.${{ named: ' The line from the center to the top is named b, from the center to a focus c, and from a focus to the top a.', ask: ' A question mark stands beside the line from the center to the top.' }[s.parts] || ''}`
+        : `A hyperbola with foci ${say(s.half * s.unit)} from its center. The distances from the point to the foci are ${say(s.d1 * s.unit)} and ${say(s.d2 * s.unit)}. They differ by ${say(2 * s.a * s.unit)} for every point of the curve.${{ named: ' The line from the center to a vertex is named a.', ask: ' A question mark stands beside the line from the center to a vertex.' }[s.parts] || ''}`),
     goals: {
       circle: { solution: { kind: 'ellipse', c: 0 }, prompt: 'Move the foci until the ellipse becomes a circle.', check: s => s.kind === 'ellipse' && s.half < 0.06 },
       'equal-strings': { solution: s => ({ kind: 'ellipse', c: s.c >= 1 ? s.c : 3, t: PI / 2 }), prompt: 'On the ellipse, find a point equally far from both foci.', check: s => s.kind === 'ellipse' && s.half > 0.5 && Math.abs(s.d1 - s.d2) < 0.15 },
@@ -802,18 +806,34 @@
       fig.angle(P, F2, s => [s.px + (s.px > 0 ? -1 : 1), VERTEX - s.p], { r: 13, hue: 'persimmon', show: parabola });
       fig.point(F1, { hue: 'cobalt', r: 7, show: two });
 
+      /* Lengths from the center: up to the top and out to a focus on an ellipse, out to a vertex on a hyperbola. */
+      const parts = (kind, mode) => s => s.kind === kind && (mode ? s.parts === mode : s.parts !== 'none');
+      const named = parts('ellipse', 'named');
+      fig.segment([0, 0], s => [0, s.b || 0], { hue: 'iris', width: 4, show: parts('ellipse') });
+      fig.label(s => [0, (s.b || 0) / 2], s => (s.parts === 'ask' ? '?' : 'b'), { hue: 'iris', prefer: 'w', r: 7, priority: 3, show: parts('ellipse') });
+      fig.segment([0, 0], F2, { hue: 'teal', width: 4, show: named });
+      fig.label(s => [s.half / 2, 0], 'c', { hue: 'teal', prefer: 's', r: 7, priority: 3, show: named });
+      fig.label(s => [s.half / 2, (s.b || 0) / 2], 'a', { hue: 'persimmon', prefer: 'ne', r: 7, priority: 3, show: s => named(s) && Math.abs(s.px) < 0.02 && s.py > 0 });
+      fig.measure(s => [s.half, 0], s => [-s.half, 0], s => num(2 * s.half * s.unit), { offset: 22, show: parts('ellipse', 'ask') });
+      fig.segment([0, 0], s => [s.a || 0, 0], { hue: 'iris', width: 4, show: parts('hyperbola') });
+      fig.label(s => [(s.a || 0) / 2, 0], s => (s.parts === 'ask' ? '?' : 'a'), { hue: 'iris', prefer: 's', r: 7, priority: 3, show: parts('hyperbola') });
+      fig.point(s => [s.a || 0, 0], { hue: 'iris', r: 6, show: parts('hyperbola') });
+      fig.point([0, 0], { r: 5, show: s => !parabola(s) && s.parts !== 'none' });
+
       /* The same two lengths, laid out straight. */
       const row = [-4.75, -5.3];
+      /* Under a flat ellipse with named lengths the string moves up, so its number has room below. */
+      const string = s => (s.parts === 'none' ? row[0] : Math.max(row[0], -s.b - 1.6));
       const start = s => (s.kind === 'ellipse' ? -s.sum / 2 : -Math.max(s.d1, s.d2) / 2);
       const bar = (from, to, y, hue, show) => fig.rect(s => [from(s), y(s) - 0.17], s => Math.max(0.001, to(s) - from(s)), 0.34, { hue, fill: 'solid', stroke: 'none', round: 3, show, optional: true });
-      bar(start, s => start(s) + s.d1, () => row[0], 'cobalt');
-      bar(s => (s.kind === 'ellipse' ? start(s) + s.d1 : start(s)), s => (s.kind === 'ellipse' ? start(s) + s.d1 + s.d2 : start(s) + s.d2), s => (s.kind === 'ellipse' ? row[0] : row[1]), 'persimmon');
-      fig.brace(s => [s.sum / 2, row[0] - 0.17], s => [-s.sum / 2, row[0] - 0.17], s => num(s.sum), { show: is('ellipse'), offset: 3 });
+      bar(start, s => start(s) + s.d1, s => (s.kind === 'ellipse' ? string(s) : row[0]), 'cobalt');
+      bar(s => (s.kind === 'ellipse' ? start(s) + s.d1 : start(s)), s => (s.kind === 'ellipse' ? start(s) + s.d1 + s.d2 : start(s) + s.d2), s => (s.kind === 'ellipse' ? string(s) : row[1]), 'persimmon');
+      fig.brace(s => [s.sum / 2, string(s) - 0.17], s => [-s.sum / 2, string(s) - 0.17], s => num(s.sum * s.unit), { show: is('ellipse'), offset: 3 });
       fig.measure(s => [start(s) + Math.min(s.d1, s.d2), s.d1 < s.d2 ? row[0] : row[1]], s => [start(s) + Math.max(s.d1, s.d2), s.d1 < s.d2 ? row[0] : row[1]], null, { offset: 0, show: is('hyperbola') });
-      fig.label(s => [start(s) + Math.max(s.d1, s.d2), (row[0] + row[1]) / 2], s => (parabola(s) ? '\\text{equal}' : num(2 * s.a)), { prefer: 'e', r: 6, size: 'sm', show: s => s.kind !== 'ellipse' });
+      fig.label(s => [start(s) + Math.max(s.d1, s.d2), (row[0] + row[1]) / 2], s => (parabola(s) ? '\\text{equal}' : num(2 * s.a * s.unit)), { prefer: 'e', r: 6, size: 'sm', show: s => s.kind !== 'ellipse' });
 
-      fig.handle({ at: s => [s.half, 0], to: p => ({ c: p[0] }), key: 'c', snap: 0.1, step: 0.1, axis: 'x', hue: 'persimmon', name: 'Focus', show: two, valueText: s => `${say(s.half)} from the center` });
-      fig.handle({ at: s => [0, VERTEX + s.p], to: p => ({ p: p[1] - VERTEX }), key: 'p', snap: 0.1, step: 0.1, axis: 'y', hue: 'cobalt', name: 'Focus', show: parabola, valueText: s => `${say(s.p)} above the vertex` });
+      fig.handle({ at: s => [s.half, 0], to: p => ({ c: p[0] }), key: 'c', snap: 0.1, step: 0.1, axis: 'x', hue: 'persimmon', name: 'Focus', show: two, valueText: s => `${say(s.half * s.unit)} from the center` });
+      fig.handle({ at: s => [0, VERTEX + s.p], to: p => ({ p: p[1] - VERTEX }), key: 'p', snap: 0.1, step: 0.1, axis: 'y', hue: 'cobalt', name: 'Focus', show: parabola, valueText: s => `${say(s.p * s.unit)} above the vertex` });
       fig.handle({
         at: P,
         to(p, s) {
@@ -823,7 +843,7 @@
           const q = PI * (u + s.lim) / (2 * s.lim);
           return { t: p[0] >= 0 ? clamp(q, 0, PI - 1e-6) : PI + q };
         },
-        key: 't', step: TAU / 72, hue: 'ink', name: 'Point on the curve', valueText: s => `distances ${say(s.d1)} and ${say(s.d2)}`
+        key: 't', step: TAU / 72, hue: 'ink', name: 'Point on the curve', valueText: s => `distances ${say(s.d1 * s.unit)} and ${say(s.d2 * s.unit)}`
       });
     }
   });
@@ -1002,7 +1022,8 @@
       mode: { default: 'product', options: ['product', 'powers'], label: 'Picture' },
       zx: { default: 1.4, min: -1.8, max: 1.8, label: 'Real part of z' }, zy: { default: 0.7, min: -1.8, max: 1.8, label: 'Imaginary part of z' },
       wx: { default: 0.6, min: -1.8, max: 1.8, label: 'Real part of w' }, wy: { default: 1.4, min: -1.8, max: 1.8, label: 'Imaginary part of w' },
-      n: { default: 5, min: 2, max: 12, step: 1, discrete: true, label: 'Highest power n' }
+      n: { default: 5, min: 2, max: 12, step: 1, discrete: true, label: 'Highest power n' },
+      roots: { default: true, label: 'Mark the points whose last power is 1' }
     },
     view: { x: [-3.9, 3.9], y: [-3.1, 3.1] }, equal: true,
     derive(s) {
@@ -1051,7 +1072,7 @@
 
       /* Powers: a spiral, or a polygon that closes at a root of unity. */
       const list = s => powers(Z(s), s.n);
-      fig.dots(s => range(s.n, k => ({ x: Math.cos(TAU * k / s.n), y: Math.sin(TAU * k / s.n) })), { r: 8, fill: 'paper', stroke: 'muted', width: 2, show: many, optional: true });
+      fig.dots(s => range(s.n, k => ({ x: Math.cos(TAU * k / s.n), y: Math.sin(TAU * k / s.n) })), { r: 8, fill: 'paper', stroke: 'muted', width: 2, show: s => many(s) && s.roots, optional: true });
       fig.polyline(s => list(s).filter(q => Math.hypot(...q) < 40), { hue: 'persimmon', width: 3, show: many, key: true });
       fig.dots(s => list(s).slice(1).map((q, i) => ({ x: q[0], y: q[1], r: i === s.n - 1 ? 7.5 : 5, hue: i === s.n - 1 && s.miss < 0.12 ? 'jade' : 'persimmon' })), { show: many });
       range(12, i => i + 1).filter(k => k > 1).forEach(k => aim(fig, s => (k <= s.n ? list(s)[k] : [NaN, NaN]), `z^{${k}}`, COMPASS, s => compass(...(list(s)[k] || [1, 0])), {
@@ -1091,7 +1112,8 @@
       cut: { default: 1, min: -3, max: 3, step: 0.5, label: 'Breakpoint' },
       k: { default: -1, min: -3, max: 3, step: 0.25, label: 'Height where the right piece starts' },
       m: { default: 0.5, min: -1.5, max: 1.5, step: 0.25, label: 'Slope of the right piece' },
-      owner: { default: 'right', options: ['left', 'right', 'none'], label: 'Piece that owns the breakpoint' }
+      owner: { default: 'right', options: ['left', 'right', 'none'], label: 'Piece that owns the breakpoint' },
+      knobs: { default: true, label: 'Show the two handles; hide them in a still picture' }
     },
     view: { x: [-5, 5], y: [-3.6, 3.6] }, equal: true,
     derive(s) {
@@ -1136,9 +1158,9 @@
           const k = clamp(p[1] - s.m * arm, -3, 3);
           return { k: Math.abs(k - s.end) < 0.14 ? s.end : steps(k, 0.25) };
         },
-        key: 'k', step: 0.25, axis: 'y', hue: 'persimmon', name: 'Lift the right piece', valueText: s => `starts at height ${say(s.k)}, ${s.continuous ? 'continuous' : `jump ${say(s.jump)}`}`
+        key: 'k', step: 0.25, axis: 'y', hue: 'persimmon', name: 'Lift the right piece', show: s => s.knobs, valueText: s => `starts at height ${say(s.k)}, ${s.continuous ? 'continuous' : `jump ${say(s.jump)}`}`
       });
-      fig.handle({ x: 'cut', y: -3.1, axis: 'x', snap: 0.5, constrain: q => [clamp(q[0], -3, 3), -3.1], hue: 'ink', name: 'Breakpoint', valueText: s => say(s.cut) });
+      fig.handle({ x: 'cut', y: -3.1, axis: 'x', snap: 0.5, constrain: q => [clamp(q[0], -3, 3), -3.1], hue: 'ink', name: 'Breakpoint', show: s => s.knobs, valueText: s => say(s.cut) });
     }
   });
 
@@ -1329,9 +1351,11 @@
     params: {
       angle: { default: 35, min: 10, max: 75, step: 1, label: 'Angle in degrees' },
       hyp: { default: 6, min: 2, max: 9, step: 0.5, label: 'Hypotenuse' },
-      showGauges: { default: true, label: 'Show the ratio bars' }
+      showGauges: { default: true, label: 'Show the ratio bars' },
+      words: { default: 'roles', options: ['roles', 'plain'], label: 'Names of the sides' }
     },
-    view: { x: [-0.5, 9.3], y: [-3.3, 6] }, equal: true, maxHeight: 430,
+    /* Without the bars, the picture needs no room for them. */
+    view: (w, s) => ({ x: [-0.5, 9.3], y: [s && s.showGauges === false ? -1.1 : -3.3, 6] }), equal: true, maxHeight: 430,
     derive(s) {
       const a = s.angle * DEG;
       const h = Math.min(s.hyp, 8.2 / Math.cos(a), 5.4 / Math.sin(a));
@@ -1339,11 +1363,14 @@
     },
     controls: [],
     readout: [
-      { label: '$\\sin\\theta$', value: s => `${s.opp.toFixed(1)} ÷ ${s.h.toFixed(1)} = ${s.sin.toFixed(2)}`, hue: 'persimmon' },
-      { label: '$\\cos\\theta$', value: s => `${s.adj.toFixed(1)} ÷ ${s.h.toFixed(1)} = ${s.cos.toFixed(2)}`, hue: 'cobalt' },
-      { label: '$\\tan\\theta$', value: s => `${s.opp.toFixed(1)} ÷ ${s.adj.toFixed(1)} = ${s.tan.toFixed(2)}` }
+      { label: '$\\sin\\theta$', value: s => `${s.opp.toFixed(1)} ÷ ${s.h.toFixed(1)} = ${s.sin.toFixed(2)}`, hue: 'persimmon', show: s => s.words === 'roles' },
+      { label: '$\\cos\\theta$', value: s => `${s.adj.toFixed(1)} ÷ ${s.h.toFixed(1)} = ${s.cos.toFixed(2)}`, hue: 'cobalt', show: s => s.words === 'roles' },
+      { label: '$\\tan\\theta$', value: s => `${s.opp.toFixed(1)} ÷ ${s.adj.toFixed(1)} = ${s.tan.toFixed(2)}`, show: s => s.words === 'roles' },
+      { label: 'Upright ÷ slanted', value: s => `${s.opp.toFixed(1)} ÷ ${s.h.toFixed(1)} = ${s.sin.toFixed(2)}`, hue: 'persimmon', show: s => s.words === 'plain' },
+      { label: 'Base ÷ slanted', value: s => `${s.adj.toFixed(1)} ÷ ${s.h.toFixed(1)} = ${s.cos.toFixed(2)}`, hue: 'cobalt', show: s => s.words === 'plain' },
+      { label: 'Upright ÷ base', value: s => `${s.opp.toFixed(1)} ÷ ${s.adj.toFixed(1)} = ${s.tan.toFixed(2)}`, show: s => s.words === 'plain' }
     ],
-    describe: s => `A right triangle with an angle of ${say(s.angle)} degrees. The opposite side is ${say(s.opp, 1)}, the adjacent side ${say(s.adj, 1)}, and the hypotenuse ${say(s.h, 1)}. The sine is ${say(s.sin)}, the cosine ${say(s.cos)}, and the tangent ${say(s.tan)}. Changing the size leaves these ratios alone.`,
+    describe: s => (s.words === 'plain' ? `A right triangle. The base and the slanted side make an angle of ${say(s.angle)} degrees. The upright side is ${say(s.opp, 1)}, the base ${say(s.adj, 1)}, and the slanted side ${say(s.h, 1)}.` : `A right triangle with an angle of ${say(s.angle)} degrees. The opposite side is ${say(s.opp, 1)}, the adjacent side ${say(s.adj, 1)}, and the hypotenuse ${say(s.h, 1)}. The sine is ${say(s.sin)}, the cosine ${say(s.cos)}, and the tangent ${say(s.tan)}. Changing the size leaves these ratios alone.`),
     goals: {
       half: { solution: { angle: 30 }, prompt: 'Make the opposite side half as long as the hypotenuse.', goal: { state: 'sin', near: 0.5, tolerance: 0.01 } },
       'equal-legs': { solution: { angle: 45 }, prompt: 'Make the tangent equal to 1.', goal: { state: 'tan', near: 1, tolerance: 0.02 } },
@@ -1354,6 +1381,7 @@
       const O = [0, 0];
       const A = s => [s.adj, 0];
       const B = s => [s.adj, s.opp];
+      const side = (s, role, plain, v) => `\\text{${s.words === 'plain' ? plain : role} } ${v.toFixed(1)}`;
       /* Similar triangles of other sizes share the same ray. */
       fig.ray(O, B, { stroke: 'grid', width: 2, layer: 'back' });
       fig.segment(O, [8.9, 0], { stroke: 'grid', width: 2, layer: 'back' });
@@ -1363,9 +1391,9 @@
         return ctx.el('path', { d, stroke: 'grid', width: 1.75 });
       }, { layer: 'main' });
       fig.polygon(s => [O, A(s), B(s)], { hue: 'cobalt', fill: 'soft', stroke: 'none', layer: 'fill', key: true });
-      fig.segment(O, B, { stroke: 'ink', width: 4, label: { tex: s => `\\text{hyp } ${s.h.toFixed(1)}`, prefer: undefined, priority: 3 } });
-      fig.segment(A, O, { hue: 'cobalt', width: 5, label: { tex: s => `\\text{adj } ${s.adj.toFixed(1)}`, prefer: 's', priority: 3 }, labelAt: 0.55 });
-      fig.segment(B, A, { hue: 'persimmon', width: 5, label: { tex: s => `\\text{opp } ${s.opp.toFixed(1)}`, prefer: 'e', priority: 3 } });
+      fig.segment(O, B, { stroke: 'ink', width: 4, label: { tex: s => side(s, 'hyp', 'slanted', s.h), prefer: undefined, priority: 3 } });
+      fig.segment(A, O, { hue: 'cobalt', width: 5, label: { tex: s => side(s, 'adj', 'base', s.adj), prefer: 's', priority: 3 }, labelAt: 0.55 });
+      fig.segment(B, A, { hue: 'persimmon', width: 5, label: { tex: s => side(s, 'opp', 'upright', s.opp), prefer: 'e', priority: 3 } });
       fig.angle(O, A, B, { r: 18, stroke: 'ink', hue: 'ink' });
       fig.angle(A, O, B, { r: 34, hue: 'ink', label: { tex: s => `${Math.round(s.angle)}^\\circ`, priority: 4 } });
 
@@ -1825,7 +1853,8 @@
     params: {
       alpha: { default: 35, min: 10, max: 60, step: 1, label: 'Angle alpha in degrees' },
       beta: { default: 40, min: 10, max: 60, step: 1, label: 'Angle beta in degrees' },
-      show: { default: 'sine', options: ['sine', 'cosine'], label: 'Formula' }
+      show: { default: 'sine', options: ['sine', 'cosine'], label: 'Formula' },
+      ask: { default: false, label: 'Show question marks in place of the two colored pieces' }
     },
     view: w => (w < 480 ? { x: [-0.32, 1.42], y: [-0.3, 1.14] } : { x: [-0.6, 1.5], y: [-0.24, 1.14] }), equal: true, maxHeight: 440,
     derive(s) {
@@ -1835,7 +1864,7 @@
     },
     controls: [{ type: 'segmented', key: 'show', label: 'Formula', hideLabel: true, options: [{ value: 'sine', label: '$\\sin(\\alpha + \\beta)$' }, { value: 'cosine', label: '$\\cos(\\alpha + \\beta)$' }], animate: null }],
     readout: [
-      { label: 'Formula', value: s => (s.show === 'sine' ? '$\\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$' : '$\\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta$') },
+      { label: 'Formula', value: s => (s.show === 'sine' ? '$\\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$' : '$\\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta$'), show: s => !s.ask },
       { label: 'Now', value: s => (s.show === 'sine' ? `$${s.qy.toFixed(3)} + ${s.up.toFixed(3)} = ${s.py.toFixed(3)}$` : `$${s.qx.toFixed(3)} - ${s.back.toFixed(3)} = ${num(s.px, 3)}$`) }
     ],
     describe: s => `A segment of length 1 at ${say(s.sum)} degrees, built from the angles ${say(s.alpha)} and ${say(s.beta)}. Its height is ${say(s.qy, 3)} plus ${say(s.up, 3)}, which is ${say(s.py, 3)}. Its width is ${say(s.qx, 3)} minus ${say(s.back, 3)}, which is ${say(s.px, 3)}.`,
@@ -1864,7 +1893,7 @@
       /* The angle alpha returns at Q because its sides are perpendicular to the first pair. */
       fig.angle(K, Q, P, { hue: 'cobalt', r: 34, label: { tex: '\\alpha', priority: 3 } });
 
-      const part = (from, to, hue, tex, prefer, show, labelAt = 0.5) => fig.segment(from, to, { hue, width: 7, show, labelAt, label: { tex, size: 'sm', prefer, priority: 3, r: 10 } });
+      const part = (from, to, hue, tex, prefer, show, labelAt = 0.5) => fig.segment(from, to, { hue, width: 7, show, labelAt, label: { tex: s => (s.ask ? '?' : tex), size: 'sm', prefer, priority: 3, r: 10 } });
       part(E, Q, 'cobalt', '\\sin\\alpha\\cos\\beta', 'e', sine);
       part(Q, K, 'persimmon', '\\cos\\alpha\\sin\\beta', 'e', sine);
       part(E, O, 'cobalt', '\\cos\\alpha\\cos\\beta', 's', cosine, 0.14);
@@ -1891,7 +1920,9 @@
     params: {
       theta: { default: 2.4, min: 0, max: TAU, label: 'Angle in radians' },
       r: { default: 2, min: 1, max: 2.5, step: 0.25, label: 'Radius' },
-      showArea: { default: true, label: 'Shade the sector' }
+      showArea: { default: true, label: 'Shade the sector' },
+      unit: { default: 'rad', options: ['rad', 'deg'], label: 'Unit of the marked angle' },
+      ask: { default: false, label: 'Leave the lengths out of the spoken description' }
     },
     view: { x: [-3.35, 3.35], y: [-3, 3] }, equal: true, maxHeight: 440,
     derive: s => ({ arc: s.r * s.theta, area: s.r * s.r * s.theta / 2, degrees: s.theta / DEG, radii: Math.floor(s.theta + 1e-9) }),
@@ -1904,7 +1935,7 @@
       { label: 'Arc', value: s => `$r\\theta = ${num(s.arc)}$`, hue: 'cobalt' },
       { label: 'Sector', value: s => `$\\tfrac{1}{2}r^2\\theta = ${num(s.area)}$`, show: s => s.showArea }
     ],
-    describe: s => `An arc on a circle of radius ${say(s.r)}, marked off in pieces as long as the radius. The angle is ${say(s.theta)} radians, or ${say(s.degrees, 1)} degrees. The arc has length ${say(s.arc)} and the sector has area ${say(s.area)}. A full turn takes about 6.28 radius lengths for every circle.`,
+    describe: s => (s.ask ? `An arc on a circle of radius ${say(s.r)}, marked off in pieces as long as the radius. The angle is ${s.unit === 'deg' ? `${say(s.degrees, 1)} degrees` : `${say(s.theta)} ${near(s.theta, 1) ? 'radian' : 'radians'}`}.` : `An arc on a circle of radius ${say(s.r)}, marked off in pieces as long as the radius. The angle is ${say(s.theta)} radians, or ${say(s.degrees, 1)} degrees. The arc has length ${say(s.arc)} and the sector has area ${say(s.area)}. A full turn takes about 6.28 radius lengths for every circle.`),
     goals: {
       one: { solution: { theta: 1 }, prompt: 'Make the arc exactly as long as the radius.', goal: { state: 'theta', near: 1, tolerance: 0.04 } },
       half: { solution: { theta: PI }, prompt: 'Wrap half the circle.', goal: { state: 'theta', near: PI, tolerance: 0.05 } },
@@ -1922,7 +1953,7 @@
       fig.segment(O, s => at(s.theta, s.r), { stroke: 'ink', width: 3 });
       /* The measuring stick: one radius, in the color of the first piece. */
       fig.segment(O, s => [s.r, 0], { hue: 'cobalt', width: 9, label: { tex: 'r', prefer: 's', priority: 3 } });
-      fig.angle([1, 0], O, s => at(Math.max(s.theta, 0.001), 1), { hue: 'ink', r: 24, reflex: true, square: false, show: s => s.theta < TAU - 0.02 && s.theta > 0.15, label: { tex: s => num(s.theta), priority: 3 } });
+      fig.angle([1, 0], O, s => at(Math.max(s.theta, 0.001), 1), { hue: 'ink', r: 24, reflex: true, square: false, show: s => s.theta < TAU - 0.02 && s.theta > 0.15, label: { tex: s => (s.unit === 'deg' ? `${num(s.degrees, 1)}^\\circ` : num(s.theta)), priority: 3 } });
       fig.label([0, 0], '2\\pi \\approx 6.28', { prefer: 'n', r: 18, show: s => s.theta > TAU - 0.02 });
       fig.handle({
         at: s => at(s.theta, s.r),
@@ -1960,7 +1991,8 @@
       fn: { default: 'sin', options: Object.keys(WAVES), label: 'Function' },
       c: { default: -0.5, min: -1.5, max: 1.5, step: 0.05, label: 'Level c' },
       lo: { default: 0, min: 0, max: TAU, label: 'Left end of the interval' },
-      hi: { default: TAU, min: PI / 2, max: 4 * PI, label: 'Right end of the interval' }
+      hi: { default: TAU, min: PI / 2, max: 4 * PI, label: 'Right end of the interval' },
+      only: { default: false, label: 'Draw the wave only inside the interval' }
     },
     view: { x: [-1.3, 4 * PI + 0.5], y: [-2.05, 2.05] }, height: 320,
     derive(s) {
@@ -1973,6 +2005,7 @@
       { label: 'In the interval', value: s => `${s.count} ${s.count === 1 ? 'solution' : 'solutions'}` },
       {
         label: 'All solutions',
+        show: s => !s.only,
         value(s) {
           const base = solveWave(s.fn, s.c, 0, WAVES[s.fn].period - 1e-6);
           if (!base.length) return 'none';
@@ -1980,7 +2013,7 @@
         }
       }
     ],
-    describe: s => `The graph of ${s.fn} x and a horizontal line at height ${say(s.c)}. On the interval from ${say(s.lo)} to ${say(s.hi)} they meet ${s.count} ${s.count === 1 ? 'time' : 'times'}${s.count ? `, at x = ${s.solutions.map(x => say(x)).join(', ')}` : ''}. The pattern repeats every ${s.fn === 'tan' ? 'half turn' : 'full turn'}.`,
+    describe: s => `The graph of ${s.fn} x and a horizontal line at height ${say(s.c)}. On the interval from ${say(s.lo)} to ${say(s.hi)} they meet ${s.count} ${s.count === 1 ? 'time' : 'times'}${s.count ? `, at x = ${s.solutions.map(x => say(x)).join(', ')}` : ''}. ${s.only ? 'The wave is drawn only on this interval.' : `The pattern repeats every ${s.fn === 'tan' ? 'half turn' : 'full turn'}.`}`,
     goals: {
       none: { solution: s => (s.fn === 'tan' ? { fn: 'sin', c: 1.25 } : { c: s.c < 0 ? -1.25 : 1.25 }), prompt: 'Raise or lower the line until the equation has no solution.', check: s => s.fn !== 'tan' && Math.abs(s.c) > 1.001 },
       four: { solution: s => { const ends = range(24, i => (i + 1) * PI / 6).filter(hi => hi >= PI / 2 && solveWave(s.fn, s.c, s.lo, Math.max(hi, s.lo)).length === 4); return ends.length ? { hi: ends[Math.floor(ends.length / 2)] } : { fn: 'sin', c: 0.5, lo: 0, hi: 4 * PI }; }, prompt: 'Widen the interval until it holds exactly four solutions.', goal: { state: 'count', near: 4, tolerance: 0 } },
@@ -1989,12 +2022,12 @@
     },
     build(fig) {
       const HUES = ['cobalt', 'persimmon'];
-      const all = s => solveWave(s.fn, s.c, 0, 4 * PI);
       const inside = (s, x) => x >= s.lo - 1e-6 && x <= s.hi + 1e-6;
+      const all = s => solveWave(s.fn, s.c, 0, 4 * PI).filter(q => !s.only || inside(s, q.x));
       fig.grid();
       fig.axes({ pi: true, step: [PI, 1] });
       fig.area((x, s) => 2.4, -2.4, s => [s.lo, s.hi], { hue: 'cobalt', fill: 0.09, layer: 'back' });
-      fig.curve((x, s) => WAVES[s.fn].f(x), { stroke: 'muted', width: 3.25, key: true, samples: 400 });
+      fig.curve((x, s) => (s.only && !inside(s, x) ? NaN : WAVES[s.fn].f(x)), { stroke: 'muted', width: 3.25, key: true, samples: 400 });
       fig.line(s => [0, s.c], s => [1, s.c], { stroke: 'ink', width: 2.5 });
       fig.custom(ctx => all(ctx.state).filter(q => inside(ctx.state, q.x)).map(q => { const [a, b] = [ctx.px([q.x, 0]), ctx.px([q.x, ctx.state.c])]; return ctx.el('path', { d: `M${a[0]} ${a[1]}V${b[1]}`, hue: HUES[q.family], stroke: 'hue', width: 2, dash: '4 5' }); }));
       fig.dots(s => all(s).map(q => ({ x: q.x, y: s.c, hue: HUES[q.family], fill: inside(s, q.x) ? 'solid' : 'paper' })), { r: 7, stroke: 'hue', width: 2.75 });

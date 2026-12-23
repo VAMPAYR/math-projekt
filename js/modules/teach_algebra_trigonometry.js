@@ -264,7 +264,7 @@
     'rational-expressions': String.raw`
 <h4>What these expressions are</h4>
 <p>A rational expression is a quotient of polynomials. It behaves like a fraction whose value depends on $x$, with one extra duty: keep track of the inputs where a denominator is zero.</p>
-<p>Cancelling a factor such as $x - 1$ means dividing top and bottom by it, which is valid only where it is not zero. So the restriction survives even when the factor disappears from view:</p>
+<p>Canceling a factor such as $x - 1$ means dividing top and bottom by it, which is valid only where it is not zero. So the restriction survives even when the factor disappears from view:</p>
 <p>$$\frac{x^2 - 1}{x - 1} = x + 1 \quad (x \ne 1)$$</p>
 <h4>Why addition needs a common denominator</h4>
 <p>You can add counts only of equal-sized parts. Rewriting each fraction over one denominator, by multiplying by a form of $1$, makes the parts match. The least common denominator uses each distinct factor at its highest power.</p>
@@ -338,7 +338,7 @@
 <p>Which points keep a fixed relationship to special points or lines? Each conic is one answer, and the distance formula turns the description into an equation. A circle is the set of points at distance $r$ from a center $(h,k)$, so</p>
 <p>$$(x-h)^2 + (y-k)^2 = r^2$$</p>
 <h4>The parabola</h4>
-<p>Take points equally far from the focus $(0,p)$ and the line $y = -p$, with $p \ne 0$. Then $x^2 + (y-p)^2 = (y+p)^2$. Expanding and cancelling gives $x^2 = 4py$. The sign of $p$ says which way it opens.</p>
+<p>Take points equally far from the focus $(0,p)$ and the line $y = -p$, with $p \ne 0$. Then $x^2 + (y-p)^2 = (y+p)^2$. Expanding and canceling gives $x^2 = 4py$. The sign of $p$ says which way it opens.</p>
 <h4>Ellipse and hyperbola</h4>
 <p>An ellipse keeps the <em>sum</em> of distances to two foci equal to $2a$. A hyperbola keeps the absolute <em>difference</em> equal to $2a$. With foci at $(\pm c, 0)$:</p>
 <ul>

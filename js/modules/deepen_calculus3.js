@@ -43,7 +43,7 @@
   window.DeepenContent.add('calculus3', {
     'vectors-space': {
       freeResponse: [
-        F('hard', S`A drone hovers at $(1, 2, 3)$ (metres) below a flat roof that lies in the plane $x + 2y + 2z = 24$. How far is the drone from the roof plane, in metres? Give a fraction or 4 decimals.`,
+        F('hard', S`A drone hovers at $(1, 2, 3)$ (meters) below a flat roof that lies in the plane $x + 2y + 2z = 24$. How far is the drone from the roof plane, in meters? Give a fraction or 4 decimals.`,
           [4.3333, '13/3'], 6e-5, () => Math.abs(1 + 4 + 6 - 24) / Math.hypot(1, 2, 2),
           S`Use the normal vector of the plane.`,
           S`$\frac{|1 + 4 + 6 - 24|}{3} = \frac{13}{3} \approx 4.33$ m.`)
@@ -186,7 +186,7 @@
           S`Here $\omega = v/R = 8$, and the top is at $\omega t = \pi$.`, S`The top point moves at twice the center speed.`)
       ],
       multiPart: [
-        MP('hard', S`Study $\vec r(t) = \langle 2\cos t, 2\sin t, t \rangle$, in metres and seconds.`, [
+        MP('hard', S`Study $\vec r(t) = \langle 2\cos t, 2\sin t, t \rangle$, in meters and seconds.`, [
           P(S`Find the speed, to 4 decimals.`, 2.2361, 6e-5, () => len(vel(t => [2 * Math.cos(t), 2 * Math.sin(t), t], 1)), S`$\sqrt{4 + 1} = \sqrt 5$.`),
           P(S`Find $|\vec a|$.`, 2, 1e-4, () => len(acc(t => [2 * Math.cos(t), 2 * Math.sin(t), t], 1)), S`$\vec a = \langle -2\cos t, -2\sin t, 0 \rangle$.`),
           P(S`Find the curvature.`, 0.4, 1e-3, () => len(acc(t => [2 * Math.cos(t), 2 * Math.sin(t), t], 1)) / 5, S`Speed is constant, so $|\vec a| = \kappa v^2$ gives $\kappa = 2/5$.`),
@@ -214,7 +214,7 @@
       ],
       counterexamples: [
         X(S`Zero speed change means zero acceleration.`, S`Uniform circular motion at $v = 3$ m/s on radius $1$ m has $|\vec a| = 9$ m/s².`, S`Velocity includes direction.`),
-        X(S`$\left|\int \vec v\,dt\right|$ equals the distance travelled.`, S`Over one full circle the displacement is $\vec 0$, while the distance is the circumference.`, S`Integrate the speed for distance.`)
+        X(S`$\left|\int \vec v\,dt\right|$ equals the distance traveled.`, S`Over one full circle the displacement is $\vec 0$, while the distance is the circumference.`, S`Integrate the speed for distance.`)
       ]
     },
     'vector-fields-line-integrals': {

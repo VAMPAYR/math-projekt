@@ -12,7 +12,7 @@
       {
         type: 'discover', id: 'grow-cube',
         title: 'Grow the cube',
-        body: S`Change the edge length until the large cube is built from $27$ small cubes.`,
+        body: S`Change the edge length until the blue cube is built from $27$ small cubes.`,
         figure: { widget: 'geometry.scale-solid', params: { k: 1, count: 'volume' }, controls: ['k'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'volume-27' }, prompt: 'Build a cube of 27 small cubes.' },
         reveal: S`An edge of $3$ gives $3 \cdot 3 \cdot 3 = 27$ cubes. Length, width and height each bring one factor of $3$, written $3^3$.`
@@ -61,7 +61,7 @@
       {
         type: 'discover', id: 'split-product',
         title: 'Cut the rectangle',
-        body: S`This rectangle is $14$ wide and $12$ high, so its area is $14 \cdot 12$. Slide the two splits on its edges so that one of the four pieces is $10$ by $10$.`,
+        body: S`This rectangle is $14$ wide and $12$ high, so its area is $14 \cdot 12$. Two blue knobs on its edges move the cuts. Slide them so that one of the four pieces is $10$ by $10$.`,
         figure: { widget: 'numbers.area-product', params: { mode: 'whole', a: 14, b: 12, splitA: 7, splitB: 5 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { all: [{ named: 'ten-by-ten' }, { state: 'a', is: 14 }, { state: 'b', is: 12 }] }, prompt: 'Make one piece 10 by 10.' },
         hint: S`Keep the whole rectangle at $14$ by $12$. One split belongs to the width and one to the height.`,
@@ -76,7 +76,7 @@
       {
         type: 'check', id: 'middle-term',
         title: 'Find the middle term',
-        question: S`In $(2x+3)(x+4)$, what is the term with $x$?`,
+        question: S`Expand $(2x+3)(x+4)$ and combine like terms. Which term has $x$ to the first power?`,
         answer: {
           kind: 'choice',
           options: [
@@ -137,9 +137,9 @@
       {
         type: 'derive', id: 'degree',
         title: 'Degrees add',
-        body: S`The <strong>degree</strong> of a polynomial is its highest exponent. Multiply one of degree $m$ by one of degree $n$.`,
+        body: S`A <strong>polynomial</strong> adds terms such as $3x^2$, $5x$ and $7$. Its <strong>degree</strong> is its highest exponent. Multiply one of degree $m$ by one of degree $n$.`,
         steps: [
-          { tex: S`(a x^m + \dots)(b x^n + \dots)`, why: S`Write the leading terms, with $a \ne 0$ and $b \ne 0$.` },
+          { tex: S`(a x^m + \dots)(b x^n + \dots)`, why: S`Write the terms with the highest powers first. Here $a \ne 0$ and $b \ne 0$.` },
           { ask: 'Which product of terms has the highest power?', tex: S`a x^m \cdot b x^n = ab\,x^{m+n}`, why: 'Both factors use their highest power.' },
           { text: S`Every other product has a smaller exponent.`, why: S`At least one of its two powers is lower.` },
           { tex: S`\text{degree} = m + n`, why: S`$ab \ne 0$, so this term cannot vanish.` }
@@ -184,7 +184,7 @@
       {
         type: 'discover', id: 'double-area',
         title: 'Double the area',
-        body: S`Stretch this triangle until the big copy has twice its area.`,
+        body: S`Stretch the yellow triangle. A large outline grows around it. Stop when the outline has twice the area of the yellow triangle.`,
         figure: { widget: 'geometry.similar-triangles', params: { scene: 'tiles', k: 1 }, controls: ['k'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'double-area' }, prompt: 'Find the scale factor that doubles the area.' },
         reveal: S`The factor is about $1.41$. Areas scale by $k^2$, so you need $k^2 = 2$. That positive number is written $\sqrt{2}$.`
@@ -194,7 +194,7 @@
         title: 'Try half a power',
         body: S`This is the curve $y = x^2$ for $x \ge 0$, with the dotted line $y = x$. Next the exponent changes to $\tfrac12$.`,
         question: S`What will $y = x^{1/2}$ look like?`,
-        figure: { widget: 'algebra.radical-power', params: { mode: 'power', p: 2, mirror: false }, controls: [], readout: false },
+        figure: { widget: 'algebra.radical-power', params: { mode: 'power', p: 2, mirror: false, family: false }, controls: [], readout: false },
         then: { set: { p: 0.5, mirror: true }, animate: 'glide' },
         answer: {
           kind: 'choice',
@@ -209,7 +209,7 @@
       {
         type: 'idea', id: 'why-half',
         title: 'Why one half means root',
-        body: S`<p>Take $a \ge 0$. We want the old law $(a^m)^n = a^{mn}$ to survive. Then</p><p>$$\left(a^{1/2}\right)^2 = a^1 = a.$$</p><p>So $a^{1/2}$ squares to $a$. We pick the value that is not negative, $\sqrt a$. In the same way $a^{1/n} = \sqrt[n]{a}$, and $a^{m/n}$ is that root raised to the power $m$.</p><p>Slide the exponent and read the roots.</p>`,
+        body: S`<p>Take $a \ge 0$. We want the old law $(a^m)^n = a^{mn}$ to survive. Then</p><p>$$\left(a^{1/2}\right)^2 = a^1 = a.$$</p><p>So $a^{1/2}$ squares to $a$. We pick the value that is not negative, $\sqrt a$. In the same way $a^{1/n} = \sqrt[n]{a}$, the number whose $n$th power is $a$. And $a^{m/n}$ is that root raised to the power $m$.</p><p>Slide the exponent and read the roots.</p>`,
         figure: { widget: 'algebra.radical-power', params: { mode: 'power', p: 0.5, mirror: false }, controls: ['p'], readout: true }
       },
       {
@@ -278,7 +278,7 @@
       {
         type: 'discover', id: 'false-crossing',
         title: 'Square and watch',
-        body: S`The curve is $y = \sqrt{x+3}$ and the line is $y = x - 3$. They cross where the equation holds. Now square both sides.`,
+        body: S`The curve is $y = \sqrt{x+3}$ and the line is $y = x - 3$. They cross where $\sqrt{x+3} = x - 3$. Now square both sides of this equation.`,
         figure: { widget: 'algebra.radical-power', params: { mode: 'square', c: 3, d: 3, squared: 0 }, controls: ['squared'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'extra' }, prompt: 'Square both sides and look for a new crossing.' },
         reveal: S`Squaring adds the lower half of the curve, $y = -\sqrt{x+3}$. The line meets that half at $x = 1$, which does not solve your equation.`
@@ -459,7 +459,7 @@
       {
         type: 'discover', id: 'join',
         title: 'Two rules, one graph',
-        body: S`A <strong>piecewise</strong> function uses different rules on different intervals. Here the rule changes at $x = 1$. Drag the second line up or down until the graph has no jump.`,
+        body: S`A <strong>piecewise</strong> function uses different rules on different intervals. Here the rule changes at $x = 1$. Drag the line on the right up or down until the graph has no jump.`,
         figure: { widget: 'functions.piecewise', params: { left: 'line', cut: 1, k: -1, m: 0.5, owner: 'right' }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'continuous' }, prompt: 'Close the jump.' },
         reveal: S`The pieces meet when both rules give the same height at the break. In the formula, the $\ge$ sign shows which rule owns that input.`
@@ -556,7 +556,7 @@
       {
         type: 'predict', id: 'bigger-bite',
         title: 'Take a bigger bite',
-        body: S`Now the missing square has side $5$.`,
+        body: S`The big square still has side $7$. Now the missing square has side $5$.`,
         question: 'Which rectangle will the pieces make?',
         figure: { widget: 'reasoning.visual-proof-difference-squares', params: { b: 3, move: 1 }, controls: [], readout: false },
         then: { set: { b: 5 }, animate: 'glide' },
@@ -594,7 +594,7 @@
         type: 'counterexample', id: 'sum-squares',
         title: 'Plus is different',
         claim: S`$x^2 + 16 = (x+4)(x+4)$.`,
-        body: S`The square of side $x + 4$ is the right side.`,
+        body: S`The figure shows $(x+4)(x+4)$ as a square of side $x + 4$.`,
         question: S`Which tiles does $x^2 + 16$ leave out?`,
         figure: { widget: 'algebra.tiles', params: { mode: 'factor', a: 4, b: 4, c: 16 }, controls: [], readout: false, locked: true },
         answer: {
@@ -661,7 +661,7 @@
       {
         type: 'check', id: 'ring',
         title: 'A thin ring',
-        body: S`A flat ring has outer radius $10.5$ cm and inner radius $9.5$ cm. Its area is $\pi(R^2 - r^2)$.`,
+        body: S`A flat ring has outer radius $R = 10.5$ cm and inner radius $r = 9.5$ cm. Its area is $\pi(R^2 - r^2)$.`,
         question: 'Estimate its area.',
         answer: { kind: 'estimate', min: 0, max: 150, step: 1, value: 63, tolerance: 3, unit: 'cm²', verify: () => Math.PI * (10.5 ** 2 - 9.5 ** 2) },
         hint: 'Factor before you multiply.',
@@ -695,7 +695,7 @@
       {
         type: 'idea', id: 'zero-product',
         title: 'A product of zero',
-        body: S`<p>A product is $0$ only when one of its factors is $0$. So to solve</p><p>$$(x + 2)(x - 3) = 0,$$</p><p>set each factor to zero on its own. You get $x = -2$ or $x = 3$.</p>`,
+        body: S`<p>A product is $0$ only when one of its factors is $0$. So to solve</p><p>$$(x + 2)(x - 3) = 0,$$</p><p>set each factor to zero on its own. You get $x = -2$ or $x = 3$. These solutions are also called <strong>roots</strong>.</p>`,
         figure: { widget: 'functions.polynomial-roots', params: { n: 2, r1: -2, r2: 3 }, controls: [], readout: true }
       },
       {
@@ -850,15 +850,15 @@
       {
         type: 'discover', id: 'hole',
         title: 'Cancel on the graph',
-        body: S`Drag the zero along the axis until it sits on the vertical dashed line. Watch the curve and the fraction below it.`,
+        body: S`Drag the blue zero along the $x$-axis until it sits on the vertical dashed line. Watch the curve and the fraction below it.`,
         figure: { widget: 'functions.rational', params: { zeros: 1, poles: 1, z1: -1, p1: 1.5 }, controls: [], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'hole' }, prompt: 'Turn the dashed line into a hole.' },
+        answer: { kind: 'manipulate', goal: { named: 'hole' }, prompt: 'Turn the vertical dashed line into a hole.' },
         reveal: S`Top and bottom are now the same factor, so the fraction equals $1$ at every input but one. The curve is flat with a single missing point.`
       },
       {
         type: 'idea', id: 'keep-hole',
         title: 'The hole stays',
-        body: S`<p>Cancelling divides top and bottom by the same factor. That is allowed only where the factor is not $0$:</p><p>$$\frac{x - 1}{x - 1} = 1 \quad (x \ne 1).$$</p><p>The factor disappears from view, and its excluded value stays.</p>`,
+        body: S`<p>Canceling divides top and bottom by the same factor. That is allowed only where the factor is not $0$:</p><p>$$\frac{x - 1}{x - 1} = 1 \quad (x \ne 1).$$</p><p>The factor disappears from view, and its excluded value stays.</p>`,
         figure: { widget: 'functions.rational', params: { zeros: 1, poles: 1, z1: 1, p1: 1 }, controls: [], readout: false, locked: true }
       },
       {
@@ -873,8 +873,8 @@
           feedback: {
             '0:2': S`Factor the top: $(x-3)(x+3)$. Which factor remains?`,
             '0:-3': S`$x - (-3)$ is $x + 3$, the factor that cancels.`,
-            '1:3': S`The bottom is $(x+3)(x-2)$. After cancelling $x + 3$, the factor left is $x - 2$.`,
-            '2:3': S`The cancelled factor is $x + 3$. It is zero at $-3$.`,
+            '1:3': S`The bottom is $(x+3)(x-2)$. After canceling $x + 3$, the factor left is $x - 2$.`,
+            '2:3': S`The canceled factor is $x + 3$. It is zero at $-3$.`,
             '2:-2': S`The top and bottom share $x + 3$. It is zero at $-3$.`
           }
         },
@@ -884,7 +884,7 @@
       {
         type: 'counterexample', id: 'cancel-terms',
         title: 'Terms do not cancel',
-        claim: S`$\dfrac{x+8}{x+2} = 4$, by cancelling the $x$.`,
+        claim: S`$\dfrac{x+8}{x+2} = 4$, by canceling the $x$.`,
         body: S`Test the claim at $x = 4$.`,
         question: S`What is $\dfrac{x+8}{x+2}$ at $x = 4$?`,
         answer: {
@@ -946,7 +946,7 @@
         term: 'Rational expression',
         symbol: S`$\dfrac{P(x)}{Q(x)}$`,
         statement: S`A quotient of two polynomials, defined for every $x$ where $Q(x) \ne 0$.`,
-        hypotheses: [S`$P$ and $Q$ are polynomials, and $Q$ is not the zero polynomial.`, S`Every $x$ with $Q(x) = 0$ is excluded.`, 'After cancelling, the excluded values of the original stay excluded.']
+        hypotheses: [S`$P$ and $Q$ are polynomials, and $Q$ is not the zero polynomial.`, S`Every $x$ with $Q(x) = 0$ is excluded.`, 'After canceling, the excluded values of the original stay excluded.']
       },
       {
         type: 'derive', id: 'extraneous',
@@ -998,8 +998,8 @@
       {
         type: 'discover', id: 'within',
         title: 'Stay within reach',
-        body: S`The inequality $|x - a| \lt r$ keeps the numbers within $r$ of $a$. Drag the center and the limit until the solution runs from $-1$ to $6$.`,
-        figure: { widget: 'algebra.absolute-distance', params: { a: 0, b: 2, x: 4, mode: 'less' }, controls: [], readout: true },
+        body: S`The inequality $|x - a| \lt r$ keeps the numbers within $r$ of $a$. Drag the blue center $a$ and the red limit $r$ until the solution runs from $-1$ to $6$.`,
+        figure: { widget: 'algebra.absolute-distance', params: { a: 0, b: 2, x: 4, mode: 'less', showTest: false }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'interval' }, prompt: 'Make the solution run from −1 to 6.' },
         reveal: S`The center is halfway, at $2.5$, and the limit is half the length, $3.5$. So $|x - 2.5| \lt 3.5$.`
       },
@@ -1007,7 +1007,7 @@
         type: 'predict', id: 'farther',
         title: 'Turn it around',
         question: S`Which numbers solve $|x - 2.5| \gt 3.5$?`,
-        figure: { widget: 'algebra.absolute-distance', params: { a: 2.5, b: 3.5, x: 4, mode: 'less' }, controls: [], readout: true },
+        figure: { widget: 'algebra.absolute-distance', params: { a: 2.5, b: 3.5, x: 4, mode: 'less', showTest: false }, controls: [], readout: true },
         then: { set: { mode: 'greater' }, animate: 'glide' },
         answer: {
           kind: 'choice',
@@ -1037,7 +1037,7 @@
       {
         type: 'discover', id: 'product-signs',
         title: 'Move the roots',
-        body: S`Each row shows the sign of one factor. The last row multiplies them. Drag the roots and pick the relation so that the solution is $-1 \le x \le 4$.`,
+        body: S`Each row shows the sign of one factor. The last row multiplies them. Drag the roots and pick one of the comparison signs below the figure so that the solution is $-1 \le x \le 4$.`,
         figure: { widget: 'algebra.sign-chart', params: { mode: 'product', a: -2, b: 3, rel: 'gt' }, controls: ['rel'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'closed' }, prompt: S`Make the solution $-1 \le x \le 4$.` },
         reveal: S`Between the roots one factor is positive and one negative, so the product is negative. The solid ends belong because $0 \le 0$.`

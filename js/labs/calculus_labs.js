@@ -194,9 +194,9 @@
       { label: 'Height', value: s => tidy(s.height) },
       { label: '$f_x$', hue: 'persimmon', value: s => tidy(s.slopeX) },
       { label: '$f_y$', hue: 'teal', value: s => tidy(s.slopeY) },
-      { label: 'Steepness $|\\nabla f|$', value: s => tidy(s.steepness) }
+      { label: 'Steepness $|\\nabla f|$', value: s => tidy(s.steepness), show: s => s.gradient }
     ],
-    describe: s => `The surface called ${GRAPHS[s.surface].label.toLowerCase()} with a plane touching it at x ${tidy(s.px)}, y ${tidy(s.py)}, height ${tidy(s.height)}. The slope is ${tidy(s.slopeX)} in the x direction and ${tidy(s.slopeY)} in the y direction. ${s.steepness < 0.005 ? 'The plane is level and the gradient is zero.' : `On the map below, the gradient has length ${tidy(s.steepness)} and points uphill.`}`,
+    describe: s => `The surface called ${GRAPHS[s.surface].label.toLowerCase()} with a plane touching it at x ${tidy(s.px)}, y ${tidy(s.py)}, height ${tidy(s.height)}. The slope is ${tidy(s.slopeX)} in the x direction and ${tidy(s.slopeY)} in the y direction.${s.steepness < 0.005 ? ` The plane is level${s.gradient ? ' and the gradient is zero' : ''}.` : s.gradient ? ` On the map below, the gradient has length ${tidy(s.steepness)} and points uphill.` : ''}`,
     goals: {
       level: { prompt: 'Find a point where the tangent plane is level.', check: s => s.steepness < 0.05, solution: spotWhere((x, y) => Math.hypot(x, y) < 0.025) },
       steepest: { prompt: 'Find the steepest point you can reach.', check: s => s.steepness > 0.985 * s.steepest, solution: spotWhere((x, y, most) => Math.hypot(x, y) > 0.995 * most) },
@@ -298,7 +298,8 @@
     params: {
       a: { default: 0.9, min: -1, max: 1, step: 0.1 }, c: { default: 0.5, min: -1, max: 1, step: 0.1 }, b: { default: 0, min: -1, max: 1, step: 0.1 },
       bx: { default: 0.9, min: -1.6, max: 1.6 }, by: { default: -1, min: -1.6, max: 1.6 },
-      t: { default: 0, min: 0, max: 1 }
+      t: { default: 0, min: 0, max: 1 },
+      test: { default: true, label: 'Show the Hessian, its determinant, and its eigenvalues' }
     },
     controls: [
       { type: 'slider', key: 'a', label: '$f_{xx}$', format: v => tidy(v, 1), animate: null },
@@ -312,11 +313,11 @@
       return { det: s.a * s.c - s.b * s.b, type: classify(s.a, s.b, s.c), high: eigen[0].value, low: eigen[1].value, eigen, roll, distance: Math.hypot(...roll.at) };
     },
     readout: [
-      { label: 'Hessian', value: s => `$${matrixTex([[s.a, s.b], [s.b, s.c]])}$` },
-      { label: 'Determinant', value: s => tidy(s.det) },
+      { label: 'Hessian', value: s => `$${matrixTex([[s.a, s.b], [s.b, s.c]])}$`, show: s => s.test },
+      { label: 'Determinant', value: s => tidy(s.det), show: s => s.test },
       { label: 'Level point', value: s => KINDS[s.type] }
     ],
-    describe: s => `A surface that is level at its center. Second derivatives: f x x ${tidy(s.a, 1)}, f y y ${tidy(s.c, 1)}, f x y ${tidy(s.b, 1)}, so the determinant is ${tidy(s.det)}. The curvature along the two main directions is ${tidy(s.high)} and ${tidy(s.low)}. ${s.type === 'trough' || s.type === 'flat' ? 'One main curvature is zero, so the second derivative test does not decide.' : `The center is a ${s.type}${s.type === 'saddle' ? ' point' : ''}.`} ${s.t > 0.01 ? `The ball moved downhill and is ${tidy(s.distance)} from the center${s.roll.left ? ', at the rim' : ''}.` : 'A ball waits on the slope.'}`,
+    describe: s => `A surface that is level at its center. Second derivatives: f x x ${tidy(s.a, 1)}, f y y ${tidy(s.c, 1)}, f x y ${tidy(s.b, 1)}${s.test ? `, so the determinant is ${tidy(s.det)}. The curvature along the two main directions is ${tidy(s.high)} and ${tidy(s.low)}` : ''}. ${s.type === 'trough' || s.type === 'flat' ? 'One main curvature is zero, so the second derivative test does not decide.' : `The center is a ${s.type}${s.type === 'saddle' ? ' point' : ''}.`} ${s.t > 0.01 ? `The ball moved downhill and is ${tidy(s.distance)} from the center${s.roll.left ? ', at the rim' : ''}.` : 'A ball waits on the slope.'}`,
     goals: {
       saddle: { prompt: 'Make a saddle: up in one direction, down in the other.', check: s => s.type === 'saddle', solution: toSaddle },
       maximum: { prompt: 'Turn the center into a maximum.', check: s => s.type === 'maximum', solution: { a: -0.9, c: -0.5, b: 0 } },
@@ -337,7 +338,7 @@
       [0, 1].forEach(k => {
         const curve = (s, q) => { const [x, y] = scale([...s.eigen[k].dir, 0], q); return [x, y, f(x, y, s) + 0.012]; };
         kit.polyline(s => range(49, i => curve(s, mix(-DISC, DISC, i / 48))), { hue: s => bend(s.eigen[k].value), width: 4, deps: shape });
-        kit.label(s => { const d = s.eigen[k].dir; return curve(s, (k ? d[0] - d[1] : d[0]) >= 0 ? DISC : -DISC); }, s => `\\lambda_${k + 1}=${digits(s.eigen[k].value)}`, { hue: s => bend(s.eigen[k].value), prefer: k ? 'w' : 'e', priority: 4, occlude: false });
+        kit.label(s => { const d = s.eigen[k].dir; return curve(s, (k ? d[0] - d[1] : d[0]) >= 0 ? DISC : -DISC); }, s => `\\lambda_${k + 1}=${digits(s.eigen[k].value)}`, { hue: s => bend(s.eigen[k].value), prefer: k ? 'w' : 'e', priority: 4, occlude: false, show: s => s.test });
       });
       const rest = ([x, y], s, r) => { const n = unit([-(s.a * x + s.b * y), -(s.b * x + s.c * y), 1]); return add([x, y, f(x, y, s)], scale(n, r)); };
       kit.polyline(s => range(61, i => { const p = s.roll.path(s.roll.time * i / 60); return rest(p, s, 0.02); }), { hue: 'ink', width: 2.6, dash: [0.07, 0.05], show: s => s.t > 0.005 });
@@ -357,7 +358,7 @@
       [0, 1].forEach(k => {
         const end = (s, q) => [s.eigen[k].dir[0] * q, s.eigen[k].dir[1] * q];
         fig.segment(s => end(s, -DISC), s => end(s, DISC), { hue: s => (s.eigen[k].value > 0.02 ? 'persimmon' : s.eigen[k].value < -0.02 ? 'teal' : 'ink'), width: 3 });
-        fig.label(s => end(s, DISC * 0.92), s => `\\lambda_${k + 1}=${digits(s.eigen[k].value)}`, { prefer: k ? 'n' : 'e', priority: 4 });
+        fig.label(s => end(s, DISC * 0.92), s => `\\lambda_${k + 1}=${digits(s.eigen[k].value)}`, { prefer: k ? 'n' : 'e', priority: 4, show: s => s.test });
       });
       fig.polyline(s => range(41, i => s.roll.path(s.roll.time * i / 40)), { hue: 'ink', dash: true, show: s => s.t > 0.005 });
       fig.point(s => s.roll.at, { hue: 'marigold', r: 7, show: s => s.t > 0.001 });
@@ -418,7 +419,8 @@
       n: { default: 4, min: 1, max: 24, step: 1, discrete: true },
       roof: { default: 'dome', options: Object.keys(ROOFS) },
       region: { default: 'square', options: Object.keys(REGIONS) },
-      sheet: { default: true }
+      sheet: { default: true },
+      tag: { default: true, label: 'Label the marked column' }
     },
     controls: [
       { type: 'slider', key: 'n', label: 'Columns per side' },
@@ -450,7 +452,7 @@
       columnPart(THREE, kit, s => ({ list: s.grid.list, w: s.grid.w }), { hue: 'cobalt', deps: all });
       kit.segments(s => columnEdges(s.grid.list, s.grid.w), { hue: 'cobalt', tone: 'edge', width: s => (s.n > 14 ? 0.8 : 1.3), deps: all });
       kit.solid({ box: s => [s.grid.w * 1.004, s.grid.w * 1.004, s.grid.pick.h * 1.002], at: s => [s.grid.pick.x, s.grid.pick.y, s.grid.pick.h * 0.501] }, { hue: 'marigold', key: true });
-      kit.label(s => [s.grid.pick.x + s.grid.w / 2, s.grid.pick.y - s.grid.w / 2, s.grid.pick.h * 0.62], String.raw`f(x,y)\,\Delta A`, { hue: 'ink', prefer: 'e', priority: 4, occlude: false });
+      kit.label(s => [s.grid.pick.x + s.grid.w / 2, s.grid.pick.y - s.grid.w / 2, s.grid.pick.h * 0.62], String.raw`f(x,y)\,\Delta A`, { hue: 'ink', prefer: 'e', priority: 4, occlude: false, show: s => s.tag });
       kit.parametric((a, v, s) => {
         const { lo, hi } = REGIONS[s.region];
         const x = HALF * Math.sin(a);
@@ -471,7 +473,7 @@
       fig.tiles(s => s.grid.list.map(q => ({ x: q.x, y: q.y, w: s.grid.w, h: s.grid.w, opacity: 0.12 + 0.3 * q.h })), { hue: 'cobalt', line: 0.8, stroke: 'paper' });
       fig.tiles(s => [{ x: s.grid.pick.x, y: s.grid.pick.y, w: s.grid.w }], { hue: 'marigold' });
       fig.polygon(s => REGIONS[s.region].edge().map(p => [p[0], p[1]]), { hue: 'iris', stroke: 'hue', width: 3 });
-      fig.label(s => [s.grid.pick.x, s.grid.pick.y], s => `f=${digits(s.grid.pick.h)}`, { prefer: 'e', r: 18, priority: 4 });
+      fig.label(s => [s.grid.pick.x, s.grid.pick.y], s => `f=${digits(s.grid.pick.h)}`, { prefer: 'e', r: 18, priority: 4, show: s => s.tag });
     }
   };
   /* Upright boxes as one instanced mesh. */
@@ -855,7 +857,8 @@
       phi: { default: 60, min: 0, max: 180, step: 1 }, z: { default: 1.2, min: 0, max: 2.2, step: 0.05 },
       theta: { default: 66, min: 0, max: 360, step: 1 },
       d: { default: 0.5, min: 0.1, max: 0.6, step: 0.05 },
-      names: { default: 'edges', options: ['edges', 'angles'] }
+      names: { default: 'edges', options: ['edges', 'angles'] },
+      ask: { default: false, label: 'Hide the factor and the edge lengths, so the reader can predict them' }
     },
     controls: [
       { type: 'segmented', key: 'mode', label: 'Coordinates', options: [{ value: 'sphere', label: 'Spherical' }, { value: 'cylinder', label: 'Cylindrical' }] },
@@ -872,12 +875,12 @@
       return { block, factor, product: factor * s.d ** 3, volume: blockVolume(s.mode, block) };
     },
     readout: [
-      { label: 'Factor $\\rho^2\\sin\\phi$', value: s => tidy(s.factor), show: s => s.mode === 'sphere' },
-      { label: 'Factor $r$', value: s => tidy(s.factor), show: s => s.mode === 'cylinder' },
-      { label: 'Factor \u00d7 steps', value: s => tidy(s.product, 4) },
+      { label: 'Factor $\\rho^2\\sin\\phi$', value: s => tidy(s.factor), show: s => s.mode === 'sphere' && !s.ask },
+      { label: 'Factor $r$', value: s => tidy(s.factor), show: s => s.mode === 'cylinder' && !s.ask },
+      { label: 'Factor \u00d7 steps', value: s => tidy(s.product, 4), show: s => !s.ask },
       { label: 'Block volume', value: s => tidy(s.volume, 4) }
     ],
-    describe: s => `A small curved block in ${s.mode === 'sphere' ? `spherical coordinates at distance ${tidy(s.r)} from the origin and ${Math.round(s.phi)} degrees from the z axis` : `cylindrical coordinates at distance ${tidy(s.r)} from the z axis and height ${tidy(s.z)}`}. Every step has size ${tidy(s.d)}. The volume factor is ${tidy(s.factor)}. The factor times the three steps gives ${tidy(s.product, 4)}, and the block really holds ${tidy(s.volume, 4)}.`,
+    describe: s => `A small curved block in ${s.mode === 'sphere' ? `spherical coordinates at distance ${tidy(s.r)} from the origin and ${Math.round(s.phi)} degrees from the z axis` : `cylindrical coordinates at distance ${tidy(s.r)} from the z axis and height ${tidy(s.z)}`}. Every step has size ${tidy(s.d)}. ${s.ask ? `The block holds ${tidy(s.volume, 4)}.` : `The volume factor is ${tidy(s.factor)}. The factor times the three steps gives ${tidy(s.product, 4)}, and the block really holds ${tidy(s.volume, 4)}.`}`,
     goals: {
       equator: { prompt: 'Keep the distance and turn the block to the place where it is largest.', check: s => s.mode === 'sphere' && Math.abs(s.phi - 90) <= 2, solution: { mode: 'sphere', phi: 90 } },
       pole: { prompt: 'Find where the spherical block shrinks almost to nothing.', check: s => s.mode === 'sphere' && Math.sin(s.phi * DEG) < 0.09, solution: s => ({ mode: 'sphere', phi: s.phi > 90 ? 178 : 2 }) },
@@ -910,7 +913,7 @@
       kit.segments(s => [0, 1, 2].flatMap(axis => corners.flatMap(([m, n]) => { const ends = [m, n]; ends.splice(axis, 0, 0); const e = blockEdge(s, axis, ends); return e.slice(1).map((p, i) => [e[i], p]); })), { hue: 'marigold', tone: 'edge', width: 1.8 });
       ['persimmon', 'teal', 'cobalt'].forEach((hue, axis) => {
         kit.polyline(s => blockEdge(s, axis), { hue, width: 4.6 });
-        kit.label(s => blockEdge(s, axis)[8], s => EDGES[s.mode][axis], { hue, prefer: ['n', 'w', 'e'][axis], gap: 12, priority: 4, show: s => !named(s), occlude: false });
+        kit.label(s => blockEdge(s, axis)[8], s => EDGES[s.mode][axis], { hue, prefer: ['n', 'w', 'e'][axis], gap: 12, priority: 4, show: s => !named(s) && !s.ask, occlude: false });
       });
       kit.label(s => scale(ball(s) ? spot(s) : add(spot(s), [0, 0, s.z]), 0.5), s => (ball(s) ? String.raw`\rho` : 'r'), { hue: 'ink', prefer: 'se', priority: 4, show: named, occlude: false });
       kit.label(s => (ball(s) ? arcPhi(s)[16] : scale(add(foot(s), spot(s)), 0.5)), s => (ball(s) ? String.raw`\phi` : 'z'), { hue: s => (ball(s) ? 'teal' : 'ink'), prefer: 'ne', priority: 4, show: named, occlude: false });
@@ -952,8 +955,8 @@
       fig.polygon(s => loop(s, side, { r: s.block.r, x: s.block.q }), { hue: 'marigold', fill: 0.6, stroke: 'hue' });
       fig.polygon(s => loop(s, (_, r, a) => top(s, away(s, r), a), { r: s.block.r, x: s.block.a }), { hue: 'marigold', fill: 0.6, stroke: 'hue' });
       const second = s => s.block.q;
-      const edges = s => s.names === 'edges';
-      const angles = s => !edges(s);
+      const angles = s => s.names === 'angles';
+      const edges = s => !angles(s) && !s.ask;
       const mid = s => (second(s)[0] + second(s)[1]) / 2;
       fig.label(s => side(s, s.block.r[1], mix(mid(s), second(s)[s.mode === 'sphere' ? 1 : 0], 0.7)), s => EDGES[s.mode][1], { hue: 'teal', prefer: 'se', priority: 4, show: edges });
       fig.label(s => side(s, s.r, second(s)[s.mode === 'sphere' ? 0 : 1]), s => EDGES[s.mode][0], { hue: 'persimmon', prefer: 'n', priority: 4, show: edges });
@@ -1262,7 +1265,8 @@
     params: {
       skin: { default: 'dome', options: Object.keys(SKINS) },
       n: { default: 4, min: 3, max: 16, step: 1, discrete: true },
-      u: { default: 0.94, min: 0, max: 0.9999 }, v: { default: 0.62, min: 0, max: 0.9999 }
+      u: { default: 0.94, min: 0, max: 0.9999 }, v: { default: 0.62, min: 0, max: 0.9999 },
+      arrows: { default: true, label: 'Show the edges and the normal of the marked tile' }
     },
     controls: [
       { type: 'slider', key: 'n', label: 'Tiles across' },
@@ -1282,7 +1286,7 @@
       { label: 'Surface area', value: s => tidy(s.exact, 3) },
       { label: 'Miss', value: s => `${tidy(100 * s.error)}%` }
     ],
-    describe: s => `A ${s.skin} covered by ${2 * Math.round(s.n) ** 2} flat tiles that touch it. The marked tile is a parallelogram with area ${tidy(s.tileArea, 3)}, the length of the cross product of its two edges. All tiles together have area ${tidy(s.sum, 3)}. The surface has area ${tidy(s.exact, 3)}, so the tiles miss by ${tidy(100 * s.error)} percent.`,
+    describe: s => `A ${s.skin} covered by ${2 * Math.round(s.n) ** 2} flat tiles that touch it. The marked tile is a parallelogram with area ${tidy(s.tileArea, 3)}${s.arrows ? ', the length of the cross product of its two edges' : ''}. All tiles together have area ${tidy(s.sum, 3)}. The surface has area ${tidy(s.exact, 3)}, so the tiles miss by ${tidy(100 * s.error)} percent.`,
     goals: {
       close: { prompt: 'On the dome or the sphere, use smaller tiles until they miss the area by less than a fifth of a percent.', check: s => s.skin !== 'torus' && s.error < 0.002, solution: finerTiles },
       largest: { prompt: 'On the torus, find one of the largest tiles.', check: s => s.skin === 'torus' && s.tileArea > 0.999 * s.cover.largest, solution: largestTile },
@@ -1297,14 +1301,15 @@
       kit.solid({ polygons: s => s.cover.tiles.filter((_, i) => i !== s.index).map(t => tileCorners(t, S(s).sign)) }, { hue: 'cobalt', backTone: 'clay', deps: same.concat('index') });
       kit.polygon(s => tileCorners(s.tile, S(s).sign).map(p => add(p, scale(unit(s.tile.normal), 0.012))), { hue: 'marigold', key: true });
       const corner = s => add(tileCorners(s.tile)[0], scale(unit(s.tile.normal), 0.03));
-      kit.arrow({ from: corner, to: s => add(corner(s), s.tile.a), hue: 'persimmon', width: 1 });
-      kit.arrow({ from: corner, to: s => add(corner(s), s.tile.b), hue: 'teal', width: 1 });
+      const named = s => s.arrows;
+      kit.arrow({ from: corner, to: s => add(corner(s), s.tile.a), hue: 'persimmon', width: 1, show: named });
+      kit.arrow({ from: corner, to: s => add(corner(s), s.tile.b), hue: 'teal', width: 1, show: named });
       /* The normal is the cross product of the edges, in the order that points outward. Its length grows with the tile. */
       const high = s => add(s.tile.center, scale(s.tile.normal, 1.6));
-      kit.arrow({ from: s => s.tile.center, to: high, hue: 'ink', width: 1.15, key: true });
-      kit.label(s => add(corner(s), scale(s.tile.a, 0.55)), String.raw`\mathbf r_u\,\Delta u`, { hue: 'persimmon', prefer: 's', priority: 4, occlude: false });
-      kit.label(s => add(corner(s), scale(s.tile.b, 0.55)), String.raw`\mathbf r_v\,\Delta v`, { hue: 'teal', prefer: 'w', priority: 4, occlude: false });
-      kit.label(high, s => (S(s).sign > 0 ? String.raw`\mathbf r_u\times\mathbf r_v` : String.raw`\mathbf r_v\times\mathbf r_u`), { hue: 'ink', prefer: 'n', priority: 3, occlude: false });
+      kit.arrow({ from: s => s.tile.center, to: high, hue: 'ink', width: 1.15, key: true, show: named });
+      kit.label(s => add(corner(s), scale(s.tile.a, 0.55)), String.raw`\mathbf r_u\,\Delta u`, { hue: 'persimmon', prefer: 's', priority: 4, occlude: false, show: named });
+      kit.label(s => add(corner(s), scale(s.tile.b, 0.55)), String.raw`\mathbf r_v\,\Delta v`, { hue: 'teal', prefer: 'w', priority: 4, occlude: false, show: named });
+      kit.label(high, s => (S(s).sign > 0 ? String.raw`\mathbf r_u\times\mathbf r_v` : String.raw`\mathbf r_v\times\mathbf r_u`), { hue: 'ink', prefer: 'n', priority: 3, occlude: false, show: named });
       kit.handle({
         /* Arrow keys move in the plane of the screen. The pointer picks the surface point on its line of sight. */
         at: s => S(s).at(mix(...S(s).u, s.u), mix(...S(s).v, s.v)),

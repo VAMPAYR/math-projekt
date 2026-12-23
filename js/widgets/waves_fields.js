@@ -545,7 +545,7 @@
       { label: 'Beats every', value: s => num(s.spacing), show: s => s.kind === 'beats' }
     ],
     describe: s => `Two waves with wave numbers ${short(s.k1)} and ${short(s.k2)} run ${s.way > 0 ? 'the same way' : 'toward each other'}. The second is shifted by ${short(s.lag)} degrees. ${{
-      steady: `Their sum is one travelling wave of height ${num(s.height)}.`,
+      steady: `Their sum is one traveling wave of height ${num(s.height)}.`,
       standing: `Their sum stays in place, with still points ${num(s.spacing)} apart when the heights agree.`,
       beats: `Their sum swells and fades, with beats ${num(s.spacing)} apart.`,
       mixed: 'Their sum changes shape as they pass through each other.'
@@ -1158,7 +1158,8 @@
     params: {
       sigma: { default: -0.6, min: -4, max: 2, step: 0.1, label: 'Real part of the pole' },
       omega: { default: 3, min: 0, max: 5, step: 0.1, label: 'Imaginary part of the pole' },
-      drive: { default: 'push', options: ['push', 'step'], label: 'Input' }
+      drive: { default: 'push', options: ['push', 'step'], label: 'Input' },
+      sides: { default: true, label: 'Name the fading and the growing side of the plane' }
     },
     derive(s) {
       const size = s.omega > 0 ? s.sigma * s.sigma + s.omega * s.omega : -s.sigma;
@@ -1191,8 +1192,8 @@
         const strip = (a, b) => pathOf([[X(a), Y(m.y[0])], [X(b), Y(m.y[0])], [X(b), Y(m.y[1])], [X(a), Y(m.y[1])]], true);
         return [{ d: strip(m.x[0], 0), hue: 'teal', fill: 0.09, stroke: false }, { d: strip(0, m.x[1]), hue: 'rose', fill: 0.12, stroke: false }];
       }, { layer: 'back', quiet: true });
-      A.title('fades', { corner: 'sw', hue: 'teal' });
-      A.title('grows', { corner: 'se', hue: 'rose' });
+      A.title('fades', { corner: 'sw', hue: 'teal', show: s => s.sides });
+      A.title('grows', { corner: 'se', hue: 'rose', show: s => s.sides });
       const cross = (at, hue, show) => A.draw((s, { px }) => {
         const q = at(s);
         if (!show(s)) return null;
@@ -1268,7 +1269,8 @@
       mode: { default: 'factorial', options: Object.keys(PEAKS), label: 'Integral' },
       lambda: { default: 4, min: 1, max: 40, step: 1, label: 'Large parameter' },
       rate: { default: 10, min: 2, max: 12, step: 1, discrete: true, label: 'Decay rate in the series case' },
-      terms: { default: 2, min: 1, max: MOST, step: 1, discrete: true, label: 'Number of terms kept' }
+      terms: { default: 2, min: 1, max: MOST, step: 1, discrete: true, label: 'Number of terms kept' },
+      mark: { default: true, label: 'Mark the best cut in the series case' }
     },
     derive(s) {
       const ratio = stirlingRatio(s.lambda);
@@ -1288,7 +1290,7 @@
     describe: s => ({
       factorial: `The integrand of n factorial, scaled to height 1, for n = ${num(s.lambda)}, with a Gaussian of width ${num(s.width)} at its peak. The Gaussian estimate divided by the true area is ${num(s.ratio, 4)}.`,
       two: `An integrand with two peaks, for a parameter of ${num(s.lambda)}. The taller peak near 1 holds ${num(100 * s.share, 1)} percent of the area.`,
-      end: `The integral of e to the minus ${s.rate} x over 1 plus x, with ${s.terms} ${s.terms === 1 ? 'term' : 'terms'} of its series. The error is ${tiny(s.miss)}. The error is smallest with ${s.best} terms and grows again after that.`
+      end: `The integral of e to the minus ${s.rate} x over 1 plus x, with ${s.terms} ${s.terms === 1 ? 'term' : 'terms'} of its series. The error is ${tiny(s.miss)}.${s.mark ? ` The error is smallest with ${s.best} terms and grows again after that.` : ''}`
     }[s.mode]),
     goals: {
       percent: { prompt: 'Raise $\\lambda$ until the Gaussian estimate of $n!$ is within 1% of the truth.', check: s => s.mode === 'factorial' && abs(s.ratio - 1) < 0.01, solution: { mode: 'factorial', lambda: 12 } },
@@ -1338,8 +1340,8 @@
       B.segment(() => [lx()[0], 1], () => [lx()[1], 1], { stroke: 'muted', width: 2, dash: '3 6', show: is('factorial', 'two') });
       B.curve((x, s) => (x < 1 || x > 40 || s.mode === 'end' ? NaN : s.mode === 'factorial' ? stirlingRatio(x) : peakShare(x)), { hue: 'cobalt', width: 3.5 });
       const size = (s, n) => Math.log10(Math.max(1e-9, cutError(s.rate, n)));
-      B.dots(s => (s.mode === 'end' ? range(MOST).filter(i => size(s, i + 1) < 1).map(i => ({ x: i + 1, y: size(s, i + 1), r: i + 1 === s.best ? 6 : 4, hue: i + 1 === s.best ? 'cobalt' : 'muted' })) : []));
-      B.label(s => [s.best, size(s, s.best)], 'best cut', { text: true, size: 'sm', hue: 'cobalt', either: ['se', 's', s => s.best < 4], r: 9, optional: true, show: is('end') });
+      B.dots(s => (s.mode === 'end' ? range(MOST).filter(i => size(s, i + 1) < 1).map(i => ({ x: i + 1, y: size(s, i + 1), r: s.mark && i + 1 === s.best ? 6 : 4, hue: s.mark && i + 1 === s.best ? 'cobalt' : 'muted' })) : []));
+      B.label(s => [s.best, size(s, s.best)], 'best cut', { text: true, size: 'sm', hue: 'cobalt', either: ['se', 's', s => s.best < 4], r: 9, optional: true, show: s => s.mode === 'end' && s.mark });
       B.knob('lambda', s => [s.lambda, s.mode === 'factorial' ? s.ratio : s.share], p => round(p[0]), { axis: 'x', step: 1, hue: 'cobalt', show: is('factorial', 'two'), name: 'Large parameter', valueText: s => num(s.lambda) });
       B.knob('terms', s => [s.terms, clamp(size(s, s.terms), -6.4, 0.5)], p => round(p[0]), { axis: 'x', step: 1, hue: 'persimmon', show: is('end'), name: 'Number of terms kept', valueText: s => `${s.terms} terms, error ${tiny(s.miss)}` });
     }
@@ -2365,7 +2367,8 @@
       shape: { default: 'halves', options: Object.keys(KINDS_OF_BOUNDARY), label: 'Boundary value on the sphere' },
       edge: { default: 60, min: 30, max: 150, step: 5, label: 'Edge of the warm region, in degrees from the north pole' },
       r: { default: 0.8, min: 0.1, max: 2, step: 0.05, label: 'Radius, with the sphere at 1' },
-      top: { default: TOP, min: 0, max: TOP, step: 1, discrete: true, label: 'Highest mode in the sum' }
+      top: { default: TOP, min: 0, max: TOP, step: 1, discrete: true, label: 'Highest mode in the sum' },
+      compare: { default: false, label: 'Read out the size of mode 3 against mode 1' }
     },
     derive(s) {
       const rim = rimOf(s);
@@ -2385,10 +2388,11 @@
     ],
     readout: [
       { label: 'Radius', value: s => short(s.r), hue: 'iris' },
-      { label: 'Kept by mode', value: s => (s.r === 1 ? 'all of each' : s.sounding.map(l => `${l}: ${num(100 * reach(l, s.r), 0)}%`).join(', ')) },
+      { label: 'Kept by mode', value: s => (s.r === 1 ? 'all of each' : s.sounding.map(l => `${l}: ${num(100 * reach(l, s.r), 0)}%`).join(', ')), show: s => !s.compare },
+      { label: 'Mode 3 against mode 1', value: s => (Number.isFinite(s.rest) ? `${num(100 * s.rest, 1)}%` : 'no mode 1'), show: s => s.compare },
       { label: 'Missing', value: s => s.missing }
     ],
-    describe: s => `A sphere of radius 1 with ${{ halves: 'a warm northern half at 1 and a cold southern half at minus 1', belt: 'a warm belt around the equator at 1 and cold caps at 0', cap: `a warm cap at 1 down to ${num(s.rim, 0)} degrees from the north pole and the rest at 0` }[s.shape]}. Its Legendre coefficients for modes 0 to ${TOP} are ${s.modes.map(v => num(v)).join(', ')}. At radius ${short(s.r)}, ${s.r === 1 ? 'on the sphere,' : s.r < 1 ? 'inside,' : 'outside,'} modes ${s.sounding.join(', ')} keep ${s.sounding.map(l => num(100 * reach(l, s.r), 0)).join(', ')} percent of their strength. Missing: ${s.missing}.`,
+    describe: s => `A sphere of radius 1 with ${{ halves: 'a warm northern half at 1 and a cold southern half at minus 1', belt: 'a warm belt around the equator at 1 and cold caps at 0', cap: `a warm cap at 1 down to ${num(s.rim, 0)} degrees from the north pole and the rest at 0` }[s.shape]}. Its Legendre coefficients for modes 0 to ${TOP} are ${s.modes.map(v => num(v)).join(', ')}. At radius ${short(s.r)}, ${s.r === 1 ? 'on the sphere,' : s.r < 1 ? 'inside,' : 'outside,'} modes ${s.sounding.join(', ')} keep ${s.sounding.map(l => num(100 * reach(l, s.r), 0)).join(', ')} percent of their strength.${s.compare && Number.isFinite(s.rest) ? ` Mode 3 has ${num(100 * s.rest, 1)} percent of the size of mode 1.` : ''} Missing: ${s.missing}.`,
     goals: {
       smooth: { prompt: 'Keep the warm and cold halves. Move inward until mode 3 is below 5% of mode 1.', check: s => s.shape === 'halves' && s.r < 1 && s.rest < 0.05, solution: { shape: 'halves', r: 0.2 } },
       half: { prompt: 'Move outward until mode 1 has half of its strength on the sphere.', check: s => s.r > 1 && !silentMode(s.modes[1]) && abs(reach(1, s.r) - 0.5) < 0.03, solution: s => (s.shape === 'belt' ? { shape: 'halves', r: 1.41 } : { r: 1.41 }) },

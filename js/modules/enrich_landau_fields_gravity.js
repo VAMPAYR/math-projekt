@@ -900,7 +900,7 @@
         ],
         stuckGuide: { html: S`<p>Watch three details: (1) check the sign of the operator $-d^2/dx^2+m^2$, which makes $G'(0^+)-G'(0^-)=-1$ rather than $+1$; (2) subtract two cutoff integrals before sending $\Lambda\to\infty$; (3) keep every logarithm argument strictly dimensionless by tracking mass ratios.</p>` },
         selfStudyGuide: guide(
-          'Inverting Linear Operators and Cancelling Cutoffs',
+          'Inverting Linear Operators and Canceling Cutoffs',
           'Combine Fourier multiplication with jump conditions and dimensionless subtractions.',
           S`<p>Verify a Green function in position and Fourier space, solve $Lu=s$ by convolution, and extract a finite difference from cutoff-regulated integrals.</p>`,
           S`<ol><li>Verify $LG(x)=0$ for $x\neq 0$, check continuity at $x=0$, and compute $G'(0^+)-G'(0^-)$ to confirm the delta-source sign and coefficient.</li><li>Verify decay conditions at infinity (or boundary conditions on a finite interval).</li><li>For cutoff subtraction, combine logarithms at finite $\Lambda$, factor out the leading $\Lambda^2$ in numerator and denominator, and take $\Lambda\to\infty$.</li></ol>`,

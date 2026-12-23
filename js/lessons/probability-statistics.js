@@ -14,7 +14,7 @@
         title: 'Merge the repeats',
         body: S`Four friends, A to D, need a driver and a navigator. Each row of two letters is one list: the driver first, then the navigator.`,
         figure: { widget: 'prob.counting', params: { n: 4, k: 2, merge: 0 }, controls: ['merge'], readout: false },
-        answer: { kind: 'manipulate', goal: { named: 'merged' }, prompt: 'Now they only need two people to buy snacks. Merge the lists that name the same pair.' },
+        answer: { kind: 'manipulate', goal: { named: 'merged' }, prompt: 'Now they only need two people to buy snacks. Use the switch to merge the lists that name the same pair.' },
         reveal: S`AB and BA are different as driver and navigator, yet they are one snack team. The $12$ ordered lists fold into $6$ pairs, two lists to a pair.`
       },
       {
@@ -43,6 +43,7 @@
       {
         type: 'check', id: 'sixty',
         title: 'Build sixty lists',
+        body: 'The items are the friends. The slots are the jobs, with one friend in each.',
         figure: { widget: 'prob.counting', params: { n: 4, k: 2, merge: 0 }, controls: ['n', 'k'] },
         answer: { kind: 'manipulate', goal: { named: 'sixty' }, prompt: 'Choose how many friends and how many different jobs give exactly 60 ordered lists.' },
         hint: S`Write $60$ as a product of whole numbers that count down by one.`,
@@ -80,7 +81,7 @@
       {
         type: 'check', id: 'meet-by-area',
         title: 'Measure instead of counting',
-        body: S`Two friends arrive at random within one hour, and each waits equally long. A point records both arrival times. Times cannot be listed, so area replaces counting.`,
+        body: S`Friends A and B arrive at random within one hour, and each waits equally long. A point records both arrival times. In the shaded band they meet. Times cannot be listed, so area replaces counting.`,
         figure: { widget: 'prob.geometric', params: { scene: 'meeting', size: 0.2 }, controls: ['count'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'three-quarters' }, prompt: 'Find a waiting time that gives a 75% chance to meet.' },
         hint: S`The two corner triangles, where they miss each other, must cover one quarter of the square.`,
@@ -120,17 +121,17 @@
         type: 'check', id: 'overlap',
         title: 'Count the overlap once',
         body: S`In a club of $40$, $25$ cycle, $18$ swim, and $8$ do both. One member is drawn, each equally likely.`,
-        question: 'What is the probability that the member cycles or swims? Give a decimal.',
+        question: 'What is the probability that the member cycles, swims, or does both? Give a decimal.',
         answer: {
           kind: 'number', accept: [0.875], tolerance: 0.001,
           verify: () => (25 + 18 - 8) / 40,
           feedback: {
             1.075: S`$25 + 18$ counts the $8$ members who do both twice. A probability cannot exceed $1$.`,
-            0.675: S`You removed the overlap twice. It should stay counted once: $25 + 18 - 8$.`
+            0.675: S`That leaves out the $8$ members who do both. They count too, once: $25 + 18 - 8$.`
           }
         },
         hint: 'How many members did you count twice?',
-        reveal: S`$\dfrac{25 + 18 - 8}{40} = \dfrac{35}{40} = 0.875$. Adding probabilities works without correction only when the events cannot happen together.`
+        reveal: S`$\dfrac{25 + 18 - 8}{40} = \dfrac{35}{40} = 0.875$. In probability, "A or B" includes both. Adding probabilities works without correction only when the events cannot happen together.`
       },
       {
         type: 'limits', id: 'edges',
@@ -172,7 +173,7 @@
       {
         type: 'discover', id: 'sort',
         title: 'Sort a thousand people',
-        body: S`Each dot is one of $1000$ people. $1\%$ have a condition. The test flags $90\%$ of those who have it, and also $5\%$ of those who do not.`,
+        body: S`Each dot is one of $1000$ people. $1\%$ have a condition. The test is positive for $90\%$ of those who have it, and also for $5\%$ of those who do not.`,
         figure: { widget: 'prob.bayes-grid', params: { base: 0.01, sens: 0.9, spec: 0.95, stage: 0 }, controls: ['stage'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'positives' }, prompt: 'Keep only the people who tested positive.' },
         reveal: S`Only about $9$ of the $59$ positives have the condition, near $15\%$. The healthy are so many that $5\%$ of them outnumber the ill who are caught.`
@@ -197,9 +198,9 @@
       {
         type: 'discover', id: 'base-rate',
         title: 'Move the base rate',
-        body: S`Keep the same test. Change how common the condition is, and watch who fills the positive group.`,
+        body: S`The <strong>base rate</strong> is the share of all people who have the condition. Keep the same test, change the base rate, and watch who fills the positive group.`,
         figure: { widget: 'prob.bayes-grid', params: { base: 0.01, sens: 0.9, spec: 0.95, stage: 2 }, controls: ['base'] },
-        answer: { kind: 'manipulate', goal: { named: 'even-chance' }, prompt: 'Raise the share who have the condition until a positive result means at least an even chance.' },
+        answer: { kind: 'manipulate', goal: { named: 'even-chance' }, prompt: 'Raise the base rate until at least half of the positives have the condition.' },
         reveal: S`The test did not change, yet the meaning of its result did. Somewhere just above $5\%$, true positives catch up with false alarms.`
       },
       {
@@ -211,7 +212,7 @@
       {
         type: 'check', id: 'gather',
         title: 'Gather the paths',
-        body: S`A bus is late ($B$) with chance $0.7$ on rainy days ($A$) and $0.1$ on dry days. Rain has chance $0.4$.`,
+        body: S`A bus is late ($B$) with chance $0.7$ on rainy days ($A$) and $0.1$ on dry days ($A^c$). Rain has chance $0.4$.`,
         figure: { widget: 'prob.tree', params: { pA: 0.4, pB: 0.7, qB: 0.1, gather: 0 }, controls: ['gather'] },
         answer: { kind: 'manipulate', goal: { named: 'gathered' }, prompt: 'Collect every path that ends with a late bus.' },
         reveal: S`Late buses come from two paths: rainy, $0.28$, and dry, $0.06$. Together $0.34$.`
@@ -339,7 +340,7 @@
       {
         type: 'discover', id: 'fifty-studies',
         title: 'Catch the true mean',
-        body: S`Fifty studies each draw a sample and report an interval. The vertical line is the true mean, which the studies cannot see.`,
+        body: S`Each flat bar is the interval that one of fifty studies reports from its own sample. The upright line is the true mean, which the studies cannot see. A red bar misses it.`,
         figure: { widget: 'prob.confidence', params: { level: 95, n: 16, shown: 50 }, controls: ['level'] },
         answer: { kind: 'manipulate', goal: { named: 'catch-all' }, prompt: 'Change the confidence level until no interval misses the line.' },
         reveal: S`Higher confidence buys more catches with wider intervals. An interval wide enough to catch everything says less about where the mean is, and a fresh batch of fifty could still miss.`
@@ -387,7 +388,7 @@
       {
         type: 'discover', id: 'averages',
         title: 'Pile up averages',
-        body: S`The upper graph is a lopsided population of single values. The lower graph piles up averages, one for each sample of size $n$.`,
+        body: S`The upper graph is a lopsided population of single values, with spread $\sigma = 1.2$. The lower graph piles up averages, one for each sample of size $n$.`,
         figure: { widget: 'prob.clt', params: { pop: 'skewed', n: 4, time: 0.45 }, controls: ['n', 'time'] },
         answer: { kind: 'manipulate', goal: { named: 'quarter' }, prompt: 'Make the averages spread at most a quarter as much as single values.' },
         reveal: S`For independent values, the spread of the average is $\sigma / \sqrt{n}$, so a quarter needs $n \ge 16$. The pile also looks more like a bell, even though the population is skewed.`
@@ -430,15 +431,15 @@
       {
         type: 'discover', id: 'cutoff',
         title: 'Set a false alarm rate',
-        body: S`The curve centered at $0$ shows the test statistic when there is no effect. Any study past the upright line gets called an effect.`,
+        body: S`A <strong>test statistic</strong> counts standard errors from "no effect". The red curve shows it when there is no effect. Past the upright line, such a study is a false alarm.`,
         figure: { widget: 'prob.hypothesis', params: { cut: 0.7, effect: 0.5, n: 16 }, controls: [] },
-        answer: { kind: 'manipulate', goal: { named: 'five-percent' }, prompt: S`Drag the line until studies with no effect are flagged $5\%$ of the time.` },
+        answer: { kind: 'manipulate', goal: { named: 'five-percent' }, prompt: S`Drag the line until the false alarm rate is $5\%$.` },
         reveal: S`The cutoff sits near $1.645$ standard errors. The $5\%$ is the level $\alpha$, chosen before you look at the data. This test watches one direction only. A two-sided test splits the $5\%$ and cuts at $\pm 1.96$.`
       },
       {
         type: 'idea', id: 'p-value',
         title: 'The p-value',
-        body: S`<p>Assume the <strong>null hypothesis</strong>, the claim of no effect. The <strong>p-value</strong> is the probability, under that assumption, of a result at least as extreme as the one you got.</p><p>Here the statistic came out $2.15$ standard errors from $0$. The two shaded tails hold every result at least that far out, about $3\%$. If $p$ is at most $\alpha$, you reject the null.</p>`,
+        body: S`<p>Assume the <strong>null hypothesis</strong>, the claim of no effect. The <strong>p-value</strong> is the probability, under that assumption, of a result at least as extreme as the one you got.</p><p>Here the statistic came out $2.15$ standard errors from $0$. The two shaded tails hold every result at least that far out, about $3\%$. If $p$ is at most $\alpha$, you reject the null and call the result <strong>significant</strong>.</p>`,
         figure: { widget: 'prob.normal', params: { a: -2.15, b: 2.15, side: 'outside' }, controls: [], locked: true }
       },
       {
@@ -609,7 +610,7 @@
         title: 'Count the successes',
         body: S`$X$ counts successes in $n$ independent tries, each with chance $p$. The highlighted bar is $P(X = 3)$.`,
         figure: { widget: 'prob.binomial', params: { n: 10, p: 0.3, lo: 3, hi: 3 }, controls: ['n', 'p'] },
-        answer: { kind: 'manipulate', goal: { named: 'mean-six' }, prompt: 'Find a number of tries and a chance that put the mean at 6.' },
+        answer: { kind: 'manipulate', goal: { named: 'mean-six' }, prompt: S`Bring the mean, shown below the graph, to $6$.` },
         reveal: S`The mean is $np$, so any pair with $np = 6$ works. Each try adds $p$ to the expected count.`
       },
       {
@@ -690,7 +691,7 @@
       {
         type: 'predict', id: 'exact-time',
         title: 'One exact instant',
-        body: S`The same bus arrives somewhere between $1$ and $5$ minutes from now.`,
+        body: S`The shaded area is still the chance that the bus has come by the marker. The question is about a single instant, one upright line in the box.`,
         question: S`What is the chance that it arrives at exactly $3$ minutes, to unlimited precision?`,
         figure: { widget: 'prob.density-cdf', params: { law: 'uniform', x: 4 }, controls: [], readout: false },
         answer: {
@@ -702,7 +703,7 @@
           ]
         },
         then: { set: { x: 3 }, animate: 'glide' },
-        reveal: S`Probability is area, and the thin line at $3$ has none. Some instant still happens, so zero chance does not mean impossible.`
+        reveal: S`The shaded half is the chance of a bus by minute $3$. The upright line at $3$ has no width, so it holds no area and adds no chance. Some instant still happens, so zero chance does not mean impossible.`
       },
       {
         type: 'discover', id: 'median',
@@ -710,7 +711,7 @@
         body: S`Another wait: short ones are common, long ones rare. The upper curve is its density. The lower curve records the area up to the marker.`,
         figure: { widget: 'prob.density-cdf', params: { law: 'exponential', x: 3 }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'median' }, prompt: 'Drag the marker until half of the area is on each side.' },
-        reveal: S`The median is near $1.04$ minutes, though the mean of this wait is $1.5$. The long tail of rare, long waits pulls the mean past the median.`
+        reveal: S`That point is the <strong>median</strong>. It is near $1.04$ minutes, though the mean of this wait is $1.5$. The long tail of rare, long waits pulls the mean past the median.`
       },
       {
         type: 'idea', id: 'area',
@@ -756,6 +757,7 @@
         title: 'Read the upper tail',
         body: S`Use the same heights. About $95\%$ lie between $154$ and $186$ cm.`,
         question: S`About what percent are taller than $186$ cm?`,
+        figure: { widget: 'prob.normal', params: { a: -2, b: 2, mu: 170, sigma: 8, unit: 'cm' }, controls: [], readout: false, locked: true },
         answer: { kind: 'estimate', min: 0, max: 20, step: 0.5, value: 2.5, tolerance: 0.6, unit: '%', verify: () => (100 - 95) / 2 },
         hint: 'What is left over splits evenly between the two tails.',
         reveal: S`About $5\%$ lie outside, split equally by symmetry, so about $2.5\%$ are taller. A finer value is $2.3\%$.`
@@ -763,7 +765,7 @@
       {
         type: 'predict', id: 'gaps',
         title: 'Waits between arrivals',
-        body: S`Calls arrive at random times, $3$ per hour on average. The average wait between calls is $20$ minutes. The histogram will collect every wait.`,
+        body: S`Calls arrive at random times, $3$ per hour, so the average wait between calls is $20$ minutes. The bars now show how many calls each hour brings. After your guess they collect the waits instead.`,
         question: 'Which waits will be most common?',
         figure: { widget: 'prob.poisson', params: { rate: 3, time: 150 }, controls: [], readout: false },
         answer: {
@@ -853,8 +855,8 @@
       {
         type: 'predict', id: 'far-dot',
         title: 'Push one dot away',
-        body: S`The largest value, $12$, moves to $20$. Everything else stays.`,
-        question: 'Which summary moves?',
+        body: S`The <strong>mean</strong> is the balance point. The <strong>median</strong> is the middle value when all nine stand in order. Now the largest value, $12$, moves to $20$. Everything else stays.`,
+        question: 'Which of the two moves?',
         figure: { widget: 'prob.summary', params: { data: [3, 4, 4, 5, 6, 7, 8, 9, 12], pick: 9 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
@@ -985,6 +987,7 @@
         title: 'Test a single cell',
         body: S`The table began like this: row $Y = 1$ had total $0.3$, column $X = 1$ had total $0.25$, and the cell for both held $0.135$.`,
         question: 'Were the two variables independent?',
+        figure: { widget: 'prob.joint-table', params: { dep: 0.8, given: 'none' }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'choice',
           options: [
@@ -1093,7 +1096,7 @@
       {
         type: 'discover', id: 'two-groups',
         title: 'Separate two groups',
-        body: S`The dots are two independent groups. The test asks how often chance alone would give a gap at least this large, if the true means were equal.`,
+        body: S`The dots are two independent groups. The number $p$ says how often chance alone would give a gap between the means at least this large, if the true means were equal.`,
         figure: { widget: 'prob.t-compare', params: { shift: 3, sd: 8, n: 12 }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'below-five' }, prompt: 'Drag the mean of group B until p falls below 0.05.' },
         reveal: S`A larger gap between the means gives a larger $t$ and a smaller $p$. The spread inside each group and the group size set how large a gap must be.`
@@ -1167,7 +1170,7 @@
       {
         type: 'check', id: 'report-t',
         title: 'Read a test result',
-        body: S`A two-sided test of $H_0: \mu = 200$ grams gives $p = 0.21$ and a $95\%$ interval of $(198.7,\ 205.6)$ grams.`,
+        body: S`A two-sided test of the null hypothesis $H_0: \mu = 200$ grams gives $p = 0.21$ and a $95\%$ interval of $(198.7,\ 205.6)$ grams.`,
         question: 'Which report is correct?',
         answer: {
           kind: 'choice',
@@ -1184,8 +1187,8 @@
         type: 'counterexample', id: 'tiny-effect',
         title: 'Significant, yet tiny',
         claim: S`A very small p-value means a large effect.`,
-        body: S`A sample of $40\,000$ values has mean $0.1$ units above the null, with $\sigma = 5$.`,
-        question: 'What is the z statistic?',
+        body: S`A sample of $40\,000$ values has a mean $0.1$ units above the mean that the null hypothesis claims. The spread is $\sigma = 5$.`,
+        question: S`How many standard errors is that shift? This number is the $z$ statistic.`,
         answer: {
           kind: 'number', accept: [4], tolerance: 0.001,
           verify: () => 0.1 / (5 / Math.sqrt(40000)),
@@ -1200,7 +1203,7 @@
       {
         type: 'check', id: 'plan-n',
         title: 'Plan the sample',
-        body: S`You want a $95\%$ margin of $1$ unit for a mean, and past work suggests $\sigma = 7$. Use $z^* = 1.96$.`,
+        body: S`You want a $95\%$ interval that reaches $1$ unit to each side of the sample mean. Past work suggests $\sigma = 7$. Use $z^* = 1.96$.`,
         question: 'About how many observations are needed?',
         answer: { kind: 'estimate', min: 0, max: 400, step: 1, value: 189, tolerance: 8, verify: () => Math.ceil((1.96 * 7) ** 2) },
         reveal: S`$n \ge (1.96 \cdot 7 / 1)^2 \approx 188.2$, so take $189$. Round a required sample size up.`
@@ -1301,7 +1304,7 @@
         type: 'check', id: 'predict-from-z',
         title: 'Predict in spreads',
         body: S`Across a set of used cars, age and price have $r = -0.8$. One car is $1.5$ standard deviations older than average.`,
-        question: 'How many standard deviations from the average price does the line put it? Use a minus sign for below average.',
+        question: S`How many standard deviations from the average price does the least squares line put this car's price? Use a minus sign for below average.`,
         answer: {
           kind: 'number', accept: [-1.2], tolerance: 0.001,
           verify: () => -0.8 * 1.5,
@@ -1310,6 +1313,7 @@
             [-1.5]: S`That assumes $r = -1$. A weaker link pulls the prediction toward the average.`
           }
         },
+        hint: S`Measured in standard deviations, $s_x$ and $s_y$ are both $1$. What is the slope $r\,s_y/s_x$ then?`,
         reveal: S`In standard units the line is $\hat{z}_y = r z_x = -0.8 \cdot 1.5 = -1.2$. Because $|r| < 1$, the prediction sits nearer its average than the input does.`
       },
       {
@@ -1364,10 +1368,10 @@
       {
         type: 'discover', id: 'load-die',
         title: 'Load a die',
-        body: S`The bars count $60$ rolls of a die, and the line across them marks what a fair die expects. Each solid or dashed block is a gap.`,
+        body: S`The bars count $60$ rolls of a die, and the line marks what a fair die expects. Each solid or dashed block is a gap. <strong>Chi-square</strong>, written $\chi^2$, turns all the gaps into one number.`,
         figure: { widget: 'prob.chi-square', params: { rolls: 60, bias: 0 }, controls: ['bias'] },
-        answer: { kind: 'manipulate', goal: { named: 'surprise' }, prompt: 'Load the die until chi-square passes the 5% cutoff.' },
-        reveal: S`Chi-square, written $\chi^2$, adds up all the gaps in one number. Past the cutoff, a fair die would reach a total this large less than $5\%$ of the time.`
+        answer: { kind: 'manipulate', goal: { named: 'surprise' }, prompt: S`Load the die until $\chi^2$ passes the $5\%$ cutoff.` },
+        reveal: S`The counts moved away from the line, and $\chi^2$ grew with the gaps. Past the cutoff, a fair die would reach a total this large less than $5\%$ of the time.`
       },
       {
         type: 'check', id: 'fair-die-reads',
@@ -1396,7 +1400,8 @@
         type: 'check', id: 'three-flavors',
         title: 'Score three flavors',
         body: S`Three flavors are claimed equally popular. Of $90$ buyers, $45$ choose vanilla, $25$ mint, and $20$ cherry.`,
-        figure: { widget: 'prob.chi-square', params: { counts: [45, 25, 20], names: ['V', 'M', 'C'] }, controls: [], readout: false },
+        figure: { widget: 'prob.chi-square', params: { counts: [45, 25, 20], names: ['V', 'M', 'C'], ask: true }, controls: [], readout: false },
+        then: { set: { ask: false } },
         question: S`Build the statistic. Each $E$ is $30$.`,
         answer: {
           kind: 'slots',
@@ -1469,7 +1474,7 @@
         title: 'Reverse the winner',
         body: S`Treatment A beats B in easy cases and in hard cases. The large dots show the overall rates, which also depend on how many hard cases each treatment took.`,
         figure: { widget: 'prob.simpson', params: {}, controls: [] },
-        answer: { kind: 'manipulate', goal: { named: 'reverse' }, prompt: 'Drag the two dots until B looks better overall.' },
+        answer: { kind: 'manipulate', goal: { named: 'reverse' }, prompt: 'Drag the two large dots until B has the higher overall rate.' },
         reveal: S`Give A mostly hard cases and B mostly easy ones. A still wins inside each group, but loses in the total. This is Simpson's paradox.`
       },
       {

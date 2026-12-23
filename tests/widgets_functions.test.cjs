@@ -206,6 +206,13 @@ test('rational functions cancel common factors and find their long-run line', ()
   assert.deepEqual([twice.asymptotes, twice.holes], [1, 0]);
 });
 
+test('exponential curve without its partner never names the logarithm', () => {
+  const text = partner => { const s = state('functions.exp-log', { b: 4, x: 0.5, mode: 'inverse', partner }); const def = MathWidgets.get('functions.exp-log'); return [def.describe(s)].concat(def.readout.filter(r => r.show(s)).map(r => r.value(s))).join(' '); };
+  assert.match(text(true), /logarithm.*\\log/);
+  assert.doesNotMatch(text(false), /log|mirror/);
+  assert.match(text(false), /height is 2\./);
+});
+
 test('exponential slope is height times the logarithm of the base', () => {
   const s = state('functions.exp-log', { b: 3, x: 0.5 });
   const h = 1e-6;
@@ -232,6 +239,20 @@ test('conic points keep their defining distances', () => {
     near(p.d1, p.d2);
   }
   near(state('functions.conic-focus').e, 0.6);
+});
+
+test('a conic drawn to scale states real lengths and keeps the asked length to itself', () => {
+  const def = MathWidgets.get('functions.conic-focus');
+  const bed = state('functions.conic-focus', { sum: 10.4, c: 4.8, unit: 2.5, t: PI / 2, parts: 'ask' });
+  near(bed.b * bed.unit, 5);
+  assert.ok(def.describe(bed).includes('foci 12 from its center') && def.describe(bed).includes('add up to 26'), def.describe(bed));
+  assert.ok(!/\b5\b/.test(def.describe(bed)), def.describe(bed));
+  assert.equal(def.readout[0].value(bed), '$13.00 + 13.00 = 26$');
+  const branch = state('functions.conic-focus', { kind: 'hyperbola', parts: 'ask', t: 0.9 });
+  near(branch.a, 2);
+  assert.ok(/question mark/.test(def.describe(branch)));
+  /* Without the new parameters the text is the old one. */
+  assert.ok(!/named|question mark/.test(def.describe(state('functions.conic-focus'))));
 });
 
 test('parametric velocities match the paths', () => {
@@ -355,6 +376,22 @@ test('arc length and sector area follow the radian measure', () => {
   const s = state('trig.radian-wrap', { theta: 2, r: 1.5 });
   near(s.arc, 3);
   near(s.area, 2.25);
+});
+
+test('trigonometry figures leave out the values that a lesson asks for', () => {
+  const says = (id, patch) => MathWidgets.get(id).describe(state(id, patch));
+  const rows = (id, patch) => Array.from(MathWidgets.get(id).readout.filter(r => !r.show || r.show(state(id, patch))), r => r.label);
+  assert.match(says('trig.right-triangle', {}), /sine is/);
+  assert.doesNotMatch(says('trig.right-triangle', { words: 'plain' }), /sine|opposite|hypotenuse/);
+  assert.equal(readout('trig.right-triangle', 'Upright ÷ slanted', { angle: 30, words: 'plain' }), '3.0 ÷ 6.0 = 0.50');
+  assert.deepEqual(rows('trig.right-triangle', {}), ['$\\sin\\theta$', '$\\cos\\theta$', '$\\tan\\theta$']);
+  assert.match(says('trig.radian-wrap', { theta: PI / 2 }), /3\.14/);
+  const asked = says('trig.radian-wrap', { theta: PI / 2, unit: 'deg', ask: true });
+  assert.match(asked, /90\.0 degrees/);
+  assert.doesNotMatch(asked, /3\.14|6\.28/);
+  assert.deepEqual(rows('trig.sum-angle', { ask: true }), ['Now']);
+  assert.deepEqual(rows('trig.equation-lines', { only: true }), ['Equation', 'In the interval']);
+  assert.doesNotMatch(says('trig.equation-lines', { only: true }), /repeats/);
 });
 
 /* One arrow press on the named knob: the change it makes to the parameters. */

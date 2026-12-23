@@ -117,7 +117,8 @@
     tags: ['reasoning', 'proof', 'algebra', 'sequences'],
     params: {
       n: { default: 5, min: 1, max: 9, step: 1, discrete: true },
-      join: { default: 0, min: 0, max: 1 }
+      join: { default: 0, min: 0, max: 1 },
+      ask: { default: false, label: 'Show question marks in place of the side lengths of the rectangle' }
     },
     view: { x: [-1, 21], y: [-1.6, 9.2] }, equal: true, maxHeight: 360,
     derive: s => ({ total: s.n * (s.n + 1) / 2, area: s.n * (s.n + 1) }),
@@ -127,10 +128,10 @@
     ],
     readout: [
       { label: 'One staircase', value: s => `$${stairSum(s.n)} = ${s.total}$` },
-      { label: 'Both together', value: s => `$${s.n} \\times ${s.n + 1} = ${s.area}$` }
+      { label: 'Both together', show: s => !s.ask, value: s => `$${s.n} \\times ${s.n + 1} = ${s.area}$` }
     ],
     describe: s => `A staircase with steps 1 to ${s.n} holds ${s.total} squares. ${s.join > 0.97
-      ? `A second copy, turned upside down, completes a rectangle ${s.n} high and ${s.n + 1} wide with ${s.area} squares.`
+      ? `A second copy, turned upside down, completes a rectangle${s.ask ? '' : ` ${s.n} high and ${s.n + 1} wide with ${s.area} squares`}.`
       : 'A second copy stands beside it.'}`,
     goals: {
       joined: { solution: { join: 1 }, prompt: 'Turn the copy and fit the two staircases together.', goal: { state: 'join', between: [0.98, 1] } },
@@ -174,8 +175,8 @@
 
       const corner = (s, x, y) => { const q = place(s); return [q.left + x * q.c, q.bottom + y * q.c]; };
       const joined = s => s.join > 0.985;
-      fig.brace(s => corner(s, 0, 0), s => corner(s, 0, grow()), 'n', { show: joined });
-      fig.brace(s => corner(s, grow() + 1, 0), s => corner(s, 0, 0), 'n + 1', { show: joined });
+      fig.brace(s => corner(s, 0, 0), s => corner(s, 0, grow()), s => (s.ask ? '?' : 'n'), { show: joined });
+      fig.brace(s => corner(s, grow() + 1, 0), s => corner(s, 0, 0), s => (s.ask ? '?' : 'n + 1'), { show: joined });
       fig.brace(s => corner(s, grow(), 0), s => corner(s, 0, 0), 'n', { show: s => s.join < 0.02 && s.n > 1, hue: 'cobalt' });
       fig.handle({
         at: s => { const q = place(s); return [q.left + (q.n + 1) * q.c / 2 + q.apart, q.bottom + q.n * q.c / 2]; },

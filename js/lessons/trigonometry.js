@@ -6,6 +6,20 @@
   const register = (topicId, spec) => window.LessonLibrary.register('trigonometry', topicId, spec);
   const DEG = Math.PI / 180;
 
+  /* Still drawings for scenes that no widget shows. The theme colors keep them readable on light and dark. */
+  const scene = (label, height, inner) => ({
+    html: `<svg viewBox="0 0 320 ${height}" role="img" aria-label="${label}" style="display:block;width:100%;max-width:440px;height:auto;margin:0 auto" fill="none" stroke="var(--fig-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" font-size="15" font-weight="600">${inner}</svg>`
+  });
+  const word = (x, y, text, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="var(--fig-ink)" stroke="none">${text}</text>`;
+  const spot = (x, y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--fig-ink)" stroke="none"/>`;
+  const path = (d, color = 'fig-ink', more = '') => `<path d="${d}" stroke="var(--${color})" ${more}/>`;
+  const shape = (d, color) => `<path d="${d}" fill="var(--${color}-soft)" stroke="none"/>`;
+  const arrow = (x1, y1, x2, y2, color, more = '') => {
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    const tip = d => `${(x2 - 11 * Math.cos(a + d)).toFixed(1)} ${(y2 - 11 * Math.sin(a + d)).toFixed(1)}`;
+    return path(`M${x1} ${y1}L${x2} ${y2}`, color, `stroke-width="4" ${more}`) + path(`M${tip(0.5)}L${x2} ${y2}L${tip(-0.5)}`, color, 'stroke-width="4"');
+  };
+
   register('right-triangle-ratios', {
     objective: 'Explain why sine, cosine, and tangent depend only on an angle, and use them to find lengths.',
     minutes: 8,
@@ -14,7 +28,7 @@
         type: 'discover', id: 'grow',
         title: 'Make it bigger',
         body: S`Drag the right end of the base outward. Make the slanted side at least $8$ long while the angle stays at $35^\circ$. Watch the three divisions under the picture.`,
-        figure: { widget: 'trig.right-triangle', params: { angle: 35, hyp: 4 }, controls: [], readout: true },
+        figure: { widget: 'trig.right-triangle', params: { angle: 35, hyp: 4, words: 'plain', showGauges: false }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'grow' }, prompt: 'Grow the triangle until the slanted side is at least 8.' },
         reveal: S`Every side grew, and every ratio stayed put. The large triangle is a scaled copy of the small one, so the scale factor cancels when you divide one side by another.`
       },
@@ -23,7 +37,7 @@
         title: 'Double the angle',
         body: S`At $30^\circ$ the upright side is exactly half the slanted side.`,
         question: S`At $60^\circ$, what fraction of the slanted side will the upright side be?`,
-        figure: { widget: 'trig.right-triangle', params: { angle: 30, hyp: 6, showGauges: false }, controls: [], readout: true },
+        figure: { widget: 'trig.right-triangle', params: { angle: 30, hyp: 6, words: 'plain', showGauges: false }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -33,19 +47,23 @@
           ]
         },
         then: { set: { angle: 60 }, animate: 'glide' },
-        reveal: S`Size does not change the ratio. The angle does, and not in proportion.`
+        reveal: S`Now the upright side is $5.2$ and the slanted side is $6.0$, and $5.2 \div 6.0 \approx 0.87$. Size does not change the ratio. The angle does, and not in proportion.`
       },
       {
         type: 'idea', id: 'names',
         title: 'Name the sides',
-        body: S`<p>The side facing the right angle is the <strong>hypotenuse</strong>. Seen from the angle $\theta$, one leg is <strong>opposite</strong> and one is <strong>adjacent</strong>.</p><p>$$\sin\theta = \frac{\text{opp}}{\text{hyp}}, \quad \cos\theta = \frac{\text{adj}}{\text{hyp}}, \quad \tan\theta = \frac{\text{opp}}{\text{adj}}$$</p><p>Two right triangles with the same $\theta$ are similar, so each ratio belongs to the angle alone.</p>`,
+        body: S`<p>The side facing the right angle is the <strong>hypotenuse</strong>. Call the marked angle $\theta$. The leg facing it is <strong>opposite</strong>, and the leg beside it is <strong>adjacent</strong>.</p><p>$$\sin\theta = \frac{\text{opp}}{\text{hyp}}, \quad \cos\theta = \frac{\text{adj}}{\text{hyp}}, \quad \tan\theta = \frac{\text{opp}}{\text{adj}}$$</p><p>Two right triangles with the same $\theta$ are similar, so each ratio belongs to the angle alone.</p>`,
         figure: { widget: 'trig.right-triangle', params: { angle: 40, hyp: 6 }, controls: [], readout: true }
       },
       {
         type: 'check', id: 'zip-line',
         title: 'Pick the ratio',
         body: S`A straight zip line is $80$ m long. It runs downhill at $12^\circ$ below the horizontal.`,
-        question: 'Build the height that a rider loses.',
+        question: S`Build the height $d$ that a rider loses.`,
+        figure: scene('A right triangle. The zip line, 80 meters long, starts at the top left and runs down at 12 degrees below a level line. The height d drops from the level line to the lower end of the zip line.', 104,
+          shape('M24 34H296V92Z', 'cobalt') + path('M24 34H296', 'fig-axis', 'stroke-dasharray="6 6"') + path('M24 34L296 92', 'fig-ink', 'stroke-width="4"') + path('M296 34V92', 'persimmon', 'stroke-width="5"')
+          + path('M284 34V46H296M84 34A60 60 0 0 1 82.7 46.5', 'fig-ink', 'stroke-width="2"') + spot(24, 34) + spot(296, 92)
+          + word(160, 24, 'level') + word(116, 50, '12°') + word(150, 84, '80 m') + word(306, 69, 'd', 'start')),
         answer: {
           kind: 'slots',
           template: S`$d = {0} \cdot {1}$`,
@@ -98,6 +116,9 @@
         type: 'derive', id: 'exact',
         title: 'Cut a triangle',
         body: S`Get exact values from an equilateral triangle with side $2$.`,
+        figure: scene('An equilateral triangle with all sides 2. A dashed line from the top corner to the middle of the bottom side cuts it into two halves, and the right half is shaded.', 172,
+          shape('M160 18V148H235Z', 'cobalt') + path('M85 148H235L160 18Z') + path('M160 18V148', 'fig-ink', 'stroke-dasharray="6 6"') + path('M160 136H172V148', 'fig-ink', 'stroke-width="2"')
+          + word(111, 80, '2') + word(209, 80, '2') + word(160, 168, '2')),
         steps: [
           { text: S`Cut it down its axis into two halves.`, why: S`Each half has angles $30^\circ$, $60^\circ$, and $90^\circ$.` },
           { ask: 'How long are the hypotenuse and the short leg?', text: S`The hypotenuse is $2$ and the short leg is $1$.`, why: 'The cut halves the bottom side.' },
@@ -110,6 +131,10 @@
         title: 'Measure a crater',
         body: S`On the Moon, the Sun stands $28^\circ$ above a flat crater floor. A vertical rim wall casts a shadow $1.5$ km long.`,
         question: 'How tall is the wall, in km, to 2 decimal places?',
+        figure: scene('A right triangle. The upright wall has height h. Its shadow lies flat and is 1.5 kilometers long. A Sun ray passes the top of the wall and meets the end of the shadow at 28 degrees.', 176,
+          shape('M60 33V150H280Z', 'marigold') + path('M30 17L280 150', 'marigold', 'stroke-width="3"') + path('M14 150H306', 'fig-axis') + path('M60 150H280', 'cobalt', 'stroke-width="5"') + path('M60 33V150', 'persimmon', 'stroke-width="6"')
+          + path('M60 138H72V150M236 150A44 44 0 0 1 241.2 129.3', 'fig-ink', 'stroke-width="2"') + '<circle cx="30" cy="17" r="9" fill="var(--marigold)" stroke="none"/>'
+          + word(46, 98, 'h') + word(212, 143, '28°') + word(170, 170, 'shadow 1.5 km')),
         answer: {
           kind: 'number', accept: [0.8], tolerance: 0.005, unit: 'km',
           verify: () => 1.5 * Math.tan(28 * DEG),
@@ -208,7 +233,7 @@
         type: 'check', id: 'whole-circle',
         title: 'Go all the way',
         question: 'How many radius lengths fit around the whole circle? Estimate.',
-        figure: { widget: 'trig.radian-wrap', params: { theta: 1, r: 2, showArea: false }, controls: [], readout: false, locked: true },
+        figure: { widget: 'trig.radian-wrap', params: { theta: 1, r: 2, showArea: false, ask: true }, controls: [], readout: false, locked: true },
         answer: { kind: 'estimate', min: 3, max: 10, step: 0.1, value: 6.3, tolerance: 0.25, unit: 'radii', verify: () => 2 * Math.PI },
         reveal: S`The circumference is $2\pi r$, so exactly $2\pi \approx 6.28$ radii fit. That holds for every circle. Six pieces fit, with a short gap left over.`
       },
@@ -263,7 +288,7 @@
         claim: S`$s = r\theta$ works with any angle unit.`,
         body: S`A radius of $2$ m sweeps $90^\circ$. Putting $\theta = 90$ into the formula gives $180$ m.`,
         question: 'What is the true arc length in meters, to 2 decimal places?',
-        figure: { widget: 'trig.radian-wrap', params: { theta: Math.PI / 2, r: 2, showArea: false }, controls: [], readout: false, locked: true },
+        figure: { widget: 'trig.radian-wrap', params: { theta: Math.PI / 2, r: 2, showArea: false, unit: 'deg', ask: true }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'number', accept: [3.14], tolerance: 0.005, unit: 'm',
           verify: () => 2 * (90 * DEG),
@@ -279,7 +304,8 @@
       {
         type: 'check', id: 'back-around',
         title: 'Reduce a big angle',
-        question: S`Find the reference angle of $-\frac{19\pi}{6}$, the acute angle to the horizontal axis. Order the steps.`,
+        body: S`The <strong>reference angle</strong> is the acute angle between the ray of an angle and the horizontal axis.`,
+        question: S`Find the reference angle of $-\frac{19\pi}{6}$. Order the steps.`,
         answer: {
           kind: 'order',
           items: [
@@ -361,7 +387,7 @@
           ]
         },
         then: { set: { theta: 140 }, animate: 'glide' },
-        reveal: 'Compare the blue and orange readouts before and after. Symmetry of the circle turns one known value into several.'
+        reveal: 'Compare the blue and red readouts before and after. Symmetry of the circle turns one known value into several.'
       },
       {
         type: 'idea', id: 'coordinates',
@@ -518,7 +544,7 @@
         title: 'Tilt it further',
         body: S`The angle is about to move from $45^\circ$ to $65^\circ$. One small square will grow and the other will shrink.`,
         question: 'What happens to the sum of their areas?',
-        figure: { widget: 'trig.identity-squares', params: { angle: 45 }, controls: [], readout: true },
+        figure: { widget: 'trig.identity-squares', params: { angle: 45 }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
@@ -551,10 +577,10 @@
       {
         type: 'check', id: 'secant',
         title: 'Change the unit',
-        body: S`Divide every area by $\cos^2\theta$ and the identity takes a new form. Then move the corner.`,
+        body: S`Divide every area by $\cos^2\theta$ and the identity takes a new form. The <strong>secant</strong> is $\sec\theta = 1/\cos\theta$. Then move the corner.`,
         figure: { widget: 'trig.identity-squares', params: { angle: 40, divide: 'one' }, controls: ['divide'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'secant-four' }, prompt: 'Divide by cos² θ and make sec² θ equal 4.' },
-        hint: S`$\sec\theta = 1/\cos\theta$, so you need $\cos\theta = \frac{1}{2}$.`,
+        hint: S`$\sec^2\theta = 4$ means $\sec\theta = 2$, so you need $\cos\theta = \frac{1}{2}$.`,
         reveal: S`At $60^\circ$ the areas read $1 + 3 = 4$, which is $1 + \tan^2\theta = \sec^2\theta$. One picture, measured with a different unit of area.`
       },
       {
@@ -562,15 +588,16 @@
         title: 'Pythagorean identity',
         term: 'Pythagorean identity',
         symbol: S`$\sin^2\theta + \cos^2\theta = 1$`,
-        statement: S`For every real $\theta$, $\sin^2\theta + \cos^2\theta = 1$. Dividing by $\cos^2\theta$ gives $\tan^2\theta + 1 = \sec^2\theta$. Dividing by $\sin^2\theta$ gives $1 + \cot^2\theta = \csc^2\theta$.`,
+        statement: S`For every real $\theta$, $\sin^2\theta + \cos^2\theta = 1$. Dividing by $\cos^2\theta$ gives $\tan^2\theta + 1 = \sec^2\theta$. Dividing by $\sin^2\theta$ gives $1 + \cot^2\theta = \csc^2\theta$, where $\cot\theta = \cos\theta / \sin\theta$ is the cotangent and $\csc\theta = 1 / \sin\theta$ the cosecant.`,
         hypotheses: [S`The first form holds for every real $\theta$.`, S`The tangent form needs $\cos\theta \neq 0$.`, S`The cotangent form needs $\sin\theta \neq 0$.`]
       },
       {
         type: 'check', id: 'sum-formula',
         title: 'Stack two angles',
-        body: S`The tilted triangle turns by $\beta$ on top of a turn by $\alpha$. The colored pieces stack to the full height.`,
-        question: S`Build $\sin(\alpha + \beta)$.`,
-        figure: { widget: 'trig.sum-angle', params: { alpha: 35, beta: 40 }, controls: [], readout: false },
+        body: S`The tilted triangle turns by $\beta$ on top of a turn by $\alpha$. The blue piece and the red piece, each marked with a question mark, stack to the full height.`,
+        question: S`Build that height, $\sin(\alpha + \beta)$.`,
+        figure: { widget: 'trig.sum-angle', params: { alpha: 35, beta: 40, ask: true }, controls: [], readout: false },
+        then: { set: { ask: false } },
         answer: {
           kind: 'slots',
           template: S`$= {0} \, {1} + {2} \, {3}$`,
@@ -586,7 +613,7 @@
             [S`$\sin\beta$`, S`$\cos\alpha$`, S`$\cos\beta$`, S`$\sin\alpha$`]
           ],
           feedback: {
-            [S`0:$\cos\alpha$`]: S`Start with the lower piece. It is the height at angle $\alpha$ of a side of length $\cos\beta$.`,
+            [S`0:$\cos\alpha$`]: S`Start with the blue lower piece. It is the height at angle $\alpha$ of a side of length $\cos\beta$.`,
             [S`1:$\sin\beta$`]: S`$\sin\alpha\sin\beta$ is the step back in the cosine formula. The height pairs a sine with a cosine.`
           }
         },
@@ -596,7 +623,7 @@
       {
         type: 'check', id: 'no-width',
         title: 'Lose the width',
-        body: S`Drag the two corners. The marked width is $\cos(\alpha + \beta)$. Watch it shrink.`,
+        body: S`Drag the two corners. The thick line along the bottom is the width $\cos(\alpha + \beta)$. Watch it shrink.`,
         figure: { widget: 'trig.sum-angle', params: { alpha: 25, beta: 30, show: 'cosine' }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'right' }, prompt: 'Make the width vanish.' },
         reveal: S`At $90^\circ$ the two products in $\cos\alpha\cos\beta - \sin\alpha\sin\beta$ are equal, so they cancel. The minus sign is the part that steps back to the left.`
@@ -695,7 +722,7 @@
         title: 'Widen the window',
         body: S`On $[0, 2\pi]$ the line $c = 0.5$ crosses twice. The window is about to stretch to $[0, 4\pi]$.`,
         question: 'How many crossings will it hold?',
-        figure: { widget: 'trig.equation-lines', params: { c: 0.5 }, controls: [], readout: true },
+        figure: { widget: 'trig.equation-lines', params: { c: 0.5, only: true }, controls: [], readout: true },
         answer: {
           kind: 'choice',
           options: [
@@ -902,7 +929,11 @@
       {
         type: 'derive', id: 'coordinates',
         title: 'Why it holds',
-        body: S`Place corner $C$ at the origin with $B$ on the horizontal axis.`,
+        body: S`Place corner $C$ at the origin with $B$ on the horizontal axis. Side $c$ lies across from $C$.`,
+        figure: scene('A triangle on coordinate axes. Corner C is at the origin and corner B on the horizontal axis at distance a. Corner A lies above, at distance b from C. Side c joins A and B.', 172,
+          shape('M70 146H250L156 23.1Z', 'cobalt') + path('M30 146H306M70 168V10', 'fig-axis', 'stroke-width="2"') + path('M300 140l6 6l-6 6M64 16l6 -6l6 6', 'fig-axis', 'stroke-width="2"')
+          + path('M156 23.1L70 146H250', 'cobalt', 'stroke-width="4.5"') + path('M156 23.1L250 146', 'persimmon', 'stroke-width="5"') + path('M100 146A30 30 0 0 0 87.2 121.4', 'fig-ink', 'stroke-width="2"')
+          + spot(70, 146) + spot(250, 146) + spot(156, 23.1) + word(56, 163, 'C') + word(252, 166, 'B') + word(172, 20, 'A') + word(162, 165, 'a') + word(101, 82, 'b') + word(217, 82, 'c')),
         steps: [
           { ask: 'Where are the corners B and A?', tex: S`B = (a, 0), \quad A = (b\cos C,\ b\sin C)`, why: S`$A$ sits at distance $b$ in the direction $C$.` },
           { tex: S`c^2 = (b\cos C - a)^2 + (b\sin C)^2`, why: 'The distance formula.' },
@@ -921,8 +952,9 @@
       {
         type: 'check', id: 'which-two',
         title: 'Predict the count',
-        body: S`The angle is $35^\circ$ and $b = 4.5$. The corner is about $2.58$ above the base.`,
+        body: S`The angle is $35^\circ$ and $b = 4.5$. The blue side $a$ hangs from the top corner, about $2.58$ above the base.`,
         question: S`Which lengths of $a$ give exactly two triangles? Pick every one.`,
+        figure: { widget: 'trig.cosine-law', params: { mode: 'swing', swing: 2.1 }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'multi',
           options: [
@@ -939,6 +971,7 @@
         type: 'check', id: 'sines-proof',
         title: 'Build the sine law',
         question: S`Drop a height $h$ from corner $C$ to side $c$. Assume angles $A$ and $B$ are acute. Order the proof.`,
+        figure: { widget: 'geometry.triangle-angles', params: { ax: -3.2, ay: -1.2, bx: 2.8, by: -1.2, cx: 0.6, cy: 3, cut: 'height', sides: true, values: false }, controls: [], readout: false, locked: true },
         answer: {
           kind: 'order',
           items: [
@@ -980,8 +1013,12 @@
       {
         type: 'check', id: 'forces',
         title: 'Add two forces',
-        body: S`Forces of $30$ N and $40$ N pull on a ring with $60^\circ$ between them. Tip to tail, the arrows form a triangle whose inside angle is $120^\circ$.`,
-        question: 'How large is the total force, in newtons, to 1 decimal place?',
+        body: S`Forces of $30$ N and $40$ N pull on a ring with $60^\circ$ between them. Move the $40$ N arrow to the tip of the other one. The arrows now form a triangle whose inside angle is $120^\circ$.`,
+        question: 'How large is the total force, the red arrow, in newtons, to 1 decimal place?',
+        figure: scene('Two arrows start at a ring: 30 newtons to the right and 40 newtons at 60 degrees above it. A copy of the 40 newton arrow starts at the tip of the first. A red arrow from the ring to the end of the copy is the total force. The triangle has an inside angle of 120 degrees.', 176,
+          arrow(34, 150, 114, 11.4, 'fig-axis', 'stroke-dasharray="7 7"') + arrow(34, 150, 154, 150, 'cobalt') + arrow(154, 150, 234, 11.4, 'cobalt') + arrow(34, 150, 234, 11.4, 'persimmon')
+          + path('M62 150A28 28 0 0 0 48 125.8M132 150A22 22 0 0 1 165 130.9', 'fig-ink', 'stroke-width="2"') + '<circle cx="34" cy="150" r="7" fill="var(--fig-bg)"/>'
+          + word(98, 170, '30 N') + word(44, 78, '40 N', 'end') + word(206, 92, '40 N', 'start') + word(83, 143, '60°') + word(136, 123, '120°') + word(148, 60, '?')),
         answer: {
           kind: 'number', accept: [60.8], tolerance: 0.05, unit: 'N',
           verify: () => Math.hypot(30 + 40 * Math.cos(60 * DEG), 40 * Math.sin(60 * DEG)),
@@ -1146,7 +1183,7 @@
       {
         type: 'check', id: 'quiet',
         title: 'Cancel a sound',
-        body: S`Noise-cancelling headphones add a second wave to the noise. Each turning arrow draws one wave, and the thick curve is their sum.`,
+        body: S`Noise-canceling headphones add a second wave to the noise. Each turning arrow draws one wave, and the thick curve is their sum.`,
         figure: { widget: 'trig.phasor-sum', params: {}, controls: ['phi'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'cancel' }, prompt: 'Make the two waves cancel.' },
         hint: 'Match the two lengths, then set the phase difference.',

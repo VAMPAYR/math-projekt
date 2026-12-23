@@ -319,6 +319,42 @@ test('a card can hide the matrix, rename the arrows, and hide the second plot', 
   });
   assert.ok(heights[1] < 0.62 * heights[0], heights.join(' and '));
 });
+test('a card can hold back a name or a value, in the figure and in its description', () => {
+  /* Widget, the parameters that hide something, the readouts that go, and the words that must go from the description. */
+  [
+    ['linear.matrix-grid', { ask: true }, ['Determinant', 'Orientation'], /signed area|Orientation/],
+    ['linear.combination', { kind: false }, ['Arrows'], /independent|dependent/],
+    ['linear.span', { kind: false }, ['Arrows'], /independent|dependent/],
+    ['linear.eigen-2d', { values: false, theta: 45 }, ['Eigenvalues'], /eigen|Trace|determinant/i],
+    ['linear.null-image', { words: false }, ['Kernel', 'Image', 'Rank + nullity'], /kernel|rank/i],
+    ['linear.svd-2d', { names: false }, ['Singular values'], null],
+    ['multi.lagrange', { arrows: false }, ['Multiplier'], /gradient/i],
+    ['multi.field-flow', { field: 'whirl', loop: 2 }, ['Divergence at the probe', 'Curl'], /probe|curl/i],
+    ['multi.line-integral', { compare: false }, ['Straight path'], /straight/i]
+  ].forEach(([id, patch, gone, words]) => {
+    const def = MathWidgets.get(id);
+    const listed = s => def.readout.filter(r => !r.show || r.show(s)).map(r => r.label);
+    const shown = Object.fromEntries(Object.keys(patch).map(k => [k, def.params[k].default]));
+    const open = state(id, Object.assign({}, patch, shown));
+    const quiet = state(id, patch);
+    gone.forEach(label => {
+      assert.ok(listed(open).includes(label), `${id} shows ${label}`);
+      assert.ok(!listed(quiet).includes(label), `${id} hides ${label}`);
+    });
+    if (words) {
+      assert.match(def.describe(open), words, id);
+      assert.doesNotMatch(def.describe(quiet), words, id);
+    }
+  });
+  const say = (id, patch) => MathWidgets.get(id).describe(state(id, patch));
+  assert.match(say('multi.field-flow', { field: 'whirl', loop: 2 }), /circle of radius 2 runs counterclockwise/);
+  assert.match(say('linear.dot-projection', { ux: 3, uy: 0, vx: 0, vy: 4, third: true }), /u minus v.*length is 5\./);
+  assert.doesNotMatch(say('linear.dot-projection', { ux: 3, uy: 0, vx: 0, vy: 4 }), /u minus v/);
+  assert.doesNotMatch(say('linear.least-squares', { m: 0.3 }), /least error/);
+  assert.match(say('linear.least-squares', { m: 0.8 }), /least error, 1\.8, occurs at slope 0\.8/);
+  assert.doesNotMatch(say('multi.region-order', { ask: true, order: 'dxdy' }), /runs from/);
+  assert.match(say('multi.region-order', { order: 'dxdy' }), /runs from/);
+});
 test('the two panes of a system stay short on a phone', () => {
   const handle = MathWidgets.mount(null, 'linear.row-picture', { width: 340 });
   assert.ok(handle.fig.height <= 440, `${handle.fig.height}`);
