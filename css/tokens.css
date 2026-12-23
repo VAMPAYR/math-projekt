@@ -1,0 +1,150 @@
+/* Math Projekt design tokens. Single source for color, type, space, depth, and motion.
+   Rule of depth: an extruded element can be pressed; a flat element is for reading. */
+
+@font-face { font-family: 'Gabarito'; src: url('../vendor/fonts/gabarito-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Atkinson Next'; src: url('../vendor/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Atkinson Next'; src: url('../vendor/fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2'); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Atkinson Mono'; src: url('../vendor/fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Atkinson Mono'; src: url('../vendor/fonts/atkinson-hyperlegible-mono-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+:root {
+  /* Type */
+  --font-display: 'Gabarito', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Atkinson Next', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Atkinson Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.375rem;
+  --text-4xl: 3rem;
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-body: 1.6;
+  --measure: 62ch;
+
+  /* Space: 4px grid */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+
+  /* Shape */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 18px; --r-xl: 28px; --r-pill: 999px;
+  --depth: 4px;          /* extrusion height of pressable elements */
+  --depth-sm: 3px;
+  --line-w: 1.5px;
+  --tap: 48px;           /* minimum target used by new controls */
+
+  /* Shell */
+  --shell-rail: 272px;
+  --shell-header: 64px;
+  --stage-width: 680px;
+  --page-width: 1120px;
+
+  /* Motion. JS springs live in js/sdk/motion_kit.js under the same names. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1);
+  --t-press: 90ms;
+  --t-fast: 160ms;
+  --t-mid: 260ms;
+  --t-slow: 480ms;
+}
+
+/* ---------- Light studio ---------- */
+:root, :root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-sunk: #eaedf2;
+  --raised: #ffffff;
+  --ink: #16181d;
+  --ink-2: #474c58;
+  --ink-3: #656b79;
+  --line: #d9dde5;
+  --line-strong: #b6bcc9;
+  --edge: #c9ced9;            /* extrusion side of neutral pressables */
+
+  --brand: #ffb81c;           /* marigold: primary action, the lifted lid of the logo */
+  --brand-edge: #d18f00;
+  --on-brand: #16181d;
+  --brand-soft: #fff1cc;
+  --brand-text: #855800;
+
+  --cobalt: #2f5bea;    --cobalt-edge: #1f3fb0;    --cobalt-soft: #e3eaff;
+  --persimmon: #b83a17; --persimmon-edge: #84270c; --persimmon-soft: #ffe9e1;
+  --iris: #7347d9;      --iris-edge: #5130a3;      --iris-soft: #eee7ff;
+  --teal: #0a7280;      --teal-edge: #075561;      --teal-soft: #d9f3f5;
+  --rose: #c12b68;      --rose-edge: #8c1b49;      --rose-soft: #ffe3ee;
+  --jade: #0f7a55;      --jade-edge: #08573b;      --jade-soft: #d8f5e8;
+  --marigold: #e69c00;  --marigold-edge: #a87100;  --marigold-soft: #fff1cc;
+  --on-hue: #ffffff;
+
+  --correct: var(--jade);     --correct-soft: var(--jade-soft);     --correct-edge: var(--jade-edge);
+  --retry: var(--persimmon);  --retry-soft: var(--persimmon-soft);  --retry-edge: var(--persimmon-edge);
+  --focus: #2f5bea;
+
+  /* Figures (2D SVG, Canvas, and Three.js all read these) */
+  --fig-bg: #ffffff;
+  --fig-grid: #e8ebf1;
+  --fig-grid-strong: #d3d8e2;
+  --fig-axis: #7b8292;
+  --fig-ink: #16181d;
+  --fig-fill-alpha: 0.18;
+  --fig-shadow: rgba(22, 24, 29, 0.14);
+
+  --shadow-float: 0 2px 4px rgba(22, 24, 29, 0.06), 0 12px 32px rgba(22, 24, 29, 0.12);
+  --scrim: rgba(22, 24, 29, 0.45);
+}
+
+/* ---------- Dark studio ---------- */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121317;
+  --surface: #1b1d23;
+  --surface-sunk: #0c0d10;
+  --raised: #262932;
+  --ink: #f3f4f7;
+  --ink-2: #bfc3ce;
+  --ink-3: #969cab;
+  --line: #31353f;
+  --line-strong: #4c5260;
+  --edge: #0a0b0e;
+
+  --brand: #ffc13d;
+  --brand-edge: #a87100;
+  --on-brand: #16181d;
+  --brand-soft: #3a2e10;
+  --brand-text: #ffd277;
+
+  --cobalt: #86a5ff;    --cobalt-edge: #4868c9;    --cobalt-soft: #212c4d;
+  --persimmon: #ff9474; --persimmon-edge: #c0553a; --persimmon-soft: #44251c;
+  --iris: #b79dff;      --iris-edge: #7a5fc7;      --iris-soft: #322752;
+  --teal: #55cbd8;      --teal-edge: #2a8792;      --teal-soft: #12383d;
+  --rose: #ff8fb7;      --rose-edge: #bf5179;      --rose-soft: #47202f;
+  --jade: #56d6a2;      --jade-edge: #2a8f68;      --jade-soft: #143a2b;
+  --marigold: #ffc13d;  --marigold-edge: #a87100;  --marigold-soft: #3a2e10;
+  --on-hue: #121317;
+
+  --focus: #a9c0ff;
+
+  --fig-bg: #1b1d23;
+  --fig-grid: #282b34;
+  --fig-grid-strong: #3a3f4b;
+  --fig-axis: #8b91a1;
+  --fig-ink: #f3f4f7;
+  --fig-fill-alpha: 0.24;
+  --fig-shadow: rgba(0, 0, 0, 0.45);
+
+  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.5);
+  --scrim: rgba(0, 0, 0, 0.6);
+}
+
+/* A subtree adopts a subject hue with data-hue; components then use --hue, --hue-soft, --hue-edge. */
+:root, [data-hue='cobalt'] { --hue: var(--cobalt); --hue-soft: var(--cobalt-soft); --hue-edge: var(--cobalt-edge); }
+[data-hue='persimmon'] { --hue: var(--persimmon); --hue-soft: var(--persimmon-soft); --hue-edge: var(--persimmon-edge); }
+[data-hue='iris'] { --hue: var(--iris); --hue-soft: var(--iris-soft); --hue-edge: var(--iris-edge); }
+[data-hue='teal'] { --hue: var(--teal); --hue-soft: var(--teal-soft); --hue-edge: var(--teal-edge); }
+[data-hue='rose'] { --hue: var(--rose); --hue-soft: var(--rose-soft); --hue-edge: var(--rose-edge); }
+[data-hue='jade'] { --hue: var(--jade); --hue-soft: var(--jade-soft); --hue-edge: var(--jade-edge); }
+[data-hue='marigold'] { --hue: var(--marigold); --hue-soft: var(--marigold-soft); --hue-edge: var(--marigold-edge); }
