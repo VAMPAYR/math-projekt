@@ -37,8 +37,8 @@
   window.MATH_MODULES.push({
     id: 'calculus-1',
     order: 8,
-    title: 'Calculus 1A: Limits \u0026 Continuity',
-    description: 'Limits, continuity, and the epsilon-delta definition. The rigorous foundation everything in calculus rests on. Requires: precalculus (Module 6).',
+    title: 'Calculus 1A: Limits and Derivatives',
+    description: 'Study limits and continuity, derivatives, and applications of derivatives, building on Precalculus: Functions & Graphs and Trigonometry.',
     topics: [
       {
         id: 'limits-continuity',
@@ -241,17 +241,17 @@
     { difficulty: 'medium', question: 'Left-hand limit: $\\lim_{x \\to 2^-} f(x) = 3$ and $\\lim_{x \\to 2^+} f(x) = 5$. Does $\\lim_{x \\to 2} f(x)$ exist?', accept: ['no'], placeholder: 'yes/no', explanation: 'Left and right limits differ ($3 \\neq 5$). The two-sided limit does not exist.' },
     { difficulty: 'easy', question: 'A function continuous at $x = a$ means $\\lim_{x \\to a} f(x) = $ ?', accept: ['f(a)'], placeholder: 'Value', explanation: 'Continuity: $\\lim_{x \\to a} f(x) = f(a)$.' },
     { difficulty: 'easy', question: '$\\lim_{x \\to 3} x^2 =$?', accept: [9, '9'], placeholder: 'Number', explanation: 'Direct substitution: $3^2 = 9$.' },
-    { difficulty: 'medium', question: '$\\lim_{x \\to 0} \\frac{\\sin x}{x} =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Famous limit: $\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$.' },
+    { difficulty: 'medium', question: '$\\lim_{x \\to 0} \\frac{\\sin 3x}{2x} =$?', accept: ['3/2', 1.5], placeholder: 'Number', explanation: 'Write it as $\\frac{3}{2} \\cdot \\frac{\\sin 3x}{3x} \\to \\frac{3}{2}$.' },
     { difficulty: 'hard', question: 'Type of discontinuity at a hole:', accept: ['removable'], placeholder: 'Type', explanation: 'Hole: removable discontinuity ($\\lim$ exists but $f(a)$ is undefined or differs).' },
     { difficulty: 'hard', question: '$\\lim_{x \\to 0^+} \\ln x =$?', accept: ['-inf', '-infinity'], placeholder: 'Value', explanation: '$\\ln x \\to -\\infty$ as $x \\to 0^+$.' },
     { difficulty: 'medium', question: 'A function with a vertical asymptote at $x = 2$: $\\lim_{x \\to 2}$ is:', accept: ['infinity', '+/- infinity', 'undefined'], placeholder: 'Value', explanation: 'Vertical asymptote: function approaches $\\pm \\infty$.' },
     { difficulty: 'medium', question: 'One-sided limit: $\\lim_{x \\to 0^+} 1/x =$?', accept: ['+inf', 'infinity', '+infinity'], placeholder: 'Value', explanation: 'As $x \\to 0^+$: $1/x \\to +\\infty$.' },
     { difficulty: 'hard', question: 'Epsilon-delta: $|f(x) - L| < \\epsilon$ whenever $0 < |x - a| < $ ?', accept: ['delta', '\\delta'], placeholder: 'Symbol', explanation: 'Definition: $\\forall \\epsilon > 0, \\exists \\delta > 0: 0 < |x-a| < \\delta \\Rightarrow |f(x)-L| < \\epsilon$.' },
-    { difficulty: 'medium', question: 'Squeeze theorem: if $g \\leq f \\leq h$ and $\\lim g = \\lim h = L$, then $\\lim f =$?', accept: ['L'], placeholder: 'Value', explanation: 'Squeeze (Sandwich) theorem: limits agree, so middle function converges to $L$.' },
-    { difficulty: 'hard', question: '$\\lim_{x \\to \\infty} \\frac{3x^2 + 1}{x^2 - 5} =$?', accept: [3, '3'], placeholder: 'Number', explanation: 'Same degree: ratio of leading coefficients: $3/1 = 3$.' },
+    { difficulty: 'medium', question: 'Suppose $4x - 1 \\leq f(x) \\leq x^2 + 3$ for every $x$. Find $\\lim_{x \\to 2} f(x)$.', accept: [7], verify: () => (4 * 2 - 1 + 2 ** 2 + 3) / 2, placeholder: 'Number', explanation: 'Both bounds approach $7$ as $x \\to 2$: $4(2) - 1 = 7$ and $2^2 + 3 = 7$. The squeeze theorem gives the same limit for $f$, even though its formula is unknown.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to -\\infty} \\frac{x - 5}{\\sqrt{4x^2 + 1}} =$?', accept: ['-1/2', -0.5], placeholder: 'Number', explanation: 'For negative $x$, $\\sqrt{4x^2 + 1} = -x\\sqrt{4 + 1/x^2}$. Divide by $x$: the limit is $\\frac{1}{-2} = -\\frac{1}{2}$.' },
     { difficulty: 'easy', question: '$\\lim_{x \\to \\infty} 1/x =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$1/x \\to 0$ as $x \\to \\infty$.' },
     { difficulty: 'hard', question: 'Limit does not exist when left and right limits:', accept: ['differ', 'are not equal', 'disagree'], placeholder: 'Condition', explanation: 'DNE: $\\lim_{x \\to a^-} \\neq \\lim_{x \\to a^+}$.' },
-    { difficulty: 'easy', question: '$\\lim_{x \\to 5} 7 =$?', accept: [7, '7'], placeholder: 'Number', explanation: 'Limit of a constant is the constant.' },
+    { difficulty: 'easy', question: '$f(x) = x + 1$ for $x \\ne 8$, and $f(8) = 0$. Find $\\lim_{x \\to 8} f(x)$.', accept: [9], placeholder: 'Number', explanation: 'Near $8$, but not at $8$, the values are $x + 1$, which tends to $9$. The value $f(8) = 0$ does not matter.' },
     { difficulty: 'hard', question: 'IVT requires the function to be _____ on $[a,b]$.', accept: ['continuous'], placeholder: 'Property', explanation: 'Intermediate Value Theorem requires continuity.' },
     { difficulty: 'easy', question: 'Continuous function: no breaks, jumps, or:', accept: ['holes', 'gaps'], placeholder: 'What?', explanation: 'Continuous: $\\lim_{x \\to a} f(x) = f(a)$.' },
     { difficulty: 'hard', question: 'L\'Hopital\'s rule applies to _____ forms.', accept: ['indeterminate', '0/0 or inf/inf'], placeholder: 'Type', explanation: 'L\'Hopital: $0/0$ or $\\infty/\\infty$.' },
@@ -490,22 +490,22 @@ ${derivativeFigure}
     { difficulty: 'medium', question: '$\\frac{d}{dx}\\cos(x) =$?', accept: ['-sin(x)', '-sinx', '-\\sin x'], placeholder: 'Expression', explanation: '$\\frac{d}{dx}\\cos x = -\\sin x$.' },
     { difficulty: 'hard', question: '$\\frac{d}{dx} \\tan(x) =$?', accept: ['sec^2(x)', '\\sec^2 x'], placeholder: 'Expression', explanation: '$\\frac{d}{dx}\\tan x = \\sec^2 x$.' },
     { difficulty: 'hard', question: 'Logarithmic differentiation: $\\frac{d}{dx}x^x =$?', accept: ['x^x(ln(x)+1)', 'x^x(lnx+1)'], placeholder: 'Expression', explanation: '$y = x^x$. $\\ln y = x\\ln x$. $y\'/y = \\ln x + 1$. $y\' = x^x(\\ln x + 1)$.' },
-    { difficulty: 'easy', question: '$\\frac{d}{dx}(5x^3) =$?', accept: ['15x^2', '15x2'], placeholder: 'Expression', explanation: '$5 \\cdot 3x^2 = 15x^2$.' },
+    { difficulty: 'easy', question: 'At which positive $x$ does the tangent to $y = x^3$ have slope $12$?', accept: [2], placeholder: 'x', explanation: 'Solve $3x^2 = 12$. The positive solution is $x = 2$.' },
     { difficulty: 'hard', question: '$\\frac{d}{dx}(\\sec x) =$?', accept: ['sec(x)tan(x)', '\\sec x \\tan x'], placeholder: 'Expression', explanation: '$\\frac{d}{dx}\\sec x = \\sec x \\tan x$.' },
-    { difficulty: 'medium', question: 'Quotient rule: $\\frac{d}{dx}\\frac{f}{g} = \\frac{gf\' - fg\'}{$ ? $}$', accept: ['g^2', 'g2'], placeholder: 'Denominator', explanation: 'Quotient rule: $\\frac{gf\' - fg\'}{g^2}$.' },
-    { difficulty: 'hard', question: 'Implicit differentiation: $x^2 + y^2 = 25$. $dy/dx =$?', accept: ['-x/y'], placeholder: 'Expression', explanation: '$2x + 2y(dy/dx) = 0$. $dy/dx = -x/y$.' },
-    { difficulty: 'easy', question: '$\\frac{d}{dx}(x^{10}) =$?', accept: ['10x^9', '10x9'], placeholder: 'Expression', explanation: 'Power rule: $10x^9$.' },
-    { difficulty: 'hard', question: '$\\frac{d}{dx}(\\arctan x) =$?', accept: ['1/(1+x^2)', '1/(x^2+1)'], placeholder: 'Expression', explanation: '$\\frac{d}{dx}\\arctan x = \\frac{1}{1+x^2}$.' },
+    { difficulty: 'medium', question: '$f(2) = 3$, $f\'(2) = 1$, $g(2) = 2$, and $g\'(2) = -1$. Find $\\left(\\frac{f}{g}\\right)\'(2)$.', accept: ['5/4', 1.25], placeholder: 'Number', explanation: '$\\frac{gf\' - fg\'}{g^2} = \\frac{2(1) - 3(-1)}{4} = \\frac{5}{4}$.' },
+    { difficulty: 'hard', question: 'Find the slope of the curve $x^2 + xy + y^2 = 7$ at the point $(1, 2)$.', accept: [-0.8], verify: () => -(2 * 1 + 2) / (1 + 2 * 2), placeholder: 'Number', explanation: 'Differentiate each term: $2x + y + x y\' + 2y y\' = 0$. At $(1, 2)$ this reads $4 + 5y\' = 0$, so $y\' = -\\frac{4}{5}$.' },
+    { difficulty: 'easy', question: '$\\frac{d}{dx}(x^{-3}) =$?', accept: ['-3x^(-4)', '-3/x^4'], placeholder: 'Expression', explanation: 'The power rule also covers negative exponents when $x \\ne 0$: $-3x^{-4}$.' },
+    { difficulty: 'hard', question: '$\\frac{d}{dx}\\ln(\\sin x) =$? for $0 < x < \\pi$', accept: ['cos(x)/sin(x)', 'cot(x)'], placeholder: 'Expression', explanation: 'Chain rule: $\\frac{1}{\\sin x} \\cdot \\cos x = \\cot x$.' },
     { difficulty: 'easy', question: '$\\frac{d}{dx}(x) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$d/dx(x) = 1$.' },
     { difficulty: 'hard', question: '$\\frac{d}{dx}(\\csc x) =$?', accept: ['-csc(x)cot(x)', '-\\csc x \\cot x'], placeholder: 'Expression', explanation: '$-\\csc x \\cot x$.' },
     { difficulty: 'easy', question: 'Product rule: $\\frac{d}{dx}(fg) = f\'g +$ ?', accept: ['fg\'', "fg'"], placeholder: 'Term', explanation: '$fg\' + f\'g$.' },
     { difficulty: 'hard', question: '$\\frac{d}{dx}(\\arcsin x) =$?', accept: ['1/sqrt(1-x^2)'], placeholder: 'Expression', explanation: '$\\frac{1}{\\sqrt{1-x^2}}$.' },
     { difficulty: 'easy', question: '$\\frac{d}{dx}(e^x) =$?', accept: ['e^x', 'e^x'], placeholder: 'Expression', explanation: '$e^x$ is its own derivative.' },
-    { difficulty: 'hard', question: '$\\frac{d}{dx}(a^x) = a^x \\ln($ ? $)$', accept: ['a'], placeholder: 'Value', explanation: '$\\frac{d}{dx}a^x = a^x \\ln a$.' },
+    { difficulty: 'hard', question: 'For $a > 0$: $\\frac{d}{dx}(a^x) = a^x \\ln(?)$', accept: ['a'], placeholder: 'Value', explanation: 'Write $a^x = e^{x\\ln a}$ and use the chain rule: $\\frac{d}{dx}a^x = a^x \\ln a$.' },
     { difficulty: 'medium', question: 'Chain rule: $\\frac{d}{dx} f(g(x)) = f\'(g(x)) \\cdot $ ?', accept: ["g'(x)", 'g prime(x)'], placeholder: 'Factor', explanation: '$f\'(g(x)) \\cdot g\'(x)$.' },
     { difficulty: 'hard', question: 'Antiderivative of $2x\\cos(x^2)$:', accept: ['sin(x^2)+C'], placeholder: 'Expression', explanation: 'Let $u = x^2$: $\\int \\cos u\\,du = \\sin(x^2) + C$.' },
     { difficulty: 'medium', question: 'Logarithmic differentiation: take $\\ln$ of both sides, then differentiate. Useful for:', accept: ['products', 'x^x', 'complicated products'], placeholder: 'When?', explanation: '$\\ln y = \\ldots$, then $y\'/y = \\ldots$ Simplifies products and variable exponents.' },
-    { difficulty: 'hard', question: '$\\frac{d}{dx}(x^x) = x^x(\\ln x + $ ? $)$', accept: [1, '1'], placeholder: 'Number', explanation: 'Log diff: $\\ln y = x\\ln x$. $y\'/y = \\ln x + 1$. $y\' = x^x(\\ln x + 1)$.' }
+    { difficulty: 'hard', question: '$f(x) = x^{1/x}$ for $x > 0$. At which $x$ is $f\'(x) = 0$? Enter e or 3 decimals.', accept: ['e', 2.718], tolerance: 0.0005, placeholder: 'x', explanation: 'Take logarithms: $\\ln f = \\frac{\\ln x}{x}$, so $\\frac{f\'}{f} = \\frac{1 - \\ln x}{x^2}$. This is zero when $\\ln x = 1$.' }
         ],
         stepBuilder: [
           { difficulty: 'medium', question: 'Differentiate $f(x) = (2x+1)^5$ using the chain rule.', steps: [
@@ -577,14 +577,14 @@ ${derivativeFigure}
           <div class="callout callout-key"><h4>Finding Max/Min Values</h4>
           <ol>
             <li><strong>Find critical points:</strong> Solve $f'(x) = 0$ and find where $f'$ is undefined.</li>
-            <li><strong>First Derivative Test:</strong> If $f'$ changes from $+$ to $-$ at $c$, then $f(c)$ is a local maximum. If $-$ to $+$, local minimum.</li>
+            <li><strong>First Derivative Test:</strong> If $f$ is continuous at the critical point $c$ and $f'$ changes from $+$ to $-$ at $c$, then $f(c)$ is a local maximum. If $-$ to $+$, local minimum.</li>
             <li><strong>Second Derivative Test:</strong> If $f'(c) = 0$ and $f''(c) \\lt 0$, local max. If $f''(c) \\gt 0$, local min.</li>
-            <li><strong>Absolute extrema on $[a,b]$:</strong> Evaluate $f$ at all critical points AND at the endpoints $a$ and $b$. The largest value is the absolute max; the smallest is the absolute min.</li>
+            <li><strong>Absolute extrema on $[a,b]$:</strong> If $f$ is continuous on $[a,b]$, evaluate $f$ at all critical points AND at the endpoints $a$ and $b$. The largest value is the absolute max; the smallest is the absolute min.</li>
           </ol></div>
           <div class="callout callout-key"><h4>What Derivatives Tell Us</h4>
           <ul>
-            <li>$f' > 0$: function is increasing</li>
-            <li>$f' < 0$: function is decreasing</li>
+            <li>$f' > 0$ on an interval: function is increasing on that interval</li>
+            <li>$f' < 0$ on an interval: function is decreasing on that interval</li>
             <li>$f'' > 0$: concave up (bowl shape ∪)</li>
             <li>$f'' < 0$: concave down (dome shape ∩)</li>
             <li>$f'' = 0$ (with sign change): inflection point</li>
@@ -641,9 +641,9 @@ ${derivativeFigure}
     { difficulty: 'medium', question: 'If $f\'\'(x) > 0$, the function is:', accept: ['concave up', 'convex'], placeholder: 'Shape', explanation: 'Positive second derivative: concave up (holds water).' },
     { difficulty: 'hard', question: 'L\'Hopital applies to which forms?', accept: ['0/0 and inf/inf', '0/0, infinity/infinity'], placeholder: 'Forms', explanation: 'Indeterminate forms $0/0$ and $\\infty/\\infty$.' },
     { difficulty: 'medium', question: 'For optimization: candidates for extrema include critical points and:', accept: ['endpoints'], placeholder: 'What else?', explanation: 'Closed interval method: check critical points and endpoints.' },
-    { difficulty: 'medium', question: 'MVT guarantees $f\'(c) = \\frac{f(b) - f(a)}{b - a}$ for some $c$ in:', accept: ['(a,b)', 'a,b'], placeholder: 'Interval', explanation: 'Mean Value Theorem: $c \\in (a, b)$.' },
+    { difficulty: 'medium', question: '$f$ is continuous on $[a,b]$ and differentiable on $(a,b)$. MVT guarantees $f\'(c) = \\frac{f(b) - f(a)}{b - a}$ for some $c$ in:', accept: ['(a,b)', 'a,b'], placeholder: 'Interval', explanation: 'Mean Value Theorem: $c \\in (a, b)$.' },
     { difficulty: 'hard', question: 'Rolle\'s theorem requires continuity on $[a,b]$, differentiability on $(a,b)$, and $f(a) =$ ?', accept: ['f(b)'], placeholder: 'Condition', explanation: '$f(a) = f(b)$. Then there exists $c \\in (a,b)$ with $f\'(c) = 0$.' },
-    { difficulty: 'hard', question: 'Newton\'s method: $x_{n+1} = x_n - \\frac{f(x_n)}{$ ? $}$', accept: ["f'(x_n)", 'f prime(x_n)'], placeholder: 'Denominator', explanation: '$x_{n+1} = x_n - \\frac{f(x_n)}{f\'(x_n)}$.' },
+    { difficulty: 'hard', question: 'Newton\'s method: $x_{n+1} = x_n - \\frac{f(x_n)}{?}$', accept: ["f'(x_n)", 'f prime(x_n)'], placeholder: 'Denominator', explanation: '$x_{n+1} = x_n - \\frac{f(x_n)}{f\'(x_n)}$.' },
     { difficulty: 'easy', question: 'At a local max, $f\'$ changes from _____ to negative.', accept: ['positive'], placeholder: 'Sign', explanation: '$f\' > 0$ then $f\' < 0$: increasing then decreasing. Local max.' },
     { difficulty: 'medium', question: 'Second derivative test: $f\'\'(c) > 0$ at critical point means:', accept: ['local min', 'local minimum'], placeholder: 'Classification', explanation: 'Concave up at critical point: local minimum.' },
     { difficulty: 'medium', question: 'Concave down means $f\'\'(x)$ is:', accept: ['negative', '< 0'], placeholder: 'Sign', explanation: '$f\'\'(x) < 0$: concave down.' },
@@ -654,14 +654,14 @@ ${derivativeFigure}
     { difficulty: 'hard', question: 'EVT: continuous function on $[a,b]$ attains its _____ and minimum.', accept: ['maximum'], placeholder: 'What?', explanation: 'Extreme Value Theorem: continuous on closed interval achieves max and min.' },
     { difficulty: 'easy', question: 'Local minimum: $f\' $ changes from negative to:', accept: ['positive'], placeholder: 'Sign', explanation: 'Decreasing then increasing: local min.' },
     { difficulty: 'hard', question: 'Absolute max on $[a,b]$: compare critical point values and _____ values.', accept: ['endpoint'], placeholder: 'What?', explanation: 'Closed interval method: check critical points and endpoints.' },
-    { difficulty: 'easy', question: 'MVT: there exists $c$ in $(a,b)$ where $f\'(c) = $ average rate.', accept: ['yes', 'true'], placeholder: 'True?', explanation: '$f\'(c) = \\frac{f(b)-f(a)}{b-a}$.' },
-    { difficulty: 'hard', question: 'Related rates: if $V = \\frac{4}{3}\\pi r^3$, then $\\frac{dV}{dt} = 4\\pi r^2 \\frac{dr}{$ ? $}$', accept: ['dt'], placeholder: 'Variable', explanation: 'Chain rule: $\\frac{dV}{dt} = 4\\pi r^2 \\frac{dr}{dt}$.' },
+    { difficulty: 'easy', question: '$f$ is continuous on $[a,b]$ and differentiable on $(a,b)$. Must $f\'(c)$ equal the average rate of change for some $c$ in $(a,b)$?', accept: ['yes', 'true'], placeholder: 'yes or no', explanation: 'The Mean Value Theorem gives $f\'(c) = \\frac{f(b)-f(a)}{b-a}$. Both hypotheses are needed: $|x|$ on $[-1, 1]$ has average rate $0$ and no point with slope $0$.' },
+    { difficulty: 'hard', question: 'Related rates: if $V = \\frac{4}{3}\\pi r^3$, then $\\frac{dV}{dt} = 4\\pi r^2 \\frac{dr}{?}$', accept: ['dt'], placeholder: 'Variable', explanation: 'Chain rule: $\\frac{dV}{dt} = 4\\pi r^2 \\frac{dr}{dt}$.' },
     { difficulty: 'easy', question: 'Optimization: set $f\' = 0$ and solve for critical values.', accept: ['yes', 'true', 'correct'], placeholder: 'Correct?', explanation: 'Optimization: find critical points, test for max/min.' },
     { difficulty: 'hard', question: 'Global max on open interval: might not exist because of:', accept: ['no boundary', 'open endpoints', 'no closed interval'], placeholder: 'Why?', explanation: 'EVT requires closed interval. Open intervals may not achieve extremes.' },
     { difficulty: 'medium', question: 'If $f\'(x) > 0$ on interval, $f$ is:', accept: ['increasing'], placeholder: 'Behavior', explanation: 'Positive derivative: function increasing.' },
-    { difficulty: 'hard', question: 'Mean value theorem: there exists $c$ with $f\'(c) = \\frac{f(b)-f(a)}{b-$ ?$}$', accept: ['a'], placeholder: 'Value', explanation: 'MVT: $f\'(c) = \\frac{f(b)-f(a)}{b-a}$.' },
-    { difficulty: 'medium', question: 'Newton\'s method: $x_{n+1} = x_n - \\frac{f(x_n)}{f\'($ ? $)}$', accept: ['x_n', 'xn'], placeholder: 'Argument', explanation: '$x_{n+1} = x_n - f(x_n)/f\'(x_n)$.' },
-    { difficulty: 'hard', question: 'Rolle\'s theorem: if $f(a) = f(b)$, there exists $c$ with $f\'(c) =$?', accept: [0, '0'], placeholder: 'Value', explanation: 'Rolle: special case of MVT when $f(a) = f(b)$. Tangent line is horizontal.' }
+    { difficulty: 'hard', question: '$f$ is continuous on $[2, 6]$ with $f(2) = 3$, and $f\'(x) \\le 4$ for every $x$ in $(2, 6)$. What is the largest value $f(6)$ can have?', accept: [19], placeholder: 'Number', explanation: 'The Mean Value Theorem gives $f(6) - f(2) = f\'(c) \\cdot 4 \\le 16$, so $f(6) \\le 19$. The line $f(x) = 4x - 5$ reaches it.' },
+    { difficulty: 'medium', question: '$f\'(x) = (x + 2)(x - 3)^2$. At which $x$ does $f$ have its only local extremum?', accept: [-2], placeholder: 'x', explanation: '$f\'$ changes from negative to positive at $-2$. At $3$ the factor is squared, so the sign does not change.' },
+    { difficulty: 'hard', question: '$f$ is continuous on $[a,b]$, differentiable on $(a,b)$, and $f(a) = f(b)$. Rolle\'s theorem gives a $c$ in $(a,b)$ with $f\'(c) =$?', accept: [0, '0'], placeholder: 'Value', explanation: 'Rolle: special case of MVT when $f(a) = f(b)$. The tangent line is horizontal.' }
         ],
         stepBuilder: [
           { difficulty: 'hard', question: 'A farmer has 200m of fencing for a rectangular field along a river (no fence on river side). Maximize area.', steps: [

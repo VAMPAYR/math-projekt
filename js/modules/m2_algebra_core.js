@@ -10,7 +10,7 @@ window.MATH_MODULES.push({
 id: 'beginning-algebra',
 order: 2,
 title: 'Beginning Algebra',
-description: 'Using letters for unknown numbers. Solving equations, graphing lines, and working with inequalities. Requires: arithmetic (Module 1).',
+description: 'Using letters for unknown numbers. Solving equations, graphing lines, and working with inequalities. Requires: arithmetic.',
 topics: [
 
 /* ============================================================
@@ -21,7 +21,7 @@ topics: [
   title: 'Variables, Expressions & Order of Operations',
   description: 'The transition from arithmetic to algebra: using letters to represent unknown quantities and the rules for evaluating expressions.',
   prereqRecap: [
-    { term: 'Number', definition: 'An abstract object used to count or measure. Natural numbers: $0, 1, 2, \\ldots$ Integers include negatives: $\\ldots, -2, -1, 0, 1, 2, \\ldots$ (Module 1).' },
+    { term: 'Number', definition: 'An abstract object used to count or measure. Natural numbers: $0, 1, 2, \\ldots$ Integers include negatives: $\\ldots, -2, -1, 0, 1, 2, \\ldots$.' },
     { term: 'Operation', definition: 'A rule that takes numbers and produces a number: addition (+), subtraction (-), multiplication (*), division (/).' },
     { term: 'Expression', definition: 'A combination of numbers, variables, and operations. Example: $3x + 5$. An expression does NOT have an equals sign.' },
     { term: 'Equation', definition: 'A statement that two expressions are equal: $3x + 5 = 14$. Contains an equals sign (=).' }
@@ -120,7 +120,7 @@ topics: [
     { difficulty: 'hard', question: 'Solve: $0.5x + 1.5 = 3.5$. $x =$?', accept: [4, '4'], placeholder: 'Number', explanation: '$0.5x = 2$. $x = 4$.' },
     { difficulty: 'easy', question: 'Distributive property: $3(x + 4) =$?', accept: ['3x+12', '3x + 12'], placeholder: 'Expression', explanation: '$3 \\cdot x + 3 \\cdot 4 = 3x + 12$.' },
     { difficulty: 'hard', question: 'Solve: $|3x - 1| \\leq 5$. Solution:', accept: ['-4/3 <= x <= 2', '[-4/3, 2]'], placeholder: 'Interval', explanation: '$-5 \\leq 3x - 1 \\leq 5$. $-4 \\leq 3x \\leq 6$. $-4/3 \\leq x \\leq 2$.' },
-    { difficulty: 'medium', question: 'Profit formula: Revenue $-$ Cost. If $R = 5x$ and $C = 2x + 100$, break-even at $x =$?', accept: ['33', '100/3'], placeholder: 'Units', explanation: '$5x = 2x + 100$. $3x = 100$. $x = 100/3 \\approx 33.3$.' },
+    { difficulty: 'medium', question: 'Profit formula: Revenue $-$ Cost. If $R = 5x$ and $C = 2x + 100$, at which $x$ do revenue and cost match? Enter a fraction or round to 1 decimal.', accept: [100 / 3], tolerance: 0.05, placeholder: 'Units', explanation: '$5x = 2x + 100$. $3x = 100$. $x = 100/3 \\approx 33.3$.' },
     { difficulty: 'easy', question: 'Evaluate: $-5 + 8 =$?', accept: [3, '3'], placeholder: 'Number', explanation: '$-5 + 8 = 3$.' },
     { difficulty: 'hard', question: 'Solve: $2(3x - 1) + 4 = 3(x + 2) + x$. $x =$?', accept: [2, '2'], placeholder: 'Number', explanation: '$6x - 2 + 4 = 3x + 6 + x$. $6x + 2 = 4x + 6$. $2x = 4$. $x = 2$.' },
     { difficulty: 'medium', question: 'Simple interest: $I = Prt$. $P = 1000, r = 0.05, t = 3$. $I =$?', accept: [150, '150'], placeholder: 'Interest', explanation: '$1000(0.05)(3) = 150$.' },
@@ -307,31 +307,31 @@ topics: [
     { difficulty: 'medium', question: 'Solve: $3x - 9 = 0$. $x =$?', accept: [3, '3'], placeholder: 'x = ?', explanation: '$3x = 9 \\Rightarrow x = 3$.' },
     { difficulty: 'medium', question: 'Solve: $5x + 2 = 3x + 10$. $x =$?', accept: [4, '4'], placeholder: 'x = ?', hint: '<p>Get all $x$ terms on one side.</p>', explanation: '$5x - 3x = 10 - 2 \\Rightarrow 2x = 8 \\Rightarrow x = 4$.' },
     { difficulty: 'hard', question: 'Solve: $\\frac{x}{3} + \\frac{x}{4} = 7$. $x =$?', accept: [12, '12'], placeholder: 'x = ?', hint: '<p>Multiply everything by 12 to clear fractions.</p>', explanation: '$4x + 3x = 84 \\Rightarrow 7x = 84 \\Rightarrow x = 12$.' },
-    { difficulty: 'easy', question: 'The y-intercept of $y = 3x + 7$ is:', accept: [7, '7'], placeholder: 'Number', explanation: 'Set $x = 0$: $y = 7$.' },
-    { difficulty: 'medium', question: 'Find slope of line through $(1, 2)$ and $(3, 8)$:', accept: [3, '3'], placeholder: 'm = ?', explanation: '$m = (8-2)/(3-1) = 6/2 = 3$.' },
-    { difficulty: 'hard', question: 'Write equation of line perpendicular to $y = 2x + 1$ through $(0, 3)$:', accept: ['y=-x/2+3', 'y=-0.5x+3'], placeholder: 'y = ?', explanation: 'Perpendicular slope: $-1/2$. $y = -x/2 + 3$.' },
-    { difficulty: 'hard', question: 'Equation of line with slope $-2$ through $(3, 1)$:', accept: ['y=-2x+7', 'y = -2x + 7'], placeholder: 'y = ?', explanation: '$y - 1 = -2(x - 3)$. $y = -2x + 7$.' },
-    { difficulty: 'easy', question: 'The origin has coordinates:', accept: ['(0,0)'], placeholder: 'Point', explanation: 'Origin: $(0, 0)$.' },
-    { difficulty: 'medium', question: 'Slope of horizontal line:', accept: [0, '0'], placeholder: 'Number', explanation: 'Horizontal line: $\\Delta y = 0$. Slope $= 0$.' },
-    { difficulty: 'medium', question: 'Slope of line through $(1,2)$ and $(4,8)$:', accept: [2, '2'], placeholder: 'Number', explanation: '$m = \\frac{8-2}{4-1} = \\frac{6}{3} = 2$.' },
-    { difficulty: 'hard', question: 'Distance from point $(3,4)$ to line $y = 0$:', accept: [4, '4'], placeholder: 'Number', explanation: 'Distance to $x$-axis is the absolute $y$-coordinate: $|4| = 4$.' },
-    { difficulty: 'medium', question: 'y-intercept of $3x + 2y = 12$:', accept: [6, '6', '(0,6)'], placeholder: 'Number', explanation: 'Set $x = 0$: $2y = 12$. $y = 6$.' },
-    { difficulty: 'hard', question: 'Parallel lines have _____ slopes.', accept: ['equal', 'the same', 'identical'], placeholder: 'Property', explanation: 'Parallel: same slope. Perpendicular: negative reciprocal slopes.' },
-    { difficulty: 'medium', question: 'x-intercept of $y = 2x - 6$:', accept: [3, '3', '(3,0)'], placeholder: 'Number', explanation: 'Set $y = 0$: $2x = 6$. $x = 3$.' },
-    { difficulty: 'medium', question: 'Line $y = 3x - 2$ and $y = 3x + 5$ are:', accept: ['parallel'], placeholder: 'Relation', explanation: 'Same slope ($m = 3$): parallel lines.' },
-    { difficulty: 'hard', question: 'Perpendicular to $y = 2x + 1$: slope is:', accept: ['-1/2', '-0.5'], placeholder: 'Number', explanation: 'Perpendicular: negative reciprocal. $-1/2$.' },
-    { difficulty: 'easy', question: 'Slope of vertical line:', accept: ['undefined'], placeholder: 'Value', explanation: 'Vertical: $\\Delta x = 0$. Division by zero: undefined.' },
-    { difficulty: 'hard', question: 'Distance between $(1,2)$ and $(4,6)$:', accept: [5, '5'], placeholder: 'Number', explanation: '$\\sqrt{(4-1)^2 + (6-2)^2} = \\sqrt{9+16} = \\sqrt{25} = 5$.' },
-    { difficulty: 'easy', question: 'Midpoint of $(2, 4)$ and $(6, 8)$:', accept: ['(4,6)', '(4, 6)'], placeholder: 'Point', explanation: '$(\\frac{2+6}{2}, \\frac{4+8}{2}) = (4, 6)$.' },
-    { difficulty: 'hard', question: 'Line through $(0,0)$ and $(3,4)$: equation:', accept: ['y=4x/3', 'y = (4/3)x'], placeholder: 'Equation', explanation: '$m = 4/3$. $y = (4/3)x$.' },
-    { difficulty: 'easy', question: 'Standard form of line: $Ax + By = C$. Slope $= -A/$ ?', accept: ['B'], placeholder: 'Variable', explanation: 'Slope $= -A/B$.' },
-    { difficulty: 'hard', question: 'Area of triangle with vertices $(0,0), (4,0), (0,3)$:', accept: [6, '6'], placeholder: 'Number', explanation: '$\\frac{1}{2}(4)(3) = 6$.' },
-    { difficulty: 'easy', question: 'Point-slope form: $y - y_1 = m(x - $ ? $)$', accept: ['x_1', 'x1'], placeholder: 'Variable', explanation: '$y - y_1 = m(x - x_1)$.' },
-    { difficulty: 'hard', question: 'Equation of circle: $(x-h)^2 + (y-k)^2 = r^2$. Center:', accept: ['(h,k)', '(h, k)'], placeholder: 'Point', explanation: 'Center $(h,k)$, radius $r$.' },
-    { difficulty: 'medium', question: 'Slope-intercept form: $y = mx + b$. $b$ is the:', accept: ['y-intercept'], placeholder: 'What?', explanation: '$b$: the $y$-intercept (where line crosses $y$-axis).' },
-    { difficulty: 'hard', question: 'Collinear points: three points lie on the same:', accept: ['line'], placeholder: 'What?', explanation: 'Collinear: on the same line. Check via equal slopes.' },
-    { difficulty: 'medium', question: 'Two lines intersect at a _____ if they have different slopes.', accept: ['point'], placeholder: 'What?', explanation: 'Non-parallel lines intersect at exactly one point.' },
-    { difficulty: 'hard', question: '3D distance: $d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2 + (z_2-z_1)^2}$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: 'Euclidean distance in 3D: extend Pythagorean theorem.' }
+    { difficulty: 'easy', question: 'Solve: $x - 4 = 9$. $x =$?', accept: [13, '13'], placeholder: 'Number', explanation: 'Add $4$ to both sides: $x = 13$. Check: $13 - 4 = 9$.' },
+    { difficulty: 'medium', question: 'Solve: $4(x - 3) = 20$. $x =$?', accept: [8, '8'], placeholder: 'Number', explanation: 'Divide by $4$: $x - 3 = 5$, so $x = 8$.' },
+    { difficulty: 'hard', question: 'After a $15\\%$ increase, a price is $69$ dollars. What was the original price in dollars?', accept: [60, '60'], placeholder: 'Number', explanation: '$1.15p = 69$, so $p = 60$. The $15\\%$ is taken on the original price, so subtracting $15\\%$ of $69$ would be wrong.' },
+    { difficulty: 'hard', question: 'Solve: $\\frac{2x - 1}{3} = \\frac{x + 4}{2}$. $x =$?', accept: [14, '14'], placeholder: 'Number', explanation: 'Multiply by $6$: $2(2x - 1) = 3(x + 4)$, so $4x - 2 = 3x + 12$ and $x = 14$.' },
+    { difficulty: 'easy', question: 'Solve: $6x = 42$. $x =$?', accept: [7, '7'], placeholder: 'Number', explanation: 'Divide both sides by $6$: $x = 7$.' },
+    { difficulty: 'medium', question: 'Solve: $7 - 2x = 1$. $x =$?', accept: [3, '3'], placeholder: 'Number', explanation: '$-2x = -6$, so $x = 3$. Check: $7 - 6 = 1$.' },
+    { difficulty: 'medium', question: 'Solve: $2x + 5 = 5x - 10$. $x =$?', accept: [5, '5'], placeholder: 'Number', explanation: '$15 = 3x$, so $x = 5$.' },
+    { difficulty: 'hard', question: 'How many liters of a $40\\%$ acid solution must you add to $6$ liters of a $10\\%$ solution to get a $20\\%$ solution?', accept: [3, '3'], placeholder: 'Number', explanation: 'Count pure acid: $0.6 + 0.4v = 0.2(6 + v)$, so $0.2v = 0.6$ and $v = 3$ liters.' },
+    { difficulty: 'medium', question: '$30\\%$ of a number is $27$. What is the number?', accept: [90, '90'], placeholder: 'Number', explanation: '$0.3n = 27$, so $n = 90$.' },
+    { difficulty: 'hard', question: 'One hose fills a pool in $12$ hours. With a second hose also open, filling takes $4$ hours. How many hours would the second hose need alone?', accept: [6, '6'], placeholder: 'Number', explanation: 'Rates add: $\\frac{1}{12} + \\frac{1}{t} = \\frac14$, so $\\frac1t = \\frac16$ and $t = 6$.' },
+    { difficulty: 'medium', question: 'Two numbers are in the ratio $4:7$ and add to $66$. What is the smaller number?', accept: [24, '24'], placeholder: 'Number', explanation: 'Write them as $4k$ and $7k$. Then $11k = 66$, so $k = 6$ and the smaller is $24$.' },
+    { difficulty: 'medium', question: 'Solve: $\\frac{x}{5} + 3 = 8$. $x =$?', accept: [25, '25'], placeholder: 'Number', explanation: '$\\frac{x}{5} = 5$, so $x = 25$.' },
+    { difficulty: 'hard', question: 'Solve: $3(x - 2) - 2(x + 1) = 4x + 1$. $x =$?', accept: [-3, '-3'], placeholder: 'Number', explanation: 'The left side is $x - 8$. Then $x - 8 = 4x + 1$ gives $-9 = 3x$, so $x = -3$.' },
+    { difficulty: 'easy', question: 'Solve: $\\frac{x}{3} = 9$. $x =$?', accept: [27, '27'], placeholder: 'Number', explanation: 'Multiply both sides by $3$: $x = 27$.' },
+    { difficulty: 'hard', question: 'Three consecutive integers add to $96$. What is the smallest?', accept: [31, '31'], placeholder: 'Number', explanation: '$n + (n+1) + (n+2) = 96$ gives $3n = 93$, so $n = 31$.' },
+    { difficulty: 'easy', question: 'Solve: $2x + 1 = 15$. $x =$?', accept: [7, '7'], placeholder: 'Number', explanation: '$2x = 14$, so $x = 7$.' },
+    { difficulty: 'hard', question: 'Solve: $0.2(x - 5) + 0.5x = 6$. $x =$?', accept: [10, '10'], placeholder: 'Number', explanation: '$0.2x - 1 + 0.5x = 6$, so $0.7x = 7$ and $x = 10$.' },
+    { difficulty: 'easy', question: 'Solve: $5 + x = 2$. $x =$?', accept: [-3, '-3'], placeholder: 'Number', explanation: 'Subtract $5$: $x = -3$.' },
+    { difficulty: 'hard', question: 'Plan A costs $20$ dollars plus $0.15$ dollars per minute. Plan B costs $35$ dollars plus $0.10$ dollars per minute. After how many minutes do they cost the same?', accept: [300, '300'], placeholder: 'Number', explanation: '$20 + 0.15m = 35 + 0.10m$ gives $0.05m = 15$, so $m = 300$.' },
+    { difficulty: 'easy', question: 'Solve: $-4x = 28$. $x =$?', accept: [-7, '-7'], placeholder: 'Number', explanation: 'Divide both sides by $-4$: $x = -7$.' },
+    { difficulty: 'hard', question: 'Ana is $3$ times as old as Ben. In $12$ years, Ana will be twice as old as Ben. How old is Ben now?', accept: [12, '12'], placeholder: 'Number', explanation: '$3b + 12 = 2(b + 12)$ gives $b = 12$. Check: ages $36$ and $12$ become $48$ and $24$.' },
+    { difficulty: 'medium', question: 'Solve: $8x - 3 = 5x + 12$. $x =$?', accept: [5, '5'], placeholder: 'Number', explanation: '$3x = 15$, so $x = 5$.' },
+    { difficulty: 'hard', question: 'A price rises by $25\\%$. By what percent must the new price fall to return to the start?', accept: [20, '20'], placeholder: 'Number', explanation: 'With $f$ the fraction removed, $1.25(1 - f) = 1$, so $f = 0.2$, which is $20\\%$.' },
+    { difficulty: 'medium', question: 'Solve: $0.25x + 2 = 5$. $x =$?', accept: [12, '12'], placeholder: 'Number', explanation: '$0.25x = 3$, so $x = 12$.' },
+    { difficulty: 'hard', question: 'How many solutions does $2(x + 3) = 2x + 5$ have? Enter a number.', accept: [0, '0', 'none', 'no solution'], placeholder: 'Number', explanation: 'Expanding gives $2x + 6 = 2x + 5$, so $6 = 5$. That is false for every $x$, so there are $0$ solutions.' }
   ],
   stepBuilder: [
     { difficulty: 'medium', question: 'Solve $2(x + 3) = 14$ step by step.', steps: [
@@ -381,7 +381,7 @@ topics: [
   title: 'Integer Operations & the Number Line',
   description: 'Addition, subtraction, multiplication, and division with positive and negative integers. The sign rules and why they work.',
   prereqRecap: [
-    { term: 'Integer', definition: 'A whole number, positive, negative, or zero: $\\mathbb{Z} = \\{\\ldots, -3, -2, -1, 0, 1, 2, 3, \\ldots\\}$ (Module 1).' },
+    { term: 'Integer', definition: 'A whole number, positive, negative, or zero: $\\mathbb{Z} = \\{\\ldots, -3, -2, -1, 0, 1, 2, 3, \\ldots\\}$.' },
     { term: 'Absolute Value', definition: 'The distance of a number from 0 on the number line. Written $|x|$. Always non-negative. $|5| = 5$ and $|-5| = 5$.' },
     { term: 'Number Line', definition: 'A straight line where each point corresponds to a real number. Numbers increase to the right and decrease to the left.' }
   ],
@@ -405,7 +405,7 @@ topics: [
     <div class="callout callout-key"><h4>Subtraction as Addition</h4>
     <p>$a - b = a + (-b)$. Subtraction is adding the opposite.</p>
     <p>Example: $5 - (-3) = 5 + 3 = 8$.</p>
-    ${WHY('Why does subtracting a negative give a positive?', '<p>Removing a debt is the same as gaining money. If you owe $3 ($-3$) and that debt is removed, you gain $3. Formally: $a - (-b) = a + (-(-b)) = a + b$ by double negation.</p>')}</div>
+    ${WHY('Why does subtracting a negative give a positive?', '<p>Removing a debt is the same as gaining money. If you owe 3 dollars ($-3$) and that debt is removed, you gain 3 dollars. Formally: $a - (-b) = a + (-(-b)) = a + b$ by double negation.</p>')}</div>
   ` },
   definition: { html: `
     <p><strong>Absolute Value:</strong> $|a| = a$ if $a \\geq 0$, and $|a| = -a$ if $a \\lt 0$. It measures distance from zero.</p>

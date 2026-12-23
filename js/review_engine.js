@@ -1,10 +1,9 @@
 /* ============================================================
    REVIEW ENGINE: retrieval practice + spaced repetition.
 
-   The learning-science thesis (Huberman, "Optimal Protocols for
-   Studying & Learning"): you do not study to "learn," you study to
-   OFFSET FORGETTING, and the best tool for that is TESTING yourself,
-   soon after first exposure, then again at expanding intervals.
+   Memory fades without use. Recalling an item soon after the first
+   exposure, then again at expanding intervals, slows that loss more
+   than reading the item again does.
 
    This module tracks each practice item's retrieval strength and
    when it is next due, surfaces due items for review across topics,
@@ -69,7 +68,8 @@ const ReviewEngine = (() => {
       it.strength = Number.isFinite(it.strength) ? Math.max(0, Math.min(MAX_STRENGTH, Math.floor(it.strength))) : 0;
       it.lapses = Number.isFinite(it.lapses) ? Math.max(0, Math.floor(it.lapses)) : 0;
       it.reps = Number.isFinite(it.reps) ? Math.max(0, Math.floor(it.reps)) : 0;
-      if (!Number.isFinite(it.due)) it.due = now;
+      /* No interval is longer than MAX_STRENGTH allows, so a later date is damage and would hide the item for good. */
+      if (!Number.isFinite(it.due) || it.due > now + 2 * INTERVALS[MAX_STRENGTH]) it.due = now;
       if (!Number.isFinite(it.firstSeen)) it.firstSeen = now;
       const moduleId = scopedModuleId(it.topicId, it.moduleId);
       const targetKey = moduleId && itemKey(moduleId, it.topicId, it.field, it.index);
@@ -208,6 +208,33 @@ const ReviewEngine = (() => {
     return { problem: topic[it.field][it.index], moduleId: mod.id, topicTitle: topic.title };
   }
 
+  /* The stored record of one practice item, or null when it is not in the schedule. */
+  function getSchedule(moduleId, topicId, field, index) {
+    const it = store.items[itemKey(scopedModuleId(topicId, moduleId), topicId, field, index)];
+    return it && RENDERABLE[field] ? it : null;
+  }
+
+  /* The item that comes back first among those that are not due yet. */
+  function getNextDue() {
+    const now = Date.now();
+    return Object.values(store.items).filter(it => it.due > now && RENDERABLE[it.field] && resolveItem(it))
+      .reduce((first, it) => (!first || it.due < first.due ? it : first), null);
+  }
+
+  /* When an item returns, in the words a learner would use. */
+  function describeDue(due, now = Date.now()) {
+    const minutes = Math.max(0, Math.ceil((due - now) / 60000));
+    if (minutes === 0) return 'now';
+    const midnight = new Date(now); midnight.setHours(0, 0, 0, 0);
+    const day = new Date(due); day.setHours(0, 0, 0, 0);
+    const days = Math.round((day - midnight) / DAY);
+    if (minutes < 60) return minutes === 1 ? 'in 1 minute' : `in ${minutes} minutes`;
+    if (days === 0) return 'later today';
+    if (days === 1) return new Date(due).getHours() < 12 ? 'tomorrow morning' : 'tomorrow';
+    if (days < 14) return `in ${days} days`;
+    return `in ${Math.round(days / 7)} weeks`;
+  }
+
   /* Ordered, interleaved queue of due items resolved to live problems. */
   function buildReviewQueue(n) {
     const dueItems = getDueItems();
@@ -283,6 +310,7 @@ const ReviewEngine = (() => {
     init, load, save, recordAttempt,
     getDueItems, getDueCount, getDueCountForTopic, buildReviewQueue,
     getRetentionStats, getFirstNightCount, getCalibrationGap, isRecoveryAttempt,
+    getSchedule, getNextDue, describeDue,
     resolveItem, exportData, importData, RENDERABLE
   };
 })();

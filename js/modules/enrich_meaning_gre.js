@@ -816,7 +816,7 @@
       {
         term: 'Average Rate of Change',
         symbol: S`$\bar{v}_{[a,b]} = \dfrac{s(b) - s(a)}{b - a},\; b \neq a$`,
-        definition: S`The secant slope measures net change per unit input across the interval $[a, b]$. It equals the instantaneous rate only when the function obeys the Mean Value Theorem at some interior point.`
+        definition: S`The secant slope measures net change per unit input across the interval $[a, b]$. If the function is continuous on $[a, b]$ and differentiable on $(a, b)$, at least one interior point has an instantaneous rate equal to this average rate. The converse does not hold: a function without these properties may still have such a point.`
       }
     ],
     stuckGuide: {

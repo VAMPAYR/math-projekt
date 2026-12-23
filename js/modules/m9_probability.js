@@ -15,7 +15,7 @@ window.MATH_MODULES.push({
 id: 'probability-statistics',
 order: 14,
 title: 'Probability & Statistics',
-description: 'Counting, probability distributions, expected value, and data analysis. Quantifying uncertainty with mathematics. Requires: algebra (Module 2) and basic calculus helps.',
+description: 'Counting, probability distributions, expected value, and data analysis. Quantifying uncertainty with mathematics. Requires: algebra and basic calculus helps.',
 topics: [
 
 /* TOPIC 9.1: Counting, Probability & Combinatorics */
@@ -24,7 +24,7 @@ topics: [
   title: 'Counting Principles & Probability',
   description: 'How to count outcomes systematically (permutations and combinations) and assign probabilities to events.',
   prereqRecap: [
-    { term: 'Set', definition: 'A collection of distinct objects (just a group of things). $|A|$ = number of elements (Module 1).' },
+    { term: 'Set', definition: 'A collection of distinct objects (just a group of things). $|A|$ = number of elements.' },
     { term: 'Fraction', definition: '$\\frac{a}{b}$ where $a$ is the part and $b$ is the whole. Probability is a fraction between 0 and 1.' },
     { term: 'Factorial', definition: '$n! = n \\times (n-1) \\times \\cdots \\times 2 \\times 1$. $0! = 1$ by convention. $5! = 120$.' }
   ],
@@ -49,6 +49,8 @@ topics: [
       { question: 'When do I add vs multiply probabilities?', answer: '<strong>Add</strong> when you want $A$ OR $B$ (either one): $P(A \\cup B)$. <strong>Multiply</strong> when you want $A$ AND $B$ (both): $P(A \\cap B)$. "Or" expands possibilities (add). "And" restricts them (multiply).' }
     ],
     concept: { html: `
+    <h4>List, then count faster</h4>
+    <p>Four friends, A, B, C, and D, share a car trip. You need a driver and a navigator. There are $4$ choices for the driver, then $3$ for the navigator, so $4 \\cdot 3 = 12$ ordered pairs. AB and BA differ because the jobs differ. Now you need two people to buy snacks. AB and BA are the same pair, so the list of $12$ counts every pair twice, and there are $6$ pairs. Divide by the number of orders you do not care about. That is the idea behind combinations.</p>
     <div class="callout callout-key"><h4>Counting Principles</h4>
     <ul>
       <li><strong>Multiplication Principle:</strong> If task A has $m$ outcomes and task B has $n$ outcomes, then A followed by B has $m \\times n$ outcomes.</li>
@@ -56,15 +58,18 @@ topics: [
       <li><strong>Combination:</strong> Unordered selection. $\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$.</li>
     </ul>
     ${WHY('Permutation vs. Combination', '<p>Choosing a president, VP, and secretary from 10 people: order matters (permutation). Choosing a 3-person committee: order does not matter (combination). $P(10,3) = 720$ vs. $\\binom{10}{3} = 120$. Combinations divide by $r!$ to remove redundant orderings.</p>')}</div>
-    <div class="callout callout-key"><h4>Probability Axioms</h4>
+    <h4>From counts to probability</h4>
+    <p>In a class of $30$, $18$ students play a sport, $12$ play music, and $6$ do both. Pick one student so that all $30$ are equally likely. Then $P(\\text{sport}) = \\frac{18}{30} = 0.6$. For sport or music, $18 + 12$ counts the $6$ students in both groups twice, so the answer is $\\frac{24}{30} = 0.8$.</p>
+    <p>Now you learn that the student plays music. Only $12$ students are still possible, and $6$ of them play a sport, so $P(\\text{sport} \\mid \\text{music}) = \\frac{6}{12} = 0.5$. The new information changed $0.6$ to $0.5$, so the two events are not independent. Dividing one count by another works only when the outcomes are equally likely.</p>
+    <div class="callout callout-key"><h4>Probability Rules</h4>
     <ol>
       <li>$0 \\leq P(A) \\leq 1$ for any event $A$.</li>
       <li>$P(S) = 1$ where $S$ is the sample space (all outcomes).</li>
       <li>$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$ (inclusion-exclusion).</li>
     </ol></div>
     <div class="callout callout-key"><h4>Conditional Probability & Bayes' Theorem</h4>
-    <p>$P(A|B) = \\frac{P(A \\cap B)}{P(B)}$ : probability of $A$ given $B$ has occurred.</p>
-    <p>$$P(A|B) = \\frac{P(B|A) \\cdot P(A)}{P(B)}$$ (Bayes' Theorem)</p>
+    <p>$P(A|B) = \\frac{P(A \\cap B)}{P(B)}$, for $P(B) > 0$: probability of $A$ given $B$ has occurred.</p>
+    <p>$$P(A|B) = \\frac{P(B|A) \\cdot P(A)}{P(B)}$$ (Bayes' Theorem, valid when $P(A) > 0$ and $P(B) > 0$)</p>
     ${WHY('Why Bayes matters', '<p>Bayes\' theorem reverses conditional probabilities. Knowing how likely a positive test result is given a disease ($P(+|D)$), Bayes tells us how likely the disease is given a positive result ($P(D|+)$). This is fundamental to medical diagnosis, spam filters, and machine learning.</p>')}</div>
   
     ${WHY('Why does order matter in permutations but not combinations?', '<p>Arranging 3 books on a shelf: ABC, ACB, BAC, BCA, CAB, CBA are 6 different arrangements (3! = 6). Choosing 3 books to take on a trip: {A,B,C} is the same group regardless of order. Permutations count arrangements; combinations count selections.</p>')}
@@ -107,7 +112,7 @@ topics: [
     { difficulty: 'easy', question: 'A fair die is rolled. $P(\\text{even}) = $?', options: ['$1/6$', '$1/3$', '$1/2$', '$2/3$'], correctIndex: 2, hint: '<p>Even outcomes: 2, 4, 6. Total outcomes: 6.</p>', correctExplanation: '3 even outcomes out of 6 total: $3/6 = 1/2$.', wrongExplanations: { 0: 'That is $P(\\text{specific number})$, not $P(\\text{even})$.', 1: '2 outcomes out of 6 would be $1/3$, but there are 3 even numbers.', 3: '$2/3$ would be 4 out of 6 outcomes.' } },
     { difficulty: 'medium', question: 'How many ways to arrange the letters in "MATH"?', options: ['$4$', '$16$', '$24$', '$256$'], correctIndex: 2, hint: '<p>4 distinct letters, order matters.</p>', correctExplanation: '$4! = 4 \\times 3 \\times 2 \\times 1 = 24$.', wrongExplanations: { 0: '4 is the number of letters, not arrangements.', 1: '$4^2 = 16$ is not the permutation formula.', 3: '$4^4 = 256$ counts arrangements with repetition allowed.' } },
     { difficulty: 'medium', question: 'Two coins are flipped. $P(\\text{at least one head}) = $?', options: ['$1/2$', '$1/4$', '$3/4$', '$1$'], correctIndex: 2, hint: '<p>Complement: $P(\\text{at least one H}) = 1 - P(\\text{no H})$.</p>', correctExplanation: '$P(\\text{TT}) = 1/4$. $P(\\text{at least one H}) = 1 - 1/4 = 3/4$.', wrongExplanations: { 0: 'That is $P(H)$ for ONE coin, not two.', 1: 'That is $P(\\text{both tails})$, the complement.', 3: '$P = 1$ would mean certainty, but TT is possible.' } },
-    { difficulty: 'hard', question: 'A test is 99% accurate. Disease prevalence is 1%. You test positive. $P(\\text{disease}) \\approx$?', options: ['$99\\%$', '$50\\%$', '$1\\%$', '$\\approx 50\\%$'], correctIndex: 3, hint: '<p>Apply Bayes\' theorem. Consider false positives.</p>', correctExplanation: 'Bayes: $P(D|+) = \\frac{0.99 \\times 0.01}{0.99 \\times 0.01 + 0.01 \\times 0.99} = \\frac{0.0099}{0.0099 + 0.0099} = 0.5 = 50\\%$. The low prevalence dramatically reduces the predictive value.', wrongExplanations: { 0: '99% is the test accuracy, not the probability you have the disease. Base rate matters.', 1: 'Close, but the exact calculation with equal error rates gives exactly 50%.', 2: '1% is the prior probability. The positive test updates this to ~50%.' } },
+    { difficulty: 'hard', question: 'A test is 99% accurate. Disease prevalence is 1%. You test positive. $P(\\text{disease}) \\approx$?', options: ['$99\\%$', '$98\\%$', '$1\\%$', '$50\\%$'], correctIndex: 3, hint: '<p>Apply Bayes\' theorem. Consider false positives.</p>', correctExplanation: 'Bayes: $P(D|+) = \\frac{0.99 \\times 0.01}{0.99 \\times 0.01 + 0.01 \\times 0.99} = \\frac{0.0099}{0.0099 + 0.0099} = 0.5 = 50\\%$. The low prevalence dramatically reduces the predictive value.', wrongExplanations: { 0: '99% is the test accuracy, not the probability you have the disease. Base rate matters.', 1: 'Subtracting the 1% error rate from 99% does not account for how rare the disease is.', 2: '1% is the prior probability. The positive test updates this to ~50%.' } },
     { difficulty: 'hard', question: '$P(A \\cup B) = 0.7$, $P(A) = 0.5$, $P(B) = 0.4$. Find $P(A \\cap B)$:', options: ['$0.2$', '$0.3$', '$0.1$', '$0.9$'], correctIndex: 0, hint: '<p>Inclusion-exclusion: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$.</p>', correctExplanation: '$0.7 = 0.5 + 0.4 - P(A \\cap B)$. $P(A \\cap B) = 0.9 - 0.7 = 0.2$.', wrongExplanations: { 1: 'Check: $0.5 + 0.4 - 0.3 = 0.6 \\neq 0.7$.', 2: '$0.5 + 0.4 - 0.1 = 0.8 \\neq 0.7$.', 3: '$P(A \\cap B)$ cannot exceed $\\min(P(A), P(B)) = 0.4$.' } }
   ,
 
@@ -147,7 +152,7 @@ topics: [
     { difficulty: 'medium', question: '$P(A) = 0.3$, $P(B) = 0.5$, $A$ and $B$ independent. $P(A \\cap B) =$?', accept: ['0.15', '.15'], placeholder: 'Number', explanation: 'Independent: $P(A \\cap B) = P(A) \\cdot P(B) = 0.3 \\cdot 0.5 = 0.15$.' },
     { difficulty: 'hard', question: 'A bag has 3 red and 5 blue balls. Picking 2 without replacement. $P(\\text{both red}) =$?', accept: ['3/28'], placeholder: 'Fraction', explanation: '$\\frac{\\binom{3}{2}}{\\binom{8}{2}} = \\frac{3}{28}$.' },
     { difficulty: 'hard', question: '$P(A|B) = 0.6$, $P(B) = 0.4$. Find $P(A \\cap B)$:', accept: ['0.24', '.24'], placeholder: 'Number', explanation: '$P(A \\cap B) = P(A|B) \\cdot P(B) = 0.6 \\cdot 0.4 = 0.24$.' },
-    { difficulty: 'easy', question: '$5! =$?', accept: [120, '120'], placeholder: 'Number', explanation: '$5! = 5 \\times 4 \\times 3 \\times 2 \\times 1 = 120$.' },
+    { difficulty: 'easy', question: '$6! =$?', accept: [720], placeholder: 'Number', explanation: '$6! = 6 \\times 5! = 720$.' },
     { difficulty: 'medium', question: '$C(7, 2) =$?', accept: [21, '21'], placeholder: 'Number', explanation: '$\\binom{7}{2} = \\frac{7!}{2!5!} = \\frac{42}{2} = 21$.' },
     { difficulty: 'hard', question: 'How many ways to arrange the letters in MATH?', accept: [24, '24'], placeholder: 'Number', explanation: '4 distinct letters: $4! = 24$.' },
     { difficulty: 'easy', question: '$P(3,2) =$?', accept: [6, '6'], placeholder: 'Number', explanation: '$P(3,2) = 3!/(3-2)! = 6/1 = 6$.' },
@@ -159,7 +164,7 @@ topics: [
     { difficulty: 'medium', question: 'P(drawing a red card from a standard deck):', accept: ['1/2', '0.5', '26/52'], placeholder: 'Probability', explanation: '26 red cards out of 52. $P = 1/2$.' },
     { difficulty: 'hard', question: 'If events A and B are independent, $P(A \\cap B) = P(A) \\cdot$ ?', accept: ['P(B)'], placeholder: 'Expression', explanation: 'Independence: $P(A \\cap B) = P(A) \\cdot P(B)$.' },
     { difficulty: 'medium', question: 'The complement rule: $P(A\') =$?', accept: ['1-P(A)', '1 - P(A)'], placeholder: 'Formula', explanation: '$P(A\') = 1 - P(A)$.' },
-    { difficulty: 'hard', question: 'Bayes\' theorem: $P(A|B) = \\frac{P(B|A)P(A)}{$ ?$}$', accept: ['P(B)'], placeholder: 'Expression', explanation: '$P(A|B) = \\frac{P(B|A)P(A)}{P(B)}$.' },
+    { difficulty: 'hard', question: 'Bayes\' theorem: $P(A|B) = \\frac{P(B|A)P(A)}{?}$', accept: ['P(B)'], placeholder: 'Expression', explanation: '$P(A|B) = \\frac{P(B|A)P(A)}{P(B)}$.' },
     { difficulty: 'medium', question: 'Distinguish permutations from combinations: order matters in which?', accept: ['permutations', 'permutation'], placeholder: 'Type', explanation: 'Permutations: order matters. Combinations: order does not matter.' },
     { difficulty: 'hard', question: '$C(10, 3) =$?', accept: [120, '120'], placeholder: 'Number', explanation: '$\\binom{10}{3} = \\frac{10!}{3!7!} = \\frac{720}{6} = 120$.' },
     { difficulty: 'easy', question: 'Sample space for rolling a die: $S =$?', accept: ['{1,2,3,4,5,6}'], placeholder: 'Set', explanation: '$S = \\{1, 2, 3, 4, 5, 6\\}$.' },
@@ -167,16 +172,16 @@ topics: [
     { difficulty: 'easy', question: 'Total probability of the sample space:', accept: [1, '1'], placeholder: 'Number', explanation: '$P(S) = 1$.' },
     { difficulty: 'hard', question: '$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$. If $P(A) = 0.6, P(B) = 0.5, P(A \\cup B) = 0.8$, then $P(A \\cap B) =$?', accept: ['0.3'], placeholder: 'Probability', explanation: '$0.6 + 0.5 - P(A \\cap B) = 0.8$. $P(A \\cap B) = 0.3$.' },
     { difficulty: 'medium', question: 'Mutually exclusive events: $P(A \\cap B) =$?', accept: [0, '0'], placeholder: 'Number', explanation: 'Mutually exclusive: cannot both occur. $P(A \\cap B) = 0$.' },
-    { difficulty: 'hard', question: 'Stirling\'s approximation: $n! \\approx \\sqrt{2\\pi n}(n/e)^n$. $10! \\approx$?', accept: ['3628800', '3.63e6'], placeholder: 'Number', explanation: '$10! = 3628800$. Stirling gives $\\approx 3598700$. Close.' },
+    { difficulty: 'hard', question: 'Use Stirling\'s approximation $n! \\approx \\sqrt{2\\pi n}(n/e)^n$ to estimate $10!$, to 3 significant figures.', accept: [3600000], tolerance: 2000, placeholder: 'Number', explanation: 'Stirling gives $\\sqrt{20\\pi}\\,(10/e)^{10} \\approx 3598700$, or $3600000$ to 3 figures. The exact value is $3628800$, so the estimate is about $0.8\\%$ low.' },
     { difficulty: 'medium', question: 'If events A, B are independent, knowing A occurred changes $P(B)$?', accept: ['no'], placeholder: 'yes/no', explanation: 'Independence: $P(B|A) = P(B)$. No change.' },
     { difficulty: 'easy', question: 'P(rolling even on a fair die):', accept: ['1/2', '0.5', '3/6'], placeholder: 'Probability', explanation: 'Even: 2, 4, 6. Three outcomes out of six.' },
     { difficulty: 'medium', question: 'If $P(A) = 0.4$ and $P(B|A) = 0.5$, then $P(A \\cap B) =$?', accept: ['0.2', '0.20'], placeholder: 'Probability', explanation: '$P(A \\cap B) = P(B|A) \\cdot P(A) = 0.5 \\times 0.4 = 0.2$.' },
     { difficulty: 'hard', question: 'Hypergeometric distribution models sampling _____ replacement.', accept: ['without'], placeholder: 'With/without?', explanation: 'Hypergeometric: sampling without replacement from a finite population.' },
     { difficulty: 'easy', question: 'Two fair coins flipped: $P(\\text{both heads}) =$?', accept: ['1/4', '0.25'], placeholder: 'Probability', explanation: '$P(HH) = (1/2)(1/2) = 1/4$.' },
-    { difficulty: 'hard', question: 'Bayes theorem: $P(A|B) = \\frac{P(B|A)P(A)}{P($ ? $)}$', accept: ['B'], placeholder: 'Event', explanation: '$P(A|B) = \\frac{P(B|A)P(A)}{P(B)}$.' },
-    { difficulty: 'easy', question: '$P(\\text{not A}) = 1 - P($ ? $)$', accept: ['A'], placeholder: 'Event', explanation: 'Complement rule: $P(A^c) = 1 - P(A)$.' },
-    { difficulty: 'hard', question: 'Law of total probability: $P(B) = \\sum_i P(B|A_i)P($ ? $)$', accept: ['A_i'], placeholder: 'Events', explanation: '$P(B) = \\sum_i P(B|A_i)P(A_i)$.' },
-    { difficulty: 'easy', question: '5! = ?', accept: [120, '120'], placeholder: 'Number', explanation: '$5! = 5 \\times 4 \\times 3 \\times 2 \\times 1 = 120$.' },
+    { difficulty: 'medium', question: 'Five friends, including Ana and Ben, stand in a row for a photo. In how many orders do Ana and Ben stand next to each other?', accept: [48, '48'], placeholder: 'Number', explanation: 'Treat Ana and Ben as one block. The block and the other three people have $4! = 24$ orders, and the pair can stand in $2$ orders, so there are $24 \\cdot 2 = 48$.' },
+    { difficulty: 'easy', question: '$P(\\text{not A}) = 1 - P(?)$', accept: ['A'], placeholder: 'Event', explanation: 'Complement rule: $P(A^c) = 1 - P(A)$.' },
+    { difficulty: 'hard', question: 'Law of total probability: $P(B) = \\sum_i P(B|A_i)P(?)$', accept: ['A_i'], placeholder: 'Events', explanation: '$P(B) = \\sum_i P(B|A_i)P(A_i)$.' },
+    { difficulty: 'easy', question: '$\\frac{7!}{5!} =$?', accept: [42], placeholder: 'Number', explanation: 'Cancel $5!$: $7 \\times 6 = 42$.' },
     { difficulty: 'hard', question: 'Multinomial coefficient: $\\binom{10}{3,4,3} = \\frac{10!}{3!4!3!} =$?', accept: [4200, '4200'], placeholder: 'Number', explanation: '$\\frac{3628800}{6 \\times 24 \\times 6} = 4200$.' },
     { difficulty: 'easy', question: '$\\binom{5}{2} =$?', accept: [10, '10'], placeholder: 'Number', explanation: '$\\frac{5!}{2!3!} = 10$.' },
     { difficulty: 'hard', question: 'Derangement: $D_n = n!(1 - 1/1! + 1/2! - \\ldots + (-1)^n/n!)$. $D_3 =$?', accept: [2, '2'], placeholder: 'Number', explanation: '$3!(1 - 1 + 1/2 - 1/6) = 6(1/3) = 2$.' },
@@ -258,8 +263,8 @@ topics: [
   description: 'Assigning numbers to random outcomes and studying their distributions: discrete (binomial) and continuous (normal).',
   prereqRecap: [
     { term: 'Probability', definition: '$P(A) \\in [0,1]$, the likelihood of event $A$ (Topic 9.1).' },
-    { term: 'Function', definition: 'A rule assigning each input one output (Module 4).' },
-    { term: 'Integral', definition: '$\\int_a^b f(x)\\,dx$ = area under $f$ (Module 6).' }
+    { term: 'Function', definition: 'A rule assigning each input one output.' },
+    { term: 'Integral', definition: '$\\int_a^b f(x)\\,dx$ = area under $f$.' }
   ],
   whyExists: { html: `
     <p><strong>Why random variables?</strong> A random variable $X$ converts qualitative outcomes into numbers. "Coin flip" becomes $X = 0$ (tails) or $X = 1$ (heads). This lets us use all the tools of algebra and calculus on random phenomena.</p>
@@ -290,6 +295,9 @@ topics: [
 </div>
 <p class="math-diagram-label">The normal (bell) curve: approximately 68% of probability lies within one standard deviation of the mean.</p>
 
+    <h4>Play a game many times</h4>
+    <p>A spinner pays $0$, $5$, or $20$ points with probabilities $0.7$, $0.2$, and $0.1$. In $100$ spins you expect about $70$ zeros, $20$ fives, and $10$ twenties, a total of $300$ points, or $3$ per spin. The same number comes from weighting each value by its probability: $0(0.7) + 5(0.2) + 20(0.1) = 3$. No single spin pays $3$. It is the long-run average.</p>
+    <p>How far from $3$ do single spins fall? Average the squared distances: $9(0.7) + 4(0.2) + 289(0.1) = 36$. This is the variance. Its square root, $6$ points, is the standard deviation. The results spread widely compared with their mean.</p>
     <div class="callout callout-key"><h4>Expected Value (Mean)</h4>
     <p>Discrete: $E[X] = \\sum_i x_i P(X = x_i)$. Continuous: $E[X] = \\int_{-\\infty}^{\\infty} x f(x)\\,dx$.</p>
     <p>The "long-run average" of the random variable. Linearity: $E[aX + b] = aE[X] + b$.</p>
@@ -311,12 +319,12 @@ topics: [
       <li><strong>Standard Normal:</strong> $Z = \\frac{X - \\mu}{\\sigma}$ converts to $Z \\sim N(0,1)$. Use $z$-table for $P(Z \\leq z)$.</li>
     </ul></div>
     <div class="callout callout-key"><h4>Central Limit Theorem (CLT)</h4>
-    <p>If $X_1, X_2, \\ldots, X_n$ are i.i.d. with mean $\\mu$ and variance $\\sigma^2$, then for large $n$:</p>
+    <p>If $X_1, X_2, \\ldots, X_n$ are i.i.d. with mean $\\mu$ and finite nonzero variance $\\sigma^2$, then the standardized mean $\\frac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}$ approaches $N(0,1)$ in distribution. So for large $n$:</p>
     <p>$$\\bar{X} = \\frac{1}{n}\\sum X_i \\approx N\\left(\\mu, \\frac{\\sigma^2}{n}\\right)$$</p>
     <p>Regardless of the original distribution, sample means become approximately normal. This is why the normal distribution appears everywhere in statistics.</p>
     ${WHY('Why does CLT matter?', '<p>The CLT justifies using normal-based inference (confidence intervals, hypothesis tests) even when the population is not normal. With $n \\geq 30$, the approximation is usually adequate. It explains why measurement errors, test scores, and averages of nearly any quantity tend to follow bell curves.</p>')}</div>
     <div class="callout callout-key"><h4>Law of Large Numbers</h4>
-    <p>As $n \\to \\infty$, $\\bar{X}_n \\to \\mu$ (the sample mean converges to the population mean). This is why: (1) casinos profit long-term, (2) relative frequencies stabilize as you increase repetitions, (3) polls with larger samples are more accurate.</p></div>
+    <p>For i.i.d. observations with finite mean $\\mu$, $\\bar{X}_n \\to \\mu$ as $n \\to \\infty$ with probability 1 (strong law), so also in probability (weak law). This is why: (1) casinos profit long-term, (2) relative frequencies stabilize as you increase repetitions, (3) polls with larger samples are more accurate.</p></div>
   ` },
   definition: { html: `<p><strong>Random Variable:</strong> A function from the sample space to $\\mathbb{R}$.</p><p><strong>PDF:</strong> $f(x) \\geq 0$ with $\\int f(x)\\,dx = 1$.</p>` },
   examples: [{
@@ -387,16 +395,16 @@ topics: [
     { difficulty: 'medium', question: 'For Poisson with $\\lambda = 4$: $E[X] =$?', accept: [4, '4'], placeholder: 'Number', explanation: 'Poisson: $E[X] = \\lambda = 4$.' },
     { difficulty: 'hard', question: 'Weak law of large numbers: $\\bar{X}_n \\to$ ? in probability as $n \\to \\infty$.', accept: ['mu', '\\mu', 'the mean'], placeholder: 'Value', explanation: 'WLLN: sample mean converges in probability to population mean $\\mu$.' },
     { difficulty: 'easy', question: 'Median of 1, 3, 5, 7, 9:', accept: [5, '5'], placeholder: 'Number', explanation: 'Middle value: 5.' },
-    { difficulty: 'hard', question: 'For $X$ and $Y$ independent: $\\text{Var}(X + Y) = \\text{Var}(X) + \\text{Var}($ ? $)$', accept: ['Y'], placeholder: 'Variable', explanation: 'Independent: variances add. $\\text{Var}(X+Y) = \\text{Var}(X) + \\text{Var}(Y)$.' },
+    { difficulty: 'hard', question: 'For $X$ and $Y$ independent: $\\text{Var}(X + Y) = \\text{Var}(X) + \\text{Var}(?)$', accept: ['Y'], placeholder: 'Variable', explanation: 'Independent: variances add. $\\text{Var}(X+Y) = \\text{Var}(X) + \\text{Var}(Y)$.' },
     { difficulty: 'easy', question: 'Range = max $-$ min. For data 2, 5, 8, 11: range $=$?', accept: [9, '9'], placeholder: 'Number', explanation: '$11 - 2 = 9$.' },
-    { difficulty: 'hard', question: 'Covariance: $\\text{Cov}(X,Y) = E[XY] - E[X]E[$ ? $]$', accept: ['Y'], placeholder: 'Variable', explanation: '$\\text{Cov}(X,Y) = E[XY] - E[X]E[Y]$.' },
+    { difficulty: 'hard', question: 'Covariance: $\\text{Cov}(X,Y) = E[XY] - E[X]E[?]$', accept: ['Y'], placeholder: 'Variable', explanation: '$\\text{Cov}(X,Y) = E[XY] - E[X]E[Y]$.' },
     { difficulty: 'easy', question: 'Variance $\\sigma^2$ measures spread. $\\sigma$ is the:', accept: ['standard deviation'], placeholder: 'Name', explanation: '$\\sigma = \\sqrt{\\sigma^2}$: standard deviation.' },
     { difficulty: 'hard', question: 'Correlation coefficient $r$ ranges from $-1$ to:', accept: [1, '1'], placeholder: 'Max', explanation: '$-1 \\leq r \\leq 1$. $|r| = 1$: perfect linear.' },
     { difficulty: 'easy', question: 'IQR = Q3 $-$ Q1. For Q1=25, Q3=75: IQR $=$?', accept: [50, '50'], placeholder: 'Number', explanation: '$75 - 25 = 50$.' },
     { difficulty: 'hard', question: 'Sufficient statistic captures all information about parameter $\\theta$ in:', accept: ['the data', 'the sample'], placeholder: 'What?', explanation: 'Sufficient statistic: no additional info in the full sample beyond the statistic.' },
     { difficulty: 'easy', question: 'Z-score: $z = (x - \\mu) / \\sigma$. If $x = \\mu$, then $z =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$(\\mu - \\mu) / \\sigma = 0$.' },
     { difficulty: 'hard', question: 'Type I error: rejecting $H_0$ when it is:', accept: ['true'], placeholder: 'Status', explanation: 'Type I: false positive. Reject true null.' },
-    { difficulty: 'medium', question: '$P(A|B)$: probability of $A$ given $B$. Formula: $P(A \\cap B) / P($ ?$)$', accept: ['B'], placeholder: 'Event', explanation: '$P(A|B) = P(A \\cap B)/P(B)$.' },
+    { difficulty: 'medium', question: '$P(A|B)$: probability of $A$ given $B$. Formula: $P(A \\cap B) / P(?)$', accept: ['B'], placeholder: 'Event', explanation: '$P(A|B) = P(A \\cap B)/P(B)$.' },
     { difficulty: 'hard', question: 'Markov inequality: $P(X \\geq a) \\leq E[X]/$ ?', accept: ['a'], placeholder: 'Value', explanation: '$P(X \\geq a) \\leq E[X]/a$ for $X \\geq 0$.' },
     { difficulty: 'medium', question: 'Expected value of binomial$(n, p)$: $E[X] =$?', accept: ['np'], placeholder: 'Formula', explanation: '$E[X] = np$.' },
     { difficulty: 'hard', question: 'Central limit theorem: sample means of $n$ observations approach _____ distribution as $n \\to \\infty$.', accept: ['normal', 'Gaussian'], placeholder: 'Distribution', explanation: 'CLT: $\\bar{X}_n \\sim N(\\mu, \\sigma^2/n)$ for large $n$.' },

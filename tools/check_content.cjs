@@ -1,0 +1,149 @@
+// Checks authored curriculum: node tools/check_content.cjs [module-id ...]
+// Loads the curriculum in a sandbox, then verifies schema, numeric answers, TeX, and wording.
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+const BANNED = /\b(delve|tapestry|paradigm|symphony|testament|furthermore|moreover|consequently|subsequently|nevertheless|nonetheless|thereby|whereby|wherein|underpin\w*|underscor\w*|bolster\w*|cornerstone|bedrock|holistic|synergy|multifaceted|intricate|meticulous|groundbreaking|innovative|transformative|cutting-edge|unprecedented|profound|compelling|captivating|undeniably|fundamentally|essentially|ultimately|arguably|potentially|utiliz\w*|leverag(?:es|ing)|foster\w*|facilitat\w*|streamlin\w*)\b|\u2014|it is important to note|it is worth noting/i;
+const LOST_ESCAPE = /[\x00-\x08\x0b\x0c\x0e-\x1f]|(?<![\\a-zA-Z])(?:rac\{|imes\b|heta\b|ext\{|abla\b|artial\b)/;
+
+function loadCurriculum() {
+  const context = { console, setTimeout: () => 0 };
+  context.window = context;
+  context.document = { addEventListener() {}, querySelectorAll: () => [], getElementById: () => null };
+  vm.createContext(context);
+  const scripts = [...read('index.html').matchAll(/src="(js\/modules\/[^?"]+)/g)].map(match => match[1]);
+  for (const script of scripts) vm.runInContext(read(script), context, { filename: script });
+  const load = file => { try { vm.runInContext(read(file), context, { filename: file }); } catch (error) { /* needs a browser */ } };
+  ['js/learning_paths.js', 'js/expression_check.js', 'js/problem_engine.js'].forEach(load);
+  context.ProblemEngine = vm.runInContext('typeof ProblemEngine === "undefined" ? null : ProblemEngine', context);
+  if (!context.ProblemEngine) throw new Error('js/problem_engine.js did not load');
+  return context;
+}
+
+function katexRenderer() {
+  const module = { exports: {} };
+  const scope = vm.createContext({ module, exports: module.exports, console });
+  vm.runInContext(read('vendor/katex/katex.min.js'), scope);
+  return module.exports;
+}
+
+const normalizeTex = tex => tex.replace(/&lt;/g, '\\lt ').replace(/&gt;/g, '\\gt ').replace(/&amp;/g, '&').trim();
+
+function checkText(text, where, katex, errors) {
+  if (typeof text !== 'string') { errors.push(`${where}: expected text`); return; }
+  if (LOST_ESCAPE.test(text)) errors.push(`${where}: a TeX command lost its backslash; use String.raw`);
+  const prose = text.replace(/\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$/g, ' ');
+  const banned = prose.match(BANNED);
+  if (banned) errors.push(`${where}: wording "${banned[0]}" is on the avoid list`);
+  if (prose.replace(/\\\$/g, '').includes('$')) errors.push(`${where}: unbalanced $ delimiter`);
+  if (/\\(?:frac|sqrt|int|sum|vec|mathbf|mathrm|omega|theta|pi|partial|nabla|text)\b/.test(prose)) errors.push(`${where}: TeX outside $...$`);
+  for (const match of text.matchAll(/\$\$([\s\S]*?)\$\$|\$((?:\\\$|[^$])+?)\$/g)) {
+    const tex = match[1] ?? match[2];
+    if (/[a-zA-Z0-9)}]<[a-zA-Z]/.test(tex)) errors.push(`${where}: put spaces around < in "${tex}"`);
+    // Three plain words in a row inside math mean that a currency dollar opened it by mistake.
+    const words = tex.replace(/\\(?:text|mathrm|operatorname|textbf|textit)\*?\{[^}]*\}|\\[a-zA-Z]+/g, '#');
+    if (/(?:^|[^a-zA-Z#])[a-z]{2,} +[a-z]{2,} +[a-z]{2,}/i.test(words)) errors.push(`${where}: words inside math in "${tex.slice(0, 60)}"; write "3 dollars" or escape the dollar sign`);
+    try { katex.renderToString(normalizeTex(tex), { throwOnError: true, strict: 'ignore' }); }
+    catch (error) { errors.push(`${where}: KaTeX rejects "${tex}": ${error.message}`); }
+  }
+}
+
+function walkText(value, where, katex, errors) {
+  if (typeof value === 'string') checkText(value, where, katex, errors);
+  else if (Array.isArray(value)) value.forEach((item, i) => walkText(item, `${where}[${i}]`, katex, errors));
+  else if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) {
+      if (['accept', 'difficulty', 'type', 'placeholder', 'symbol', 'targetModuleId', 'targetTopicId'].includes(key)) continue;
+      walkText(value[key], `${where}.${key}`, katex, errors);
+    }
+  }
+}
+
+function checkNumeric(item, where, engine, errors, requireVerify) {
+  if (!Array.isArray(item.accept) || !item.accept.length) { errors.push(`${where}: accept needs at least one answer`); return; }
+  const numeric = item.accept.find(a => typeof a === 'number');
+  if (numeric !== undefined && typeof item.verify !== 'function' && requireVerify) errors.push(`${where}: numeric answers need verify: () => computation`);
+  if (typeof item.verify === 'function') {
+    const value = item.verify();
+    const allowed = (item.tolerance || 0) + 1e-9 * Math.max(1, Math.abs(value));
+    if (typeof value !== 'number' || !Number.isFinite(value)) errors.push(`${where}: verify returned ${value}`);
+    else if (!item.accept.some(a => typeof a === 'number' && Math.abs(a - value) <= allowed)) errors.push(`${where}: accept ${JSON.stringify(item.accept)} but verify gives ${value} (tolerance ${item.tolerance || 0})`);
+  }
+  if (engine && !engine.checkAnswer(String(item.accept[0]), item.accept, 'freeResponse', item.tolerance)) errors.push(`${where}: the answer checker rejects ${item.accept[0]}`);
+}
+
+function checkChoice(item, where, errors) {
+  if (!Array.isArray(item.options) || item.options.length < 3) { errors.push(`${where}: needs at least 3 options`); return; }
+  if (new Set(item.options).size !== item.options.length) errors.push(`${where}: repeated option`);
+  if (!(Number.isInteger(item.correctIndex) && item.correctIndex >= 0 && item.correctIndex < item.options.length)) errors.push(`${where}: correctIndex out of range`);
+  item.options.forEach((_, i) => {
+    if (i !== item.correctIndex && !(item.wrongExplanations && item.wrongExplanations[i])) errors.push(`${where}: option ${i} needs a wrongExplanations entry`);
+  });
+}
+
+/* Items added by deepen_*.js are held to the full standard; earlier items get the text checks. */
+function checkModule(context, moduleId, katex) {
+  const errors = [];
+  const engine = context.ProblemEngine;
+  const mod = context.MATH_MODULES.find(m => m.id === moduleId);
+  if (!mod) return { errors: [`Unknown module ${moduleId}`], counts: {} };
+  const deepened = new Set((context.DeepenContent ? context.DeepenContent.applied() : []).filter(key => key.startsWith(`${moduleId}::`)));
+  const taught = new Set(context.DeepenContent && context.DeepenContent.taught ? context.DeepenContent.taught() : []);
+  const counts = {};
+  for (const topic of mod.topics) {
+    const base = `${moduleId}::${topic.id}`;
+    const strict = deepened.has(base);
+    const size = field => (topic[field] || []).length;
+    counts[topic.id] = { mcq: size('exercises'), free: size('freeResponse'), multi: size('multiPart'), strategy: size('strategySelect'), habits: size('verificationHabits'), counter: size('counterexamples') };
+    if (strict) {
+      if (size('freeResponse') < 8) errors.push(`${base}: ${size('freeResponse')} free-response items, needs 8`);
+      if (size('exercises') < 5) errors.push(`${base}: ${size('exercises')} multiple-choice items, needs 5`);
+      if (size('multiPart') < 1) errors.push(`${base}: needs a multi-part derivation`);
+      if (size('strategySelect') < 2) errors.push(`${base}: ${size('strategySelect')} strategy items, needs 2`);
+      if (size('verificationHabits') < 3) errors.push(`${base}: needs 3 verificationHabits`);
+      if (size('counterexamples') < 1) errors.push(`${base}: needs a counterexample`);
+    }
+    const concept = topic.concept && typeof topic.concept === 'object' ? topic.concept.html : topic.concept;
+    if (taught.has(base)) {
+      checkText(concept, `${base} concept`, katex, errors);
+      const words = concept.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+      if (words < 330) errors.push(`${base}: concept has ${words} words, needs 330`);
+    }
+    for (const field of ['exercises', 'freeResponse', 'multiPart', 'strategySelect', 'fadedExamples', 'multiSelect', 'quantComparison', 'flashCards', 'verificationHabits', 'counterexamples']) {
+      (topic[field] || []).forEach((item, i) => {
+        const where = `${base} ${field}[${i}]`;
+        if (strict) walkText(item, where, katex, errors);
+        if (typeof item.verify === 'function') checkNumeric(item, where, engine, errors, false);
+        if (item.wrongExplanations && strict && field !== 'quantComparison') checkChoice(item, where, errors);
+        (item.parts || item.steps || []).forEach((part, p) => {
+          if (typeof part.verify === 'function') checkNumeric(part, `${where} part ${p}`, engine, errors, false);
+        });
+      });
+    }
+  }
+  const questions = mod.topics.flatMap(t => ['exercises', 'freeResponse', 'multiPart'].flatMap(f => (t[f] || []).map(item => item.question)));
+  const seen = new Set();
+  questions.forEach(q => { if (seen.has(q)) errors.push(`${moduleId}: repeated question "${String(q).slice(0, 80)}"`); seen.add(q); });
+  return { errors, counts };
+}
+
+module.exports = { loadCurriculum, katexRenderer, checkModule, checkText, walkText, BANNED };
+
+if (require.main === module) {
+  const context = loadCurriculum();
+  const katex = katexRenderer();
+  const ids = process.argv.slice(2).length ? process.argv.slice(2) : context.MATH_MODULES.map(m => m.id);
+  let total = 0;
+  for (const id of ids) {
+    const { errors, counts } = checkModule(context, id, katex);
+    total += errors.length;
+    console.log(`${id}: ${errors.length ? `${errors.length} problems` : 'ok'}`);
+    if (ids.length < 4) for (const topic in counts) console.log(`  ${topic} ${JSON.stringify(counts[topic])}`);
+    errors.slice(0, 60).forEach(error => console.log(`  - ${error}`));
+  }
+  process.exitCode = total ? 1 : 0;
+}

@@ -24,7 +24,7 @@
     id: 'algebra-advanced',
     order: 5,
     title: 'Advanced Algebra',
-    description: 'Quadratic equations, exponentials, and logarithms. The equations that model growth, decay, and optimization. Requires: intermediate algebra (Module 4).',
+    description: 'Quadratic equations, exponentials, and logarithms. The equations that model growth, decay, and optimization. Requires: intermediate algebra.',
     topics: [
       /* ============ TOPIC 1: Polynomials & Factoring ============ */
       {
@@ -446,7 +446,7 @@
     { difficulty: 'medium', question: 'For $ax^2 + bx + c$: axis of symmetry $x =$?', accept: ['-b/(2a)', '-b/2a'], placeholder: 'Formula', explanation: '$x = -b/(2a)$.' },
     { difficulty: 'easy', question: 'Roots of $x^2 - 1 = 0$:', accept: ['1, -1', '-1, 1'], placeholder: 'Roots', explanation: '$(x-1)(x+1) = 0$. $x = \\pm 1$.' },
     { difficulty: 'medium', question: 'Vertex form $y = 2(x-3)^2 + 1$: vertex is:', accept: ['(3,1)', '(3, 1)'], placeholder: 'Point', explanation: 'Vertex: $(h, k) = (3, 1)$.' },
-    { difficulty: 'medium', question: 'Complete the square: $x^2 + 6x + 9 = (x + 3)^2$. What term is added?', accept: [9, '9'], placeholder: 'Number', explanation: '$(b/2)^2 = (6/2)^2 = 9$.' },
+    { difficulty: 'medium', question: 'For which $c$ is $x^2 - 5x + c$ the square of a binomial? Enter a fraction or decimal.', accept: [6.25], verify: () => (-5 / 2) ** 2, placeholder: 'Number', explanation: 'Half of $-5$ is $-\\frac{5}{2}$, and its square is $\\frac{25}{4} = 6.25$. Then $x^2 - 5x + \\frac{25}{4} = \\left(x - \\frac{5}{2}\\right)^2$.' },
     { difficulty: 'hard', question: 'Vertex of $y = x^2 - 8x + 12$:', accept: ['(4,-4)', '(4, -4)'], placeholder: 'Point', explanation: '$x = -(-8)/(2) = 4$. $y = 16 - 32 + 12 = -4$.' },
     { difficulty: 'easy', question: 'The $x$-coordinate of the vertex is $-b/(2a)$. For $y = 2x^2 + 4x + 1$, it is:', accept: [-1, '-1'], placeholder: 'Number', explanation: '$-4/(2 \\cdot 2) = -1$.' },
     { difficulty: 'hard', question: 'Quadratic opens upward when $a$ is:', accept: ['positive', '> 0'], placeholder: 'Sign', explanation: '$a > 0$: opens upward. $a < 0$: opens downward.' },
@@ -580,6 +580,7 @@
 
             <div class="callout callout-key">
               <h4>Laws of Exponents</h4>
+              <p>These laws hold for all integer exponents when the bases are nonzero, and for all real exponents when the bases are positive.</p>
               <ul>
                 <li>$a^m \\cdot a^n = a^{m+n}$ : WHY: $a^3 \\cdot a^2 = (a \\cdot a \\cdot a)(a \\cdot a) = a^5$. You have $m$ copies of $a$ multiplied by $n$ copies, totaling $m+n$ copies.</li>
                 <li>$\\frac{a^m}{a^n} = a^{m-n}$ : WHY: Division cancels copies. $\\frac{a^5}{a^2} = \\frac{a \\cdot a \\cdot a \\cdot a \\cdot a}{a \\cdot a} = a^3$. You cancel $n$ copies from $m$.</li>
@@ -587,7 +588,7 @@
                 <li>$(ab)^n = a^n b^n$ : WHY: $(ab)^3 = (ab)(ab)(ab) = (aaa)(bbb) = a^3 b^3$. Multiplication is commutative, so factors rearrange.</li>
                 <li>$a^0 = 1$ for $a \\neq 0$ : WHY: $a^n / a^n = a^{n-n} = a^0$. Any nonzero number divided by itself is $1$.</li>
                 <li>$a^{-n} = \\frac{1}{a^n}$ : WHY: $a^{-n} = a^{0-n} = \\frac{a^0}{a^n} = \\frac{1}{a^n}$. Negative exponents extend the pattern of subtracting.</li>
-                <li>$a^{1/n} = \\sqrt[n]{a}$ : WHY: If $x = a^{1/n}$, then $x^n = (a^{1/n})^n = a^{n/n} = a^1 = a$. So $x$ is the $n$th root of $a$.</li>
+                <li>$a^{1/n} = \\sqrt[n]{a}$ for a positive integer $n$, with $a \\ge 0$ when $n$ is even : WHY: If $x = a^{1/n}$, then $x^n = (a^{1/n})^n = a^{n/n} = a^1 = a$. So $x$ is the $n$th root of $a$.</li>
               </ul>
             </div>
             <p>A <strong>logarithm</strong> answers: "To what power must I raise the base to get this number?"</p>
@@ -600,6 +601,7 @@
           html: `
             <div class="callout callout-key">
               <h4>Laws of Logarithms</h4>
+              <p>For $x, y \\gt 0$, $b \\gt 0$, and $b \\neq 1$:</p>
               <ul>
                 <li>$\\log_b(xy) = \\log_b x + \\log_b y$ (product → sum)</li>
                 <li>$\\log_b\\left(\\frac{x}{y}\\right) = \\log_b x - \\log_b y$ (quotient → difference)</li>

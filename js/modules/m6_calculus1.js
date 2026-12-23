@@ -35,8 +35,8 @@ const secantFigure = (() => {
 window.MATH_MODULES.push({
 id: 'calculus1',
 order: 9,
-title: 'Calculus 1B: Derivatives & Applications',
-description: 'Derivatives, differentiation rules, and applications. Finding instantaneous rates of change. Requires: limits (Module 8).',
+title: 'Calculus 1B: Rules, Applications, and the Integral',
+description: 'Practice limits and continuity, differentiation rules, applications of derivatives, and integration with the Fundamental Theorem, building on Calculus 1A: Limits and Derivatives.',
 topics: [
 
 /* TOPIC 6.1: Limits & Continuity */
@@ -45,9 +45,9 @@ topics: [
   title: 'Limits & Continuity',
   description: 'The foundational concept of calculus: what value does $f(x)$ approach as $x$ approaches $a$?',
   prereqRecap: [
-    { term: 'Function', definition: 'A rule assigning each input $x$ exactly one output $f(x)$ (Module 4).' },
-    { term: 'Domain', definition: 'The set of valid inputs for a function (Module 4).' },
-    { term: 'Absolute Value', definition: '$|a|$ = distance of $a$ from 0 (Module 2).' }
+    { term: 'Function', definition: 'A rule assigning each input $x$ exactly one output $f(x)$.' },
+    { term: 'Domain', definition: 'The set of valid inputs for a function.' },
+    { term: 'Absolute Value', definition: '$|a|$ = distance of $a$ from 0.' }
   ],
   whyExists: { html: `
     <p><strong>Why limits?</strong> The derivative asks: "What is the slope of a curve at a single point?" This requires dividing by zero ($\\frac{\\Delta y}{\\Delta x}$ as $\\Delta x \\to 0$). Limits make this precise WITHOUT dividing by zero: they describe what HAPPENS as we get arbitrarily close.</p>
@@ -73,7 +73,7 @@ ${secantFigure}
       <li><strong>Direct substitution:</strong> Try $f(a)$. If defined, that is the limit.</li>
       <li><strong>Factor and cancel:</strong> If $\\frac{0}{0}$ form, factor numerator/denominator, cancel common factor.</li>
       <li><strong>Conjugate:</strong> For square root expressions, multiply by conjugate.</li>
-      <li><strong>L'Hôpital's Rule:</strong> $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$ → $\\lim \\frac{f}{g} = \\lim \\frac{f'}{g'}$ (requires derivatives, Topic 6.2).</li>
+      <li><strong>L'Hôpital's Rule:</strong> $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$ → $\\lim \\frac{f}{g} = \\lim \\frac{f'}{g'}$ when $f$ and $g$ are differentiable near the point (except possibly at it), $g'(x) \\ne 0$ there, and $\\lim \\frac{f'}{g'}$ exists or is infinite (derivatives come in the next topic).</li>
     </ol></div>
     <div class="callout callout-key"><h4>Continuity</h4>
     <p>$f$ is <strong>continuous at $a$</strong> if: (1) $f(a)$ is defined, (2) $\\lim_{x \\to a} f(x)$ exists, (3) $\\lim_{x \\to a} f(x) = f(a)$.</p>
@@ -108,33 +108,33 @@ ${secantFigure}
     { difficulty: 'medium', question: '$\\lim_{x \\to 2} \\frac{x^2-4}{x-2} =$?', accept: [4, '4'], placeholder: 'Enter a number', explanation: 'Factor: $\\frac{(x-2)(x+2)}{x-2} = x+2 \\to 4$.' },
     { difficulty: 'hard', question: '$\\lim_{x \\to \\infty} \\frac{5x^3 + 1}{2x^3 - x} =$?', accept: ['5/2', '2.5'], placeholder: 'Enter a number', explanation: 'Same degree: ratio of leading coefficients = $5/2$.' },
     { difficulty: 'hard', question: 'Is $f(x) = |x|/x$ continuous at $x = 0$? (yes/no)', accept: ['no', 'No'], placeholder: 'yes or no', explanation: 'Left limit = $-1$, right limit = $1$. Limits differ: discontinuous.' },
-    { difficulty: 'easy', question: '$\\int 1\\,dx =$?', accept: ['x+C', 'x + C'], placeholder: 'Expression', explanation: '$\\int 1\\,dx = x + C$.' },
-    { difficulty: 'medium', question: '$\\int (3x^2 + 2x)\\,dx =$?', accept: ['x^3+x^2+C', 'x^3 + x^2 + C'], placeholder: 'Expression', explanation: '$x^3 + x^2 + C$.' },
-    { difficulty: 'hard', question: '$\\int \\frac{1}{\\sqrt{x}}\\,dx =$?', accept: ['2sqrt(x)+C', '2\\sqrt{x}+C'], placeholder: 'Expression', explanation: '$\\int x^{-1/2}\\,dx = 2x^{1/2} + C = 2\\sqrt{x} + C$.' },
-    { difficulty: 'medium', question: '$\\int \\cos x\\,dx =$?', accept: ['sin(x)+C', 'sinx+C', '\\sin x + C'], placeholder: 'Expression', explanation: '$\\int \\cos x\\,dx = \\sin x + C$.' },
-    { difficulty: 'hard', question: '$\\int x\\sqrt{x}\\,dx = \\int x^{3/2}\\,dx =$?', accept: ['(2/5)x^(5/2)+C', '2x^(5/2)/5+C'], placeholder: 'Expression', explanation: '$\\frac{x^{5/2}}{5/2} + C = \\frac{2}{5}x^{5/2} + C$.' },
-    { difficulty: 'easy', question: '$\\int x\\,dx =$?', accept: ['x^2/2+C', 'x^2/2 + C'], placeholder: 'Expression', explanation: '$x^{1+1}/(1+1) + C = x^2/2 + C$.' },
-    { difficulty: 'easy', question: '$\\int 0\\,dx =$?', accept: ['C', 'c', '0+C'], placeholder: 'Expression', explanation: 'Integral of 0 is a constant: $C$.' },
-    { difficulty: 'medium', question: '$\\int (2x + 3)\\,dx =$?', accept: ['x^2+3x+C', 'x^2 + 3x + C'], placeholder: 'Expression', explanation: '$x^2 + 3x + C$.' },
-    { difficulty: 'hard', question: '$\\int \\sec^2(x)\\,dx =$?', accept: ['tan(x)+C', 'tanx+C'], placeholder: 'Expression', explanation: '$\\int \\sec^2 x\\,dx = \\tan x + C$.' },
-    { difficulty: 'hard', question: '$\\int \\frac{1}{x}\\,dx =$?', accept: ['ln|x|+C', 'ln(x)+C'], placeholder: 'Expression', explanation: '$\\ln|x| + C$. Special case: power rule fails at $n = -1$.' },
-    { difficulty: 'medium', question: '$\\int (e^x + 1)\\,dx =$?', accept: ['e^x+x+C', 'e^x + x + C'], placeholder: 'Expression', explanation: '$e^x + x + C$.' },
-    { difficulty: 'easy', question: '$\\int 5x^4\\,dx =$?', accept: ['x^5+C', 'x^5 + C'], placeholder: 'Expression', explanation: '$5 \\cdot x^5/5 + C = x^5 + C$.' },
-    { difficulty: 'hard', question: '$\\int \\frac{1}{1+x^2}\\,dx =$?', accept: ['arctan(x)+C', 'tan^(-1)(x)+C'], placeholder: 'Expression', explanation: '$\\arctan(x) + C$.' },
-    { difficulty: 'medium', question: '$\\int e^{3x}\\,dx =$?', accept: ['e^(3x)/3+C', '(1/3)e^(3x)+C'], placeholder: 'Expression', explanation: '$\\frac{1}{3}e^{3x} + C$.' },
-    { difficulty: 'hard', question: '$\\int \\frac{1}{\\sqrt{1-x^2}}\\,dx =$?', accept: ['arcsin(x)+C', 'sin^(-1)(x)+C'], placeholder: 'Expression', explanation: '$\\arcsin(x) + C$.' },
-    { difficulty: 'easy', question: '$\\int x^{-2}\\,dx =$?', accept: ['-1/x+C', '-x^(-1)+C'], placeholder: 'Expression', explanation: '$x^{-1}/(-1) + C = -1/x + C$.' },
-    { difficulty: 'hard', question: '$\\int \\frac{1}{\\sqrt{x}}\\,dx =$?', accept: ['2sqrt(x)+C', '2\\sqrt{x}+C'], placeholder: 'Expression', explanation: '$\\int x^{-1/2}\\,dx = 2x^{1/2} + C$.' },
-    { difficulty: 'easy', question: '$\\int 4\\,dx =$?', accept: ['4x+C', '4x + C'], placeholder: 'Expression', explanation: '$4x + C$.' },
-    { difficulty: 'hard', question: '$\\int \\frac{1}{\\sqrt{x^2-1}}\\,dx =$?', accept: ['arcsec(x)+C', 'sec^(-1)(x)+C', 'ln|x+sqrt(x^2-1)|+C'], placeholder: 'Expression', explanation: '$\\text{arcsec}(x) + C$ (or $\\ln|x + \\sqrt{x^2-1}| + C$).' },
-    { difficulty: 'easy', question: '$\\int x^3\\,dx =$?', accept: ['x^4/4+C'], placeholder: 'Expression', explanation: '$x^4/4 + C$.' },
-    { difficulty: 'hard', question: 'u-substitution: $\\int 2x \\cos(x^2)\\,dx$. Let $u = x^2$. Result:', accept: ['sin(x^2)+C', 'sin(u)+C'], placeholder: 'Expression', explanation: '$du = 2x\\,dx$. $\\int \\cos u\\,du = \\sin u + C = \\sin(x^2) + C$.' },
-    { difficulty: 'easy', question: '$\\int 0\\,dx =$?', accept: ['C', '0 + C'], placeholder: 'Result', explanation: '$C$ (constant of integration).' },
-    { difficulty: 'hard', question: 'Tabular integration for $\\int x^3 e^x\\,dx$: differentiating $x^3$ how many times to reach 0?', accept: [3, '3'], placeholder: 'Times', explanation: '$x^3 \\to 3x^2 \\to 6x \\to 6 \\to 0$. Three non-zero derivatives.' },
-    { difficulty: 'medium', question: '$\\int (3x^2 + 2x)\\,dx =$?', accept: ['x^3+x^2+C', 'x^3 + x^2 + C'], placeholder: 'Expression', explanation: '$x^3 + x^2 + C$.' },
-    { difficulty: 'hard', question: '$\\int \\frac{2x}{x^2+1}\\,dx =$?', accept: ['ln(x^2+1)+C', 'ln|x^2+1|+C'], placeholder: 'Expression', explanation: 'Let $u = x^2+1$: $\\ln|u| + C$.' },
-    { difficulty: 'medium', question: '$\\int \\cos(x)\\,dx =$?', accept: ['sin(x)+C', 'sinx+C'], placeholder: 'Expression', explanation: '$\\sin x + C$.' },
-    { difficulty: 'hard', question: '$\\int x e^x\\,dx =$?', accept: ['xe^x-e^x+C', '(x-1)e^x+C'], placeholder: 'Expression', explanation: 'IBP: $u = x, dv = e^x dx$. $xe^x - e^x + C$.' }
+    { difficulty: 'easy', question: 'A table gives $f(1.9) = 4.8$, $f(1.99) = 4.98$, $f(2.01) = 5.02$, $f(2.1) = 5.2$. What value does $\\lim_{x \\to 2} f(x)$ appear to have?', accept: [5], placeholder: 'Number', explanation: 'From both sides the values close in on $5$. A table suggests a limit; a proof needs the formula.' },
+    { difficulty: 'medium', question: 'For which $a$ is $\\lim_{x \\to 3} \\frac{x^2 + ax - 6}{x - 3}$ a finite number?', accept: [-1], placeholder: 'a', explanation: 'The numerator must vanish at $3$: $9 + 3a - 6 = 0$, so $a = -1$. Then $\\frac{(x - 3)(x + 2)}{x - 3} \\to 5$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 9} \\frac{\\sqrt{x} - 3}{x - 9} =$?', accept: ['1/6', 0.1667], tolerance: 0.0005, placeholder: 'Fraction or decimal', explanation: 'Write $x - 9 = (\\sqrt{x} - 3)(\\sqrt{x} + 3)$, cancel, and get $\\frac{1}{6}$.' },
+    { difficulty: 'medium', question: '$\\lim_{x \\to 0} \\frac{\\sin 5x}{x} =$?', accept: [5], placeholder: 'Number', explanation: 'Write it as $5 \\cdot \\frac{\\sin 5x}{5x} \\to 5$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 0} \\frac{1 - \\cos x}{x^2} =$?', accept: ['1/2', 0.5], placeholder: 'Number', explanation: 'Multiply by $1 + \\cos x$: the quotient becomes $\\frac{\\sin^2 x}{x^2} \\cdot \\frac{1}{1 + \\cos x} \\to \\frac{1}{2}$.' },
+    { difficulty: 'easy', question: '$\\lim_{x \\to 5} f(x) = 3$ and $\\lim_{x \\to 5} g(x) = -2$. Find $\\lim_{x \\to 5} \\left(2f(x) - g(x)^2\\right)$.', accept: [2], placeholder: 'Number', explanation: 'Both limits exist, so the limit laws apply: $2(3) - (-2)^2 = 2$.' },
+    { difficulty: 'easy', question: '$\\lim_{x \\to 9} (\\sqrt{x} + 1) =$?', accept: [4], placeholder: 'Number', explanation: 'The square root is continuous at $9$, so the limit is $3 + 1 = 4$.' },
+    { difficulty: 'medium', question: '$\\lim_{x \\to \\infty} \\frac{5 + e^{-x}}{2 - e^{-x}} =$?', accept: ['5/2', 2.5], placeholder: 'Number', explanation: '$e^{-x} \\to 0$, so the quotient tends to $\\frac{5}{2}$.' },
+    { difficulty: 'hard', question: 'For which $k$ is $f$ continuous, where $f(x) = kx + 1$ for $x \\le 2$ and $f(x) = x^2 - k$ for $x > 2$?', accept: [1], placeholder: 'k', explanation: 'The one-sided values must agree: $2k + 1 = 4 - k$, so $k = 1$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to \\infty} \\left(\\sqrt{x^2 + 6x} - x\\right) =$?', accept: [3], placeholder: 'Number', explanation: 'Multiply by the conjugate: $\\frac{6x}{\\sqrt{x^2 + 6x} + x} \\to \\frac{6}{2} = 3$.' },
+    { difficulty: 'medium', question: '$\\lim_{x \\to 5} \\frac{x^2 - 6x + 5}{x - 5} =$?', accept: [4], placeholder: 'Number', explanation: 'Factor as $(x - 5)(x - 1)$ and cancel: the limit is $4$.' },
+    { difficulty: 'easy', question: '$\\lim_{x \\to 1} \\frac{x + 5}{x + 2} =$?', accept: [2], placeholder: 'Number', explanation: 'The denominator is not zero at $1$, so substitute: $\\frac{6}{3} = 2$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 0} \\frac{\\tan 3x}{\\sin 2x} =$?', accept: ['3/2', 1.5], placeholder: 'Number', explanation: 'Near $0$, compare each function with its angle: $\\frac{3x}{2x} \\cdot \\frac{\\tan 3x / 3x}{\\sin 2x / 2x} \\to \\frac{3}{2}$.' },
+    { difficulty: 'medium', question: '$f(x) = \\frac{x^2 - 1}{x - 1}$ for $x \\ne 1$ and $f(1) = k$. Which $k$ makes $f$ continuous at $1$?', accept: [2], placeholder: 'k', explanation: 'For $x \\ne 1$, $f(x) = x + 1 \\to 2$, so set $k = 2$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to -\\infty} \\frac{\\sqrt{4x^2 + 1}}{x} =$?', accept: [-2], placeholder: 'Number', explanation: '$\\sqrt{x^2} = |x| = -x$ for negative $x$, so the quotient tends to $-2$.' },
+    { difficulty: 'easy', question: '$\\lim_{x \\to 0^+} \\frac{|x|}{x} =$?', accept: [1], placeholder: 'Number', explanation: 'To the right of $0$, $|x| = x$, so the quotient equals $1$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 0} \\frac{\\frac{1}{x+2} - \\frac{1}{2}}{x} =$?', accept: ['-1/4', -0.25], placeholder: 'Number', explanation: 'The numerator equals $\\frac{-x}{2(x+2)}$. Cancel $x$ and get $-\\frac{1}{4}$.' },
+    { difficulty: 'easy', question: '$\\lim_{x \\to \\infty} \\frac{1}{x^2} =$?', accept: [0], placeholder: 'Number', explanation: 'The denominator grows without bound, so the quotient tends to $0$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 0} x^2 \\sin\\frac{1}{x} =$?', accept: [0], placeholder: 'Number', explanation: 'The sine stays between $-1$ and $1$, so the product is squeezed between $-x^2$ and $x^2$.' },
+    { difficulty: 'easy', question: 'At which $x$ is $f(x) = \\frac{1}{x - 6}$ discontinuous?', accept: [6], placeholder: 'x', explanation: 'The function is undefined where the denominator is zero, at $x = 6$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 1} \\frac{x^3 - 1}{x^2 - 1} =$?', accept: ['3/2', 1.5], placeholder: 'Number', explanation: 'Cancel $x - 1$: $\\frac{x^2 + x + 1}{x + 1} \\to \\frac{3}{2}$.' },
+    { difficulty: 'easy', question: '$f(x) = 2x$ for $x < 3$ and $f(x) = x + 10$ for $x \\ge 3$. Find $\\lim_{x \\to 3^-} f(x)$.', accept: [6], placeholder: 'Number', explanation: 'From the left use $2x$, which tends to $6$. The value $f(3) = 13$ does not matter.' },
+    { difficulty: 'hard', question: '$x^3 + x - 3 = 0$ has a root between consecutive integers $n$ and $n + 1$. Find $n$.', accept: [1], placeholder: 'n', explanation: '$f(1) = -1$ and $f(2) = 7$ change sign, and $f$ is continuous, so the Intermediate Value Theorem gives a root in $(1, 2)$.' },
+    { difficulty: 'medium', question: '$\\lim_{x \\to \\infty} \\frac{3x + 1}{x^2 + 4} =$?', accept: [0], placeholder: 'Number', explanation: 'The denominator has the higher degree, so the limit is $0$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 2^-} \\frac{|x - 2|}{x - 2} =$?', accept: [-1], placeholder: 'Number', explanation: 'Left of $2$, $|x - 2| = -(x - 2)$, so the quotient is $-1$.' },
+    { difficulty: 'medium', question: '$\\lim_{h \\to 0} \\frac{(2 + h)^2 - 4}{h} =$?', accept: [4], placeholder: 'Number', explanation: 'The numerator is $4h + h^2$. Divide by $h$ and let $h \\to 0$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to \\infty} x \\sin\\frac{2}{x} =$?', accept: [2], placeholder: 'Number', explanation: 'Set $t = \\frac{1}{x}$: $\\frac{\\sin 2t}{t} \\to 2$.' }
   ],
   stepBuilder: [
     { difficulty: 'medium', question: 'Evaluate $\\lim_{x \\to 4} \\frac{\\sqrt{x} - 2}{x - 4}$.', steps: [
@@ -203,7 +203,7 @@ ${secantFigure}
     <div class="callout callout-key"><h4>Basic Differentiation Rules</h4>
     <ul>
       <li><strong>Constant:</strong> $\\frac{d}{dx}[c] = 0$</li>
-      <li><strong>Power Rule:</strong> $\\frac{d}{dx}[x^n] = nx^{n-1}$ ${WHY('Why?', '<p>From the limit definition: $\\frac{(x+h)^n - x^n}{h}$. Expand using binomial theorem, cancel, take limit. The leading term is $nx^{n-1}$.</p>')}</li>
+      <li><strong>Power Rule:</strong> $\\frac{d}{dx}[x^n] = nx^{n-1}$ ${WHY('Why?', '<p>From the limit definition: $\\frac{(x+h)^n - x^n}{h}$. Expand using binomial theorem, cancel, take limit. The leading term is $nx^{n-1}$. This binomial argument covers positive integers $n$. The rule holds for every real $n$ when $x \\gt 0$; other points need a domain check.</p>')}</li>
       <li><strong>Constant Multiple:</strong> $\\frac{d}{dx}[cf(x)] = cf\'(x)$</li>
       <li><strong>Sum/Difference:</strong> $(f \\pm g)\' = f\' \\pm g\'$</li>
       <li><strong>Product Rule:</strong> $(fg)\' = f\'g + fg\'$ ${WHY('Why not $f\' \\cdot g\'$?', '<p>Consider $f = x$, $g = x$. $(fg) = x^2$, so $(fg)\' = 2x$. But $f\' \\cdot g\' = 1 \\cdot 1 = 1 \\neq 2x$. The product rule accounts for BOTH factors changing simultaneously.</p>')}</li>
@@ -229,7 +229,7 @@ ${secantFigure}
   flashCards: [
       { type: 'define', front: 'What is a derivative?', back: 'Instantaneous rate of change: lim [f(a+h)-f(a)]/h as h->0. Slope of tangent line at a point.' },
       { type: 'why', front: 'Why is the derivative a limit?', back: 'Slope between two points = [f(a+h)-f(a)]/h. As h->0, secant becomes tangent. Limit gives exact slope.' },
-      { type: 'how', front: 'Why does the power rule work?', back: 'Expand (x+h)^n by binomial theorem. After subtracting, dividing by h, and letting h->0: nx^(n-1).' },
+      { type: 'how', front: 'Why does the power rule work?', back: 'For a positive integer n: expand (x+h)^n by binomial theorem. After subtracting, dividing by h, and letting h->0: nx^(n-1).' },
       { type: 'why', front: 'Why chain rule uses multiplication?', back: 'Rates compound: dy/dx = dy/du * du/dx. Like converting units: miles/hour * hours/minute.' }
     ],
     exercises: [
@@ -263,29 +263,29 @@ ${secantFigure}
     { difficulty: 'medium', question: 'The tangent line to $y = x^2$ at $x = 3$ has slope:', accept: [6, '6'], placeholder: 'Slope', explanation: '$y\' = 2x$. At $x = 3$: slope $= 6$.' },
     { difficulty: 'hard', question: '$\\frac{d}{dx}[e^{3x}] =$?', accept: ['3e^(3x)', '3e^{3x}', '3e^3x'], placeholder: 'e.g. 3e^(3x)', explanation: 'Chain rule: $e^{3x} \\cdot 3 = 3e^{3x}$.' },
     { difficulty: 'hard', question: '$\\frac{d}{dx}[\\ln(x^2+1)] =$?', accept: ['2x/(x^2+1)', '2x/(x^2 + 1)'], placeholder: 'e.g. 2x/(x^2+1)', explanation: 'Chain rule: $\\frac{1}{x^2+1} \\cdot 2x$.' },
-    { difficulty: 'easy', question: '$\\int_0^2 3\\,dx =$?', accept: [6, '6'], placeholder: 'Number', explanation: '$3 \\cdot 2 = 6$. Area of a $3 \\times 2$ rectangle.' },
-    { difficulty: 'medium', question: '$\\int_1^4 \\sqrt{x}\\,dx =$?', accept: ['14/3', '4.67'], placeholder: 'Number', explanation: '$[\\frac{2}{3}x^{3/2}]_1^4 = \\frac{2}{3}(8 - 1) = 14/3$.' },
-    { difficulty: 'medium', question: '$\\int_1^4 \\sqrt{x}\\,dx =$?', accept: ['14/3', '4.67'], placeholder: 'Number', explanation: '$[\\frac{2}{3}x^{3/2}]_1^4 = \\frac{2}{3}(8 - 1) = \\frac{14}{3}$.' },
-    { difficulty: 'hard', question: '$\\int_0^2 (3x^2 - 2x)\\,dx =$?', accept: [4, '4'], placeholder: 'Number', explanation: '$[x^3 - x^2]_0^2 = 8 - 4 = 4$.' },
-    { difficulty: 'medium', question: 'Left Riemann sum uses which endpoint of each subinterval?', accept: ['left'], placeholder: 'Which?', explanation: 'Left Riemann sum: $f(x_{i-1})$.' },
-    { difficulty: 'hard', question: 'Trapezoidal rule uses _____ instead of rectangles.', accept: ['trapezoids'], placeholder: 'Shape', explanation: 'Trapezoidal rule: approximate area with trapezoids for better accuracy.' },
-    { difficulty: 'hard', question: 'Midpoint rule uses the function value at the _____ of each subinterval.', accept: ['midpoint', 'center', 'middle'], placeholder: 'Where?', explanation: 'Midpoint rule: evaluate $f$ at the midpoint of each subinterval.' },
-    { difficulty: 'easy', question: '$\\int_0^3 2\\,dx =$?', accept: [6, '6'], placeholder: 'Number', explanation: '$2 \\times 3 = 6$.' },
-    { difficulty: 'medium', question: '$\\int_0^1 x^3\\,dx =$?', accept: ['1/4', '0.25'], placeholder: 'Number', explanation: '$[x^4/4]_0^1 = 1/4$.' },
-    { difficulty: 'medium', question: 'Simpson\'s rule requires $n$ to be:', accept: ['even'], placeholder: 'Property', explanation: 'Simpson\'s rule: $n$ must be even (pairs of subintervals).' },
-    { difficulty: 'hard', question: 'Error bound for trapezoidal rule involves max of $|f\'\'(x)|$ on $[a,b]$:', accept: ['yes', 'true'], placeholder: 'True/false', explanation: '$E_T \\leq \\frac{(b-a)^3}{12n^2} \\max |f\'\'|$.' },
-    { difficulty: 'easy', question: '$\\int_0^1 1\\,dx =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$[x]_0^1 = 1$.' },
-    { difficulty: 'hard', question: '$\\int_0^{\\pi} \\cos x\\,dx =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$[\\sin x]_0^{\\pi} = 0 - 0 = 0$.' },
-    { difficulty: 'easy', question: '$\\sum_{i=1}^n i = \\frac{n(n+1)}{$ ? $}$', accept: [2, '2'], placeholder: 'Number', explanation: 'Gauss formula: $\\sum_{i=1}^n i = n(n+1)/2$.' },
-    { difficulty: 'hard', question: '$\\sum_{i=1}^{100} i =$?', accept: [5050, '5050'], placeholder: 'Number', explanation: '$100(101)/2 = 5050$.' },
-    { difficulty: 'easy', question: 'Number of subintervals with width $\\Delta x = (b-a)/n$. $n$ is the:', accept: ['number of subintervals', 'partition count'], placeholder: 'What?', explanation: '$n$ subintervals, each of width $\\Delta x$.' },
-    { difficulty: 'hard', question: '$\\sum_{i=1}^n i^2 = \\frac{n(n+1)(2n+1)}{$ ? $}$', accept: [6, '6'], placeholder: 'Number', explanation: '$\\sum i^2 = n(n+1)(2n+1)/6$.' },
-    { difficulty: 'easy', question: '$\\int_2^2 x^5\\,dx =$?', accept: [0, '0'], placeholder: 'Number', explanation: 'Same limits: $\\int_a^a = 0$.' },
-    { difficulty: 'hard', question: '$\\int_0^4 |x-2|\\,dx =$?', accept: [4, '4'], placeholder: 'Number', explanation: 'Split at $x=2$: $\\int_0^2 (2-x) + \\int_2^4 (x-2) = 2 + 2 = 4$.' },
-    { difficulty: 'medium', question: 'Right Riemann sum uses which endpoint?', accept: ['right'], placeholder: 'Which?', explanation: 'Right sum: $f(x_i)$ at right endpoint.' },
-    { difficulty: 'hard', question: 'As $n \\to \\infty$, Riemann sum converges to:', accept: ['definite integral', 'the integral'], placeholder: 'What?', explanation: '$\\lim_{n \\to \\infty} \\sum f(x_i^*)\\Delta x = \\int_a^b f\\,dx$.' },
-    { difficulty: 'medium', question: 'Midpoint rule: $\\int_a^b f \\approx \\sum f(\\bar{x}_i) \\Delta x$ where $\\bar{x}_i$ is the:', accept: ['midpoint'], placeholder: 'Which point?', explanation: '$\\bar{x}_i = (x_{i-1} + x_i)/2$.' },
-    { difficulty: 'hard', question: '$\\sum_{i=1}^n i^3 = \\left[\\frac{n(n+1)}{2}\\right]^2$. For $n=3$:', accept: [36, '36'], placeholder: 'Number', explanation: '$[3(4)/2]^2 = 6^2 = 36$. Verify: $1+8+27=36$.' }
+    { difficulty: 'easy', question: 'If $f(x) = 4x^3$, find $f\'(2)$.', accept: [48], placeholder: 'Number', explanation: '$f\'(x) = 12x^2$, so $f\'(2) = 48$.' },
+    { difficulty: 'medium', question: 'If $f(x) = (2x + 1)^3$, find $f\'(1)$.', accept: [54], placeholder: 'Number', explanation: 'Chain rule: $3(2x + 1)^2 \\cdot 2 = 6 \\cdot 9 = 54$.' },
+    { difficulty: 'medium', question: 'If $f(x) = x^2 e^x$, find $f\'(1)$ to 2 decimals.', accept: [8.15], tolerance: 0.006, placeholder: 'Number', explanation: 'Product rule: $(2x + x^2)e^x$, which is $3e \\approx 8.15$ at $x = 1$.' },
+    { difficulty: 'hard', question: 'If $f(x) = \\sqrt{x^2 + 9}$, find $f\'(4)$.', accept: ['4/5', 0.8], placeholder: 'Number', explanation: 'Chain rule: $\\frac{x}{\\sqrt{x^2 + 9}} = \\frac{4}{5}$.' },
+    { difficulty: 'medium', question: 'If $f(x) = \\frac{x}{x + 1}$, find $f\'(1)$.', accept: ['1/4', 0.25], placeholder: 'Number', explanation: 'Quotient rule: $\\frac{1}{(x + 1)^2} = \\frac{1}{4}$.' },
+    { difficulty: 'hard', question: 'If $f(x) = \\sin^2 x$, find $f\'(\\pi/4)$.', accept: [1], placeholder: 'Number', explanation: 'Chain rule: $2\\sin x\\cos x = \\sin 2x$, and $\\sin(\\pi/2) = 1$.' },
+    { difficulty: 'hard', question: 'If $f(x) = x\\ln x$, find $f\'(e)$.', accept: [2], placeholder: 'Number', explanation: 'Product rule: $\\ln x + 1$, which is $2$ at $e$.' },
+    { difficulty: 'easy', question: 'At which $x$ is the tangent to $y = x^2 + 5x$ horizontal?', accept: ['-5/2', -2.5], placeholder: 'x', explanation: '$2x + 5 = 0$ gives $x = -\\frac{5}{2}$.' },
+    { difficulty: 'medium', question: 'If $f(x) = \\ln(3x)$, find $f\'(6)$.', accept: ['1/6', 0.1667], tolerance: 0.0005, placeholder: 'Fraction or decimal', explanation: '$\\frac{3}{3x} = \\frac{1}{x}$, so $f\'(6) = \\frac{1}{6}$.' },
+    { difficulty: 'medium', question: 'If $f(x) = \\cos 2x$, find $f\'(\\pi/4)$.', accept: [-2], placeholder: 'Number', explanation: 'Chain rule: $-2\\sin 2x = -2\\sin(\\pi/2) = -2$.' },
+    { difficulty: 'hard', question: 'On the circle $x^2 + y^2 = 25$, find $\\frac{dy}{dx}$ at $(3, 4)$.', accept: ['-3/4', -0.75], placeholder: 'Number', explanation: 'Differentiate implicitly: $2x + 2y\\,y\' = 0$, so $y\' = -\\frac{x}{y}$.' },
+    { difficulty: 'easy', question: 'If $f(x) = \\sin x$, find $f\'(0)$.', accept: [1], placeholder: 'Number', explanation: '$f\'(x) = \\cos x$ and $\\cos 0 = 1$.' },
+    { difficulty: 'hard', question: 'If $f(x) = e^{x^2}$, find $f\'(1)$ to 2 decimals.', accept: [5.44], tolerance: 0.006, placeholder: 'Number', explanation: 'Chain rule: $2x e^{x^2}$, so $f\'(1) = 2e \\approx 5.44$.' },
+    { difficulty: 'easy', question: 'If $f(x) = 6\\sqrt{x}$, find $f\'(9)$.', accept: [1], placeholder: 'Number', explanation: '$f\'(x) = \\frac{3}{\\sqrt{x}}$, so $f\'(9) = 1$.' },
+    { difficulty: 'hard', question: '$h(x) = f(g(x))$ with $g(1) = 4$, $g\'(1) = 3$, and $f\'(4) = -2$. Find $h\'(1)$.', accept: [-6], placeholder: 'Number', explanation: '$h\'(1) = f\'(g(1))\\,g\'(1) = (-2)(3) = -6$.' },
+    { difficulty: 'easy', question: 'If $f(x) = e^x + 3x$, find $f\'(0)$.', accept: [4], placeholder: 'Number', explanation: '$f\'(x) = e^x + 3$.' },
+    { difficulty: 'hard', question: 'If $f(x) = \\tan x$, find $f\'(\\pi/4)$.', accept: [2], placeholder: 'Number', explanation: '$f\'(x) = \\sec^2 x = 1 + \\tan^2 x = 2$.' },
+    { difficulty: 'easy', question: 'If $f(x) = \\frac{1}{x}$, find $f\'(2)$.', accept: ['-1/4', -0.25], placeholder: 'Number', explanation: '$f\'(x) = -x^{-2}$.' },
+    { difficulty: 'hard', question: 'If $f(x) = x^x$ for $x > 0$, find $f\'(2)$ to 2 decimals.', accept: [6.77], tolerance: 0.006, placeholder: 'Number', explanation: 'Logarithmic differentiation gives $x^x(\\ln x + 1)$, so $f\'(2) = 4(\\ln 2 + 1) \\approx 6.77$.' },
+    { difficulty: 'medium', question: 'If $f(x) = (x^2 + 1)(x - 3)$, find $f\'(2)$.', accept: [1], placeholder: 'Number', explanation: 'Product rule: $2x(x - 3) + (x^2 + 1) = -4 + 5 = 1$.' },
+    { difficulty: 'hard', question: 'If $f(x) = \\arctan 2x$, find $f\'(1/2)$.', accept: [1], placeholder: 'Number', explanation: '$f\'(x) = \\frac{2}{1 + 4x^2}$, which is $1$ at $\\frac{1}{2}$.' },
+    { difficulty: 'medium', question: 'If $f(x) = x^4$, find $f\'\'(1)$.', accept: [12], placeholder: 'Number', explanation: '$f\'\'(x) = 12x^2$.' },
+    { difficulty: 'hard', question: '$f(x) = x^3 + 2x$ is increasing and $f(1) = 3$. Find $(f^{-1})\'(3)$.', accept: ['1/5', 0.2], placeholder: 'Number', explanation: 'The inverse rule gives $\\frac{1}{f\'(1)} = \\frac{1}{5}$.' }
   ],
   stepBuilder: [
     { difficulty: 'medium', question: 'Differentiate $f(x) = x^3 \\cdot e^x$ using the product rule.', steps: [
@@ -338,7 +338,7 @@ ${secantFigure}
   prereqRecap: [
     { term: 'Derivative', definition: '$f\'(x)$ = instantaneous rate of change = slope of tangent line (Topic 6.2).' },
     { term: 'Critical Point', definition: 'A value $c$ where $f\'(c) = 0$ or $f\'(c)$ is undefined.' },
-    { term: 'Interval', definition: 'A connected subset of $\\mathbb{R}$: $(a,b)$, $[a,b]$, etc. (Module 2).' }
+    { term: 'Interval', definition: 'A connected subset of $\\mathbb{R}$: $(a,b)$, $[a,b]$, etc..' }
   ],
   whyExists: { html: `
     <p><strong>Why applications?</strong> Derivatives answer real questions: What dimensions maximize volume? Where is profit maximized? When does a projectile reach peak height? The derivative's sign tells us WHERE a function increases/decreases and WHERE extrema occur.</p>
@@ -367,10 +367,10 @@ ${secantFigure}
 
     <div class="callout callout-key"><h4>First Derivative Test</h4>
     <ul>
-      <li>$f'(x) \\gt 0$: $f$ is <strong>increasing</strong>.</li>
-      <li>$f'(x) \\lt 0$: $f$ is <strong>decreasing</strong>.</li>
-      <li>$f'$ changes from $+$ to $-$: <strong>local maximum</strong>.</li>
-      <li>$f'$ changes from $-$ to $+$: <strong>local minimum</strong>.</li>
+      <li>$f'(x) \\gt 0$ on an interval: $f$ is <strong>increasing</strong> there.</li>
+      <li>$f'(x) \\lt 0$ on an interval: $f$ is <strong>decreasing</strong> there.</li>
+      <li>$f$ continuous at $c$ and $f'$ changes from $+$ to $-$ at $c$: <strong>local maximum</strong>.</li>
+      <li>$f$ continuous at $c$ and $f'$ changes from $-$ to $+$ at $c$: <strong>local minimum</strong>.</li>
     </ul></div>
 
     <div class="callout callout-key"><h4>Second Derivative Test</h4>
@@ -478,9 +478,9 @@ ${secantFigure}
     { difficulty: 'hard', question: 'Accumulation function: $F(x) = \\int_a^x f(t)\\,dt$. $F\'(x) =$?', accept: ['f(x)'], placeholder: 'Expression', explanation: 'FTC Part 1: $F\'(x) = f(x)$.' },
     { difficulty: 'easy', question: 'Area between $f$ and $x$-axis: $\\int_a^b |f(x)|\\,dx$. Why absolute value?', accept: ['to count negative area as positive', 'below x-axis is negative'], placeholder: 'Why?', explanation: 'Absolute value ensures all area is counted as positive.' },
     { difficulty: 'hard', question: 'Mean Value Theorem for integrals: $\\bar{f} = $ ?', accept: ['(1/(b-a)) * int_a^b f dx'], placeholder: 'Formula', explanation: '$\\bar{f} = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$.' },
-    { difficulty: 'easy', question: 'Net change theorem: $\\int_a^b f\'\\,dx = f(b) - f($ ? $)$', accept: ['a'], placeholder: 'Value', explanation: 'Net change: $\\int_a^b f\'(x)\\,dx = f(b) - f(a)$.' },
+    { difficulty: 'easy', question: 'Net change theorem, for $f\'$ continuous on $[a,b]$: $\\int_a^b f\'(x)\\,dx = f(b) - f(?)$', accept: ['a'], placeholder: 'Value', explanation: 'Net change: $\\int_a^b f\'(x)\\,dx = f(b) - f(a)$.' },
     { difficulty: 'hard', question: 'Washer method for volume: $V = \\pi \\int (R^2 - r^2)\\,dx$. This rotates around:', accept: ['x-axis', 'an axis', 'the axis'], placeholder: 'Axis?', explanation: 'Washers: rotation about the $x$-axis (or $y$-axis with adjustments).' },
-    { difficulty: 'easy', question: 'FTC Part 2: $\\int_a^b f(x)\\,dx = F(b) - F($ ? $)$', accept: ['a'], placeholder: 'Value', explanation: '$F(b) - F(a)$ where $F\' = f$.' },
+    { difficulty: 'easy', question: '$f$ is continuous on $[1, 4]$ and $F\' = f$ there. If $F(1) = 3$ and $F(4) = 11$, find $\\int_1^4 f(x)\\,dx$.', accept: [8], placeholder: 'Number', explanation: '$F(4) - F(1) = 11 - 3 = 8$.' },
     { difficulty: 'hard', question: 'Shell method: $V = 2\\pi \\int_a^b x f(x)\\,dx$ for rotation about the:', accept: ['y-axis', 'y axis'], placeholder: 'Axis', explanation: 'Shells: $2\\pi \\times$ radius $\\times$ height $\\times$ thickness.' },
     { difficulty: 'medium', question: 'Linearity: $\\int (cf)\\,dx = c \\int f\\,dx$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: 'Constant factor rule: $\\int cf = c\\int f$.' },
     { difficulty: 'hard', question: 'Disk method: rotation of $y = \\sqrt{x}$ about $x$-axis from $0$ to $4$: $V =$?', accept: ['8pi', '25.13'], placeholder: 'Volume', explanation: '$\\pi \\int_0^4 x\\,dx = \\pi [x^2/2]_0^4 = 8\\pi$.' },
@@ -529,16 +529,16 @@ ${secantFigure}
   ],
   whyExists: { html: `
     <p><strong>Why integration?</strong> Differentiation breaks things apart (rates). Integration puts them back together (totals). If you know the velocity at every instant, integration gives total distance. If you know the rate of production, integration gives total output.</p>
-    ${WHY('The FTC connects derivatives and integrals', '<p>The <strong>Fundamental Theorem of Calculus</strong> states: $\\int_a^b f(x)\\,dx = F(b) - F(a)$ where $F\' = f$. Computing an area (a geometric problem) reduces to finding an antiderivative (an algebraic problem). This is one of the most important theorems in all of mathematics.</p>')}
+    ${WHY('The FTC connects derivatives and integrals', '<p>The <strong>Fundamental Theorem of Calculus</strong> states: if $f$ is continuous on $[a,b]$ and $F\' = f$ on that whole interval, then $\\int_a^b f(x)\\,dx = F(b) - F(a)$. Computing an area (a geometric problem) reduces to finding an antiderivative (an algebraic problem). This is one of the most important theorems in all of mathematics.</p>')}
   ` },
   formalDefinitions: [
       { term: 'Definite Integral', symbol: '$\\int_a^b f(x)\\,dx$', definition: 'The signed area between the graph of $f$ and the $x$-axis from $x=a$ to $x=b$. Defined as the limit of Riemann sums: $\\lim_{n\\to\\infty} \\sum_{i=1}^n f(x_i^*)\\Delta x$.' },
       { term: 'Antiderivative', symbol: '$F\\prime(x) = f(x)$', definition: 'A function $F$ whose derivative is $f$. Not unique: if $F$ is an antiderivative, so is $F + C$ for any constant $C$.' },
-      { term: 'Fundamental Theorem of Calculus', symbol: '', definition: 'Part 1: $\\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x)$. Part 2: $\\int_a^b f(x)\\,dx = F(b) - F(a)$ where $F\\prime = f$. Links differentiation and integration as inverse operations.' }
+      { term: 'Fundamental Theorem of Calculus', symbol: '', definition: 'Let $f$ be continuous on $[a,b]$. Part 1: $\\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x)$. Part 2: $\\int_a^b f(x)\\,dx = F(b) - F(a)$ where $F\\prime = f$ on all of $[a,b]$. Links differentiation and integration as inverse operations.' }
     ],
     background: {
       title: 'The Fundamental Theorem: Why Integration and Differentiation Are Inverses',
-      content: '<p>The <strong>Fundamental Theorem of Calculus</strong> (FTC) is arguably the most important theorem in mathematics. It says that differentiation and integration are inverse operations, like addition and subtraction.</p><p><strong>Part 1:</strong> If you accumulate a quantity at a rate $f(x)$, then the rate of change of the accumulated total is $f(x)$ again. Accumulating and then differentiating brings you back to where you started.</p><p><strong>Part 2:</strong> To compute $\\int_a^b f(x)\\,dx$, you do not need to sum infinitely many rectangles. You just find any antiderivative $F$ and compute $F(b) - F(a)$. This transforms an impossible infinite sum into a simple subtraction.</p><p>Before the FTC (1600s), computing areas required exhausting geometric constructions. After the FTC, the same computation takes seconds. This is what made modern physics and engineering possible.</p>'
+      content: '<p>The <strong>Fundamental Theorem of Calculus</strong> (FTC) joins the two halves of calculus. It says that differentiation and integration are inverse operations, like addition and subtraction.</p><p><strong>Part 1:</strong> If you accumulate a quantity at a continuous rate $f(x)$, then the rate of change of the accumulated total is $f(x)$ again. Accumulating and then differentiating brings you back to where you started.</p><p><strong>Part 2:</strong> To compute $\\int_a^b f(x)\\,dx$, you do not need to sum infinitely many rectangles. For $f$ continuous on $[a,b]$, you find any antiderivative $F$ that is valid on the whole interval and compute $F(b) - F(a)$. This transforms an impossible infinite sum into a simple subtraction.</p><p>Before the FTC (1600s), computing areas required exhausting geometric constructions. After the FTC, the same computation takes seconds. This is what made modern physics and engineering possible.</p>'
     },
     mathGrammar: [
       { question: 'What does $\\int f(x)\\,dx$ mean?', answer: 'Read it as "the integral of $f(x)$ with respect to $x$." It asks: "What function, when differentiated, gives $f(x)$?" The $dx$ tells you which variable you are integrating over. The $\\int$ symbol is a stretched "S" for "sum."' },
@@ -573,7 +573,7 @@ ${secantFigure}
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What is the Fundamental Theorem of Calculus?', back: 'Part 1: d/dx integral from a to x of f(t)dt = f(x). Part 2: integral from a to b of f(x)dx = F(b)-F(a) where F is an antiderivative of f. Differentiation and integration are inverse operations.' },
+      { type: 'define', front: 'What is the Fundamental Theorem of Calculus?', back: 'For f continuous on [a,b]. Part 1: d/dx integral from a to x of f(t)dt = f(x). Part 2: integral from a to b of f(x)dx = F(b)-F(a) where F is an antiderivative of f on the whole interval. Differentiation and integration are inverse operations.' },
       { type: 'why', front: 'Why is the FTC so important?', back: 'Without it, computing integrals would require Riemann sum limits every time. The FTC says: just find an antiderivative and plug in the bounds. It transforms a limit problem into an algebra problem.' },
       { type: 'how', front: 'How to evaluate a definite integral?', back: 'Find antiderivative F(x), then compute F(b) - F(a). Example: integral from 1 to 3 of 2x dx = [x^2] from 1 to 3 = 9 - 1 = 8.' }
     ],
@@ -590,7 +590,7 @@ ${secantFigure}
     { difficulty: 'easy', question: '$\\int 5\\,dx =$?', accept: ['5x+C', '5x + C'], placeholder: 'e.g. 5x+C', explanation: '$5x + C$.' },
     { difficulty: 'medium', question: '$\\int_0^2 x^2\\,dx =$?', accept: ['8/3'], placeholder: 'Fraction', explanation: '$[x^3/3]_0^2 = 8/3$.' },
     { difficulty: 'medium', question: '$\\int e^x\\,dx =$?', accept: ['e^x+C', 'e^x + C'], placeholder: 'e.g. e^x+C', explanation: '$e^x + C$.' },
-    { difficulty: 'hard', question: '$\\int_0^{\\pi/2} \\cos x\\,dx =$?', accept: [1, '1'], placeholder: 'Enter a number', explanation: '$[\\sin x]_0^{\\pi/2} = 1$.' },
+    { difficulty: 'hard', question: '$\\int_0^{\\pi/6} \\cos x\\,dx =$?', accept: ['1/2', 0.5], placeholder: 'Number', explanation: '$[\\sin x]_0^{\\pi/6} = \\frac{1}{2}$.' },
     { difficulty: 'hard', question: '$\\int (3x^2 + 2x)\\,dx =$?', accept: ['x^3+x^2+C', 'x^3 + x^2 + C'], placeholder: 'e.g. x^3+x^2+C', explanation: '$x^3 + x^2 + C$.' },
     { difficulty: 'easy', question: 'Area under $f(x) = 4$ from $x = 0$ to $x = 5$ is:', accept: [20, '20'], placeholder: 'Number', explanation: 'Rectangle: $4 \\times 5 = 20$.' },
     { difficulty: 'medium', question: '$\\int_0^3 (6 - 2x)\\,dx =$?', accept: [9, '9'], placeholder: 'Number', explanation: '$[6x - x^2]_0^3 = 18 - 9 = 9$.' }

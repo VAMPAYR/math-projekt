@@ -911,7 +911,7 @@
       <div class="callout callout-key"><h4>Work Along a Path</h4>
       <p>The expression $\vec F(\vec r(t))\cdot \vec r\,\prime(t)$ measures field strength in the direction of motion at time $t$. Integrating totals that contribution along the path.</p></div>
       <div class="callout callout-key"><h4>Conservative Shortcut</h4>
-      <p>If $\vec F=\nabla f$, then $\int_C\vec F\cdot d\vec r=f(\text{end})-f(\text{start})$. The path no longer matters.</p></div>
+      <p>If $\vec F=\nabla f$ with $f$ continuously differentiable, and $C$ is a piecewise smooth path inside the domain of $f$, then $\int_C\vec F\cdot d\vec r=f(\text{end})-f(\text{start})$. The path between the endpoints no longer matters.</p></div>
     ` },
     examples: [
       {

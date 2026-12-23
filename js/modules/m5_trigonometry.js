@@ -57,7 +57,7 @@ window.MATH_MODULES.push({
 id: 'trigonometry',
 order: 7,
 title: 'Trigonometry',
-description: 'Angles in radians, the unit circle, and trigonometric identities. Connects geometry to algebra. Requires: geometry (Module 3) and precalculus (Module 6).',
+description: 'Angles in radians, the unit circle, and trigonometric identities. Connects geometry to algebra. Requires: geometry and precalculus.',
 topics: [
 
 /* TOPIC 5.1: Angles, Radians & the Unit Circle */
@@ -337,7 +337,7 @@ topics: [
     { difficulty: 'medium', question: 'In which quadrant is $\\sin\\theta \\gt 0$ and $\\cos\\theta \\lt 0$?', accept: ['2', 'II', 'second', 'quadrant 2'], placeholder: 'Quadrant', explanation: 'Quadrant II: $\\sin\\theta \\gt 0$, $\\cos\\theta \\lt 0$.' },
     { difficulty: 'hard', question: 'Period of $f(x) = \\sin(3x)$:', accept: ['2pi/3', '2\\pi/3'], placeholder: 'Period', explanation: 'Period = $2\\pi / |B| = 2\\pi / 3$.' },
     { difficulty: 'easy', question: 'Convert $180°$ to radians:', accept: ['pi', '3.14'], placeholder: 'Radians', explanation: '$180° = \\pi$ radians.' },
-    { difficulty: 'medium', question: '$\\tan(45°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\tan(45°) = \\sin(45°)/\\cos(45°) = 1$.' },
+    { difficulty: 'medium', question: '$\\tan(225°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$225° = 180° + 45°$ and tangent has period $180°$, so $\\tan 225° = \\tan 45° = 1$.' },
     { difficulty: 'easy', question: '$\\cos(0°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\cos(0°) = 1$.' },
     { difficulty: 'easy', question: '$\\sin(90°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\sin(90°) = 1$.' },
     { difficulty: 'medium', question: 'Reference angle for $240°$:', accept: [60, '60'], placeholder: 'Degrees', explanation: '$240° - 180° = 60°$.' },
@@ -357,7 +357,7 @@ topics: [
     { difficulty: 'hard', question: '$\\cos(60°) =$?', accept: ['1/2', '0.5'], placeholder: 'Value', explanation: '$\\cos(60°) = 1/2$.' },
     { difficulty: 'medium', question: 'CAH: $\\cos = $ adjacent / ?', accept: ['hypotenuse'], placeholder: 'Side', explanation: '$\\cos \\theta = \\frac{\\text{adjacent}}{\\text{hypotenuse}}$.' },
     { difficulty: 'hard', question: 'Exact: $\\tan(\\pi/3) =$?', accept: ['sqrt(3)', '\\sqrt{3}'], placeholder: 'Exact value', explanation: '$\\tan(60°) = \\sqrt{3}$. The decimal $1.732$ is an approximation.' },
-    { difficulty: 'medium', question: 'Reference angle for $240°$:', accept: [60, '60'], placeholder: 'Degrees', explanation: '$240 - 180 = 60°$.' },
+    { difficulty: 'medium', question: 'Reference angle for $315°$:', accept: [45, '45'], placeholder: 'Degrees', explanation: '$360° - 315° = 45°$.' },
     { difficulty: 'hard', question: 'Exact: $\\sin(75°) = \\sin(45° + 30°) =$?', accept: ['(sqrt(6)+sqrt(2))/4'], placeholder: 'Value', explanation: '$\\frac{\\sqrt{6} + \\sqrt{2}}{4}$. Sum formula.' },
     { difficulty: 'medium', question: 'What is the smallest positive vertical asymptote of $y=\\tan(2x)$, in radians?', accept: ['pi/4', '\\pi/4'], placeholder: 'Radians', explanation: 'Set $2x=\\pi/2+k\\pi$. The smallest positive solution is $x=\\pi/4$.' },
     { difficulty: 'medium', question: 'A sinusoidal model has maximum $14$ and minimum $6$. What is its midline value?', accept: [10, '10'], placeholder: 'Number', explanation: 'The midline is the average: $(14+6)/2=10$. The amplitude is half the difference, $4$.' }
@@ -591,7 +591,7 @@ topics: [
     { difficulty: 'hard', question: 'For $\\cos x\\ne0$, is $\\frac{\\sin2x}{1+\\cos2x}=\\tan x$ true?', accept: ['yes', 'true'], placeholder: 'True?', explanation: '$\\frac{2\\sin x\\cos x}{2\\cos^2x}=\\frac{\\sin x}{\\cos x}=\\tan x$ on the stated domain.' },
     { difficulty: 'easy', question: '$\\sin(\\pi) =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$\\sin(180°) = 0$.' },
     { difficulty: 'hard', question: 'Triple angle: $\\sin(3x) = 3\\sin x - 4\\sin^3 x$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: '$\\sin(3x) = 3\\sin x - 4\\sin^3 x$. Verified via sum formulas.' },
-    { difficulty: 'easy', question: '$\\tan(45°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\sin(45°)/\\cos(45°) = 1$.' },
+    { difficulty: 'easy', question: '$\\cot(45°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\cot(45°) = \\cos(45°)/\\sin(45°) = 1$.' },
     { difficulty: 'hard', question: 'Product-to-sum: $2\\cos A \\cos B = \\cos(A-B) + \\cos(A+B)$. What is the second angle in the final cosine term?', accept: ['B'], placeholder: 'Variable', explanation: '$2\\cos A \\cos B = \\cos(A-B) + \\cos(A+B)$.' },
     { difficulty: 'easy', question: 'Odd sine identity: $\\sin(-x) = -\\sin(x)$. What argument belongs in the final sine?', accept: ['x'], placeholder: 'Argument', explanation: 'Sine is odd: $\\sin(-x) = -\\sin(x)$.' },
     { difficulty: 'hard', question: 'Half-angle: $\\cos(x/2) = \\pm \\sqrt{\\frac{1 + \\cos x}{2}}$. What denominator appears under $1 + \\cos x$?', accept: [2, '2'], placeholder: 'Number', explanation: '$\\cos(x/2) = \\pm \\sqrt{\\frac{1+\\cos x}{2}}$.' },

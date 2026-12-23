@@ -1043,7 +1043,7 @@
         { title: 'Core Task', content: S`Compute grand partition functions $\Xi$, mean particle number $\langle N\rangle$, grand potential $\Omega$, and variance $\operatorname{Var}(N)$ for open systems.` },
         { title: 'Method', content: S`Sum $\Xi=\sum_N e^{\beta\mu N}Z_N$, compute $\Omega=-k_BT\ln\Xi$, and differentiate with respect to $\mu$ at fixed $(T,V)$ for $\langle N\rangle$ and $\operatorname{Var}(N)$.` },
         { title: 'Contrasting / Limiting Case', content: S`At $\mu=\epsilon$, a single fermionic mode has equal empty and occupied weights ($1$ and $1$), giving $\langle n\rangle=1/2$ and maximal variance $\operatorname{Var}(n)=1/4$.` },
-        { title: 'When This Method Fails', content: S`Small isolated systems with strictly conserved $N$ show no particle fluctuations and require the canonical ensemble. At phase coexistence or Bose condensation, $\mu$ pins near a boundary and fluctuations can become macroscopic.` }
+        { title: 'When This Method Fails', content: S`Small closed systems with strictly conserved $N$ in a heat bath show no particle fluctuations and require the canonical ensemble. At phase coexistence or Bose condensation, $\mu$ pins near a boundary and fluctuations can become macroscopic.` }
       ]
     },
     universityWalkthrough: {
@@ -1431,7 +1431,7 @@
         { title: 'Core Task', content: S`Determine allowed total-$j$ multiplets, verify Hilbert-space dimensions, and evaluate eigenvalues of $\mathbf J_1\cdot\mathbf J_2$.` },
         { title: 'Method', content: S`Apply the triangle rule for $j$, expand $\mathbf J^2=(\mathbf J_1+\mathbf J_2)^2$, and insert $\mathbf J^2\to j(j+1)\hbar^2$ in the coupled basis.` },
         { title: 'Contrasting / Limiting Case', content: S`The stretched state $|j_1+j_2, j_1+j_2\rangle$ equals the single product state $|j_1,j_1\rangle|j_2,j_2\rangle$. In contrast, $|1,0\rangle$ and $|0,0\rangle$ are symmetric and antisymmetric superpositions of $|\uparrow\downarrow\rangle$ and $|\downarrow\uparrow\rangle$.` },
-        { title: 'When This Method Fails', content: S`Applying $\mathbf S_1\cdot\mathbf S_2$ directly to $|\uparrow\downarrow\rangle$ gives neither eigenvalue because $|\uparrow\downarrow\rangle$ mixes $s=1$ and $s=0$. Anisotropic interactions (e.g. $S_{1z}S_{2z}$ alone or external $B_z$) break rotational invariance and mix different $s$ values.` }
+        { title: 'When This Method Fails', content: S`Applying $\mathbf S_1\cdot\mathbf S_2$ directly to $|\uparrow\downarrow\rangle$ gives neither eigenvalue because $|\uparrow\downarrow\rangle$ mixes $s=1$ and $s=0$. A magnetic field that acts on the two spins with different strengths breaks rotational invariance and mixes $s=0$ with $s=1$ at $m=0$. A uniform field on two equal spins does not mix them.` }
       ]
     },
     universityWalkthrough: {
@@ -2290,7 +2290,7 @@
      ============================================================ */
 
   applyEnrichment('landau-continuum-kinetics', 'continuum-conservation', {
-    hook: { html: S`<p>A fluid field $\mathbf v=(2x,-2y,0)$ is nonzero everywhere except the origin, stretching fluid elements horizontally while squeezing them vertically. Yet $\nabla\cdot\mathbf v=0$ identically, proving zero divergence forbids net expansion rather than motion itself.</p>` },
+    hook: { html: S`<p>A fluid field $\mathbf v=(2x,-2y,0)$ is nonzero everywhere except on the $z$ axis, stretching fluid elements horizontally while squeezing them vertically. Yet $\nabla\cdot\mathbf v=0$ identically, proving zero divergence forbids net expansion rather than motion itself.</p>` },
     definition: { html: S`<p>For a smooth density field $\rho(\mathbf x,t)$ ($\mathrm{kg/m^3}$) and velocity field $\mathbf v(\mathbf x,t)$ ($\mathrm{m/s}$), mass flux is $\mathbf j=\rho\mathbf v$ ($\mathrm{kg/(m^2 s)}$). Local mass conservation with source density $s$ ($\mathrm{kg/(m^3 s)}$) takes the continuity form $\partial_t\rho+\nabla\cdot(\rho\mathbf v)=s$.</p>` },
     formalDefinitions: [
       { term: 'Integral Balance Law', symbol: S`\frac{d}{dt}\int_V \rho\,dV = -\oint_{\partial V}\rho\mathbf v\cdot\mathbf n\,dA + \int_V s\,dV`, definition: S`Applies to any fixed control volume $V$ with outward unit normal $\mathbf n$. Minus sign converts outward boundary flux into interior mass loss.` },
@@ -3381,7 +3381,7 @@
     },
     universityWalkthrough: {
       title: 'Why Steady Current Is a Nonequilibrium State',
-      intro: 'Separate constant drift from zero-entropy thermal equilibrium.',
+      intro: 'Separate constant drift from thermal equilibrium, where no entropy is produced.',
       sections: [
         { title: 'Core Argument', content: S`In steady state ($d\mathbf v/dt=0$), the electric force $q\mathbf E$ equals the resistive damping force $m\mathbf v/\tau$ on average.` },
         { title: 'Worked Transfer Chain', content: S`The field continuously supplies Joule power per unit volume $\mathbf j\cdot\mathbf E = \sigma|\mathbf E|^2 > 0$. The relaxation term removes that exact power via microscopic collisions, transferring it into heat rather than accelerating carriers endlessly.` },

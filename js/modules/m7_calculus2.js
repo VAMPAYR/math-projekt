@@ -8,8 +8,8 @@ const WHY = (title, body) => `<div class="why-box"><div class="why-box-header" o
 window.MATH_MODULES.push({
 id: 'calculus2',
 order: 11,
-title: 'Calculus 2B: Sequences \u0026 Series',
-description: 'Sequences, infinite series, and convergence tests. When does adding infinitely many numbers give a finite answer? Requires: integration (Module 10).',
+title: 'Calculus 2B: Series, Applications, and Differential Equations',
+description: 'Cover integration by parts, sequences, series convergence, applications of integrals, parametric and polar curves, and first-order differential equations, building on Calculus 2A: Integration Techniques and Taylor Series.',
 topics: [
 
 /* TOPIC 7.1: Integration by Parts */
@@ -18,9 +18,9 @@ topics: [
   title: 'Integration by Parts',
   description: 'The product rule in reverse: integrating products of functions.',
   prereqRecap: [
-    { term: 'Product Rule', definition: '$(fg)\' = f\'g + fg\'$ (Module 6).' },
-    { term: 'Integral', definition: '$\\int f(x)\\,dx = F(x) + C$ where $F\' = f$ (Module 6).' },
-    { term: 'U-Substitution', definition: 'Let $u = g(x)$ to simplify $\\int f(g(x))g\'(x)\\,dx$ (Module 6).' }
+    { term: 'Product Rule', definition: '$(fg)\' = f\'g + fg\'$.' },
+    { term: 'Integral', definition: '$\\int f(x)\\,dx = F(x) + C$ where $F\' = f$.' },
+    { term: 'U-Substitution', definition: 'Let $u = g(x)$ to simplify $\\int f(g(x))g\'(x)\\,dx$.' }
   ],
   whyExists: { html: `
     <p><strong>Why integration by parts?</strong> U-substitution handles compositions. Integration by parts handles products: $\\int x e^x\\,dx$, $\\int x \\sin x\\,dx$, $\\int \\ln x\\,dx$. It comes from integrating the product rule.</p>
@@ -28,24 +28,7 @@ topics: [
   ` },
   concept: { html: `
 
-<div class="math-diagram">
-<svg viewBox="0 0 400 200" width="400" height="200" xmlns="http://www.w3.org/2000/svg">
-  <line x1="40" y1="170" x2="380" y2="170" stroke="#94a3b8" stroke-width="1"/>
-  <line x1="60" y1="20" x2="60" y2="180" stroke="#94a3b8" stroke-width="1"/>
-  <line x1="40" y1="80" x2="380" y2="80" stroke="#f59e0b" stroke-width="1" stroke-dasharray="5,5"/>
-  <text x="385" y="83" fill="#f59e0b" font-size="10" font-family="Inter,sans-serif">L</text>
-  <circle cx="80" cy="150" r="3" fill="#3b82f6"/><circle cx="105" cy="31" r="3" fill="#3b82f6"/><circle cx="130" cy="114.3" r="3" fill="#3b82f6"/><circle cx="155" cy="55.99000000000001" r="3" fill="#3b82f6"/><circle cx="180" cy="96.80699999999999" r="3" fill="#3b82f6"/><circle cx="205" cy="68.2351" r="3" fill="#3b82f6"/><circle cx="230" cy="88.23543" r="3" fill="#3b82f6"/><circle cx="255" cy="74.23519900000001" r="3" fill="#3b82f6"/><circle cx="280" cy="84.0353607" r="3" fill="#3b82f6"/><circle cx="305" cy="77.17524751" r="3" fill="#3b82f6"/><circle cx="330" cy="81.97732674299999" r="3" fill="#3b82f6"/><circle cx="355" cy="78.6158712799" r="3" fill="#3b82f6"/>
-  <text x="200" y="18" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">Sequence converging to limit L</text>
-  <text x="200" y="38" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="Inter,sans-serif">Terms oscillate but approach L as n → ∞</text>
-  <text x="80" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₁</text>
-  <text x="105" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₂</text>
-  <text x="130" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₃</text>
-  <text x="310" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">aₙ</text>
-</svg>
-</div>
-<p class="math-diagram-label">A converging sequence: each term gets closer to the limit L</p>
-
-    <div class="callout callout-key"><h4>Integration by Parts Formula</h4>
+<div class="callout callout-key"><h4>Integration by Parts Formula</h4>
     <p>$$\\int u\\,dv = uv - \\int v\\,du$$</p>
     <p>Choose $u$ and $dv$ from the integrand. Then compute $du$ and $v$.</p></div>
     <div class="callout callout-key"><h4>LIATE Rule (choosing $u$)</h4>
@@ -120,12 +103,12 @@ topics: [
     { difficulty: 'hard', question: '$\\int \\sec x \\tan x\\,dx =$?', accept: ['sec(x)+C', 'secx+C'], placeholder: 'Expression', explanation: '$\\sec x + C$.' },
     { difficulty: 'easy', question: '$\\int x^2\\,dx =$?', accept: ['x^3/3+C', 'x^3/3 + C'], placeholder: 'Expression', explanation: '$x^3/3 + C$.' },
     { difficulty: 'hard', question: 'Improper integral: $\\int_0^{\\infty} e^{-x}\\,dx =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$[-e^{-x}]_0^{\\infty} = 0 - (-1) = 1$.' },
-    { difficulty: 'easy', question: '$\\int e^x\\,dx =$?', accept: ['e^x+C', 'e^x + C'], placeholder: 'Expression', explanation: '$e^x + C$.' },
+    { difficulty: 'easy', question: 'For $\\int x\\sin x\\,dx$ take $u = x$ and $dv = \\sin x\\,dx$. What is $v$, with constant $0$?', accept: ['-cos(x)', '-cosx'], placeholder: 'Expression', explanation: '$v = \\int \\sin x\\,dx = -\\cos x$.' },
     { difficulty: 'hard', question: 'Tabular integration applies when one factor _____ to zero under repeated differentiation.', accept: ['reduces', 'differentiates'], placeholder: 'What?', explanation: 'Tabular method works when $f^{(n)}(x) = 0$ for some $n$ (e.g. polynomials).' },
     { difficulty: 'easy', question: '$\\int \\frac{1}{x^2}\\,dx =$?', accept: ['-1/x+C', '-x^(-1)+C'], placeholder: 'Expression', explanation: '$-x^{-1} + C = -1/x + C$.' },
     { difficulty: 'hard', question: '$\\int_0^{\\pi/2} \\cos^3 x\\,dx =$?', accept: ['2/3'], placeholder: 'Number', explanation: 'Use $\\cos^2 x = 1 - \\sin^2 x$: $\\int (1-\\sin^2 x)\\cos x\\,dx = 2/3$.' },
     { difficulty: 'medium', question: '$\\int \\tan(x)\\,dx =$?', accept: ['-ln|cos(x)|+C', 'ln|sec(x)|+C'], placeholder: 'Expression', explanation: '$-\\ln|\\cos x| + C = \\ln|\\sec x| + C$.' },
-    { difficulty: 'hard', question: '$\\int \\frac{dx}{\\sqrt{x^2-1}} =$?', accept: ['arcsec(x)+C', 'ln|x+sqrt(x^2-1)|+C'], placeholder: 'Expression', explanation: '$\\text{arcsec}|x| + C$ (or $\\cosh^{-1} x$).' },
+    { difficulty: 'hard', question: '$\\int \\frac{dx}{\\sqrt{x^2-1}} =$? for $x > 1$', accept: ['ln|x+sqrt(x^2-1)|+C', 'ln(x+sqrt(x^2-1))+C', 'arccosh(x)+C'], placeholder: 'Expression', explanation: 'With $x = \\sec\\theta$: $\\int \\sec\\theta\\,d\\theta = \\ln|x + \\sqrt{x^2-1}| + C$. The arcsecant belongs to $\\int \\frac{dx}{x\\sqrt{x^2-1}}$.' },
     { difficulty: 'medium', question: '$\\int \\sec^2 x\\,dx =$?', accept: ['tan(x)+C', 'tanx+C'], placeholder: 'Expression', explanation: '$\\tan x + C$.' },
     { difficulty: 'hard', question: 'Wallis integral: $\\int_0^{\\pi/2} \\sin^n x\\,dx$ for even $n$ involves factor of $\\pi/$ ?', accept: [2, '2'], placeholder: 'Number', explanation: 'Wallis: even $n$ gives $\\frac{(n-1)!!}{n!!} \\cdot \\frac{\\pi}{2}$.' },
     { difficulty: 'medium', question: '$\\int \\csc^2 x\\,dx =$?', accept: ['-cot(x)+C', '-cotx+C'], placeholder: 'Expression', explanation: '$-\\cot x + C$.' },
@@ -167,9 +150,9 @@ topics: [
   title: 'Sequences: Arithmetic, Geometric \u0026 Convergence',
   description: 'Ordered lists of numbers defined by rules. The foundation of series: before summing infinitely many terms, understand the terms themselves.',
   prereqRecap: [
-    { term: 'Function', definition: 'A rule assigning each input one output. $f(n)$ gives the $n$th value (Module 4).' },
-    { term: 'Limit', definition: '$\\lim_{x \\to a} f(x) = L$ means $f(x) \\to L$ as $x \\to a$ (Module 6).' },
-    { term: 'Exponent Rules', definition: '$a^m \\cdot a^n = a^{m+n}$, $(a^m)^n = a^{mn}$ (Module 3).' }
+    { term: 'Function', definition: 'A rule assigning each input one output. $f(n)$ gives the $n$th value.' },
+    { term: 'Limit', definition: '$\\lim_{x \\to a} f(x) = L$ means $f(x) \\to L$ as $x \\to a$.' },
+    { term: 'Exponent Rules', definition: '$a^m \\cdot a^n = a^{m+n}$, $(a^m)^n = a^{mn}$.' }
   ],
   whyExists: { html: `
     <p><strong>Why sequences?</strong> A sequence $a_1, a_2, a_3, \\ldots$ is the raw material for series ($\\sum a_n$). Knowing whether $a_n \\to 0$ is the first test for series convergence. Sequences model growth patterns: population growth (geometric), even spacing (arithmetic), and decay ($1/n$).</p>
@@ -202,6 +185,22 @@ topics: [
       <li>$a_n = n^2$ grows without bound (diverges)</li>
       <li><strong>Monotone Convergence Theorem:</strong> A bounded, monotone sequence converges.</li>
     </ul></div>
+<div class="math-diagram">
+<svg viewBox="0 0 400 200" width="400" height="200" xmlns="http://www.w3.org/2000/svg">
+  <line x1="40" y1="170" x2="380" y2="170" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="60" y1="20" x2="60" y2="180" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="40" y1="80" x2="380" y2="80" stroke="#f59e0b" stroke-width="1" stroke-dasharray="5,5"/>
+  <text x="385" y="83" fill="#f59e0b" font-size="10" font-family="Inter,sans-serif">L</text>
+  <circle cx="80" cy="150" r="3" fill="#3b82f6"/><circle cx="105" cy="31" r="3" fill="#3b82f6"/><circle cx="130" cy="114.3" r="3" fill="#3b82f6"/><circle cx="155" cy="55.99000000000001" r="3" fill="#3b82f6"/><circle cx="180" cy="96.80699999999999" r="3" fill="#3b82f6"/><circle cx="205" cy="68.2351" r="3" fill="#3b82f6"/><circle cx="230" cy="88.23543" r="3" fill="#3b82f6"/><circle cx="255" cy="74.23519900000001" r="3" fill="#3b82f6"/><circle cx="280" cy="84.0353607" r="3" fill="#3b82f6"/><circle cx="305" cy="77.17524751" r="3" fill="#3b82f6"/><circle cx="330" cy="81.97732674299999" r="3" fill="#3b82f6"/><circle cx="355" cy="78.6158712799" r="3" fill="#3b82f6"/>
+  <text x="200" y="18" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">Sequence converging to limit L</text>
+  <text x="200" y="38" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="Inter,sans-serif">Terms oscillate but approach L as n → ∞</text>
+  <text x="80" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₁</text>
+  <text x="105" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₂</text>
+  <text x="130" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₃</text>
+  <text x="310" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">aₙ</text>
+</svg>
+</div>
+<p class="math-diagram-label">A converging sequence: each term gets closer to the limit L</p>
   ` },
   definition: { html: '<p><strong>Sequence:</strong> A function from $\\mathbb{N}$ to $\\mathbb{R}$: $a: n \\mapsto a_n$. Written $\\{a_n\\}_{n=1}^{\\infty}$ or $a_1, a_2, a_3, \\ldots$</p><p><strong>Monotone:</strong> Increasing ($a_{n+1} \\geq a_n$ for all $n$) or decreasing ($a_{n+1} \\leq a_n$).</p>' },
   examples: [{
@@ -252,7 +251,7 @@ topics: [
     { difficulty: 'easy', question: 'First 3 terms of $a_n = 1/n$:', accept: ['1, 1/2, 1/3'], placeholder: 'Terms', explanation: '$a_1 = 1, a_2 = 1/2, a_3 = 1/3$.' },
     { difficulty: 'medium', question: 'Harmonic series $\\sum 1/n$ converges or diverges?', accept: ['diverges'], placeholder: 'Result', explanation: 'Harmonic series diverges (p-series with $p = 1$).' },
     { difficulty: 'easy', question: 'Fibonacci sequence: 1, 1, 2, 3, 5, next term:', accept: [8, '8'], placeholder: 'Number', explanation: '$5 + 3 = 8$. Each term is sum of two previous.' },
-    { difficulty: 'hard', question: 'Absolute convergence implies:', accept: ['convergence', 'conditional convergence'], placeholder: 'Property', explanation: 'If $\\sum |a_n|$ converges, then $\\sum a_n$ converges.' },
+    { difficulty: 'hard', question: 'Absolute convergence implies:', accept: ['convergence', 'the series converges'], placeholder: 'Property', explanation: 'If $\\sum |a_n|$ converges, then $\\sum a_n$ converges. This is stronger than conditional convergence, where $\\sum |a_n|$ diverges.' },
     { difficulty: 'hard', question: 'Limit comparison test: compare $\\sum 1/(n^2+1)$ with $\\sum 1/n^2$. Ratio $\\to$?', accept: [1, '1'], placeholder: 'Limit', explanation: '$\\lim n^2/(n^2+1) = 1 > 0$. Since $\\sum 1/n^2$ converges, so does the original.' },
     { difficulty: 'easy', question: 'Recursive sequence: $a_1 = 1, a_{n+1} = a_n + 3$. $a_4 =$?', accept: [10, '10'], placeholder: 'Number', explanation: '$a_2 = 4, a_3 = 7, a_4 = 10$.' },
     { difficulty: 'medium', question: 'Does $\\sum_{n=1}^{\\infty} \\frac{1}{n^3}$ converge?', accept: ['yes', 'converges'], placeholder: 'Result', explanation: 'p-series with $p = 3 > 1$: converges.' },
@@ -268,7 +267,7 @@ topics: [
     { difficulty: 'hard', question: 'Basel problem: $\\sum_{n=1}^{\\infty} \\frac{1}{n^2} =$?', accept: ['pi^2/6', '\\pi^2/6', '1.645'], placeholder: 'Sum', explanation: 'Euler proved: $\\sum 1/n^2 = \\pi^2/6$.' },
     { difficulty: 'medium', question: 'Bounded monotone sequence _____.', accept: ['converges'], placeholder: 'Result', explanation: 'Monotone convergence theorem: bounded monotone sequences converge.' },
     { difficulty: 'hard', question: 'Cauchy criterion: $\\sum a_n$ converges iff partial sums form a _____ sequence.', accept: ['Cauchy'], placeholder: 'Type', explanation: 'Cauchy criterion: $|S_m - S_n| < \\epsilon$ for large $m, n$.' },
-    { difficulty: 'medium', question: 'Harmonic series $\\sum 1/n$: converges or diverges?', accept: ['diverges'], placeholder: 'Result', explanation: 'Harmonic series diverges ($p = 1$).' },
+    { difficulty: 'medium', question: 'How many terms of $1 + \\frac{1}{2} + \\frac{1}{3} + \\cdots$ must you add before the partial sum first exceeds $2$?', accept: [4], verify: () => { let n = 0; let sum = 0; while (sum <= 2) { n++; sum += 1 / n; } return n; }, placeholder: 'Whole number', explanation: 'Three terms give $\\frac{11}{6} \\approx 1.83$. The fourth adds $\\frac{1}{4}$, giving $\\frac{25}{12} \\approx 2.08$. The partial sums pass every bound, although each new term is smaller.' },
     { difficulty: 'hard', question: 'Euler-Mascheroni constant: $\\gamma = \\lim_{n \\to \\infty}(H_n - \\ln n) \\approx$?', accept: ['0.5772', '0.577'], placeholder: 'Value', explanation: '$\\gamma \\approx 0.5772$. Unknown if rational or irrational.' }
   ],
   stepBuilder: [
@@ -308,7 +307,7 @@ topics: [
   description: 'Can an infinite sum have a finite value? Convergence tests determine when this happens.',
   prereqRecap: [
     { term: 'Sequence', definition: 'An ordered list of numbers: $a_1, a_2, a_3, \\ldots$ Often defined by a formula: $a_n = \\frac{1}{n}$.' },
-    { term: 'Limit', definition: '$\\lim_{n \\to \\infty} a_n = L$ if $a_n$ gets arbitrarily close to $L$ (Module 6).' },
+    { term: 'Limit', definition: '$\\lim_{n \\to \\infty} a_n = L$ if $a_n$ gets arbitrarily close to $L$.' },
     { term: 'Geometric Series', definition: '$\\sum_{n=0}^{\\infty} ar^n = \\frac{a}{1-r}$ when $|r| \\lt 1$.' }
   ],
   whyExists: { html: `
@@ -350,11 +349,11 @@ topics: [
       <li><strong>Divergence Test:</strong> If $\\lim_{n\\to\\infty} a_n \\neq 0$, the series DIVERGES. (Converse is FALSE.)</li>
       <li><strong>Geometric Series:</strong> $\\sum ar^n$ converges iff $|r| \\lt 1$. Sum = $\\frac{a}{1-r}$.</li>
       <li><strong>p-Series:</strong> $\\sum \\frac{1}{n^p}$ converges iff $p \\gt 1$.</li>
-      <li><strong>Ratio Test:</strong> $L = \\lim \\frac{|a_{n+1}|}{|a_n|}$. $L \\lt 1$: converges. $L \\gt 1$: diverges. $L = 1$: inconclusive.</li>
+      <li><strong>Ratio Test:</strong> for nonzero terms, $L = \\lim \\frac{|a_{n+1}|}{|a_n|}$. $L \\lt 1$: converges absolutely. $L \\gt 1$: diverges. $L = 1$: inconclusive.</li>
       <li><strong>Root Test:</strong> $L = \\lim \\sqrt[n]{|a_n|}$. Same thresholds as ratio test.</li>
       <li><strong>Integral Test:</strong> If $f$ is positive, continuous, decreasing, and $a_n = f(n)$, then $\\sum a_n$ and $\\int_1^\\infty f(x)\\,dx$ both converge or both diverge.</li>
       <li><strong>Comparison Test:</strong> If $0 \\leq a_n \\leq b_n$ and $\\sum b_n$ converges, then $\\sum a_n$ converges.</li>
-      <li><strong>Limit Comparison:</strong> If $\\lim \\frac{a_n}{b_n} = c > 0$, then $\\sum a_n$ and $\\sum b_n$ converge or diverge together.</li>
+      <li><strong>Limit Comparison:</strong> For positive terms $a_n, b_n$, if $\\lim \\frac{a_n}{b_n} = c$ with $0 < c < \\infty$, then $\\sum a_n$ and $\\sum b_n$ converge or diverge together.</li>
     </ol></div>
     <div class="callout callout-key"><h4>Alternating Series Test</h4>
     <p>$\\sum (-1)^n b_n$ converges if: (1) $b_n \\gt 0$, (2) $b_{n+1} \\leq b_n$ (decreasing), (3) $\\lim b_n = 0$.</p>

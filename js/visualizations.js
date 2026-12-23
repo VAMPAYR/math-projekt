@@ -1127,7 +1127,8 @@ const Viz = (() => {
       ctx.font = '600 11px Inter, sans-serif';
       bands.forEach(b => {
         const mid = (b.from + b.to) / 2;
-        ctx.fillText(b.label, toX(mid), pad.top + plotH - 12);
+        /* The outer bands are lower than their labels, so those stand above the curve. */
+        ctx.fillText(b.label, toX(mid), Math.abs(mid) > 2 ? toY(2) - 8 : pad.top + plotH - 12);
       });
       ctx.fillStyle = COLORS.axisLabel;
       ctx.font = '11px Inter, sans-serif';

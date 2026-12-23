@@ -1833,7 +1833,7 @@
      ============================================================ */
 
   applyEnrichment('landau-mechanics', 'mechanics-models-newton', {
-    hook: { html: S`<p>A rocket burns fuel continuously and sheds mass while accelerating through empty space. Substituting $m(t)$ directly into $\mathbf F=m\mathbf a$ produces a wrong equation of motion and breaks Galilean invariance. Momentum balance across the system boundary, $\sum\mathbf F_{\rm ext}=d\mathbf p/dt$, is the form that generalizes properly.</p>` },
+    hook: { html: S`<p>A rocket burns fuel continuously and sheds mass while accelerating through empty space. Writing $\mathbf F=d(m\mathbf v)/dt$ for the rocket alone, with its changing mass $m(t)$, produces a wrong equation of motion: the extra term $\dot m\mathbf v$ depends on the observer's velocity and breaks Galilean invariance. The balance $\sum\mathbf F_{\rm ext}=d\mathbf p/dt$ holds when $\mathbf p$ also counts the momentum that the exhaust carries across the boundary.</p>` },
     definition: { html: S`<p>In an inertial reference frame, a particle or fixed-mass body with constant mass $m>0$ ($\mathrm{kg}$) obeys $\sum\mathbf F=m\mathbf a$, where $\mathbf v=d\mathbf r/dt$ ($\mathrm{m/s}$), $\mathbf a=d\mathbf v/dt$ ($\mathrm{m/s^2}$), and $\mathbf F$ ($\mathrm{N}=\mathrm{kg\,m/s^2}$) sums exclusively external forces acting on the chosen object.</p>` },
     formalDefinitions: [
       { term: 'Newton Second Law (Constant Mass)', symbol: S`\sum\mathbf F_{\rm ext}=m\frac{d^2\mathbf r}{dt^2}`, definition: S`Valid in an inertial frame for constant mass $m>0$. Variable-mass systems require momentum-flux accounting rather than writing $m(t)\mathbf a$.` },
@@ -2415,7 +2415,7 @@
   });
 
   applyEnrichment('landau-mechanics', 'mechanics-hamilton', {
-    hook: { html: S`<p>Compute the Hamiltonian by simply writing $H=T+U$ for a bead on a wire spinning at constant angular speed $\Omega$ (a time-dependent constraint), or for a particle in a magnetic field. In the spinning wire, the conserved Jacobi integral $H=\sum p_i\dot q_i-L$ differs from $T+U$ by $-\tfrac12 m\Omega^2 r^2$! Always construct $H$ via the Legendre transform rather than guessing $T+U$.</p>` },
+    hook: { html: S`<p>Compute the Hamiltonian by simply writing $H=T+U$ for a bead on a wire spinning at constant angular speed $\Omega$ (a time-dependent constraint), or for a particle in a magnetic field. In the spinning wire, the conserved Jacobi integral $H=\sum p_i\dot q_i-L$ differs from $T+U$ by $-m\Omega^2 r^2$! Always construct $H$ via the Legendre transform rather than guessing $T+U$.</p>` },
     definition: { html: S`<p>For a regular Lagrangian ($\det[\partial^2 L/\partial\dot q_i\partial\dot q_j]\ne 0$), define $p_i=\partial L/\partial\dot q_i$, invert for $\dot q(q,p,t)$, and form the Legendre transform $H(q,p,t)=\sum_i p_i\dot q_i-L(q,\dot q,t)$. Hamilton's first-order equations are $\dot q_i=\frac{\partial H}{\partial p_i}$ and $\dot p_i=-\frac{\partial H}{\partial q_i}$, giving $\frac{dH}{dt}=\frac{\partial H}{\partial t}$ along solutions.</p>` },
     formalDefinitions: [
       { term: 'Hamilton Canonical Equations', symbol: S`\dot q_i=\frac{\partial H}{\partial p_i},\qquad \dot p_i=-\frac{\partial H}{\partial q_i}`, definition: S`First-order system on $2n$-dimensional phase space $(q,p)$. Each derivative holds all other canonical variables fixed.` },
@@ -2643,7 +2643,7 @@
     flashCards: [
       { type: 'define', front: S`What equation defines the normal-mode frequencies and shapes of $M\ddot{\mathbf q}+K\mathbf q=0$?`, back: S`The generalized eigenproblem $K\mathbf a=\omega^2 M\mathbf a$ with secular equation $\det(K-\omega^2 M)=0$.` },
       { type: 'why', front: S`Why can a free (unanchored) coupled system possess an $\omega^2=0$ mode?`, back: S`Because rigid translation or rotation shifts all coordinates together without stretching any spring, producing zero restoring force.` },
-      { type: 'how', front: S`How do you check the off-diagonal term $K_{12}$ quickly from $U$?`, back: S`Take half the mixed second partial derivative $\partial^2 U/\partial q_1\partial q_2$ (which equals the coefficient of $q_1q_2$ in $U$ itself).` }
+      { type: 'how', front: S`How do you check the off-diagonal term $K_{12}$ quickly from $U$?`, back: S`Take the mixed second partial derivative $\partial^2 U/\partial q_1\partial q_2$ at the equilibrium. It equals the coefficient of $q_1q_2$ in the quadratic form of $U$.` }
     ]
   });
 
@@ -2890,7 +2890,7 @@
       { term: 'Rolling Acceleration (Fixed Incline)', symbol: S`a=\frac{g\sin\alpha}{1+I/(MR^2)}`, definition: S`Assumes rolling without slipping on a fixed incline of angle $\alpha$, requiring static friction $f=\frac{Mg\sin\alpha}{1+MR^2/I}\le \mu_s Mg\cos\alpha$.` },
       { term: 'Holonomic vs Nonholonomic', symbol: S`f(q,t)=0\quad \text{vs}\quad \sum_i a_i(q)\dot q_i=0`, definition: S`A velocity constraint is holonomic only if integrable to a coordinate relation $f(q,t)=0$; non-integrable rolling on a 2D plane cannot simply eliminate a coordinate.` }
     ],
-    stuckGuide: { html: S`<ol><li>Test whether the no-slip velocity condition is integrable (1D line) or nonholonomic (2D plane with steering/rolling).</li><li>Write both translation and rotation equations ($Mg\sin\alpha-f=Ma$ and $fR=I\alpha$) with consistent signs for $a=R\alpha$.</li><li>Solve for both $a$ and the required static friction $f$ explicitly.</li><li>Check feasibility: confirm $f\le \mu_s N$; if exceeded, switch to a kinetic-friction slipping model with $a\ne R\alpha$.</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Test whether the no-slip velocity condition is integrable (1D line) or nonholonomic (2D plane with steering/rolling).</li><li>Write both translation and rotation equations ($Mg\sin\alpha-f=Ma$ and $fR=I\dot\omega$) with consistent signs for $a=R\dot\omega$.</li><li>Solve for both $a$ and the required static friction $f$ explicitly.</li><li>Check feasibility: confirm $f\le \mu_s N$; if exceeded, switch to a kinetic-friction slipping model with $a\ne R\dot\omega$.</li></ol>` },
     selfStudyGuide: {
       title: 'Constraints and Rolling Study Notes',
       intro: S`Always solve for the constraint force $f$ and verify that the physical surface can supply it.`,
@@ -2921,7 +2921,7 @@
         difficulty: 'hard',
         question: S`Why does static friction perform zero work on a disk rolling without slipping down a fixed incline, even though $f\ne 0$?`,
         options: [
-          S`Because the disk's mass cancels out of $fR=I\alpha$.`,
+          S`Because the disk's mass cancels out of $fR=I\dot\omega$.`,
           S`Because the instantaneous velocity of the material point at contact equals zero on a fixed track, so $f\cdot v_{\rm contact}=0$.`,
           S`Because static friction points perpendicular to the incline.`,
           S`Because rolling acceleration is always zero.`
@@ -2959,7 +2959,7 @@
           S`Conserve mechanical energy $K+U=$ const including sliding friction`
         ],
         correctIndex: 1,
-        explanation: S`Always test the static friction bound before imposing $a=R\alpha$; here slipping occurs and decouples $a$ from $R\alpha$.`,
+        explanation: S`Always test the static friction bound before imposing $a=R\dot\omega$; here slipping occurs and decouples $a$ from $R\dot\omega$.`,
         wrongExplanations: {
           0: S`The required static friction exceeds the maximum available by more than a factor of 5.`,
           2: S`Low friction makes the disk accelerate faster, not stop.`,
@@ -2984,10 +2984,10 @@
         difficulty: 'medium',
         question: S`Order the steps to solve a rolling-down-an-incline problem without assuming no-slip blindly.`,
         steps: [
-          { content: S`Write translational balance $Mg\sin\alpha-f=Ma$ and rotational balance $fR=I\alpha$ with consistent signs.` },
-          { content: S`Impose the trial no-slip constraint $a=R\alpha$ to solve for candidate acceleration $a$ and static friction $f$.` },
+          { content: S`Write translational balance $Mg\sin\alpha-f=Ma$ and rotational balance $fR=I\dot\omega$ with consistent signs.` },
+          { content: S`Impose the trial no-slip constraint $a=R\dot\omega$ to solve for candidate acceleration $a$ and static friction $f$.` },
           { content: S`Check whether the required static friction satisfies $f\le \mu_s Mg\cos\alpha$.` },
-          { content: S`Keep $a$ if feasible; otherwise drop $a=R\alpha$ and resolve with kinetic friction $f_k=\mu_k Mg\cos\alpha$.` }
+          { content: S`Keep $a$ if feasible; otherwise drop $a=R\dot\omega$ and resolve with kinetic friction $f_k=\mu_k Mg\cos\alpha$.` }
         ],
         explanation: S`Always validate the constraint force against its physical upper bound.`
       }
@@ -3276,7 +3276,7 @@
         ],
         correctIndex: 0,
         hint: S`<p>Differentiate $H(J)=cJ^2$ with respect to $J$.</p>`,
-        correctExplanation: S`$\omega=\partial H/\partial J=2cJ$. Only linear $H(J)=\omega_0 J$ (the harmonic oscillator) produces energy-independent frequency.`,
+        correctExplanation: S`$\omega=\partial H/\partial J=2cJ$. Only linear $H(J)=\omega_0 J$, as for the harmonic oscillator, gives a frequency that does not depend on energy.`,
         wrongExplanations: {
           1: S`Constant frequency requires linear $H(J)=cJ$, not quadratic $cJ^2$.`,
           2: S`That integrates $H(J)$ rather than differentiating it.`,

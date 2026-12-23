@@ -15,7 +15,7 @@ window.MATH_MODULES.push({
 id: 'precalculus',
 order: 6,
 title: 'Precalculus: Functions & Graphs',
-description: 'Functions, their graphs, transformations, and behavior. The bridge between algebra and calculus. Requires: advanced algebra (Module 5).',
+description: 'Functions, their graphs, transformations, and behavior. The bridge between algebra and calculus. Requires: advanced algebra.',
 topics: [
 
 /* TOPIC 4.1: Functions : Domain, Range, Composition */
@@ -24,10 +24,10 @@ topics: [
   title: 'Functions: Domain, Range & Composition',
   description: 'A function is a rule that assigns exactly one output to each input. Functions are the central object of study in calculus.',
   prereqRecap: [
-    { term: 'Set', definition: 'A well-defined collection of distinct objects (Module 1).' },
-    { term: 'Variable', definition: 'A letter representing an unknown or varying quantity (Module 2).' },
-    { term: 'Expression', definition: 'A combination of numbers, variables, and operations (Module 2).' },
-    { term: 'Interval Notation', definition: '$(a,b)$ = all $x$ with $a < x < b$; $[a,b]$ = $a \\leq x \\leq b$. Parenthesis excludes endpoint, bracket includes it (Module 2).' }
+    { term: 'Set', definition: 'A well-defined collection of distinct objects.' },
+    { term: 'Variable', definition: 'A letter representing an unknown or varying quantity.' },
+    { term: 'Expression', definition: 'A combination of numbers, variables, and operations.' },
+    { term: 'Interval Notation', definition: '$(a,b)$ = all $x$ with $a < x < b$; $[a,b]$ = $a \\leq x \\leq b$. Parenthesis excludes endpoint, bracket includes it.' }
   ],
   whyExists: { html: `
     <p><strong>Why functions?</strong> A function captures a <em>deterministic relationship</em>: given an allowed input $x$, the output $f(x)$ is uniquely determined. Examples include a specified object's position as a function of time or a pricing model that assigns one profit to each allowed price.</p>
@@ -330,31 +330,7 @@ topics: [
     { difficulty: 'easy', question: 'Is $f(x) = x^4$ even, odd, or neither?', accept: ['even'], placeholder: 'even, odd, or neither', explanation: '$f(-x) = (-x)^4 = x^4 = f(x)$. Even function.' },
     { difficulty: 'medium', question: 'If $f(x)$ passes through $(3,8)$, what point is on $y = f(x) + 4$?', accept: ['(3,12)', '(3, 12)'], placeholder: '(x,y)', explanation: 'Vertical shift up 4: $(3, 8+4) = (3, 12)$.' },
     { difficulty: 'medium', question: 'What is the vertex of $y = |x + 4| - 2$? Write as (x,y):', accept: ['(-4,-2)', '(-4, -2)'], placeholder: '(x,y)', explanation: '$|x+4| = |x-(-4)|$: shift left 4, down 2. Vertex: $(-4, -2)$.' },
-    { difficulty: 'hard', question: 'Describe: $y = -3(x-1)^2 + 7$. What is the maximum value of this function?', accept: [7, '7'], placeholder: 'Maximum value', explanation: 'Opens down ($a=-3$), vertex at $(1,7)$. Maximum value = 7.' },
-    { difficulty: 'easy', question: 'End behavior of $f(x) = -x^4$: as $x \\to \\infty$, $f(x) \\to$?', accept: ['-inf', '-infinity', 'negative infinity'], placeholder: 'Behavior', explanation: 'Negative leading coefficient, even degree: both ends go to $-\\infty$.' },
-    { difficulty: 'hard', question: 'Rational root theorem: possible rational roots of $2x^3 + 3x - 1$:', accept: ['1, -1, 1/2, -1/2', 'pm 1, pm 1/2'], placeholder: 'Roots', explanation: 'Factors of constant ($\\pm 1$) over factors of leading coefficient ($\\pm 1, \\pm 2$): $\\pm 1, \\pm 1/2$.' },
-    { difficulty: 'medium', question: 'A polynomial of degree 3 is called a:', accept: ['cubic'], placeholder: 'Name', explanation: 'Degree 3: cubic. (1: linear, 2: quadratic, 3: cubic, 4: quartic.)' },
-    { difficulty: 'easy', question: 'A polynomial of degree 4 is called:', accept: ['quartic'], placeholder: 'Name', explanation: 'Degree 4: quartic.' },
-    { difficulty: 'hard', question: 'By the rational root theorem, candidates for $3x^3 + x - 2$:', accept: ['1, -1, 2, -2, 1/3, -1/3, 2/3, -2/3'], placeholder: 'Roots', explanation: 'Factors of 2 over factors of 3: $\\pm 1, \\pm 2, \\pm 1/3, \\pm 2/3$.' },
-    { difficulty: 'medium', question: 'Degree 5 polynomial has at most how many turning points?', accept: [4, '4'], placeholder: 'Number', explanation: 'At most $n - 1 = 5 - 1 = 4$ turning points.' },
-    { difficulty: 'hard', question: 'A degree-3 polynomial has exactly how many complex roots (counting multiplicity)?', accept: [3, '3'], placeholder: 'Number', explanation: 'Fundamental Theorem of Algebra: degree $n$ has exactly $n$ complex roots.' },
-    { difficulty: 'medium', question: 'Complex zeros come in _____ pairs.', accept: ['conjugate'], placeholder: 'Type', explanation: 'Complex Conjugate Root Theorem: if $a + bi$ is a root, so is $a - bi$.' },
-    { difficulty: 'easy', question: 'Multiplying both sides of inequality by a negative number requires:', accept: ['flipping the sign', 'reversing the inequality'], placeholder: 'Action', explanation: 'Multiply by negative: flip $<$ to $>$ (or vice versa).' },
-    { difficulty: 'hard', question: 'Descartes\' Rule of Signs for $f(x) = x^3 + x + 1$: positive real roots?', accept: [0, '0'], placeholder: 'Count', explanation: 'No sign changes ($+, +, +$): 0 positive real roots.' },
-    { difficulty: 'medium', question: 'Remainder when $x^{100} + 1$ is divided by $(x + 1)$:', accept: [2, '2'], placeholder: 'Number', explanation: '$f(-1) = (-1)^{100} + 1 = 1 + 1 = 2$.' },
-    { difficulty: 'hard', question: 'Partial fraction: $\\frac{1}{(x-1)(x-2)} = \\frac{A}{x-1} + \\frac{B}{x-2}$. $A =$?', accept: [-1, '-1'], placeholder: 'Number', explanation: 'Set $x = 1$: $\\frac{1}{(1-2)} = A$. $A = -1$.' },
-    { difficulty: 'easy', question: 'Linear factors of $x^2 + x - 6$:', accept: ['(x+3)(x-2)', '(x-2)(x+3)'], placeholder: 'Factors', explanation: 'Roots: $-3, 2$. $(x+3)(x-2)$.' },
-    { difficulty: 'hard', question: 'Long division: $(2x^3 + 3x - 5) \\div (x - 1)$ quotient:', accept: ['2x^2+2x+5'], placeholder: 'Quotient', explanation: 'Synthetic division with $c=1$: $2, 2, 5$. Remainder: 0.' },
-    { difficulty: 'easy', question: 'Number of zeros of a degree-2 polynomial (at most):', accept: [2, '2'], placeholder: 'Number', explanation: 'Degree $n$: at most $n$ real zeros.' },
-    { difficulty: 'hard', question: 'Rational function with degree of numerator > degree of denominator has no:', accept: ['horizontal asymptote'], placeholder: 'What?', explanation: 'No HA when numerator degree > denominator degree.' },
-    { difficulty: 'easy', question: 'A polynomial of degree $n$ has at most $n$ real:', accept: ['zeros', 'roots'], placeholder: 'What?', explanation: 'At most $n$ real zeros.' },
-    { difficulty: 'hard', question: 'If $f(x) = x^4 - 1$, how many sign changes in $f(-x) = x^4 - 1$?', accept: [0, '0'], placeholder: 'Count', explanation: '$x^4 - 1$: $+, -$. One sign change in $f(x)$, zero in $f(-x) = x^4 - 1$. No negative roots.' },
-    { difficulty: 'easy', question: 'Leading coefficient of $-2x^5 + 3x^2 - 1$:', accept: [-2, '-2'], placeholder: 'Number', explanation: 'Leading term: $-2x^5$. Leading coefficient: $-2$.' },
-    { difficulty: 'hard', question: 'Conjugate Zero Theorem: if $3+2i$ is a zero, so is:', accept: ['3-2i', '3 - 2i'], placeholder: 'Zero', explanation: 'Complex zeros come in conjugate pairs.' },
-    { difficulty: 'medium', question: 'Bouncing ball: each bounce is fraction $r$ of previous height. Geometric with $r <$ ?', accept: [1, '1'], placeholder: 'Value', explanation: '$0 < r < 1$: decreasing geometric sequence.' },
-    { difficulty: 'hard', question: 'Polar equation of circle centered at origin: $r =$ constant. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: '$r = a$: circle of radius $a$ centered at origin.' },
-    { difficulty: 'medium', question: 'System of equations: two linear, two unknowns. Methods: substitution, elimination, or:', accept: ['graphing', 'matrices'], placeholder: 'Method', explanation: 'Three approaches: substitution, elimination, graphing (or matrices).' },
-    { difficulty: 'hard', question: 'Eigenvalue equation: $A\\vec{v} = \\lambda\\vec{v}$. $\\lambda$ is the:', accept: ['eigenvalue'], placeholder: 'Name', explanation: '$\\lambda$: eigenvalue. $\\vec{v}$: eigenvector.' }
+    { difficulty: 'hard', question: 'Describe: $y = -3(x-1)^2 + 7$. What is the maximum value of this function?', accept: [7, '7'], placeholder: 'Maximum value', explanation: 'Opens down ($a=-3$), vertex at $(1,7)$. Maximum value = 7.' }
   ],
   stepBuilder: [
     { difficulty: 'medium', question: 'Identify all transformations of $y = 2|x - 3| + 1$ from the parent $y = |x|$.', steps: [
@@ -363,12 +339,7 @@ topics: [
       { content: 'Coefficient 2: Vertical STRETCH by factor 2 (steeper V).' },
       { content: 'Outside: $+1$. Shift UP 1 unit.' },
       { content: 'Vertex: $(3, 1)$. No reflection because $a > 0$.' }
-    ], explanation: 'Read transformations inside-to-outside: horizontal first, then vertical.' },
-    { difficulty: 'hard', question: 'Find all zeros of $f(x) = x^3 - 3x^2 + 2x$.', steps: [
-      { content: 'Factor out $x$: $x(x^2 - 3x + 2)$.' },
-      { content: 'Factor quadratic: $x(x-1)(x-2)$.' },
-      { content: 'Zeros: $x = 0, 1, 2$.' }
-    ], explanation: 'Factor completely first. Each factor gives a zero.' }
+    ], explanation: 'Read transformations inside-to-outside: horizontal first, then vertical.' }
   ],
   fillBlanks: [
     { difficulty: 'easy', context: 'Complete the transformation rules:', expression: '$y = f(x) + k$ shifts the graph {{0}} by $k$ units. $y = f(x - h)$ shifts the graph {{1}} by $h$ units.', blanks: [ { accept: ['up', 'vertically up'], size: 6 }, { accept: ['right'], size: 6 } ], explanation: 'Vertical changes are outside $f$. Horizontal changes are inside, with opposite sign.' },
@@ -395,7 +366,7 @@ topics: [
   title: 'Exponential & Logarithmic Functions',
   description: 'Functions where the variable is in the exponent. Exponentials model growth/decay; logarithms are their inverses.',
   prereqRecap: [
-    { term: 'Exponent', definition: 'In $a^n$, $n$ is the exponent. $a^n = a \\cdot a \\cdots a$ ($n$ times) for positive integers (Module 3).' },
+    { term: 'Exponent', definition: 'In $a^n$, $n$ is the exponent. $a^n = a \\cdot a \\cdots a$ ($n$ times) for positive integers.' },
     { term: 'Inverse Function', definition: '$f^{-1}$ reverses $f$: if $f(a) = b$, then $f^{-1}(b) = a$ (Topic 4.1).' },
     { term: 'Domain/Range', definition: 'Domain = valid inputs, Range = actual outputs (Topic 4.1).' }
   ],
@@ -419,6 +390,7 @@ topics: [
       <li>$\\ln(x) = \\log_e(x)$ (natural log). $\\log(x) = \\log_{10}(x)$ (common log).</li>
     </ul></div>
     <div class="callout callout-key"><h4>Logarithm Properties</h4>
+    <p>For $x, y \\gt 0$, $a \\gt 0$, and $a \\neq 1$:</p>
     <ul>
       <li>$\\log_a(xy) = \\log_a(x) + \\log_a(y)$ (product rule)</li>
       <li>$\\log_a(x/y) = \\log_a(x) - \\log_a(y)$ (quotient rule)</li>
@@ -449,7 +421,7 @@ topics: [
     { difficulty: 'easy', question: '$\\ln(1) =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$e^0 = 1$, so $\\ln(1) = 0$.' },
     { difficulty: 'medium', question: 'Solve: $2^x = 32$. $x =$?', accept: [5, '5'], placeholder: 'x = ?', explanation: '$32 = 2^5$, so $x = 5$.' },
     { difficulty: 'medium', question: 'Express $\\log_8(2)$ as a fraction:', accept: ['1/3'], placeholder: 'Fraction', explanation: '$8^{1/3} = 2$, so $\\log_8(2) = 1/3$.' },
-    { difficulty: 'hard', question: 'Expand: $\\log_2(8x^3)$ using log properties. What is the result?', accept: ['3+3log2(x)', '3 + 3log2(x)', '3+3log_2(x)'], placeholder: 'e.g. 3+3log2(x)', explanation: '$\\log_2(8) + \\log_2(x^3) = 3 + 3\\log_2(x)$.' },
+    { difficulty: 'hard', question: 'Expand: $\\log_2(8x^3)$ using log properties. What is the result?', accept: ['3+3log2(x)', '3+3log_2(x)', '3+3log2x', '3+3log_2x'], placeholder: 'e.g. 3+3log2(x)', explanation: '$\\log_2(8) + \\log_2(x^3) = 3 + 3\\log_2(x)$.' },
     { difficulty: 'hard', question: 'Half-life formula: $N(t) = N_0 \\cdot (1/2)^{t/h}$. If $h = 5$ years, fraction remaining after 15 years:', accept: ['1/8', '0.125'], placeholder: 'Fraction', explanation: '$(1/2)^{15/5} = (1/2)^3 = 1/8$.' },
     { difficulty: 'medium', question: '$\\log_a(xy) =$?', accept: ['log_a(x)+log_a(y)', 'loga(x)+loga(y)'], placeholder: 'Expression', explanation: 'Product rule: $\\log_a(xy) = \\log_a x + \\log_a y$.' },
     { difficulty: 'hard', question: '$\\log_a(a^x) =$?', accept: ['x'], placeholder: 'Expression', explanation: 'Inverse property: $\\log_a(a^x) = x$.' },
@@ -457,7 +429,7 @@ topics: [
     { difficulty: 'medium', question: 'Continuous compounding: $A = Pe^{rt}$. If $P = 1000, r = 0.05, t = 10$:', accept: ['1648.72', '1648.7', '1649'], placeholder: 'Amount', explanation: '$1000 e^{0.5} \\approx 1648.72$.' },
     { difficulty: 'hard', question: '$e^{i\\pi} + 1 =$?', accept: [0, '0'], placeholder: 'Number', explanation: 'Euler\'s identity: $e^{i\\pi} + 1 = 0$.' },
     { difficulty: 'medium', question: 'Compound interest: $A = P(1 + r/n)^{nt}$. $n$ represents:', accept: ['compounding frequency', 'times per year', 'number of compoundings'], placeholder: 'What?', explanation: '$n$ = number of times interest is compounded per year.' },
-    { difficulty: 'easy', question: '$\\log_5(25) =$?', accept: [2, '2'], placeholder: 'Number', explanation: '$5^2 = 25$.' },
+    { difficulty: 'easy', question: '$\\log_4(64) =$?', accept: [3, '3'], placeholder: 'Number', explanation: '$4^3 = 64$.' },
     { difficulty: 'hard', question: 'Natural log: $\\ln(e^{-2}) =$?', accept: [-2, '-2'], placeholder: 'Number', explanation: '$\\ln(e^{-2}) = -2$.' },
     { difficulty: 'medium', question: '$\\log(xy) = \\log x + \\log $ ?', accept: ['y', 'log y'], placeholder: 'Term', explanation: 'Product rule: $\\log(xy) = \\log x + \\log y$.' },
     { difficulty: 'hard', question: 'Solve: $2^{x+1} = 16$. $x =$?', accept: [3, '3'], placeholder: 'Number', explanation: '$2^{x+1} = 2^4$. $x + 1 = 4$. $x = 3$.' },
@@ -495,9 +467,9 @@ topics: [
   title: 'Polynomial & Rational Function Graphs',
   description: 'End behavior, zeros, multiplicity, and asymptotes. Reading the story a graph tells about a function.',
   prereqRecap: [
-    { term: 'Polynomial', definition: '$p(x) = a_n x^n + \\cdots + a_0$, degree $n$, leading term $a_n x^n$ (Module 3).' },
-    { term: 'Rational Expression', definition: '$\\frac{P(x)}{Q(x)}$ where $P, Q$ are polynomials (Module 3).' },
-    { term: 'Factoring', definition: 'Writing a polynomial as a product (Module 3).' },
+    { term: 'Polynomial', definition: '$p(x) = a_n x^n + \\cdots + a_0$, degree $n$, leading term $a_n x^n$.' },
+    { term: 'Rational Expression', definition: '$\\frac{P(x)}{Q(x)}$ where $P, Q$ are polynomials.' },
+    { term: 'Factoring', definition: 'Writing a polynomial as a product.' },
     { term: 'Domain', definition: 'Valid inputs. Rational functions: exclude where denominator = 0 (Topic 4.1).' }
   ],
   whyExists: { html: `
@@ -576,7 +548,7 @@ topics: [
     { difficulty: 'medium', question: 'Find all real zeros of $f(x) = x^3 - 4x$:', accept: ['0, 2, -2', '-2, 0, 2', '0,2,-2', '0, -2, 2'], placeholder: 'List zeros', explanation: '$x(x^2-4) = x(x-2)(x+2) = 0$. Zeros: $x = -2, 0, 2$.' },
     { difficulty: 'hard', question: 'How many turning points can a degree-5 polynomial have at most?', accept: [4, '4'], placeholder: 'Enter a number', explanation: 'At most $n-1 = 4$ turning points for degree $n$.' },
     { difficulty: 'hard', question: 'Does $f(x) = \\frac{x^2 + 1}{x^2 - 4}$ have a horizontal asymptote? If yes, $y =$?', accept: ['y=1', 'y = 1', '1'], placeholder: 'y = ? or no', explanation: 'Same degree (2). Ratio of leading coefficients: $1/1 = 1$. HA: $y = 1$.' },
-    { difficulty: 'easy', question: 'If $f(x) = 2x + 1$, then $f(3) =$?', accept: [7, '7'], placeholder: 'Number', explanation: '$f(3) = 2(3) + 1 = 7$.' },
+    { difficulty: 'easy', question: 'If $f(x) = x^2 - 3x$, then $f(5) =$?', accept: [10, '10'], placeholder: 'Number', explanation: '$f(5) = 25 - 15 = 10$.' },
     { difficulty: 'medium', question: 'Domain of $f(x) = \\sqrt{x - 4}$: $x \\geq$ ?', accept: [4, '4'], placeholder: 'Number', explanation: 'Radicand must be $\\geq 0$. $x - 4 \\geq 0 \\Rightarrow x \\geq 4$.' }
   ],
   stepBuilder: [
@@ -595,7 +567,12 @@ topics: [
       { content: 'HA: Same degree, ratio $= 1/1 = 1$. So $y = 1$.' },
       { content: 'Hole value: $f(3) = \\frac{6}{5} = 1.2$. Hole at $(3, 1.2)$.' },
       { content: 'Zero: $x + 3 = 0 \\Rightarrow x = -3$.' }
-    ], explanation: 'Always factor first. Common factors create holes, remaining denominator zeros create VAs.' }
+    ], explanation: 'Always factor first. Common factors create holes, remaining denominator zeros create VAs.' },
+    { difficulty: 'hard', question: 'Find all zeros of $f(x) = x^3 - 3x^2 + 2x$.', steps: [
+      { content: 'Factor out $x$: $x(x^2 - 3x + 2)$.' },
+      { content: 'Factor quadratic: $x(x-1)(x-2)$.' },
+      { content: 'Zeros: $x = 0, 1, 2$.' }
+    ], explanation: 'Factor completely first. Each factor gives a zero.' }
   ],
   multiPart: [
     { difficulty: 'hard', question: 'Analyze $f(x) = (x-1)^2(x+2)^3$.', parts: [

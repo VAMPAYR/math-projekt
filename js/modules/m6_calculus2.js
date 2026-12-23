@@ -61,8 +61,8 @@
   window.MATH_MODULES.push({
     id: 'calculus-2',
     order: 10,
-    title: 'Calculus 2A: Integration \u0026 Techniques',
-    description: 'Definite and indefinite integrals, the Fundamental Theorem, and techniques. Reversing differentiation. Requires: derivatives (Module 9).',
+    title: 'Calculus 2A: Integration Techniques and Taylor Series',
+    description: 'Work through integration fundamentals, integration techniques, and Taylor series, building on Calculus 1B: Rules, Applications, and the Integral.',
     topics: [
       {
         id: 'integration-fundamentals',
@@ -239,7 +239,7 @@ ${integralFigure}
     { difficulty: 'medium', question: 'IBP rule: $\\int u\\,dv = uv - \\int $ ? $\\,du$', accept: ['v'], placeholder: 'Variable', explanation: '$\\int u\\,dv = uv - \\int v\\,du$.' },
     { difficulty: 'hard', question: 'LIATE rule orders: Logarithmic, Inverse trig, _____, Trig, Exponential.', accept: ['Algebraic', 'A'], placeholder: 'Word', explanation: 'LIATE: Log, Inverse trig, Algebraic, Trig, Exponential.' },
     { difficulty: 'medium', question: '$\\int x \\cos(x)\\,dx$: choose $u = x$, $dv = \\cos(x)\\,dx$. Then $v =$?', accept: ['sin(x)', 'sinx'], placeholder: 'Expression', explanation: '$v = \\int \\cos x\\,dx = \\sin x$.' },
-    { difficulty: 'hard', question: 'Recursive IBP: $I_n = \\int \\sin^n x\\,dx$. Reduction: relates $I_n$ to $I_{n-$ ? $}$', accept: [2, '2'], placeholder: 'Number', explanation: '$I_n = -\\frac{\\sin^{n-1}x \\cos x}{n} + \\frac{n-1}{n}I_{n-2}$.' }
+    { difficulty: 'hard', question: 'Let $I_n = \\int_0^{\\pi/2} \\sin^n x\\,dx$. Parts gives $I_n = \\frac{n-1}{n} I_{n-2}$ for $n \\ge 2$, and $I_1 = 1$. Find $I_5$.', accept: ['8/15', 0.5333], tolerance: 0.0005, placeholder: 'Fraction or decimal', explanation: '$I_3 = \\frac{2}{3}$ and $I_5 = \\frac{4}{5} \\cdot \\frac{2}{3} = \\frac{8}{15}$.' }
         ],
         stepBuilder: [
           { difficulty: 'medium', question: 'Evaluate $\\int_1^4 (2\\sqrt{x} + 3)\\,dx$.', steps: [
@@ -424,7 +424,7 @@ ${integralFigure}
           { difficulty: 'medium', question: 'In $\\int x e^x\\,dx$ (IBP), what should $u$ be?', accept: ['x'], placeholder: 'u = ?', explanation: 'LIATE: Algebraic ($x$) before Exponential ($e^x$).' },
           { difficulty: 'medium', question: '$\\int \\frac{2x}{x^2 + 1}\\,dx =$? (include + C)', accept: ['ln(x^2+1) + C', 'ln(x^2 + 1) + C'], placeholder: 'Expression', explanation: '$u = x^2+1$, $du = 2x\\,dx$. $\\ln(x^2+1) + C$.' },
           { difficulty: 'hard', question: '$\\int \\ln x\\,dx = x\\ln x -$ ? $+ C$', accept: ['x'], placeholder: 'Missing term', explanation: 'IBP: $u = \\ln x, dv = dx$. $x\\ln x - \\int 1\\,dx = x\\ln x - x + C$.' },
-    { difficulty: 'easy', question: '$\\int_0^1 2x\\,dx =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$[x^2]_0^1 = 1$.' },
+    { difficulty: 'easy', question: '$\\int_0^1 4x^3\\,dx =$?', accept: [1], placeholder: 'Number', explanation: '$[x^4]_0^1 = 1$.' },
     { difficulty: 'medium', question: 'Average value of $f(x) = x^2$ on $[0, 3]$:', accept: [3, '3'], placeholder: 'Number', explanation: '$\\frac{1}{3}\\int_0^3 x^2\\,dx = \\frac{1}{3}[x^3/3]_0^3 = \\frac{1}{3}(9) = 3$.' },
     { difficulty: 'easy', question: '$\\int_0^4 1\\,dx =$?', accept: [4, '4'], placeholder: 'Number', explanation: 'Length of interval: $4 - 0 = 4$.' },
     { difficulty: 'medium', question: 'Volume of solid with cross-section area $A = \\pi$ from $x=0$ to $x=3$:', accept: ['3pi', '3\\pi', '9.42'], placeholder: 'Number', explanation: '$V = \\int_0^3 \\pi\\,dx = 3\\pi$.' },
@@ -520,10 +520,10 @@ ${integralFigure}
         definition: { html: `
           <p><strong>Convergence Tests for Series:</strong></p>
           <ul>
-            <li><strong>Ratio Test:</strong> $L = \\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}}{a_n}\\right|$. Converges if $L \\lt 1$, diverges if $L \\gt 1$.</li>
-            <li><strong>Root Test:</strong> $L = \\lim_{n \\to \\infty} \\sqrt[n]{|a_n|}$. Same criteria.</li>
+            <li><strong>Ratio Test:</strong> for nonzero terms, let $L = \\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}}{a_n}\\right|$. If $L \\lt 1$ the series converges absolutely, if $L \\gt 1$ it diverges, and $L = 1$ is inconclusive.</li>
+            <li><strong>Root Test:</strong> $L = \\lim_{n \\to \\infty} \\sqrt[n]{|a_n|}$. If $L \\lt 1$ the series converges absolutely, if $L \\gt 1$ it diverges, and $L = 1$ is inconclusive.</li>
             <li><strong>Integral Test:</strong> If $f$ is positive, continuous and decreasing for all $x\\geq N$, and $a_n=f(n)$ for integers $n\\geq N$, then $\\sum_{n=N}^{\\infty}a_n$ and $\\int_N^\\infty f(x)\\,dx$ either both converge or both diverge. A finite initial part does not affect convergence.</li>
-            <li><strong>Comparison Test:</strong> Compare to a known convergent/divergent series.</li>
+            <li><strong>Comparison Test:</strong> suppose $0 \\leq a_n \\leq b_n$. If $\\sum b_n$ converges, so does $\\sum a_n$. If $\\sum a_n$ diverges, so does $\\sum b_n$. The other two directions decide nothing.</li>
           </ul>
           <p><strong>Radius of Convergence:</strong> A power series converges for $|x-a|< R$ and diverges for $|x-a|>R$; check endpoints separately. The ratio or root test can sometimes find $R$, but either test may be inconclusive. Convergence still does not guarantee that a Taylor series equals its function.</p>` },
         examples: [{
@@ -538,7 +538,7 @@ ${integralFigure}
         flashCards: [
       { type: 'define', front: 'What is a Taylor series?', back: 'The formal sum of f^(n)(a)/n! * (x-a)^n, when all derivatives exist at a. It equals f only where the remainders tend to zero. A series centered at 0 is called a Maclaurin series.' },
       { type: 'why', front: 'Why use Taylor series?', back: 'Taylor polynomials can approximate functions locally when their remainder is controlled. For example, sin(x) near 0 is approximately x - x^3/6.' },
-      { type: 'how', front: 'How to find the radius of convergence?', back: 'Use the ratio test: R = lim|a_n/a_{n+1}|. The series converges for |x-a| < R and diverges for |x-a| > R. At |x-a| = R, test separately.' }
+      { type: 'how', front: 'How to find the radius of convergence?', back: 'Use the ratio test. When the coefficients are eventually nonzero and the limit exists, R = lim|a_n/a_{n+1}|. The series converges for |x-a| < R and diverges for |x-a| > R. At |x-a| = R, test separately.' }
     ],
     exercises: [{
           difficulty: 'easy',
@@ -583,21 +583,21 @@ ${integralFigure}
     { difficulty: 'medium', question: '$\\int \\frac{2}{3x+1}\\,dx =$?', accept: ['(2/3)ln|3x+1|+C', '2ln|3x+1|/3+C'], placeholder: 'Expression', explanation: 'Let $u = 3x+1$: $\\frac{2}{3}\\ln|3x+1| + C$.' },
     { difficulty: 'hard', question: '$\\int \\frac{1}{x^2+4}\\,dx =$?', accept: ['(1/2)arctan(x/2)+C'], placeholder: 'Expression', explanation: '$\\frac{1}{2}\\arctan(x/2) + C$.' },
     { difficulty: 'hard', question: 'Partial fractions: $\\frac{1}{(x-1)(x+1)} = \\frac{A}{x-1} + \\frac{B}{x+1}$. $A =$?', accept: ['1/2', '0.5'], placeholder: 'Number', explanation: 'Set $x = 1$: $1/(2) = A$. $A = 1/2$.' },
-    { difficulty: 'medium', question: '$\\int_0^4 \\sqrt{x}\\,dx =$?', accept: ['16/3', '5.33'], placeholder: 'Number', explanation: '$[\\frac{2}{3}x^{3/2}]_0^4 = \\frac{2}{3}(8) = 16/3$.' },
+    { difficulty: 'medium', question: '$\\int_0^9 \\sqrt{x}\\,dx =$?', accept: [18], placeholder: 'Number', explanation: '$[\\frac{2}{3}x^{3/2}]_0^9 = \\frac{2}{3}(27) = 18$.' },
     { difficulty: 'easy', question: '$\\int_0^1 1\\,dx =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$[x]_0^1 = 1 - 0 = 1$.' },
-    { difficulty: 'hard', question: 'Simpson\'s rule order of error: $O(h^$ ? $)$', accept: [4, '4'], placeholder: 'Power', explanation: 'Simpson\'s rule: $O(h^4)$ error. More accurate than trapezoidal ($O(h^2)$).' },
+    { difficulty: 'hard', question: 'Simpson\'s rule order of error: $O(h^?)$', accept: [4, '4'], placeholder: 'Power', explanation: 'Simpson\'s rule: $O(h^4)$ error. More accurate than trapezoidal ($O(h^2)$).' },
     { difficulty: 'medium', question: 'Improper integral $\\int_1^{\\infty} \\frac{1}{x^2}\\,dx =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$[-1/x]_1^{\\infty} = 0 - (-1) = 1$. Converges.' },
     { difficulty: 'medium', question: '$\\int \\frac{5}{x}\\,dx =$?', accept: ['5ln|x|+C', '5 ln|x| + C'], placeholder: 'Expression', explanation: '$5\\ln|x| + C$.' },
     { difficulty: 'hard', question: 'Convergent or divergent: $\\int_1^{\\infty} \\frac{1}{x}\\,dx$?', accept: ['divergent', 'diverges'], placeholder: 'Result', explanation: '$[\\ln x]_1^{\\infty} = \\infty$. Diverges.' },
     { difficulty: 'medium', question: '$\\int_0^1 \\frac{1}{x^{1/2}}\\,dx$ is improper because $f$ is undefined at $x =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$x^{-1/2}$ is undefined at $x = 0$. Improper integral (Type II).' },
     { difficulty: 'hard', question: 'Comparison test: if $0 \\leq f \\leq g$ and $\\int g$ converges, then $\\int f$:', accept: ['converges'], placeholder: 'Result', explanation: 'Direct comparison: bounded by convergent integral implies convergence.' },
-    { difficulty: 'easy', question: '$\\int_0^{\\pi} \\sin x\\,dx =$?', accept: [2, '2'], placeholder: 'Number', explanation: '$[-\\cos x]_0^{\\pi} = 1 + 1 = 2$.' },
+    { difficulty: 'easy', question: '$\\int_0^{\\pi} (1 + \\sin x)\\,dx =$?', accept: ['pi+2', 5.14], tolerance: 0.005, placeholder: 'Number', explanation: '$[x - \\cos x]_0^{\\pi} = \\pi + 2 \\approx 5.14$.' },
     { difficulty: 'hard', question: 'Limit comparison: $\\sum a_n \\sim \\sum b_n$ if $\\lim a_n/b_n = L$ where $0 < L <$?', accept: ['infinity', 'inf'], placeholder: 'Value', explanation: '$0 < L < \\infty$: both converge or both diverge.' },
     { difficulty: 'easy', question: '$\\int_0^1 e^x\\,dx =$?', accept: ['e-1', '1.718'], placeholder: 'Number', explanation: '$[e^x]_0^1 = e - 1$.' },
     { difficulty: 'hard', question: 'Gabriel\'s horn: $y = 1/x$ for $x \\geq 1$ revolved around $x$-axis has finite volume but infinite:', accept: ['surface area'], placeholder: 'What?', explanation: 'Volume $= \\pi$, surface area $= \\infty$. Painter\'s paradox.' },
     { difficulty: 'easy', question: 'Proper rational function: degree of numerator < degree of:', accept: ['denominator'], placeholder: 'What?', explanation: 'Proper: num degree $<$ denom degree. Otherwise: do long division first.' },
     { difficulty: 'hard', question: 'Comparison test for improper integrals: if $0 \\leq f \\leq g$ and $\\int g$ diverges, can we conclude about $\\int f$?', accept: ['no', 'nothing'], placeholder: 'Conclusion?', explanation: 'If the larger diverges, we cannot conclude about the smaller (it might still converge).' },
-    { difficulty: 'easy', question: '$\\int_1^e \\frac{1}{x}\\,dx =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$[\\ln x]_1^e = \\ln e - \\ln 1 = 1 - 0 = 1$.' },
+    { difficulty: 'easy', question: '$\\int_1^{e^2} \\frac{1}{x}\\,dx =$?', accept: [2], placeholder: 'Number', explanation: '$[\\ln x]_1^{e^2} = 2 - 0 = 2$.' },
     { difficulty: 'hard', question: 'Gamma function: $\\Gamma(n) = (n-1)!$ for positive integers. $\\Gamma(5) =$?', accept: [24, '24'], placeholder: 'Number', explanation: '$\\Gamma(5) = 4! = 24$.' },
     { difficulty: 'medium', question: 'Taylor remainder ensures the polynomial approximation has bounded:', accept: ['error'], placeholder: 'What?', explanation: 'Remainder: bounds the approximation error.' },
     { difficulty: 'hard', question: 'Parametric arc length: $L = \\int_a^b \\sqrt{(dx/dt)^2 + (dy/dt)^2}\\,$ ?', accept: ['dt'], placeholder: 'Variable', explanation: '$L = \\int \\sqrt{(x\'(t))^2 + (y\'(t))^2}\\,dt$.' },

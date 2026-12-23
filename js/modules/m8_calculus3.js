@@ -35,8 +35,8 @@ const integralRegion = (() => {
 window.MATH_MODULES.push({
 id: 'calculus3',
 order: 13,
-title: 'Calculus 3B: Multivariable Calculus',
-description: 'Partial derivatives, multiple integrals, and functions of several variables. Calculus in higher dimensions. Requires: integration (Module 10) and vectors (Module 12).',
+title: 'Calculus 3B: Vector Calculus',
+description: 'Study vectors in space, partial derivatives, multiple integrals, motion along curves, vector fields, and line integrals, building on Calculus 3A: Vectors, Partials, and Multiple Integrals.',
 topics: [
 
 /* TOPIC 8.1: Vectors & Geometry in Space */
@@ -47,13 +47,15 @@ topics: [
   prereqRecap: [
     { term: 'Coordinate Plane', definition: 'Points $(x,y)$ in 2D. Extended to $(x,y,z)$ in 3D.' },
     { term: 'Pythagorean Theorem', definition: 'In a right triangle: $a^2 + b^2 = c^2$. In 3D: $|\\mathbf{v}| = \\sqrt{x^2+y^2+z^2}$.' },
-    { term: 'Trigonometry', definition: '$\\cos\\theta$ relates adjacent side to hypotenuse (Module 5).' }
+    { term: 'Trigonometry', definition: '$\\cos\\theta$ relates adjacent side to hypotenuse.' }
   ],
   whyExists: { html: `
     <p><strong>Why vectors?</strong> Scalars (single numbers) describe "how much." Vectors describe "how much AND in what direction." Force, velocity, electric fields, gradients: all are vectors. Physics and engineering are fundamentally vector-based.</p>
     ${WHY('Why two products?', '<p>The <strong>dot product</strong> $\\mathbf{a} \\cdot \\mathbf{b} = |\\mathbf{a}||\\mathbf{b}|\\cos\\theta$ measures how parallel two vectors are (projection). The <strong>cross product</strong> $\\mathbf{a} \\times \\mathbf{b}$ produces a vector perpendicular to both, with magnitude $|\\mathbf{a}||\\mathbf{b}|\\sin\\theta$ (area of parallelogram). These serve different geometric purposes.</p>')}
   ` },
   concept: { html: `
+    <h4>Follow a drone</h4>
+    <p>A drone leaves the point $(1, 2, 0)$ with steady velocity $\\langle 2, 1, 2 \\rangle$ metres per second. After $t$ seconds it is at $(1 + 2t,\\ 2 + t,\\ 2t)$. At $t = 3$ it is at $(7, 5, 6)$. Its speed is the length of the velocity, $\\sqrt{2^2 + 1^2 + 2^2} = 3$ m/s, so it has flown $9$ m. One starting point and one direction vector describe the whole path.</p>
 
 <div class="math-diagram">
 <svg viewBox="0 0 350 280" width="350" height="280" xmlns="http://www.w3.org/2000/svg">
@@ -62,20 +64,21 @@ topics: [
   <text x="182" y="28" fill="#94a3b8" font-size="12" font-family="Inter,sans-serif">z</text>
   <line x1="175" y1="180" x2="320" y2="230" stroke="#94a3b8" stroke-width="1.5"/>
   <polygon points="320,230 310,225 312,233" fill="#94a3b8"/>
-  <text x="325" y="235" fill="#94a3b8" font-size="12" font-family="Inter,sans-serif">x</text>
+  <text x="325" y="235" fill="#94a3b8" font-size="12" font-family="Inter,sans-serif">y</text>
   <line x1="175" y1="180" x2="40" y2="230" stroke="#94a3b8" stroke-width="1.5"/>
   <polygon points="40,230 50,225 48,233" fill="#94a3b8"/>
-  <text x="28" y="235" fill="#94a3b8" font-size="12" font-family="Inter,sans-serif">y</text>
-  <line x1="175" y1="180" x2="260" y2="120" stroke="#3b82f6" stroke-width="2.5"/>
-  <polygon points="260,120 250,126 254,132" fill="#3b82f6"/>
-  <line x1="260" y1="120" x2="260" y2="205" stroke="#ef4444" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="175" y1="205" x2="260" y2="205" stroke="#10b981" stroke-width="1" stroke-dasharray="3,3"/>
-  <circle cx="260" cy="120" r="4" fill="#f59e0b"/>
-  <text x="268" y="115" fill="#f59e0b" font-size="11" font-family="Inter,sans-serif">(x, y, z)</text>
+  <text x="28" y="235" fill="#94a3b8" font-size="12" font-family="Inter,sans-serif">x</text>
+  <line x1="175" y1="180" x2="250" y2="120" stroke="#3b82f6" stroke-width="2.5"/>
+  <polygon points="250,120 239.7,123.1 244.7,129.4" fill="#3b82f6"/>
+  <line x1="250" y1="120" x2="250" y2="230" stroke="#ef4444" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="141.25" y1="192.5" x2="250" y2="230" stroke="#10b981" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="283.75" y1="217.5" x2="250" y2="230" stroke="#10b981" stroke-width="1" stroke-dasharray="3,3"/>
+  <circle cx="250" cy="120" r="4" fill="#f59e0b"/>
+  <text x="258" y="115" fill="#f59e0b" font-size="11" font-family="Inter,sans-serif">(x, y, z)</text>
   <text x="175" y="17" fill="#e2e8f0" font-size="11" text-anchor="middle" font-family="Inter,sans-serif">3D coordinate system</text>
 </svg>
 </div>
-<p class="math-diagram-label">3D space: x, y, z axes with a point located by projecting onto each axis</p>
+<p class="math-diagram-label">Right-handed axes. Go x along the x axis, y parallel to the y axis, then z straight up to reach the point.</p>
 
     <div class="callout callout-key"><h4>Vector Operations</h4>
     <p>$\\mathbf{v} = \\langle v_1, v_2, v_3 \\rangle$. Magnitude: $|\\mathbf{v}| = \\sqrt{v_1^2 + v_2^2 + v_3^2}$.</p>
@@ -95,12 +98,16 @@ topics: [
     <div class="callout callout-key"><h4>Lines in 3D</h4>
     <p>A line through point $P_0 = (x_0, y_0, z_0)$ in direction $\\mathbf{v} = \\langle a, b, c \\rangle$:</p>
     <p><strong>Parametric:</strong> $x = x_0 + at,\\ y = y_0 + bt,\\ z = z_0 + ct$</p>
-    <p><strong>Vector:</strong> $\\mathbf{r}(t) = \\mathbf{r}_0 + t\\mathbf{v}$</p></div>
+    <p><strong>Vector:</strong> $\\mathbf{r}(t) = \\mathbf{r}_0 + t\\mathbf{v}$</p>
+    <p>The drone's path is the case $\\mathbf{r}_0 = \\langle 1, 2, 0 \\rangle$, $\\mathbf{v} = \\langle 2, 1, 2 \\rangle$.</p></div>
+    <h4>From a direction to a plane</h4>
+    <p>Put a flat sheet of glass through the drone's starting point, perpendicular to its flight. A point $(x, y, z)$ lies on the glass exactly when the arrow to it from $(1, 2, 0)$ is perpendicular to $\\mathbf{n} = \\langle 2, 1, 2 \\rangle$. Perpendicular means the dot product is zero: $2(x - 1) + 1(y - 2) + 2(z - 0) = 0$, or $2x + y + 2z = 4$. That is all a plane equation says. Its coefficients are the components of a normal vector.</p>
     <div class="callout callout-key"><h4>Planes in 3D</h4>
     <p>A plane through $(x_0, y_0, z_0)$ with normal vector $\\mathbf{n} = \\langle a, b, c \\rangle$:</p>
     <p>$$a(x - x_0) + b(y - y_0) + c(z - z_0) = 0$$</p>
     <p>Standard form: $ax + by + cz = d$. The normal vector $\\mathbf{n}$ is perpendicular to the plane.</p>
-    <p>Distance from point $(x_1,y_1,z_1)$ to plane $ax+by+cz=d$: $\\frac{|ax_1+by_1+cz_1-d|}{\\sqrt{a^2+b^2+c^2}}$</p></div>
+    <p>Distance from point $(x_1,y_1,z_1)$ to plane $ax+by+cz=d$: $\\frac{|ax_1+by_1+cz_1-d|}{\\sqrt{a^2+b^2+c^2}}$</p>
+    <p>The distance formula is a projection. Draw an arrow from any point of the plane to your point, and keep only its part along the normal. For the drone at $(7, 5, 6)$ the formula gives $\\frac{|14 + 5 + 12 - 4|}{3} = 9$ m. This matches the $9$ m it flew straight away from the glass.</p></div>
   ` },
   definition: { html: `<p><strong>Vector:</strong> An object with magnitude and direction in $\\mathbb{R}^n$.</p><p><strong>Unit Vector:</strong> $\\hat{\\mathbf{v}} = \\frac{\\mathbf{v}}{|\\mathbf{v}|}$, magnitude 1.</p>` },
   examples: [{
@@ -112,8 +119,8 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What is a plane in 3D?', back: 'A flat surface defined by a point and a normal vector: n . (r - r_0) = 0, or ax + by + cz = d. The normal vector <a,b,c> is perpendicular to the plane.' },
-      { type: 'how', front: 'How to find the equation of a plane?', back: 'Need: a point on the plane and a normal vector. If point is (x_0,y_0,z_0) and normal is <a,b,c>: a(x-x_0)+b(y-y_0)+c(z-z_0)=0.' },
+      { type: 'define', front: 'What is a plane in 3D?', back: 'A flat surface defined by a point and a normal vector: $\\mathbf{n} \\cdot (\\mathbf{r} - \\mathbf{r}_0) = 0$, or $ax + by + cz = d$. The normal vector $\\langle a, b, c \\rangle$ is perpendicular to the plane.' },
+      { type: 'how', front: 'How to find the equation of a plane?', back: 'Need: a point on the plane and a normal vector. If the point is $(x_0, y_0, z_0)$ and the normal is $\\langle a, b, c \\rangle$: $a(x-x_0)+b(y-y_0)+c(z-z_0)=0$.' },
       { type: 'why', front: 'Why are planes important in multivariate calculus?', back: 'The tangent plane is the 3D analog of the tangent line. It is the best linear approximation to a surface at a point. The gradient vector is normal to level surfaces.' }
     ],
     exercises: [
@@ -204,8 +211,8 @@ topics: [
   title: 'Partial Derivatives & the Gradient',
   description: 'Derivatives of functions with multiple variables. Differentiate with respect to one variable while holding others constant.',
   prereqRecap: [
-    { term: 'Derivative', definition: '$f\'(x) = \\lim_{h \\to 0} \\frac{f(x+h)-f(x)}{h}$ (Module 6).' },
-    { term: 'Chain Rule', definition: '$\\frac{d}{dx}[f(g(x))] = f\'(g(x)) \\cdot g\'(x)$ (Module 6).' },
+    { term: 'Derivative', definition: '$f\'(x) = \\lim_{h \\to 0} \\frac{f(x+h)-f(x)}{h}$.' },
+    { term: 'Chain Rule', definition: '$\\frac{d}{dx}[f(g(x))] = f\'(g(x)) \\cdot g\'(x)$.' },
     { term: 'Vector', definition: 'An object $\\langle v_1, v_2, \\ldots \\rangle$ with magnitude and direction (Topic 8.1).' }
   ],
   whyExists: { html: `
@@ -218,6 +225,8 @@ topics: [
       { term: 'Directional Derivative', symbol: '$D_{\\hat{u}} f = \\nabla f \\cdot \\hat{u}$', definition: 'The rate of change of $f$ in the direction of unit vector $\\hat{u}$. Maximum when $\\hat{u}$ is parallel to $\\nabla f$.' }
     ],
     concept: { html: `
+    <h4>Stand on a mountain pass</h4>
+    <p>Near a pass, the height in hundreds of metres is $h(x, y) = 4 - x^2 + y^2$, with the pass at the origin. Walk along the $x$ axis and the height is $4 - x^2$, so the ground falls on both sides. Walk along the $y$ axis and the height is $4 + y^2$, so the ground rises on both sides. Each walk keeps one variable fixed and leaves an ordinary function of the other. The slope of that slice is a partial derivative. Both slopes are zero at the pass, yet it is neither a peak nor a valley.</p>
 
 <div class="math-diagram">
 <svg viewBox="0 0 400 200" width="400" height="200" xmlns="http://www.w3.org/2000/svg">
@@ -242,10 +251,13 @@ topics: [
     ${WHY('Why the curly $\\partial$?', '<p>$\\partial$ (called "partial" or "del") distinguishes partial derivatives from ordinary derivatives. $\\frac{df}{dx}$ implies $f$ depends on $x$ alone; $\\frac{\\partial f}{\\partial x}$ signals that other variables exist but are held fixed.</p>')}</div>
     <div class="callout callout-key"><h4>The Gradient Vector</h4>
     <p>$$\\nabla f(x,y,z) = \\left\\langle \\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y}, \\frac{\\partial f}{\\partial z} \\right\\rangle$$</p>
-    <p>Properties: (1) Points in the direction of steepest ascent. (2) Perpendicular to level curves/surfaces.</p></div>
+    <p>Properties, at a point where $f$ is differentiable and $\\nabla f \\neq \\mathbf{0}$: (1) Points in the direction of steepest ascent. (2) Perpendicular to level curves/surfaces.</p></div>
     <div class="callout callout-key"><h4>Critical Points in Multivariable</h4>
-    <p>Set $f_x = 0$ AND $f_y = 0$ simultaneously. Use the <strong>second derivative test</strong>: $D = f_{xx}f_{yy} - (f_{xy})^2$.</p>
-    <ul><li>$D \\gt 0, f_{xx} \\gt 0$: local min.</li><li>$D \\gt 0, f_{xx} \\lt 0$: local max.</li><li>$D \\lt 0$: saddle point.</li></ul></div>
+    <p>For differentiable $f$, set $f_x = 0$ AND $f_y = 0$ simultaneously. When the second partials are continuous near the point, use the <strong>second derivative test</strong>: $D = f_{xx}f_{yy} - (f_{xy})^2$.</p>
+    <ul><li>$D \\gt 0, f_{xx} \\gt 0$: local min.</li><li>$D \\gt 0, f_{xx} \\lt 0$: local max.</li><li>$D \\lt 0$: saddle point.</li><li>$D = 0$: the test gives no answer.</li></ul></div>
+    <h4>Why the mixed partial matters</h4>
+    <p>Take $f = x^2 + 3xy + y^2$ at the origin. Here $f_{xx} = 2$ and $f_{yy} = 2$, so the slices along both axes are valleys. Now walk along the diagonal $y = -x$: $f = x^2 - 3x^2 + x^2 = -x^2$, which is a hill. The point is a saddle, and the axis slices alone could not show it. The test does: $D = 2 \\cdot 2 - 3^2 = -5$.</p>
+    <p>When $D = 0$, compare values directly. Both $x^4 + y^4$ and $x^4 - y^4$ have $D = 0$ at the origin. The first has a minimum there and the second a saddle. The test is also local. It says nothing about the largest value of $f$ on a whole region, where the boundary must be checked too.</p>
   ` },
   definition: { html: `<p><strong>Partial Derivative:</strong> $f_x(a,b) = \\lim_{h \\to 0}\\frac{f(a+h,b)-f(a,b)}{h}$.</p><p><strong>Gradient:</strong> $\\nabla f = \\langle f_x, f_y \\rangle$, the vector of all partial derivatives.</p>` },
   examples: [{
@@ -259,7 +271,7 @@ topics: [
   }],
   flashCards: [
       { type: 'define', front: 'What is a partial derivative?', back: 'df/dx treating all other variables as constants. Measures change in one direction only.' },
-      { type: 'define', front: 'What is the gradient?', back: 'Vector of all partials: grad(f) = <df/dx, df/dy>. Points uphill (direction of steepest increase).' },
+      { type: 'define', front: 'What is the gradient?', back: 'Vector of all partials: $\\nabla f = \\left\\langle \\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y} \\right\\rangle$. Where it is nonzero, it points uphill (direction of steepest increase).' },
       { type: 'why', front: 'Why does gradient point uphill?', back: 'Each component measures rate of increase in that direction. Combined vector gives maximum total increase.' }
     ],
     exercises: [
@@ -364,7 +376,7 @@ topics: [
   title: 'Double & Triple Integrals',
   description: 'Extending integration to 2D and 3D: computing areas, volumes, and mass of regions.',
   prereqRecap: [
-    { term: 'Definite Integral', definition: '$\\int_a^b f(x)\\,dx$ = net area under $f$ from $a$ to $b$ (Module 6).' },
+    { term: 'Definite Integral', definition: '$\\int_a^b f(x)\\,dx$ = net area under $f$ from $a$ to $b$.' },
     { term: 'Partial Derivative', definition: 'Differentiate w.r.t. one variable, hold others constant (Topic 8.2).' },
     { term: 'Region', definition: 'A bounded subset of $\\mathbb{R}^2$ or $\\mathbb{R}^3$.' }
   ],
@@ -375,7 +387,7 @@ topics: [
   formalDefinitions: [
       { term: 'Double Integral', symbol: '$\\iint_R f(x,y)\\,dA$', definition: 'The volume under the surface $z = f(x,y)$ over region $R$. Computed as iterated integrals: $\\int_a^b \\int_{g_1(x)}^{g_2(x)} f(x,y)\\,dy\\,dx$.' },
       { term: 'Triple Integral', symbol: '$\\iiint_E f(x,y,z)\\,dV$', definition: 'Integrates a function over a 3D region $E$. Applications: mass, center of mass, moments of inertia. Can use cylindrical or spherical coordinates.' },
-      { term: "Green\'s Theorem", symbol: '$\\oint_C \\vec{F} \\cdot d\\vec{r} = \\iint_D \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right) dA$', definition: 'Relates a line integral around a simple closed curve $C$ to a double integral over the enclosed region $D$. Connects circulation and flux.' }
+      { term: "Green\'s Theorem", symbol: '$\\oint_C \\vec{F} \\cdot d\\vec{r} = \\iint_D \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right) dA$', definition: 'Relates a line integral around a positively oriented, piecewise smooth, simple closed curve $C$ to a double integral over the enclosed region $D$, where $\\vec{F} = \\langle P, Q \\rangle$ has continuous partials on an open set containing $D$. Connects the circulation around $C$ to the curl inside it.' }
     ],
     concept: { html: `
 
@@ -413,6 +425,8 @@ topics: [
     <p>$$\\iiint_E f(x,y,z)\\,dV = \\int\\int\\int f\\,dz\\,dy\\,dx$$</p>
     <p><strong>Cylindrical</strong> ($r, \\theta, z$): $x = r\\cos\\theta$, $y = r\\sin\\theta$, $z = z$. $dV = r\\,dz\\,dr\\,d\\theta$. Best for cylinders, cones, pipes.</p>
     <p><strong>Spherical</strong> ($\\rho, \\phi, \\theta$): $dV = \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$. Best for spheres and regions with spherical symmetry.</p></div>
+    <h4>Where the spherical factor comes from</h4>
+    <p>Build a small box at distance $\\rho$ from the origin, where $\\phi$ is the angle down from the $z$ axis. Moving outward gives an edge $d\\rho$. Tilting by $d\\phi$ sweeps an arc of length $\\rho\\,d\\phi$. Turning by $d\\theta$ moves around a circle of radius $\\rho\\sin\\phi$, so that arc is $\\rho\\sin\\phi\\,d\\theta$. Multiply the three edges to get $\\rho^2\\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$. Check it on a ball of radius $R$: $\\frac{R^3}{3} \\cdot 2 \\cdot 2\\pi = \\frac{4}{3}\\pi R^3$.</p>
     <div class="callout callout-key"><h4>Applications of Multiple Integrals</h4>
     <ul>
       <li><strong>Volume:</strong> $V = \\iiint_E 1\\,dV$.</li>

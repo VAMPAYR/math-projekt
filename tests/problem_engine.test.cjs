@@ -110,6 +110,10 @@ test('numeric entry rejects malformed, undefined, and incomplete values', () => 
     '1e999', '', ' ', null, undefined]) {
     assert.equal(p.checkAnswer(answer, 12), false, `${answer} must not be read as 12`);
   }
+  /* F is the antiderivative of f. Other capitals do not matter. */
+  assert.equal(p.checkAnswer('F(a)', ['F(a)']), true);
+  assert.equal(p.checkAnswer('f(a)', ['F(a)']), false);
+  assert.equal(p.checkAnswer('X^2', ['x^2']), true);
   assert.equal(p.checkAnswer('0', NaN), false);
   assert.equal(p.checkAnswer('0', Infinity), false);
   assert.equal(p.checkAnswer('0', null), false);

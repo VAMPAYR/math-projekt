@@ -1680,12 +1680,12 @@
 
       'gravity-curvature': {
         hook: { html: S`<p>In vacuum with zero cosmological constant, Einstein's field equation collapses to $R_{\mu\nu}=0$ and $\mathcal R=0$. Outside a star or black hole, matter is absent, yet planets still orbit and tides still stretch falling bodies. How can Ricci curvature vanish identically while spacetime stays genuinely curved?</p>` },
-        definition: { html: S`<p>Using signature $(+---)$ and convention $R^\rho{}_{\sigma\mu\nu}=\partial_\mu\Gamma^\rho_{\nu\sigma}-\partial_\nu\Gamma^\rho_{\mu\sigma}+\Gamma^\rho_{\mu\lambda}\Gamma^\lambda_{\nu\sigma}-\Gamma^\rho_{\nu\lambda}\Gamma^\lambda_{\mu\sigma}$, define Ricci tensor $R_{\sigma\nu}=R^\rho{}_{\sigma\rho\nu}$ and scalar curvature $\mathcal R=g^{\sigma\nu}R_{\sigma\nu}$ (units $\mathrm{length}^{-2}$). Einstein's equation is $G_{\mu\nu}+\Lambda g_{\mu\nu}=(8\pi G/c^4)T_{\mu\nu}$, where $G_{\mu\nu}=R_{\mu\nu}-\tfrac12 g_{\mu\nu}\mathcal R$ is the Einstein tensor.</p>` },
+        definition: { html: S`<p>Using signature $(+---)$ and convention $R^\rho{}_{\sigma\mu\nu}=\partial_\mu\Gamma^\rho_{\nu\sigma}-\partial_\nu\Gamma^\rho_{\mu\sigma}+\Gamma^\rho_{\mu\lambda}\Gamma^\lambda_{\nu\sigma}-\Gamma^\rho_{\nu\lambda}\Gamma^\lambda_{\mu\sigma}$, define Ricci tensor $R_{\sigma\nu}=R^\rho{}_{\sigma\rho\nu}$ and scalar curvature $\mathcal R=g^{\sigma\nu}R_{\sigma\nu}$ (units $\mathrm{length}^{-2}$). Einstein's equation is $G_{\mu\nu}-\Lambda g_{\mu\nu}=(8\pi G/c^4)T_{\mu\nu}$, where $G_{\mu\nu}=R_{\mu\nu}-\tfrac12 g_{\mu\nu}\mathcal R$ is the Einstein tensor.</p>` },
         formalDefinitions: [
           {
             term: 'Einstein Field Equation (+---)',
-            symbol: S`$R_{\mu\nu} - \dfrac12 g_{\mu\nu}\mathcal R + \Lambda g_{\mu\nu} = \dfrac{8\pi G}{c^4} T_{\mu\nu}$`,
-            definition: S`Couples intrinsic spacetime geometry (left, units $\mathrm{m^{-2}}$) to stress-energy tensor $T_{\mu\nu}$ (right, energy density in $\mathrm{J/m^3}$) and cosmological constant $\Lambda$ ($\mathrm{m^{-2}}$). Sign conventions depend on signature and Riemann index order.`
+            symbol: S`$R_{\mu\nu} - \dfrac12 g_{\mu\nu}\mathcal R - \Lambda g_{\mu\nu} = \dfrac{8\pi G}{c^4} T_{\mu\nu}$`,
+            definition: S`Couples intrinsic spacetime geometry (left, units $\mathrm{m^{-2}}$) to stress-energy tensor $T_{\mu\nu}$ (right, energy density in $\mathrm{J/m^3}$) and cosmological constant $\Lambda$ ($\mathrm{m^{-2}}$). Signs depend on the signature and the Riemann index order: with $(-+++)$ and the same Riemann and Ricci definitions, the $\Lambda$ term carries a plus sign.`
           },
           {
             term: 'Two-Sphere Intrinsic Curvature',
@@ -1705,7 +1705,7 @@
         universityWalkthrough: walkthrough(
           'Taking the Trace Links Scalar Curvature to Matter Trace',
           S`Contracting $G_{\mu\nu}$ in four dimensions turns a tensor equation into a scalar identity.`,
-          S`<p>In four dimensions, $g^{\mu\nu}G_{\mu\nu}=g^{\mu\nu}R_{\mu\nu}-\tfrac12(g^{\mu\nu}g_{\mu\nu})\mathcal R=\mathcal R-2\mathcal R=-\mathcal R$. Contracting the full Einstein equation with $\kappa=8\pi G/c^4$ yields $-\mathcal R+4\Lambda=\kappa T$, or $\mathcal R=4\Lambda-\kappa T$. Substituting back rewrites Einstein's equation in trace-reversed form: $R_{\mu\nu}-\Lambda g_{\mu\nu}=\kappa(T_{\mu\nu}-\tfrac12 g_{\mu\nu}T)$.</p>`,
+          S`<p>In four dimensions, $g^{\mu\nu}G_{\mu\nu}=g^{\mu\nu}R_{\mu\nu}-\tfrac12(g^{\mu\nu}g_{\mu\nu})\mathcal R=\mathcal R-2\mathcal R=-\mathcal R$. Contracting the full Einstein equation with $\kappa=8\pi G/c^4$ yields $-\mathcal R-4\Lambda=\kappa T$, or $\mathcal R=-4\Lambda-\kappa T$. Substituting back rewrites Einstein's equation in trace-reversed form: $R_{\mu\nu}+\Lambda g_{\mu\nu}=\kappa(T_{\mu\nu}-\tfrac12 g_{\mu\nu}T)$.</p>`,
           S`<ol><li>Set $T_{\mu\nu}=0$ and $\Lambda=0$ in the trace-reversed form to get $R_{\mu\nu}=0$ immediately.</li><li>Note that $R_{\mu\nu}=0$ constrains only 10 contracted components of the 20 independent Riemann components in 4D.</li><li>The remaining 10 components (the Weyl tensor) transmit tidal fields outside sources and carry gravitational radiation through empty space.</li></ol>`,
           S`<p>Verify the dimension check: in 2D ($g^{\mu\nu}g_{\mu\nu}=2$), $g^{\mu\nu}G_{\mu\nu}=\mathcal R-\mathcal R=0$ identically, which explains why 2D Einstein gravity has no local field dynamics from $G_{\mu\nu}$ alone.</p>`
         ),
@@ -1766,31 +1766,31 @@
         ],
         strategySelect: {
           difficulty: 'medium',
-          scenario: S`You are given Einstein's equation $R_{\mu\nu}-\tfrac12 g_{\mu\nu}\mathcal R+\Lambda g_{\mu\nu}=\kappa T_{\mu\nu}$ in 4D spacetime with a traceless source ($g^{\mu\nu}T_{\mu\nu}=0$) and nonzero $\Lambda$, and asked for the scalar curvature $\mathcal R$.`,
+          scenario: S`You are given Einstein's equation $R_{\mu\nu}-\tfrac12 g_{\mu\nu}\mathcal R-\Lambda g_{\mu\nu}=\kappa T_{\mu\nu}$ in 4D spacetime with a traceless source ($g^{\mu\nu}T_{\mu\nu}=0$) and nonzero $\Lambda$, and asked for the scalar curvature $\mathcal R$.`,
           options: [
-            S`Contract both sides with $g^{\mu\nu}$ using $g^{\mu\nu}g_{\mu\nu}=4$ to get $-\mathcal R+4\Lambda=\kappa T$, giving $\mathcal R=4\Lambda$.`,
+            S`Contract both sides with $g^{\mu\nu}$ using $g^{\mu\nu}g_{\mu\nu}=4$ to get $-\mathcal R-4\Lambda=\kappa T$, giving $\mathcal R=-4\Lambda$.`,
             S`Set $\mathcal R=0$ immediately because $T=0$ always forces zero scalar curvature.`,
             S`Set $R_{\mu\nu}=0$ and conclude spacetime is completely flat.`,
-            S`Replace $g^{\mu\nu}g_{\mu\nu}$ by $1$ and solve $\tfrac12\mathcal R+\Lambda=0$.`
+            S`Replace $g^{\mu\nu}g_{\mu\nu}$ by $1$ and solve $\tfrac12\mathcal R-\Lambda=0$.`
           ],
           correctIndex: 0,
-          explanation: S`Contracting in 4D gives $\mathcal R-2\mathcal R+4\Lambda=\kappa T$; with $T=0$, $\mathcal R=4\Lambda$ regardless of the individual off-diagonal components of $T_{\mu\nu}$.`,
+          explanation: S`Contracting in 4D gives $\mathcal R-2\mathcal R-4\Lambda=\kappa T$; with $T=0$, $\mathcal R=-4\Lambda$ regardless of the individual off-diagonal components of $T_{\mu\nu}$.`,
           wrongExplanations: {
-            1: S`When $\Lambda\neq 0$, the cosmological term adds $4\Lambda$ to the trace even for traceless radiation or vacuum.`,
-            2: S`Traceless matter ($T=0$) can still have nonzero $T_{\mu\nu}$, and $\Lambda\neq 0$ leaves nonzero $R_{\mu\nu}=\Lambda g_{\mu\nu}$.`,
+            1: S`When $\Lambda\neq 0$, the cosmological term adds $-4\Lambda$ to the trace even for traceless radiation or vacuum.`,
+            2: S`Traceless matter ($T=0$) can still have nonzero $T_{\mu\nu}$, and even without matter $\Lambda\neq 0$ leaves $R_{\mu\nu}=-\Lambda g_{\mu\nu}$, which is nonzero.`,
             3: S`The trace of the 4D metric tensor $\delta^\mu_\mu$ equals the dimension $4$, not $1$.`
           }
         },
         fadedExamples: {
           difficulty: 'medium',
-          problem: S`Trace the 4D Einstein equation $R_{\mu\nu}-\tfrac12 g_{\mu\nu}\mathcal R+\Lambda g_{\mu\nu}=\kappa T_{\mu\nu}$ using $g^{\mu\nu}g_{\mu\nu}=4$, and find $\mathcal R$ when $T=0$ and $\Lambda=3\,\mathrm{m^{-2}}$.`,
+          problem: S`Trace the 4D Einstein equation $R_{\mu\nu}-\tfrac12 g_{\mu\nu}\mathcal R-\Lambda g_{\mu\nu}=\kappa T_{\mu\nu}$ using $g^{\mu\nu}g_{\mu\nu}=4$, and find $\mathcal R$ when $T=0$ and $\Lambda=3\,\mathrm{m^{-2}}$.`,
           steps: [
-            { given: S`Contract term by term with $g^{\mu\nu}$: $\mathcal R-\tfrac12(4)\mathcal R+4\Lambda=\kappa T$.` },
-            { prompt: S`Enter the coefficient of $\mathcal R$ on the left-hand side after simplifying $\mathcal R-2\mathcal R$:`, accept: [-1], explanation: S`$1-2=-1$, giving $-\mathcal R+4\Lambda=\kappa T$.`, wrongHint: S`Combine $1-\tfrac12(4)$.` },
-            { given: S`Rearranging gives $\mathcal R=4\Lambda-\kappa T$.` },
-            { prompt: S`Enter $\mathcal R$ in $\mathrm{m^{-2}}$ when $T=0$ and $\Lambda=3\,\mathrm{m^{-2}}$:`, accept: [12], explanation: S`$\mathcal R=4(3)-0=12\,\mathrm{m^{-2}}$.`, wrongHint: S`Evaluate $4\Lambda$ for $\Lambda=3$.` }
+            { given: S`Contract term by term with $g^{\mu\nu}$: $\mathcal R-\tfrac12(4)\mathcal R-4\Lambda=\kappa T$.` },
+            { prompt: S`Enter the coefficient of $\mathcal R$ on the left-hand side after simplifying $\mathcal R-2\mathcal R$:`, accept: [-1], explanation: S`$1-2=-1$, giving $-\mathcal R-4\Lambda=\kappa T$.`, wrongHint: S`Combine $1-\tfrac12(4)$.` },
+            { given: S`Rearranging gives $\mathcal R=-4\Lambda-\kappa T$.` },
+            { prompt: S`Enter $\mathcal R$ in $\mathrm{m^{-2}}$ when $T=0$ and $\Lambda=3\,\mathrm{m^{-2}}$:`, accept: [-12], explanation: S`$\mathcal R=-4(3)-0=-12\,\mathrm{m^{-2}}$.`, wrongHint: S`Evaluate $-4\Lambda$ for $\Lambda=3$ and keep the minus sign.` }
           ],
-          completionMessage: S`In 4D, the trace equation yields $\mathcal R=4\Lambda-\kappa T$, equal to $12\,\mathrm{m^{-2}}$ for $T=0,\Lambda=3\,\mathrm{m^{-2}}$.`
+          completionMessage: S`In 4D, the trace equation yields $\mathcal R=-4\Lambda-\kappa T$, equal to $-12\,\mathrm{m^{-2}}$ for $T=0,\Lambda=3\,\mathrm{m^{-2}}$.`
         },
         stepBuilder: stepList(
           'medium',
@@ -1805,7 +1805,7 @@
         ),
         flashCards: cards3(
           S`Write Einstein's field equation in signature $(+---)$ with cosmological constant $\Lambda$.`,
-          S`$G_{\mu\nu}+\Lambda g_{\mu\nu}=(8\pi G/c^4)T_{\mu\nu}$, where $G_{\mu\nu}=R_{\mu\nu}-\tfrac12 g_{\mu\nu}\mathcal R$.`,
+          S`$G_{\mu\nu}-\Lambda g_{\mu\nu}=(8\pi G/c^4)T_{\mu\nu}$, where $G_{\mu\nu}=R_{\mu\nu}-\tfrac12 g_{\mu\nu}\mathcal R$.`,
           S`Why does $R_{\mu\nu}=0$ in 4D vacuum still allow planetary orbits and gravitational waves?`,
           S`The Ricci tensor averages out part of the Riemann tensor; the remaining trace-free Weyl tensor encodes tidal distortion and propagating curvature in empty space.`,
           S`How do you compute the scalar curvature of a 2D sphere of radius $R$?`,

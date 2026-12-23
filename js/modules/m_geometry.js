@@ -10,7 +10,7 @@
     id: 'geometry',
     order: 3,
     title: 'Geometry',
-    description: 'Points, lines, angles, triangles, circles, and area. The visual side of mathematics. Requires: arithmetic (Module 1).',
+    description: 'Points, lines, angles, triangles, circles, and area. The visual side of mathematics. Requires: arithmetic.',
     topics: [
 
     /* ============ TOPIC 1: Points, Lines, and Angles ============ */
@@ -214,7 +214,7 @@
         { difficulty: 'hard', question: 'In a parallelogram, one angle is $65°$. Find the adjacent angle:', accept: [115, '115', '115°'], placeholder: 'Degrees', explanation: 'Adjacent angles in a parallelogram are supplementary: $180° - 65° = 115°$.' },
     { difficulty: 'easy', question: 'If an angle is $40°$, its supplement is:', accept: [140, '140'], placeholder: 'Degrees', explanation: '$180 - 40 = 140$.' },
     { difficulty: 'medium', question: 'Two complementary angles differ by $20°$. Find the larger:', accept: [55, '55'], placeholder: 'Degrees', explanation: '$x + (x - 20) = 90$. $2x = 110$. $x = 55$.' },
-    { difficulty: 'medium', question: 'Vertical angles are always:', accept: ['equal', 'congruent'], placeholder: 'Property', explanation: 'Vertical angles (opposite angles formed by intersecting lines) are always equal.' },
+    { difficulty: 'medium', question: 'Two lines cross. One angle measures $(5x)°$ and the angle vertically opposite measures $(3x + 24)°$. How many degrees is each of these angles?', accept: [60, '60', '60°'], placeholder: 'Degrees', explanation: 'Vertical angles are equal: $5x = 3x + 24$, so $x = 12$ and each angle is $60°$.' },
     { difficulty: 'hard', question: 'Sum of interior angles of a hexagon:', accept: [720, '720'], placeholder: 'Degrees', explanation: '$(n-2) \\times 180 = 4 \\times 180 = 720°$.' },
     { difficulty: 'easy', question: 'An angle measuring exactly $90°$ is called:', accept: ['right', 'right angle'], placeholder: 'Name', explanation: '$90°$ is a right angle.' },
     { difficulty: 'easy', question: 'An angle greater than $90°$ but less than $180°$ is:', accept: ['obtuse'], placeholder: 'Type', explanation: 'Obtuse: $90° < \\theta < 180°$.' },

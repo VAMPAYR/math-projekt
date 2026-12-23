@@ -1023,7 +1023,7 @@
             $$\Delta = \frac{V_u - V_d}{(u - d)S_0}, \qquad B = \frac{u V_d - d V_u}{(u - d)R}.$$
             <p>By no-arbitrage, the derivative's fair value at $t = 0$ must equal the portfolio setup cost $V_0 = \Delta S_0 + B$. Rearranging algebraically yields <strong>risk-neutral valuation</strong>:</p>
             $$V_0 = \frac{1}{R}\bigl[q V_u + (1 - q)V_d\bigr], \qquad q = \frac{R - d}{u - d}.$$
-            <p>The <strong>no-arbitrage condition</strong> is strictly <strong>$d < R < u$</strong>, which guarantees $0 < q < 1$. If $R \le d$, borrowing at $R$ to buy the asset earns riskless profit in every state. If $R \ge u$, shorting the asset and lending at $R$ earns riskless profit in every state.</p>
+            <p>The <strong>no-arbitrage condition</strong> is strictly <strong>$d < R < u$</strong>, which guarantees $0 < q < 1$. If $R \le d$, borrowing at $R$ to buy the asset never loses and gains in at least one state. If $R \ge u$, shorting the asset and lending at $R$ never loses and gains in at least one state. Either is an arbitrage.</p>
             <p><strong>Real-world $p$ vs. risk-neutral $q$:</strong> The physical probability $p$ describes how often outcomes happen in reality and governs risk premiums and expected returns. The number $q$ is a pure pricing weight determined by $(u, d, R)$ so that $\mathbb{E}_q[S_1] = R S_0$. Because the replicating portfolio matches every outcome state-by-state, $p$ cancels completely from $V_0$.</p>
           `
         },
