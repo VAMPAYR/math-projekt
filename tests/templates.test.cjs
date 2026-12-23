@@ -123,7 +123,7 @@ test('the widget template draws without collisions on a phone and on a desktop',
 
 test('the lab template uses only parts that the kit has, and draws its fallback', () => {
   const def = MathWidgets.get(LAB);
-  const source = read('js/sdk/lab3d.js');
+  const source = read('js/sdk/lab3d.js').replace(/\r\n/g, '\n');
   const list = source.slice(source.indexOf('function createKit(')).match(/\n    return \{([\s\S]*?)\n    \};\n  \}/);
   assert.ok(list, 'createKit ends with the list of its parts');
   const parts = new Set(list[1].match(/[A-Za-z_]\w*/g));
