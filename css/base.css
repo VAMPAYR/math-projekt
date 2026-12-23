@@ -1,0 +1,296 @@
+/* Base elements shared by every view: type, controls, icons, sheets, and the illustration palette. */
+
+/* ---------- Document ---------- */
+:where(*, *::before, *::after) { margin: 0; padding: 0; box-sizing: border-box; }
+html { height: auto; font-size: 100%; scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100dvh;
+  overflow: visible;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+body.is-locked { overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: var(--leading-tight); letter-spacing: -0.01em; text-wrap: balance; }
+p { text-wrap: pretty; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
+h1:focus, h2:focus, main:focus, #content-inner:focus { outline: none; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: fixed; top: var(--s2); left: var(--s2); z-index: 500;
+  padding: var(--s3) var(--s4); border-radius: var(--r-md);
+  background: var(--ink); color: var(--surface); font-weight: 600; text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* ---------- Icons: 24px grid, one stroke width ---------- */
+.icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon .solid { fill: currentColor; stroke: none; }
+.icon-sm { width: 18px; height: 18px; }
+
+/* ---------- Buttons. An extruded element can be pressed. ---------- */
+.btn {
+  --btn-face: var(--raised);
+  --btn-edge: var(--edge);
+  --btn-text: var(--ink);
+  --btn-line: var(--line);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: var(--tap); padding: 0 var(--s5);
+  border: 0; border-radius: var(--r-md);
+  background: var(--btn-face); color: var(--btn-text);
+  font-family: var(--font-display); font-size: var(--text-md); font-weight: 600; line-height: 1.2;
+  text-decoration: none; text-align: center; cursor: pointer; user-select: none;
+  box-shadow: inset 0 0 0 var(--line-w) var(--btn-line), 0 var(--depth) 0 0 var(--btn-edge);
+  margin-bottom: var(--depth);
+  transition: transform var(--t-fast) var(--ease-spring), box-shadow var(--t-fast) var(--ease-spring), background-color var(--t-fast) linear;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(var(--depth));
+  box-shadow: inset 0 0 0 var(--line-w) var(--btn-line), 0 0 0 0 var(--btn-edge);
+  transition-duration: var(--t-press);
+}
+.btn-primary { --btn-face: var(--brand); --btn-edge: var(--brand-edge); --btn-text: var(--on-brand); --btn-line: transparent; }
+.btn-hue { --btn-face: var(--hue); --btn-edge: var(--hue-edge); --btn-text: var(--on-hue); --btn-line: transparent; }
+.btn-ghost { --btn-face: transparent; --btn-edge: transparent; --btn-line: transparent; padding: 0 var(--s4); color: var(--ink-2); }
+.btn-lg { min-height: 56px; padding: 0 var(--s6); font-size: var(--text-lg); }
+.btn:disabled { --btn-face: var(--surface-sunk); --btn-edge: var(--line); --btn-text: var(--ink-3); cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) { background: color-mix(in oklab, var(--btn-face) 92%, var(--ink)); }
+  .btn-ghost:hover:not(:disabled) { background: var(--surface-sunk); color: var(--ink); }
+}
+
+.link { color: var(--ink); font-weight: 600; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+.link:hover { text-decoration-color: currentColor; }
+
+/* ---------- Progress: a ring and a bar ---------- */
+.ring { --p: 0; width: 28px; height: 28px; flex: none; transform: rotate(-90deg); fill: none; stroke-width: 4; }
+.ring circle { stroke: var(--line); }
+.ring .ring-value { stroke: var(--hue); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p)); }
+.ring[data-p='0'] .ring-value { stroke: none; }
+.meter { height: 10px; border-radius: var(--r-pill); background: var(--surface-sunk); overflow: hidden; }
+.meter > span { display: block; height: 100%; min-width: 10px; border-radius: inherit; background: var(--hue); transform-origin: left; }
+.meter > span[data-empty='true'] { min-width: 0; }
+
+/* ---------- Floating layers ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: var(--s4);
+  background: var(--scrim); overflow-y: auto; overscroll-behavior: contain;
+  animation: fade-in var(--t-mid) var(--ease-out);
+}
+.sheet {
+  position: relative; width: min(100%, 720px); max-height: calc(100dvh - 2 * var(--s4)); overflow-y: auto;
+  padding: var(--s6); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-float);
+  animation: sheet-in var(--t-slow) var(--ease-out);
+}
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s4); }
+.sheet-head h2 { font-size: var(--text-2xl); }
+.sheet-foot { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
+@media (max-width: 600px) {
+  .overlay { place-items: end center; padding: 0; }
+  .sheet { width: 100%; max-height: 92dvh; padding: var(--s5) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom)); border-radius: var(--r-xl) var(--r-xl) 0 0; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(24px); } }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--s6) + env(safe-area-inset-bottom)); z-index: 400;
+  max-width: calc(100vw - 2 * var(--s4)); padding: var(--s3) var(--s5); border: 0; border-radius: var(--r-pill);
+  background: var(--ink); color: var(--surface); font-weight: 600; font-size: var(--text-sm); text-align: center;
+  box-shadow: var(--shadow-float); opacity: 0; pointer-events: none; transform: translate(-50%, 16px);
+  transition: opacity var(--t-mid) var(--ease-out), transform var(--t-mid) var(--ease-out);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 767px) { .toast { bottom: calc(80px + env(safe-area-inset-bottom)); } }
+
+/* ============================================================
+   ILLUSTRATIONS (js/ui/iso_art.js, js/ui/brand.js)
+   Three tones per hue: lit top, hue on the left face, deep right face. Nine steps join them.
+   ============================================================ */
+:root, :root[data-theme='light'] {
+  --iso-light: var(--surface);
+  --iso-dark: var(--ink);
+  --stone-top: var(--surface);
+  --stone-left: var(--line);
+  --stone-right: var(--line-strong);
+  --lid-front: color-mix(in oklab, var(--ink) 80%, var(--surface));
+  --lid-side: var(--ink);
+  --lid-inside: color-mix(in oklab, var(--ink) 92%, var(--cobalt));
+  --lid-eye: var(--surface);
+  --lid-pupil: var(--ink);
+}
+:root[data-theme='dark'] {
+  --iso-light: var(--ink);
+  --iso-dark: var(--surface-sunk);
+  --stone-top: color-mix(in oklab, var(--ink-2) 72%, var(--line-strong));
+  --stone-left: color-mix(in oklab, var(--ink-3) 70%, var(--line-strong));
+  --stone-right: var(--line-strong);
+  --lid-front: var(--line-strong);
+  --lid-side: var(--line);
+  --lid-inside: var(--surface-sunk);
+  --lid-eye: var(--ink);
+  --lid-pupil: var(--on-brand);
+}
+
+.iso { display: block; max-width: 100%; height: auto; overflow: visible; }
+.iso, .iso [data-hue] {
+  --iso-t: color-mix(in oklab, var(--hue) 62%, var(--iso-light));
+  --iso-l: var(--hue);
+  --iso-r: var(--hue-edge);
+}
+/* Text hues are tuned for contrast, so art re-lights them: one lightness per face, equal across subjects. */
+@supports (color: oklch(from var(--hue) l c h)) {
+  .iso, .iso [data-hue] {
+    --iso-t: oklch(from var(--hue) 0.76 calc(c * 0.82) h);
+    --iso-l: oklch(from var(--hue) 0.6 calc(c * 1.08) h);
+    --iso-r: oklch(from var(--hue) 0.46 calc(c * 0.98) h);
+  }
+  :root[data-theme='dark'] .iso, :root[data-theme='dark'] .iso [data-hue] {
+    --iso-t: oklch(from var(--hue) 0.78 calc(c * 1.05) h);
+    --iso-l: oklch(from var(--hue) 0.61 calc(c * 1.32) h);
+    --iso-r: oklch(from var(--hue) 0.45 calc(c * 1.18) h);
+  }
+}
+.iso [data-hue='marigold'], :root[data-theme='dark'] .iso [data-hue='marigold'] {
+  --iso-t: var(--brand);
+  --iso-l: color-mix(in oklab, var(--brand) 48%, var(--brand-edge));
+  --iso-r: var(--brand-edge);
+}
+.iso [data-hue='stone'], :root[data-theme='dark'] .iso [data-hue='stone'] {
+  --iso-t: var(--stone-top); --iso-l: var(--stone-left); --iso-r: var(--stone-right); --hue: var(--line-strong);
+}
+.iso [data-hue='ink'], :root[data-theme='dark'] .iso [data-hue='ink'] {
+  --iso-t: var(--ink-2); --iso-l: var(--ink); --iso-r: var(--ink); --hue: var(--ink);
+}
+.iso.day [data-hue='stone'], :root[data-theme='dark'] .iso.day [data-hue='stone'] { --iso-t: var(--surface-sunk); }
+.iso .soft, :root[data-theme='dark'] .iso .soft {
+  --iso-t: var(--hue-soft);
+  --iso-l: color-mix(in oklab, var(--hue-soft) 78%, var(--hue));
+  --iso-r: color-mix(in oklab, var(--hue-soft) 62%, var(--hue));
+}
+:root[data-theme='dark'] .iso .soft {
+  --iso-t: color-mix(in oklab, var(--hue-soft) 92%, var(--hue));
+  --iso-l: color-mix(in oklab, var(--hue-soft) 76%, var(--iso-dark));
+  --iso-r: color-mix(in oklab, var(--hue-soft) 52%, var(--iso-dark));
+}
+.iso .fluid, :root[data-theme='dark'] .iso .fluid {
+  --iso-t: color-mix(in oklab, var(--hue) 26%, var(--hue-soft));
+  --iso-l: color-mix(in oklab, var(--hue) 46%, var(--hue-soft));
+  --iso-r: color-mix(in oklab, var(--hue) 62%, var(--hue-soft));
+}
+
+.iso .s0 { --f: var(--iso-r); }
+.iso .s1 { --f: color-mix(in oklab, var(--iso-r) 75%, var(--iso-l)); }
+.iso .s2 { --f: color-mix(in oklab, var(--iso-r) 50%, var(--iso-l)); }
+.iso .s3 { --f: color-mix(in oklab, var(--iso-r) 25%, var(--iso-l)); }
+.iso .s4 { --f: var(--iso-l); }
+.iso .s5 { --f: color-mix(in oklab, var(--iso-l) 75%, var(--iso-t)); }
+.iso .s6 { --f: color-mix(in oklab, var(--iso-l) 50%, var(--iso-t)); }
+.iso .s7 { --f: color-mix(in oklab, var(--iso-l) 25%, var(--iso-t)); }
+.iso .s8 { --f: var(--iso-t); }
+.iso .qa { --f: color-mix(in oklab, var(--iso-l) var(--k), var(--iso-r)); }
+.iso .qb { --f: color-mix(in oklab, var(--iso-t) var(--k), var(--iso-l)); }
+.iso [class^='s'], .iso [class^='q'] { fill: var(--f); stroke: var(--f); stroke-width: 0.7; stroke-linejoin: round; }
+.iso .mesh [class^='q'] { stroke: color-mix(in oklab, var(--f) 72%, var(--iso-r)); stroke-width: 0.8; }
+
+.iso .c0 { stop-color: var(--iso-r); }
+.iso .c1 { stop-color: color-mix(in oklab, var(--iso-r) 75%, var(--iso-l)); }
+.iso .c2 { stop-color: color-mix(in oklab, var(--iso-r) 50%, var(--iso-l)); }
+.iso .c4 { stop-color: var(--iso-l); }
+.iso .c5 { stop-color: color-mix(in oklab, var(--iso-l) 75%, var(--iso-t)); }
+.iso .c6 { stop-color: color-mix(in oklab, var(--iso-l) 50%, var(--iso-t)); }
+.iso .c7 { stop-color: color-mix(in oklab, var(--iso-l) 25%, var(--iso-t)); }
+.iso .c8 { stop-color: var(--iso-t); }
+.iso .tube { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.iso .tube.c0 { stroke: var(--iso-r); }
+.iso .tube.c4 { stroke: color-mix(in oklab, var(--iso-l) 40%, var(--iso-t)); }
+.iso .tube.c5 { stroke: color-mix(in oklab, var(--iso-l) 45%, var(--iso-t)); }
+
+.iso .seam, .iso .grid, .iso .glint, .iso .line, .iso .ink, .iso .edge { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.iso .seam { stroke: var(--iso-r); stroke-width: 0.9; opacity: 0.55; }
+.iso .glint { stroke: var(--iso-t); stroke-width: 1.1; opacity: 0.75; }
+.iso .grid { stroke: var(--hue); stroke-width: 0.9; opacity: 0.32; }
+.iso .line { stroke: var(--iso-l); }
+.iso .ink { stroke: var(--ink); }
+.iso .dash { stroke-dasharray: 1 5; }
+.iso .edge { stroke: var(--iso-l); stroke-width: 1.6; }
+.iso .edge.back { opacity: 0.45; stroke-width: 1.1; }
+.iso .pane { fill: var(--hue); stroke: none; }
+.iso .p1 { opacity: 0.12; }
+.iso .p2 { opacity: 0.2; }
+.iso .p3 { opacity: 0.3; }
+.iso .cast { fill: var(--hue); opacity: 0.55; stroke: none; }
+.iso .void { fill: var(--iso-dark); opacity: 0.82; }
+:root[data-theme='dark'] .iso .void { opacity: 0.7; }
+.iso .shade { fill: var(--hue-edge); opacity: 0.2; stroke: none; }
+:root[data-theme='dark'] .iso .shade { fill: var(--surface-sunk); opacity: 0.55; }
+.iso .shade path { stroke: none; }
+.iso .shade-line { fill: none; stroke: var(--hue-edge); stroke-width: 5; stroke-linecap: round; opacity: 0.2; }
+.iso .ghost { opacity: 0.18; }
+.iso .g1 { opacity: 0.28; }
+.iso .g2 { opacity: 0.4; }
+.iso .g3 { opacity: 0.55; }
+.iso .glyph { fill: var(--on-hue); font-family: var(--font-display); font-weight: 600; }
+.iso [data-hue='marigold'] .glyph { fill: var(--on-brand); }
+.iso [data-hue='stone'] .glyph { fill: var(--ink-2); }
+:root[data-theme='dark'] .iso [data-hue='stone'] .glyph { fill: var(--bg); }
+.iso .inset { fill: none; stroke: var(--iso-l); stroke-width: 1.2; opacity: 0.5; }
+.iso .tick { fill: none; stroke: var(--on-hue); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The idea lifts. Hosts opt in with .iso-host, or the svg floats on its own with animate: true. */
+.iso .idea { transition: transform var(--t-slow) var(--ease-spring); }
+.iso .swing { transform-box: view-box; transform-origin: 118px 26px; }
+@media (hover: hover) and (pointer: fine) {
+  .iso-host:hover .idea { transform: translateY(-7px); }
+}
+.iso-host:focus-visible .idea { transform: translateY(-7px); }
+@media (prefers-reduced-motion: no-preference) {
+  .iso-live .idea { animation: idea-float 3.6s var(--ease-in-out) infinite alternate; }
+  @keyframes idea-float { to { transform: translateY(-7px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ============================================================
+   BRAND
+   ============================================================ */
+.mark { display: block; flex: none; overflow: visible; }
+.mark-face { fill: var(--ink); opacity: 0.13; }
+.mark-m { fill: var(--ink); }
+.mark-lid { fill: var(--brand); }
+.mark-mono .mark-m, .mark-mono .mark-lid { fill: currentColor; }
+.mark-mono .mark-face { fill: currentColor; }
+.wordmark { display: inline-flex; align-items: center; gap: var(--s3); color: var(--ink); }
+.wordmark-text { font-family: var(--font-display); font-size: 1.3125rem; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+
+.lid-host { position: relative; display: inline-block; line-height: 0; }
+.lid { overflow: visible; }
+.lid-front { fill: var(--lid-front); stroke: var(--lid-front); stroke-width: 1.5; stroke-linejoin: round; }
+.lid-side { fill: var(--lid-side); stroke: var(--lid-side); stroke-width: 1.5; stroke-linejoin: round; }
+.lid-inside { fill: var(--lid-inside); }
+.lid-top { fill: var(--brand); stroke: var(--brand); stroke-width: 1.5; stroke-linejoin: round; }
+.lid-left { fill: color-mix(in oklab, var(--brand) 55%, var(--brand-edge)); }
+.lid-right, .lid-under { fill: var(--brand-edge); }
+.lid-eye { fill: var(--lid-eye); }
+.lid-pupil { fill: var(--lid-pupil); }
+.lid-lash { fill: none; stroke: var(--lid-eye); stroke-width: 4.4; stroke-linecap: round; }
+.lid-mouth-open { fill: var(--lid-eye); stroke: var(--lid-eye); stroke-width: 2; stroke-linejoin: round; }
+.lid-shadow { fill: var(--fig-shadow); }
+.lid-say {
+  position: absolute; left: calc(100% + 10px); top: 18%; width: max-content; max-width: 240px; padding: var(--s3) var(--s4);
+  border-radius: var(--r-md) var(--r-md) var(--r-md) 4px; background: var(--surface); color: var(--ink);
+  box-shadow: inset 0 0 0 var(--line-w) var(--line); font-size: var(--text-sm); line-height: var(--leading-snug);
+}

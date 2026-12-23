@@ -1,0 +1,261 @@
+/* The reference page: a whole topic as one long, calm page.
+   Text lies flat on the page. A tinted block marks a passage with another job: a statement, a caution, a claim that fails.
+   `:root .ref` outranks the earlier rules for the same authored class names in css/styles.css and css/game.css. */
+
+.content-inner:has(> .ref) { max-width: calc(var(--page-width) + 2 * var(--s5)); }
+.ref { --col: 680px; --gap: var(--s4); display: grid; grid-template-columns: minmax(0, var(--col)) 208px; justify-content: space-between; column-gap: var(--s7); max-width: 984px; margin-inline: auto; }
+:root .ref :is(p, h1, h2, h3, h4, ul, ol, dl, dd, figure, table) { margin: 0; }
+:root .ref :is(ul, ol) { padding: 0; }
+.ref *, .ref *::before, .ref *::after { box-sizing: border-box; }
+
+/* ---------- Head ---------- */
+.ref-head { grid-column: 1; }
+:root .ref .ref-title { font-size: clamp(var(--text-2xl), 3.6vw, var(--text-3xl)); line-height: 1.12; overflow-wrap: break-word; }
+:root .ref .ref-lead { max-width: var(--measure); margin-top: var(--s3); color: var(--ink-2); font-size: var(--text-lg); line-height: 1.45; }
+.ref-ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); margin-top: var(--s4); }
+:root .ref .mode-selector { display: flex; flex-wrap: nowrap; gap: 0 var(--s1); width: auto; margin: 0 calc(-1 * var(--s3)); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root .ref .mode-selector .mode-btn {
+  position: relative; flex: none; min-width: 0; min-height: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--r-sm); background: none; box-shadow: none;
+  color: var(--ink-2); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; transform: none;
+}
+:root .ref .mode-selector .mode-btn.active { color: var(--ink); }
+:root .ref .mode-selector .mode-btn.active::after { content: ''; position: absolute; inset: auto var(--s3) 4px; height: 3px; border-radius: 2px; background: var(--hue); }
+.ref-lesson { min-height: 44px; font-size: var(--text-sm); padding-inline: var(--s4); }
+
+/* ---------- Contents: a rail beside the text, or one bar above it ---------- */
+.ref-toc { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(var(--shell-header) + var(--s5)); max-height: calc(100dvh - var(--shell-header) - 2 * var(--s5)); overflow-y: auto; }
+.ref-toc-toggle { display: none; }
+:root .ref .ref-toc-list > p { padding: 0 var(--s4) var(--s1); color: var(--ink-3); font-size: var(--text-sm); }
+.ref-toc-list ol { list-style: none; box-shadow: inset var(--line-w) 0 0 var(--line); }
+.ref-toc-list button {
+  position: relative; display: flex; align-items: center; width: 100%; min-height: 44px; padding: var(--s2) var(--s4); border: 0; border-radius: 0 var(--r-sm) var(--r-sm) 0; background: none;
+  color: var(--ink-2); font-size: var(--text-sm); line-height: 1.3; text-align: left; cursor: pointer;
+}
+.ref-toc-list button[aria-current] { color: var(--ink); font-weight: 650; }
+.ref-toc-list button[aria-current]::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 2px 2px 0; background: var(--hue); }
+
+/* ---------- Text ---------- */
+.ref-body { grid-column: 1; min-width: 0; font-size: 1.125rem; line-height: 1.62; }
+.ref-section { padding-top: var(--s8); scroll-margin-top: calc(var(--shell-header) - var(--s6)); }
+.ref-section > * + *, .ref-section > [id] > * + *, .ref-fold-body > * + *, .ref-review > * + * { margin-top: var(--gap) !important; }
+.ref-section > .ref-slot:empty { display: none; }
+:root .ref h2 { font-size: var(--text-2xl); outline: none; }
+:root .ref h3 { font-size: var(--text-xl); line-height: 1.25; }
+:root .ref .ref-section > * + h3, :root .ref .ref-section > * + div > h3:first-child { margin-top: var(--s6) !important; }
+:root .ref h4 { color: var(--ink); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 650; line-height: 1.3; letter-spacing: 0; text-transform: none; }
+.ref-text { max-width: 66ch; overflow-wrap: break-word; }
+.ref-text > * + *, .ref-text :is(.callout, .ref-fold-body, .ref-statement) > * + * { margin-top: var(--gap) !important; }
+.ref-text > * + h4, .ref-text > .callout + .callout, .ref-text > * + .callout-key { margin-top: var(--s6) !important; }
+:root .ref .ref-text p { color: inherit; font-size: inherit; line-height: inherit; }
+:root .ref .ref-text :is(ul, ol) { display: grid; gap: var(--s2); padding-left: 1.4em; }
+:root .ref .ref-text li { padding-left: var(--s1); }
+.ref-text li::marker { color: var(--ink-3); }
+.ref .katex { font-size: 1.1em; }
+.ref .katex-display { overflow: auto hidden; margin: var(--gap) 0; padding: var(--s1) 0; }
+.ref .katex.is-wide { display: inline-block; max-width: 100%; overflow: auto hidden; vertical-align: bottom; }
+/* KaTeX hides its spoken copy with absolute position, so each scroll region has to contain it. */
+.ref :is(.math-block, .katex-display, .katex.is-wide, .ref-scroll, .ref-symbol) { position: relative; }
+.ref-tag { color: var(--ink-3); font-size: var(--text-sm); font-weight: 600; }
+.ref a:not(.btn) { color: var(--ink); font-weight: 600; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
+.ref .glossary-term { position: relative; display: inline; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 0; border: 0; line-height: inherit; vertical-align: baseline; text-decoration: underline dotted var(--ink-3); text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
+.ref .glossary-term::after { content: ''; position: absolute; inset: -9px -4px; }
+.ref-scroll { overflow-x: auto; }
+:root .ref table { width: 100%; border-collapse: collapse; border: 0; background: none; font-size: var(--text-md); }
+:root .ref :is(th, td) { padding: var(--s2) var(--s3); border: 0; border-bottom: var(--line-w) solid var(--line); background: none; color: inherit; font-size: inherit; text-align: left; letter-spacing: 0; text-transform: none; vertical-align: top; }
+:root .ref th { color: var(--ink-2); font-weight: 650; }
+:root .ref .math-block { margin: 0; padding: var(--s2) 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow-x: auto; }
+
+/* An authored callout is a titled passage. Only cautions, tips, and puzzles keep a ground of their own. */
+:root .ref .callout { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root .ref .callout h4 { margin: 0; color: var(--ink); }
+:root .ref .callout :is(p, li) { color: inherit; font-size: inherit; line-height: inherit; }
+:root .ref :is(.callout-puzzle, .callout-tip, .callout-warning, .callout-notation, .callout-note, .callout-why) { padding: var(--s5); border-radius: var(--r-lg); background: var(--surface-sunk); }
+:root .ref .callout-warning { background: var(--retry-soft); }
+:root .ref .callout-puzzle { background: var(--hue-soft); }
+:root .ref .callout .callout { padding: 0; background: none; }
+
+/* ---------- Statements and definitions ---------- */
+.ref-statement { padding: var(--s5); border-radius: var(--r-lg); background: var(--hue-soft); }
+.ref-statement > * + * { margin-top: var(--s3) !important; }
+.ref-def { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: var(--s2) var(--s5); padding: var(--s5) 0; border-top: var(--line-w) solid var(--line); }
+.ref-def:first-child { border-top: 0; padding-top: var(--s2); }
+.ref-def dt { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 650; line-height: 1.3; }
+.ref-symbol { margin-bottom: var(--s2); font-size: var(--text-lg); overflow-x: auto; overflow-y: hidden; }
+:root .ref .ref-holds { margin-top: var(--s3); color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
+.ref-ticks { display: grid; gap: var(--s2); list-style: none; }
+.ref-holds + .ref-ticks { margin-top: var(--s1); font-size: var(--text-md); }
+.ref-ticks li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: var(--s3); line-height: 1.5; }
+:root .ref .ref-ticks .icon { margin-top: 0.3em; color: var(--hue); }
+.ref-habits { gap: var(--s4); }
+.ref-habits strong { display: block; font-weight: 650; }
+.ref-terms > div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: var(--s1) var(--s5); padding: var(--s3) 0; border-top: var(--line-w) solid var(--line); font-size: var(--text-md); line-height: 1.5; }
+.ref-terms > div:first-child { border-top: 0; }
+.ref-terms dt { font-weight: 650; }
+
+/* ---------- Rows that open ---------- */
+:root .ref .icon { display: block; width: 24px; height: 24px; margin: 0; }
+:root .ref .icon-sm { width: 18px; height: 18px; }
+.ref-folds { border-bottom: var(--line-w) solid var(--line); }
+.ref-folds .ref-fold { border-top: var(--line-w) solid var(--line); }
+.ref-folds > * + * { margin-top: 0 !important; }
+.ref-fold summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 60px; padding: var(--s3) var(--s2) var(--s3) 0; list-style: none; font-weight: 650; line-height: 1.35; cursor: pointer; }
+.ref-fold summary::-webkit-details-marker { display: none; }
+.ref-fold summary .ref-tag { display: block; }
+.ref-fold summary .icon { color: var(--ink-3); transition: transform var(--t-fast) var(--ease-out); }
+.ref-fold[open] > summary .icon { transform: rotate(90deg); }
+.ref-fold-body { padding: var(--s1) 0 var(--s6); }
+:root .ref .ref-text details:not(.ref-fold) { margin: 0; padding: 0 var(--s4); border: 0; border-radius: var(--r-md); background: var(--surface-sunk); }
+.ref-text details:not(.ref-fold) > summary { display: flex; align-items: center; min-height: 52px; font-weight: 650; cursor: pointer; }
+.ref-text details:not(.ref-fold)[open] { padding-bottom: var(--s4) !important; }
+.ref-why, .ref-recap { border-radius: var(--r-md); background: var(--surface-sunk); }
+.ref-why > summary, .ref-recap > summary { min-height: 52px; padding: var(--s2) var(--s4); }
+.ref-why > .ref-fold-body, .ref-recap > .ref-fold-body { padding: 0 var(--s4) var(--s4); }
+@media (hover: hover) and (pointer: fine) {
+  .ref-fold summary:hover .icon { color: var(--ink); }
+  .ref-toc-list button:hover, :root .ref .mode-selector .mode-btn:hover, .ref-link:hover, .ref-step:hover { background: var(--surface-sunk); color: var(--ink); }
+}
+
+/* ---------- Worked examples ---------- */
+.ref-problem { font-size: var(--text-lg); line-height: 1.45; }
+.ref-steps { display: grid; gap: var(--s5); list-style: none; counter-reset: step; }
+:root .ref .ref-steps .step { position: relative; margin: 0; padding: 2px 0 0 var(--s7); border: 0; border-radius: 0; background: none; box-shadow: none; counter-increment: step; overflow: visible; }
+:root .ref .ref-steps .step::before {
+  content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--hue-soft); color: var(--ink); font-family: var(--font-display); font-size: var(--text-md); font-weight: 650; line-height: 1;
+}
+:root .ref .ref-steps .step:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 40px; bottom: calc(-1 * var(--s5) + 8px); width: 2px; border-radius: 1px; background: var(--line); }
+.ref-steps h4 + * { margin-top: var(--s1) !important; }
+.ref-reason { max-width: 62ch; margin-top: var(--s2); color: var(--ink-2); font-size: var(--text-md); line-height: 1.5; }
+:root .ref .self-explain { display: grid; gap: var(--s3); justify-items: start; padding: 0; border: 0; background: none; }
+:root .ref .se-input { width: 100%; min-height: 76px; padding: var(--s3) var(--s4); border: 0; border-radius: var(--r-md); background: var(--surface-sunk); box-shadow: inset 0 0 0 var(--line-w) var(--line-strong); color: var(--ink); font-family: var(--font-body); font-size: var(--text-md); resize: vertical; }
+:root .ref .se-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:root .ref .se-reveal-btn { min-height: 44px; font-size: var(--text-sm); }
+.se-answer > .ref-tag { margin-top: var(--s2) !important; }
+
+/* ---------- Claims that fail ---------- */
+.ref-claims { display: grid; gap: var(--s6); }
+.ref-claim { display: grid; gap: var(--s3); }
+.ref-claim .ref-tag { display: block; }
+.ref-claim p:not(.ref-claim-text) { padding-inline: var(--s5); }
+:root .ref .ref-claim-text { padding: var(--s4) var(--s5); border-radius: var(--r-lg); background: var(--retry-soft); font-weight: 600; }
+.ref-claim-text .ref-tag { color: var(--retry); }
+
+/* ---------- Figures ---------- */
+.ref-slot { display: grid; gap: var(--s6); }
+.ref-figure { padding: var(--s4); border-radius: var(--r-xl); background: var(--fig-bg); box-shadow: inset 0 0 0 var(--line-w) var(--line); }
+.ref-stage { min-height: 300px; }
+.ref-figure[data-ready] .ref-stage { min-height: 0; }
+.ref-figure figcaption { margin-top: var(--s3); color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; }
+.ref-figure figcaption strong { color: var(--ink); font-weight: 650; }
+:root .ref .math-diagram { position: relative; margin: 0; padding: var(--s4); border: 0; border-radius: var(--r-xl); background: var(--fig-bg); box-shadow: inset 0 0 0 var(--line-w) var(--line); overflow-x: auto; }
+:root .ref .math-diagram svg, :root .ref .ref-text > svg, :root .ref .inline-model svg { display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; border: 0; background: none; }
+:root .ref .ref-text svg:not(.katex svg):not(.icon) :is(text, g) { font-family: var(--font-body); font-weight: 600; }
+:root .ref .ref-text svg:not(.icon) text { paint-order: stroke; stroke: var(--fig-bg); stroke-width: 5px; stroke-linejoin: round; }
+:root .ref .math-diagram-label { max-width: 66ch; margin-top: var(--s2) !important; color: var(--ink-2); font-size: var(--text-sm); font-style: normal; line-height: 1.5; text-align: left; }
+@media (max-width: 767px) {
+  :root .ref .math-diagram svg.diagram-wide { max-width: none; min-width: var(--diagram-min-width, 480px); }
+}
+
+/* Older slider models and canvas drawings, on topics that have no figure of their own yet. */
+:root .ref .intuition-lab-section { padding: var(--s4); border: 0; border-radius: var(--r-xl); background: var(--fig-bg); box-shadow: inset 0 0 0 var(--line-w) var(--line); }
+.intuition-lab-section > * + * { margin-top: var(--s2) !important; }
+:root .ref .intuition-lab { display: grid; gap: var(--s3); min-width: 0; margin-top: var(--s3) !important; padding: 0; border: 0; background: none; box-shadow: none; }
+:root .ref .intuition-lab-visual { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow-x: auto; }
+:root .ref .intuition-lab-visual svg { display: block; width: 100%; min-width: 0; max-width: 560px; height: auto; margin: 0 auto; }
+:root .ref .intuition-lab-visual svg text { font-family: var(--font-body); font-weight: 600; paint-order: stroke; stroke: var(--fig-bg); stroke-width: 4px; }
+:root .ref .intuition-lab > * { order: 0; }
+:root .ref .intuition-lab-controls { display: grid; gap: var(--s3); min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+:root .ref .intuition-slider-label { display: grid; gap: var(--s1); color: var(--ink); font-size: var(--text-sm); font-weight: 600; }
+:root .ref .intuition-control-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); }
+:root .ref .intuition-lab-value { min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink); font-family: var(--font-body); font-size: var(--text-md); font-weight: 650; font-variant-numeric: tabular-nums; }
+:root .ref .intuition-number-bar { display: grid; gap: 0; }
+:root .ref .intuition-slider-label input[type='range'] { appearance: auto; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; accent-color: var(--hue); }
+:root .ref .intuition-number-scale { display: flex; justify-content: space-between; color: var(--ink-3); font-family: var(--font-body); font-size: var(--text-xs); }
+:root .ref .intuition-lab-readout { padding: 0; border: 0; background: none; color: var(--ink-2); font-size: var(--text-md); line-height: 1.5; }
+:root .ref .intuition-lab-readout strong { color: var(--ink); }
+:root .ref .viz-container { margin: 0; padding: var(--s4); border: 0; border-radius: var(--r-xl); background: var(--fig-bg); box-shadow: inset 0 0 0 var(--line-w) var(--line); }
+
+/* ---------- Background and graph ---------- */
+:root .ref .background-section { display: grid; gap: var(--s4); margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+:root .ref .background-tab-list { display: flex; flex-wrap: wrap; gap: 0 var(--s1); margin: 0 calc(-1 * var(--s3)); }
+:root .ref .background-tab-btn { position: relative; min-height: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--r-sm); background: none; box-shadow: none; color: var(--ink-2); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+:root .ref .background-tab-btn.active { color: var(--ink); }
+:root .ref .background-tab-btn.active::after { content: ''; position: absolute; inset: auto var(--s3) 4px; height: 3px; border-radius: 2px; background: var(--hue); }
+:root .ref .background-tab-panel { display: none; padding: 0; border: 0; background: none; box-shadow: none; }
+:root .ref .background-tab-panel.active { display: block; }
+:root .ref .graph-explorer { margin: 0; padding: 0; border: 0; border-radius: var(--r-lg); background: none; box-shadow: none; overflow: visible; }
+:root .ref .graph-explorer-header { padding: 0 0 var(--s3); border: 0; background: none; }
+:root .ref .graph-explorer-header h4 { display: none; }
+:root .ref .graph-explorer-hint { max-width: 66ch; color: inherit; font-size: inherit; }
+:root .ref .graph-explorer-container { border: 0; border-radius: var(--r-lg); box-shadow: 0 0 0 var(--line-w) var(--line); }
+
+/* ---------- Links to other topics ---------- */
+.ref-links { border-top: var(--line-w) solid var(--line); }
+.ref-link { display: flex; align-items: center; gap: var(--s4); width: 100%; min-height: 64px; padding: var(--s3) var(--s2) var(--s3) 0; border: 0; border-bottom: var(--line-w) solid var(--line); background: none; color: var(--ink); font-size: var(--text-md); text-align: left; cursor: pointer; }
+.ref-link-text { display: grid; flex: 1; min-width: 0; gap: 2px; line-height: 1.45; }
+.ref-link strong { font-family: var(--font-display); font-weight: 650; line-height: 1.3; }
+:root .ref-link .foundation-ref-note { margin: 0; color: var(--ink-2); font-size: var(--text-sm); }
+.ref-link-course { color: var(--hue); font-size: var(--text-sm); font-weight: 600; }
+.ref-link .icon { color: var(--ink-3); }
+
+/* ---------- The end: practice, then the neighbors ---------- */
+.ref-next { margin-top: var(--s8); padding: var(--s6); border-radius: var(--r-xl); background: var(--hue-soft); }
+.ref-next .btn { margin-top: var(--s5) !important; }
+.ref-review { margin-top: var(--s6) !important; font-size: var(--text-md); }
+:root .ref .ref-review h3 { font-size: var(--text-lg); }
+:root .ref .ref-list { display: grid; gap: var(--s1); padding-left: 1.3em; line-height: 1.5; }
+.ref-end { display: grid; gap: var(--s6); padding-top: var(--s6); }
+:root .ref .mark-complete-btn { justify-self: start; min-width: 0; font-family: var(--font-display); }
+:root .ref .mark-complete-btn:disabled { color: var(--correct); }
+:root .ref .ref-question { max-width: 46ch; color: var(--ink); font-family: var(--font-display); font-size: var(--text-xl); font-style: normal; line-height: 1.35; }
+.ref-question .ref-tag { display: block; margin-bottom: var(--s1); font-family: var(--font-body); }
+.ref-steps-nav { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); padding-top: var(--s4); border-top: var(--line-w) solid var(--line); }
+.ref-step { display: flex; align-items: center; gap: var(--s3); min-height: 64px; padding: var(--s2); border: 0; border-radius: var(--r-md); background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.ref-step > span { min-width: 0; line-height: 1.35; }
+.ref-step > span > * { display: block; }
+.ref-step span span { color: var(--ink-3); font-size: var(--text-sm); }
+.ref-step strong { font-family: var(--font-display); font-size: var(--text-md); font-weight: 650; }
+.ref-step .icon { color: var(--ink-3); }
+.ref-step[data-side='prev'] .icon { transform: rotate(180deg); }
+.ref-step[data-side='next'] { flex-direction: row-reverse; text-align: right; }
+
+/* ---------- Narrower screens: contents become one bar under the header ---------- */
+@media (max-width: 1099px) {
+  .ref { grid-template-columns: minmax(0, var(--col)); justify-content: center; }
+  .ref-toc { grid-column: 1; grid-row: auto; scroll-margin-top: var(--shell-header); z-index: 30; top: var(--shell-header); max-height: none; margin: var(--s4) calc(-1 * var(--s2)) 0; overflow: visible; background: var(--bg); }
+  .ref-toc-toggle { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 52px; padding: 0 var(--s2); border: 0; border-block: var(--line-w) solid var(--line); background: none; color: var(--ink); font-size: var(--text-sm); text-align: left; cursor: pointer; }
+  .ref-toc-label { color: var(--ink-3); }
+  .ref-toc-now { flex: 1; min-width: 0; overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+  .ref-toc-toggle .icon { color: var(--ink-3); transform: rotate(90deg); transition: transform var(--t-fast) var(--ease-out); }
+  .ref-toc-toggle[aria-expanded='true'] .icon { transform: rotate(-90deg); }
+  .ref-toc-list { display: none; position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - var(--shell-header) - 160px); overflow-y: auto; padding: var(--s2); border-radius: 0 0 var(--r-lg) var(--r-lg); background: var(--raised); box-shadow: var(--shadow-float); }
+  .ref-toc-toggle[aria-expanded='true'] + .ref-toc-list { display: block; }
+  :root .ref .ref-toc-list > p { display: none; }
+  .ref-toc-list ol { box-shadow: none; }
+  .ref-toc-list button { border-radius: var(--r-sm); font-size: var(--text-md); }
+  .ref-section { scroll-margin-top: calc(var(--shell-header) + 52px - var(--s7)); padding-top: var(--s7); }
+  .ref-next { margin-top: var(--s7); }
+}
+@media (max-width: 600px) {
+  .ref { --gap: var(--s3); }
+  :root .ref .ref-lead { font-size: 1.125rem; }
+  .ref-body { font-size: var(--text-md); }
+  .ref-ways { gap: var(--s3); }
+  :root .ref .mode-selector { max-width: calc(100% + 2 * var(--s3)); overflow: auto hidden; scrollbar-width: none; }
+  .ref-lesson { width: 100%; }
+  .ref-def, .ref-terms > div { grid-template-columns: minmax(0, 1fr); }
+  .ref-figure, :root .ref .math-diagram, :root .ref .viz-container { padding: var(--s2); border-radius: var(--r-lg); }
+  .ref-figure figcaption { padding: 0 var(--s2) var(--s2); }
+  :root .ref :is(.callout-puzzle, .callout-tip, .callout-warning, .callout-notation, .callout-note, .callout-why), .ref-statement { padding: var(--s4); }
+  .ref-claim p:not(.ref-claim-text) { padding-inline: var(--s4); }
+  :root .ref .ref-claim-text { padding: var(--s3) var(--s4); }
+  :root .ref .ref-steps .step { padding-left: 44px; }
+  .ref-next { padding: var(--s5) var(--s4); }
+  .ref-next .btn { width: 100%; }
+  .ref-steps-nav { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+  .ref-steps-nav > span:empty { display: none; }
+  .ref-step[data-side='next'] { justify-content: space-between; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ref-fold summary .icon, .ref-toc-toggle .icon { transition: none; }
+}
