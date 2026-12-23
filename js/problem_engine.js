@@ -638,7 +638,7 @@ const ProblemEngine = (() => {
         latencyMs: getLatencyMs(sbId), hintUsed: false, conf: null, abandoned: false
       });
       GameState.recordWrongAnswer();
-      report(sbId, { correct: false, inline: true, target: btn, say: message });
+      report(sbId, { correct: false, target: btn, say: message });
       setTimeout(() => btn.classList.remove('wrong-step'), 800);
     }
 
@@ -663,6 +663,7 @@ const ProblemEngine = (() => {
     }
     byId(`${sbId}-correct`)?.classList.remove('show');
     byId(`${sbId}-incorrect`)?.classList.remove('show');
+    report(sbId, { step: true });
   }
 
   /* ============================================================
@@ -1715,6 +1716,7 @@ const PracticeStage = (() => {
     }
     if (result.correct === false && result.retry) card.retry = true;
     if (result.changed && card.retry) { card.retry = false; if (single) closeSheet(); }
+    if (result.step && single) closeSheet();
     if (!single) { track(); return; }
     if (result.repeat) { deck(); return; }
     if (result.correct !== undefined && !result.inline) openSheet(card);
@@ -1915,6 +1917,8 @@ const PracticeStage = (() => {
     if (quiet) return;
     animate(view.sheet, { y: [height + 24, 0] }, { spring: right ? 'pop' : 'settle' });
     announce(ui.speech(plain(say)));
+    /* The steps still to place stay where they are, under the finger. */
+    if (card.field === 'stepBuilder' && !right) return;
     const focus = card.el.querySelector('.option-btn.incorrect, .option-btn.correct, .fr-input, .fb-input.incorrect, .fb-input') || card.el;
     bringIntoView(focus);
   }
@@ -1978,6 +1982,7 @@ const PracticeStage = (() => {
     closeSheet();
     deck();
     const wrong = card.el.querySelector('input.incorrect') || openInputs(card)[0];
+    card.el.querySelectorAll('input.incorrect').forEach(input => input.classList.remove('incorrect'));
     if (wrong) { wrong.focus({ preventScroll: true }); if (wrong.select) wrong.select(); }
   }
 
@@ -2114,7 +2119,8 @@ const PracticeStage = (() => {
     view.area.hidden = true;
     view.foot.hidden = true;
     if (typeof root.scrollTo === 'function') root.scrollTo(0, 0);
-    present(view.done, { cheer: fact.first > 0, pose: fact.answered ? 'celebrate' : 'idle' });
+    /* The lid opens for work that came out right. A set of misses or skips gets a calm welcome back. */
+    present(view.done, { cheer: fact.first > 0, pose: cards.some(card => card.outcome === 'first' || card.outcome === 'later') ? 'celebrate' : 'idle' });
     announce(`${fact.first} of ${cards.length} right on the first try. ${rows.length ? `${rows.length} to revisit.` : ''}`);
   }
 

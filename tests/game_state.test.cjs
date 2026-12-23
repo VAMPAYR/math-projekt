@@ -170,6 +170,7 @@ test('streak parachute absorbs 1-day and 2-day misses quietly, resets on new mon
   // Base date in harness is 2026-10-07.
   const h = harness({ streakDays: 5, lastActiveDate: '2026-10-05', streakParachute: { month: '2026-10', remaining: 2, usedDates: [] } });
   // 2026-10-05 -> 2026-10-07 = 1 missed day (2026-10-06)
+  h.game.recordWrongAnswer();
   assert.equal(h.game.getStreakDays(), 6);
   let status = h.game.getStreakStatus();
   assert.equal(status.parachute.remaining, 1);
@@ -178,6 +179,7 @@ test('streak parachute absorbs 1-day and 2-day misses quietly, resets on new mon
   // Advance 2 days (1 missed day: 2026-10-08) -> uses last parachute
   h.advance(2 * DAY);
   h.game.init();
+  h.game.recordWrongAnswer();
   assert.equal(h.game.getStreakDays(), 7);
   status = h.game.getStreakStatus();
   assert.equal(status.parachute.remaining, 0);
@@ -186,17 +188,21 @@ test('streak parachute absorbs 1-day and 2-day misses quietly, resets on new mon
   // Advance 2 days again with 0 parachutes left -> resets neutrally to 1
   h.advance(2 * DAY);
   h.game.init();
+  assert.equal(h.game.getStreakDays(), 0);
+  h.game.recordWrongAnswer();
   assert.equal(h.game.getStreakDays(), 1);
   assert.equal(h.game.getStreakStatus().parachute.remaining, 0);
 
   // 2-day miss absorbed when 2 parachutes remain
   const twoMiss = harness({ streakDays: 4, lastActiveDate: '2026-10-04', streakParachute: { month: '2026-10', remaining: 2, usedDates: [] } });
+  twoMiss.game.recordWrongAnswer();
   assert.equal(twoMiss.game.getStreakDays(), 5);
   assert.equal(twoMiss.game.getStreakStatus().parachute.remaining, 0);
   assert.deepEqual(plain(twoMiss.game.getStreakStatus().parachute.usedDates), ['2026-10-05', '2026-10-06']);
 
   // 3+ missed days resets neutrally without burning parachutes
   const threeMiss = harness({ streakDays: 9, lastActiveDate: '2026-10-03', streakParachute: { month: '2026-10', remaining: 2, usedDates: [] } });
+  threeMiss.game.recordWrongAnswer();
   assert.equal(threeMiss.game.getStreakDays(), 1);
   assert.equal(threeMiss.game.getStreakStatus().parachute.remaining, 2);
   assert.deepEqual(plain(threeMiss.game.getStreakStatus().parachute.usedDates), []);
@@ -204,6 +210,7 @@ test('streak parachute absorbs 1-day and 2-day misses quietly, resets on new mon
   // New month resets parachute to 2 before evaluating a cross-month miss
   const rollover = harness({ streakDays: 10, lastActiveDate: '2026-09-30', streakParachute: { month: '2026-09', remaining: 0, usedDates: ['2026-09-04', '2026-09-10'] } });
   // On 2026-10-07, that's 6 missed days so streak resets to 1, while parachute rolls over cleanly to 2026-10 with 2 remaining
+  rollover.game.recordWrongAnswer();
   assert.equal(rollover.game.getStreakDays(), 1);
   assert.deepEqual(plain(rollover.game.getStreakStatus().parachute), { month: '2026-10', remaining: 2, usedDates: [] });
 
@@ -213,6 +220,7 @@ test('streak parachute absorbs 1-day and 2-day misses quietly, resets on new mon
   crossMonth.storage.set(KEY, JSON.stringify({ ...crossMonth.game.getState(), lastActiveDate: '2026-10-30', streakDays: 8 }));
   crossMonth.advance(2 * DAY); // 2026-11-01 (1 missed day: 2026-10-31)
   crossMonth.game.init();
+  crossMonth.game.recordWrongAnswer();
   assert.equal(crossMonth.game.getStreakDays(), 9);
   assert.deepEqual(plain(crossMonth.game.getStreakStatus().parachute), { month: '2026-11', remaining: 1, usedDates: ['2026-10-31'] });
 });
@@ -234,19 +242,45 @@ test('pauseStreak and resumeStreak preserve streak across multi-day pauses witho
   assert.equal(status.parachute.month, '2026-11');
   assert.equal(status.parachute.remaining, 2);
 
-  // Resume anchors lastActiveDate to today so streak stays intact without burning parachute
+  // Resume anchors lastActiveDate to yesterday: the streak stays intact without burning parachutes, and today can still count
   const resumed = h.game.resumeStreak();
   assert.equal(resumed.paused, false);
   assert.equal(resumed.days, 6);
-  assert.equal(resumed.lastActiveDate, '2026-11-06');
+  assert.equal(resumed.lastActiveDate, '2026-11-05');
   assert.equal(resumed.parachute.remaining, 2);
 
-  // Re-running init on the same day keeps streak 6; next day increments to 7
+  // Opening the site keeps the streak at 6; study today, and again tomorrow, adds a day each
   h.game.init();
   assert.equal(h.game.getStreakDays(), 6);
+  h.game.recordWrongAnswer();
+  assert.equal(h.game.getStreakDays(), 7);
   h.advance(DAY);
   h.game.init();
-  assert.equal(h.game.getStreakDays(), 7);
+  h.game.addXP(0, 'learn', 50);
+  assert.equal(h.game.getStreakDays(), 8);
+});
+
+test('a day counts through study, and opening the site only shows what a freeze would cover', () => {
+  const DAY = 86400000;
+  const fresh = harness();
+  assert.equal(fresh.game.getStreakDays(), 0);
+  assert.equal(fresh.game.getStreakStatus().lastActiveDate, null);
+  fresh.game.recordCorrectAnswer('easy', 'mcq', 'unique', 'a');
+  fresh.game.recordWrongAnswer();
+  assert.equal(fresh.game.getStreakDays(), 1);
+
+  fresh.advance(2 * DAY);
+  fresh.game.init();
+  const seen = fresh.game.getStreakStatus();
+  assert.equal(seen.days, 1);
+  assert.equal(seen.parachute.remaining, 1);
+  assert.deepEqual(plain(seen.parachute.usedDates), ['2026-10-08']);
+  /* Looking books nothing. */
+  assert.equal(fresh.game.getState().streakParachute.remaining, 2);
+
+  fresh.advance(2 * DAY);
+  assert.equal(fresh.game.getStreakDays(), 0);
+  assert.equal(fresh.game.getStreakStatus().parachute.remaining, 2);
 });
 
 test('malformed streakParachute, conceptualFeats, and invalid lastActiveDate normalize safely', () => {
@@ -267,7 +301,9 @@ test('malformed streakParachute, conceptualFeats, and invalid lastActiveDate nor
       transferBridges: -1
     }
   });
-  // Future date falls back neutrally to 1 and today
+  // A future date counts as no streak, and study starts a new one today
+  assert.equal(h.game.getStreakDays(), 0);
+  h.game.recordWrongAnswer();
   assert.equal(h.game.getStreakDays(), 1);
   assert.equal(h.game.getStreakStatus().lastActiveDate, '2026-10-07');
   assert.equal(h.game.getStreakStatus().paused, false);

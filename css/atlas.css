@@ -122,6 +122,8 @@
 .glo-letters button:disabled { color: var(--line-strong); cursor: default; }
 .glo-count { padding-top: var(--s4); color: var(--ink-3); font-size: var(--text-sm); }
 .glo-count:empty { display: none; }
+.glo-none { display: flex; flex-wrap: wrap; gap: var(--s3); padding-block: var(--s2) var(--s6); }
+.glo-none p { flex: 1 0 100%; color: var(--ink-2); }
 .glo-letter { padding: var(--s6) 0 var(--s2); scroll-margin-top: calc(var(--shell-header) + 116px); outline: none; font-size: var(--text-xl); }
 .glo-row { border-top: var(--line-w) solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 62px; }
 .glo-row > summary { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) 24px; gap: var(--s5); font-weight: 400; }

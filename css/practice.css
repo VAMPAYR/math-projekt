@@ -263,7 +263,7 @@
 :root .solution-feedback .pr-say h4 { color: var(--ink); }
 .pr-reveal { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; }
 /* On the stage the tray carries the result, so the card shows only what belongs beside the work. */
-:root .pr[data-mode='one'] .exercise-card:not(.step-builder-card) .exercise-feedback:not(.solution-feedback) { display: none; }
+:root .pr[data-mode='one'] .exercise-card .exercise-feedback:not(.solution-feedback) { display: none; }
 :root .pr[data-mode='one'] .exercise-card .correct-feedback { display: none; }
 
 /* ---------- Action bar ---------- */

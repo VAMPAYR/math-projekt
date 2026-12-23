@@ -1046,6 +1046,16 @@ const MathEngine = (() => {
     return 8;
   }
 
+  /* An authored lesson arrives in its own file, and only then is its length known. Loading it here also lets the lesson open at once. */
+  const minutesOf = (mod, topic) => `<span data-minutes="${mod.id}::${topic.id}">${lessonMinutes(mod, topic)} min</span>`;
+  function settleMinutes(host, mod, topic) {
+    if (!host || !window.LessonLibrary || typeof LessonLibrary.load !== 'function') return;
+    Promise.resolve(LessonLibrary.load(mod.id)).then(loaded => {
+      const el = loaded && host.querySelector?.(`[data-minutes="${mod.id}::${topic.id}"]`);
+      if (el) el.textContent = `${lessonMinutes(mod, topic)} min`;
+    }, () => {});
+  }
+
   /* The single answer to "what next": the lesson in progress, then the one after it, then the chosen start. */
   function getContinue() {
     const flat = modules.flatMap(mod => mod.topics.map(topic => ({ mod, topic })));
@@ -1093,7 +1103,7 @@ const MathEngine = (() => {
       <span class="plan-icon">${icon(id)}</span><span class="plan-text"><strong>${title}</strong><span>${detail}</span></span><span class="plan-time">${time}</span></button></li>`;
     const rows = [];
     if (next) {
-      rows.push(row('play', 'One lesson', next.topic.title, `${lessonMinutes(next.mod, next.topic)} min`,
+      rows.push(row('play', 'One lesson', next.topic.title, minutesOf(next.mod, next.topic),
         `onclick="MathEngine.navigateTo('${escJsArg(next.mod.id)}','${escJsArg(next.topic.id)}')"`));
     }
     rows.push(row('review', 'Review', due ? `${plural(due, 'problem')} due` : 'Nothing due. Problems return here after you practice.', due ? `${Math.max(1, Math.round(Math.min(due, 15) * 0.6))} min` : '', 'onclick="MathEngine.showReviewSession()"'));
@@ -1274,6 +1284,7 @@ const MathEngine = (() => {
     </div>`;
     disposeVisualizations();
     content.innerHTML = html;
+    if (next) settleMinutes(content, next.mod, next.topic);
     resetMathFlags();
     renderAllMath();
   }
@@ -1425,7 +1436,7 @@ const MathEngine = (() => {
     el.innerHTML = `<div class="sheet-head"><h3 id="topic-card-title">${topic.title}</h3>
         <button type="button" class="icon-btn" data-close aria-label="Close">${icon('close')}</button></div>
       <p>${topic.description || ''}</p>
-      <ul class="topic-facts"><li>${icon('clock')}${lessonMinutes(mod, topic)} min</li><li>${icon('target')}Mastery ${mastery}%</li>${done[index] ? `<li>${icon('check')}Completed</li>` : ''}</ul>
+      <ul class="topic-facts"><li>${icon('clock')}${minutesOf(mod, topic)}</li><li>${icon('target')}Mastery ${mastery}%</li>${done[index] ? `<li>${icon('check')}Completed</li>` : ''}</ul>
       <a class="btn btn-primary" href="#/learn/${mod.id}/${topic.id}">${label}</a>
       <div class="topic-card-more"><a class="btn" href="#/reference/${mod.id}/${topic.id}">${icon('reference')}Reference</a><a class="btn" href="#/practice/${mod.id}/${topic.id}">${icon('practice')}Practice</a></div>`;
     el.addEventListener('click', event => { if (event.target.closest('[data-close]')) closeTopicCard({ refocus: true }); });
@@ -1434,6 +1445,7 @@ const MathEngine = (() => {
     stop.appendChild(el);
     button.setAttribute('aria-expanded', 'true');
     topicCard = { el, button };
+    settleMinutes(el, mod, topic);
     renderAllMath();
     /* Keep the card inside the map: it hangs below the platform and shifts sideways at the edges. */
     const host = courseView.map.getBoundingClientRect();
@@ -1441,8 +1453,12 @@ const MathEngine = (() => {
     const shift = Math.min(0, host.right - box.right) || Math.max(0, host.left - box.left);
     el.style.setProperty('--shift', `${Math.round(shift)}px`);
     el.querySelector('.btn-primary').focus({ preventScroll: true });
-    const bottom = el.getBoundingClientRect().bottom;
-    if (bottom > window.innerHeight - 16) window.scrollBy({ top: bottom - window.innerHeight + 24, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    const { top, bottom } = el.getBoundingClientRect();
+    if ((window.innerWidth || 0) < 768) {
+      /* On a phone the card is a sheet at the bottom edge, so the chosen platform moves above it. */
+      const hidden = button.getBoundingClientRect().bottom - top + 12;
+      if (hidden > 0) window.scrollBy({ top: hidden, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    } else if (bottom > window.innerHeight - 16) window.scrollBy({ top: bottom - window.innerHeight + 24, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
   /* ============================================================
@@ -1747,7 +1763,7 @@ const MathEngine = (() => {
     disposeVisualizations();
     content.innerHTML = `<div class="pr" data-hue="${hueOf(problems[0].moduleId)}">
       <header class="pr-head"><h2 class="pr-title">Daily challenge</h2>
-        <p class="pr-intro">${problems.length} problems from across the curriculum. Solve them all for a one-time bonus.</p></header>
+        <p class="pr-intro">${problems.length} problems from every part of the curriculum, so some will be new to you. Skip any you like. Solving all ${problems.length} earns a one-time bonus.</p></header>
       <div class="pr-cards" id="daily-problems">${cards}</div>
       <div class="exercise-feedback correct-feedback pr-closing" id="dc-complete"><span class="pr-mark" aria-hidden="true">${ProblemEngine.ui.ICONS.check}</span>
         <div class="pr-say"><h4>Daily challenge complete</h4><p id="dc-complete-text"></p></div></div>
@@ -3521,6 +3537,7 @@ const MathEngine = (() => {
     if (region) region.textContent = String(message).replace(/<[^>]*>/g, '');
   }
 
+  let toastCount = 0;
   function showToast(message) {
     announce(message);
     let toast = document.getElementById('toast');
@@ -3532,7 +3549,9 @@ const MathEngine = (() => {
     }
     toast.innerHTML = message;
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
+    /* A newer message keeps its full time. */
+    const mine = ++toastCount;
+    setTimeout(() => { if (mine === toastCount) toast.classList.remove('show'); }, 3000);
   }
 
   /* ============================================================
@@ -3632,6 +3651,7 @@ const MathEngine = (() => {
     const list = content.querySelector?.('.glo-list');
     if (!list) return;
     list.addEventListener('toggle', event => { if (event.target.open) openGlossaryEntry(event.target); }, true);
+    list.addEventListener('click', event => { const reset = event.target.closest('[data-reset]'); if (reset) resetGlossary(reset.dataset.reset); });
     content.querySelector('.glo-letters').addEventListener('click', event => { if (event.target.dataset.letter) jumpToLetter(event.target.dataset.letter); });
     content.querySelector('.glo-search').addEventListener('keydown', event => {
       if (event.key !== 'Enter') return;
@@ -3705,7 +3725,18 @@ const MathEngine = (() => {
     view.content.querySelector('.glo-letters').hidden = !!query;
     view.content.querySelector('.glo-letters').innerHTML = [...new Set(view.index.map(letterOf))].map(letter => `<button type="button" data-letter="${letter}"${letters.has(letter) ? '' : ' disabled'}>${letter}</button>`).join('');
     const count = document.getElementById('glossary-count');
-    count.textContent = view.rows.length ? (query || scope !== 'all' ? `${view.rows.length} ${view.rows.length === 1 ? 'entry' : 'entries'}` : '') : 'No entry matches. Try a shorter word, or choose all courses.';
+    count.textContent = view.rows.length ? (query || scope !== 'all' ? `${view.rows.length} ${view.rows.length === 1 ? 'entry' : 'entries'}` : '') : 'No entry matches.';
+    if (view.rows.length) return;
+    list.innerHTML = `<div class="glo-none"><p>${query ? 'Try a shorter word or another spelling.' : 'This course has no entries yet.'}</p>
+      ${scope !== 'all' ? '<button type="button" class="btn" data-reset="course">Search all courses</button>' : ''}${query ? '<button type="button" class="btn" data-reset="query">Clear the search</button>' : ''}</div>`;
+  }
+
+  function resetGlossary(what) {
+    const search = document.getElementById('glossary-search');
+    if (what === 'course') document.getElementById('glossary-filter').value = 'all';
+    else search.value = '';
+    filterGlossary();
+    search.focus({ preventScroll: true });
   }
 
   function jumpToLetter(letter) {
@@ -3771,7 +3802,7 @@ const MathEngine = (() => {
     if (!first) { content.innerHTML = html; resetMathFlags(); renderAllMath(); return; }
     content.innerHTML = `<div class="pr">
       <header class="pr-head"><h2 class="pr-title">Quick session</h2>
-        <p class="pr-intro">${QUICK_LENGTH} short problems from topics you have open. Stop whenever you like.</p></header>
+        <p class="pr-intro">${QUICK_LENGTH} short problems on mixed topics. Some may be new to you. Skip any, and stop whenever you like.</p></header>
       <div class="pr-cards">${first}</div>
     </div>`;
     renderAllMath();
@@ -3791,8 +3822,8 @@ const MathEngine = (() => {
       describe: () => {
         summary = summary || EngagementEngine.stopQuickSession();
         return {
-          title: 'Quick session finished',
-          stats: [['Correct', `${summary.correctCount} of ${summary.atomsCompleted}`]],
+          title: summary.atomsCompleted ? 'Quick session finished' : 'Nothing checked yet',
+          stats: summary.atomsCompleted ? [['Correct', `${summary.correctCount} of ${summary.atomsCompleted}`]] : [['Checked', `0 of ${QUICK_LENGTH}`]],
           exits: [{ label: 'Back to home', href: '#/' }, { label: 'Five more', call: 'MathEngine.showQuickSession()' }]
         };
       }

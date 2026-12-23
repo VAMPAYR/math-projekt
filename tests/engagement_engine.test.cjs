@@ -159,6 +159,18 @@ test('ZERO LDW invariant: evaluateBonus never rewards, praises, or unlocks for w
   assert.deepEqual(h.eng.getData().discoveryBadges, {});
 });
 
+test('a bonus is paid when GameState is a top-level const, as in the browser', () => {
+  const paid = [];
+  const context = vm.createContext({ console, paid, localStorage: { getItem: () => null, setItem() {} } });
+  context.window = context;
+  vm.runInContext('const GameState = { addXP: (...args) => { paid.push(args); }, recordConceptualFeat() {}, unlockBadge() {} };', context);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/engagement_engine.js'), 'utf8'), context);
+  assert.equal(vm.runInContext('window.GameState', context), undefined);
+  const result = vm.runInContext("(typeof EngagementEngine === 'undefined' ? window.EngagementEngine : EngagementEngine).evaluateBonus({ moduleId: 'a', topicId: 'b', field: 'freeResponse', difficulty: 'hard', correct: true, hintUsed: false })", context);
+  assert.equal(result.xpBonus, 25);
+  assert.deepEqual(JSON.parse(JSON.stringify(paid)), [[0, 'practice', 25]]);
+});
+
 test('evaluateBonus awards honest synthesis bonuses only on genuine correct answers', () => {
   const feats = { hardSolved: 0, errorRecoveries: 0, strategyStreak: 0, calibratedPass: false };
   const xpCalls = [];

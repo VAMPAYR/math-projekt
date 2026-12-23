@@ -112,7 +112,11 @@ h1:focus, h2:focus, main:focus, #content-inner:focus { outline: none; }
   transition: opacity var(--t-mid) var(--ease-out), transform var(--t-mid) var(--ease-out);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-@media (max-width: 767px) { .toast { bottom: calc(80px + env(safe-area-inset-bottom)); } }
+@media (max-width: 767px) {
+  .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  /* A dialog keeps its buttons at the bottom edge, so the message moves to the top. */
+  body.is-locked .toast { top: calc(var(--s4) + env(safe-area-inset-top)); bottom: auto; }
+}
 
 /* ============================================================
    ILLUSTRATIONS (js/ui/iso_art.js, js/ui/brand.js)

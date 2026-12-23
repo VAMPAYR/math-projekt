@@ -1069,7 +1069,9 @@
     track.setAttribute('aria-valuenow', String(Math.round(pct)));
     track.setAttribute('aria-valuetext', `Card ${Math.min(view.session.index + 1, view.session.total)} of ${view.session.total}`);
     const seconds = view.session.secondsLeft();
-    view.el.querySelector('.lr-time').textContent = seconds < 60 ? 'Under 1 min left' : `${Math.round(seconds / 60)} min left`;
+    /* An untouched lesson shows the length that Home and the course page promised. */
+    const fresh = view.session.index === 0 && !view.session.isDone();
+    view.el.querySelector('.lr-time').textContent = fresh ? `${view.session.spec.minutes} min left` : seconds < 60 ? 'Under 1 min left' : `${Math.min(view.session.spec.minutes, Math.round(seconds / 60))} min left`;
     const from = view.progress;
     view.progress = pct;
     const paint = v => fill.style.setProperty('--fill', `${v}%`);
@@ -1111,6 +1113,18 @@
     if (box.bottom > bottom) by = box.bottom - bottom;
     if (box.top - by < top) by = box.top - top;
     if (Math.abs(by) > 2) scroll.scrollBy({ top: by, behavior: reduced() ? 'auto' : 'smooth' });
+  }
+
+  /* The tray, a hint, or a new step changes the room around the card. The card travels to its new place. */
+  function recenter(change) {
+    const el = view && view.wrap;
+    if (!el || reduced() || typeof el.getBoundingClientRect !== 'function') { change(); return; }
+    const before = el.getBoundingClientRect().top;
+    change();
+    if (!view || view.wrap !== el) return;
+    el.style.transform = '';
+    const by = before - el.getBoundingClientRect().top;
+    if (Math.abs(by) > 1) animate(el, { y: [by, 0] }, { spring: 'glide' });
   }
 
   /* ============================================================
@@ -1222,7 +1236,7 @@
     if (!view || view.goalReached || view.session.isDone() || view.phase !== 'answer') return;
     view.goalReached = true;
     const mine = view.stage;
-    wait(350).then(() => { if (view && view.stage === mine && view.phase === 'answer') check(); });
+    wait(350).then(() => { if (view && view.stage === mine && view.phase === 'answer') recenter(() => check()); });
   }
 
   function keepFigure() {
@@ -1243,10 +1257,12 @@
     const card = session.card;
     const state = session.state;
     const old = view.stage;
+    const oldTop = old ? old.getBoundingClientRect().top : 0;
     keepFigure();
     closeSheet();
     if (old) {
       view.note.remove();
+      view.wrap.style.transform = '';
       old.classList.add('is-leaving');
       old.inert = true;
       animate(old, { x: [0, -40 * direction], opacity: [1, 0] }, { duration: 170 }).finished.then(() => old.remove());
@@ -1297,11 +1313,16 @@
       setTimeout(() => late.disconnect(), 2500);
     }
 
+    /* The old card leaves from where it was, although the new one may sit higher or lower. */
+    if (old && old.isConnected) old.style.top = `${oldTop - view.wrap.getBoundingClientRect().top}px`;
+
     const parts = [...view.stage.querySelectorAll('.lr-figure, .lr-title, .lr-note, .lr-content > *, .lr-more, .lr-question, .lr-opt, .lr-number, .lr-row, .lr-slots, .lr-est, .lr-goal')];
     if (direction > 0 || !old) stagger(parts.slice(0, 14), { y: [16, 0], opacity: [0, 1] }, { spring: 'glide', gap: 38, delay: old ? 60 : 0 });
     animate(view.stage, { x: [old ? 44 * direction : 0, 0], opacity: [0, 1] }, { spring: 'glide' });
+    /* A figure stands before the title. Focus starts at the card then, so that Tab reaches the figure first. */
     const title = view.stage.querySelector('.lr-title');
-    title.focus({ preventScroll: true });
+    if (view.figure) { view.stage.tabIndex = -1; view.stage.setAttribute('aria-label', speech(card.title || card.question || '')); }
+    (view.figure ? view.stage : title).focus({ preventScroll: true });
     announce(`Card ${session.index + 1} of ${session.total}.`);
   }
 
@@ -1374,7 +1395,7 @@
       ${why ? `<details class="lr-why"><summary>Why</summary><div class="lr-why-body">${tex(paragraph(why))}</div></details>` : ''}</div>
       ${xp ? `<span class="lr-xp">+${xp} XP</span>` : ''}</div>`;
     const details = view.sheet.querySelector('.lr-why');
-    if (details) details.addEventListener('toggle', () => { measure(); if (details.open) animate(details.querySelector('.lr-why-body'), { y: [-8, 0], opacity: [0, 1] }, { spring: 'glide' }); });
+    if (details) details.addEventListener('toggle', () => { if (!view) return; recenter(measure); if (details.open) animate(details.querySelector('.lr-why-body'), { y: [-8, 0], opacity: [0, 1] }, { spring: 'glide' }); });
     measure();
     animate(view.sheet, { y: [view.sheet.offsetHeight + 24, 0] }, { spring: tone === 'right' ? 'pop' : 'settle' });
     announce(`${title}. ${speech(message || '')}`);
@@ -1407,6 +1428,10 @@
   /* ---------- Actions ---------- */
   function primary() {
     if (!view) return;
+    if (view.phase === 'done') advance();
+    else recenter(forward);
+  }
+  function forward() {
     const { session, phase } = view;
     if (phase === 'answer') {
       if (!view.control.ready()) return;
@@ -1427,7 +1452,6 @@
     } else if (phase === 'walk') walkOn();
     else if (phase === 'steps') nextStep();
     else if (phase === 'claim') breakClaim();
-    else if (phase === 'done') advance();
   }
 
   function check(conf) {
@@ -1595,8 +1619,11 @@
     const at = siblings.findIndex(t => t.id === session.topicId);
     const after = siblings[at + 1] ? { moduleId: mod.id, topicId: siblings[at + 1].id, title: siblings[at + 1].title } : null;
     const fresh = x => x && !getStatus(x.moduleId, x.topicId).completed;
-    const pick = [lead, after].find(fresh) || lead || after;
-    return pick ? Object.assign({ question: pick === lead ? hang.question : '' }, pick) : null;
+    /* The course order decides, as it does on Home. The question may point further ahead, and then it says where. */
+    const pick = [after, lead].find(fresh) || after || lead;
+    if (!pick) return null;
+    const same = lead && pick.moduleId === lead.moduleId && pick.topicId === lead.topicId;
+    return Object.assign({ question: same || fresh(lead) ? hang.question : '', later: same || !lead ? '' : lead.title }, pick);
   }
 
   /* One block per question: tall with a marigold lid for a first try, lower for a later one. */
@@ -1646,7 +1673,7 @@
       </dl>
       <p class="lr-fine">Guesses are not counted.${hints}</p>
       ${weak ? `<section class="lr-weak"><div><h3>One to revisit</h3><p>${/\$/.test(weakName) && weakName.length > 90 ? tex(weakName) : tex(name(weakName))}</p></div><button type="button" class="btn" data-act="revisit" data-to="${weak.index}">See it again</button></section>` : ''}
-      ${next && next.question ? `<p class="lr-carry">${tex(next.question)}</p>` : ''}`;
+      ${next && next.question ? `<p class="lr-carry">${tex(next.question)}${next.later ? ` <span>That question comes up in ${tex(next.later)}.</span>` : ''}</p>` : ''}`;
     old.remove();
     view.stage = el;
     view.wrap.appendChild(el);
@@ -1697,8 +1724,8 @@
     else if (name === 'tutor') call(root.Tutor, typeof root.Tutor.toggle === 'function' ? 'toggle' : 'open');
     else if (name === 'back') goBack();
     else if (name === 'primary') primary();
-    else if (name === 'hint') openHint();
-    else if (name === 'show') showWhy();
+    else if (name === 'hint') recenter(() => openHint());
+    else if (name === 'show') recenter(showWhy);
     else if (name === 'restart') { session.restart(); view.note.remove(); showCard(-1); }
     else if (name === 'revisit') { const to = Number(target.dataset.to); delete view.el.dataset.view; restoreRun(to); }
     else if (name === 'next') { const n = view.nextLesson; const engine = dep.engine(); if (engine && engine.navigateTo) engine.navigateTo(n.moduleId, n.topicId); else open({ ...n, container: view.options.container }); }
@@ -1729,7 +1756,7 @@
       const conf = call(engagement, 'getConfidence', id);
       call(engagement, 'clearConfidence', id);
       view.asked = true;
-      check(Number.isInteger(conf) ? conf : level);
+      recenter(() => check(Number.isInteger(conf) ? conf : level));
       return;
     }
     const button = event.target.closest('[data-act]');
@@ -1750,7 +1777,7 @@
     if (!view.session || view.phase === 'finished') return;
     /* A held Enter would run through the cards. */
     if (key === 'Enter' && event.repeat) { event.preventDefault(); return; }
-    if (key === 'Enter' && !native && !slides) { take(primary); return; }
+    if (key === 'Enter' && !native && (!slides || (t.closest && t.closest('.lr-est')))) { take(primary); return; }
     if (view.phase === 'confidence' && /^[1-4]$/.test(key)) { take(() => view.bar.querySelector(`[data-sure="${Number(key) - 1}"]`).click()); return; }
     if (typing || slides) return;
     if (view.phase === 'answer' && view.control && view.control.focus && /^[\d.\-]$/.test(key)) { view.control.focus(); return; }

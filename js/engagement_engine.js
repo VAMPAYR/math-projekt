@@ -73,6 +73,11 @@ const EngagementEngine = (() => {
     return globalThis;
   }
 
+  /* In the browser GameState is a top-level const, so it is not a property of window. */
+  function getGameState() {
+    return getRoot().GameState || (typeof GameState !== 'undefined' ? GameState : null);
+  }
+
   function isPlainObject(value) {
     return !!value && typeof value === 'object' && !Array.isArray(value);
   }
@@ -392,7 +397,7 @@ const EngagementEngine = (() => {
     }
 
     const root = getRoot();
-    const gs = root.GameState || null;
+    const gs = getGameState();
     const review = root.ReviewEngine || null;
 
     const isHardNoHint = input.difficulty === 'hard' && !input.hintUsed;
@@ -422,7 +427,7 @@ const EngagementEngine = (() => {
     if (isHardNoHint) {
       xpBonus = 25;
       reason = 'hard_no_hint';
-      message = 'Solved a hard problem without hints (+25 synthesis XP).';
+      message = 'Hard problem, no hint: +25 XP';
       badge = tryUnlockDiscoveryBadge(
         gs,
         'quiet_breakthrough',
@@ -432,7 +437,7 @@ const EngagementEngine = (() => {
     } else if (isRecovery) {
       xpBonus = 20;
       reason = 'recovery';
-      message = 'Corrected a previous miss (+20 synthesis XP).';
+      message = 'Solved after an earlier miss: +20 XP';
       badge = tryUnlockDiscoveryBadge(
         gs,
         'comeback_proof',
@@ -442,7 +447,7 @@ const EngagementEngine = (() => {
     } else if (isCrossBranch) {
       xpBonus = 15;
       reason = 'cross_branch';
-      message = 'Transferred across modules (+15 synthesis XP).';
+      message = 'Linked two courses: +15 XP';
       badge = tryUnlockDiscoveryBadge(
         gs,
         'bridge_builder',
@@ -917,7 +922,7 @@ const EngagementEngine = (() => {
       root.ReviewEngine.recordAttempt(payload);
     }
 
-    const gs = root.GameState;
+    const gs = getGameState();
     if (gs) {
       if (correct && typeof gs.recordCorrectAnswer === 'function') {
         const typeByKind = item.kind === 'qc' ? 'quantComparison'
