@@ -1499,12 +1499,23 @@ const MathEngine = (() => {
   /* ============================================================
      HELP
      ============================================================ */
+  /* How to study with the site. The first visit shows it before the first lesson, and Help keeps it. */
+  const STUDY_STEPS = [
+    ['Guess first', 'Before you move a figure, say what you expect. Then move it and compare.'],
+    ['Stop, then press Check', 'The figure does not tell you when it is right. Decide that yourself.'],
+    ['Say why it worked', 'Put the reason in one sentence before you continue. A question about the same idea follows soon.'],
+    ['Come back to it', 'Read the reference page for the full explanation, then solve practice problems. Review brings them back on later days.']
+  ];
+  const studySteps = () => `<ol class="study-steps">${STUDY_STEPS.map(([title, text]) => `<li><strong>${title}</strong><span>${text}</span></li>`).join('')}</ol>`;
+
   function showHelp() {
     openSheet({
       id: 'help-sheet',
       label: 'help-title',
       cls: 'help',
       html: `${sheetHead('help-title', 'How this site works')}
+        <h3>Get the most from a lesson</h3>
+        ${studySteps()}
         <h3>Lessons</h3>
         <p>A lesson is a short stack of cards. You move a figure, predict what happens, and then see why. A wrong answer costs nothing: you get a hint and another try. You can stop at any card and return to the same place.</p>
         <h3>Reference pages</h3>
@@ -1591,9 +1602,11 @@ const MathEngine = (() => {
       o.minutes = value;
       o.start = placeLearner(o.goal, o.answers);
       saveProfile({ seen: true, goal: o.goal.id, minutes: o.minutes, start: o.start, last: null });
-      o.step = 'done';
-    } else if (action === 'back') {
-      if (o.step === 'minutes') { o.step = 'place'; o.answers = []; }
+      o.step = 'guide';
+    } else if (action === 'ready') o.step = 'done';
+    else if (action === 'back') {
+      if (o.step === 'guide') o.step = 'minutes';
+      else if (o.step === 'minutes') { o.step = 'place'; o.answers = []; }
       else if (o.step === 'place' && o.answers.length) o.answers.pop();
       else o.step = 'goal';
     } else if (action === 'home') { closeSheet(); goHome(); return; }
@@ -1604,7 +1617,7 @@ const MathEngine = (() => {
     const body = document.querySelector('.onb-body');
     if (!body || !onboarding) return;
     const { step, goal, answers } = onboarding;
-    const at = { goal: 1, place: 2, minutes: 3, done: 3 }[step];
+    const at = { goal: 1, place: 2, minutes: 3, guide: 4, done: 4 }[step];
     const go = (action, value) => `onclick="MathEngine.onboardingStep('${action}'${value === undefined ? '' : `, ${typeof value === 'number' ? value : `'${value}'`}`})"`;
     let main = '';
     if (step === 'goal') {
@@ -1620,6 +1633,10 @@ const MathEngine = (() => {
     } else if (step === 'minutes') {
       main = `<div class="onb-lead"><div class="onb-lid"></div><div><h2 id="onb-title">How long on a typical day?</h2><p>Short and regular works well. Missing a day is fine.</p></div></div>
         <div class="onb-minutes">${MINUTES.map(([m, text]) => `<button type="button" class="btn onb-minute" ${go('minutes', m)}><strong>${m} min</strong><span>${text}</span></button>`).join('')}</div>`;
+    } else if (step === 'guide') {
+      main = `<div class="onb-lead"><div class="onb-lid"></div><div><h2 id="onb-title">Get the most from a lesson</h2><p>Four habits make the difference. Help in the menu shows them again.</p></div></div>
+        ${studySteps()}
+        <div class="sheet-foot"><button type="button" class="btn btn-primary btn-lg" ${go('ready')}>Show my first lesson${icon('arrow')}</button></div>`;
     } else {
       const { mod, topic } = findTopic(onboarding.start.moduleId, onboarding.start.topicId);
       main = `<div class="onb-start" data-hue="${hueOf(mod.id)}"><div class="onb-start-art">${art('module', mod.id, { animate: true })}</div>
@@ -1628,7 +1645,7 @@ const MathEngine = (() => {
         <button type="button" class="btn btn-ghost" ${go('home')}>Look around first</button></div></div>`;
     }
     body.innerHTML = `<div class="onb-top">${step === 'goal' || step === 'done' ? '<span></span>' : `<button type="button" class="icon-btn onb-back" ${go('back')} aria-label="Back">${icon('arrow')}</button>`}
-        <p class="onb-steps" aria-label="Step ${at} of 3">${[1, 2, 3].map(i => `<span${i <= at ? ' class="is-on"' : ''}></span>`).join('')}</p>
+        <p class="onb-steps" aria-label="Step ${at} of 4">${[1, 2, 3, 4].map(i => `<span${i <= at ? ' class="is-on"' : ''}></span>`).join('')}</p>
         ${step === 'done' ? '<span></span>' : '<button type="button" class="btn btn-ghost onb-skip" onclick="MathEngine.closeSheet()">Skip</button>'}</div>${main}`;
     const seat = body.querySelector('.onb-lid');
     if (seat && window.Brand && typeof Brand.lidSvg === 'function') seat.innerHTML = Brand.lidSvg(step === 'place' ? 'thinking' : 'idle', { size: 96 });

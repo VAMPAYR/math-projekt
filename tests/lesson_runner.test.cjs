@@ -19,6 +19,7 @@ function load({ storage = {}, complete = false } = {}) {
     localStorage: { getItem: k => (k in storage ? storage[k] : null), setItem: (k, v) => { storage[k] = String(v); } },
     GameState: {
       recordCorrectAnswer: (...args) => { calls.push(['right', ...args]); return { xpGained: 10, streak: 1 }; },
+      recordFigureTask: (...args) => { calls.push(['figure', ...args]); return { xpGained: 3, streak: 0 }; },
       recordWrongAnswer: log('wrong'),
       addXP: (amount, source, flat) => { calls.push(['xp', amount, source, flat]); return amount + flat; }
     },
@@ -123,6 +124,21 @@ test('a perfect run pays each question once, marks the topic once, and leaves gu
   assert.deepEqual(env.named('xp'), [['xp', 0, 'learn', 30]]);
   assert.deepEqual(env.named('complete'), [['complete', 'm', 't']]);
   assert.equal(summary.earned, 50);
+});
+
+test('a figure task counts only on Check, pays little, and says nothing about mastery', () => {
+  const figure = { type: 'check', id: 'turn', title: 'Turn', figure: { widget: 'x' }, answer: { kind: 'manipulate', goal: { state: 'n', is: 1 }, prompt: 'Turn it.' }, reveal: 'Turned.' };
+  const run = turn => {
+    const env = load();
+    const summary = play(start(env, { spec: { objective: 'Turn.', cards: [figure, card.number, card.recap] } }), { turn, number: ['12'] });
+    assert.equal(env.named('right').length, 1, 'only the number feeds mastery and the streak');
+    assert.equal(env.named('wrong').length, 0, 'a missed figure keeps the streak');
+    assert.equal(env.named('telemetry').length, 1, 'only the number counts as evidence');
+    return { paid: env.named('figure').length, earned: summary.earned };
+  };
+  assert.deepEqual(run([{ reached: true }]), { paid: 1, earned: 43 });
+  assert.deepEqual(run([{ reached: false }, { reached: true }]), { paid: 0, earned: 40 });
+  assert.doesNotMatch(read('js/lesson_runner.js'), /onGoal/, 'the figure must not finish a card by itself');
 });
 
 test('replays and restarts pay nothing', () => {

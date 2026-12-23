@@ -375,7 +375,7 @@
         type: 'check', id: 'mirror',
         title: 'Stop at the mirror image',
         body: S`In this box the gap is $1.64$, with $\hbar = 1$. The density starts on the right. Run time, then pause.`,
-        figure: { widget: 'quantum.well', params: { L: 3, n: 1, state: 'two', t: 0 }, controls: ['t'], readout: true },
+        figure: { widget: 'quantum.well', params: { L: 3, n: 1, state: 'two', t: 0 }, controls: ['t', { type: 'slider', key: 't', label: 'Time' }], readout: true },
         answer: {
           kind: 'manipulate', goal: { all: [{ state: 'beat', near: 1.645, tolerance: 0.02 }, { state: 't', between: [1.55, 2.3] }] },
           prompt: 'Stop when the density is the mirror image of its start.', solution: { t: 1.9 }
@@ -1331,7 +1331,7 @@
         type: 'discover', id: 'swing',
         title: 'Make it swing',
         body: S`The density of a single level never moves. This superposition of many levels, a coherent state, does. Let it swing, then pause.`,
-        figure: { widget: 'quantum.oscillator', params: { mode: 'coherent', x0: 2, t: 0 }, controls: ['t'], readout: false },
+        figure: { widget: 'quantum.oscillator', params: { mode: 'coherent', x0: 2, t: 0 }, controls: ['t', { type: 'slider', key: 't', label: 'Time' }], readout: false },
         answer: { kind: 'manipulate', goal: { state: 't', between: [0.42, 0.58] }, prompt: 'Stop the packet on the far side.', solution: { t: 0.5 } },
         reveal: S`The center follows $x_0\cos\omega t$, just like a classical mass, and the width stays fixed.`
       },

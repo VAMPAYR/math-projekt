@@ -75,7 +75,7 @@
         type: 'discover', id: 'gas',
         title: 'Watch a gas collide',
         body: S`Hard discs collide with perfect bounces. Keep an eye on the mean square speed.`,
-        figure: { widget: 'stat.gas-relax', params: { start: 'one' }, controls: ['t'] },
+        figure: { widget: 'stat.gas-relax', params: { start: 'one' }, controls: ['t', { type: 'slider', key: 't', label: 'Time' }] },
         answer: { kind: 'manipulate', goal: { named: 'half' }, prompt: 'Stop after between 110 and 130 collisions.' },
         reveal: S`Each disc has changed its speed about twice. The mean square speed did not move, because each collision keeps the sum of the two squares.`
       },
@@ -234,7 +234,7 @@
         type: 'discover', id: 'uphill',
         title: 'Catch it going up',
         body: S`The theorem concerns a very large dilute gas. This box holds only $120$ discs.`,
-        figure: { widget: 'stat.gas-relax', params: { start: 'one' }, controls: ['t'] },
+        figure: { widget: 'stat.gas-relax', params: { start: 'one' }, controls: ['t', { type: 'slider', key: 't', label: 'Time' }] },
         answer: { kind: 'manipulate', goal: { named: 'uphill' }, prompt: S`In the second half of the run, stop where $H$ has just risen.` },
         reveal: S`A small sample jitters. The theorem describes the smooth density $f$, and fluctuations around it shrink as the number of particles grows.`
       },

@@ -148,6 +148,21 @@
         hint: 'Hold one edge fixed. What does the result for two parts say about the others?',
         reveal: S`The cube with edge $3$ holds $27$. While two edges differ, making them equal keeps their sum and raises the volume.`
       },
+      /* A sweep can hit the target by chance. The next question asks for the idea with other numbers. */
+      {
+        type: 'check', id: 'three-parts-again',
+        title: 'Use the reason',
+        body: S`Three edges of a box add to $12$.`,
+        question: S`What is the largest volume?`,
+        answer: {
+          kind: 'number', accept: [64], tolerance: 0, verify: () => (12 / 3) ** 3,
+          feedback: {
+            48: S`Edges such as $2$, $4$, and $6$ still differ. Make them equal.`,
+            12: S`That is one edge three times, added. The volume multiplies the edges.`
+          }
+        },
+        reveal: S`Equal edges give the most, so each edge is $12 / 3 = 4$ and the volume is $4^3 = 64$.`
+      },
       {
         type: 'recap', id: 'keep',
         title: 'What you can do now',

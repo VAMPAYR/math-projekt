@@ -781,6 +781,21 @@
         reveal: S`Each slice is a thin disk. Its volume is area times thickness, and adding all of them gives the whole volume.`
       },
       {
+        type: 'check', id: 'slice-area',
+        title: 'Read one slice',
+        body: S`A slice at height $y$ is a disk. Its rim lies on the curve $y = 4 - x^2$.`,
+        question: S`What is the area of the slice at height $y$?`,
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`$\pi(4 - y)$`, correct: true },
+            { text: S`$\pi(4 - y)^2$`, feedback: S`The curve gives $x^2 = 4 - y$. That is already the square of the radius.` },
+            { text: S`$\pi y$`, feedback: S`This grows toward the top. At the top, $y = 4$, the slice shrinks to a point.` }
+          ]
+        },
+        reveal: S`The radius is $x$, and the curve gives $x^2 = 4 - y$. A disk has area $\pi x^2 = \pi(4 - y)$.`
+      },
+      {
         type: 'idea', id: 'recipe',
         title: 'Slice, then add',
         body: S`<p>One recipe serves many quantities. Cut the object into thin pieces, approximate each piece by a simple shape, and add.</p><p>As the pieces get thinner, the sum becomes an integral. The hard part is choosing the piece.</p>`
@@ -978,6 +993,21 @@
         reveal: S`A negative $r$ plots the point backwards along the ray, on the opposite side. That is how this rose gets four petals.`
       },
       {
+        type: 'check', id: 'plot-negative',
+        title: 'Plot a negative distance',
+        body: S`A point has $r = -2$ at $\theta = 30^\circ$.`,
+        question: S`Which description gives the same point?`,
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`$r = 2$ at $210^\circ$`, correct: true },
+            { text: S`$r = 2$ at $30^\circ$`, feedback: S`That lies on the ray at $30^\circ$. A negative $r$ goes the opposite way.` },
+            { text: S`$r = 2$ at $-30^\circ$`, feedback: S`That is a mirror image across the horizontal axis. A negative $r$ goes half way around.` }
+          ]
+        },
+        reveal: S`Two steps backward along the ray at $30^\circ$ lead to distance $2$ in the direction $30^\circ + 180^\circ = 210^\circ$.`
+      },
+      {
         type: 'discover', id: 'loop',
         title: 'Grow a loop',
         body: S`The limaçon is $r = 1 + m\cos\theta$. Change $m$ until a small loop appears inside.`,
@@ -1014,7 +1044,7 @@
         type: 'counterexample', id: 'twice',
         title: 'Traced twice',
         claim: S`The area inside $r = 4\cos\theta$ is $\tfrac12\int_0^{2\pi} r^2\,d\theta$.`,
-        body: S`The curve is a circle of radius $2$ centerd at $(2, 0)$. From $0$ to $\pi$ the ray draws it once.`,
+        body: S`The curve is a circle of radius $2$ centered at $(2, 0)$. From $0$ to $\pi$ the ray draws it once.`,
         question: 'By what factor is the claim too large?',
         answer: {
           kind: 'number', accept: [2], tolerance: 0,

@@ -179,6 +179,20 @@
         reveal: S`Only about $9$ of the $59$ positives have the condition, near $15\%$. The healthy are so many that $5\%$ of them outnumber the ill who are caught.`
       },
       {
+        type: 'check', id: 'count-positives',
+        title: 'Count the positives',
+        body: S`In another group of $1000$ people, $2\%$ have the condition. The test finds $90\%$ of them and also flags $5\%$ of the others.`,
+        question: S`How many people test positive?`,
+        answer: {
+          kind: 'number', accept: [67], tolerance: 0, verify: () => 0.9 * 20 + 0.05 * 980,
+          feedback: {
+            18: S`Those are the positives who have the condition. The test also flags healthy people.`,
+            49: S`Those are the healthy people who are flagged. Add the ones who have the condition.`
+          }
+        },
+        reveal: S`$20$ people have the condition, and $18$ of them test positive. Of the other $980$, $5\%$ or $49$ do too. Together that makes $67$.`
+      },
+      {
         type: 'predict', id: 'commoner',
         title: 'Make it common',
         body: S`The same test now screens a group where $10\%$ have the condition.`,
@@ -1219,6 +1233,20 @@
         figure: { widget: 'prob.t-compare', params: { shift: 10, sd: 8, n: 20 }, controls: ['n'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'heavy-tails' }, prompt: S`Shrink both groups until the $t$ curve is clearly wider than the dashed normal curve.` },
         reveal: S`With three or fewer values in each group, the $t$ curve has at most $4$ degrees of freedom. Its critical value climbs to $2.8$ and beyond, so a gap must be larger to count.`
+      },
+      {
+        type: 'check', id: 'why-wider',
+        title: 'Explain the wider curve',
+        question: S`Why does a small sample need a larger $t$ to be convincing?`,
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`It gives a poor estimate of the spread`, correct: true },
+            { text: S`Its mean is biased`, feedback: S`The mean of a random sample is right on average, for any sample size.` },
+            { text: S`Its population varies more`, feedback: S`The population stays the same, however few values you draw from it.` }
+          ]
+        },
+        reveal: S`The $t$ statistic divides by the spread of the sample. In a few values that spread is often much too small, so large $t$ values turn up by chance.`
       },
       {
         type: 'recap', id: 'keep',

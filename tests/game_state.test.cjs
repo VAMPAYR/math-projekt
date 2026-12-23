@@ -64,6 +64,16 @@ test('existing daily completion data is preserved and cannot award a second bonu
   assert.deepEqual(plain(game.getState().dailyChallengeCompleted), history);
 });
 
+test('a figure task pays a little XP and leaves streak, accuracy, and mastery alone', () => {
+  const { game } = harness();
+  game.recordCorrectAnswer('easy', 'mcq', 'shared', 'a');
+  const before = plain(game.getState());
+  assert.equal(game.recordFigureTask().xpGained, 3);
+  const after = plain(game.getState());
+  assert.equal(after.xp, before.xp + 3);
+  for (const key of ['currentStreak', 'bestStreak', 'totalProblemsCorrect', 'totalProblemsAttempted', 'topicMastery']) assert.deepEqual(after[key], before[key], key);
+});
+
 test('duplicate topic IDs have independent module mastery and moduleless calls cannot choose one', () => {
   const { game } = harness();
   game.recordCorrectAnswer('hard', 'mcq', 'shared', 'a');

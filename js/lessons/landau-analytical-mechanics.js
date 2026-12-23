@@ -589,7 +589,7 @@
         type: 'discover', id: 'angle',
         title: 'Turn the orbit into a line',
         body: S`With $m = k = 1$, this map sends each state to its angle $\theta$ and to $J = (q^2+p^2)/2$. Swing the patch half way around its circle.`,
-        figure: { widget: 'mech.canonical-map', params: { map: 'action', q: 0, p: 1.2, t: 0 }, controls: ['t'], readout: false },
+        figure: { widget: 'mech.canonical-map', params: { map: 'action', q: 0, p: 1.2, t: 0 }, controls: ['t', { type: 'slider', key: 't', label: 'Time' }], readout: false },
         answer: { kind: 'manipulate', goal: { state: 't', near: 3.14, tolerance: 0.35 }, solution: { t: 3.14159 }, prompt: 'Stop the patch about half way around.' },
         hint: S`Press the button again to stop. Half a turn takes $\pi \approx 3.1$ seconds here.`,
         reveal: S`$J$ stays put and $\theta$ advances at the steady rate $\omega = \partial H/\partial J$. Every periodic orbit of one degree of freedom can be described this way, away from fixed points and separatrices.`

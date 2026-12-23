@@ -938,6 +938,20 @@
         drops: S`$|z| < 1$, unless the series stops after finitely many terms.`
       },
       {
+        type: 'check', id: 'safe-point',
+        title: 'Check the distance first',
+        question: S`At which $z$ does the sum $1 + z + z^2 + \cdots$ approach $\dfrac{1}{1 - z}$?`,
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`$z = -0.9$`, correct: true },
+            { text: S`$z = 1.1$`, feedback: S`Here $|z| > 1$, so every term is larger than the one before.` },
+            { text: S`$z = -1$`, feedback: S`The sums jump between $1$ and $0$. They never settle at $\tfrac12$.` }
+          ]
+        },
+        reveal: S`The sums approach $1/(1 - z)$ exactly when $|z| < 1$. At $-0.9$ the terms change sign and still shrink to zero.`
+      },
+      {
         type: 'limits', id: 'edges',
         title: 'Test the period',
         tests: [

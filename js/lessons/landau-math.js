@@ -244,7 +244,7 @@
         type: 'discover', id: 'exchange',
         title: 'Hand over the motion',
         body: S`Only the first cart is displaced. Let it go and watch the motion travel to the second cart.`,
-        figure: { widget: 'field.coupled-modes', params: { a: 0.8, b: 0, kappa: 0.2 }, controls: ['t', 'rewind'], readout: true },
+        figure: { widget: 'field.coupled-modes', params: { a: 0.8, b: 0, kappa: 0.2 }, controls: ['t', 'rewind', { type: 'slider', key: 't', label: 'Time' }], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'swap' }, prompt: 'Run until the second cart has all the motion.' },
         reveal: S`The start is half in-step and half opposed. The two modes drift out of step. When they differ by half a cycle, their sum sits entirely on the second cart. Neither mode exchanged any energy with the other.`
       },
@@ -775,6 +775,21 @@
         tests: [
           { name: 'Dimensions', result: S`$\gamma$ and $\omega$ carry $\mathrm{s^{-1}}$, so the square root carries $\mathrm{s^{-2}}$ and $X$ is a length.` }
         ]
+      },
+      {
+        type: 'check', id: 'fast-push',
+        title: 'Pick what matters',
+        body: S`You push an oscillator at a fixed frequency far above its natural one.`,
+        question: S`Which change cuts its swing to about half?`,
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`Twice the mass`, correct: true },
+            { text: S`Twice the spring stiffness`, feedback: S`The spring sets the swing for a slow push. For a fast push it hardly matters.` },
+            { text: S`Twice the damping`, feedback: S`Damping sets the height near resonance. Far above it, the swing is close to $F_0/m\omega^2$.` }
+          ]
+        },
+        reveal: S`For a fast push $X \approx F_0/m\omega^2$. The mass has no time to follow, so only its inertia counts.`
       },
       {
         type: 'recap', id: 'keep',

@@ -307,9 +307,11 @@ Every card has `type` and may have `id`, `title`, `body`, `figure`, and `more: {
 
 `check` and `predict` need an `answer`. `discover`, `counterexample`, and `limits` may have one. The heading is `title`; without it, `question` becomes the heading. `question` is the sentence right above the controls, so a card with a scene and a question uses `body` for the scene. A `manipulate` card has no `question`: its `prompt` says what to do.
 
+**Figure tasks count on Check.** The figure gives no sign when it reaches the goal, because a slow sweep would then find the answer. The learner stops, decides, and presses Check. A task solved on the first try pays 3 XP, before any streak multiplier, and leaves the answer streak, accuracy, and topic mastery alone. Ask why it works in a `choice`, `number`, or other regular question within the next two scored cards; `tools/check_lessons.cjs` reports a task without one. If the goal is a moment in time, the learner must be able to set that moment: offer a slider beside the `play` control.
+
 `source: { field, index }` links a card to a practice item of the same topic, for example `{ field: 'freeResponse', index: 3 }`. A linked card feeds the spaced-review schedule. Use it only when the card asks what that item asks.
 
-`figure`: `{ widget: 'id', params, controls, readout, caption, locked }`. The compiler also uses `{ html, caption }` for a static drawing.
+`figure`: `{ widget: 'id', params, controls, readout, caption, locked }`. An entry of `controls` may also be an extra control for a parameter: `{ type: 'slider', key: 't', label: 'Time' }`. The compiler also uses `{ html, caption }` for a static drawing.
 
 ### Answers
 

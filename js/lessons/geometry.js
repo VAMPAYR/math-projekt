@@ -749,6 +749,21 @@
         reveal: S`Raise the number of slices. The row looks more and more like a rectangle.`
       },
       {
+        type: 'check', id: 'long-side',
+        title: 'Measure the row',
+        body: S`With many thin slices the row is close to a rectangle. Its height is the radius $r$.`,
+        question: S`How long is its long side?`,
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`Half the circumference, $\pi r$`, correct: true },
+            { text: S`The circumference, $2\pi r$`, feedback: S`Every second slice has its curved edge at the top, so the bottom gets only half of them.` },
+            { text: S`The diameter, $2r$`, feedback: S`The long side is made of curved edges. Half of the rim is longer than the diameter.` }
+          ]
+        },
+        reveal: S`All curved edges together make $2\pi r$. Half of them lie along the top and half along the bottom, so each long side is $\pi r$.`
+      },
+      {
         type: 'derive', id: 'area',
         title: 'Area of a disc',
         body: S`Use many thin slices.`,
@@ -903,12 +918,41 @@
         reveal: S`Any base and height with product $10$ works, such as $5$ and $2$.`
       },
       {
+        type: 'check', id: 'slanted-side',
+        title: 'Pick the height',
+        body: S`A parallelogram has a base of $6$ and slanted sides of $5$. Its top lies $4$ above the base.`,
+        question: S`What is its area?`,
+        answer: {
+          kind: 'number', accept: [24], tolerance: 0, verify: () => 6 * 4,
+          feedback: {
+            12: S`That is a triangle with this base and height. The parallelogram is twice as large.`,
+            22: S`That is the perimeter, the length around the shape.`,
+            30: S`You multiplied by the slanted side. The height is measured at a right angle to the base.`
+          }
+        },
+        reveal: S`Area is base times height, $6 \cdot 4 = 24$. The slanted side says how far the top leans, and leaning keeps the area.`
+      },
+      {
         type: 'check', id: 'net',
         title: 'Unfold a box',
         body: S`Flatten the cube to see all of its surface at once.`,
         figure: { widget: 'lab.solids-explorer', params: { solid: 'cube', edge: 2 }, controls: ['unfold'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'net' }, prompt: 'Unfold the cube until every face lies flat.' },
         reveal: S`Six squares of side $2$: the surface area is $6 \cdot 4 = 24$. Surface area is the area of the flat pattern.`
+      },
+      {
+        type: 'check', id: 'box-surface',
+        title: 'Unfold another box',
+        body: S`A closed box has edges of length $2$, $3$, and $4$.`,
+        question: S`What is its surface area?`,
+        answer: {
+          kind: 'number', accept: [52], tolerance: 0, verify: () => 2 * (2 * 3 + 2 * 4 + 3 * 4),
+          feedback: {
+            24: S`That is the volume. The surface is the area of all six faces.`,
+            26: S`That counts three faces. Each of them has a twin on the opposite side.`
+          }
+        },
+        reveal: S`The faces come in pairs: $2(2 \cdot 3 + 2 \cdot 4 + 3 \cdot 4) = 52$.`
       },
       {
         type: 'discover', id: 'cube',
@@ -1184,6 +1228,21 @@
         answer: { kind: 'manipulate', goal: { named: 'quarter-turn' }, prompt: 'Set the mirrors so two reflections turn the tile 90 degrees.' },
         hint: S`The turn is twice the angle between the mirrors.`,
         reveal: S`Mirrors at $45^\circ$ give a turn of $90^\circ$.`
+      },
+      {
+        type: 'check', id: 'two-flips',
+        title: 'Reflect twice',
+        body: S`A tile with the letter F is reflected in one mirror, and then in a second mirror that crosses the first.`,
+        question: S`How does the F end up?`,
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`Turned, but not reversed`, correct: true },
+            { text: S`Reversed, as in a mirror`, feedback: S`One reflection reverses it. The second reflection reverses it back.` },
+            { text: S`Exactly where it started`, feedback: S`The mirrors cross at an angle, so the F ends up turned by twice that angle.` }
+          ]
+        },
+        reveal: S`Each reflection swaps left and right. Two swaps cancel, and what remains is a turn by twice the angle between the mirrors.`
       },
       {
         type: 'discover', id: 'symmetry',

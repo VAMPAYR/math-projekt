@@ -235,6 +235,12 @@
 .help-symbols { display: grid; gap: var(--s2); margin-top: var(--s2); }
 .help-symbols div { display: grid; grid-template-columns: 88px 1fr; align-items: baseline; }
 
+.study-steps { display: grid; gap: var(--s4); margin-top: var(--s3); list-style: none; counter-reset: step; }
+.study-steps li { position: relative; min-height: 36px; padding-left: calc(36px + var(--s4)); counter-increment: step; }
+.study-steps li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-pill); background: var(--surface-sunk); font-family: var(--font-display); font-weight: 600; }
+.study-steps strong { display: block; font-family: var(--font-display); font-weight: 600; }
+.study-steps span { display: block; max-width: var(--measure); line-height: 1.5; color: var(--ink-2); }
+
 /* ---------- Onboarding ---------- */
 .onb { width: min(100%, 760px); }
 .onb-top { display: grid; grid-template-columns: 88px 1fr 88px; align-items: center; margin-bottom: var(--s4); }

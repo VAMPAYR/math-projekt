@@ -1190,6 +1190,21 @@
         reveal: S`Equal amplitudes and a phase difference of $180^\circ$ give $\sin x + \sin(x + \pi) = 0$. Real headphones must also match timing closely, which is hard for high pitches.`
       },
       {
+        type: 'check', id: 'half-strength',
+        title: 'Answer too softly',
+        body: S`The noise is $\sin x$. The headphones answer with $\sin(x + \pi)$, but at half the strength.`,
+        question: S`What do you still hear?`,
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`$\tfrac12\sin x$`, correct: true },
+            { text: S`Nothing`, feedback: S`The second wave must be as strong as the noise to cancel it.` },
+            { text: S`$\tfrac32\sin x$`, feedback: S`$\sin(x + \pi) = -\sin x$, so the second wave subtracts.` }
+          ]
+        },
+        reveal: S`The sum is $\sin x - \tfrac12\sin x = \tfrac12\sin x$. Half of the noise is left.`
+      },
+      {
         type: 'limits', id: 'edges',
         title: 'Check the extremes',
         tests: [

@@ -84,6 +84,7 @@ const GameState = (() => {
     miniGameCorrect: 15,
     completionCorrect: 30,
     strategyCorrect: 15,
+    figureTask: 3,
     streakBonus3: 20,
     streakBonus5: 50,
     streakBonus10: 120,
@@ -512,6 +513,14 @@ const GameState = (() => {
     return { xpGained, streak: state.currentStreak, bestStreak: state.bestStreak };
   }
 
+  /* A task solved by moving a figure. A slow sweep can find the target without the idea, so the
+     task pays little and says nothing about mastery, accuracy, or an answer streak. */
+  function recordFigureTask() {
+    if (window.SFX) SFX.correct();
+    const xpGained = addXP(XP_REWARDS.figureTask, 'practice');
+    return { xpGained, streak: state.currentStreak, bestStreak: state.bestStreak };
+  }
+
   function recordWrongAnswer() {
     countStudyDay();
     state.totalProblemsAttempted++;
@@ -655,7 +664,7 @@ const GameState = (() => {
   return {
     init, load, save, getState,
     addXP, getXPForNextLevel, getXPProgress,
-    recordCorrectAnswer, recordWrongAnswer, recordChallengeComplete,
+    recordCorrectAnswer, recordFigureTask, recordWrongAnswer, recordChallengeComplete,
     recordDrillComplete, recordDailyChallenge,
     checkAchievements, unlockBadge, showXPGain, showGameToast,
     pauseStreak, resumeStreak, getStreakStatus,

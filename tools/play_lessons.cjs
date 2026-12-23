@@ -1,15 +1,16 @@
 // Plays authored card lessons the way a learner does, through the real controls.
-//   node tools/play_lessons.cjs [module | module/topic ...] [--theme light|dark] [--w 1440] [--h 900] [--base url]
+//   node tools/play_lessons.cjs [module | module/topic ...] [--theme light|dark] [--w 1440] [--h 900] [--show-figures] [--base url]
 // Each card gets one wrong answer where its kind allows a retry, then the right one. A figure task is
-// solved with "Show me". Reports script errors, cards that cannot be finished, empty feedback, and goals
+// solved by its authored solution and Check, or by "Show me" with --show-figures. Reports script errors, cards that cannot be finished, empty feedback, and goals
 // that the walkthrough misses. Without a module it plays every authored lesson.
 const { chromium } = require('playwright');
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => { const i = args.indexOf(`--${name}`); return i < 0 ? fallback : args[i + 1]; };
-const wanted = args.filter((arg, i) => !arg.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
+const wanted = args.filter((arg, i) => !arg.startsWith('--') && (args[i - 1] === '--show-figures' || !(args[i - 1] || '').startsWith('--')));
 const width = Number(option('w', 1440));
 const height = Number(option('h', 900));
+const showFigures = args.includes('--show-figures');
 const base = option('base', process.env.MATH_TEST_URL || 'http://127.0.0.1:8777');
 const PATIENCE = 12000; // A loaded machine can hold the first click for several seconds.
 const STAGE = '.lr-stage:not(.is-leaving)';
@@ -137,6 +138,25 @@ async function play(page, moduleId, topicId, report) {
       if (said.title !== 'Not yet') { fault(`a wrong ${a.kind} answer reads "${said.title}"`); return; }
       if (!said.says) fault(`a wrong ${a.kind} answer gets no feedback`);
       await press();
+    }
+    if (a.kind === 'manipulate' && !showFigures) {
+      /* The figure goes to its goal and must wait there for Check. */
+      await page.evaluate(() => {
+        const canvas = document.querySelector('.lr-stage:not(.is-leaving) .lr-canvas');
+        const figure = MathWidgets.handles().find(h => canvas && canvas.contains(h.el));
+        const { card } = LessonRunner.getContext();
+        const known = MathWidgets.get(card.figure.widget);
+        const from = figure.getState();
+        figure.setState(card.answer.solution || LessonRunner.core.goalState(card.answer.goal, known, known.derive ? Object.assign({}, known.derive(from), from) : from));
+      });
+      if (!(await figureMeetsGoal())) fault('the authored solution does not meet the goal');
+      await page.waitForTimeout(400);
+      if ((await label()) !== 'Check') { fault('the figure task finished without Check'); return; }
+      await press();
+      const done = await verdict();
+      if (done.title !== 'Correct') fault(`a solved figure task reads "${done.title}"`);
+      else if (!done.says) fault('a solved figure task gets no explanation');
+      return;
     }
     if (a.kind === 'manipulate') {
       await page.locator('.lr-bar [data-act="show"]').click({ timeout: PATIENCE });

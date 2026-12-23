@@ -338,6 +338,20 @@
         reveal: S`With $E \ge 0$ the line no longer meets the curve on the right, so nothing turns the ball around. With $E < 0$ it is bound. From rest at the bottom, freedom costs the whole depth, $5$ J. A bond between two atoms works the same way, with a depth of a few electronvolts, near $10^{-18}$ J.`
       },
       {
+        type: 'check', id: 'left-over',
+        title: 'Spend the energy',
+        body: S`A valley is $5$ J deep and levels off at zero. A $2$ kg ball leaves the bottom with $9$ J of kinetic energy.`,
+        question: S`How fast is it far away, in m/s?`,
+        answer: {
+          kind: 'number', accept: [2], tolerance: 0, unit: 'm/s', verify: () => Math.sqrt(2 * (9 - 5) / 2),
+          feedback: {
+            3: S`You used all $9$ J. The climb out of the valley costs $5$ J.`,
+            4: S`That is the energy left over, in joules. Now use $\tfrac12 mv^2$.`
+          }
+        },
+        reveal: S`After the climb $9 - 5 = 4$ J remain. Then $\tfrac12 \cdot 2 \cdot v^2 = 4$ gives $v = 2$ m/s.`
+      },
+      {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
@@ -827,6 +841,21 @@
         figure: { widget: 'mech.brachistochrone', controls: ['clock', 'rewind'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'near' }, prompt: S`Come within $1\%$ of the fastest ramp.` },
         reveal: S`The time $\int ds/v$ is an integral along a path, like the action. Lagrange's equation, with $x$ in place of $t$, picks the best curve, a cycloid. Near the best curve the time is flat: a small bend changes it only at second order. That is why a rough shape already comes this close.`
+      },
+      {
+        type: 'check', id: 'straight-ramp',
+        title: 'Beat the shortest path',
+        body: S`A straight ramp is the shortest path from start to end. A bead still loses the race on it.`,
+        question: S`Why does it take longer?`,
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`It gains its speed later`, correct: true },
+            { text: S`Gravity does less work on it`, feedback: S`Both ramps drop by the same height, so gravity does the same work.` },
+            { text: S`It is slower at the end`, feedback: S`The drop is the same, so without friction the final speed is the same.` }
+          ]
+        },
+        reveal: S`The best ramp starts steep. The bead is fast early, and that saves more time than the longer path costs.`
       },
       {
         type: 'recap', id: 'keep',

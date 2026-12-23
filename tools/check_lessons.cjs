@@ -64,6 +64,9 @@ function checkLesson(spec, context) {
       if (card.answer && card.answer.kind === 'number' && typeof card.answer.verify !== 'function') errors.push(`${at}: a number answer needs verify: () => computation`);
       return;
     }
+    // Moving a figure can succeed by chance, so a question about the idea has to come soon after.
+    const scored = cards.slice(i + 1).filter(next => next.answer && next.type !== 'predict').slice(0, 2);
+    if (!scored.some(next => next.answer.kind !== 'manipulate')) errors.push(`${at}: no question follows this figure task; ask why it works within the next two scored cards`);
     const definition = card.figure && widgets.get(card.figure.widget);
     if (!definition) { errors.push(`${at}: a manipulate answer needs a registered widget`); return; }
     try {

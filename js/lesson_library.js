@@ -308,7 +308,10 @@
       }
       if (Array.isArray(def.controls) && Array.isArray(fig.controls)) {
         const known = def.controls.flatMap(c => [c.id, c.key]).filter(Boolean);
-        fig.controls.forEach(k => { if (!known.includes(k)) add(`${where}.controls`, `"${fig.widget}" has no control "${k}"`); });
+        fig.controls.forEach(k => {
+          if (isObject(k)) { if (!k.type || !k.label || !isObject(def.params) || !(k.key in def.params)) add(`${where}.controls`, 'an extra control needs type, label, and the key of a parameter'); }
+          else if (!known.includes(k)) add(`${where}.controls`, `"${fig.widget}" has no control "${k}"`);
+        });
       }
       return isObject(def) ? def : null;
     }

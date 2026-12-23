@@ -253,7 +253,7 @@
 
   /* How an answer maps to the existing reward table. */
   const REWARD_TYPE = { exercises: 'mcq', strategySelect: 'strategy', quantComparison: 'quantComparison', multiSelect: 'multiSelect', freeResponse: 'freeResponse', fillBlanks: 'freeResponse', fadedExamples: 'completion', stepBuilder: 'stepByStep' };
-  const KIND_TYPE = { choice: 'mcq', multi: 'multiSelect', number: 'freeResponse', manipulate: 'mcq', order: 'matching', slots: 'matching', estimate: 'mcq' };
+  const KIND_TYPE = { choice: 'mcq', multi: 'multiSelect', number: 'freeResponse', order: 'matching', slots: 'matching', estimate: 'mcq' };
 
   /* A saved answer must still fit its card: lessons change, and a progress file can hold anything. */
   const picks = (value, size) => Array.isArray(value) && new Set(value).size === value.length && value.every(i => Number.isInteger(i) && i >= 0 && i < size);
@@ -318,8 +318,27 @@
       writeStore();
     }
 
+    /* A figure task is a warm-up for the question that follows it. It pays little and leaves accuracy,
+       the answer streak, and topic mastery alone, because a sweep can hit the target by chance. */
+    function figureTask(key, correct) {
+      const isNew = record.first[key] === undefined;
+      let paid = 0;
+      let sounded = false;
+      if (correct && isNew && !record.paid.includes(key)) {
+        record.paid.push(key);
+        const result = call(dep.game(), 'recordFigureTask');
+        paid = (result && result.xpGained) || 0;
+        sounded = !!result;
+      }
+      if (isNew) record.first[key] = correct ? 1 : 0;
+      record.xp += paid;
+      earned += paid;
+      return { paid, sounded };
+    }
+
     function firstAnswer(card, key, correct, state, extra) {
       if (preview) return { paid: 0, sounded: false };
+      if (card.answer.kind === 'manipulate') return figureTask(key, correct);
       const field = card.source ? card.source.field : 'lesson';
       const position = card.source ? card.source.index : index;
       const difficulty = card.difficulty || 'medium';
@@ -1009,7 +1028,7 @@
       return goalMet(card.answer.goal, known && known.derive ? Object.assign({}, known.derive(s), s) : s, known);
     };
     return {
-      value: () => ({ reached: view.goalReached || reached() }),
+      value: () => ({ reached: reached() }),
       ready: () => true,
       focal: () => view.stage.querySelector('.lr-figure') || line,
       lock(status) { line.dataset.state = status === 'right' ? 'right' : 'answer'; if (status === 'right') line.querySelector('.lr-goal-icon').innerHTML = ICONS.check; },
@@ -1202,10 +1221,6 @@
     const options = { params: Object.assign({}, f.params, saved), locked: !!f.locked || (card.type === 'predict' && !DONE.includes(state.s)) };
     if (f.controls !== undefined) options.controls = f.controls;
     if (f.readout !== undefined) options.readout = f.readout;
-    if (card.answer && card.answer.kind === 'manipulate' && !DONE.includes(state.s)) {
-      options.goal = card.answer.goal;
-      options.onGoal = () => reachGoal();
-    }
     try { view.figure = W.mount(host, f.widget, options); } catch (error) { if (root.console) root.console.error(`Figure ${f.widget}: ${error.message}`); drop(); }
   }
 
@@ -1231,12 +1246,13 @@
     }
   }
 
-  /* A figure goal completes the card without pressing Check. */
-  function reachGoal() {
-    if (!view || view.goalReached || view.session.isDone() || view.phase !== 'answer') return;
-    view.goalReached = true;
-    const mine = view.stage;
-    wait(350).then(() => { if (view && view.stage === mine && view.phase === 'answer') recenter(() => check()); });
+  /* A figure never says when it is on target: the learner decides and presses Check. Otherwise a slow
+     sweep would find the answer. After a miss, moving the figure starts the next try. The sheet closes
+     at the end of the move, because the card shifts when it does. */
+  function resumeFigure(event) {
+    if (!view || view.phase !== 'retry' || view.session.card.answer.kind !== 'manipulate') return;
+    if (/^(?:Tab|Shift|Escape)$/.test(event.key || '') || !event.target.closest('.lr-canvas')) return;
+    recenter(forward);
   }
 
   function keepFigure() {
@@ -1269,7 +1285,6 @@
       if (reduced()) old.remove();
     }
     view.shown = session.index;
-    view.goalReached = false;
     view.control = null;
     view.pad.hidden = true;
     view.shownAt = Date.now();
@@ -1816,6 +1831,8 @@
       note: { remove() {} }
     };
     el.addEventListener('click', event => { if (view && view.session) onClick(event); else if (event.target.closest('[data-act="close"]')) leave(); });
+    el.addEventListener('pointerup', resumeFigure);
+    el.addEventListener('keyup', resumeFigure);
     doc.addEventListener('keydown', onKey);
     root.addEventListener('resize', resized);
 
