@@ -1,0 +1,187 @@
+# The tutor
+
+The tutor is an optional drawer beside the lesson. It asks questions, gives hints in four steps, and reads formulas aloud. It works with nothing configured: **Guided hints** use the lesson's own material, run on the device, and need no account. A learner can connect an AI model with their own key, or a model on their own computer.
+
+- [Set up a provider](#set-up-a-provider)
+- [When the browser cannot connect](#when-the-browser-cannot-connect)
+- [A local proxy](#a-local-proxy)
+- [Voice](#voice)
+- [Privacy and keys](#privacy-and-keys)
+- [What the tutor reads](#what-the-tutor-reads)
+- [Interfaces for contributors](#interfaces-for-contributors)
+
+## Set up a provider
+
+Open the tutor, press the settings button, and choose who answers. Then press **Test connection**. The test asks for the list of models and sends nothing about you or the lesson. **Load models** turns the model field into a list.
+
+| Provider | Runs | Needs | Notes |
+|---|---|---|---|
+| Guided hints (no AI) | On this device | Nothing | The default. Scripted from the lesson. |
+| Ollama | Your computer | A pulled model | See [allowed origins](#ollama). |
+| LM Studio | Your computer | A loaded model | Turn on **Enable CORS** in the server settings. |
+| vLLM | Your computer or network | A running server | Start it with `--allowed-origins '["http://127.0.0.1:8777"]'`, using the address of this site. |
+| Anthropic (Claude) | Online | Your API key | The default model, `claude-opus-5-6`, requires an account that permits 30-day data retention. Choose another model if yours does not. |
+| OpenAI, Google Gemini, OpenRouter, Groq, Together AI | Online | Your API key | Billed to your account with that provider. |
+| Custom server | Anywhere | An address | Any server with an OpenAI-style `/chat/completions` route. |
+
+Addresses must use `https`. Plain `http` works only for your own computer and private network addresses, so a key never crosses the internet unprotected.
+
+### Ollama
+
+Ollama accepts requests only from pages it knows. Pages at `127.0.0.1`, `localhost`, and `0.0.0.0` work without a change. For any other address of this site, set `OLLAMA_ORIGINS` to that address and restart Ollama:
+
+- **Windows:** quit Ollama, add a user environment variable named `OLLAMA_ORIGINS`, and start Ollama again.
+- **macOS app:** run `launchctl setenv OLLAMA_ORIGINS "https://site.example"`, then restart the app.
+- **Linux service:** run `systemctl edit ollama.service`, add `Environment="OLLAMA_ORIGINS=https://site.example"` under `[Service]`, then restart the service.
+
+Avoid the value `*`. It lets every page you visit use your models.
+
+## When the browser cannot connect
+
+A page may read a reply from another server only when that server permits it. The rule is called CORS. The bundled online providers permit it. These situations still fail:
+
+- **A page opened from a file.** The browser reports the origin `null`, which most local servers refuse. Serve the site with `npm start` instead.
+- **An Anthropic organization that blocks browser requests.** The tutor sends the header `anthropic-dangerous-direct-browser-access: true`, which the Anthropic API requires from web pages. The name is a warning: a key in a page is safe only when it is your own key in your own browser. Some organizations refuse such requests anyway. Use a proxy.
+- **A site on the public web that calls your computer.** The browser may ask for permission to reach your local network. Allow it, or run the site locally.
+
+## A local proxy
+
+A proxy keeps the key out of the browser. This one runs on your computer, holds the key in an environment variable, and answers only this site. It sends a new request to the provider, so the browser's `Origin` header is not forwarded.
+
+Save it as `proxy.cjs` outside the repository, set `ANTHROPIC_API_KEY`, and run `node proxy.cjs`. Then open **Advanced** in the Anthropic settings, enter `http://127.0.0.1:8788`, and leave the key empty.
+
+```js
+const http = require('node:http');
+const { Readable } = require('node:stream');
+
+const SITE = process.env.SITE || 'http://127.0.0.1:8777';
+const UPSTREAM = process.env.UPSTREAM || 'https://api.anthropic.com';
+const ROUTES = ['POST /v1/messages', 'GET /v1/models'];
+
+http.createServer(async (req, res) => {
+  /* Other pages in the same browser must not spend your credit. */
+  if (req.headers.origin !== SITE) { res.writeHead(403).end(); return; }
+  res.setHeader('Access-Control-Allow-Origin', SITE);
+  res.setHeader('Vary', 'Origin');
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || '');
+    res.writeHead(204).end();
+    return;
+  }
+  if (!ROUTES.includes(`${req.method} ${req.url.split('?')[0]}`)) { res.writeHead(404).end(); return; }
+  try {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const headers = { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'content-type': 'application/json' };
+    for (const name of ['anthropic-version', 'anthropic-beta']) if (req.headers[name]) headers[name] = req.headers[name];
+    const reply = await fetch(UPSTREAM + req.url, { method: req.method, headers, body: req.method === 'POST' ? Buffer.concat(chunks) : undefined });
+    res.writeHead(reply.status, { 'content-type': reply.headers.get('content-type') || 'application/json' });
+    Readable.fromWeb(reply.body).on('error', () => res.destroy()).pipe(res);
+  } catch (error) {
+    if (!res.headersSent) res.writeHead(502);
+    res.end();
+  }
+}).listen(8788, '127.0.0.1');
+```
+
+For an OpenAI-style service, change the two routes and send `Authorization` instead of `x-api-key`. Then choose **Custom server** in the tutor.
+
+## Voice
+
+Hold the microphone button while you speak, or hold the space key while the conversation has focus. A short tap keeps listening until the next tap. Your words appear in the message field. They are sent only when you press Send, unless you turn on **Send when I release the button**. The tutor stops speaking when you start.
+
+| Part | Choices | Where the data goes |
+|---|---|---|
+| Speech recognition | Browser | **The browser may send the recording to the company that makes it, or to its speech service.** The setting **Only on this device** prevents this where the browser supports it. |
+| | OpenAI, ElevenLabs, your own server | Each recording goes to that service when you release the button. |
+| Speaking voice | Browser | Voices marked "online voice" send the text to the company behind the browser. The others stay on the device. |
+| | OpenAI, ElevenLabs, your own server | The text of each spoken reply goes to that service. The voice is generated by AI. |
+| Live voice (experimental) | OpenAI-compatible WebRTC | The microphone streams to the service while the session runs. Off by default. |
+
+The tutor asks before the first use of any service that receives audio or text. Your own server needs OpenAI-style routes: `/audio/transcriptions`, which receives a form with `file` and `model` and returns `{ "text": "..." }`, and `/audio/speech`, which receives JSON with `input` and `voice` and returns audio.
+
+Live voice uses the key once to request a short-lived session token from `/realtime/client_secrets`. It then posts the WebRTC offer to `/realtime/calls` with that token.
+
+## Privacy and keys
+
+1. **Nothing is sent until the learner sends a message.** Before the first message to a service outside the computer, a card names the recipient and lists what it receives. Consent is stored per provider and address.
+2. **The learner can read the exact text.** The button above the message field opens "What the tutor sees". It shows the same instructions and lesson text that the request carries. A switch keeps the lesson out of the request.
+3. **The browser talks to the provider directly.** This site has no server that sees messages or keys.
+4. **Conversations stay in memory.** They disappear when the page closes.
+5. **Keys live in `sessionStorage`** and disappear with the tab. "Remember on this device" moves them to `localStorage`. "Wipe keys" clears both.
+6. **Preferences never contain keys.** The record `math_projekt_tutor` holds the provider, models, addresses, voice options, and consent. Fields named or shaped like a secret are dropped on every load and save.
+7. **Keys do not appear elsewhere.** The settings show only that a key exists. Error text passes through a filter, since some providers repeat the key in their messages. `Tutor.assertNoSecrets(value)` throws when a value contains a key, and the export test uses it.
+
+Any script on a page can read that page's storage. This is why the page runs no script from another server. The graphing calculator on six reference pages is the one outside script, and it runs in a sandboxed frame that cannot reach the page or its storage. Browser extensions can still read a page, so a remembered key suits a personal browser profile only.
+
+Model output is untrusted text. It is escaped first. The renderer then adds a fixed set of tags for paragraphs, emphasis, lists, quotes, code, and formulas. A link appears as plain text with its address. Images never load. KaTeX runs with `trust: false`.
+
+## What the tutor reads
+
+`TutorContext.build()` collects the topic, the card, the question, the figure's state and readouts, recent attempts, hints already shown, definitions, and the glossary terms that occur on the page. The result has at most 6,000 characters; the least useful sections shrink first. The answer key travels in its own section, so the tutor can judge an answer. The panel hides that section until the learner opens it.
+
+The instructions ask for one diagnostic question at a time, checks through dimensions, limiting cases, symmetry, and hypotheses, and a ladder of four hints. A full solution follows a real attempt or an explicit request. Lesson text sits between `<lesson_data>` tags and is declared to be reference material, so text on a page cannot act as an instruction.
+
+## Interfaces for contributors
+
+The four files in `js/tutor/` load in this order: `context.js`, `providers.js`, `voice.js`, `tutor.js`. Each one also loads in Node without a document.
+
+### Tutor
+
+| Call | Effect |
+|---|---|
+| `Tutor.open()`, `close()`, `toggle()`, `isOpen()` | Control the drawer. The document receives a `tutor:change` event with `detail.open`. |
+| `Tutor.ask(text)` | Opens the drawer with a question. It is sent at once when the answer comes from this computer. For any other service the text waits in the message field. |
+| `Tutor.isConfigured()` | True when a provider other than guided hints is ready. |
+| `Tutor.configure({ provider, config, key, voice })` | Sets preferences from code, for example `Tutor.configure({ provider: 'mock', config: { reply: 'Hello' } })`. |
+| `Tutor.assertNoSecrets(value)` | Returns true, or throws an error that names the place without repeating the key. |
+| `Tutor.wipeKeys()` | Clears every saved key. |
+
+### Language models
+
+```js
+TutorProviders.register({
+  id: 'my-model',            // lowercase letters, digits, dashes
+  label: 'My model',
+  kind: 'local',             // 'device', 'local', or 'remote'
+  needsKey: false,
+  about: 'One sentence for the settings.',
+  fields: [{ key: 'model', label: 'Model', type: 'model', placeholder: '', default: '', help: '' }],
+  endpoint: config => 'http://localhost:9000',   // names the recipient in the consent card
+  async models(config) { return ['small', 'large']; },
+  async stream({ system, messages, signal, config, onDelta }) {
+    onDelta('Hello');
+    return { text: 'Hello', usage: { input: 1, output: 1 } };
+  },
+  async test(config) { return { ok: true, message: 'Connected.' }; }
+});
+```
+
+Field types are `text`, `url`, `password`, `model`, and `select` with `options: [[value, label]]`. A password field goes to the key store and arrives as `config.key`. Adapters of kind `device` also receive `context`, the structured lesson data. Throw `TutorProviders.TutorError(code, message)` for problems that the learner can solve.
+
+Helpers: `TutorProviders.request()` adds timeouts, abort, and error messages. `createSSEParser()` and `createNDJSONParser()` accept text split at any point. `openAICompatible(preset)` builds an adapter from an address.
+
+### A model inside the browser
+
+The site ships no in-browser model. When a page defines `window.TutorWebLLM`, the settings offer "Model in this browser":
+
+```js
+window.TutorWebLLM = {
+  models: async () => ['small-model'],
+  chat: async ({ model, messages, signal, onDelta }) => { onDelta('Hello'); return { text: 'Hello' }; }
+};
+```
+
+### Voice adapters
+
+Every voice adapter has `id`, `label`, `fields`, `available()`, `privacy(config)`, and `destination(config)`. The settings show the text of `privacy`. Return `'this device'` from `destination` only when nothing leaves the device. `slot` names the key that the adapter shares with others.
+
+| Register with | Interface |
+|---|---|
+| `TutorVoice.registerSTT` | `start({ lang, config, onPartial, onFinal, onError, onState })` returns `{ stop(), abort() }`. After `stop()`, exactly one of `onFinal(text)` and `onError(error)` runs. |
+| `TutorVoice.registerTTS` | `speak({ text, voice, rate, lang, config, signal })` resolves when playback ends or the signal aborts. Optional: `voices(config, lang)`. |
+| `TutorVoice.registerRealtime` | `connect({ config, instructions, onTranscript, onAudio, onState })` resolves to `{ send(text), interrupt(), stop() }`. `onTranscript` receives `{ role, text, final }`. |
+
+`TutorVoice.texToSpeech(tex)` turns a formula into words, and `TutorVoice.toSpeech(markdown)` does the same for a whole reply. `\frac{1}{2}mv^2` becomes "one half m v squared".
+
+`SpeechRecognition.available()` with `processLocally: true` crashes the page in some Chromium builds, including the headless build used for tests. The tutor calls it only after the learner presses **Prepare on-device recognition**.
