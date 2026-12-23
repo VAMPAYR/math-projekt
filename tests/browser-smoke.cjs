@@ -22,8 +22,8 @@ let browser;
   page.on('requestfailed', request => {
     if (localAsset(request.url())) missingAssets.push(`${request.failure()?.errorText || 'Request failed'} ${new URL(request.url()).pathname}`);
   });
-  const graphRequests = [];
-  page.on('request', request => { if (new URL(request.url()).hostname === 'www.desmos.com') graphRequests.push(request.url()); });
+  const outside = [];
+  page.on('request', request => { const { protocol, origin, href } = new URL(request.url()); if (/^https?:$/.test(protocol) && origin !== appUrl.origin) outside.push(href); });
   await page.goto(appUrl.href, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => typeof MathEngine !== 'undefined' && document.querySelector('.module-card'));
   assert.ok(await page.evaluate(() => typeof window.katex?.render === 'function'), 'KaTeX failed to load');
@@ -33,7 +33,6 @@ let browser;
   await page.locator('.onb').waitFor({ state: 'detached' });
   await page.reload({ waitUntil: 'networkidle' });
   assert.equal(await page.locator('.onb').count(), 0, 'Onboarding returned after it was skipped');
-  assert.deepEqual(graphRequests, [], 'Home requested the graph service');
   // On a phone the course list opens as a sheet above its scrim, and its links work.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#courses-btn').click();
@@ -149,22 +148,19 @@ let browser;
   await input.press('Enter');
   await page.waitForTimeout(100);
   assert.equal(await input.isDisabled(), true, 'Correct GRE numeric entry did not complete');
-  // The graph service runs in a frame without access to this page. Its edits survive a theme change, and leaving the page removes it.
+  // The grapher keeps the learner's formulas through a theme change, and leaving the page removes it.
   await page.evaluate(() => MathEngine.openReference('trigonometry', 'unit-circle'));
   await page.locator('.graph-explorer-container').first().scrollIntoViewIfNeeded();
-  const graphHandle = await page.locator('.graph-explorer-frame').first().elementHandle();
-  const graphFrame = await graphHandle.contentFrame();
-  await graphFrame.waitForFunction(() => window.calculator);
-  assert.equal(await graphFrame.evaluate(() => { try { return String(localStorage.length); } catch (error) { return error.name; } }), 'SecurityError', 'The graph service can read site storage');
-  assert.equal(await page.evaluate(() => typeof window.Desmos), 'undefined', 'The graph service runs in the page');
-  await page.locator('.graph-explorer-wait').waitFor({ state: 'detached' });
-  await graphFrame.evaluate(() => calculator.setExpression({ id: 'smoke-test', latex: 'y=2x+1' }));
+  await page.locator('.gr-canvas').first().waitFor();
+  await page.locator('.gr-input').first().fill('y = 2x + 1');
+  const paper = () => page.evaluate(() => [...document.querySelector('.gr-canvas').getContext('2d').getImageData(8, 8, 1, 1).data].join());
+  const paperBefore = await paper();
   await page.evaluate(() => MathEngine.toggleTheme());
-  await graphFrame.waitForFunction(dark => calculator.settings.invertedColors === dark, await page.evaluate(() => document.documentElement.dataset.theme === 'dark'));
-  assert.ok(await graphFrame.evaluate(() => calculator.getExpressions().some(e => e.id === 'smoke-test')), 'Theme switch discarded edited graph');
+  await page.waitForFunction(before => [...document.querySelector('.gr-canvas').getContext('2d').getImageData(8, 8, 1, 1).data].join() !== before, paperBefore);
+  assert.equal(await page.locator('.gr-input').first().inputValue(), 'y = 2x + 1', 'Theme switch discarded an edited formula');
   assert.ok(await page.evaluate(() => document.querySelector('.graph-explorer-hint').textContent.includes('radians')), 'Trig explorer omitted angle units');
   await page.evaluate(() => MathEngine.goHome());
-  assert.equal(await page.locator('.graph-explorer-frame').count(), 0, 'A removed calculator stayed on the page');
+  assert.equal(await page.locator('.gr').count(), 0, 'A removed grapher stayed on the page');
   if (await page.evaluate(() => document.documentElement.dataset.theme === 'dark')) await page.locator('#theme-toggle-btn').click();
   await inspectFigures('geometry', 'points-lines-angles', 390);
   fs.mkdirSync('tmp', { recursive: true });
@@ -196,12 +192,7 @@ let browser;
   assert.deepEqual(await page.evaluate(() => GameState.getTopicMastery('gre-algebra-toolkit', 'gre-quant')), mastery,
     'Import did not preserve module-specific mastery');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('math_hero_progress'))['gre-quant::gre-algebra-toolkit'].completed), true);
-  // Without the service, the explorer lists its expressions and offers another try.
-  await page.route('https://www.desmos.com/**', route => route.abort());
-  await page.evaluate(() => MathEngine.openReference('trigonometry', 'unit-circle'));
-  await page.locator('.graph-explorer-container').first().scrollIntoViewIfNeeded();
-  await page.locator('.graph-explorer-container.is-offline').first().waitFor();
-  assert.ok(await page.locator('.graph-explorer-container.is-offline li').count() > 0, 'The offline explorer lost its expressions');
+  assert.deepEqual(outside, [], 'A page requested something from another server');
   console.log(JSON.stringify({ checked, modesChecked, progressRoundTrip: 'passed', errors, missingAssets, defects }, null, 2));
   await browser.close();
   assert.deepEqual(errors, [], 'Browser runtime errors');

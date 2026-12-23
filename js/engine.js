@@ -190,7 +190,7 @@ const MathEngine = (() => {
     applyTheme(nextTheme);
     /* Refresh figures without replacing inputs, feedback, or graph edits. */
     if (typeof Viz !== 'undefined' && Viz.redrawAll) Viz.redrawAll();
-    graphCalculators.forEach(calc => calc.updateSettings({ invertedColors: nextTheme === 'dark' }));
+    graphCalculators.forEach(calc => calc.refresh());
     initializeIntuitionLabs();
   }
 
@@ -2252,7 +2252,7 @@ const MathEngine = (() => {
     if (topic.background) add('lesson-background', 'Background', topic.background.title || 'Background', renderBackground(topic));
     if (topic.graphExplorer?.length) {
       add('lesson-graph', 'Draw a graph', 'Draw your own graph', renderGraphExplorer(topic.graphExplorer, topic.title, {
-        ...(mod.id === 'trigonometry' ? { radians: true, bounds: { left: -2 * Math.PI, right: 2 * Math.PI, bottom: -3, top: 3 } } : {}), ...topic.graphOptions
+        ...(mod.id === 'trigonometry' ? { piLabels: true, bounds: { left: -2 * Math.PI, right: 2 * Math.PI, bottom: -3, top: 3 } } : {}), ...topic.graphOptions
       }));
     }
     add('lesson-glossary', 'Glossary', 'Words used here', renderTopicTerms(mod, topic));
@@ -3362,107 +3362,14 @@ const MathEngine = (() => {
   }
 
   /* ============================================================
-     INTERACTIVE GRAPH EXPLORER (Desmos, loaded on first use)
+     INTERACTIVE GRAPH EXPLORER (js/grapher.js, built when it comes near the screen)
      ============================================================ */
-  const GRAPH_SCRIPT = 'https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6';
-  const GRAPH_PATIENCE = 15000;
-
-  /* The calculator is the only code from another server. It runs in a sandboxed frame with an origin of its own,
-     so it cannot read this page or its storage, where a learner may keep a tutor key. */
-  function graphDocument(expressions, options, dark) {
-    const setup = JSON.stringify({
-      dark,
-      bounds: options.bounds || null,
-      expressions: (expressions || []).map(({ latex, color }) => ({ latex, color }))
-    }).replace(/</g, '\\u003c');
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Graphing calculator</title>
-<style>html, body, #graph { margin: 0; height: 100%; }</style></head><body><div id="graph"></div>
-<script>
-  const setup = ${setup};
-  const tell = graph => parent.postMessage({ graph }, '*');
-  function start() {
-    if (typeof Desmos === 'undefined') { tell('failed'); return; }
-    const calc = Desmos.GraphingCalculator(document.getElementById('graph'), {
-      expressions: true, settingsMenu: true, zoomButtons: true, expressionsTopbar: false, border: false,
-      keypad: false, fontSize: 14, degreeMode: false, invertedColors: setup.dark
-    });
-    const colors = Object.values(Desmos.Colors);
-    if (setup.bounds) calc.setMathBounds(setup.bounds);
-    setup.expressions.forEach((item, i) => calc.setExpression({ id: 'expr' + i, latex: item.latex, color: item.color || colors[i % 6] }));
-    addEventListener('message', event => {
-      if (event.source === parent && event.data && typeof event.data.dark === 'boolean') calc.updateSettings({ invertedColors: event.data.dark });
-    });
-    window.calculator = calc;
-    tell('ready');
-  }
-<\/script>
-<script src="${GRAPH_SCRIPT}" onload="start()" onerror="tell('failed')"><\/script></body></html>`;
-  }
-
-  /* Resolves to true when the calculator is ready, and to false when it cannot load or the page has moved on. */
-  function mountGraph(el, containerId, expressions, options, title) {
-    const isDark = () => document.documentElement.dataset.theme === 'dark';
-    const frame = document.createElement('iframe');
-    frame.className = 'graph-explorer-frame';
-    frame.title = `Graphing calculator: ${title || 'draw your own graph'}`;
-    frame.setAttribute('sandbox', 'allow-scripts');
-    frame.srcdoc = graphDocument(expressions, options, isDark());
-    return new Promise(resolve => {
-      const finish = ready => {
-        clearTimeout(timer);
-        window.removeEventListener('message', listen);
-        if (ready) graph.updateSettings({ invertedColors: isDark() });
-        else { graphCalculators.delete(containerId); frame.remove(); }
-        resolve(ready);
-      };
-      const listen = event => {
-        if (event.source !== frame.contentWindow || !event.data) return;
-        if (event.data.graph === 'ready') finish(true);
-        else if (event.data.graph === 'failed') finish(false);
-      };
-      const graph = {
-        updateSettings: ({ invertedColors }) => { if (frame.contentWindow) frame.contentWindow.postMessage({ dark: invertedColors }, '*'); },
-        destroy: () => finish(false)
-      };
-      const timer = setTimeout(() => finish(false), GRAPH_PATIENCE);
-      window.addEventListener('message', listen);
-      graphCalculators.set(containerId, graph);
-      el.appendChild(frame);
-    });
-  }
-
   function renderGraphExplorer(expressions, title, options = {}) {
-    const containerId = 'desmos-' + Math.random().toString(36).substr(2, 8);
-    const html = `
-      <div class="graph-explorer">
-        <div class="graph-explorer-header">
-          <h4>${title || 'Interactive Graph Explorer'}</h4>
-          <p class="graph-explorer-hint">Type equations below or modify the preloaded ones. Watch the graph update in real time.${options.radians ? ' Trigonometric inputs use radians; one full turn is 2π.' : ''}</p>
-        </div>
-        <div class="graph-explorer-container" id="${containerId}"><p class="graph-explorer-wait" role="status">Loading the graph.</p></div>
-      </div>
-    `;
-
-    /* The graph service is contacted only when an explorer comes near the screen. */
+    const containerId = 'graph-' + Math.random().toString(36).slice(2, 10);
     setTimeout(() => {
       const el = document.getElementById(containerId);
-      if (!el) return;
-      const start = () => mountGraph(el, containerId, expressions, options, title).then(ready => {
-        if (!el.isConnected) return;
-        const wait = el.querySelector('.graph-explorer-wait');
-        if (wait) wait.remove();
-        if (ready) return;
-        el.classList.add('is-offline');
-        el.innerHTML = `<p role="status">The graph needs an internet connection and could not load. These are the expressions it would draw. The figures and worked examples on this page still work.</p>
-          <ul>${(expressions || []).map(expr => `<li>$${escHtml(expr.latex)}$</li>`).join('')}</ul>
-          <button type="button" class="btn">Try again</button>`;
-        el.querySelector('button').addEventListener('click', () => {
-          el.classList.remove('is-offline');
-          el.innerHTML = '<p class="graph-explorer-wait" role="status">Loading the graph.</p>';
-          start();
-        });
-        renderAllMath();
-      });
+      if (!el || typeof Grapher === 'undefined') return;
+      const start = () => { if (el.isConnected) graphCalculators.set(containerId, Grapher.mount(el, { ...options, expressions, title })); };
       if (typeof IntersectionObserver !== 'function') { start(); return; }
       const watcher = new IntersectionObserver(entries => {
         if (!entries.some(entry => entry.isIntersecting)) return;
@@ -3471,8 +3378,15 @@ const MathEngine = (() => {
       }, { rootMargin: '600px 0px' });
       watcher.observe(el);
     }, 100);
-
-    return html;
+    return `
+      <div class="graph-explorer">
+        <div class="graph-explorer-header">
+          <h4>${title || 'Interactive Graph Explorer'}</h4>
+          <p class="graph-explorer-hint">Change a formula, or add your own. Try a letter such as <em>a</em> in a formula to get a slider.${options.piLabels ? ' Angles are in radians; one full turn is 2π.' : ''}</p>
+        </div>
+        <div class="graph-explorer-container" id="${containerId}"></div>
+      </div>
+    `;
   }
 
   /* ============================================================

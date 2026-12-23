@@ -24,9 +24,8 @@ The versions are those of the Fontsource packages that supply the files.
 
 ## Requests to other servers
 
-The home page, the card lessons, practice, and the figures request nothing from another server. Two features do:
+Lessons, practice, figures, reference pages, and the graphing calculator request nothing from another server. One feature does:
 
-- **Graphing calculator.** Six reference pages contain a Desmos graph. Its script loads from `www.desmos.com` when the graph comes near the screen. It runs in a sandboxed frame that cannot read the page or its storage. If it cannot load, the page lists the expressions instead. The key in `js/engine.js` is a public trial key; Desmos says it suits prototypes and not commercial use. Review the Desmos API terms and use your own key before you host the site for visitors.
 - **Tutor.** The tutor is optional and answers with scripted hints until the learner connects a service. It then contacts the language or voice service that the learner chose. Some browsers send speech to a service of their own. [The tutor guide](docs/tutor.md) lists what each choice sends.
 
 ## Browser features
@@ -43,7 +42,7 @@ The site and `node tools/validate.cjs` need no installed package. The validator 
 
 | Package | Version | License | Needed for |
 |---|---|---|---|
-| `playwright` | 1.62.0 | Apache-2.0 | `tools/shot.cjs`, `tools/visual_qa.cjs`, `tools/lesson_sheet.cjs`, `tools/play_lessons.cjs`, and `tests/browser-smoke.cjs` |
+| `playwright` | 1.62.0 | Apache-2.0 | `tools/shot.cjs`, `tools/visual_qa.cjs`, `tools/lesson_sheet.cjs`, `tools/play_lessons.cjs`, and the `tests/browser-*.cjs` checks |
 | `esbuild` | 0.28.2 | MIT | `tools/vendor.cjs` |
 | `three`, `motion`, `katex`, and the Fontsource packages | As listed above | As listed above | Source files for `vendor/` |
 
@@ -60,7 +59,7 @@ GitHub Actions uses `actions/checkout` and `actions/setup-node`, both pinned to 
 
 ## Without a network
 
-A copy of the repository works offline, except for the Desmos graphs and online tutor services. Opening `index.html` from a file also works. A local server gives the most reliable result, and local tutor servers require one.
+A copy of the repository works offline, except for online tutor services. Opening `index.html` from a file also works. A local server gives the most reliable result, and local tutor servers require one.
 
 ## Reference material
 

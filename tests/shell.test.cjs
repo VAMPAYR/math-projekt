@@ -55,7 +55,7 @@ function loadShell({ hash = '', globals = {}, runner = true } = {}) {
   vm.runInContext(read('js/problem_engine.js'), context);
   vm.runInContext(`${read('js/game_state.js')}\nGameState.init();`, context);
   const source = read('js/engine.js').replace(/    init,\r?\n    navigateTo,/,
-    '    __test: { startRouter, mountGraph, collectModules, MODULE_CATEGORIES, setModules(list) { modules = list; } },\n    init,\n    navigateTo,');
+    '    __test: { startRouter, renderGraphExplorer, collectModules, MODULE_CATEGORIES, setModules(list) { modules = list; } },\n    init,\n    navigateTo,');
   vm.runInContext(source, context);
   const engine = vm.runInContext('MathEngine', context);
   engine.__test.setModules([
@@ -65,7 +65,6 @@ function loadShell({ hash = '', globals = {}, runner = true } = {}) {
   return {
     engine, element, calls, document, store, seams: engine.__test, content: () => element('content-inner').innerHTML,
     hashes: () => entries.map(e => e.hash), hash: () => entries[at].hash,
-    say: event => listeners.message && listeners.message(event),
     go(step) { at += step; listeners.hashchange(); }, visit(h) { location.hash = h; listeners.hashchange(); }
   };
 }
@@ -138,32 +137,31 @@ test('the course map leaves every topic open and names each state in text', () =
   assert.match(html, /You are here/);
 });
 
-test('the graph service loads on demand, in a sandboxed frame that cannot read this page', async () => {
-  assert.doesNotMatch(read('index.html'), /<script[^>]+desmos/i, 'the graph service must not load with the page');
-  const shell = loadShell();
+test('a graph is built when it comes near the screen, follows the theme, and ends with the page', () => {
+  const [builds, refreshed, ended, timers, watchers] = [[], [], [], [], []];
+  const Grapher = { mount: (el, options) => { builds.push(options); return { refresh: () => refreshed.push(1), destroy: () => ended.push(1) }; } };
+  const IntersectionObserver = class { constructor(report) { watchers.push(report); } observe() {} disconnect() {} };
+  const shell = loadShell({ globals: { Grapher, IntersectionObserver, setTimeout: run => timers.push(run) } });
   shell.seams.startRouter();
-  assert.equal(shell.document.head.children.length, 0, 'Home must not contact the graph service');
-  const place = shell.document.createElement('div');
-  const start = () => shell.seams.mountGraph(place, 'graph-1', [{ latex: 'y = x' }, { latex: '</script><b>' }], { bounds: { left: -2, right: 2 } }, 'Lines');
-  const first = start();
-  const [frame] = place.children;
-  assert.equal(frame.attributes.sandbox, 'allow-scripts', 'allow-same-origin would hand over storage, where a tutor key may be');
-  assert.match(frame.srcdoc, /<script src="https:\/\/www\.desmos\.com\//);
-  assert.doesNotMatch(frame.srcdoc, /<\/script><b>/, 'an expression cannot end the setup script');
-  assert.match(frame.title, /Lines/);
-  assert.equal(shell.document.head.children.length, 0, 'the script never joins this page');
-  const page = frame.contentWindow = { postMessage() {} };
-  shell.say({ source: {}, data: { graph: 'ready' } });
-  shell.say({ source: page, data: { graph: 'failed' } });
-  assert.equal(await first, false, 'only the frame itself can report');
-  const second = start();
-  assert.equal(place.children.length, 2, 'a failure allows another try');
-  const sent = [];
-  place.children[1].contentWindow = { postMessage: data => sent.push(data) };
-  shell.say({ source: place.children[1].contentWindow, data: { graph: 'ready' } });
-  assert.equal(await second, true);
-  assert.equal(sent.length, 1, 'a graph that finishes loading takes the current theme');
-  assert.equal(sent[0].dark, false);
+  timers.length = 0;
+  const html = shell.seams.renderGraphExplorer([{ latex: 'y = x' }], 'Lines', { piLabels: true });
+  assert.match(html, /radians/);
+  timers.forEach(run => run());
+  assert.equal(builds.length, 0, 'a graph below the screen waits');
+  watchers.at(-1)([{ isIntersecting: false }]);
+  assert.equal(builds.length, 0);
+  watchers.at(-1)([{ isIntersecting: true }]);
+  assert.equal(builds[0].title, 'Lines');
+  assert.equal(builds[0].piLabels, true);
+  shell.engine.toggleTheme();
+  assert.equal(refreshed.length, 1);
+  shell.engine.goHome();
+  assert.equal(ended.length, 1);
+});
+
+test('no page or script loads code from another server', () => {
+  assert.doesNotMatch(read('index.html'), /<(?:script|link)[^>]+(?:src|href)="(?:https?:)?\/\//i);
+  ['js/engine.js', 'js/grapher.js', 'js/grapher_core.js'].forEach(file => assert.doesNotMatch(read(file), /<script|createElement\('script'\)[^;]*http|\beval\(|new Function/, file));
 });
 
 test('every course has its own illustration, and an unknown course gets a usable one', () => {

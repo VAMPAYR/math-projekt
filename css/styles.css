@@ -1150,14 +1150,6 @@
   border-color: var(--accent-blue);
 }
 
-@media (max-width: 640px) {
-  /* Desmos stacks its expression list beneath the graph on narrow screens.
-     Give the graph enough vertical space to remain useful beside that list. */
-  .graph-explorer-container {
-    height: clamp(400px, 72vh, 540px) !important;
-  }
-}
-
 /* Keep every navigation action visible at phone widths. */
 /* Formal Definitions */
 

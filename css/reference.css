@@ -187,7 +187,6 @@
 :root .ref .graph-explorer-header { padding: 0 0 var(--s3); border: 0; background: none; }
 :root .ref .graph-explorer-header h4 { display: none; }
 :root .ref .graph-explorer-hint { max-width: 66ch; color: inherit; font-size: inherit; }
-:root .ref .graph-explorer-container { border: 0; border-radius: var(--r-lg); box-shadow: 0 0 0 var(--line-w) var(--line); }
 
 /* ---------- Links to other topics ---------- */
 .ref-links { border-top: var(--line-w) solid var(--line); }

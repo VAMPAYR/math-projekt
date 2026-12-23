@@ -55,7 +55,7 @@ Open `http://127.0.0.1:8777`. This needs Node.js and no `npm install`. Any other
 
 In the header, open **More tools** and choose **Save or restore progress** to export your progress as a file or to import it in another browser.
 
-The site requests nothing from other servers, with two exceptions: six reference pages load the Desmos graphing calculator when its graph comes near the screen, and the tutor contacts a service that you connect. Libraries and fonts are part of the repository. [DEPENDENCIES.md](DEPENDENCIES.md) lists their versions and licenses.
+The site requests nothing from other servers, with one exception: the tutor contacts a service that you connect. Libraries and fonts are part of the repository, and the graphing calculator was written for it. [DEPENDENCIES.md](DEPENDENCIES.md) lists versions and licenses.
 
 ## How to study with it
 
@@ -72,7 +72,7 @@ node tools/validate.cjs --quick   # syntax, assets, privacy, contrast, content, 
 node tools/validate.cjs           # the same, and all regression tests
 ```
 
-GitHub Actions runs the full command on every push and pull request. It needs no installed packages. Browser checks are separate: run `npm install`, start the site, and use `node tools/visual_qa.cjs`, or run `tests/browser-smoke.cjs` with `MATH_TEST_URL=http://127.0.0.1:8777`.
+GitHub Actions runs the full command on every push and pull request. It needs no installed packages. Browser checks are separate: run `npm install`, start the site, and use `node tools/visual_qa.cjs`, or run `tests/browser-smoke.cjs` and `tests/browser-grapher.cjs` with `MATH_TEST_URL=http://127.0.0.1:8777`.
 
 | Document | Content |
 |---|---|

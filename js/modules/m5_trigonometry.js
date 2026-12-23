@@ -86,9 +86,9 @@ topics: [
       { term: 'Radian', symbol: '', definition: 'The angle subtended by an arc equal in length to the radius. $2\\pi$ radians = $360^\\circ$. $1$ radian $\\approx 57.3^\\circ$. Radians are dimensionless.' }
     ],
     graphExplorer: [
-      { latex: 'y = \\sin(x)', color: '#3b82f6' },
-      { latex: 'y = \\cos(x)', color: '#10b981' },
-      { latex: 'y = \\tan(x)', color: '#f59e0b' }
+      { latex: 'y = \\sin(x)' },
+      { latex: 'y = \\cos(x)' },
+      { latex: 'y = \\tan(x)' }
     ],
     background: {
       title: 'Trigonometry Background',

@@ -11,7 +11,7 @@ Math Projekt is a static site. The browser loads plain scripts from `index.html`
 | 3D | Three.js, bundled as one global script and loaded on first use | Topics without a 3D lab never pay for it. Scenes stay equation-driven and editable. |
 | Animation | Motion (MIT) for springs, plus CSS and WAAPI | One spring vocabulary covers DOM, SVG, and numeric state. |
 | 2D figures | `MathFig`, a small reactive SVG layer written for this project | Theme tokens apply through CSS, labels avoid collisions, and figures run in Node tests. D3 and JSXGraph would add weight without those three properties. |
-| Graphing | Desmos loads when a graph explorer comes near the screen, inside a sandboxed frame; if it cannot load, the explorer lists its expressions and offers another try | It is the only code from another server. The frame has an origin of its own, so the script cannot read the page or its storage. The tutor is the only other feature that contacts a server, and it runs no code from there. |
+| Graphing | `js/grapher_core.js` reads formulas and computes; `js/grapher.js` draws on a canvas and handles input | Written for this project, so reference pages work offline, load no outside code, and carry no terms from another service. The core has no DOM and runs in Node tests. Formulas pass through a parser and are never executed as code. |
 | Lessons | Authored cards in `js/lessons/`, with a compiler that converts any topic without them | All topics share one runner. |
 
 ## Load order
@@ -37,6 +37,7 @@ Math Projekt is a static site. The browser loads plain scripts from `index.html`
 | `MathWidgets` | `js/sdk/widgets.js` | One registry for 2D widgets and 3D labs; mounting, controls, goals |
 | `Lab3D` | `js/sdk/lab3d.js` | Three.js lifecycle, theme sync, fallbacks |
 | `Brand`, `IsoArt` | `js/ui/` | Logo, companion, module illustrations |
+| `GrapherCore`, `Grapher` | `js/grapher_core.js`, `js/grapher.js` | Graphing calculator of the reference pages: formula reader, calculations, screen |
 | `LessonLibrary` | `js/lesson_library.js` | Authored card specs, on-demand loading, automatic compiler |
 | `LessonRunner` | `js/lesson_runner.js` | Card flow, answer checking, feedback, completion |
 | `Tutor` | `js/tutor/` | Optional AI and voice, provider adapters, grounding |

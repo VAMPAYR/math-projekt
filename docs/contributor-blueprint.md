@@ -41,6 +41,8 @@ js/
   lesson_library.js   Lesson format, validator, and the compiler for topics without a card lesson
   lesson_runner.js    Shows cards, checks answers, saves the position
   problem_engine.js   Practice items and answer checking
+  grapher_core.js     Graphing calculator: formulas and calculations, no DOM
+  grapher.js          Graphing calculator: canvas, rows, sliders, tables
   review_engine.js    Spaced review
   glossary.js         Terms per course; glossary_extra.js adds notation
   learning_paths.js   Suggested routes and links between topics
