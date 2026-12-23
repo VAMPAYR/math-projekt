@@ -1,0 +1,1232 @@
+/* Card lessons for the module "geometry". Format: docs/widget-sdk.md section 5. */
+(function () {
+  'use strict';
+  if (!window.LessonLibrary) return;
+  const S = String.raw;
+  const register = (topicId, spec) => window.LessonLibrary.register('geometry', topicId, spec);
+
+  register('triangles', {
+    objective: S`Explain why the squares on the legs of a right triangle fill the square on its hypotenuse, and use the fact in both directions.`,
+    minutes: 11,
+    cards: [
+      {
+        type: 'discover', id: 'slide',
+        title: 'Slide four triangles',
+        body: S`Four equal right triangles sit in a square tray. They leave one tilted square uncovered. Its side is $c$, the longest side of each triangle.`,
+        figure: { widget: 'reasoning.pythagoras-dissection', params: { a: 3.5, slide: 0 }, controls: ['slide'], readout: false },
+        answer: { kind: 'manipulate', goal: { named: 'two-squares' }, prompt: 'Slide the triangles until the uncovered area splits into two squares.' },
+        reveal: S`The uncovered area never changed. The same four triangles lie in the same tray, so they always leave the same amount of floor. First it was one square of side $c$. Now it is two squares, with sides $a$ and $b$.`
+      },
+      {
+        type: 'predict', id: 'other-legs',
+        title: 'Change the triangle',
+        body: S`Next, one leg gets longer and the other shorter. The tray keeps its size.`,
+        question: 'Will the two small squares still cover as much floor as the tilted one?',
+        figure: { widget: 'reasoning.pythagoras-dissection', params: { a: 3.5, slide: 1 }, controls: [], readout: true },
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'Yes, for every pair of legs', correct: true, feedback: S`The argument used four equal triangles and one tray. It never used the lengths themselves.` },
+            { text: 'Only when the legs are equal', feedback: S`Equal legs make the picture symmetric. The floor count works without that: four equal triangles leave the same area wherever they lie.` },
+            { text: 'Only for whole-number lengths', feedback: S`Whole numbers make the arithmetic pleasant. The triangles in the tray do not care: these legs are $6.4$ and $3.6$.` }
+          ]
+        },
+        then: { set: { a: 6.4, slide: 0 }, animate: 'glide' },
+        reveal: S`Compare the two readouts. They agree for these legs and for any others you try.`
+      },
+      {
+        type: 'idea', id: 'areas-add',
+        title: 'Areas add up',
+        body: S`<p>In a right triangle, the two sides that form the right angle are the <strong>legs</strong>. The side across from it is the <strong>hypotenuse</strong>.</p><p>You just saw that a square on one leg and a square on the other cover the same area as the square on the hypotenuse:</p><p>$$a^2 + b^2 = c^2$$</p><p>Read each term as an area.</p>`,
+        figure: { widget: 'reasoning.pythagoras-dissection', params: { a: 4, slide: 1 }, controls: ['slide'], readout: true }
+      },
+      {
+        type: 'check', id: 'find-the-slip',
+        title: 'Find the slip',
+        body: S`A right triangle has legs $6$ and $8$. A student writes $c = 6 + 8 = 14$.`,
+        question: 'What went wrong?',
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'The areas add. The lengths do not.', correct: true, feedback: S`$6^2 + 8^2 = 36 + 64 = 100$, so $c = 10$.` },
+            { text: S`Nothing. The hypotenuse is $14$.`, feedback: S`Walking along both legs covers $14$. The hypotenuse is the straight shortcut between the same two corners, so it must be shorter.` },
+            { text: S`The student should subtract: $8 - 6 = 2$.`, feedback: S`The hypotenuse is the longest side. A length of $2$ is shorter than both legs.` },
+            { text: S`The student forgot to halve: $c = 7$.`, feedback: S`The longest side must exceed $8$, and $7$ does not. Square each leg before you combine them.` }
+          ]
+        },
+        hint: S`Compare the student's $14$ with a walk along both legs.`,
+        reveal: S`A quick test catches this slip: $c$ is longer than either leg and shorter than the two legs together.`
+      },
+      {
+        type: 'derive', id: 'algebra',
+        title: 'The same proof in algebra',
+        body: S`Count the area of the tray in two ways. Its side is $a + b$.`,
+        figure: { widget: 'reasoning.pythagoras-dissection', params: { a: 3.5, slide: 0 }, controls: [], readout: false, locked: true },
+        steps: [
+          { text: S`The tilted shape is a square with side $c$.`, why: S`Its sides are four equal hypotenuses. At each corner sit two acute angles, one from each neighboring triangle. They add to $90^\circ$, which leaves $180^\circ - 90^\circ = 90^\circ$.` },
+          { ask: 'What fills the tray besides the tilted square?', tex: S`(a+b)^2 = c^2 + 4 \cdot \tfrac{1}{2}ab`, why: S`Four triangles, each with area $\tfrac{1}{2}ab$.` },
+          { tex: S`a^2 + 2ab + b^2 = c^2 + 2ab`, why: 'Expand the left side and simplify the right side.' },
+          { ask: 'Which term appears on both sides?', tex: S`a^2 + b^2 = c^2`, why: S`Subtract $2ab$ from both sides. This is the moment the triangles leave the picture.` }
+        ]
+      },
+      {
+        type: 'define', id: 'theorem',
+        title: 'The Pythagorean theorem',
+        term: 'Pythagorean theorem',
+        symbol: S`$a^2 + b^2 = c^2$`,
+        statement: S`In a right triangle with legs $a$ and $b$ and hypotenuse $c$, the squares on the legs together have the same area as the square on the hypotenuse.`,
+        hypotheses: ['The triangle lies in a flat plane.', S`One angle is exactly $90^\circ$.`, S`$c$ is the side across from that angle.`]
+      },
+      {
+        type: 'check', id: 'mast',
+        title: 'Find a leg',
+        body: S`A straight cable of length $29$ m runs from the top of an upright mast to level ground, $20$ m from its foot.`,
+        question: S`Build the equation for the height $h$ of the mast.`,
+        answer: {
+          kind: 'slots',
+          template: S`$h^2 = {0}^2 - {1}^2$`,
+          tiles: ['20', '49', '29', '9'],
+          solution: ['29', '20'],
+          feedback: {
+            '0:20': S`The cable faces the right angle, so it is the hypotenuse. Its square is the largest of the three, and the subtraction starts there.`,
+            '0:49': S`$49$ is $29 + 20$. Lengths do not combine that way. Start from the longest side.`,
+            '0:9': S`$9$ is $29 - 20$. Square the two lengths first. The subtraction starts from the longest side.`,
+            '1:29': S`The square of $29$ comes first. Take away the square of the leg you already know.`,
+            '1:9': S`$9$ is $29 - 20$. Square the two lengths first, then subtract.`,
+            '1:49': S`$49$ is $29 + 20$. The second square belongs to the leg you already know.`
+          }
+        },
+        hint: 'Sketch the triangle. Which side lies across from the foot of the mast?',
+        reveal: [S`$h^2 = 29^2 - 20^2 = 841 - 400 = 441$, so $h = 21$ m.`, S`The height is shorter than the cable, as a leg must be.`]
+      },
+      {
+        type: 'idea', id: 'converse',
+        title: 'Turn the sentence around',
+        body: S`<p>The theorem goes from a right angle to lengths. The reversed sentence is the <strong>converse</strong>: if $a^2 + b^2 = c^2$, then the angle across from $c$ is a right angle.</p><p>Open the angle and compare the bars. They match at $90^\circ$. A converse can fail even when the theorem is true, so this one needs its own proof.</p>`,
+        figure: { widget: 'trig.cosine-law', params: { a: 3, b: 4, gamma: 60 }, controls: ['gamma'], readout: false, caption: S`The thin line beside the bars shows the gap. Its cosine label belongs to trigonometry.` }
+      },
+      {
+        type: 'check', id: 'converse-proof',
+        title: 'Prove the converse',
+        question: 'Put the steps in order.',
+        answer: {
+          kind: 'order',
+          items: [
+            S`Take a triangle $T$ whose sides satisfy $a^2 + b^2 = c^2$.`,
+            S`Build a new right triangle with legs $a$ and $b$.`,
+            S`By the theorem, its hypotenuse $h$ satisfies $h^2 = a^2 + b^2$.`,
+            S`So $h^2 = c^2$, and $h = c$ because lengths are positive.`,
+            S`Both triangles have sides $a$, $b$, $c$. They are congruent, so $T$ has a right angle.`
+          ],
+          feedback: {
+            0: S`Begin with what is given: the triangle $T$ and its three lengths.`,
+            1: S`The theorem needs a right triangle. Build one before you use it.`,
+            2: S`You have a right triangle now. Say what the theorem gives for its hypotenuse.`,
+            3: S`Compare the two equations before you compare the triangles.`
+          }
+        },
+        reveal: S`The theorem is applied to the new triangle, never to $T$. Assuming that $T$ has a right angle would assume the conclusion.`
+      },
+      {
+        type: 'check', id: 'which-are-right', confidence: true,
+        title: 'Test three lengths',
+        question: 'Which lengths form a right triangle? Pick every one.',
+        answer: {
+          kind: 'multi',
+          options: [
+            { text: S`$8,\ 15,\ 17$`, correct: true, feedback: S`One more triple works. Check $64 + 225$ against $289$.` },
+            { text: S`$9,\ 40,\ 41$`, correct: true, feedback: S`One more triple works. Check $81 + 1600$ against $1681$.` },
+            { text: S`$5,\ 6,\ 8$`, feedback: S`$25 + 36 = 61$, and $8^2 = 64$. The triple $5, 6, 8$ comes close and misses.` },
+            { text: S`$4,\ 5,\ 6$`, feedback: S`$16 + 25 = 41$, and $6^2 = 36$. The triple $4, 5, 6$ overshoots.` }
+          ]
+        },
+        hint: 'Square the two shorter lengths, add them, and compare with the square of the longest.',
+        reveal: S`$64 + 225 = 289 = 17^2$ and $81 + 1600 = 1681 = 41^2$. The equation must hold exactly. A near miss means an angle near $90^\circ$, and that is a different triangle.`
+      },
+      {
+        type: 'counterexample', id: 'sixty',
+        title: 'Drop the right angle',
+        claim: S`In every triangle, $a^2 + b^2 = c^2$ when $c$ is a longest side.`,
+        body: S`Two sides of length $5$ meet at $60^\circ$. The third side then also measures $5$.`,
+        question: S`By how much does $a^2 + b^2$ exceed $c^2$?`,
+        answer: {
+          kind: 'number', accept: [25], tolerance: 0,
+          verify: () => 5 * 5 + 5 * 5 - 5 * 5,
+          feedback: {
+            50: S`That is $a^2 + b^2$ alone. Now take away $c^2$.`,
+            0: S`A gap of zero would mean a right angle. This angle is $60^\circ$.`,
+            5: S`Compare the squares of the sides, since the claim is about areas.`
+          }
+        },
+        reveal: S`$25 + 25 - 25 = 25$. Close the angle below $90^\circ$ and the squares on the two sides hold too much. Open it past $90^\circ$ and they hold too little.`,
+        drops: S`The angle across from $c$ must be exactly $90^\circ$. With $a$ and $b$ fixed, the gap widens as the angle moves away from $90^\circ$.`
+      },
+      {
+        type: 'limits', id: 'edges',
+        title: 'Push it to the edge',
+        tests: [
+          { name: 'Equal legs', result: S`$c = a\sqrt{2} \approx 1.41a$, the diagonal of a square.` },
+          { name: 'One leg shrinks to zero', result: S`$c$ approaches the other leg, and the triangle flattens into a segment.` },
+          { name: 'Units', result: 'Every term is an area. Convert both legs to the same unit before you square.' },
+          { name: 'A curved surface', result: S`On a globe, a triangle can have three right angles and three equal sides. Then $a^2 + b^2 = 2c^2$. The theorem belongs to flat space.` }
+        ]
+      },
+      {
+        type: 'check', id: 'errors',
+        title: 'Right angles without a triangle',
+        body: S`Two independent errors combine like legs: their squares add. Marking a board is typically off by $2$ mm, and cutting it by $3$ mm.`,
+        question: 'About how large is the combined error?',
+        answer: { kind: 'estimate', min: 0, max: 6, step: 0.1, value: 3.6, tolerance: 0.4, unit: 'mm', verify: () => Math.hypot(2, 3) },
+        reveal: S`$\sqrt{2^2 + 3^2} = \sqrt{13} \approx 3.6$ mm. Independence plays the part of the right angle. Errors that always push the same way would add as lengths and give $5$ mm.`
+      },
+      {
+        type: 'recap', id: 'keep',
+        title: 'What you can do now',
+        points: [
+          S`Show with four triangles and a tray why $a^2 + b^2 = c^2$.`,
+          'Find a missing side: add squares for the hypotenuse, subtract them for a leg.',
+          'Test an angle with three lengths, and say that you are using the converse.'
+        ]
+      }
+    ]
+  });
+
+  register('points-lines-angles', {
+    objective: S`Find an unknown angle from crossing and parallel lines, and say which fact allows each step.`,
+    minutes: 8,
+    cards: [
+      {
+        type: 'discover', id: 'two-lines',
+        title: 'Turn one line',
+        body: S`Drag the crossing line until the yellow angle reads $110^\circ$. Keep an eye on the blue angle across from it while you drag.`,
+        figure: { widget: 'geometry.parallel-transversal', params: { theta: 62, pair: 'vertical' }, controls: [], readout: true },
+        answer: { kind: 'manipulate', goal: { state: 'theta', near: 110, tolerance: 1 }, prompt: S`Make the yellow angle $110^\circ$.` },
+        reveal: S`The blue angle matched the yellow one the whole way. They sit opposite each other where the two lines cross, and turning one line changes both by the same amount.`
+      },
+      {
+        type: 'predict', id: 'neighbour',
+        title: 'Look next door',
+        body: S`Soon the line will turn until the yellow angle reads $140^\circ$. Think about the angle right beside it, on the same straight line.`,
+        question: 'How large will that neighboring angle be?',
+        figure: { widget: 'geometry.parallel-transversal', params: { theta: 110, pair: 'vertical' }, controls: [], readout: true },
+        then: { set: { theta: 140 }, animate: 'glide' },
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`$40^\circ$`, correct: true, feedback: S`Together the two angles fill a straight line, which is $180^\circ$.` },
+            { text: S`$140^\circ$`, feedback: S`That is the angle across the crossing. The neighbor shares a side with yellow and fills the rest of a straight line.` },
+            { text: S`$220^\circ$`, feedback: S`$220^\circ$ is what is left of a full turn. The neighbor only reaches to the straight line.` }
+          ]
+        },
+        reveal: S`Yellow plus neighbor make a half turn, so the neighbor is $180^\circ - 140^\circ = 40^\circ$.`
+      },
+      {
+        type: 'idea', id: 'words',
+        title: 'Name what you saw',
+        body: S`<p>An angle measures the turn from one ray to another around a shared point, the <strong>vertex</strong>. A full turn is $360^\circ$ and a straight line is $180^\circ$.</p><p>Angles that add to $180^\circ$ are <strong>supplementary</strong>. Angles that add to $90^\circ$ are <strong>complementary</strong>. Two angles that face each other across a crossing are <strong>vertical angles</strong>.</p>`
+      },
+      {
+        type: 'derive', id: 'vertical-proof',
+        title: 'Why opposite angles match',
+        body: S`Call the yellow angle $x$, the angle beside it $y$, and the blue angle $z$.`,
+        figure: { widget: 'geometry.parallel-transversal', params: { theta: 70, pair: 'vertical' }, controls: [], readout: false, locked: true },
+        steps: [
+          { tex: S`x + y = 180^\circ`, why: S`$x$ and $y$ sit together on one straight line.` },
+          { ask: S`Which other line contains $y$?`, tex: S`y + z = 180^\circ`, why: S`$y$ and $z$ sit together on the second line.` },
+          { tex: S`x + y = y + z`, why: S`Both sums equal $180^\circ$.` },
+          { tex: S`x = z`, why: S`Subtract $y$ from both sides. No measuring was needed.` }
+        ]
+      },
+      {
+        type: 'check', id: 'crossing',
+        title: 'Fill in a crossing',
+        body: S`Two lines cross. One of the four angles measures $37^\circ$.`,
+        question: 'How large, in degrees, is each angle next to it?',
+        answer: {
+          kind: 'number', accept: [143], tolerance: 0, unit: 'degrees', verify: () => 180 - 37,
+          feedback: {
+            37: S`That is the angle opposite. The angle next to it shares a straight line with it.`,
+            53: S`$53^\circ$ completes a right angle. The two angles here complete a straight line.`,
+            323: S`That is the rest of a full turn. Use the straight line.`
+          }
+        },
+        hint: 'Which two angles lie together on one line?',
+        reveal: S`$180^\circ - 37^\circ = 143^\circ$. The four angles are $37, 143, 37, 143$, and they total $360^\circ$.`
+      },
+      {
+        type: 'discover', id: 'carry',
+        title: 'Carry an angle',
+        body: S`Now a line crosses two lines that run side by side. Press the button to carry the yellow angle down to the other crossing.`,
+        figure: { widget: 'geometry.parallel-transversal', params: { theta: 62, pair: 'corresponding' }, controls: ['carry'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'carried' }, prompt: 'Carry the yellow angle onto the blue one.' },
+        reveal: S`It fits exactly. Sliding along the crossing line does not turn the angle. The two lines it crosses are <strong>parallel</strong>: they lie in one plane and never meet.`
+      },
+      {
+        type: 'counterexample', id: 'tilt',
+        title: 'Tilt the lower line',
+        claim: S`A line crossing two lines always makes equal angles at both crossings.`,
+        body: S`Break the claim. Drag the lower line out of parallel.`,
+        figure: { widget: 'geometry.parallel-transversal', params: { theta: 62, pair: 'corresponding' }, controls: [], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'broken' }, prompt: S`Tilt the lower line until the angles differ by $10^\circ$ or more.` },
+        reveal: S`The angles drift apart by the amount of the tilt.`,
+        drops: S`The two lines must be parallel. The gap between the angles measures how far from parallel they are.`
+      },
+      {
+        type: 'idea', id: 'three-pairs',
+        title: 'Three kinds of pair',
+        body: S`<p>Each kind names one angle from each crossing. <strong>Corresponding</strong> angles sit in the same corner.</p><p>The other two kinds lie between the parallel lines. <strong>Alternate interior</strong> angles are on opposite sides of the crossing line. <strong>Co-interior</strong> angles are on the same side.</p>`,
+        figure: { widget: 'geometry.parallel-transversal', params: { theta: 62, pair: 'corresponding' }, controls: ['pair'], readout: true }
+      },
+      {
+        type: 'define', id: 'parallel-facts',
+        title: 'Parallel line angles',
+        term: 'Parallel line angle facts',
+        symbol: S`$\ell \parallel m$`,
+        statement: S`When a line crosses two parallel lines, corresponding angles are equal, alternate interior angles are equal, and co-interior angles add to $180^\circ$.`,
+        hypotheses: [S`The lines $\ell$ and $m$ are parallel.`, 'All three lines lie in one flat plane.', 'One line crosses both of the others.']
+      },
+      {
+        type: 'check', id: 'name-the-pairs',
+        title: 'Two kinds of pair',
+        body: S`The lines are parallel. An angle inside the strip between them measures $72^\circ$.`,
+        question: 'Fill in the two angles at the other crossing, inside the strip.',
+        answer: {
+          kind: 'slots',
+          template: S`Alternate interior $= {0}^\circ$<br>Co-interior $= {1}^\circ$`,
+          tiles: ['72', '108', '18', '144'],
+          solution: ['72', '108'],
+          feedback: {
+            '0:108': S`Alternate angles sit on opposite sides of the crossing line and match, like the angles you carried over.`,
+            '1:72': S`Co-interior angles sit on the same side. They add to $180^\circ$ and match only when both are $90^\circ$.`,
+            '1:18': S`$18^\circ$ completes $90^\circ$. Co-interior angles complete $180^\circ$.`,
+            '0:18': S`$18^\circ$ completes a right angle. Alternate interior angles are equal.`,
+            '1:144': S`$144^\circ$ is twice $72^\circ$. Co-interior angles add to $180^\circ$.`,
+            '0:144': S`Nothing doubles the angle. Alternate interior angles are equal.`
+          }
+        },
+        reveal: S`Alternate interior angles copy the $72^\circ$. Co-interior angles take up the rest of $180^\circ$.`
+      },
+      {
+        type: 'limits', id: 'edges',
+        title: 'Push it to the edge',
+        tests: [
+          { name: 'Right angles', result: S`At $90^\circ$ all eight angles are equal, and co-interior angles still add to $180^\circ$.` },
+          { name: 'Nearly flat', result: S`As the crossing line leans toward the parallels, one angle nears $0^\circ$ and its neighbor nears $180^\circ$.` },
+          { name: 'A curved surface', result: S`On a globe, two paths due north both cross the equator at $90^\circ$, yet they meet at the pole.` }
+        ]
+      },
+      {
+        type: 'check', id: 'earth',
+        title: 'Measure the Earth',
+        body: S`Sun rays arrive parallel. At noon one town sees the Sun straight overhead. A town $800$ km due north sees it $7.2^\circ$ from overhead.`,
+        question: S`Assume a round Earth. Estimate its circumference.`,
+        answer: { kind: 'estimate', min: 10000, max: 60000, step: 1000, value: 40000, tolerance: 2000, unit: 'km', verify: () => 360 / 7.2 * 800 },
+        hint: S`The two towns are $7.2^\circ$ apart, seen from the center of the Earth. What share of a full turn is that?`,
+        reveal: S`Alternate interior angles put the same $7.2^\circ$ at the center. That is $\tfrac{1}{50}$ of a turn, so the circle is $50 \cdot 800 = 40000$ km.`
+      },
+      {
+        type: 'recap', id: 'keep',
+        title: 'What you can do now',
+        points: [
+          'Find all four angles at a crossing from one of them.',
+          'Use parallel lines to copy an angle, and check they are parallel first.',
+          'Turn an angle you can measure into a distance you cannot walk.'
+        ]
+      }
+    ]
+  });
+
+  register('geometric-proof', {
+    objective: S`Decide which facts force two triangles to match, and write a proof where every line has a reason.`,
+    minutes: 9,
+    cards: [
+      {
+        type: 'discover', id: 'three-sides',
+        title: 'Build from three sides',
+        body: S`Three sticks of lengths $4$, $5$ and $6$. One is fixed. Swing the other two until their ends meet.`,
+        figure: { widget: 'geometry.congruence-build', params: { given: 'SSS' }, controls: [], readout: false },
+        answer: { kind: 'manipulate', goal: { named: 'sss' }, prompt: 'Swing the two sides until their ends meet.' },
+        reveal: S`Only one triangle fits, apart from its mirror image on the other side of the fixed stick. The lengths leave no freedom to change the angles.`
+      },
+      {
+        type: 'predict', id: 'two-sides-angle',
+        title: 'Now a loose end',
+        body: S`This time you know side $b = 5$, side $a = 3.4,$ and the angle $A = 35^\circ$. The angle is not between the two sides.`,
+        question: 'How many different triangles fit these three facts?',
+        figure: { widget: 'geometry.congruence-build', params: { given: 'SSA', w: -75 }, controls: [], readout: false },
+        then: { set: { found: 3 }, animate: 'glide' },
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'Two', correct: true, feedback: S`The swinging side of length $3.4$ reaches the base line at two points.` },
+            { text: 'One', feedback: S`Three facts often fix a triangle. Here the short side swings like a compass and meets the base twice.` },
+            { text: 'Infinitely many', feedback: S`The side has a fixed length, so it can only meet the base line where the swinging circle crosses it.` }
+          ]
+        },
+        reveal: S`Both triangles share $a$, $b$ and $A$, and their third sides differ. Matching those three facts does not prove two triangles match.`
+      },
+      {
+        type: 'idea', id: 'congruent',
+        title: 'Same shape and size',
+        body: S`<p>Two figures are <strong>congruent</strong> when slides, turns and flips can lay one exactly on the other.</p><p>Some short lists of facts force this: all three sides (SSS), two sides with the angle between them (SAS), or two angles with a side (ASA or AAS). Others leave room for a second triangle. Try SAS and ASA in the figure.</p>`,
+        figure: { widget: 'geometry.congruence-build', params: { given: 'SAS' }, controls: ['given'], readout: true }
+      },
+      {
+        type: 'check', id: 'which-force',
+        title: 'Which facts are enough',
+        question: 'Which lists of matching parts force two triangles to be congruent? Pick every one.',
+        answer: {
+          kind: 'multi',
+          options: [
+            { text: 'Two sides and the included angle', correct: true, feedback: S`The angle fixes the two sides in place, so the third side is settled.` },
+            { text: 'Two angles and any one side', correct: true, feedback: S`Two angles fix the third, and one side sets the size.` },
+            { text: 'All three angles', feedback: S`A triangle and its enlargement share all three angles. Angles fix shape, and leave size open.` },
+            { text: 'Two sides and another angle', feedback: S`That is the case you just saw, with two different triangles.` }
+          ]
+        },
+        hint: 'For each list, try to picture a second triangle that fits.',
+        reveal: S`SAS, ASA and AAS each leave one triangle. AAA allows any size. Two sides with an angle that is not between them can allow two shapes.`
+      },
+      {
+        type: 'define', id: 'proof-form',
+        title: 'What a proof contains',
+        term: 'Geometric proof',
+        statement: S`A geometric proof runs from the <strong>given</strong> facts to the <strong>claim</strong>. Each line gives a statement and its reason: a given, a definition, a postulate, or an earlier theorem.`,
+        hypotheses: ['The givens are stated first.', 'No length or angle is read from a drawing.', 'The claim never serves as its own reason.']
+      },
+      {
+        type: 'check', id: 'angle-sum',
+        title: 'Prove the angle sum',
+        body: S`Corner $C$ is at the top, and $AB$ is the base.`,
+        question: S`Order the proof that a triangle's angles add to $180^\circ$.`,
+        figure: { widget: 'geometry.triangle-angles', params: { ax: -2.6, ay: -1.2, bx: 2.8, by: -1.2, cx: 0.4, cy: 3.4 }, controls: [], readout: false, locked: true },
+        answer: {
+          kind: 'order',
+          items: [
+            S`Draw the line through $C$ parallel to $AB$.`,
+            S`Alternate interior angles copy $A$ and $B$ at $C$.`,
+            S`The copies and angle $C$ fill one side of the line.`,
+            S`A straight line is $180^\circ$, so $A + B + C = 180^\circ$.`
+          ],
+          feedback: {
+            0: S`The parallel line must exist before anything about it can be said.`,
+            1: S`Bring copies of the two base angles up to $C$ before you add.`,
+            2: S`Say that three angles fill the line before you name its total.`
+          }
+        },
+        reveal: S`One fact is borrowed, the parallel postulate of flat geometry: only one parallel to $AB$ passes through $C$. The equality of alternate angles rests on it.`
+      },
+      {
+        type: 'derive', id: 'isosceles',
+        title: 'Equal sides, equal angles',
+        body: S`In triangle $ABC$, $CA = CB$. Show that the angles at $A$ and $B$ are equal.`,
+        figure: { widget: 'geometry.triangle-angles', params: { ax: -3, ay: -0.9, bx: 3, by: -0.9, cx: 0, cy: 3.4 }, controls: [], readout: false, locked: true },
+        steps: [
+          { text: S`Draw the ray from $C$ that halves angle $C$. It meets $AB$ at $M$.`, why: S`Every angle has a bisector.` },
+          { ask: 'Which two sides and angle match in the two halves?', text: S`$CA = CB$, $\angle ACM = \angle BCM$, and $CM = CM$.`, why: 'Given, the definition of bisector, and a shared side.' },
+          { text: S`So triangles $ACM$ and $BCM$ are congruent.`, why: S`SAS: the angle sits between the two sides.` },
+          { ask: 'What do congruent triangles give you?', text: S`$\angle A = \angle B$.`, why: 'Matching parts of congruent triangles are equal.' }
+        ]
+      },
+      {
+        type: 'check', id: 'midpoint',
+        title: 'Cross two segments',
+        body: S`Segments $AD$ and $BC$ cross at $M$, the midpoint of both. A theorem says that parallel lines make equal alternate angles. Its converse says that equal alternate angles make the lines parallel.`,
+        question: S`Complete the proof that $AB \parallel CD$.`,
+        answer: {
+          kind: 'slots',
+          template: S`Triangles $AMB$ and $DMC$ match by {0}, so $\angle BAM = \angle CDM$, and {1} gives $AB \parallel CD$.`,
+          tiles: ['SAS', 'SSA', 'the converse', 'the theorem'],
+          solution: ['SAS', 'the converse'],
+          feedback: {
+            '0:SSA': S`The angles at $M$ are vertical, and they sit between the two known sides. That is the included angle.`,
+            '1:the theorem': S`The theorem starts from parallel lines. Here you end with them, so you need its converse.`
+          }
+        },
+        hint: S`At $M$ there are vertical angles. Which sides surround them?`,
+        reveal: S`$MA = MD$ and $MB = MC$ surround equal vertical angles, so SAS applies. Equal alternate angles then force the lines to be parallel.`
+      },
+      {
+        type: 'counterexample', id: 'aaa',
+        title: 'Same angles, new size',
+        claim: S`Triangles with the same three angles are congruent.`,
+        body: S`The large triangle keeps every angle of the small one, and its sides are twice as long. Keep enlarging it.`,
+        figure: { widget: 'geometry.similar-triangles', params: { scene: 'tiles', k: 2 }, controls: ['k'], readout: false },
+        answer: { kind: 'manipulate', goal: { named: 'nine' }, prompt: 'Make the large triangle hold nine small ones.' },
+        reveal: S`At factor $3$ the angles are unchanged and the triangle holds nine copies. It is clearly not congruent to the small one.`,
+        drops: S`A congruence list needs at least one length. Angles alone give <em>similar</em> triangles.`
+      },
+      {
+        type: 'check', id: 'altitude',
+        title: 'Fold two into one',
+        body: S`The altitude $h$ cuts a right triangle into two smaller ones, on base parts $p$ and $q$. Fold both into one corner of the large triangle.`,
+        figure: { widget: 'geometry.altitude-similar', params: { p: 3.2 }, controls: ['fold-button'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'nested' }, prompt: 'Fold the two small triangles into the corner.' },
+        reveal: S`Each small triangle has a right angle and shares one more angle with the large one, so all three are similar. Matching sides give $\dfrac{h}{p} = \dfrac{q}{h}$, so $h^2 = pq$.`
+      },
+      {
+        type: 'limits', id: 'edges',
+        title: 'Where the rules stop',
+        tests: [
+          { name: 'Flat plane', result: S`On a sphere, three angles do fix the size, and the angle sum exceeds $180^\circ$.` },
+          { name: 'A right angle', result: S`Two sides and an angle that is not between them do force a match when that angle is a right angle. This also works whenever the side across from the angle is at least as long as the other.` },
+          { name: 'A drawing', result: 'A sketch can look symmetric while the givens allow a lopsided case.' }
+        ]
+      },
+      {
+        type: 'check', id: 'river',
+        title: 'Measure across a river',
+        body: S`Stand on a straight bank, directly across from a tree on the far bank. Walk $30$ m along the bank to a stake, then $30$ m more. Turn away from the river at a right angle and walk until the stake lines up with the tree: $47$ m.`,
+        question: 'How wide is the river, in meters?',
+        answer: {
+          kind: 'number', accept: [47], tolerance: 0, unit: 'm', verify: () => 47 * (30 / 30),
+          feedback: {
+            77: S`Adding $30$ and $47$ mixes the bank with the width. The two triangles are matching copies.`,
+            60: S`$60$ m is the whole walk along the bank. Look for the side that matches the width.`,
+            30: S`$30$ m matches the walk along the bank. The width matches the walk away from the river.`
+          }
+        },
+        hint: 'Which two triangles share equal sides at the stake?',
+        reveal: S`Both have a right angle, a $30$ m side, and equal vertical angles at the stake. ASA makes them congruent, so the width is $47$ m.`
+      },
+      {
+        type: 'recap', id: 'keep',
+        title: 'What you can do now',
+        points: [
+          'Say which lists of facts force two triangles to match, and which leave a choice.',
+          'Write each line of a proof with its reason.',
+          'Use a theorem or its converse in the right direction.'
+        ]
+      }
+    ]
+  });
+
+  register('quadrilaterals-polygons', {
+    objective: S`Predict the angle sum of any polygon, and decide which properties name a quadrilateral.`,
+    minutes: 9,
+    cards: [
+      {
+        type: 'discover', id: 'cut-up',
+        title: 'Cut into triangles',
+        body: S`Cut the pentagon into triangles from one corner.`,
+        figure: { widget: 'geometry.polygon-angles', params: { n: 5 }, controls: ['cut'], readout: false },
+        answer: { kind: 'manipulate', goal: { named: 'cut' }, prompt: 'Press the button to cut the pentagon.' },
+        reveal: S`Three triangles, and their angles together make up all the angles of the pentagon. That gives $3 \cdot 180^\circ = 540^\circ$.`
+      },
+      {
+        type: 'predict', id: 'more-sides',
+        title: 'One more side',
+        body: S`The pentagon gave three triangles. Think about a hexagon.`,
+        question: 'How many degrees will its inside angles add to?',
+        figure: { widget: 'geometry.polygon-angles', params: { n: 5, fan: 1 }, controls: [], readout: false },
+        then: { set: { n: 6 }, animate: 'glide' },
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`$720^\circ$`, correct: true, feedback: S`Six sides give four triangles.` },
+            { text: S`$1080^\circ$`, feedback: S`That counts one triangle per side. The two sides that meet at the cutting corner have no triangle of their own.` },
+            { text: S`$600^\circ$`, feedback: S`Each new side adds a whole triangle, so the total climbs by $180^\circ$.` }
+          ]
+        },
+        reveal: S`Four triangles give $4 \cdot 180^\circ = 720^\circ$. Each new side adds one triangle.`
+      },
+      {
+        type: 'idea', id: 'sum-rule',
+        title: 'The angle sum',
+        body: S`<p>A polygon is <strong>simple</strong> when its sides do not cross. With $n$ sides it splits into $n - 2$ triangles. A convex one splits from a single corner. So the inside angles add to</p><p>$$(n-2) \cdot 180^\circ.$$</p><p>A <strong>regular</strong> polygon has equal sides and equal angles, so each angle is that total divided by $n$.</p>`,
+        figure: { widget: 'geometry.polygon-angles', params: { n: 7, fan: 1 }, controls: ['n'], readout: true }
+      },
+      {
+        type: 'check', id: 'regular-angle',
+        title: 'One corner of a nonagon',
+        question: 'Build the size of each inside angle of a regular 9-sided polygon.',
+        answer: {
+          kind: 'slots',
+          template: S`$\theta = \dfrac{{0} \cdot 180^\circ}{{1}}$`,
+          tiles: ['7', '9', '8', '2'],
+          solution: ['7', '9'],
+          feedback: {
+            '0:9': S`Nine triangles would need a point inside the polygon. From one corner you get $n - 2$.`,
+            '0:8': S`Count again: a pentagon gave $3$, so nine sides give $7$.`,
+            '0:2': S`Two is what you subtract. Count the triangles you get from one corner.`,
+            '1:8': S`Count the corners again. A 9-sided polygon has nine.`,
+            '1:7': S`The total is shared among the corners. Count the corners.`,
+            '1:2': S`Two is what you subtract to count triangles. The share is per corner.`
+          }
+        },
+        hint: 'Total first, then divide by the number of corners.',
+        reveal: S`$7 \cdot 180^\circ = 1260^\circ$, and sharing among $9$ corners gives $140^\circ$.`
+      },
+      {
+        type: 'discover', id: 'walk',
+        title: 'Walk the boundary',
+        body: S`Picture walking around the edge and turning at each corner. Shrink the polygon and watch the turns gather.`,
+        figure: { widget: 'geometry.polygon-angles', params: { n: 6, mode: 'turns' }, controls: ['shrink-button', 'n'], readout: false },
+        answer: { kind: 'manipulate', goal: { named: 'one-turn' }, prompt: 'Shrink the polygon until the turns meet.' },
+        reveal: S`The turns make exactly one full circle, $360^\circ$, for any number of sides. This works because a convex walk turns the same way and comes home facing as it began.`
+      },
+      {
+        type: 'define', id: 'parallelogram',
+        title: 'Parallelogram',
+        term: 'Parallelogram',
+        symbol: S`$AB \parallel CD,\ BC \parallel DA$`,
+        statement: S`A parallelogram is a quadrilateral with both pairs of opposite sides parallel. Then opposite sides are equal, opposite angles are equal, and the diagonals cut each other in half.`,
+        hypotheses: ['The four corners lie in one plane.', 'The sides do not cross each other.', 'Both pairs of opposite sides are parallel.']
+      },
+      {
+        type: 'derive', id: 'diagonals',
+        title: 'Why the diagonals halve',
+        body: S`The corners of a parallelogram run $A, B, C, D$ counterclockwise from the lower left. Diagonals $AC$ and $BD$ cross at $M$.`,
+        figure: { widget: 'geometry.quadrilateral-family', params: { kind: 'parallelogram' }, controls: [], readout: false },
+        steps: [
+          { text: S`$AB = CD$.`, why: 'Opposite sides of a parallelogram are equal.' },
+          { ask: S`Which angles match, given $AB \parallel CD$?`, text: S`$\angle MAB = \angle MCD$ and $\angle MBA = \angle MDC$.`, why: 'Alternate interior angles.' },
+          { text: S`Triangles $MAB$ and $MCD$ are congruent.`, why: 'ASA: two angles and the side between them.' },
+          { ask: 'What matches in the two triangles?', tex: S`MA = MC,\quad MB = MD`, why: 'Matching sides of congruent triangles.' }
+        ]
+      },
+      {
+        type: 'check', id: 'what-names',
+        title: 'Read the diagonals',
+        body: S`Picture a long, thin rectangle before you answer.`,
+        question: 'Which facts always hold in a rectangle? Pick every one.',
+        answer: {
+          kind: 'multi',
+          options: [
+            { text: 'The diagonals are equal', correct: true, feedback: S`The corner angles are right angles, so both diagonals are hypotenuses of matching triangles.` },
+            { text: 'The diagonals halve each other', correct: true, feedback: S`A rectangle is a parallelogram.` },
+            { text: 'The diagonals meet at right angles', feedback: S`Stretch a rectangle long and thin: the diagonals cross at a sharp angle. Only a square gives $90^\circ$.` },
+            { text: 'All four sides are equal', feedback: S`A rectangle may be long and thin. Equal sides is what a rhombus promises.` }
+          ]
+        },
+        hint: 'Sketch a rectangle five times as long as it is wide, with both diagonals.',
+        reveal: S`In a rectangle the diagonals are equal and halve each other. In a rhombus they halve each other and cross at right angles. A square has all three properties.`
+      },
+      {
+        type: 'counterexample', id: 'kite',
+        title: 'Perpendicular is not enough',
+        claim: S`A quadrilateral with perpendicular diagonals is a rhombus.`,
+        body: S`Drag the kite until all four sides are equal. Then compare it with where you started.`,
+        figure: { widget: 'geometry.quadrilateral-family', params: { kind: 'kite', ax: -2.5, ay: 0, bx: -0.75, by: -1.75, cx: 2.5, cy: 0, dx: -0.75, dy: 1.75 }, controls: [], readout: false },
+        answer: { kind: 'manipulate', goal: { named: 'kite-rhombus' }, prompt: 'Make all four sides equal.' },
+        reveal: S`The kite you began with already had perpendicular diagonals and unequal sides. It only became a rhombus once its diagonals also halved each other.`,
+        drops: S`The test needs a parallelogram. In a parallelogram, perpendicular diagonals do force equal sides.`
+      },
+      {
+        type: 'limits', id: 'edges',
+        title: 'Push it to the edge',
+        tests: [
+          { name: 'Three sides', result: S`$(3-2) \cdot 180 = 180^\circ$, the triangle.` },
+          { name: 'Many sides', result: S`Each regular angle $180^\circ - \tfrac{360^\circ}{n}$ approaches $180^\circ$, and the shape looks like a circle.` },
+          { name: 'A crossed shape', result: 'If two sides cross, the polygon is not simple and the sum rule does not apply.' }
+        ]
+      },
+      {
+        type: 'check', id: 'tiling',
+        title: 'Tile a floor',
+        body: S`Tiles fit around a point with no gap when their angles there add to $360^\circ$.`,
+        question: 'Which regular shape alone cannot tile a floor?',
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'Regular pentagon', correct: true, feedback: S`Its angle is $108^\circ$, and $360 \div 108$ is not a whole number.` },
+            { text: 'Equilateral triangle', feedback: S`Six angles of $60^\circ$ make $360^\circ$.` },
+            { text: 'Square', feedback: S`Four angles of $90^\circ$ make $360^\circ$.` },
+            { text: 'Regular hexagon', feedback: S`Three angles of $120^\circ$ make $360^\circ$.` }
+          ]
+        },
+        reveal: S`The angle must divide $360^\circ$ exactly. Triangles, squares and hexagons pass the test. Three regular pentagons leave a gap of $36^\circ$.`
+      },
+      {
+        type: 'recap', id: 'keep',
+        title: 'What you can do now',
+        points: [
+          S`Find a polygon's angle sum by cutting it into triangles.`,
+          S`Explain why the turns around a convex polygon total $360^\circ$.`,
+          'Name a quadrilateral from its sides and diagonals, and check which hypothesis each test needs.'
+        ]
+      }
+    ]
+  });
+
+  register('circles', {
+    objective: S`Explain where $\pi$, the circle's area, and the angle at its rim come from, and use them.`,
+    minutes: 9,
+    cards: [
+      {
+        type: 'discover', id: 'roll',
+        title: 'Roll a wheel',
+        body: S`Press play to roll the wheel once around. The ribbon shows how far it traveled.`,
+        figure: { widget: 'geometry.circle-unroll', params: { d: 6 }, controls: ['roll'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'turn' }, prompt: 'Roll the wheel through one full turn.' },
+        reveal: S`One turn lays out the whole rim. It covers a little more than three diameters: $3.14\ldots$ of them.`
+      },
+      {
+        type: 'predict', id: 'bigger',
+        title: 'A bigger wheel',
+        body: S`Next comes a wheel with a longer diameter.`,
+        question: 'Will one turn still cover the same number of diameters?',
+        figure: { widget: 'geometry.circle-unroll', params: { d: 6, roll: 1 }, controls: [], readout: true },
+        then: { set: { d: 8 }, animate: 'glide' },
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'Yes, the same number', correct: true, feedback: S`Every circle is an enlargement of every other, so the ratio stays.` },
+            { text: 'No, more diameters', feedback: S`The rim is longer, but so is the diameter. Both grow by the same factor.` },
+            { text: 'No, fewer diameters', feedback: S`The diameter grows and the rim grows with it, in step.` }
+          ]
+        },
+        reveal: S`The rim length is called the <strong>circumference</strong>. Circumference divided by diameter is the same for every circle, and it is named $\pi$.`
+      },
+      {
+        type: 'idea', id: 'pi',
+        title: 'One number for every circle',
+        body: S`<p>The ratio $\pi = C / d$ is about $3.14159$. With radius $r$, half the diameter, this gives</p><p>$$C = \pi d = 2\pi r.$$</p><p>$\pi$ is irrational: its decimals never end and never settle into a repeating block.</p>`
+      },
+      {
+        type: 'check', id: 'bike',
+        title: 'Ride ten turns',
+        body: S`A bicycle wheel has a diameter of $0.7$ m and rolls without slipping.`,
+        question: 'How far does ten turns carry it, to the nearest meter?',
+        answer: {
+          kind: 'number', accept: [22], tolerance: 0.5, unit: 'm', verify: () => Math.PI * 0.7 * 10,
+          feedback: {
+            7: S`That is ten diameters. One turn covers $\pi$ diameters.`,
+            44: S`That uses $0.7$ as the radius. It is the diameter, so $C = \pi d$.`,
+            2: S`That is one turn. The wheel makes ten.`
+          }
+        },
+        hint: S`One turn covers $\pi d$.`,
+        reveal: S`$10 \cdot \pi \cdot 0.7 = 7\pi \approx 22$ m.`
+      },
+      {
+        type: 'discover', id: 'slices',
+        title: 'Slice it open',
+        body: S`The disc is cut into slices like a pie. Press the button to lay them in a row, pointing up and down by turns.`,
+        figure: { widget: 'geometry.circle-slices', params: { n: 12 }, controls: ['rearrange', 'n'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'row' }, prompt: 'Rearrange the slices into a row.' },
+        reveal: S`Raise the number of slices. The row looks more and more like a rectangle.`
+      },
+      {
+        type: 'derive', id: 'area',
+        title: 'Area of a disc',
+        body: S`Use many thin slices.`,
+        figure: { widget: 'geometry.circle-slices', params: { n: 40, open: 1 }, controls: [], readout: false, locked: true },
+        steps: [
+          { text: S`The row is nearly a rectangle of height $r$.`, why: S`Each slice reaches from the center to the rim.` },
+          { ask: 'How much of the rim lies along the bottom?', text: S`Its width is half the circumference, $\pi r$.`, why: S`The slices point up and down by turns, so half the rim is on each side.` },
+          { tex: S`A = r \cdot \pi r = \pi r^2`, why: S`With more slices the error shrinks toward zero.` }
+        ]
+      },
+      {
+        type: 'predict', id: 'rim',
+        title: 'Watch from the rim',
+        body: S`Points $A$ and $B$ stay put. From point $P$ on the circle you see the chord $AB$ under a certain angle.`,
+        question: 'As $P$ slides along the upper arc, what happens to that angle?',
+        figure: { widget: 'geometry.inscribed-angle', params: { a: 215, b: 325, p: 72 }, controls: [], readout: true },
+        then: { set: { p: 130 }, animate: 'glide' },
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'It stays the same', correct: true, feedback: S`It reads $55^\circ$ before and after.` },
+            { text: S`It grows as $P$ nears $A$`, feedback: S`Compare the readouts before and after. One side gets short and the other long, and the angle holds.` },
+            { text: 'It is largest at the top', feedback: S`The angle does not depend on where $P$ is on that arc. Check the readout.` }
+          ]
+        },
+        reveal: S`The angle at $P$ is $55^\circ$, exactly half of the $110^\circ$ angle at the center that looks at the same chord.`
+      },
+      {
+        type: 'define', id: 'theorem',
+        title: 'Inscribed angle theorem',
+        term: 'Inscribed angle theorem',
+        symbol: S`$\angle APB = \tfrac12 \angle AOB$`,
+        statement: S`An angle with its vertex on a circle is half the central angle $AOB$ that stands on the same arc $AB$. That central angle may exceed $180^\circ$. An angle that stands on a diameter is therefore $90^\circ$.`,
+        hypotheses: [S`$A$, $B$ and $P$ lie on one circle with center $O$.`, S`The arc $AB$ used does not contain $P$.`]
+      },
+      {
+        type: 'check', id: 'center-on-side',
+        title: 'Put the center on a side',
+        body: S`Every triangle has one circle through its three corners. Its center is where the perpendicular bisectors of the sides meet. Drag the corners.`,
+        figure: { widget: 'geometry.triangle-centers', params: { center: 'circumcenter' }, controls: [], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'on-edge' }, prompt: 'Move the center of the circle onto a side.' },
+        hint: S`A side through the center is a diameter. What did the theorem say about a diameter?`,
+        reveal: S`The side through the center is a diameter, so the angle across from it is $90^\circ$. The center of a right triangle's circle is the midpoint of its hypotenuse.`
+      },
+      {
+        type: 'counterexample', id: 'other-arc',
+        title: 'Cross the chord',
+        claim: S`Every viewpoint on the circle sees chord $AB$ under the same angle.`,
+        body: S`Drag $P$ past $A$ or $B$ to the short arc.`,
+        figure: { widget: 'geometry.inscribed-angle', params: { a: 215, b: 325, p: 72 }, controls: [], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'short-arc' }, prompt: S`Move $P$ to the short arc between $A$ and $B$.` },
+        reveal: S`The angle jumps to $125^\circ$, which is $180^\circ - 55^\circ$.`,
+        drops: S`The viewpoints must lie on the same arc. Across the chord, $P$ sees the other, larger arc.`
+      },
+      {
+        type: 'check', id: 'sector',
+        title: 'Measure a slice',
+        body: S`A sector has radius $r$ and central angle $\theta$ in <strong>radians</strong>, the unit in which a full turn is $2\pi$.`,
+        question: 'Complete the two formulas.',
+        answer: {
+          kind: 'slots',
+          template: S`Arc $= {0}$<br>Area $= {1}$`,
+          tiles: [S`$r\theta$`, S`$r^2\theta$`, S`$\tfrac12 r^2\theta$`, S`$\pi r\theta$`],
+          solution: [S`$r\theta$`, S`$\tfrac12 r^2\theta$`],
+          feedback: {
+            '0:$\\pi r\\theta$': S`A full turn is $\theta = 2\pi$. This gives $2\pi^2 r$, too long by a factor of $\pi$.`,
+            '0:$r^2\\theta$': S`This grows with $r^2$, so it measures an area. An arc is a length.`,
+            '0:$\\tfrac12 r^2\\theta$': S`This grows with $r^2$, so it measures an area. An arc is a length.`,
+            '1:$r\\theta$': S`This grows with $r$ alone, so it measures a length. Look for a square.`,
+            '1:$r^2\\theta$': S`Set $\theta = 2\pi$: that gives $2\pi r^2$, twice the disc.`
+          }
+        },
+        hint: S`Test each tile at $\theta = 2\pi$, the whole circle.`,
+        reveal: S`A sector is the fraction $\theta / 2\pi$ of the disc, so it takes that fraction of $2\pi r$ and of $\pi r^2$.`
+      },
+      {
+        type: 'limits', id: 'edges',
+        title: 'Push it to the edge',
+        tests: [
+          { name: 'Full turn', result: S`At $\theta = 2\pi$ the arc is $2\pi r$ and the area is $\pi r^2$.` },
+          { name: 'Units', result: S`Length grows with $r$, area with $r^2$.` },
+          { name: 'Degrees', result: S`In $s = r\theta$ a degree measure gives an arc about $57$ times too long. Convert with $\theta = \text{degrees} \cdot \pi/180$.` }
+        ]
+      },
+      {
+        type: 'check', id: 'pizza',
+        title: 'Which pizza is more?',
+        body: S`A shop sells a $30$ cm pizza and a $40$ cm pizza of the same thickness. The sizes are diameters.`,
+        question: 'About how many times as much pizza is in the larger one?',
+        answer: { kind: 'estimate', min: 1, max: 3, step: 0.02, value: 1.78, tolerance: 0.12, unit: 'times', verify: () => (40 / 30) ** 2 },
+        reveal: S`Area grows with the square of the radius: $(40/30)^2 \approx 1.78$. The wider pizza is about three quarters bigger, though only a third wider.`
+      },
+      {
+        type: 'recap', id: 'keep',
+        title: 'What you can do now',
+        points: [
+          S`Say why $C = 2\pi r$ and $A = \pi r^2$.`,
+          'Use the angle at the rim as half the angle at the center, on the right arc.',
+          'Scale a disc and predict how its area changes.'
+        ]
+      }
+    ]
+  });
+
+  register('area-volume', {
+    objective: S`Use bases, heights and slices to find areas and volumes, and predict how they scale.`,
+    minutes: 9,
+    cards: [
+      {
+        type: 'discover', id: 'lean',
+        title: 'Lean it over',
+        body: S`Drag the top edge sideways and watch the area readout.`,
+        figure: { widget: 'geometry.shear-area', params: { base: 4, height: 3 }, controls: [], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'lean' }, prompt: 'Slide the top at least 3 units sideways.' },
+        reveal: S`The area stayed at $12$. Base and vertical height did not change.`
+      },
+      {
+        type: 'predict', id: 'edge-length',
+        title: 'What about the outline?',
+        body: S`Next, the top slides further to the right.`,
+        question: 'What happens to the length of its outline?',
+        figure: { widget: 'geometry.shear-area', params: { base: 4, height: 3, shift: 2 }, controls: [], readout: true },
+        then: { set: { shift: 4 }, animate: 'glide' },
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'It grows', correct: true, feedback: S`The slanted sides stretch while the area stays put.` },
+            { text: 'It stays the same', feedback: S`Area stayed, but the two slanted sides got longer. Read the perimeter.` },
+            { text: 'It shrinks', feedback: S`A slanted side is longer than the upright distance it covers, and more slant means longer.` }
+          ]
+        },
+        reveal: S`Perimeter and area are different measurements. One can change while the other holds.`
+      },
+      {
+        type: 'idea', id: 'base-height',
+        title: 'Base and height',
+        body: S`<p>The <strong>height</strong> is measured straight up from the base, at a right angle to it.</p><p>Parallelogram: $A = bh$. A triangle is half of a parallelogram: $A = \tfrac12 bh$.</p><p>The slanted side is not the height unless the shape stands upright.</p>`,
+        figure: { widget: 'geometry.shear-area', params: { shape: 'triangle', base: 4, height: 3, shift: 2, proof: 1 }, controls: ['copy'], readout: true }
+      },
+      {
+        type: 'check', id: 'make-five',
+        title: 'Design a triangle',
+        body: S`Choose a base and height of your own.`,
+        figure: { widget: 'geometry.shear-area', params: { shape: 'triangle', base: 4, height: 3 }, controls: ['base', 'height'], readout: false },
+        answer: { kind: 'manipulate', goal: { named: 'area-five' }, prompt: 'Make a triangle with area 5.' },
+        hint: S`You need $b \cdot h = 10$.`,
+        reveal: S`Any base and height with product $10$ works, such as $5$ and $2$.`
+      },
+      {
+        type: 'check', id: 'net',
+        title: 'Unfold a box',
+        body: S`Flatten the cube to see all of its surface at once.`,
+        figure: { widget: 'lab.solids-explorer', params: { solid: 'cube', edge: 2 }, controls: ['unfold'], readout: false },
+        answer: { kind: 'manipulate', goal: { named: 'net' }, prompt: 'Unfold the cube until every face lies flat.' },
+        reveal: S`Six squares of side $2$: the surface area is $6 \cdot 4 = 24$. Surface area is the area of the flat pattern.`
+      },
+      {
+        type: 'discover', id: 'cube',
+        title: 'Stack unit cubes',
+        body: S`Grow the edge of the cube until it holds $27$ small cubes.`,
+        figure: { widget: 'geometry.scale-solid', params: { k: 2 }, controls: ['k'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'volume-27' }, prompt: 'Make a cube of 27 unit cubes.' },
+        reveal: S`Edge $3$ gives $3^3 = 27$ small cubes. The surface is $3^2 = 9$ times the surface of one small cube. Scaling every length by $k$ multiplies area by $k^2$ and volume by $k^3$.`
+      },
+      {
+        type: 'discover', id: 'slices',
+        title: 'Cut two solids',
+        body: S`Half a ball stands beside a cylinder with a cone cut out. Drag the yellow knob to the floor and read the slice area. Then raise it until that area halves.`,
+        figure: { widget: 'lab.cavalieri', params: { h: 1 }, controls: [], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'half' }, prompt: 'Raise the plane until each slice has half the base area.' },
+        reveal: S`At every height the disc and the ring have the same area, even though their shapes differ.`
+      },
+      {
+        type: 'define', id: 'cavalieri',
+        title: 'Cavalieri principle',
+        term: 'Cavalieri principle',
+        statement: S`Two solids that stand between the same two parallel planes and have equal slice areas at every height have equal volumes.`,
+        hypotheses: ['Both solids fit between the same two planes.', 'Slices are cut parallel to those planes.', 'The slice areas match at every height between the planes.']
+      },
+      {
+        type: 'derive', id: 'sphere',
+        title: 'Volume of a ball',
+        body: S`Compare half a ball of radius $R$ with a cylinder of radius $R$ and height $R$, minus a cone. The yellow knob moves the cut.`,
+        figure: { widget: 'lab.cavalieri', params: { h: 1.5 }, controls: [], readout: false },
+        steps: [
+          { text: S`The half ball and the hollowed cylinder have equal slices.`, why: S`Both slices have area $\pi (R^2 - h^2)$.` },
+          { ask: 'What is the volume of the hollowed cylinder?', tex: S`V_{\text{half}} = \pi R^3 - \tfrac13 \pi R^3`, why: S`Cylinder minus cone. A cone holds one third of the cylinder with the same base and height.` },
+          { tex: S`V_{\text{ball}} = \tfrac43 \pi R^3`, why: S`Double $\tfrac23 \pi R^3$.` }
+        ]
+      },
+      {
+        type: 'counterexample', id: 'cone',
+        title: 'Only the base matches',
+        claim: S`Solids with the same base and height have the same volume.`,
+        body: S`A cylinder and a cone share a base of area $12$ and a height of $5$.`,
+        question: 'By how many cubic units does the cylinder exceed the cone?',
+        answer: {
+          kind: 'number', accept: [40], tolerance: 0, unit: 'cubic units', verify: () => 12 * 5 - (12 * 5) / 3,
+          feedback: {
+            20: S`$20$ is the cone itself. Take it from the cylinder, $12 \cdot 5$.`,
+            60: S`$60$ is the cylinder. Now subtract the cone.`,
+            3: S`The cylinder holds $3$ cones. The question asks for the difference of the volumes.`,
+            30: S`A cone is a third of the cylinder, not half.`
+          }
+        },
+        reveal: S`Cylinder $12 \cdot 5 = 60$, cone $\tfrac13 \cdot 60 = 20$.`,
+        drops: S`The slices must match at every height. The cone slices shrink toward the tip.`
+      },
+      {
+        type: 'limits', id: 'edges',
+        title: 'Push it to the edge',
+        tests: [
+          { name: 'Units', result: S`Areas come in m$^2$, volumes in m$^3$. $1$ m$^3$ holds $1000$ liters.` },
+          { name: 'A leaning cylinder', result: S`A slanted cylinder keeps volume $Bh$, with $h$ measured upright.` },
+          { name: 'Flat solid', result: S`At $h = 0$ every formula with a factor $h$ gives zero, as a flat shape should.` }
+        ]
+      },
+      {
+        type: 'check', id: 'clay',
+        title: 'Reshape the clay',
+        body: S`One clay ball of radius $3$ cm is split into equal small balls of radius $1$ cm, with no waste.`,
+        question: 'How many small balls do you get?',
+        answer: { kind: 'estimate', min: 0, max: 60, step: 1, value: 27, tolerance: 2, unit: 'balls', verify: () => (3 / 1) ** 3 },
+        reveal: S`Volumes scale with the cube of the radius: $3^3 = 27$. Their total surface is three times that of the big ball.`
+      },
+      {
+        type: 'recap', id: 'keep',
+        title: 'What you can do now',
+        points: [
+          'Find areas from a base and the upright height.',
+          'Compare two solids slice by slice.',
+          S`Scale a shape by $k$ and expect area by $k^2$ and volume by $k^3$.`
+        ]
+      }
+    ]
+  });
+
+  register('coordinate-geometry', {
+    objective: S`Turn distance, midpoint and circle questions into arithmetic on coordinates.`,
+    minutes: 9,
+    cards: [
+      {
+        type: 'discover', id: 'place',
+        title: 'Walk five units',
+        body: S`Drag point $P$ until it is $5$ units from $C$. Choose a spot that is neither level with $C$ nor straight above or below it.`,
+        figure: { widget: 'geometry.distance-circle', params: { circle: false }, controls: [], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'five' }, prompt: S`Place $P$ at distance $5$ from $C$, with a step across and a step up or down.` },
+        reveal: S`You made a right triangle: the steps across and up are its legs, and the distance is the hypotenuse.`
+      },
+      {
+        type: 'predict', id: 'every-spot',
+        title: 'Every such point',
+        body: S`$P$ is $5$ units from $C$. Suppose $P$ keeps that distance and goes everywhere it can.`,
+        question: 'What shape do all those points form?',
+        figure: { widget: 'geometry.distance-circle', params: { circle: false, h: 0, k: 0, x: 3, y: 4, r: 5 }, controls: [], readout: false },
+        then: { set: { circle: true, hold: true }, animate: 'glide' },
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'A circle', correct: true, feedback: S`All points at one distance from a center make a circle.` },
+            { text: 'A square', feedback: S`Corners of a square are farther from its center than its sides are.` },
+            { text: 'Two straight lines', feedback: S`Along a line, the distance to $C$ keeps changing.` }
+          ]
+        },
+        reveal: S`A circle is the set of points at one distance, the radius, from a center.`
+      },
+      {
+        type: 'idea', id: 'distance',
+        title: 'Pythagoras on a grid',
+        body: S`<p>Between $(x_1, y_1)$ and $(x_2, y_2)$, the legs are the differences $x_2 - x_1$ and $y_2 - y_1$. So</p><p>$$d = \sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}.$$</p><p>Squaring removes the signs, so the order of the points does not matter.</p>`,
+        figure: { widget: 'geometry.distance-circle', params: { circle: false, h: -1, k: -1, x: 3, y: 2 }, controls: [], readout: false }
+      },
+      {
+        type: 'check', id: 'measure',
+        title: 'Measure without a ruler',
+        question: S`How far apart are $(1, -2)$ and $(7, 6)$?`,
+        answer: {
+          kind: 'number', accept: [10], tolerance: 0, verify: () => Math.hypot(7 - 1, 6 - -2),
+          feedback: {
+            14: S`That adds the legs, $6 + 8$. The straight line is shorter: add squares, then take the root.`,
+            100: S`That is $d^2$. Take the square root.`,
+            7.21: S`Check the second leg: $6 - (-2) = 8$.`
+          }
+        },
+        hint: 'Find the two legs first.',
+        reveal: S`The legs are $6$ and $8$, so $d = \sqrt{36 + 64} = 10$.`
+      },
+      {
+        type: 'derive', id: 'equation',
+        title: 'Write the circle',
+        body: S`Center $(h, k)$, radius $r$, and a point $(x, y)$ on the circle.`,
+        figure: { widget: 'geometry.distance-circle', params: { circle: true, hold: true, h: 1, k: -1, x: 3.5, y: 2, r: 4 }, controls: [], readout: false },
+        steps: [
+          { text: S`The distance from $(x, y)$ to $(h, k)$ is $r$.`, why: S`That is what being on the circle means.` },
+          { ask: 'Put that in the distance formula.', tex: S`\sqrt{(x-h)^2 + (y-k)^2} = r`, why: S`The distance formula.` },
+          { tex: S`(x-h)^2 + (y-k)^2 = r^2`, why: S`Neither side is negative, so squaring loses nothing.` }
+        ]
+      },
+      {
+        type: 'check', id: 'build',
+        title: 'Build from an equation',
+        body: S`Drag the center and set the radius.`,
+        figure: { widget: 'geometry.distance-circle', params: {}, controls: ['r'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'equation' }, prompt: S`Build $(x-1)^2 + (y+2)^2 = 9$.` },
+        hint: S`Ask which $x$ and $y$ make each bracket zero.`,
+        reveal: S`The center is $(1, -2)$ and the radius is $3$, since $r^2 = 9$. The signs inside the brackets are opposite to the coordinates.`
+      },
+      {
+        type: 'define', id: 'circle-eq',
+        title: 'Equation of a circle',
+        term: 'Circle in the plane',
+        statement: S`The circle with center $(h, k)$ and radius $r$ is the set of all points $(x, y)$ with $(x-h)^2 + (y-k)^2 = r^2$.`,
+        hypotheses: [S`$r > 0$.`, 'The axes are perpendicular and use the same unit of length.']
+      },
+      {
+        type: 'check', id: 'midpoint',
+        title: 'Find the middle',
+        body: S`A trail runs straight from $(-3, 4)$ to $(9, -2)$. Its midpoint lies halfway in both coordinates.`,
+        question: 'Complete its midpoint.',
+        answer: {
+          kind: 'slots',
+          template: S`$M = ({0},\ {1})$`,
+          tiles: ['3', '6', '1', '-1'],
+          solution: ['3', '1'],
+          feedback: {
+            '0:6': S`$6$ is half of the difference of the $x$ values. Average the two: $(-3 + 9)/2$.`,
+            '1:3': S`$3$ is half of the difference of the $y$ values. Average the two: $(4 + (-2))/2$.`,
+            '1:-1': S`Keep the signs: $(4 + (-2))/2$ is positive.`
+          }
+        },
+        hint: 'The number halfway between two numbers is their average.',
+        reveal: S`Average each coordinate: $\left(\tfrac{-3+9}{2}, \tfrac{4-2}{2}\right) = (3, 1)$.`
+      },
+      {
+        type: 'check', id: 'two-thirds',
+        title: 'Stop part of the way',
+        body: S`$M$ moves from $A(-3, -1)$ to $B(3, 2)$. The fraction $t$ says how much of the way it has gone.`,
+        figure: { widget: 'geometry.midpoint', params: { ax: -3, ay: -1, bx: 3, by: 2, t: 0.25 }, controls: ['t'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'two-to-one' }, prompt: 'Make AM twice as long as MB.' },
+        hint: S`Cut the segment into three equal parts. $AM$ takes two of them.`,
+        reveal: S`Two parts of three means $t = \tfrac23$. Each coordinate goes two thirds of its own change: $M = (-3 + 4,\ -1 + 2) = (1, 1)$. The midpoint is the case $t = \tfrac12$.`
+      },
+      {
+        type: 'counterexample', id: 'slopes',
+        title: 'Perpendicular lines',
+        claim: S`Two perpendicular lines always have slopes whose product is $-1$.`,
+        body: S`Slopes $2$ and $-\tfrac12$ belong to perpendicular lines, and $2 \cdot (-\tfrac12) = -1$. Now look at the two coordinate axes. They also meet at $90^\circ$.`,
+        question: 'Why does the claim fail for the axes?',
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'The vertical line has no slope', correct: true, feedback: S`Its run is zero, so rise over run is undefined.` },
+            { text: 'Their product is 0', feedback: S`The $x$-axis has slope $0$, but the other slope does not exist, so there is no product.` },
+            { text: 'They are not perpendicular', feedback: S`The axes cross at a right angle.` }
+          ]
+        },
+        reveal: S`The rule holds when neither line is vertical. A quarter turn swaps rise and run and flips one sign, so slope $m$ becomes $-1/m$.`,
+        drops: S`Both lines must have a slope. A horizontal and a vertical line are perpendicular without it.`
+      },
+      {
+        type: 'limits', id: 'edges',
+        title: 'Push it to the edge',
+        tests: [
+          { name: 'Same point', result: S`Identical points give $d = 0$.` },
+          { name: 'Level points', result: S`When $y_1 = y_2$, the formula gives $|x_2 - x_1|$.` },
+          { name: 'Unequal units', result: S`If the axes use different units, the formula is not a length.` }
+        ]
+      },
+      {
+        type: 'check', id: 'shortcut',
+        title: 'Take the diagonal',
+        body: S`A town lies $12$ km east and $5$ km north. Roads run only east and north, but a new path goes straight.`,
+        question: 'About how many kilometers does the path save?',
+        answer: { kind: 'estimate', min: 0, max: 12, step: 0.5, value: 4, tolerance: 0.5, unit: 'km', verify: () => (12 + 5) - Math.hypot(12, 5) },
+        reveal: S`The roads cover $17$ km and the path $\sqrt{144 + 25} = 13$ km, saving $4$ km.`
+      },
+      {
+        type: 'recap', id: 'keep',
+        title: 'What you can do now',
+        points: [
+          'Find a distance by squaring the differences, adding, and taking a root.',
+          'Read a circle equation for its center and radius.',
+          'Find a midpoint by averaging coordinates.'
+        ]
+      }
+    ]
+  });
+
+  register('transformations-symmetry', {
+    objective: S`Describe how shapes move, turn, flip and grow, and which moves leave a figure unchanged.`,
+    minutes: 9,
+    cards: [
+      {
+        type: 'discover', id: 'match',
+        title: 'Fit the outline',
+        body: S`Drag the tile, turn it with its knob, and flip it if you need to. Cover the dashed outline.`,
+        figure: { widget: 'geometry.rigid-motions', params: { x: -2.5, y: -1.25 }, controls: ['flip'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'matched' }, prompt: 'Cover the dashed target with the tile.' },
+        reveal: S`Sliding, turning and flipping moved the tile without stretching it. Lengths and angles stayed the same.`
+      },
+      {
+        type: 'predict', id: 'two-mirrors',
+        title: 'Reflect twice',
+        body: S`Two mirrors meet at $35^\circ$. Reflect the tile in one, then in the other.`,
+        question: 'What single move gives the same result?',
+        figure: { widget: 'geometry.rigid-motions', params: { mode: 'mirrors', phi: 35 }, controls: [], readout: false },
+        then: { set: { pass: 2 }, animate: 'glide' },
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'A turn of $70^\\circ$', correct: true, feedback: S`Twice the angle between the mirrors, about their meeting point.` },
+            { text: 'A turn of $35^\\circ$', feedback: S`$35^\circ$ is the angle between the mirrors. The tile turns by twice that.` },
+            { text: 'Another reflection', feedback: S`One reflection turns the tile over. The second turns it back, so the result is a turn.` }
+          ]
+        },
+        reveal: S`Two reflections across crossing mirrors make a rotation by twice the angle between them.`
+      },
+      {
+        type: 'idea', id: 'rigid',
+        title: 'Rigid motions',
+        body: S`<p>A <strong>rigid motion</strong> keeps every distance. Translations slide, rotations turn, reflections flip.</p><p>Two figures are congruent exactly when some rigid motion carries one onto the other.</p>`
+      },
+      {
+        type: 'check', id: 'quarter',
+        title: 'Make a quarter turn',
+        body: S`Drag a mirror to change the angle, then reflect twice.`,
+        figure: { widget: 'geometry.rigid-motions', params: { mode: 'mirrors', phi: 35 }, controls: ['reflect'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'quarter-turn' }, prompt: 'Set the mirrors so two reflections turn the tile 90 degrees.' },
+        hint: S`The turn is twice the angle between the mirrors.`,
+        reveal: S`Mirrors at $45^\circ$ give a turn of $90^\circ$.`
+      },
+      {
+        type: 'discover', id: 'symmetry',
+        title: 'Leave it looking the same',
+        body: S`Use the two buttons to find every position where the square looks unchanged.`,
+        figure: { widget: 'geometry.symmetry', params: { n: 4 }, controls: ['turn-step', 'flip-button'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'all' }, prompt: 'Find all the positions that fit.' },
+        reveal: S`There are $8$: four turns, counting the turn by $0^\circ$, and four flips. These moves are the <strong>symmetries</strong> of the square.`
+      },
+      {
+        type: 'define', id: 'sym-def',
+        title: 'Symmetry',
+        term: 'Symmetry of a figure',
+        symbol: S`$T(F) = F$`,
+        statement: S`A symmetry of a figure $F$ is a rigid motion that maps $F$ onto itself. Doing one symmetry after another gives a symmetry again.`,
+        hypotheses: ['The motion keeps all distances.', 'The figure ends exactly where it began, though points may swap places.']
+      },
+      {
+        type: 'discover', id: 'grow',
+        title: 'Grow from a center',
+        body: S`Scale the house from the fixed center.`,
+        figure: { widget: 'geometry.dilation', params: { k: 1.5 }, controls: ['k'], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'double' }, prompt: 'Make every length twice as long.' },
+        reveal: S`A <strong>dilation</strong> with factor $2$ doubles every length and multiplies area by $4$, while the angles stay. It changes size, so it is not rigid. It produces similar figures.`
+      },
+      {
+        type: 'check', id: 'rotate-rule',
+        title: 'Turn a point',
+        body: S`Rotate the point $(x, y)$ by $90^\circ$ counterclockwise about the origin.`,
+        question: 'Complete the rule.',
+        answer: {
+          kind: 'slots',
+          template: S`$(x, y) \to ({0},\ {1})$`,
+          tiles: [S`$y$`, S`$x$`, S`$-y$`, S`$-x$`],
+          solution: [S`$-y$`, S`$x$`],
+          feedback: {
+            '0:$y$': S`Test $(1, 0)$: it must go to $(0, 1)$, and $(0, 1)$ must go to $(-1, 0)$.`,
+            '0:$x$': S`Test $(0, 1)$: it must go to $(-1, 0)$, so the new first coordinate comes from $y$.`,
+            '0:$-x$': S`Test $(0, 1)$: it must go to $(-1, 0)$, so the new first coordinate comes from $y$.`,
+            '1:$-x$': S`Test $(1, 0)$: a second coordinate of $-x$ sends it down. It should move up.`
+          }
+        },
+        hint: S`Where does $(1, 0)$ go? Where does $(0, 1)$ go?`,
+        reveal: S`$(1, 0)$ goes to $(0, 1)$ and $(0, 1)$ to $(-1, 0)$, so $(x, y) \to (-y, x)$.`
+      },
+      {
+        type: 'counterexample', id: 'area-only',
+        title: 'Same area is not enough',
+        claim: S`A move that keeps every area is a rigid motion.`,
+        body: S`Lean this shape and read the area and perimeter.`,
+        figure: { widget: 'geometry.shear-area', params: { base: 4, height: 3 }, controls: [], readout: true },
+        answer: { kind: 'manipulate', goal: { named: 'lean' }, prompt: 'Shear the top at least 3 units sideways.' },
+        reveal: S`The area stays $12$ while the outline grows longer, so some distances changed.`,
+        drops: S`A rigid motion must keep every distance. Keeping areas is a weaker demand.`
+      },
+      {
+        type: 'limits', id: 'edges',
+        title: 'Push it to the edge',
+        tests: [
+          { name: 'Factor one', result: S`A dilation with $k = 1$ changes nothing.` },
+          { name: 'Factor zero', result: S`$k = 0$ would squash everything to one point, so it is excluded.` },
+          { name: 'Full turn', result: S`A rotation by $360^\circ$ equals doing nothing.` }
+        ]
+      },
+      {
+        type: 'check', id: 'kaleidoscope',
+        title: 'Inside a kaleidoscope',
+        body: S`This kaleidoscope has two mirrors at $60^\circ$. Reflecting back and forth fills a circle with copies of one wedge.`,
+        question: 'How many wedges fill the circle, counting the real one?',
+        answer: {
+          kind: 'number', accept: [6], tolerance: 0, verify: () => 360 / 60,
+          feedback: {
+            3: S`Three turns of $120^\circ$ give rotations only. The reflected wedges count too.`,
+            2: S`Those are only the first two reflections. Keep reflecting until the circle closes.`,
+            5: S`That leaves out the real wedge. Count it.`
+          }
+        },
+        hint: S`Each wedge spans $60^\circ$.`,
+        reveal: S`$360 / 60 = 6$ wedges: three turned copies and three mirrored ones.`
+      },
+      {
+        type: 'recap', id: 'keep',
+        title: 'What you can do now',
+        points: [
+          'Name a slide, turn or flip, and combine two of them.',
+          'Count the symmetries of a regular shape.',
+          'Tell a rigid motion from a dilation or a shear.'
+        ]
+      }
+    ]
+  });
+})();
