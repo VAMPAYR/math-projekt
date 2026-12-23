@@ -2,7 +2,7 @@
   "name": "math-projekt",
   "private": true,
   "description": "Interactive mathematics and theoretical physics. The site itself needs no install or build; this manifest only covers contributor tooling.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "start": "node tools/serve.cjs",
     "test": "node --test tests/*.test.cjs",

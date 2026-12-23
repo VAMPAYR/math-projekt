@@ -212,6 +212,16 @@ Credit requires exactly the listed options.
 
 Write every explanation, problem, and figure yourself. Do not copy or closely paraphrase a book, a course, or a test. Do not commit reference books, local paths, personal data, or keys. [The full rules](docs/contributor-blueprint.md#originality-and-privacy) are short.
 
+## License of contributions
+
+Math Projekt is free for noncommercial use, and its maintainer may offer commercial licenses. When you open a pull request, you confirm that:
+
+- you wrote the change, or you have the right to submit it,
+- it may be published under the licenses in [LICENSE](LICENSE),
+- the maintainer (VAMPAYR) may also publish it under other licenses, including commercial ones.
+
+You keep the copyright in your work.
+
 ## Bug reports
 
 A useful report names the course, topic, and study mode, and gives:
@@ -227,5 +237,5 @@ A useful report names the course, topic, and study mode, and gives:
 - [ ] Every new number was worked by a second route.
 - [ ] The changed pages work with the keyboard and on a phone, in light and dark.
 - [ ] Module ids, topic ids, storage keys, and the order of existing practice items are unchanged.
-- [ ] Text, problems, and figures are original.
+- [ ] Text, problems, and figures are original, and you agree to the license of contributions.
 - [ ] The pull request holds one coherent change and states what was tested.

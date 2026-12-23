@@ -44,4 +44,5 @@ Add screenshots when the interface changed.
 - [ ] New problems include explanations.
 - [ ] Free-response problems include accepted answers.
 - [ ] Multiple-choice problems use the correct zero-based `correctIndex`.
+- [ ] I agree to the license of contributions in `CONTRIBUTING.md`.
 - [ ] The pull request contains one coherent change.

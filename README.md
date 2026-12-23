@@ -86,4 +86,10 @@ Reference books stay out of the repository. All lessons, problems, and figures a
 
 ## License
 
-Math Projekt uses the MIT License. See [LICENSE](LICENSE). The bundled libraries and fonts keep their own licenses, which [DEPENDENCIES.md](DEPENDENCIES.md) lists.
+Math Projekt is free for learners, teachers, schools, and other noncommercial use. Commercial use needs permission from the copyright holder.
+
+- The code uses the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0).
+- The lessons, problems, figures, and documentation use [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+- Versions that were published with the MIT License keep it.
+
+[LICENSE](LICENSE) has the details. The bundled libraries and fonts keep their own licenses, which [DEPENDENCIES.md](DEPENDENCIES.md) lists.
