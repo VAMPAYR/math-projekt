@@ -58,6 +58,10 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
       const iphone = await phone.newPage();
       iphone.on('pageerror', error => errors.push(error.message));
       await iphone.goto(base);
+      /* A new address or device starts empty, so the first screen offers the import. */
+      await iphone.locator('.onb-moved button').tap();
+      assert.ok(await iphone.locator('#progress-import-input').count(), 'The first screen leads to the import');
+      assert.match(await iphone.locator('.sheet').textContent(), new RegExp(`127.0.0.1:${port}`));
       await iphone.evaluate(() => { MathEngine.closeSheet(); MathEngine.showApp(); });
       assert.match(await iphone.locator('.app-sheet').textContent(), /Add to Home Screen/);
       assert.ok(await iphone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'The sheet fits the phone');

@@ -7,8 +7,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const phone = process.argv.includes('--phone');
 const port = Number(process.argv.slice(2).find(arg => /^\d+$/.test(arg)) || process.env.PORT || 8777);
-/* The addresses of this computer in a home or office network. */
-const near = phone ? Object.values(os.networkInterfaces()).flat().filter(a => a.family === 'IPv4' && !a.internal && /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(a.address)).map(a => a.address) : [];
+/* The addresses of this computer in a home or office network, without the networks of virtual machines. */
+const near = phone ? Object.entries(os.networkInterfaces()).filter(([name]) => !/vEthernet|VirtualBox|VMware|Docker|WSL/i.test(name)).flatMap(([, list]) => list).filter(a => a.family === 'IPv4' && !a.internal && /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(a.address)).map(a => a.address) : [];
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8'
@@ -40,6 +40,9 @@ http.createServer((req, res) => {
     res.end(body);
   });
 }).listen(port, phone ? '0.0.0.0' : '127.0.0.1', () => {
-  console.log(`Math Projekt at http://127.0.0.1:${port}`);
+  /* A browser keeps separate progress for each address, so the site always names the same one. */
+  if (!phone) { console.log(`Math Projekt at http://localhost:${port}`); return; }
+  if (!near.length) console.log('This computer is not in a Wi-Fi or home network.');
   near.forEach(address => console.log(`On your phone, in the same Wi-Fi: http://${address}:${port}`));
+  console.log('The phone keeps its own progress. To take yours along: More tools, Save or restore progress, Export here, Import on the phone.');
 });

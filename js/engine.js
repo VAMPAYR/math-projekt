@@ -371,7 +371,8 @@ const MathEngine = (() => {
       id: 'progress-tools-overlay',
       label: 'progress-tools-title',
       html: `${sheetHead('progress-tools-title', 'Save or restore progress')}
-        <p>Progress stays in this browser. Export writes a file that you can import in another browser or on another device.</p>
+        <p>Progress stays in this browser${location.host ? `, at the address <strong>${escHtml(location.host)}</strong>` : ''}. Another address, browser, or device starts empty.</p>
+        <p>To take your progress along, export it here and import the file there.</p>
         <div class="progress-tools-stats">
           <div><strong>${stats.done}</strong><span>Completed topics</span></div>
           <div><strong>${state.totalProblemsCorrect || 0}</strong><span>Solved problems</span></div>
@@ -1620,6 +1621,7 @@ const MathEngine = (() => {
       else if (o.step === 'place' && o.answers.length) o.answers.pop();
       else o.step = 'goal';
     } else if (action === 'home') { closeSheet(); goHome(); return; }
+    else if (action === 'import') { showProgressTools(); return; }
     drawOnboarding();
   }
 
@@ -1633,7 +1635,8 @@ const MathEngine = (() => {
     if (step === 'goal') {
       main = `<div class="onb-lead"><div class="onb-lid"></div><div><h2 id="onb-title">What would you like to learn?</h2><p>This picks a starting lesson. You can change it at any time.</p></div></div>
         <div class="onb-goals">${GOALS.map(g => `<button type="button" class="onb-goal iso-host" data-hue="${hueOf(g.module)}" ${go('goal', g.id)}>
-          <span class="onb-goal-art">${art('module', g.module)}</span><span><strong>${g.title}</strong><span>${g.text}</span></span></button>`).join('')}</div>`;
+          <span class="onb-goal-art">${art('module', g.module)}</span><span><strong>${g.title}</strong><span>${g.text}</span></span></button>`).join('')}</div>
+        <p class="onb-moved">Have you started somewhere else? <button type="button" class="btn btn-ghost" ${go('import')}>Import your progress</button></p>`;
     } else if (step === 'place') {
       const q = goal.questions[answers.length];
       main = `<div class="onb-lead"><div class="onb-lid"></div><div><h2 id="onb-title">${answers.length ? 'And this one?' : 'Do you know this one?'}</h2><p>Question ${answers.length + 1} of ${goal.questions.length}. It finds your starting lesson and is not graded.</p></div></div>

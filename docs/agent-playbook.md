@@ -16,7 +16,7 @@ Search the large files instead of reading them whole. `js/engine.js`, `js/lesson
 ## Commands
 
 ```bash
-node tools/serve.cjs                       # the site at http://127.0.0.1:8777
+node tools/serve.cjs                       # the site at http://localhost:8777
 node tools/validate.cjs --quick            # run before you start and again at the end
 node tools/check_content.cjs <module-id>
 node tools/check_lessons.cjs <module-id>

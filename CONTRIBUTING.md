@@ -14,7 +14,7 @@ cd math-projekt
 npm start
 ```
 
-The site opens at `http://127.0.0.1:8777`. You need Node.js. The site and its automated checks need no `npm install`. Install the development packages only for browser checks or for rebuilding `vendor/`.
+The site opens at `http://localhost:8777`. You need Node.js. The site and its automated checks need no `npm install`. Install the development packages only for browser checks or for rebuilding `vendor/`.
 
 ## Good contributions
 

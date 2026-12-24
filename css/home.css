@@ -254,6 +254,7 @@
 .onb-lead h2, .onb-start h2 { font-size: var(--text-2xl); }
 .onb-lead p { margin-top: var(--s1); color: var(--ink-2); }
 .onb-goals { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s4); }
+.onb-moved { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: var(--s4); color: var(--ink-2); }
 .onb-goal { grid-column: span 2; display: flex; flex-direction: column; margin-bottom: var(--depth); border: 0; border-radius: var(--r-lg); background: var(--raised); text-align: left; cursor: pointer; overflow: hidden; }
 .onb-goal:nth-child(-n + 2) { grid-column: span 3; flex-direction: row; align-items: center; }
 .onb-goal-art { display: grid; place-items: center; flex: none; padding: var(--s2); background: var(--panel); }

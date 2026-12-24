@@ -66,8 +66,8 @@ test('with --phone, the network sees the site and no other file', async () => {
     require('node:http').get({ host: '127.0.0.1', port: other, path: target, headers: { host } }, res => { res.resume(); resolve(res.statusCode); }).on('error', reject);
   });
   try {
-    const said = await new Promise(resolve => phone.stdout.once('data', part => resolve(String(part))));
-    assert.match(said, new RegExp(`127\\.0\\.0\\.1:${other}`));
+    const said = await new Promise(resolve => { let text = ''; phone.stdout.on('data', part => { text += part; if (text.includes('own progress')) resolve(text); }); });
+    assert.doesNotMatch(said, /localhost|127\.0\.0\.1/, 'A second address on this computer would show empty progress');
     const own = `127.0.0.1:${other}`;
     for (const target of ['/', '/js/engine.js', '/sw.js', '/manifest.webmanifest', '/vendor/katex/katex.min.css']) assert.equal(await status(target, own), 200, target);
     for (const target of ['/package.json', '/tools/serve.cjs', '/tests/serve.test.cjs', '/node_modules/', '/.git/config', '/js/../README.md']) assert.equal(await status(target, own), 404, target);

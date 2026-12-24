@@ -18,7 +18,7 @@ The detailed contracts are in [architecture](architecture.md), [widget SDK](widg
 You need Git and Node.js. Continuous integration uses Node 24. The site itself needs no install and no build.
 
 ```bash
-node tools/serve.cjs                 # the site at http://127.0.0.1:8777
+node tools/serve.cjs                 # the site at http://localhost:8777
 node tools/validate.cjs --quick      # every check except the regression tests
 node tools/validate.cjs              # every check
 ```
@@ -132,7 +132,7 @@ node --test tests/widgets_<file>.test.cjs tests/goal_solutions.test.cjs
 node tools/visual_qa.cjs --widgets <group>.<name>        # both themes, two widths
 ```
 
-Look at the figure at `http://127.0.0.1:8777/dev/gallery.html`. Drag the knob to both ends. A new **file** in `js/widgets/` also needs a script tag in `index.html` and in `dev/gallery.html`.
+Look at the figure at `http://localhost:8777/dev/gallery.html`. Drag the knob to both ends. A new **file** in `js/widgets/` also needs a script tag in `index.html` and in `dev/gallery.html`.
 
 ### Add a 3D lab
 
@@ -150,7 +150,7 @@ node --test tests/<the test file> tests/goal_solutions.test.cjs
 node tools/visual_qa.cjs --widgets lab.<name>
 ```
 
-Look at `http://127.0.0.1:8777/dev/labs.html?id=lab.<name>`, then add `&fallback=1`. A new file needs script tags in `index.html`, `dev/gallery.html`, and `dev/labs.html`.
+Look at `http://localhost:8777/dev/labs.html?id=lab.<name>`, then add `&fallback=1`. A new file needs script tags in `index.html`, `dev/gallery.html`, and `dev/labs.html`.
 
 ### Add a card lesson
 

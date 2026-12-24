@@ -51,7 +51,7 @@ cd math-projekt
 npm start
 ```
 
-Open `http://127.0.0.1:8777`. This needs Node.js and no `npm install`. Any other static server works too, and so does opening `index.html` directly. Some features, such as a tutor on your own computer, need a server.
+Open `http://localhost:8777`. This needs Node.js and no `npm install`. Any other static server works too, and so does opening `index.html` directly. Some features, such as a tutor on your own computer, need a server.
 
 ### On a phone
 
@@ -59,7 +59,9 @@ The site works in the browser of an Android phone or an iPhone. Open **More tool
 
 To try your local copy on a phone in the same Wi-Fi network, run `npm run phone` and open the address that it prints. In this mode the server gives out the site and no other file of the folder.
 
-In the header, open **More tools** and choose **Save or restore progress** to export your progress as a file or to import it in another browser.
+### Your progress
+
+A browser keeps progress for each address separately. `localhost:8777`, `127.0.0.1:8777`, and another port are three addresses, so always open the same one. To move to another address, browser, or phone, open **More tools**, choose **Save or restore progress**, and export a file there. Then import it at the new place.
 
 The site requests nothing from other servers, with one exception: the tutor contacts a service that you connect. Libraries and fonts are part of the repository, and the graphing calculator was written for it. [DEPENDENCIES.md](DEPENDENCIES.md) lists versions and licenses.
 

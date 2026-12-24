@@ -19,7 +19,7 @@ Open the tutor, press the settings button, and choose who answers. Then press **
 | Guided hints (no AI) | On this device | Nothing | The default. Scripted from the lesson. |
 | Ollama | Your computer | A pulled model | See [allowed origins](#ollama). |
 | LM Studio | Your computer | A loaded model | Turn on **Enable CORS** in the server settings. |
-| vLLM | Your computer or network | A running server | Start it with `--allowed-origins '["http://127.0.0.1:8777"]'`, using the address of this site. |
+| vLLM | Your computer or network | A running server | Start it with `--allowed-origins '["http://localhost:8777"]'`, using the address of this site. |
 | Anthropic (Claude) | Online | Your API key | The default model, `claude-opus-5-6`, requires an account that permits 30-day data retention. Choose another model if yours does not. |
 | OpenAI, Google Gemini, OpenRouter, Groq, Together AI | Online | Your API key | Billed to your account with that provider. |
 | Custom server | Anywhere | An address | Any server with an OpenAI-style `/chat/completions` route. |
@@ -54,7 +54,7 @@ Save it as `proxy.cjs` outside the repository, set `ANTHROPIC_API_KEY`, and run 
 const http = require('node:http');
 const { Readable } = require('node:stream');
 
-const SITE = process.env.SITE || 'http://127.0.0.1:8777';
+const SITE = process.env.SITE || 'http://localhost:8777';
 const UPSTREAM = process.env.UPSTREAM || 'https://api.anthropic.com';
 const ROUTES = ['POST /v1/messages', 'GET /v1/models'];
 
