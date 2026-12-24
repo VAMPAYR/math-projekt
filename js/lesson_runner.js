@@ -278,6 +278,21 @@
   /* ============================================================
      PART 1. Session: one learner moving through one lesson
      ============================================================ */
+  /* Two cards with the same content still need two names. */
+  function keyed(cards) {
+    const seen = {};
+    return cards.map(card => {
+      let key = cardKey(card);
+      seen[key] = (seen[key] || 0) + 1;
+      if (seen[key] > 1) key = `${key}-${seen[key]}`;
+      return { card, key };
+    });
+  }
+  function optionOrder(card, seed) {
+    const options = card.answer.options;
+    return card.answer.keepOrder ? options.map((_, i) => i) : library().displayOrder(options.length, seed, options);
+  }
+
   function createSession(options) {
     const { moduleId, topicId, spec } = options;
     const now = options.now || Date.now;
@@ -285,13 +300,7 @@
     const id = keyOf(moduleId, topicId);
     let record = store.lessons[id] || (store.lessons[id] = blankRecord());
     let preview = false;
-    const seen = {};
-    const cards = spec.cards.map(card => {
-      let key = cardKey(card);
-      seen[key] = (seen[key] || 0) + 1;
-      if (seen[key] > 1) key = `${key}-${seen[key]}`;
-      return { card, key };
-    });
+    const cards = keyed(spec.cards);
     const attempts = [];
     const hints = [];
     const listeners = options.emit || (() => {});
@@ -556,6 +565,7 @@
     miss: icon('<path d="M7 12h10"/>'),
     book: icon('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20"/>'),
     ask: icon('<path d="M4 5h16v11H11l-4.5 4V16H4z"/><path d="M9.8 9.2a2.2 2.2 0 1 1 3 2.1c-.6.2-.8.5-.8 1"/><path d="M12 14h.01"/>'),
+    sound: icon('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>'),
     up: icon('<path d="M6 14l6-6 6 6"/>'),
     down: icon('<path d="M6 10l6 6 6-6"/>'),
     grip: icon('<path class="solid" d="M9 5.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-6 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-6 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/>'),
@@ -1054,6 +1064,16 @@
   /* ============================================================
      PART 2. The frame around the card
      ============================================================ */
+  /* The narration reads what has just appeared, when the learner has turned it on. */
+  const voice = () => root.LessonNarration;
+  const narrate = parts => { if (view && view.stage) call(voice(), 'show', view.stage, parts); };
+  const wholeCard = () => {
+    const { card, state } = view.session;
+    const parts = view.phase === 'finished' ? [] : voice().cardParts(card, { steps: Math.max(1, state.n || 0), open: (state.n || 0) > 0 || !!card.answer || DONE.includes(state.s), order: view.order });
+    const said = view.sheet.hidden ? [] : view.said || [];
+    return parts.concat(said);
+  };
+
   const announce = text => { if (view && view.live) { view.live.textContent = ''; view.live.textContent = text; } };
 
   function frame(moduleId, topicId, title, hue) {
@@ -1067,7 +1087,9 @@
         <div class="lr-track" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="lr-track-fill"><i class="lr-glint"></i></span></div>
         <span class="lr-time"></span>
         <a class="lr-ref" href="#/reference/${encodeURIComponent(moduleId)}/${encodeURIComponent(topicId)}" title="Open the full reference page">${ICONS.book}<span>Reference view</span></a>
+        ${call(voice(), 'available', keyOf(moduleId, topicId)) ? `<button type="button" class="lr-icon lr-listen" data-act="listen" aria-pressed="false" aria-label="Read the lesson aloud" title="Listen">${ICONS.sound}</button>` : ''}
         ${root.Tutor ? `<button type="button" class="lr-icon" data-act="tutor" aria-label="Ask the tutor about this card" title="Ask the tutor">${ICONS.ask}</button>` : ''}
+        <div class="lr-voice" role="group" aria-label="Narration" hidden></div>
       </header>
       <div class="lr-scroll"><div class="lr-wrap"><p class="lr-wait">Opening the lesson</p></div><div class="lr-spacer"></div></div>
       <footer class="lr-foot">
@@ -1118,7 +1140,12 @@
     const mine = view;
     view.width = root.innerWidth;
     clearTimeout(view.refit);
-    view.refit = setTimeout(() => { if (view === mine && view.figure) { call(view.figure, 'limitHeight', 0); fitFigure(); } }, 200);
+    view.refit = setTimeout(() => { if (view === mine) refitCard(); }, 200);
+  }
+
+  function refitCard() {
+    measure();
+    if (view && view.figure) { call(view.figure, 'limitHeight', 0); fitFigure(); }
   }
 
   /* Keeps the thing just answered visible above the feedback sheet. */
@@ -1285,6 +1312,7 @@
       if (reduced()) old.remove();
     }
     view.shown = session.index;
+    view.said = null;
     view.control = null;
     view.pad.hidden = true;
     view.shownAt = Date.now();
@@ -1294,8 +1322,7 @@
     view.scroll.scrollTop = 0;
     if (card.answer) {
       const seed = `${session.moduleId}::${session.topicId}::${session.key}`;
-      const list = card.answer.options;
-      view.order = list ? (card.answer.keepOrder ? list.map((_, i) => i) : library().displayOrder(list.length, seed, list)) : null;
+      view.order = card.answer.options ? optionOrder(card, seed) : null;
       view.control = CONTROLS[card.answer.kind](view.stage.querySelector('.lr-answer'), card, state, () => renderBar());
       if (DONE.includes(state.s)) view.control.lock(state.s, state.a);
       else if (state.h) openHint(true);
@@ -1339,6 +1366,7 @@
     if (view.figure) { view.stage.tabIndex = -1; view.stage.setAttribute('aria-label', speech(card.title || card.question || '')); }
     (view.figure ? view.stage : title).focus({ preventScroll: true });
     announce(`Card ${session.index + 1} of ${session.total}.`);
+    if (voice()) narrate(wholeCard());
   }
 
   function restPhase(card, state) {
@@ -1414,6 +1442,8 @@
     measure();
     animate(view.sheet, { y: [view.sheet.offsetHeight + 24, 0] }, { spring: tone === 'right' ? 'pop' : 'settle' });
     announce(`${title}. ${speech(message || '')}`);
+    view.said = [{ html: title, el: view.sheet.querySelector('h3') }, { html: message, el: view.sheet.querySelector('.lr-message') }];
+    narrate(view.said);
   }
   function closeSheet() {
     if (view.sheet.hidden) return;
@@ -1541,6 +1571,8 @@
     view.sheet.querySelector('.lr-say').appendChild(line);
     animate(line, { y: [10, 0], opacity: [0, 1] }, { spring: 'glide' });
     announce(speech(part));
+    view.said = [...view.said, { html: part, el: line }];
+    narrate(view.said.slice(-1));
     if (view.walked >= view.walk.length) view.phase = 'done';
     renderBar();
     measure();
@@ -1573,6 +1605,7 @@
     content.insertAdjacentHTML('beforeend', breakOf(card));
     stagger([...content.querySelectorAll('.lr-break > *')], { y: [18, 0], opacity: [0, 1] }, { spring: 'glide', gap: 120 });
     announce(`${speech(card.body)} ${speech(card.drops)}`);
+    if (voice()) narrate(voice().breakParts(card));
     view.phase = 'done';
     renderBar();
     uncover(content.lastElementChild);
@@ -1589,6 +1622,7 @@
     animate(added, { y: [18, 0], opacity: [0, 1] }, { spring: 'glide' });
     view.stage.querySelector('.lr-ahead').innerHTML = aheadOf(card, shown);
     announce(speech(`${card.steps[shown - 1].label || ''} ${card.steps[shown - 1].tex || ''} ${card.steps[shown - 1].text || ''}`));
+    if (voice()) narrate(voice().stepParts(card.steps[shown - 1], shown - 1));
     view.phase = shown < card.steps.length ? 'steps' : 'done';
     if (view.phase === 'done') session.settle();
     renderBar();
@@ -1605,6 +1639,7 @@
     if (button) button.setAttribute('aria-expanded', 'true');
     animate(box, { y: [10, 0], opacity: [0, 1] }, { spring: 'glide' });
     announce(speech(view.session.card.hint));
+    narrate([{ html: view.session.hint(), el: box }]);
     uncover(box);
   }
 
@@ -1667,6 +1702,7 @@
     const { session } = view;
     keepFigure();
     closeSheet();
+    call(voice(), 'stop');
     const summary = session.finish();
     const old = view.stage;
     view.phase = 'finished';
@@ -1737,6 +1773,7 @@
   function act(name, target) {
     const { session } = view;
     if (name === 'close') leave();
+    else if (name === 'listen') { call(voice(), 'toggle'); refitCard(); }
     else if (name === 'tutor') call(root.Tutor, typeof root.Tutor.toggle === 'function' ? 'toggle' : 'open');
     else if (name === 'back') goBack();
     else if (name === 'primary') primary();
@@ -1850,6 +1887,8 @@
       view.wrap.before(note);
       view.note = note;
     }
+    const listen = el.querySelector('.lr-listen');
+    if (listen) voice().attach({ lesson: keyOf(moduleId, topicId), button: listen, bar: el.querySelector('.lr-voice'), whole: wholeCard });
     showCard(1);
     emit('card', { moduleId, topicId, index: view.session.index, total: view.session.total, key: view.session.key, type: view.session.card.type, kind: view.session.card.answer ? view.session.card.answer.kind : null });
     return true;
@@ -1858,6 +1897,7 @@
   function close(options = {}) {
     ticket++;
     if (!view) return;
+    call(voice(), 'detach');
     keepFigure();
     call(view.friend, 'destroy');
     if (view.session && view.phase !== 'finished') writeStore();
@@ -1910,6 +1950,6 @@
     open, close, getContext, getStatus, on, exportData, importData, cardCount, goTo,
     isOpen: () => !!view,
     reload: () => { cache = null; },
-    core: { grade, diagnoseNumber, goalMet, goalState, cardKey, createSession, normalizeStore, fitsParam, answerText, tex, splitReveal, trayOrder }
+    core: { grade, diagnoseNumber, goalMet, goalState, cardKey, createSession, normalizeStore, fitsParam, answerText, tex, splitReveal, trayOrder, keyed, optionOrder }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

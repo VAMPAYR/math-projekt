@@ -1069,6 +1069,34 @@
     if (message.view && message.view.root.isConnected) paintFoot(message);
   }
 
+  /** The voice services that this learner has set up. The lesson narration offers them beside its own voices. */
+  function speakers() {
+    if (!voiceKit() || !kit()) return [];
+    const spoken = getPrefs().voice;
+    return voiceKit().tts.list()
+      .filter(adapter => adapter.id !== 'browser' && (spoken.tts === adapter.id || spoken.configs[adapter.id] || (slotOf(adapter) !== 'voice-custom' && voiceConfig(adapter).key)))
+      .map(adapter => ({ id: adapter.id, label: adapter.label }));
+  }
+
+  /** Reads lesson text with one of those services. The first use asks for consent in the tutor panel. */
+  async function speakAs(id, text, options = {}) {
+    const adapter = voiceKit().tts.get(id);
+    const config = voiceConfig(adapter);
+    const known = getPrefs().consent.includes(`tts:${id}@${adapter.destination(config)}`);
+    if (!known) open();
+    if (!await consentTo('tts', adapter, config, `${adapter.label} reads lessons and replies aloud`)) return false;
+    if (!known) close();
+    try { return await voiceKit().speak(text, { ...options, adapter: id, voice: config.voice, config }); }
+    catch (error) { throw kit().toTutorError(error, config); }
+  }
+
+  function openVoiceSettings() {
+    if (!open()) return;
+    showView('settings');
+    const heading = [...ui.panel.querySelectorAll('h3')].find(item => item.textContent === 'Voice');
+    if (heading) heading.scrollIntoView({ block: 'start' });
+  }
+
   function hush() {
     if (!voiceKit()) return;
     const message = state.speaking;
@@ -1466,6 +1494,6 @@
   win.Tutor = {
     open, close, toggle, ask, isConfigured, configure,
     isOpen: () => state.open,
-    assertNoSecrets, wipeKeys, renderMarkdown
+    assertNoSecrets, wipeKeys, renderMarkdown, speakers, speakAs, openVoiceSettings
   };
 })();

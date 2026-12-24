@@ -102,6 +102,24 @@ The tutor asks before the first use of any service that receives audio or text. 
 
 Live voice uses the key once to request a short-lived session token from `/realtime/client_secrets`. It then posts the WebRTC offer to `/realtime/calls` with that token.
 
+## Lesson narration
+
+The **Listen** button in a lesson reads each card aloud and marks the part that is being read. It stays on from card to card, and it never moves to the next card by itself. The bar below the button holds the voice and the speed. It works without the tutor and without any AI service.
+
+| Voice | Where it comes from |
+|---|---|
+| Recorded for this course | Audio files that ship with the site. This is the standard choice when a lesson has them. |
+| Voices of this device | The speech engine of the browser, with the same privacy rule as above. This is the standard choice when a lesson has no recording. |
+| Your AI voices | OpenAI, ElevenLabs, or your own speech server, after you set it up in the tutor settings. The first use asks for consent. |
+
+**To record a voice for the lessons:**
+
+1. Run `node tools/narration.cjs lines tmp/lines.json calculus-1` to write every line of a course. Leave out the course to get all of them. The command also prints the hours and the size to expect.
+2. Make one MP3 file for each line, and save it as `audio/<voice>/<course>/<topic>/<clip>.mp3`. The lines of the lesson `shared` go to `audio/<voice>/shared/`.
+3. Run `node tools/narration.cjs publish <voice> "<label>"`. The site then offers the voice in each lesson that has all of its clips.
+
+A clip is found by the words it says. After an edit to a lesson the old clip is not played, and the device reads the new words until someone records them. Use only a voice whose owner agreed to it. When a computer made the recording, say so in the label, for example "Course voice (made with AI)". Keep the original recordings of a person out of the repository.
+
 ## Privacy and keys
 
 1. **Nothing is sent until the learner sends a message.** Before the first message to a service outside the computer, a card names the recipient and lists what it receives. Consent is stored per provider and address.
@@ -134,6 +152,7 @@ The four files in `js/tutor/` load in this order: `context.js`, `providers.js`, 
 | `Tutor.ask(text)` | Opens the drawer with a question. It is sent at once when the answer comes from this computer. For any other service the text waits in the message field. |
 | `Tutor.isConfigured()` | True when a provider other than guided hints is ready. |
 | `Tutor.configure({ provider, config, key, voice })` | Sets preferences from code, for example `Tutor.configure({ provider: 'mock', config: { reply: 'Hello' } })`. |
+| `Tutor.speakers()`, `speakAs(id, text, options)`, `openVoiceSettings()` | The speech services that the learner has set up, speech with one of them, and the place to add one. The lesson narration uses these. |
 | `Tutor.assertNoSecrets(value)` | Returns true, or throws an error that names the place without repeating the key. |
 | `Tutor.wipeKeys()` | Clears every saved key. |
 

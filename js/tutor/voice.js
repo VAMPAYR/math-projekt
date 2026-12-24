@@ -642,6 +642,8 @@
       .replace(/\s+/g, ' ')
       .replace(/\s+([.,;:!?])/g, '$1')
       .replace(/([.!?:;,])(?:\s*[.,])+/g, '$1')
+      /* The same sign means 'by' in the size of a table. */
+      .replace(/\b([a-z]|\d+) times ([a-z]|\d+)(?= (?:matrix|matrices|table|grid|board|identity|block|system)\b)/g, '$1 by $2')
       .trim();
   }
 
@@ -1059,10 +1061,10 @@
 
   let playing = null;
 
-  /** Reads one reply aloud. A new call or stopSpeaking() interrupts the current one. */
+  /** Reads one reply aloud. A new call or stopSpeaking() interrupts the current one. `adapter` is an id, or an adapter object. */
   async function speakReply(markdown, { adapter = 'browser', onState, ...options } = {}) {
     stopSpeaking();
-    const engine = tts.get(adapter);
+    const engine = typeof adapter === 'string' ? tts.get(adapter) : adapter;
     const text = toSpeech(markdown);
     if (!engine || !engine.available() || !text) return false;
     const control = new AbortController();
