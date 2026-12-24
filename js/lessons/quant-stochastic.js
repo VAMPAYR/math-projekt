@@ -159,6 +159,21 @@
         reveal: S`The median, $10.1$ V, minimizes the total distance. The Gaussian mean, $18.02$ V, follows the spike. The likelihood you choose decides how much one reading can move the answer.`
       },
       {
+        type: 'check', id: 'repeated-news',
+        title: 'Readings that repeat',
+        body: S`A sensor gives $900$ readings. Neighbors have correlation $\phi = 0.8$, and readings $k$ steps apart have $\phi^k$. For the mean, they count as about $n\,\frac{1-\phi}{1+\phi}$ independent ones.`,
+        question: 'How many independent readings is that?',
+        answer: {
+          kind: 'number', accept: [100], tolerance: 0.5, verify: () => { let t = 1; for (let k = 1; k < 400; k++) t += 2 * 0.8 ** k; return 900 / t; },
+          feedback: {
+            900: S`That treats every reading as new information. Neighbors mostly repeat each other.`,
+            180: S`That is $n(1-\phi)$. Divide by $1 + \phi$ as well.`,
+            500: S`That is $n/(1+\phi)$. The factor $1-\phi$ is missing.`
+          }
+        },
+        reveal: S`$900 \times \frac{0.2}{1.8} = 100$. The formula $\sigma/\sqrt{900}$ would report an error three times too small.`
+      },
+      {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
@@ -331,6 +346,21 @@
           }
         },
         reveal: S`The same steps serve a river, a sensor, or a price. Every forecast rests on the fitted structure lasting into the future.`
+      },
+      {
+        type: 'check', id: 'shared-months',
+        title: 'Smooth without a memory',
+        body: 'Monthly returns are drawn independently from one fixed distribution. At the end of each month you write down the total of the last 12 months. The totals move smoothly from month to month.',
+        question: 'Why do neighboring totals look alike?',
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'The returns follow a trend', feedback: 'They were drawn independently, so last month says nothing about the next one.' },
+            { text: 'They share 11 of their 12 months', correct: true, feedback: 'Only one month leaves the total and one enters.' },
+            { text: 'The volatility is falling', feedback: 'The distribution is fixed, so the volatility is constant.' }
+          ]
+        },
+        reveal: S`Neighboring totals have correlation $\frac{11}{12}$, although the returns have none. A study that uses overlapping totals must correct its standard errors for this.`
       },
       {
         type: 'recap', id: 'keep',
@@ -528,6 +558,21 @@
         reveal: S`The variance is $\frac{9 \times 16}{9 + 16} = 5.76$, so the standard deviation is $2.4$ cm. The same convex problem mixes assets and measurements.`
       },
       {
+        type: 'check', id: 'lowest-quote',
+        title: 'The lowest estimate',
+        body: 'Ten builders estimate the cost of the same house. Each estimate is honest and right on average, with an error of its own. You choose the lowest one.',
+        question: 'How will the final cost of that builder compare with the estimate, on average?',
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'It will be higher', correct: true, feedback: 'The lowest estimate tends to be one that was too low by luck.' },
+            { text: 'It will be equal', feedback: 'That holds for a builder chosen before the estimates arrive. You chose by the estimate.' },
+            { text: 'It will be lower', feedback: 'You selected for a low estimate, so its error probably lies on the low side.' }
+          ]
+        },
+        reveal: S`An optimizer does the same with estimated returns: it picks the inputs with lucky errors. The promised optimum is too good on average.`
+      },
+      {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
@@ -693,6 +738,21 @@
         tests: [
           { name: 'Infinite variance', result: S`If $\mathrm{Var}(Y)$ is infinite, $\sigma/\sqrt n$ has no meaning, and large draws dominate the average.` }
         ]
+      },
+      {
+        type: 'check', id: 'bias-stays',
+        title: 'More paths, same mistake',
+        body: S`A simulation uses coarse time steps, which shift its mean by $0.30$. The standard error is $0.10$. You now run $100$ times as many paths with the same steps.`,
+        question: 'Where does the estimate settle?',
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`About $0.30$ from the truth, with an error of $0.01$`, correct: true, feedback: S`The noise falls by the factor $\sqrt{100} = 10$. The shift stays.` },
+            { text: S`About $0.03$ from the truth, with an error of $0.01$`, feedback: 'More paths shrink the noise only. The shift comes from the steps.' },
+            { text: S`At the truth, with an error of $0.001$`, feedback: S`The noise falls with the square root of the number of paths, and the shift does not fall at all.` }
+          ]
+        },
+        reveal: 'A small standard error says that the simulation agrees with itself. Halve the time step to see how far the mean still moves.'
       },
       {
         type: 'recap', id: 'keep',
@@ -861,6 +921,21 @@
           }
         },
         reveal: S`Borrow $80$, buy the share, and deliver it for $F$. The loan costs $82.40$, so $F = 82.40$. Forecasts of the share price do not enter.`
+      },
+      {
+        type: 'check', id: 'rain-ticket',
+        title: 'Two tickets',
+        body: S`One ticket pays USD $1$ next week if it rains and costs USD $0.30$. Another pays USD $1$ if it stays dry and costs USD $0.65$. There are no fees.`,
+        question: S`What does a certain payment of USD $1$ next week cost today, in USD?`,
+        answer: {
+          kind: 'number', accept: [0.95], tolerance: 0.001, verify: () => { const rain = 0.3, dry = 0.65; let cost = 0; for (const price of [rain, dry]) cost += price; return cost; },
+          feedback: {
+            1: 'Buy both tickets. What do you pay, and what do you receive in each case?',
+            0.475: 'That is the mean price of a ticket. You need both tickets to be paid in every case.',
+            0.35: 'That is the difference of the prices. Holding both tickets costs their sum.'
+          }
+        },
+        reveal: S`Both tickets together pay USD $1$ in every case and cost $0.95$. Divide each price by $0.95$ and you get weights that add up to $1$. The weights $q$ in the tree arise in the same way.`
       },
       {
         type: 'recap', id: 'keep',
@@ -1064,6 +1139,21 @@
           }
         },
         reveal: S`$d(X^2) = 2X\,dX + \sigma^2\,dt$. The $dW$ part averages to zero, so $\mathbb{E}[X_t^2] = \sigma^2 t = 20$ μm². The correction that matters for option prices also sets how far a grain spreads.`
+      },
+      {
+        type: 'check', id: 'charged-and-real',
+        title: 'Charged and real variance',
+        body: S`A seller prices a call with volatility $20$% and hedges it every day. The share then moves with a volatility of $25$% until expiry. Ignore trading costs.`,
+        question: 'What is the likely result for the seller?',
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'Zero, because the position was hedged', feedback: 'The hedge removes the direction of the share. The size of its moves still counts.' },
+            { text: 'A gain, because larger moves make the hedge earn more', feedback: 'After a move in either direction, a seller of a call has to trade at the worse price. Larger moves cost more.' },
+            { text: 'A loss', correct: true, feedback: 'The premium paid for smaller moves than the ones that came.' }
+          ]
+        },
+        reveal: S`Over a short time the seller gains about $\tfrac12\Gamma S^2(0.20^2\,\delta t - x^2)$, where $x$ is the return of the share in that time. On average $x^2 = 0.25^2\,\delta t$, so this is negative.`
       },
       {
         type: 'recap', id: 'keep',
