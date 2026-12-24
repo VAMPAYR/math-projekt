@@ -17,14 +17,14 @@ Math Projekt is a static site. The browser loads plain scripts from `index.html`
 ## Load order
 
 1. `vendor/katex`, `vendor/motion`
-2. `js/sdk/` : `motion_kit.js`, `tex.js`, `figure.js`, `widgets.js`, `lab3d.js`
+2. `js/sdk/` : `motion_kit.js`, `tex.js`, `figure.js`, `widgets.js`, `lab3d.js`, `mini_python.js`, `code_lab.js`
 3. `js/ui/` : `brand.js`, `iso_art.js`
 4. `js/widgets/*.js` (2D) and `js/labs/*.js` (3D scene definitions; Three.js itself stays unloaded)
 5. Practice, review, and engagement systems
-6. `js/modules/*.js`, then learning paths, guides, walkthroughs, glossary
+6. `js/modules/*.js`, then learning paths, guides, walkthroughs, glossary. `m_python.js` comes before `new_python_*.js`, which write their text with its `PyText`
 7. `js/lesson_library.js`, `js/lesson_runner.js`
 8. `js/tutor/*.js`
-9. `js/engine.js`
+9. `js/code_practice.js`, `js/engine.js`
 
 `js/lessons/<module-id>.js` files load on demand through `LessonLibrary.load(moduleId)`.
 
@@ -38,6 +38,10 @@ Math Projekt is a static site. The browser loads plain scripts from `index.html`
 | `MathFig` | `js/sdk/figure.js` | 2D figure runtime and label layout |
 | `MathWidgets` | `js/sdk/widgets.js` | One registry for 2D widgets and 3D labs; mounting, controls, goals |
 | `Lab3D` | `js/sdk/lab3d.js` | Three.js lifecycle, theme sync, fallbacks |
+| `MiniPython` | `js/sdk/mini_python.js` | Reads and runs small Python programs: a trace of every step, tests, limits on time and output. No DOM |
+| `CodeLab` | `js/sdk/code_lab.js` | Program viewer with the picture of names and objects, editor, and test results. The host of widgets with `kind: 'code'` |
+| `PyText` | `js/modules/m_python.js` | Turns the code marks of the course text into HTML |
+| `CodePractice` | `js/code_practice.js` | The section "Explain and build" of a reference page, and its saved drafts |
 | `Brand`, `IsoArt` | `js/ui/` | Logo, companion, module illustrations |
 | `GrapherCore`, `Grapher` | `js/grapher_core.js`, `js/grapher.js` | Graphing calculator of the reference pages: formula reader, calculations, screen |
 | `LessonLibrary` | `js/lesson_library.js` | Authored card specs, on-demand loading, automatic compiler |
@@ -77,7 +81,7 @@ While `LessonRunner.isOpen()` is true, `markTopicComplete` announces completion 
 
 Existing keys keep their schema: `math_hero_progress`, `math_hero_game_state`, `math_hero_streak`, `math_hero_srs`, `math_hero_telemetry`, `math_hero_engagement`. Records use the composite key `moduleId::topicId`.
 
-New keys: `math_projekt_narration` (`{ voice, rate }` of the lesson narration), `math_projekt_offline` (`{ all, at }`: whether every lesson is saved, and when), `math_projekt_lessons` (resume position and completion per lesson), `math_projekt_profile` (`{ seen, goal, minutes, start, last }` from onboarding and the last lesson opened), `math_projekt_theme`, `math_projekt_sidebar_collapsed`, `math_projekt_open_categories`, `math_hero_sound_muted`, `math_projekt_tutor` (provider choice and preferences, never keys), and `math_projekt_tutor_keys` (tutor keys only). The key record lives in `sessionStorage`; a learner can opt in to `localStorage`. Exports and study snapshots never contain it.
+New keys: `math_projekt_code` (`{ topics: { 'module::topic': { at, explain, said, tasks: { title: { code, solved } } } } }`: explanations and programs that the learner wrote), `math_projekt_narration` (`{ voice, rate }` of the lesson narration), `math_projekt_offline` (`{ all, at }`: whether every lesson is saved, and when), `math_projekt_lessons` (resume position and completion per lesson), `math_projekt_profile` (`{ seen, goal, minutes, start, last }` from onboarding and the last lesson opened), `math_projekt_theme`, `math_projekt_sidebar_collapsed`, `math_projekt_open_categories`, `math_hero_sound_muted`, `math_projekt_tutor` (provider choice and preferences, never keys), and `math_projekt_tutor_keys` (tutor keys only). The key record lives in `sessionStorage`; a learner can opt in to `localStorage`. Exports and study snapshots never contain it.
 
 ## Figure lifecycle
 

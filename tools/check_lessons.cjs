@@ -45,7 +45,7 @@ function walk(value, where, visit) {
 function checkLesson(spec, context) {
   const { topic, library, widgets, katex } = context;
   const errors = [...library.validate(spec, widgets)];
-  walk(spec.cards, 'cards', (text, where) => { checkText(text, where, katex, errors); if (!/\.(?:tiles|solution|also)\[/.test(where)) checkNotation(text, where, errors); });
+  walk(spec.cards, 'cards', (text, where) => { checkText(text, where, katex, errors); if (!/\.(?:tiles|solution|also)\[|\.solution\.code$/.test(where)) checkNotation(text, where, errors); });
   walk(spec.objective, 'objective', (text, where) => checkText(text, where, katex, errors));
   const cards = (spec.cards || []).filter(Boolean);
   const kinds = new Set(cards.map(card => card.answer && card.answer.kind).filter(Boolean));

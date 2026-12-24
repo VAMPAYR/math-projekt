@@ -34,7 +34,7 @@ function render(widgets) {
   for (const [file, group] of files) {
     out.push(`## \`${file}\``, '');
     for (const widget of group) {
-      out.push(`### \`${widget.id}\`${widget.kind === '3d' ? ' (3D)' : ''}: ${cell(widget.title || '')}`, '');
+      out.push(`### \`${widget.id}\`${widget.kind === '3d' ? ' (3D)' : widget.kind === 'code' ? ' (code)' : ''}: ${cell(widget.title || '')}`, '');
       const params = Object.entries(widget.params || {}).map(([key, param]) => describeParam(key, param));
       if (params.length) out.push(`- Parameters: ${params.join('; ')}`);
       const derived = derivedKeys(widget);

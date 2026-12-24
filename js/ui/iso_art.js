@@ -915,6 +915,18 @@ const IsoArt = (() => {
   };
 
   /* Any module without its own scene: the logo's box, opening. */
+  /* Boxes for names on the left, objects on the right. Two arrows end at one object. */
+  const NAMES_AND_OBJECTS = (s, dx = 0) => {
+    [-1.9, -0.3, 1.3].forEach(y => s.box(dx - 2.5, y, 0, 1.0, 0.95, 0.42, { shadow: true }));
+    s.box(dx + 0.9, 1.05, 0, 1.3, 1.3, 0.8, { shadow: true });
+    s.idea(g => {
+      g.box(dx + 0.8, -2.1, 0, 1.5, 1.5, 1.5);
+      g.arrow([dx - 1.4, -1.4, 0.62], [dx + 0.5, -0.72, 1.05], { w: 0.14 });
+      g.arrow([dx - 1.4, 0.15, 0.62], [dx + 0.62, -0.42, 0.55], { w: 0.14 });
+    }, { layer: 1 });
+    s.line([[dx - 1.4, 1.75, 0.45], [dx + 0.85, 1.75, 0.45]], { w: 2.2, layer: 1 });
+  };
+  MODULES.python = { hue: 'rose', alt: 'Three names on the left and two objects on the right, with two arrows that end at one object', draw(s) { s.base(); NAMES_AND_OBJECTS(s); } };
   const OPEN_BOX = { hue: 'cobalt', alt: 'An open box with solids rising out of it', draw(s) {
     s.base();
     s.box(-1.35, -1.35, 0, 2.7, 2.7, 2.1, { shadow: true });
@@ -974,6 +986,11 @@ const IsoArt = (() => {
       h.forEach((v, i) => s.box(0.55, y(i), 0, 0.8, 0.8, 0.22 + 0.85 * gauss((i - 3.5) ** 2, 1.6), { shadow: true }));
       const p = h.map((v, i) => [-1.35, y(i) + 0.4, v + 0.7]);
       s.idea(g => { g.tube(p.slice(0, 7), { w: 0.2, straight: true }); g.arrow(p[6], add(p[7], [0, -0.25, 0.2]), { w: 0.2 }); p.slice(0, 7).forEach(q => g.sphere(...q, 0.17, { layer: 1 })); }, { layer: 1 });
+    } },
+    programming: { hue: 'rose', alt: 'A staircase of blocks, one for each open call, beside names and an object', draw(s) {
+      s.base(4.4, 2.2);
+      range(4, i => s.box(-4.0 + i * 0.85, -1.2, 0, 0.78, 1.9, 0.5 + 0.5 * i, { shadow: true }));
+      NAMES_AND_OBJECTS(s, 2.0);
     } }
   };
 

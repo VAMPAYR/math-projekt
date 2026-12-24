@@ -183,6 +183,42 @@ handle.reset(); handle.lock(bool); handle.goalMet(goal); handle.intro(); handle.
 
 **Checking a widget**: open `dev/gallery.html?id=<id>`; `?tag=`, `?w=340`, `?theme=dark`, and `?goal=<name>` also work. `js/widgets/reasoning.js` holds six reference widgets.
 
+### Programs: `kind: 'code'`
+
+Two widgets show Python. `MathWidgets.mount` hands them to `CodeLab.mount`, and the handle has the usual methods.
+
+| Widget | Use | Parameters |
+|---|---|---|
+| `python.trace` | Runs a program one step at a time and draws its names and objects | `code`, `step`, `boxes: true` (numbers get an arrow too), `defs: true` (functions and classes appear as objects) |
+| `python.write` | An editor with tests | `code`, `tests` |
+
+- **Goals.** For `python.trace` use `line`, `depth` (open calls), `event`, `done`, or `printed`, for example `{ state: 'depth', is: 3 }`. For `python.write` use `{ state: 'passed', is: true }` with `solution: { code: '...' }`.
+- **Tests.** One test stands on each line. `f(2) == 4` compares two sides and shows both. `raises(ValueError, f, -1)` expects an error. `output == "hi\n"` compares the printed text. Any other expression is a test too and must be true. A statement such as `v = Vector(1, 2)` prepares the lines below it, and so does an expression that ends with a semicolon.
+- **Size.** A listing on a card has at most 17 lines of 40 characters. The viewer makes long lines smaller on a phone, down to 12 px. The editor keeps 16 px, because an iPhone zooms into smaller fields, so a line above 30 characters scrolls there.
+- **`typed: true`** on a parameter says that the learner writes its value. The runner then saves the text with the lesson.
+- **Options of `CodeLab.mount`** for a host outside the lessons: `onInput(code)` after each change, and `onRun(run)` after the Run button, with `run.passed` and `run.results`.
+- **`handle.missed()`** runs after a wrong Check. The editor then shows which tests fail.
+
+`MiniPython` reads a subset of Python 3: numbers of any size, strings, lists, tuples, dictionaries, sets, functions, closures, generators, classes with operators, exceptions, comprehensions, f-strings, and parts of `math`, `functools`, `itertools`, and `collections`. It stops a program that runs too long and says so. Syntax and modules outside the subset give the error `NotInThisPython`. Compare it with full Python after each change:
+
+```bash
+node tools/check_python_course.cjs    # every program of the course, in CPython and here
+node tools/python_fixtures.cjs        # records CPython's answers for tests/fixtures/python_programs.txt
+```
+
+**Code in text.** Course text for Python goes through the tag `PyText.write`: `«x + 1»` becomes code in a sentence, and `«««`, a program, and `»»»` become a listing. Tiles of a `slots` answer must be code too, or the runner reads `n != 0` as a factorial.
+
+**Tasks of a topic.** `codeTasks` gives a reference page its section "Explain and build":
+
+```js
+codeTasks: {
+  explain: { prompt: 'Explain ...', points: ['The key points that a good explanation has.'] },
+  tasks: [{ title, prompt, starter, tests, hint, solution, explanation }]
+}
+```
+
+The starter must fail its tests, and the solution must pass them. `tests/python_course.test.cjs` checks both. Drafts are saved under the title of the task, so keep a title once it is published.
+
 ## 4. 3D labs
 
 ```js

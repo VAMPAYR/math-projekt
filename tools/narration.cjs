@@ -19,6 +19,7 @@ function load(extra = {}) {
   const specs = new Map();
   const library = context.LessonLibrary;
   context.LessonLibrary = Object.assign(Object.create(library), { register: (moduleId, topicId, spec) => specs.set(`${moduleId}::${topicId}`, spec) });
+  run('js/modules/m_python.js'); // PyText writes the code of the Python lessons and says it.
   library.authored.forEach(id => { if (fs.existsSync(path.join(root, `js/lessons/${id}.js`))) run(`js/lessons/${id}.js`); });
   return { specs, narration: context.LessonNarration };
 }

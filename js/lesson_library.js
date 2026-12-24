@@ -16,10 +16,11 @@
   const MATH = /\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$/g;
   const BLOCK_TAG = /<\/?(?:p|li|ul|ol|div|td|tr|table|h[1-6]|br)\b/i;
 
-  /* Plain words in a string. One formula counts as one word; figures and optional expansions count as none. */
+  /* Plain words in a string. A formula and a listing of code count as one word each; figures and optional expansions count as none. */
   function wordCount(html) {
     return String(html || '')
       .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+      .replace(/<pre\b[\s\S]*?<\/pre>|<code\b[\s\S]*?<\/code>/gi, ' x ')
       .replace(MATH, m => (BLOCK_TAG.test(m) ? m : ' x '))
       .replace(/<[^<>]+>/g, ' ')
       .replace(/&[a-z#0-9]+;/gi, 'x')
@@ -1178,6 +1179,7 @@
     'mathematical-meaning',
     'precalculus',
     'probability-statistics',
+    'python',
     'quant-ml-risk',
     'quant-stochastic',
     'statistics-2',

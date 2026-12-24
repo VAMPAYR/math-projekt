@@ -54,7 +54,7 @@
   }
 
   /* TeX stays in dollar signs here; TutorVoice turns it into words. */
-  const source = html => ended(library().plainText(String(html || '').replace(/<\/(?:li|p|h\d|tr|div)>/gi, match => `\uE000${match}`))
+  const source = html => ended(library().plainText(String(root.PyText ? root.PyText.speak(html || '') : html || '').replace(/<\/(?:li|p|h\d|tr|div)>/gi, match => `\uE000${match}`))
     .replace(/([.!?:;,]?)\s*\uE000/g, (_, mark) => `${mark || '.'} `).replace(/\s+/g, ' ').trim());
   const words = html => (library().plainText(html) ? kit().toSpeech(source(html)) : '');
   /* A clip is found by its words. After an edit the words differ, so an outdated clip is never played. */

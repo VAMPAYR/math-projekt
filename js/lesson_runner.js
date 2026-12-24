@@ -268,8 +268,10 @@
   };
   const fitsCard = (card, value) => value === undefined || !!(card.answer && SAVED[card.answer.kind] && SAVED[card.answer.kind](card.answer, value));
 
-  /* The same holds for a saved figure. Free text comes from the author only, because figures draw it as markup. */
+  /* The same holds for a saved figure. Free text comes from the author only, because figures draw it as markup.
+     The code of an editor is the exception: it stays text. */
   function fitsParam(param, base, value) {
+    if (param && param.typed) return typeof value === 'string' && value.length <= 6000;
     if (Array.isArray(base)) return Array.isArray(value) && value.length <= 64 && value.every(Number.isFinite);
     if (typeof base === 'string') return typeof value === 'string' && (param && param.options ? param.options.includes(value) : /^[\w-]{0,40}$/.test(value));
     return typeof value === typeof base && (typeof value !== 'number' || Number.isFinite(value));
@@ -614,7 +616,7 @@
     const multi = a.kind === 'multi';
     const order = view.order;
     const name = `lr-opt-${++uid}`;
-    const short = a.options.length % 2 === 0 && a.options.every(o => library().plainText(o.text).replace(/[$\\{}]/g, '').length <= 13 && !/frac|begin/.test(o.text));
+    const short = a.options.length % 2 === 0 && a.options.every(o => library().plainText(o.text).replace(/[$\\{}]/g, '').length <= (/<code/.test(o.text) ? 8 : 13) && !/frac|begin/.test(o.text));
     host.innerHTML = `<div class="lr-options" data-short="${short}" role="${multi ? 'group' : 'radiogroup'}" aria-labelledby="${view.labelId}">${order.map((i, k) => `
       <label class="lr-opt" data-i="${i}">
         <input class="lr-opt-input" type="${multi ? 'checkbox' : 'radio'}" name="${name}" value="${i}">
@@ -840,7 +842,7 @@
   }
 
   /* Bare numbers and symbols on a tile are typeset like the formula they complete. */
-  const isFormula = tile => library().parseNumber(tile) !== null || /[\\^_=]/.test(tile) || /^(?!.*[a-z]{2})[\da-z\s.,+\-−*/()<>|!']{1,16}$/i.test(tile);
+  const isFormula = tile => !tile.includes('<code') && (library().parseNumber(tile) !== null || /[\\^_=]/.test(tile) || /^(?!.*[a-z]{2})[\da-z\s.,+\-−*/()<>|!']{1,16}$/i.test(tile));
   const tileTex = tile => tex(!tile.includes('$') && isFormula(tile) ? `$${tile.replace(/−/g, '-').replace(/\*/g, '\\cdot ')}$` : tile);
 
   /* Authors tend to list the right tiles first. The tray never shows them in the order of the gaps. */
@@ -1042,7 +1044,8 @@
       ready: () => true,
       focal: () => view.stage.querySelector('.lr-figure') || line,
       lock(status) { line.dataset.state = status === 'right' ? 'right' : 'answer'; if (status === 'right') line.querySelector('.lr-goal-icon').innerHTML = ICONS.check; },
-      miss() {},
+      /* An editor answers a miss with the tests that failed. */
+      miss() { call(view.figure, 'missed'); },
       retry() {}
     };
   }

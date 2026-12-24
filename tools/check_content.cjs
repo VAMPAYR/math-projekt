@@ -56,7 +56,7 @@ function checkNotation(text, where, errors) {
   for (const match of text.matchAll(/\$\$([\s\S]*?)\$\$|\$((?:\\\$|[^$])+?)\$/g)) {
     for (const { src } of mathTex.openSlashes(normalizeTex(match[1] ?? match[2]))) errors.push(`${where}: unclear fraction "${src}"; write \\frac{}{}`);
   }
-  const prose = text.replace(/<svg[\s\S]*?<\/svg>|<code>[\s\S]*?<\/code>|\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$|<[^>]*>|&[a-z]+;|\{\{\d+\}\}/g, ' # ').replace(UNITS, ' ');
+  const prose = text.replace(/<svg[\s\S]*?<\/svg>|<code\b[^>]*>[\s\S]*?<\/code>|\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$|<[^>]*>|&[a-z]+;|\{\{\d+\}\}/g, ' # ').replace(UNITS, ' ');
   for (const [what, rule] of TYPED) {
     const found = prose.match(rule);
     if (found) errors.push(`${where}: ${what} in plain text near "${prose.slice(Math.max(0, found.index - 20), found.index + 25).trim()}"; put it between dollar signs`);
@@ -96,7 +96,7 @@ function walkText(value, where, katex, errors) {
 }
 
 /* Fields that hold answers, code, or TeX without dollar signs. */
-const NOT_PROSE = new Set(['accept', 'placeholder', 'type', 'id', 'symbol', 'difficulty', 'targetModuleId', 'targetTopicId', 'moduleId', 'topicId', 'graphExplorer', 'tiles', 'tex', 'template', 'solution', 'also', 'feedback']);
+const NOT_PROSE = new Set(['accept', 'placeholder', 'type', 'id', 'symbol', 'difficulty', 'targetModuleId', 'targetTopicId', 'moduleId', 'topicId', 'graphExplorer', 'tiles', 'tex', 'template', 'solution', 'also', 'feedback', 'starter', 'tests']);
 function walkNotation(value, where, errors) {
   if (typeof value === 'string') checkNotation(value, where, errors);
   else if (Array.isArray(value)) value.forEach((item, i) => walkNotation(item, `${where}[${i}]`, errors));

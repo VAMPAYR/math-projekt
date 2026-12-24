@@ -93,10 +93,11 @@
     need(typeof def.id === 'string' && ID.test(def.id), 'id must look like "group.name" in lowercase');
     need(typeof def.title === 'string' && def.title.trim(), 'title is required');
     need(def.tags === undefined || (Array.isArray(def.tags) && def.tags.every(t => typeof t === 'string')), 'tags must be a list of strings');
-    need(typeof def.build === 'function', 'build must be a function');
+    if (def.kind === 'code') need(def.mode === 'trace' || def.mode === 'write', 'a code widget needs mode "trace" or "write"');
+    else need(typeof def.build === 'function', 'build must be a function');
     need(typeof def.describe === 'function' || (typeof def.describe === 'string' && def.describe), 'describe is required, for screen readers');
     need(def.derive === undefined || typeof def.derive === 'function', 'derive must be a function');
-    if (def.kind !== undefined) need(def.kind === '2d' || def.kind === '3d', 'kind must be "2d" or "3d"');
+    if (def.kind !== undefined) need(['2d', '3d', 'code'].includes(def.kind), 'kind must be "2d", "3d", or "code"');
     if (def.kind === '3d') need(typeof def.fallback === 'function', 'a 3D lab needs a fallback');
     else if (def.view && typeof def.view !== 'function') {
       need(['x', 'y'].every(k => Array.isArray(def.view[k]) && isNumber(def.view[k][0]) && isNumber(def.view[k][1]) && def.view[k][0] < def.view[k][1]), 'view needs increasing x and y ranges');
@@ -593,6 +594,10 @@
           throw new Error('Lab3D.mount returned no handle');
         }
         return track(mountFallback(container, def, options));
+      }
+      if (def.kind === 'code') {
+        if (!root.CodeLab) throw new Error('js/sdk/code_lab.js is not loaded');
+        return track(root.CodeLab.mount(container, def, options));
       }
       return track(mount2d(container, def, options));
     } catch (error) {

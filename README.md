@@ -1,6 +1,6 @@
 # Math Projekt
 
-Interactive mathematics and theoretical physics, from first principles to worked applications.
+Interactive mathematics, theoretical physics, and programming, from first principles to worked applications.
 
 Each topic opens as a short card lesson: act on a figure, make a prediction, build the idea, and then see where it fails. The site runs in the browser. It needs no account and no install, and progress stays on your device.
 
@@ -12,12 +12,13 @@ Each topic opens as a short card lesson: act on a figure, make a prediction, bui
 
 ## What is here
 
-- **31 courses with 218 topics**, from number systems to linear algebra, vector calculus, probability, statistics, quantitative finance, and the mathematics and physics of the Landau theoretical minimum.
+- **32 courses with 231 topics**, from number systems to linear algebra, vector calculus, probability, statistics, quantitative finance, the mathematics and physics of the Landau theoretical minimum, and Python from first principles.
 - **Card lessons** with nine card types and seven kinds of answer, among them dragging a figure to a goal, filling slots in a formula, ordering a proof, and estimating.
-- **297 interactive figures**, 40 of them 3D labs. Each one also works with the keyboard, describes its state in words, and states what to look for. The 3D labs have a 2D version for browsers without WebGL.
+- **313 interactive figures**, 40 of them 3D labs. Each one also works with the keyboard, describes its state in words, and states what to look for. The 3D labs have a 2D version for browsers without WebGL.
 - **About 5,000 practice items** with hints and worked explanations, and more than 1,000 flash cards. Wrong options in newer items explain the slip behind them.
 - **Practice, Challenge, Flash Cards, spaced review, a speed drill, and three small games.**
 - **A reference page for every topic** with the full explanation, formal definitions, worked examples, and links to what comes before and after.
+- **Python programs that run on the page.** Edit a program, test it, and step through it line by line while a figure shows its names and objects. Each topic of the Python course ends with an explanation to write and programs to build, repair, and improve. Nothing is installed or sent.
 - **Lessons that you can listen to.** The Listen button reads each card aloud, formulas included, with a voice and a speed that you choose. It needs no account and no AI service.
 - **An optional tutor.** It gives scripted hints without any setup. You can connect a model on your own computer, or an online service with your own key. Read [what it sends](docs/tutor.md) first.
 - **Light and dark themes**, support for reduced motion, and layouts from 320 pixels up. You can install the site on a phone and use it without a connection.
@@ -37,7 +38,8 @@ Every topic has a card lesson, practice, and a reference page. The card lessons 
 | Calculus, linear algebra, and statistics | 9 | 62 | 62 | 0 |
 | Theoretical physics | 12 | 85 | 85 | 0 |
 | Quantitative finance | 2 | 11 | 11 | 0 |
-| **Total** | **31** | **218** | **218** | **0** |
+| Programming | 1 | 13 | 13 | 0 |
+| **Total** | **32** | **231** | **231** | **0** |
 
 The last line of `node tools/check_lessons.cjs` prints the present number of authored lessons.
 

@@ -359,11 +359,12 @@ test('REGRESSION: saved progress that is not an object starts fresh and can be s
 test('REGRESSION: an import that fills the storage leaves every old value in place', () => {
   const old = {
     math_hero_progress: '{"first::same-topic":{"completed":true}}', math_hero_game_state: '{"xp":777}', math_hero_streak: '3', math_hero_srs: '{"items":{}}',
-    math_projekt_lessons: '{"lessons":{}}', math_projekt_profile: '{"goal":"x"}'
+    math_projekt_lessons: '{"lessons":{}}', math_projekt_profile: '{"goal":"x"}', math_projekt_code: '{"topics":{}}'
   };
   const incoming = {
     math_hero_progress: { 'second::same-topic': { completed: true } }, math_hero_game_state: { xp: 5 }, math_hero_streak: 1, math_hero_srs: { items: { a: 1 } },
-    math_hero_telemetry: { events: [] }, math_hero_engagement: { seasonCompleted: {} }, math_projekt_lessons: { lessons: { 'a::b': {} } }, math_projekt_profile: { goal: 'y' }
+    math_hero_telemetry: { events: [] }, math_hero_engagement: { seasonCompleted: {} }, math_projekt_lessons: { lessons: { 'a::b': {} } }, math_projekt_profile: { goal: 'y' },
+    math_projekt_code: { topics: { 'a::b': { at: 1, explain: 'My words' } } }
   };
   const total = map => [...map.values()].reduce((sum, text) => sum + text.length, 0);
   const start = total(new Map(Object.entries(old)));
@@ -383,6 +384,9 @@ test('REGRESSION: an import that fills the storage leaves every old value in pla
     });
     context.window.ReviewEngine = context.ReviewEngine = { load() { loads.push('review'); } };
     context.window.LessonRunner = context.LessonRunner = { reload() { loads.push('lessons'); }, importData(data) { try { context.localStorage.setItem('math_projekt_lessons', JSON.stringify(data)); return true; } catch (error) { return false; } }, getStatus: () => null };
+    context.window.localStorage = context.localStorage;
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/code_practice.js'), 'utf8'), context);
+    context.CodePractice = context.window.CodePractice;
     engine.__test.loadProgress();
     engine.__test.applyProgressImport({ storage: incoming });
     if (/Progress imported/.test(element('toast').innerHTML)) continue;

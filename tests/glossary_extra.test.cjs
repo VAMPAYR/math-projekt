@@ -138,7 +138,7 @@ test('every newer topic has at least two terms that exist', () => {
   };
   const context = vm.createContext({ window });
   const files = fs.readdirSync(path.join(root, 'js/modules'))
-    .filter(name => /^new_.*\.js$/.test(name) || name === 'm_linear_algebra.js');
+    .filter(name => /^new_.*\.js$/.test(name) || name === 'm_linear_algebra.js' || name === 'm_python.js');
   for (const name of files) {
     vm.runInContext(fs.readFileSync(path.join(root, 'js/modules', name), 'utf8'), context, { filename: name });
   }

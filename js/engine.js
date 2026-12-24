@@ -33,6 +33,7 @@ const MathEngine = (() => {
   const OPEN_CATEGORIES_KEY = 'math_projekt_open_categories';
   const PROFILE_KEY = 'math_projekt_profile';
   const LESSONS_STORAGE_KEY = 'math_projekt_lessons';
+  const CODE_STORAGE_KEY = 'math_projekt_code';
   const MODULE_CATEGORIES = [
     {
       id: 'core-math',
@@ -61,6 +62,13 @@ const MathEngine = (() => {
       title: 'Quantitative Finance & Stochastic Modeling',
       description: 'Inference, time series, optimization, Monte Carlo, pricing, risk sizing, and ML rigor.',
       moduleIds: ['quant-stochastic', 'quant-ml-risk']
+    },
+    {
+      id: 'programming',
+      hue: 'rose',
+      title: 'Programming',
+      description: 'The ideas behind every program, built up in Python from names and objects to exact derivatives.',
+      moduleIds: ['python']
     }
   ];
   let openCategories = null;
@@ -337,6 +345,7 @@ const MathEngine = (() => {
     };
     if (window.LessonRunner && typeof LessonRunner.exportData === 'function') storage[LESSONS_STORAGE_KEY] = LessonRunner.exportData();
     if (Object.keys(loadProfile()).length) storage[PROFILE_KEY] = loadProfile();
+    if (window.CodePractice) storage[CODE_STORAGE_KEY] = CodePractice.exportData();
     if (window.TelemetryAdaptive && typeof TelemetryAdaptive.exportData === 'function') {
       storage[TELEMETRY_STORAGE_KEY] = TelemetryAdaptive.exportData();
     } else {
@@ -472,7 +481,7 @@ const MathEngine = (() => {
     }
 
     /* A full storage can stop the import halfway. The old values then come back as they were. */
-    const keep = [STORAGE_KEY, GAME_STATE_STORAGE_KEY, STREAK_STORAGE_KEY, 'math_hero_srs', TELEMETRY_STORAGE_KEY, ENGAGEMENT_STORAGE_KEY, LESSONS_STORAGE_KEY, PROFILE_KEY];
+    const keep = [STORAGE_KEY, GAME_STATE_STORAGE_KEY, STREAK_STORAGE_KEY, 'math_hero_srs', TELEMETRY_STORAGE_KEY, ENGAGEMENT_STORAGE_KEY, LESSONS_STORAGE_KEY, PROFILE_KEY, CODE_STORAGE_KEY];
     let before = [];
     try {
       before = keep.map(key => [key, localStorage.getItem(key)]);
@@ -506,6 +515,9 @@ const MathEngine = (() => {
       }
       if (isPlainObject(storage[LESSONS_STORAGE_KEY]) && window.LessonRunner && typeof LessonRunner.importData === 'function') {
         if (!LessonRunner.importData(storage[LESSONS_STORAGE_KEY]) && isPlainObject(storage[LESSONS_STORAGE_KEY].lessons)) throw new Error('Storage is full.');
+      }
+      if (window.CodePractice && isPlainObject(storage[CODE_STORAGE_KEY]) && isPlainObject(storage[CODE_STORAGE_KEY].topics)) {
+        if (!CodePractice.importData(storage[CODE_STORAGE_KEY])) throw new Error('Storage is full.');
       }
     } catch (e) {
       if (before.length) restoreStorage(before);
@@ -2189,6 +2201,7 @@ const MathEngine = (() => {
     if (window.MathGlossary && typeof MathGlossary.enhanceContainer === 'function') {
       MathGlossary.enhanceContainer(content.querySelector?.('.ref-body') || content, moduleId);
     }
+    if (topic.codeTasks && window.CodePractice) CodePractice.mount(content, mod, topic, { tex, watchers: view.watchers, alive: () => refView === view });
     followContents(content, view);
   }
 
@@ -2247,6 +2260,7 @@ const MathEngine = (() => {
     add('lesson-method', 'Method', 'Method', `${method.length ? renderSelfStudyGuide({ ...guide, cards: method }) : ''}
       ${topic.stuckGuide ? `<div id="lesson-stuck">${authored(topic.stuckGuide)}</div>` : ''}`);
     add('lesson-checks', 'Checks and limits', 'Checks and limits', renderChecks(topic, cards.filter(isLimit)));
+    if (topic.codeTasks && window.CodePractice) add('lesson-build', 'Explain and build', 'Explain and build', CodePractice.render(mod, topic, { tex, fold }));
     if (topic.mathGrammar?.length) {
       add('lesson-grammar', 'Reading the symbols', 'Reading the symbols', `<div class="ref-folds">${topic.mathGrammar.map(item => fold(tex(item.question), authored(item.answer))).join('')}</div>`);
     }
@@ -2350,7 +2364,9 @@ const MathEngine = (() => {
     const chosen = [];
     const add = id => {
       if (chosen.length === 3 || !W.get(id) || chosen.some(item => item.widget === id || (isLab(id) && isLab(item.widget)))) return;
-      const source = authoredFigures.find(figure => figure.widget === id && !figure.locked && !(figure.controls && !figure.controls.length)) || {};
+      const own = authoredFigures.filter(figure => figure.widget === id);
+      /* A program belongs to its lesson, so the default program of the widget would say nothing here. */
+      const source = own.find(figure => !figure.locked && !(figure.controls && !figure.controls.length)) || (W.get(id).kind === 'code' && own[0]) || {};
       chosen.push({ widget: id, params: source.params, caption: source.caption });
     };
     authoredFigures.forEach(figure => add(figure.widget));

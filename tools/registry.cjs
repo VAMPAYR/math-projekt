@@ -18,7 +18,7 @@ function loadWidgets() {
   vm.createContext(context);
   const run = file => vm.runInContext(read(file), context, { filename: file });
   // The real SDK supplies helpers that widget files may call while they load.
-  ['js/sdk/motion_kit.js', 'js/sdk/figure.js', 'js/sdk/widgets.js', 'js/sdk/lab3d.js'].forEach(file => {
+  ['js/sdk/motion_kit.js', 'js/sdk/figure.js', 'js/sdk/widgets.js', 'js/sdk/lab3d.js', 'js/sdk/mini_python.js', 'js/sdk/code_lab.js'].forEach(file => {
     try { run(file); } catch (error) { problems.push(`${file}: ${error.message}`); }
   });
   const sdk = context.MathWidgets || {};

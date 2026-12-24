@@ -203,7 +203,7 @@
 .ref-review { margin-top: var(--s6) !important; font-size: var(--text-md); }
 :root .ref .ref-review h3 { font-size: var(--text-lg); }
 :root .ref .ref-list { display: grid; gap: var(--s1); padding-left: 1.3em; line-height: 1.5; }
-.ref-end { display: grid; gap: var(--s6); padding-top: var(--s6); }
+.ref-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); padding-top: var(--s6); }
 :root .ref .mark-complete-btn { justify-self: start; min-width: 0; font-family: var(--font-display); }
 :root .ref .mark-complete-btn:disabled { color: var(--correct); }
 :root .ref .ref-question { max-width: 46ch; color: var(--ink); font-family: var(--font-display); font-size: var(--text-xl); font-style: normal; line-height: 1.35; }

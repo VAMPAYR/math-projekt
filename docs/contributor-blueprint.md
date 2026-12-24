@@ -41,6 +41,7 @@ js/
   lesson_library.js   Lesson format, validator, and the compiler for topics without a card lesson
   lesson_runner.js    Shows cards, checks answers, saves the position
   problem_engine.js   Practice items and answer checking
+  code_practice.js    "Explain and build" on the reference pages of a programming course
   grapher_core.js     Graphing calculator: formulas and calculations, no DOM
   grapher.js          Graphing calculator: canvas, rows, sliders, tables
   review_engine.js    Spaced review
@@ -247,6 +248,7 @@ These checks need a browser, the running site, and `npm install`. They are not p
 | `node tools/visual_qa.cjs --widgets <prefix>` | The same, for figures |
 | `node tools/screenshots.cjs` | Nothing. It takes the README pictures again after a change of the design |
 | `node tests/browser-offline.cjs` | Files that are missing from the offline copy, and faults in the "Use as an app" sheet on Android and iPhone screens |
+| `node tests/browser-python.cjs` | Faults of the program editor and of every page of the Python course |
 | `node tools/play_lessons.cjs <module-id>` | Cards that a learner cannot finish, and "Show me" steps that miss their goal |
 | `node tools/shot.cjs "#/learn/<module>/<topic>" tmp/card.png` | One screenshot, with the errors of that page |
 
