@@ -17,7 +17,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <!-- Required Notice: Copyright (c) 2026 Albaraa Mesawi (https://github.com/VAMPAYR/math-projekt). Noncommercial use only, see LICENSE. -->
   <meta name="author" content="Albaraa Mesawi">
-  <meta name="theme-color" content="#121317">
+  <meta name="theme-color" content="#302f2b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Math Projekt">
 
@@ -27,7 +27,7 @@
       var saved = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
       if (saved('math_projekt_theme') === 'light') {
         root.dataset.theme = 'light';
-        document.querySelector('meta[name="theme-color"]').content = '#f4f6f9';
+        document.querySelector('meta[name="theme-color"]').content = '#f6eed9';
       }
       root.dataset.rail = innerWidth < 1100 || saved('math_projekt_sidebar_collapsed') === 'true' ? 'compact' : 'full';
     })(document.documentElement);

@@ -172,7 +172,7 @@ const MathEngine = (() => {
     document.documentElement.dataset.theme = selectedTheme;
     document.documentElement.style.colorScheme = selectedTheme;
     /* The status bar of a phone takes the color of the page. */
-    document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content', selectedTheme === 'dark' ? '#121317' : '#f4f6f9');
+    document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content', selectedTheme === 'dark' ? '#302f2b' : '#f6eed9');
     const toggle = document.getElementById('theme-toggle-btn');
     if (toggle) {
       const nextTheme = selectedTheme === 'dark' ? 'light' : 'dark';

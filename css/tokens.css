@@ -52,92 +52,94 @@
 }
 
 /* ---------- Light studio ---------- */
+/* Warm cream in place of white: less blue light, and ink that is soft instead of black. */
 :root, :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f4f6f9;
-  --surface: #ffffff;
-  --surface-sunk: #eaedf2;
-  --raised: #ffffff;
-  --ink: #16181d;
-  --ink-2: #474c58;
-  --ink-3: #656b79;
-  --line: #d9dde5;
-  --line-strong: #b6bcc9;
-  --edge: #c9ced9;            /* extrusion side of neutral pressables */
+  --bg: #f6eed9;
+  --surface: #fcf7ea;
+  --surface-sunk: #ebe1c8;
+  --raised: #fffbf2;
+  --ink: #2d2a23;
+  --ink-2: #524c3e;
+  --ink-3: #665e4c;
+  --line: #e0d6bd;
+  --line-strong: #bcb094;
+  --edge: #cfc4a8;            /* extrusion side of neutral pressables */
 
   --brand: #ffb81c;           /* marigold: primary action, the lifted lid of the logo */
   --brand-edge: #d18f00;
-  --on-brand: #16181d;
-  --brand-soft: #fff1cc;
-  --brand-text: #855800;
+  --on-brand: #2d2a23;
+  --brand-soft: #fbe7b2;
+  --brand-text: #774e00;
 
-  --cobalt: #2f5bea;    --cobalt-edge: #1f3fb0;    --cobalt-soft: #e3eaff;
-  --persimmon: #b83a17; --persimmon-edge: #84270c; --persimmon-soft: #ffe9e1;
-  --iris: #7347d9;      --iris-edge: #5130a3;      --iris-soft: #eee7ff;
-  --teal: #0a7280;      --teal-edge: #075561;      --teal-soft: #d9f3f5;
-  --rose: #c12b68;      --rose-edge: #8c1b49;      --rose-soft: #ffe3ee;
-  --jade: #0f7a55;      --jade-edge: #08573b;      --jade-soft: #d8f5e8;
-  --marigold: #e69c00;  --marigold-edge: #a87100;  --marigold-soft: #fff1cc;
-  --on-hue: #ffffff;
+  --cobalt: #2a50cf;    --cobalt-edge: #1c388f;    --cobalt-soft: #dfe3f5;
+  --persimmon: #a63313; --persimmon-edge: #77230b; --persimmon-soft: #fbe0d0;
+  --iris: #683ec8;      --iris-edge: #492a92;      --iris-soft: #e9e0f5;
+  --teal: #08626e;      --teal-edge: #064851;      --teal-soft: #d3eae4;
+  --rose: #ab245b;      --rose-edge: #7b1840;      --rose-soft: #f9dde0;
+  --jade: #0b6848;      --jade-edge: #064a32;      --jade-soft: #d5edd6;
+  --marigold: #e69c00;  --marigold-edge: #a87100;  --marigold-soft: #fbe7b2;
+  --on-hue: #fffbf2;
 
   --correct: var(--jade);     --correct-soft: var(--jade-soft);     --correct-edge: var(--jade-edge);
   --retry: var(--persimmon);  --retry-soft: var(--persimmon-soft);  --retry-edge: var(--persimmon-edge);
-  --focus: #2f5bea;
+  --focus: #2a50cf;
 
   /* Figures (2D SVG, Canvas, and Three.js all read these) */
-  --fig-bg: #ffffff;
-  --fig-grid: #e8ebf1;
-  --fig-grid-strong: #d3d8e2;
-  --fig-axis: #7b8292;
-  --fig-ink: #16181d;
+  --fig-bg: #fcf7ea;
+  --fig-grid: #eee5cf;
+  --fig-grid-strong: #d8ccb0;
+  --fig-axis: #81775f;
+  --fig-ink: #2d2a23;
   --fig-fill-alpha: 0.18;
-  --fig-shadow: rgba(22, 24, 29, 0.14);
+  --fig-shadow: rgba(64, 52, 24, 0.14);
 
-  --shadow-float: 0 2px 4px rgba(22, 24, 29, 0.06), 0 12px 32px rgba(22, 24, 29, 0.12);
-  --scrim: rgba(22, 24, 29, 0.45);
+  --shadow-float: 0 2px 4px rgba(64, 52, 24, 0.07), 0 12px 32px rgba(64, 52, 24, 0.13);
+  --scrim: rgba(45, 38, 22, 0.45);
 }
 
 /* ---------- Dark studio ---------- */
+/* Medium charcoal in place of near black, with text at about 8.5 to 1. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #121317;
-  --surface: #1b1d23;
-  --surface-sunk: #0c0d10;
-  --raised: #262932;
-  --ink: #f3f4f7;
-  --ink-2: #bfc3ce;
-  --ink-3: #969cab;
-  --line: #31353f;
-  --line-strong: #4c5260;
-  --edge: #0a0b0e;
+  --bg: #302f2b;
+  --surface: #3b3a35;
+  --surface-sunk: #282723;
+  --raised: #46443f;
+  --ink: #e4ded1;
+  --ink-2: #cdc6b7;
+  --ink-3: #bfb7a6;
+  --line: #504e47;
+  --line-strong: #757064;
+  --edge: #201f1c;
 
-  --brand: #ffc13d;
-  --brand-edge: #a87100;
-  --on-brand: #16181d;
-  --brand-soft: #3a2e10;
-  --brand-text: #ffd277;
+  --brand: #f2bd4c;
+  --brand-edge: #a0721a;
+  --on-brand: #2a2414;
+  --brand-soft: #574923;
+  --brand-text: #f4cd7c;
 
-  --cobalt: #86a5ff;    --cobalt-edge: #4868c9;    --cobalt-soft: #212c4d;
-  --persimmon: #ff9474; --persimmon-edge: #c0553a; --persimmon-soft: #44251c;
-  --iris: #b79dff;      --iris-edge: #7a5fc7;      --iris-soft: #322752;
-  --teal: #55cbd8;      --teal-edge: #2a8792;      --teal-soft: #12383d;
-  --rose: #ff8fb7;      --rose-edge: #bf5179;      --rose-soft: #47202f;
-  --jade: #56d6a2;      --jade-edge: #2a8f68;      --jade-soft: #143a2b;
-  --marigold: #ffc13d;  --marigold-edge: #a87100;  --marigold-soft: #3a2e10;
-  --on-hue: #121317;
+  --cobalt: #aec1f8;    --cobalt-edge: #6a82c8;    --cobalt-soft: #424b67;
+  --persimmon: #f6b099; --persimmon-edge: #bd6f55; --persimmon-soft: #5f4237;
+  --iris: #cdbcf6;      --iris-edge: #927cc9;      --iris-soft: #4e4665;
+  --teal: #7dd0d8;      --teal-edge: #45929b;      --teal-soft: #335357;
+  --rose: #f4afc7;      --rose-edge: #be6a88;      --rose-soft: #60404c;
+  --jade: #83d5b0;      --jade-edge: #479773;      --jade-soft: #355546;
+  --marigold: #f2bd4c;  --marigold-edge: #a0721a;  --marigold-soft: #574923;
+  --on-hue: #23221f;
 
-  --focus: #a9c0ff;
+  --focus: #b6c8fb;
 
-  --fig-bg: #1b1d23;
-  --fig-grid: #282b34;
-  --fig-grid-strong: #3a3f4b;
-  --fig-axis: #8b91a1;
-  --fig-ink: #f3f4f7;
+  --fig-bg: #3b3a35;
+  --fig-grid: #47453f;
+  --fig-grid-strong: #5b5850;
+  --fig-axis: #a89f8c;
+  --fig-ink: #e4ded1;
   --fig-fill-alpha: 0.24;
-  --fig-shadow: rgba(0, 0, 0, 0.45);
+  --fig-shadow: rgba(0, 0, 0, 0.35);
 
-  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.5);
-  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.22), 0 16px 40px rgba(0, 0, 0, 0.36);
+  --scrim: rgba(16, 15, 13, 0.55);
 }
 
 /* A subtree adopts a subject hue with data-hue; components then use --hue, --hue-soft, --hue-edge. */

@@ -22,7 +22,7 @@ An extruded element can be pressed. A flat element is for reading. Pressables ha
 
 ## Color
 
-Light mode uses white stages on a cool gray page. Dark mode uses neutral charcoal, not blue. Marigold marks the single primary action on a view. Each subject has a hue applied with `data-hue`:
+Light mode uses pale cream stages on a warm yellow page, which sends out less blue light than white. Dark mode uses a medium, slightly warm charcoal. Text is a soft dark brown or a soft off-white, never pure black or white: body text stays between 8 and 14 to 1 against its stage. Marigold marks the single primary action on a view. Each subject has a hue applied with `data-hue`:
 
 | Category | Hue |
 |---|---|
