@@ -24,7 +24,8 @@ Math Projekt is a static site. The browser loads plain scripts from `index.html`
 6. `js/modules/*.js`, then learning paths, guides, walkthroughs, glossary. `m_python.js` comes before `new_python_*.js`, which write their text with its `PyText`
 7. `js/lesson_library.js`, `js/lesson_runner.js`
 8. `js/tutor/*.js`
-9. `js/code_practice.js`, `js/engine.js`
+9. Lesson narration and films: `js/narration_voices.js`, `js/narration.js`, `js/film_list.js`, `js/film_player.js`
+10. `js/code_practice.js`, `js/engine.js`
 
 `js/lessons/<module-id>.js` files load on demand through `LessonLibrary.load(moduleId)`.
 
@@ -46,6 +47,7 @@ Math Projekt is a static site. The browser loads plain scripts from `index.html`
 | `GrapherCore`, `Grapher` | `js/grapher_core.js`, `js/grapher.js` | Graphing calculator of the reference pages: formula reader, calculations, screen |
 | `LessonLibrary` | `js/lesson_library.js` | Authored card specs, on-demand loading, automatic compiler |
 | `LessonRunner` | `js/lesson_runner.js` | Card flow, answer checking, feedback, completion |
+| `LessonFilm` | `js/film_player.js` | The film on a lesson card (`docs/films.md`). It borrows the voice of `LessonNarration` (`js/narration.js`), so a card and a film never speak at the same time. The film file is requested when the learner presses play |
 | `Tutor` | `js/tutor/` | Optional AI and voice, provider adapters, grounding |
 | `MathMap` | `js/ui/map.js` | The Map route: courses by stage, their ties, and the course inspector. The engine supplies progress and due counts |
 | `MathEngine` | `js/engine.js` | Navigation, home, reference view, progress import and export |
@@ -81,7 +83,7 @@ While `LessonRunner.isOpen()` is true, `markTopicComplete` announces completion 
 
 Existing keys keep their schema: `math_hero_progress`, `math_hero_game_state`, `math_hero_streak`, `math_hero_srs`, `math_hero_telemetry`, `math_hero_engagement`. Records use the composite key `moduleId::topicId`.
 
-New keys: `math_projekt_code` (`{ topics: { 'module::topic': { at, explain, said, tasks: { title: { code, solved } } } } }`: explanations and programs that the learner wrote), `math_projekt_narration` (`{ voice, rate }` of the lesson narration), `math_projekt_offline` (`{ all, at }`: whether every lesson is saved, and when), `math_projekt_lessons` (resume position and completion per lesson), `math_projekt_profile` (`{ seen, goal, minutes, start, last }` from onboarding and the last lesson opened), `math_projekt_theme`, `math_projekt_sidebar_collapsed`, `math_projekt_open_categories`, `math_hero_sound_muted`, `math_projekt_tutor` (provider choice and preferences, never keys), and `math_projekt_tutor_keys` (tutor keys only). The key record lives in `sessionStorage`; a learner can opt in to `localStorage`. Exports and study snapshots never contain it.
+New keys: `math_projekt_code` (`{ topics: { 'module::topic': { at, explain, said, tasks: { title: { code, solved } } } } }`: explanations and programs that the learner wrote), `math_projekt_narration` (`{ voice, rate }` of the lesson narration), `math_projekt_film_voice` (`on` or `off`: whether films speak), `math_projekt_offline` (`{ all, at }`: whether every lesson is saved, and when), `math_projekt_lessons` (resume position and completion per lesson), `math_projekt_profile` (`{ seen, goal, minutes, start, last }` from onboarding and the last lesson opened), `math_projekt_theme`, `math_projekt_sidebar_collapsed`, `math_projekt_open_categories`, `math_hero_sound_muted`, `math_projekt_tutor` (provider choice and preferences, never keys), and `math_projekt_tutor_keys` (tutor keys only). The key record lives in `sessionStorage`; a learner can opt in to `localStorage`. Exports and study snapshots never contain it.
 
 ## Figure lifecycle
 

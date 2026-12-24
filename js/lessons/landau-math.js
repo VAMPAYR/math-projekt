@@ -810,6 +810,8 @@
       {
         type: 'discover', id: 'build',
         title: 'Build a square wave by hand',
+        say: S`The pale wave jumps between negative one and one. Each of the six bars sets the strength of one sine, from sine x up to sine six x. Drag them until the error of your sum is below zero point three.`,
+        sayWhy: S`The useful bars are the odd ones, and their strengths shrink as the frequency rises. Finding them by guessing takes effort, so you want a formula that gives each one directly.`,
         body: S`The pale wave jumps between $-1$ and $1$. Drag the six bars. Each bar sets the strength of one sine, from $\sin x$ to $\sin 6x$.`,
         figure: { widget: 'field.fourier', params: { shape: 'own', own: [1, 0, 0, 0, 0, 0] }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'by-hand' }, prompt: 'Push the error below 0.3.' },
@@ -818,17 +820,20 @@
       {
         type: 'derive', id: 'project',
         title: 'Pick out one strength',
+        say: S`Integration finds the strength of each sine wave in f directly. The film shows the idea with two waves, and the steps carry it over to any two whole number frequencies. They assume that f is a sum of sines, and that you may integrate the series term by term.`,
         body: S`Suppose $f(x) = \sum_n b_n \sin nx$ on $[-\pi, \pi]$, and term-by-term integration is allowed.`,
         steps: [
-          { tex: S`\int_{-\pi}^{\pi}\sin nx\,\sin mx\,dx = 0 \quad (n \ne m)`, why: S`The product is half of $\cos(n-m)x - \cos(n+m)x$, and each completes whole periods.` },
-          { tex: S`\int_{-\pi}^{\pi}\sin^2 mx\,dx = \pi`, why: S`The average of $\sin^2$ is $\tfrac12$, over a length $2\pi$.` },
-          { ask: S`Multiply the series by $\sin mx$ and integrate. What survives?`, tex: S`\int_{-\pi}^{\pi} f(x)\sin mx\,dx = \pi b_m`, why: S`Every other term integrates to zero.` },
-          { tex: S`b_m = \frac1\pi\int_{-\pi}^{\pi} f(x)\sin mx\,dx`, why: S`This is projection onto one direction, as with perpendicular vectors.` }
+          { say: S`The product of two different sines is half the difference of two cosines. Each of them completes whole periods, so the integral is zero.`, tex: S`\int_{-\pi}^{\pi}\sin nx\,\sin mx\,dx = 0 \quad (n \ne m)`, why: S`The product is half of $\cos(n-m)x - \cos(n+m)x$, and each completes whole periods.` },
+          { say: S`The square of a sine averages one half over a length of two pi, and that gives pi.`, tex: S`\int_{-\pi}^{\pi}\sin^2 mx\,dx = \pi`, why: S`The average of $\sin^2$ is $\tfrac12$, over a length $2\pi$.` },
+          { say: S`Every term with another frequency drops out, and the chosen sine leaves pi times its strength.`, ask: S`Multiply the series by $\sin mx$ and integrate. What survives?`, tex: S`\int_{-\pi}^{\pi} f(x)\sin mx\,dx = \pi b_m`, why: S`Every other term integrates to zero.` },
+          { say: S`Divide by pi, and you have the strength. This is a projection, the same way you find one component of a vector along perpendicular directions.`, tex: S`b_m = \frac1\pi\int_{-\pi}^{\pi} f(x)\sin mx\,dx`, why: S`This is projection onto one direction, as with perpendicular vectors.` }
         ]
       },
       {
         type: 'check', id: 'arch',
         title: 'Project an arch',
+        say: S`Try it on the arch x times the quantity pi minus x, from zero to pi, continued as an odd function. Its first coefficient is two over pi times the integral of the arch times sine x, from zero to pi, and that integral equals four. What is b one, to two decimals?`,
+        sayWhy: S`b one is eight over pi, about two point five five. The arch stands about two point four seven high in the middle, so this one sine already carries most of it.`,
         body: S`Let $f(x) = x(\pi - x)$ on $(0,\pi)$, extended as an odd function. Its first sine coefficient is $\frac{2}{\pi}\int_0^\pi f(x)\sin x\,dx$, and the integral equals $4$.`,
         question: S`What is $b_1$, to two decimals?`,
         answer: {
@@ -843,6 +848,8 @@
       {
         type: 'predict', id: 'gibbs',
         title: 'Add many harmonics',
+        say: S`Near each jump of the square wave, the partial sums shoot past the target. The sum is about to grow until it includes harmonics up to twenty nine. What happens to the height of that overshoot?`,
+        sayWhy: S`It stays about as tall, while getting narrower and sliding toward the jump. At each fixed point away from the jumps the error still shrinks to zero. The largest error over all points does not, so the convergence is not uniform.`,
         body: S`Partial sums of the square wave overshoot just after each jump. Soon the sum includes harmonics up to $29$.`,
         question: 'What happens to the height of the overshoot?',
         figure: { widget: 'field.fourier', params: { shape: 'square', n: 5 }, controls: [], readout: true },
@@ -851,15 +858,16 @@
           kind: 'choice',
           options: [
             { text: 'It stays about as tall', correct: true, feedback: S`The peak gets narrower and slides toward the jump. It keeps about $9\%$ of the jump height.` },
-            { text: 'It shrinks to nothing', feedback: S`The error at any fixed point shrinks, but the peak moves closer to the jump and survives.` },
+            { text: 'It shrinks to nothing', feedback: S`The error at any fixed point off the jump shrinks, but the peak moves closer to the jump and survives.` },
             { text: 'It grows without bound', feedback: S`The readout shows a height that settles. The sums stay bounded.` }
           ]
         },
-        reveal: S`At each fixed point the error shrinks to zero. The largest error over all points does not. Convergence at points and uniform convergence are different claims.`
+        reveal: S`At each fixed point away from the jumps the error shrinks to zero. The largest error over all points does not. Convergence at points and uniform convergence are different claims.`
       },
       {
         type: 'define', id: 'convergence',
         title: 'What the series converges to',
+        say: S`Add the harmonics up to number N, and let N grow. At every point, the sum closes in on the average of the two limits of f, from the left and from the right. This assumes that f has period two pi, and that f and its derivative are piecewise continuous with finite one sided limits. The coefficients must be the ones from the projection integrals.`,
         term: 'Dirichlet convergence theorem',
         symbol: S`$S_N(x) \to \tfrac12\big[f(x^-) + f(x^+)\big]$`,
         statement: S`Let $S_N$ be the sum up to harmonic $N$. At every point it converges to the average of the two one-sided limits of $f$.`,
@@ -868,6 +876,8 @@
       {
         type: 'counterexample', id: 'jump-value',
         title: 'Ask for the value at a jump',
+        say: S`You might expect a Fourier series to equal its function at every point. Take a function that is zero from negative pi to zero, and three from zero to pi, including the value three at zero itself. What value does the series take there?`,
+        sayWhy: S`The series gives one point five, although the function is three there. Equality is guaranteed where f is continuous, and changing f at a single point changes no coefficient.`,
         claim: S`A Fourier series equals its function at every point.`,
         body: S`Let $f = 0$ for $-\pi < x < 0$ and $f = 3$ for $0 \le x < \pi$, so that $f(0) = 3$.`,
         question: S`What value does the series take at $x = 0$?`,
@@ -879,11 +889,13 @@
           }
         },
         reveal: S`The series gives $(0 + 3)/2 = 1.5$, while $f(0) = 3$.`,
-        drops: S`Equality is sure only where $f$ is continuous. At a jump it needs $f$ to take the midpoint value. Changing $f$ at one point changes no integral, so no coefficient.`
+        drops: S`Equality is sure only where $f$ is continuous. At a jump it needs $f$ to take the midpoint value. Changing $f$ at one point changes no integral, and so no coefficient.`
       },
       {
         type: 'discover', id: 'smooth',
         title: 'Find an easy shape',
+        say: S`Switch between the shapes and lower the highest harmonic, until you find one with an error below zero point zero two using six harmonics or fewer.`,
+        sayWhy: S`The triangle wave does it. It has corners but no jumps, so its coefficients fall like one over n squared, while those of the square wave fall only like one over n. Smoother functions need fewer terms.`,
         body: S`Switch the shape and lower the highest harmonic.`,
         figure: { widget: 'field.fourier', params: { shape: 'square', n: 12 }, controls: ['shape', 'n'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'smooth' }, prompt: 'Get an error below 0.02 with harmonics up to 6 or fewer.' },
@@ -892,6 +904,8 @@
       {
         type: 'check', id: 'decay',
         title: 'Rank the decay',
+        say: S`For a periodic signal, each integration by parts gains a factor of one over n in the coefficients. That continues until a jump in the function or a derivative leaves a boundary term. Put these three signals in order, from the slowest decay to the fastest.`,
+        sayWhy: S`The square wave comes first, then the triangle, then the arches, with rates of one over n, one over n squared, and one over n cubed. A jump is rougher than a corner, and a corner is rougher than a jump in the second derivative.`,
         body: S`All three signals are periodic. Each integration by parts adds a factor $1/n$, until a jump in $f$ or in a derivative leaves a boundary term.`,
         question: 'Order them from the slowest decay of coefficients to the fastest.',
         answer: {
@@ -911,6 +925,8 @@
       {
         type: 'check', id: 'energy',
         title: 'Where the energy sits',
+        say: S`The average of f squared measures the energy of a signal, and Parseval says it equals the averages of the squared modes added together. The unit square wave has b one equal to four over pi. Roughly what share of its energy does this first harmonic carry?`,
+        sayWhy: S`About eighty one percent. The first harmonic averages half of b one squared, and the whole square wave averages one. The other harmonics share the rest, and they are what sharpen the edges.`,
         body: S`The average of $f^2$ measures the energy of a signal. Parseval says it is the sum of the averages of each mode squared. For the unit square wave, $b_1 = 4/\pi$.`,
         question: 'What share of the signal energy does the first harmonic carry?',
         figure: { widget: 'field.fourier', params: { shape: 'square', n: 1 }, controls: [], readout: false, locked: true, caption: 'The square wave and its first harmonic. The pale bars are the harmonics left out.' },
@@ -921,6 +937,8 @@
       {
         type: 'limits', id: 'frequencies',
         title: 'Frequencies of a repeating signal',
+        say: S`A sound repeats every four milliseconds, and each of its modes must repeat in that same time. Which of these frequencies can appear in its Fourier series?`,
+        sayWhy: S`Two hundred fifty and seven hundred fifty hertz fit, with whole cycles in each period. Symmetry narrows the list too, since an odd signal has only sines, and an even one only cosines and a constant. A longer period packs the frequencies closer, toward the Fourier transform.`,
         body: S`A sound repeats every $4$ ms. Its modes must repeat in the same time.`,
         question: 'Which frequencies can appear in its Fourier series?',
         answer: {
@@ -941,6 +959,7 @@
       {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
+        say: S`You can find a coefficient by projecting onto a single mode, and predict both the midpoint value and the lasting overshoot at a jump. The speed at which coefficients fade tells you how smooth the signal is.`,
         points: [
           'Find a coefficient by projecting onto one mode.',
           'Predict the midpoint value and the surviving overshoot at a jump.',

@@ -13,12 +13,12 @@ const port = Number(process.argv.slice(2).find(arg => /^\d+$/.test(arg)) || proc
 const near = phone ? Object.entries(os.networkInterfaces()).filter(([name]) => !/vEthernet|VirtualBox|VMware|Docker|WSL/i.test(name)).flatMap(([, list]) => list).filter(a => a.family === 'IPv4' && !a.internal && /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(a.address)).map(a => a.address) : [];
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8'
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.md': 'text/plain; charset=utf-8'
 };
 /* The real path has no links, no short names, and the case on disk, so the checks below see what is read. */
 const realRoot = fs.realpathSync.native(root);
 const isLocal = host => /^(?:127\.0\.0\.1|localhost)(?::\d+)?$/i.test(host || '') || near.includes(String(host).replace(/:\d+$/, ''));
-const SITE = /^(?:index\.html|sw\.js|manifest\.webmanifest|(?:assets|css|js|vendor)[\\/].+)$/i;
+const SITE = /^(?:index\.html|sw\.js|manifest\.webmanifest|(?:assets|audio|css|js|vendor)[\\/].+|films[\\/][\w-]+\.(?:jpg|mp4))$/i;
 const isPublic = file => file.startsWith(realRoot + path.sep)
   && !path.relative(realRoot, file).split(path.sep).some(part => part.startsWith('.') || part.toLowerCase() === 'sources')
   && (!phone || SITE.test(path.relative(realRoot, file)));
@@ -38,16 +38,33 @@ function locate(url) {
   return isPublic(file) ? file : null;
 }
 
+/* Browsers ask for a film in pieces, and Safari plays nothing without them.
+   Returns the first and last byte, [] for a piece outside the file, or null when the whole file is the answer. */
+function piece(header, size) {
+  const [, from, to] = /^bytes=(\d*)-(\d*)$/i.exec(header || '') || [];
+  if (!from && !to) return null;
+  if (from && to && Number(from) > Number(to)) return null;
+  const first = from ? Number(from) : Math.max(0, size - Number(to));
+  const last = from && to ? Math.min(size - 1, Number(to)) : size - 1;
+  return first <= last ? [first, last] : [];
+}
+
 http.createServer((req, res) => {
   /* Another site can point its own name at this address. Its pages must not read the project. */
   if (!isLocal(req.headers.host)) { res.writeHead(403).end('Open this site at 127.0.0.1 or localhost.'); return; }
   let file = null;
   try { file = locate(req.url); } catch (error) { /* A bad address, or no such file. */ }
   if (!file) { res.writeHead(404).end('Not found'); return; }
-  fs.readFile(file, (error, body) => {
+  fs.readFile(file, (error, content) => {
     if (error) { res.writeHead(404).end('Not found'); return; }
-    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-    res.end(file === path.join(realRoot, 'index.html') ? withLocal(body) : body);
+    const whole = file === path.join(realRoot, 'index.html') ? Buffer.from(withLocal(content)) : content;
+    const part = req.method === 'GET' ? piece(req.headers.range, whole.length) : null;
+    if (part && !part.length) { res.writeHead(416, { 'Content-Range': `bytes */${whole.length}`, 'Content-Length': 0 }).end(); return; }
+    const body = part ? whole.subarray(part[0], part[1] + 1) : whole;
+    res.writeHead(part ? 206 : 200, {
+      'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Content-Length': body.length, 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes',
+      ...(part && { 'Content-Range': `bytes ${part[0]}-${part[1]}/${whole.length}` })
+    }).end(body);
   });
 }).listen(port, phone ? '0.0.0.0' : '127.0.0.1', () => {
   /* A browser keeps separate progress for each address, so the site always names the same one. */

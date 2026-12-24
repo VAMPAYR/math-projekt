@@ -876,6 +876,8 @@
       {
         type: 'predict', id: 'flow',
         title: 'Where does the state go?',
+        say: S`A pendulum swings forward through its lowest point. Its angle q is zero and its momentum p is one point two. Where will the marked point be a moment later?`,
+        sayWhy: S`The angle will be larger and the momentum slightly smaller, since the pendulum moves forward while gravity starts to pull it back. One point holds the whole state, and the motion is a path through this plane.`,
         body: S`A pendulum passes the bottom moving forward: angle $q = 0$, momentum $p = 1.2$.`,
         question: 'Where is the state a moment later?',
         figure: { widget: 'lab.phase-space', params: { q0: 0, p0: 1.2 }, controls: [], readout: false, locked: true },
@@ -893,30 +895,36 @@
       {
         type: 'idea', id: 'phase',
         title: 'States as points',
+        say: S`The plane of position and momentum is called phase space. The height of the surface is the energy of each state, and this energy function is the Hamiltonian, H. Here it is p squared over two plus one minus cosine q, in units where mass, length, and gravity are all one. Press run, and watch the state move along a line of equal height.`,
         body: S`The plane of position and momentum is phase space. The height of the surface is the energy, the Hamiltonian $H(q,p) = p^2/2 + 1 - \cos q$, in units with $m = \ell = g = 1$. Motion follows lines of equal height.`,
         figure: { widget: 'lab.phase-space', params: { q0: 1.4, p0: 0.6 }, controls: ['run'], readout: true }
       },
       {
         type: 'discover', id: 'over',
         title: 'Over the top',
+        say: S`Drag the state across the surface. Give the pendulum enough energy to go all the way around.`,
+        sayWhy: S`The energy has to be more than two, which is twice the weight times the length in these units. Above that level the momentum never drops to zero, so the pendulum keeps going around.`,
         body: S`Drag the state on the surface. Give the pendulum enough energy to go all the way around.`,
         figure: { widget: 'lab.phase-space', controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'over' }, prompt: 'Make the pendulum go over the top.' },
-        reveal: S`The top needs energy $2$, twice the weight times length in these units. Above that level the momentum never reaches zero.`
+        reveal: S`Going over the top takes more than energy $2$, which is twice the weight times the length in these units. Above that level the momentum never reaches zero.`
       },
       {
         type: 'derive', id: 'legendre',
         title: 'From Lagrangian to Hamiltonian',
+        say: S`To get a Hamiltonian, start from a Lagrangian L and trade the velocity q dot for a momentum.`,
         steps: [
-          { tex: S`p = \dfrac{\partial L}{\partial \dot q}`, why: S`Define the momentum conjugate to $q$.` },
-          { tex: S`H(q,p) = p\dot q - L`, why: S`The Legendre transform. Solve for $\dot q$ in terms of $p$ first.` },
-          { ask: 'What is left after the $d\\dot q$ terms cancel?', tex: S`dH = \dot q\,dp - \dfrac{\partial L}{\partial q}\,dq`, why: S`The terms with $d\dot q$ cancel by the definition of $p$. Here $L$ has no explicit time.` },
-          { tex: S`\dot q = \dfrac{\partial H}{\partial p}, \quad \dot p = -\dfrac{\partial H}{\partial q}`, why: S`Compare coefficients, and use Lagrange's equation $\dot p = \partial L/\partial q$.` }
+          { say: S`Define the momentum conjugate to q as the partial derivative of L with respect to q dot.`, tex: S`p = \dfrac{\partial L}{\partial \dot q}`, why: S`Define the momentum conjugate to $q$.` },
+          { say: S`Then take p times q dot, minus L. This is the Legendre transform, and you solve for q dot in terms of p, so that H depends on q and p.`, tex: S`H(q,p) = p\dot q - L`, why: S`The Legendre transform. Solve for $\dot q$ in terms of $p$ first.` },
+          { say: S`In a small change of H, the terms with a change of q dot cancel, by the definition of p. If L has no explicit time, what remains is q dot times d p, minus the q derivative of L, times d q.`, ask: 'What is left after the $d\\dot q$ terms cancel?', tex: S`dH = \dot q\,dp - \dfrac{\partial L}{\partial q}\,dq`, why: S`The terms with $d\dot q$ cancel by the definition of $p$. Here $L$ has no explicit time.` },
+          { say: S`Matching coefficients, q dot is the partial derivative of H with respect to p. Lagrange's equation says that p dot equals that same q derivative of L. Therefore p dot is minus the partial derivative of H with respect to q.`, tex: S`\dot q = \dfrac{\partial H}{\partial p}, \quad \dot p = -\dfrac{\partial H}{\partial q}`, why: S`Compare coefficients, and use Lagrange's equation $\dot p = \partial L/\partial q$.` }
         ]
       },
       {
         type: 'check', id: 'vertical',
         title: 'A falling stone',
+        say: S`Try these equations on a stone that moves straight up and down, with y pointing upward. Its Hamiltonian is p squared over two m, plus m g y. What are the rates of change of y and of p?`,
+        sayWhy: S`The rate of y is p over m, and the rate of p is negative m g. These two first order equations replace Newton's single equation of second order.`,
         body: S`A stone moves vertically: $H = p^2/(2m) + mgy$, with $y$ upward.`,
         question: 'Fill in Hamilton\'s equations.',
         answer: {
@@ -934,6 +942,7 @@
       {
         type: 'define', id: 'canon',
         title: 'Hamilton\'s equations',
+        say: S`In a Hamiltonian system, every state moves as Hamilton's two equations say. Along the motion, H changes only through its own explicit dependence on time. This needs a smooth H and an invertible relation between momentum and velocity. All forces must be inside H, with no friction.`,
         term: 'Hamiltonian system',
         symbol: S`$\dot q = \dfrac{\partial H}{\partial p},\ \ \dot p = -\dfrac{\partial H}{\partial q}$`,
         statement: S`Each state $(q, p)$ moves at the velocity given by these equations. The energy changes at the rate $\dfrac{dH}{dt} = \dfrac{\partial H}{\partial t}$.`,
@@ -942,6 +951,8 @@
       {
         type: 'counterexample', id: 'friction',
         title: 'Let friction in',
+        say: S`Does the energy along a trajectory always stay the same? Add some friction, then move time forward until the pendulum comes to rest.`,
+        sayWhy: S`It does not. The energy drains away, and the point spirals down to the bottom. Friction is a force outside H, and no function H of q and p produces this motion through Hamilton's equations.`,
         claim: S`Energy along a trajectory always stays the same.`,
         body: S`Add friction, then move time forward.`,
         figure: { widget: 'lab.phase-space', controls: ['friction', 'time'], readout: false },
@@ -952,14 +963,16 @@
       {
         type: 'check', id: 'time-dependent',
         title: 'A shortening string',
+        say: S`While a pendulum swings, someone slowly pulls its string up through the support. There is no friction. Does H stay constant?`,
+        sayWhy: S`It does not stay constant. The changing length makes H depend on time, and the hand that pulls the string does work.`,
         body: S`A pendulum's string is slowly pulled up through its support while it swings. There is no friction.`,
         question: 'Is $H$ constant?',
         answer: {
           kind: 'choice',
           options: [
-            { text: 'No: $H$ depends on time', correct: true, feedback: S`The hand pulling the string does work, and $\partial H/\partial t \ne 0$.` },
+            { text: 'No: $H$ depends on time', correct: true, feedback: S`The hand pulling the string does work, and $\partial H/\partial t \ne 0$.`, say: S`The hand pulling the string does work, and H depends explicitly on time.` },
             { text: 'Yes: there is no friction', feedback: S`Friction is one way to lose conservation. An outside agent changing a parameter is another.` },
-            { text: 'Yes: Hamilton\'s equations apply', feedback: S`They do, and they give $dH/dt = \partial H/\partial t$, which is not zero here.` }
+            { text: 'Yes: Hamilton\'s equations apply', feedback: S`They do, and they give $dH/dt = \partial H/\partial t$, which is not zero here.`, say: S`They do apply, and they say that H changes as fast as its explicit time dependence, which is not zero here.` }
           ]
         },
         reveal: S`Only an $H$ without explicit time is conserved.`
@@ -967,6 +980,8 @@
       {
         type: 'discover', id: 'liouville',
         title: 'Keep every bit of area',
+        say: S`Instead of one pendulum, follow a whole crowd of them, which fills a patch of phase space. Set the drag so that the patch keeps its area, then let go.`,
+        sayWhy: S`Zero drag does it. The patch stretches and folds as it moves, and the constancy of its area is Liouville's theorem for Hamiltonian flows.`,
         body: S`A crowd of pendulums fills a patch of phase space. Set drag so the patch area stays the same, then let go.`,
         figure: { widget: 'mech.phase-flow', controls: ['t', 'drag', 'rewind'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'keep' }, prompt: 'Run for 3 seconds keeping the full area.' },
@@ -975,6 +990,8 @@
       {
         type: 'check', id: 'area-units',
         title: 'The unit of that area',
+        say: S`An area in phase space is a position times a momentum, here meters times kilogram meters per second. Which unit does that make, and which quantity is measured in it?`,
+        sayWhy: S`It makes joule seconds, the unit of action. An angle has no unit, so an angle times its momentum gives the same. Quantum mechanics counts about one state for each area of size h, Planck's constant.`,
         body: S`An area in phase space is a position times a momentum.`,
         question: 'Fill in the gaps.',
         answer: {
@@ -992,6 +1009,8 @@
       {
         type: 'predict', id: 'shrink',
         title: 'Now add drag',
+        say: S`Drag adds negative gamma p to the rate of change of p, and the area of the patch then falls as e to the negative gamma t. Gamma is zero point two five per second. What percent of the area is left after four seconds?`,
+        sayWhy: S`About thirty-seven percent is left, because gamma times t is one, and that leaves one over e. The rate negative gamma is the divergence of the flow, which measures how fast a patch grows or shrinks.`,
         body: S`Drag adds $-\gamma p$ to $\dot p$. The area of the patch then falls as $e^{-\gamma t}$. Here $\gamma = 0.25$ per second.`,
         question: S`What percent of the area is left after $4$ s?`,
         figure: { widget: 'mech.phase-flow', params: { drag: 0.25 }, controls: [], readout: true, locked: true },
@@ -1004,6 +1023,8 @@
       {
         type: 'check', id: 'canonical-momentum',
         title: 'A charge in a magnetic field',
+        say: S`A charge e moves in a magnetic field with vector potential A. Its Lagrangian is one half m v squared, plus e times the dot product of v and A. What is the canonical momentum, the derivative of L with respect to the velocity?`,
+        sayWhy: S`The canonical momentum is m v plus e A, because both terms of L depend on the velocity. So it can differ from m v, and the two agree when A is zero.`,
         body: S`For a charge $e$ in a magnetic field with vector potential $\mathbf A$, the Lagrangian is $\tfrac12 mv^2 + e\,\mathbf v \cdot \mathbf A$.`,
         question: S`What is the canonical momentum $\partial L/\partial\mathbf v$, the one conjugate to the position?`,
         answer: {
@@ -1011,7 +1032,7 @@
           options: [
             { text: S`$m\mathbf v + e\mathbf A$`, correct: true, feedback: S`Differentiate $L$ by $\mathbf v$: both terms depend on it.` },
             { text: S`$m\mathbf v$`, feedback: S`That is the mechanical momentum. $L$ has a second velocity term.` },
-            { text: S`$e\mathbf A$`, feedback: S`The kinetic term $\tfrac12 mv^2$ also gives a part.` }
+            { text: S`$e\mathbf A$`, feedback: S`The kinetic term $\tfrac12 mv^2$ also gives a part.`, say: S`The kinetic term, one half m v squared, contributes a part too.` }
           ]
         },
         reveal: S`Canonical momentum follows from $L$, and it can differ from $m\mathbf v$. With $\mathbf A = 0$ the two agree, as they must.`
@@ -1019,6 +1040,8 @@
       {
         type: 'check', id: 'beam',
         title: 'Squeeze a beam',
+        say: S`A waist is where a beam is narrowest, and there its patch of sideways positions and momenta is an upright ellipse. Without friction, magnetic lenses carry a particle beam from one waist to a second waist half as wide. What happens to the spread of the sideways momenta?`,
+        sayWhy: S`The spread doubles. The ellipse keeps its area, which goes as width times spread, so half the width needs twice the spread. A tighter waist therefore makes the beam fan out faster. Shrinking the patch itself takes a cooling force like drag.`,
         body: S`A waist is a place where a beam is narrowest. Magnetic lenses carry a particle beam from one waist to a second waist half as wide. At a waist, the patch of sideways positions and momenta is an upright ellipse. No friction acts.`,
         question: 'What happens to the spread of the sideways momenta?',
         answer: {
@@ -1034,6 +1057,7 @@
       {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
+        say: S`You can build H from a Lagrangian and follow the motion as a path in phase space. Before you call the energy constant, check for explicit time in H and for friction.`,
         points: [
           S`Get $H$ from $L$, and write $\dot q$ and $\dot p$.`,
           'Read motion as paths in phase space.',

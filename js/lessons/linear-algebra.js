@@ -200,6 +200,8 @@
       {
         type: 'discover', id: 'match',
         title: 'Match the dashed frame',
+        say: S`The dashed outline shows where your square has to end up. Drag the two arrow tips until it fits, and watch the grid and the letter come along.`,
+        sayWhy: S`You moved only two points, and every other point of the grid followed them into place.`,
         body: S`Drag the two arrow tips. The whole grid follows them, and so does the letter.`,
         figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1, target: true, ta: 2, tb: -1, tc: 1, td: 1, ask: true, showMatrix: false, firstName: '\\text{from }(1,0)', secondName: '\\text{from }(0,1)' }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'match' }, prompt: 'Make your square sit on the dashed one.' },
@@ -208,6 +210,8 @@
       {
         type: 'predict', id: 'lines',
         title: 'Watch the grid lines',
+        say: S`Before the grid moves, make a guess about its lines. The arrow pointing right will end up two steps right and one up. The arrow pointing up will end up one step left and one up. What becomes of lines that start out straight and evenly spaced?`,
+        sayWhy: S`The grid stays regular, and every small square turns into the same parallelogram. That is the behavior the word linear describes.`,
         body: S`The plain grid is about to move so that $(1,0)$ lands on $(2,1)$ and $(0,1)$ lands on $(-1,1)$.`,
         question: 'What will straight, evenly spaced grid lines become?',
         figure: { widget: 'linear.matrix-grid', params: { a: 2, c: 1, b: -1, d: 1, t: 0, ask: true, showMatrix: false, firstName: '\\text{from }(1,0)', secondName: '\\text{from }(0,1)' }, controls: [], readout: false },
@@ -216,7 +220,7 @@
           options: [
             { text: 'Straight and evenly spaced lines', correct: true, feedback: S`Parallel stays parallel and the spacing stays even. The origin stays put.` },
             { text: 'Curved lines', feedback: S`A linear map adds and scales, so equal steps along a line stay equal steps. Curves need something nonlinear.` },
-            { text: 'Straight lines that fan out from a point', feedback: S`Lines that were parallel stay parallel. A step of $(1,0)$ turns into the same arrow everywhere.` }
+            { text: 'Straight lines that fan out from a point', feedback: S`Lines that were parallel stay parallel. A step of $(1,0)$ turns into the same arrow everywhere.`, say: S`Lines that were parallel stay parallel, because an equal step along each of them turns into the same arrow everywhere.` }
           ]
         },
         then: { set: { t: 1 }, animate: 'glide' },
@@ -225,12 +229,15 @@
       {
         type: 'idea', id: 'two-arrows',
         title: 'Two arrows decide',
+        say: S`Let e one be the arrow one step to the right, and e two the arrow one step up. The point x, y is then x times e one plus y times e two. A linear map keeps sums and multiples, so it sends the point to x times the image of e one, plus y times the image of e two.`,
         body: S`<p>Any point is $(x,y) = x\mathbf e_1 + y\mathbf e_2$, where $\mathbf e_1 = (1,0)$ and $\mathbf e_2 = (0,1)$.</p><p>A linear map $T$ keeps sums and multiples, so $T(x,y) = x\,T\mathbf e_1 + y\,T\mathbf e_2$. The recipe for a point never changes. Only the two arrows move.</p>`,
         figure: { widget: 'linear.matrix-grid', params: { a: 2, c: 1, b: -1, d: 1, ask: true, showMatrix: false, firstName: 'T\\mathbf{e}_1', secondName: 'T\\mathbf{e}_2' }, controls: [], readout: false }
       },
       {
         type: 'check', id: 'follow',
         title: 'Follow one point',
+        say: S`Suppose a linear map sends the first basis arrow to the point one, two, and the second to the point negative one, one. Where does it send the point three, two? Give the second entry only.`,
+        sayWhy: S`It is eight. The second entries of the two images are two and one, and three times two plus two times one makes eight.`,
         question: S`A linear map has $T\mathbf e_1 = (1,2)$ and $T\mathbf e_2 = (-1,1)$. What is the second entry of $T(3,2)$?`,
         answer: {
           kind: 'number', accept: [8], tolerance: 0, verify: () => 3 * 2 + 2 * 1,
@@ -240,12 +247,14 @@
             3: S`That is $2 + 1$. Give the second entries their weights $3$ and $2$ first.`
           }
         },
-        hint: S`Build $3\,T\mathbf e_1 + 2\,T\mathbf e_2$.`,
+        hint: S`Add three copies of the first image and two copies of the second.`,
         reveal: S`$3(1,2) + 2(-1,1) = (1,8)$.`
       },
       {
         type: 'check', id: 'quarter',
         title: 'Make a quarter turn',
+        say: S`Start again from the plain grid, and picture the whole plane making a quarter turn clockwise. Drag the two arrow tips to where e one and e two end up.`,
+        sayWhy: S`The first arrow lands on zero, negative one, pointing down, and the second lands on one, zero, pointing right. Put these side by side as columns, and you have the matrix of the turn.`,
         body: S`Start from the plain grid. Find where $\mathbf e_1$ and $\mathbf e_2$ land when the whole plane makes a quarter turn clockwise.`,
         figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1, ask: true, showMatrix: false, firstName: 'T\\mathbf{e}_1', secondName: 'T\\mathbf{e}_2' }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { all: [{ state: 'a', near: 0, tolerance: 0.01 }, { state: 'c', near: -1, tolerance: 0.01 }, { state: 'b', near: 1, tolerance: 0.01 }, { state: 'd', near: 0, tolerance: 0.01 }] }, prompt: 'Drag both tips to their new homes.' },
@@ -255,6 +264,7 @@
       {
         type: 'define', id: 'linear',
         title: 'Linear map and matrix',
+        say: S`A map is linear when it sends every combination of vectors to the same combination of their images, whatever real numbers you use. Its matrix lists the images of e one, e two, and so on, as columns. This covers inputs with n coordinates and outputs with m, written with the standard coordinate arrows.`,
         term: 'Linear map',
         symbol: S`$T(a\mathbf u + b\mathbf v) = a\,T\mathbf u + b\,T\mathbf v$`,
         statement: S`A map $T$ is linear when it sends every combination to the same combination of the images. Its matrix lists $T\mathbf e_1, T\mathbf e_2, \ldots$ as columns.`,
@@ -263,6 +273,8 @@
       {
         type: 'counterexample', id: 'shift',
         title: 'Slide the whole plane',
+        say: S`Try to break the claim that two arrows fix where every point goes. Take a shift that adds one to x, and build a matrix from where it sends the two arrows. The matrix sends the point one, one to three, one. By how much is that three too large?`,
+        sayWhy: S`By one, since the shift sends the point one, one to two, one. The prediction fails because the shift moves the origin, which a linear map has to leave in place.`,
         claim: 'Knowing where two arrows go fixes where every point goes.',
         body: S`The shift $T(x,y) = (x+1,\ y)$ sends $(1,0)$ to $(2,0)$ and $(0,1)$ to $(1,1)$. A matrix with those columns predicts $T(1,1) = (3,1)$.`,
         question: 'By how much does the predicted first entry overshoot the true one?',
@@ -279,17 +291,20 @@
       {
         type: 'derive', id: 'product',
         title: 'One map after another',
+        say: S`Apply the map B first, and then the map A. Can a single matrix do both jobs at once?`,
         body: S`Apply $B$ first and then $A$. Which single matrix does both?`,
         steps: [
-          { tex: S`B\mathbf e_1 = \mathbf b_1, \quad B\mathbf e_2 = \mathbf b_2`, why: 'These are the columns of the first map.' },
-          { ask: S`Where does $A$ then send those two arrows?`, tex: S`A(B\mathbf e_1) = A\mathbf b_1, \quad A(B\mathbf e_2) = A\mathbf b_2`, why: 'Follow each basis arrow through both maps.' },
-          { text: S`The combined map is linear.`, why: S`$A(B(a\mathbf u + b\mathbf v)) = A(aB\mathbf u + bB\mathbf v) = aAB\mathbf u + bAB\mathbf v$.` },
-          { tex: S`AB = \begin{pmatrix} A\mathbf b_1 & A\mathbf b_2 \end{pmatrix}`, why: 'A matrix records where the basis arrows finish.' }
+          { say: S`Call the columns of B b one and b two. They are where the two basis arrows go first.`, tex: S`B\mathbf e_1 = \mathbf b_1, \quad B\mathbf e_2 = \mathbf b_2`, why: 'These are the columns of the first map.' },
+          { say: S`Then A sends those two arrows on to A b one and A b two.`, ask: S`Where does $A$ then send those two arrows?`, tex: S`A(B\mathbf e_1) = A\mathbf b_1, \quad A(B\mathbf e_2) = A\mathbf b_2`, why: 'Follow each basis arrow through both maps.' },
+          { say: S`Doing B and then A is still a linear map, because each of the two keeps sums and multiples.`, text: S`The combined map is linear.`, why: S`$A(B(a\mathbf u + b\mathbf v)) = A(aB\mathbf u + bB\mathbf v) = aAB\mathbf u + bAB\mathbf v$.` },
+          { say: S`That means it has a matrix, called A B, and its columns are A b one and A b two.`, tex: S`AB = \begin{pmatrix} A\mathbf b_1 & A\mathbf b_2 \end{pmatrix}`, why: 'A matrix records where the basis arrows finish.' }
         ]
       },
       {
         type: 'check', id: 'compose',
         title: 'Stretch, then turn',
+        say: S`S doubles every width, and R turns a quarter turn counterclockwise. The picture shows the plane after S alone. Turning its two arrows in your head, what are the columns of R S?`,
+        sayWhy: S`The first column is zero, two, and the second is negative one, zero. S stretches the first arrow to length two, and the turn then points it up. The second arrow passes through S unchanged, and the turn lays it down to the left.`,
         body: S`$$S = \begin{pmatrix}2 & 0\\ 0 & 1\end{pmatrix}, \quad R = \begin{pmatrix}0 & -1\\ 1 & 0\end{pmatrix}$$ $S$ doubles widths. Then $R$ turns a quarter turn counterclockwise. The picture shows the plane after $S$ alone.`,
         question: S`Turn the two arrows in your head. What are the columns of $RS$?`,
         figure: { widget: 'linear.matrix-grid', params: { a: 2, b: 0, c: 0, d: 1, showMatrix: false, firstName: 'S\\mathbf{e}_1', secondName: 'S\\mathbf{e}_2' }, controls: [], readout: false, locked: true },
@@ -309,13 +324,15 @@
       {
         type: 'predict', id: 'order',
         title: 'Swap the order',
+        say: S`Swap the order, so the turn R acts first and the stretch S second. The picture shows the plane already turned. Where will the image of e one be after S doubles the widths?`,
+        sayWhy: S`It finishes at zero, one. When the stretch came first and the turn second, the same basis arrow ended at zero, two. The second map acts on whatever the first one produced, so the order matters.`,
         body: S`Now turn first and stretch second. The picture shows the plane after the turn $R$. Next, $S$ doubles every width.`,
         question: S`Where will the image of $\mathbf e_1$ finish?`,
         figure: { widget: 'linear.matrix-grid', params: { a: 0, b: -1, c: 1, d: 0, showMatrix: false, firstName: '\\text{from }\\mathbf{e}_1', secondName: '\\text{from }\\mathbf{e}_2' }, controls: [], readout: false },
         answer: {
           kind: 'choice',
           options: [
-            { text: S`$(0,1)$`, correct: true, feedback: S`The turn sends $\mathbf e_1$ to $(0,1)$. The stretch only changes widths, so it stays.` },
+            { text: S`$(0,1)$`, correct: true, feedback: S`The turn sends $\mathbf e_1$ to $(0,1)$. The stretch only changes widths, so it stays.`, say: S`The turn points e one straight up, and a stretch of widths leaves an upright arrow alone.` },
             { text: S`$(0,2)$`, feedback: S`That is the old order. Here the stretch acts after the arrow already points up.` },
             { text: S`$(2,0)$`, feedback: S`The turn still happens. After it, the arrow points up and has no width to double.` }
           ]
@@ -326,6 +343,8 @@
       {
         type: 'check', id: 'mixer',
         title: 'Size a mixing desk',
+        say: S`A mixing desk takes two microphone signals and drives three speakers. Each speaker level is a weighted sum of the two signals. What shape is the matrix that does this?`,
+        sayWhy: S`It has three rows and two columns. There is one column for each input and one row for each output.`,
         body: S`A desk takes $2$ microphone signals and drives $3$ speakers. Each speaker level is a weighted sum of the two signals.`,
         question: 'What shape is the matrix that does this?',
         answer: {
@@ -341,6 +360,8 @@
       {
         type: 'limits', id: 'edges',
         title: 'Test the extremes',
+        say: S`Columns e one and e two give the identity matrix, and two zero columns send the whole plane to the origin. If the arrows lie on one line and are not both zero, the grid folds flat onto that line. A product A B exists only when A has as many columns as B has rows. How many columns does a two by three matrix times a three by four matrix have?`,
+        sayWhy: S`It has four columns. The product takes in four numbers and puts out two, so its shape is two by four.`,
         tests: [
           { name: 'Do nothing', result: S`Columns $\mathbf e_1, \mathbf e_2$ give the identity matrix $I$.` },
           { name: 'Both arrows zero', result: 'The zero matrix sends the whole plane to the origin.' },
@@ -357,6 +378,7 @@
       {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
+        say: S`Once you know where the two basis arrows land, you can write the matrix and find where any point goes, even through a second map.`,
         points: [
           'Read the columns of a matrix as the landing spots of the basis arrows.',
           'Find the image of any point from those two landing spots.',
@@ -729,6 +751,8 @@
       {
         type: 'discover', id: 'double-area',
         title: 'Double the square',
+        say: S`The purple shape is what the unit square has become, and that square started with area one. Drag the arrow tips until the shape has area two, without turning it over.`,
+        sayWhy: S`A long rectangle and a slanted parallelogram both work, because only the area counts. The determinant is the number that records it, two in this case.`,
         body: S`The purple shape is the image of the unit square. Its area starts at $1$. Drag the arrow tips.`,
         figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1 }, controls: [] },
         answer: {
@@ -740,6 +764,8 @@
       {
         type: 'predict', id: 'shear',
         title: 'Push the top over',
+        say: S`This rectangle is two wide and one tall. Its top edge is about to slide two units to the right, while the bottom edge stays put. What happens to the area?`,
+        sayWhy: S`The area stays two. This move is a shear, which slides layers past each other like cards in a deck. Every layer keeps its length, and the height is still one.`,
         body: S`This rectangle is $2$ wide and $1$ tall. The top edge is about to slide $2$ units to the right.`,
         question: 'What happens to the area?',
         figure: { widget: 'linear.matrix-grid', params: { a: 2, b: 0, c: 0, d: 1 }, controls: [] },
@@ -757,12 +783,15 @@
       {
         type: 'idea', id: 'factor',
         title: 'One factor for all shapes',
+        say: S`Look at the small grid squares. A linear map treats every one of them the same way, so it multiplies every area in the plane by one common factor. That factor is the absolute value of the determinant. With a and b in the top row and c and d below, the determinant is a d minus b c.`,
         body: S`<p>A linear map multiplies <em>every</em> area in the plane by the same number, because it copies each small grid square the same way. That number is $|\det A|$.</p><p>For $A = \begin{pmatrix} a & b\\ c & d\end{pmatrix}$, $\det A = ad - bc$.</p>`,
         figure: { widget: 'linear.matrix-grid', params: { a: 2, b: 2, c: 0, d: 1 }, controls: [] }
       },
       {
         type: 'check', id: 'sides',
         title: 'Measure a field',
+        say: S`Two sides of a parallelogram field are the arrows five, one and two, three. Each unit is a hundred meters, and a hectare is a square a hundred meters on a side. How many hectares does the field cover?`,
+        sayWhy: S`The field covers thirteen hectares. Put the two sides into the columns of a matrix, and its determinant is five times three minus two times one.`,
         body: S`Two sides of a parallelogram field are the arrows $(5,1)$ and $(2,3)$, in units of $100$ meters. A hectare is a square with sides of $100$ meters.`,
         question: 'What is the area of the field in hectares?',
         answer: {
@@ -779,6 +808,8 @@
       {
         type: 'check', id: 'mirror',
         title: 'Turn the letter over',
+        say: S`A map can keep every area and still turn the plane over, the way a mirror does. Make the letter F read backward, and watch the sign of the determinant as you do it.`,
+        sayWhy: S`The determinant turns negative, and that minus sign records that the plane has changed its handedness.`,
         body: S`A map can keep every area and still turn the plane over, as a mirror does. Watch the sign of the determinant.`,
         figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1 }, controls: [] },
         answer: {
@@ -790,6 +821,8 @@
       {
         type: 'discover', id: 'flat-cube',
         title: 'Flatten a cube',
+        say: S`In space, the determinant tells you how volume scales. Choose a map that squeezes this cube down to zero volume.`,
+        sayWhy: S`A projection does it, by squashing space onto a plane, where many different points land together. The determinant is then zero.`,
         body: S`In space the determinant scales volume. Choose a map that squeezes this cube to zero volume.`,
         figure: { widget: 'lab.linear-map', controls: ['preset', 't'] },
         answer: { kind: 'manipulate', goal: { named: 'flatten' }, prompt: 'Make the volume zero.' },
@@ -798,6 +831,7 @@
       {
         type: 'define', id: 'det',
         title: 'The determinant',
+        say: S`For a square matrix, the determinant is the signed volume of the box that its columns span. No other function of the columns is linear in each one separately, flips its sign when two are swapped, and gives the identity the value one.`,
         term: 'Determinant',
         symbol: S`$\det A$`,
         statement: S`The determinant is the signed volume of the box spanned by the columns. For square matrices, it is the only function of the columns that obeys the last three conditions below.`,
@@ -806,17 +840,20 @@
       {
         type: 'derive', id: 'ad-bc',
         title: S`Where $ad - bc$ comes from`,
+        say: S`In two dimensions, the rules for determinants are enough to produce the whole formula. The first column is a times e one plus c times e two, and the second is b times e one plus d times e two.`,
         body: S`Write the columns as $a\mathbf e_1 + c\mathbf e_2$ and $b\mathbf e_1 + d\mathbf e_2$.`,
         steps: [
-          { text: 'Expand the determinant, one column at a time.', why: 'It is linear in each column.' },
-          { tex: S`ab\,D(\mathbf e_1,\mathbf e_1) + ad\,D(\mathbf e_1,\mathbf e_2) + cb\,D(\mathbf e_2,\mathbf e_1) + cd\,D(\mathbf e_2,\mathbf e_2)`, why: S`Here $D(\mathbf u,\mathbf v)$ is the determinant with columns $\mathbf u$ and $\mathbf v$.` },
-          { ask: 'What is a determinant with two equal columns?', tex: S`D(\mathbf e_1,\mathbf e_1) = D(\mathbf e_2,\mathbf e_2) = 0`, why: 'Swapping them changes nothing but must flip the sign.' },
-          { tex: S`ad - bc`, why: S`$D(\mathbf e_1,\mathbf e_2) = 1$ and $D(\mathbf e_2,\mathbf e_1) = -1$.` }
+          { say: S`Expand the determinant one column at a time, which linearity in each column allows.`, text: 'Expand the determinant, one column at a time.', why: 'It is linear in each column.' },
+          { say: S`That gives four terms, one for each way of picking a basis arrow from each column. D of u and v stands for the determinant with columns u and v.`, tex: S`ab\,D(\mathbf e_1,\mathbf e_1) + ad\,D(\mathbf e_1,\mathbf e_2) + cb\,D(\mathbf e_2,\mathbf e_1) + cd\,D(\mathbf e_2,\mathbf e_2)`, why: S`Here $D(\mathbf u,\mathbf v)$ is the determinant with columns $\mathbf u$ and $\mathbf v$.` },
+          { say: S`A term with two equal columns must be zero. Swapping those columns changes nothing, yet it has to flip the sign.`, ask: 'What is a determinant with two equal columns?', tex: S`D(\mathbf e_1,\mathbf e_1) = D(\mathbf e_2,\mathbf e_2) = 0`, why: 'Swapping them changes nothing but must flip the sign.' },
+          { say: S`Only the two mixed terms survive. D is one when e one comes first, and negative one when the columns are swapped, so the total is a d minus b c.`, tex: S`ad - bc`, why: S`$D(\mathbf e_1,\mathbf e_2) = 1$ and $D(\mathbf e_2,\mathbf e_1) = -1$.` }
         ]
       },
       {
         type: 'check', id: 'eliminate',
         title: 'Eliminate, then multiply',
+        say: S`Take the matrix with top row two, one and bottom row four, five, and subtract twice the first row from the second. That is a shear, so the determinant stays the same. The first nonzero entry left in each row is its pivot. Which two pivots multiply to give the determinant?`,
+        sayWhy: S`The pivots are two and three, so the determinant is six. The second row has become zero, three, which makes the matrix triangular. Two times five minus one times four gives six as well.`,
         body: S`Subtract twice row 1 of $\begin{pmatrix}2 & 1\\4 & 5\end{pmatrix}$ from row 2. That is a shear, so the determinant stays. The first nonzero entry left in each row is its pivot.`,
         question: 'Write the determinant as a product of the pivots.',
         answer: {
@@ -837,6 +874,8 @@
       {
         type: 'counterexample', id: 'scaling',
         title: 'Double every entry',
+        say: S`Does doubling a matrix double its determinant? This one has determinant one point five. Drag both arrow tips out to twice their length, which doubles every entry, and watch what happens.`,
+        sayWhy: S`The determinant goes from one point five to six, four times as much, since each of the two columns doubles the area once. An n by n matrix picks up a factor of two from every column, two to the n altogether.`,
         claim: S`Doubling a matrix doubles its determinant.`,
         body: S`This matrix has determinant $1.5$. Doubling every entry doubles both columns.`,
         figure: { widget: 'linear.matrix-grid', params: { a: 1.5, b: 0.5, c: 0, d: 1 }, controls: [] },
@@ -850,6 +889,8 @@
       {
         type: 'check', id: 'photo',
         title: 'Stretch a photo',
+        say: S`An editor makes a photo one point five times as wide, then shears it, and then multiplies its height by zero point eight. A logo on the photo covered forty square centimeters. How large is the logo now?`,
+        sayWhy: S`The logo now covers forty-eight square centimeters. The determinants multiply, with a factor of one for the shear, so the total factor is one point two.`,
         body: S`An editor multiplies a photo's width by $1.5$, then shears it, then multiplies its height by $0.8$. A logo covered $40$ cm².`,
         question: 'How large is the logo now?',
         answer: { kind: 'estimate', min: 0, max: 150, step: 1, value: 48, tolerance: 3, unit: 'cm²', verify: () => 40 * 1.5 * 1 * 0.8 },
@@ -858,6 +899,7 @@
       {
         type: 'limits', id: 'edges',
         title: 'Push it to the edge',
+        say: S`Two equal columns make a flat box, so the determinant is zero. Whenever that happens there is no inverse, because different inputs share an output. A tiny determinant need not mean trouble, since zero point zero zero one times the identity is as easy to invert as the identity.`,
         tests: [
           { name: 'Two equal columns', result: S`The box is flat, so $\det = 0$.` },
           { name: 'Swap two columns', result: 'The size stays and the sign flips.' },
@@ -868,6 +910,7 @@
       {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
+        say: S`When you meet a matrix, its determinant tells you how much it scales area or volume, and the sign tells you whether orientation flipped. For a small matrix you can compute it, using shears to clear entries first.`,
         points: [
           'Read a determinant as an area or volume factor with a sign.',
           'Compute it for small matrices and after shears.',

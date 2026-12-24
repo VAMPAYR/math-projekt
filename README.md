@@ -19,7 +19,7 @@ Each topic opens as a short card lesson: act on a figure, make a prediction, bui
 - **Practice, Challenge, Flash Cards, spaced review, a speed drill, and three small games.**
 - **A reference page for every topic** with the full explanation, formal definitions, worked examples, and links to what comes before and after.
 - **Python programs that run on the page.** Edit a program, test it, and step through it line by line while a figure shows its names and objects. Each topic of the Python course ends with an explanation to write and programs to build, repair, and improve. Nothing is installed or sent.
-- **Lessons that you can listen to.** The Listen button reads each card aloud, formulas included, with a voice and a speed that you choose. It needs no account and no AI service.
+- **Lessons that you can listen to.** The Listen button reads each card aloud, formulas included, with a voice and a speed that you choose. It needs no account and no AI service. The first lessons have a recorded narration: the author's own voice, produced with AI from their recordings.
 - **An optional tutor.** It gives scripted hints without any setup. You can connect a model on your own computer, or an online service with your own key. Read [what it sends](docs/tutor.md) first.
 - **Light and dark themes**, support for reduced motion, and layouts from 320 pixels up. You can install the site on a phone and use it without a connection.
 
@@ -91,6 +91,7 @@ GitHub Actions runs the full command on every push and pull request. It needs no
 | [Widget catalog](docs/widget-catalog.md) | Every figure with its parameters and goals |
 | [Design system](docs/design-system.md) | Color, type, motion, and illustration |
 | [Tutor](docs/tutor.md) | Providers, voice, privacy, and interfaces |
+| [Lesson films](docs/films.md) | When a card gets a film, and how to make one |
 
 Reference books stay out of the repository. All lessons, problems, and figures are original.
 

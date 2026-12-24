@@ -221,7 +221,7 @@ TeX belongs in `String.raw` strings, and every formula stands between dollar sig
 - Do not name books or their authors as sources in the site. Keep reference files in the ignored folders `sources/`, `books/`, or `references/`. Never commit them.
 - Do not commit local machine paths, personal data, keys, or tokens. The privacy check looks for common patterns. It cannot recognize everything, so read your own diff.
 - To protect terms of your own, such as a private project name, list them in `tmp/private-terms.txt`, one per line. The privacy check reads the file, and Git ignores it.
-- Do not add requests to other servers. The site loads its libraries and fonts from `vendor/`. The graphing calculator on some reference pages and the services that a learner connects to the tutor are the exceptions.
+- Do not add requests to other servers. The site loads its libraries and fonts from `vendor/`. The services that a learner connects to the tutor are the only exception.
 - Do not add analytics. Learning data stays in the browser.
 
 ## Checks and what a failure means

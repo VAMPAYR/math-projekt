@@ -178,7 +178,7 @@
     try { return check.same(write(fill), write(a.solution)) === true; } catch (error) { return false; }
   }
 
-  /* Grades one submission. Returns { correct, message, invalid, detail }. */
+  /* Grades one submission. Returns { correct, message, invalid, detail, told }. `told` is the spoken version of the message, when the option has one. */
   function grade(card, value) {
     const a = card.answer;
     const L = library();
@@ -186,7 +186,7 @@
     if (a.kind === 'choice') {
       const option = a.options[value];
       if (!option) return { invalid: 'Pick one option first.' };
-      return { correct: option.correct === true, message: option.feedback || '' };
+      return { correct: option.correct === true, message: option.feedback || '', told: option.say };
     }
     if (a.kind === 'multi') {
       const picked = Array.isArray(value) ? value : [];
@@ -194,8 +194,8 @@
       const wrong = picked.filter(i => !a.options[i] || a.options[i].correct !== true);
       const missing = a.options.filter((o, i) => o.correct === true && !picked.includes(i));
       if (!wrong.length && !missing.length) return { correct: true, message: '' };
-      const message = wrong.length ? a.options[wrong[0]].feedback : (missing[0].feedback || 'Everything you picked holds. At least one more option holds too.');
-      return { correct: false, message, detail: { wrong } };
+      const option = wrong.length ? a.options[wrong[0]] : missing[0];
+      return { correct: false, message: option.feedback || (wrong.length ? '' : 'Everything you picked holds. At least one more option holds too.'), detail: { wrong }, told: option.say };
     }
     if (a.kind === 'number') {
       const number = L.parseNumber(value);
@@ -1227,7 +1227,8 @@
       : `<h2 class="lr-title" data-long="${long(card.question)}" tabindex="-1" id="${view.labelId}">${tex(card.question)}</h2>`;
     const question = card.question && titled ? `<p class="lr-question" id="${view.labelId}">${tex(card.question)}</p>` : '';
     const note = card.type === 'predict' ? '<p class="lr-note">A guess. It does not count toward your score.</p>' : '';
-    const figure = card.figure ? `<figure class="lr-figure"><div class="lr-canvas"></div>${card.figure.caption ? `<figcaption>${tex(card.figure.caption)}</figcaption>` : ''}</figure>` : '';
+    const figure = card.figure ? `<figure class="lr-figure"><div class="lr-canvas"></div>${card.figure.caption ? `<figcaption>${tex(card.figure.caption)}</figcaption>` : ''}</figure>` : film(card) ? '<figure class="lr-figure lr-film"></figure>' : '';
+    if (film(card)) el.dataset.film = card.film;
     el.innerHTML = `${figure}<div class="lr-copy">${heading}${note}<div class="lr-content">${bodyOf(card, state)}</div>
         ${card.more ? `<details class="lr-more"><summary>${tex(card.more.title)}</summary>${prose(card.more.body, 'lr-more-body')}</details>` : ''}
         ${card.answer ? `${question}<div class="lr-answer"></div><div class="lr-hint" hidden></div>` : ''}</div>`;
@@ -1236,7 +1237,10 @@
     return el;
   }
 
+  const film = card => !!(card.film && root.LessonFilm && root.LessonFilm.get(card.film));
+
   function mountFigure(card, state) {
+    if (film(card)) view.film = root.LessonFilm.mount(view.stage.querySelector('.lr-film'), card.film, { lesson: `${view.session.moduleId}::${view.session.topicId}`, tex });
     const host = view.stage.querySelector('.lr-canvas');
     if (!host) return;
     const f = card.figure;
@@ -1286,6 +1290,7 @@
   }
 
   function keepFigure() {
+    if (view && view.film) { call(view.film, 'destroy'); view.film = null; }
     if (!view || !view.figure) return;
     try {
       const s = call(view.figure, 'getState');
@@ -1364,10 +1369,11 @@
     const parts = [...view.stage.querySelectorAll('.lr-figure, .lr-title, .lr-note, .lr-content > *, .lr-more, .lr-question, .lr-opt, .lr-number, .lr-row, .lr-slots, .lr-est, .lr-goal')];
     if (direction > 0 || !old) stagger(parts.slice(0, 14), { y: [16, 0], opacity: [0, 1] }, { spring: 'glide', gap: 38, delay: old ? 60 : 0 });
     animate(view.stage, { x: [old ? 44 * direction : 0, 0], opacity: [0, 1] }, { spring: 'glide' });
-    /* A figure stands before the title. Focus starts at the card then, so that Tab reaches the figure first. */
+    /* A figure or a film stands before the title. Focus starts at the card then, so that Tab reaches it first. */
     const title = view.stage.querySelector('.lr-title');
-    if (view.figure) { view.stage.tabIndex = -1; view.stage.setAttribute('aria-label', speech(card.title || card.question || '')); }
-    (view.figure ? view.stage : title).focus({ preventScroll: true });
+    const ahead = view.figure || view.film;
+    if (ahead) { view.stage.tabIndex = -1; view.stage.setAttribute('aria-label', speech(card.title || card.question || '')); }
+    (ahead ? view.stage : title).focus({ preventScroll: true });
     announce(`Card ${session.index + 1} of ${session.total}.`);
     if (voice()) narrate(wholeCard());
   }
@@ -1432,7 +1438,8 @@
   }
 
   /* ---------- Feedback sheet ---------- */
-  function openSheet({ tone, title, message, why, xp }) {
+  /* `told` is what the narration reads in place of the message: the card's own script for the explanation. */
+  function openSheet({ tone, title, message, why, xp, told }) {
     const mark = { right: ICONS.check, retry: ICONS.retry, plain: ICONS.bulb }[tone];
     view.sheet.hidden = false;
     view.foot.dataset.tone = tone;
@@ -1445,7 +1452,7 @@
     measure();
     animate(view.sheet, { y: [view.sheet.offsetHeight + 24, 0] }, { spring: tone === 'right' ? 'pop' : 'settle' });
     announce(`${title}. ${speech(message || '')}`);
-    view.said = [{ html: title, el: view.sheet.querySelector('h3') }, { html: message, el: view.sheet.querySelector('.lr-message') }];
+    view.said = [{ html: title, el: view.sheet.querySelector('h3') }, { html: told || message, el: view.sheet.querySelector('.lr-message') }];
     narrate(view.said);
   }
   function closeSheet() {
@@ -1516,7 +1523,7 @@
       if (!result.sounded) call(sfx, 'incorrect');
       call(control, 'miss', result);
       view.phase = 'retry';
-      openSheet({ tone: 'retry', title: 'Not yet', message: result.message });
+      openSheet({ tone: 'retry', title: 'Not yet', message: result.message, told: result.told });
     } else {
       control.lock(session.state.s, value, true);
       view.phase = 'done';
@@ -1526,14 +1533,14 @@
         if (!result.sounded) call(sfx, 'correct');
         const option = card.answer.kind === 'choice' ? card.answer.options[value] : null;
         const guess = card.type === 'predict';
-        openSheet(Object.assign({ tone: 'right', title: guess ? 'Your guess holds' : 'Correct', xp: result.paid }, splitReveal(card, option && option.feedback)));
+        openSheet(Object.assign({ tone: 'right', title: guess ? 'Your guess holds' : 'Correct', xp: result.paid, told: card.sayWhy || result.told }, splitReveal(card, option && option.feedback)));
         if (view.figure) call(view.figure, 'celebrate');
         const mark = view.sheet.querySelector('.lr-mark');
         if (motion()) wait(200).then(() => { if (mark.isConnected) motion().burst(mark, { hue: 'jade', count: 10 }); });
       } else {
         const a = card.answer;
         const seen = a.kind === 'estimate' ? `The value is ${withUnit(a.value, a.unit)}. You said ${withUnit(value, a.unit)}.` : result.message;
-        openSheet(Object.assign({ tone: 'plain', title: a.kind === 'estimate' ? 'Compare the two' : 'Different from your guess' }, seen ? { message: seen, why: asList(card.reveal).map(paragraph).join('') } : splitReveal(card)));
+        openSheet(Object.assign({ tone: 'plain', title: a.kind === 'estimate' ? 'Compare the two' : 'Different from your guess', told: card.sayWhy || result.told }, seen ? { message: seen, why: asList(card.reveal).map(paragraph).join('') } : splitReveal(card)));
       }
       if (card.type === 'counterexample') openCase(card);
     }
@@ -1559,7 +1566,7 @@
     if (card.then && view.figure) call(view.figure, 'setState', card.then.set, { animate: card.then.animate || 'glide' });
     view.walk = asList(card.reveal);
     view.walked = 1;
-    openSheet({ tone: 'plain', title: 'Here is why', message: view.walk[0] });
+    openSheet({ tone: 'plain', title: 'Here is why', message: view.walk[0], told: card.sayWhy });
     view.phase = view.walk.length > 1 ? 'walk' : 'done';
     if (card.type === 'counterexample') openCase(card);
     renderBar();
@@ -1575,7 +1582,7 @@
     animate(line, { y: [10, 0], opacity: [0, 1] }, { spring: 'glide' });
     announce(speech(part));
     view.said = [...view.said, { html: part, el: line }];
-    narrate(view.said.slice(-1));
+    if (!view.session.card.sayWhy) narrate(view.said.slice(-1)); /* The script has already told the whole explanation. */
     if (view.walked >= view.walk.length) view.phase = 'done';
     renderBar();
     measure();
@@ -1867,7 +1874,7 @@
     if (Math.abs(box.width - doc.documentElement.clientWidth) > 2 || Math.abs(box.top) > 2) doc.body.appendChild(el);
     doc.documentElement.classList.add('lr-open');
     view = {
-      el, options, mod, topic, hue, progress: 0, width: root.innerWidth, barAt: 0, tapAt: 0, session: null, stage: null, figure: null, control: null, phase: 'loading', barSignature: '',
+      el, options, mod, topic, hue, progress: 0, width: root.innerWidth, barAt: 0, tapAt: 0, session: null, stage: null, figure: null, film: null, control: null, phase: 'loading', barSignature: '',
       scroll: el.querySelector('.lr-scroll'), wrap: el.querySelector('.lr-wrap'), foot: el.querySelector('.lr-foot'), sheet: el.querySelector('.lr-sheet'),
       deck: el.querySelector('.lr-deck'), pad: el.querySelector('.lr-pad'), bar: el.querySelector('.lr-bar'), live: el.querySelector('[role="status"]'),
       note: { remove() {} }

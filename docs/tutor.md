@@ -112,13 +112,40 @@ The **Listen** button in a lesson reads each card aloud and marks the part that 
 | Voices of this device | The speech engine of the browser, with the same privacy rule as above. This is the standard choice when a lesson has no recording. |
 | Your AI voices | OpenAI, ElevenLabs, or your own speech server, after you set it up in the tutor settings. The first use asks for consent. |
 
+Some cards show a [film](films.md). It uses the same voice and the same speed, whether Listen is on or off, and it has its own button to turn the voice off. The card and the film never speak at the same time: a film that starts silences the card, and Listen stops the film.
+
+### Writing a script
+
+Text on a card is written for the eye. Read aloud, it sounds clipped and repeats itself. A lesson that gets a recorded voice therefore carries a script:
+
+| Field | Where | What it says |
+|---|---|---|
+| `say` | Every card | Everything that is heard when the card opens, up to and including the question or the task |
+| `say` | Each step of a `derive` card | The idea of that step |
+| `sayWhy` | A card with `reveal`, or a claim that the learner breaks | The whole explanation, beginning with the result |
+| `say` | An answer option, when its feedback contains a formula | The spoken version of that feedback |
+
+A script holds plain words. It has no dollar signs, no TeX, and no markup, and the voice says exactly what is written. The rules:
+
+1. **Write for one listener who looks at the picture.** Say where to look, what to do, and why it matters. Leave labels, goals, readouts, and lists of options to the eye.
+2. **Situation first, then the question.** End with the question or the task.
+3. **Say each idea once.** No sentence repeats the title, the card before, the film, or itself.
+4. **Connect the sentences.** Most have 8 to 20 words. A row of clipped sentences makes strange pauses.
+5. **Name a formula by its meaning.** "The change divided by h is the average height" helps. A list of symbols does not. Short ones are fine: "two x", "x squared". Write decimals and signs as words.
+6. **Start each card differently.** At most one card of a lesson starts with "So", "Now", "Here", or "Let's".
+7. **Leave out filler.** No "um", no praise, no suspense, no slogans, no announcements such as "In this card".
+8. **Keep the mathematics exact.** Conditions stay, in plain words: "if f is continuous on the whole interval".
+9. **Read the whole lesson aloud in order.** Each card must follow from the one before, and make sense to a person who hears only that card.
+
+`calculus1::integration-ftc` in `js/lessons/calculus1.js` is the model. `node tools/check_lessons.cjs <course>` refuses missing parts, repeated sentences, long formulas, clipped rows, and cards that start with their title. A card without a script is still read: its text comes first, then its question, and labels are skipped.
+
 **To record a voice for the lessons:**
 
 1. Run `node tools/narration.cjs lines tmp/lines.json calculus-1` to write every line of a course. Leave out the course to get all of them. The command also prints the hours and the size to expect.
 2. Make one MP3 file for each line, and save it as `audio/<voice>/<course>/<topic>/<clip>.mp3`. The lines of the lesson `shared` go to `audio/<voice>/shared/`.
 3. Run `node tools/narration.cjs publish <voice> "<label>"`. The site then offers the voice in each lesson that has all of its clips.
 
-A clip is found by the words it says. After an edit to a lesson the old clip is not played, and the device reads the new words until someone records them. Use only a voice whose owner agreed to it. When a computer made the recording, say so in the label, for example "Course voice (made with AI)". Keep the original recordings of a person out of the repository.
+A clip is found by the words it says. After an edit to a lesson the old clip is not played, and the device reads the new words until someone records them. Feedback that depends on the learner's own answer has no clip; it stays on the screen while a recorded voice reads the rest. Use only a voice whose owner agreed to it. When a computer made the recording, say so in the label, for example "Course voice (made with AI)". Keep the original recordings of a person out of the repository.
 
 ## Privacy and keys
 
@@ -130,7 +157,7 @@ A clip is found by the words it says. After an edit to a lesson the old clip is 
 6. **Preferences never contain keys.** The record `math_projekt_tutor` holds the provider, models, addresses, voice options, and consent. Fields named or shaped like a secret are dropped on every load and save.
 7. **Keys do not appear elsewhere.** The settings show only that a key exists. Error text passes through a filter, since some providers repeat the key in their messages. `Tutor.assertNoSecrets(value)` throws when a value contains a key, and the export test uses it.
 
-Any script on a page can read that page's storage. This is why the page runs no script from another server. The graphing calculator on six reference pages is the one outside script, and it runs in a sandboxed frame that cannot reach the page or its storage. Browser extensions can still read a page, so a remembered key suits a personal browser profile only.
+Any script on a page can read that page's storage. This is why the page runs no script from another server. Browser extensions can still read a page, so a remembered key suits a personal browser profile only.
 
 Model output is untrusted text. It is escaped first. The renderer then adds a fixed set of tags for paragraphs, emphasis, lists, quotes, code, and formulas. A link appears as plain text with its address. Images never load. KaTeX runs with `trust: false`.
 

@@ -690,6 +690,8 @@
       {
         type: 'discover', id: 'reach',
         title: 'Stretch the fit',
+        say: S`The curve marked P is a polynomial, and everything in it comes from sine x at the single point zero. Raise the degree until the two curves agree, to within zero point one, all the way out to pi.`,
+        sayWhy: S`Degree seven is enough. Each new odd power stretches the match farther out from the center.`,
         body: S`Raise the degree and watch the curve marked $P$ follow the wave. It is a polynomial built from $\sin x$ at the single point $0$. The teal bar on the axis shows how far the two curves agree to within $0.1$.`,
         figure: { widget: 'calculus.taylor', params: { fn: 'sine', n: 1, a: 0, showRadius: false }, controls: ['n'] },
         answer: { kind: 'manipulate', goal: { named: 'reach-pi' }, prompt: S`Raise the degree until the curves agree out to $x = \pi$, about $3.14$.` },
@@ -698,12 +700,15 @@
       {
         type: 'idea', id: 'match',
         title: 'Match the derivatives',
+        say: S`A Taylor polynomial copies a function at one point. It takes the same value and slope there, and then matches higher derivatives up to the degree you choose.`,
         body: S`<p>A Taylor polynomial copies the function at one point. It has the same value there, the same slope, the same bending, and so on up to the degree you choose.</p><p>Each extra derivative you match removes one more kind of mismatch.</p>`,
         figure: { widget: 'calculus.taylor', params: { fn: 'exp', n: 2, a: 0, showRadius: false }, controls: ['n'] }
       },
       {
         type: 'check', id: 'fill-quadratic',
         title: 'Build a quadratic',
+        say: S`Try building one for a function that you know only at zero. Its value there is five, its first derivative is negative two, and its second derivative is six. Which numbers make a quadratic match all three?`,
+        sayWhy: S`Five, negative two, and three. Differentiating x squared twice brings down a factor of two, so the six has to be divided by two.`,
         body: S`A function has $f(0) = 5$, $f'(0) = -2$, and $f''(0) = 6$.`,
         question: 'Fill in the quadratic that matches all three.',
         answer: {
@@ -722,17 +727,19 @@
       {
         type: 'derive', id: 'factorial',
         title: 'Where the factorial comes from',
+        say: S`To match a derivative of any order, you need a formula for each coefficient. On the screen, a raised k in brackets means that you differentiate k times.`,
         body: S`Write $p^{(k)}$ for the $k$-th derivative of $p$: differentiate $k$ times. So $p^{(2)}$ is $p''$.`,
         steps: [
-          { text: S`Write $p(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3 + \cdots$`, why: 'The unknowns are the coefficients.' },
-          { ask: S`Differentiate $x^k$ exactly $k$ times.`, tex: S`\frac{d^k}{dx^k} x^k = k!`, why: S`The factors $k, k-1, \ldots, 1$ come down one at a time.` },
-          { tex: S`p^{(k)}(0) = k!\,c_k`, why: 'Lower powers vanish after differentiating, and higher powers vanish at 0.' },
-          { ask: S`Require $p^{(k)}(0) = f^{(k)}(0)$.`, tex: S`c_k = \frac{f^{(k)}(0)}{k!}`, why: 'Solve for the coefficient.' }
+          { say: S`Start with a general polynomial and treat its coefficients as unknowns.`, text: S`Write $p(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3 + \cdots$`, why: 'The unknowns are the coefficients.' },
+          { say: S`Differentiate x to the k exactly k times. The factors k, then k minus one, and on down to one come out in turn, which gives k factorial.`, ask: S`Differentiate $x^k$ exactly $k$ times.`, tex: S`\frac{d^k}{dx^k} x^k = k!`, why: S`The factors $k, k-1, \ldots, 1$ come down one at a time.` },
+          { say: S`Do the same to the whole polynomial, and then set x to zero. The lower powers have vanished and the higher ones are zero there, so only coefficient number k survives, times k factorial.`, tex: S`p^{(k)}(0) = k!\,c_k`, why: 'Lower powers vanish after differentiating, and higher powers vanish at 0.' },
+          { say: S`Require the polynomial and the function to have the same k-th derivative at zero. Solving gives the coefficient, which is that derivative of f divided by k factorial.`, ask: S`Require $p^{(k)}(0) = f^{(k)}(0)$.`, tex: S`c_k = \frac{f^{(k)}(0)}{k!}`, why: 'Solve for the coefficient.' }
         ]
       },
       {
         type: 'define', id: 'polynomial',
         title: 'Taylor polynomial',
+        say: S`This is the Taylor polynomial of degree n, and the point a where the matching happens is called its center. The function needs derivatives up to order n there. With the center at zero, it is also called a Maclaurin polynomial.`,
         term: 'Taylor polynomial',
         symbol: S`$P_n(x) = \sum_{k=0}^{n} \dfrac{f^{(k)}(a)}{k!}(x-a)^k$`,
         statement: S`$P_n$ matches $f$ and its first $n$ derivatives at the center $a$. With $a = 0$ it is called a Maclaurin polynomial.`,
@@ -741,6 +748,8 @@
       {
         type: 'check', id: 'cosine',
         title: 'Cosine by hand',
+        say: S`Use it on cosine. Build the polynomial of degree four at zero, and estimate the cosine of zero point five, to four decimals.`,
+        sayWhy: S`The estimate is zero point eight seven seven six. You take one, subtract zero point one two five, and add back about zero point zero zero two six. The true cosine agrees to about four places.`,
         question: S`Use $P_4$ for $\cos x$ at $0$ to estimate $\cos 0.5$, to 4 decimals.`,
         answer: {
           kind: 'number', accept: [0.8776], tolerance: 0.0001,
@@ -756,6 +765,8 @@
       {
         type: 'predict', id: 'new-center',
         title: 'Move the center',
+        say: S`You are looking at the quadratic for e to the x, built at zero. Suppose you rebuild it with its center at negative two. Where will the new one be accurate?`,
+        sayWhy: S`Near the new center, because every coefficient is now read off at negative two.`,
         body: S`Here is the quadratic for $e^x$ built at $0$. Now build it at $x = -2$ instead.`,
         question: 'Where will the new quadratic be accurate?',
         figure: { widget: 'calculus.taylor', params: { fn: 'exp', n: 2, a: 0 }, controls: [], readout: false },
@@ -773,6 +784,7 @@
       {
         type: 'define', id: 'remainder',
         title: 'How far off',
+        say: S`To limit how far off such an estimate can be, let M be a ceiling on the size of derivative number n plus one, between a and x. Raise the distance from a to x to the power n plus one, and divide by the factorial of n plus one. The error is at most M times that. This needs f to have n plus one derivatives on an interval that holds both points.`,
         term: 'Lagrange remainder bound',
         symbol: S`$|f(x) - P_n(x)| \le \dfrac{M\,|x-a|^{n+1}}{(n+1)!}$`,
         statement: S`$M$ bounds the size of the next derivative $f^{(n+1)}$ between $a$ and $x$. The bound turns a polynomial into an estimate with a guarantee.`,
@@ -781,6 +793,8 @@
       {
         type: 'check', id: 'use-bound',
         title: 'Put the bound to work',
+        say: S`Take the square root of one plus x, replaced near zero by its tangent line, one plus x over two. For x at zero or above, the second derivative is at most one quarter in size. At x equal to zero point two the line gives one point one. How large can its error be, according to the bound?`,
+        sayWhy: S`At most zero point zero zero five. The degree is one, so you take one quarter times zero point two squared, over two factorial. The actual error is about zero point zero zero four six, safely inside.`,
         body: S`Near $0$, $\sqrt{1+x} \approx P_1(x) = 1 + \tfrac{x}{2}$. For $x \ge 0$ the second derivative of $\sqrt{1+x}$ is at most $\tfrac14$ in size.`,
         question: S`How large can the error of $P_1(0.2) = 1.1$ be, according to the bound?`,
         answer: {
@@ -798,6 +812,8 @@
       {
         type: 'check', id: 'small-angle',
         title: 'The small angle',
+        say: S`Physicists often replace sine theta by theta itself, which is the tangent line at zero. At an angle of zero point five radians, the line already sits a little above the wave. By what percent does theta overshoot sine theta?`,
+        sayWhy: S`About four point three percent. The line leaves out the cubic term first, and that is about zero point zero two. Compare it with a sine of about zero point four seven nine.`,
         body: S`Physicists often replace $\sin\theta$ by $\theta$, the tangent line at $0$. Take $\theta = 0.5$ radians.`,
         figure: { widget: 'calculus.taylor', params: { fn: 'sine', n: 1, a: 0 }, controls: [], readout: false },
         question: S`By what percent does $\theta$ overshoot $\sin\theta$?`,
@@ -808,6 +824,8 @@
       {
         type: 'counterexample', id: 'flat',
         title: 'A flat point',
+        say: S`A Taylor series is a Taylor polynomial that never stops, and you might expect it to equal any function that has every derivative. Consider e to the negative one over x squared, set to zero at the origin, where every derivative turns out to be zero. What does its series at zero give at x equals one?`,
+        sayWhy: S`It gives zero, although the function there is about zero point three seven. The series converges everywhere, but to the wrong function. It equals f only where the remainder shrinks to zero.`,
         claim: 'A function with every derivative is equal to its Taylor series near the center.',
         body: S`A <strong>Taylor series</strong> is a Taylor polynomial that never stops: it has a term for every power. Let $f(x) = e^{-1/x^2}$ with $f(0) = 0$. All its derivatives at $0$ are $0$.`,
         question: S`What does its series at $0$ give at $x = 1$?`,
@@ -816,7 +834,7 @@
           options: [
             { text: S`$0$, which differs from $f(1)$`, correct: true, feedback: S`Every coefficient is zero, while $f(1) = e^{-1} \approx 0.37$.` },
             { text: S`$e^{-1}$`, feedback: S`Every coefficient is $0$, so the series adds only zeros.` },
-            { text: 'The series does not exist', feedback: S`All derivatives exist and equal $0$. The series is $0 + 0x + 0x^2 + \cdots$` }
+            { text: 'The series does not exist', feedback: S`All derivatives exist and equal $0$. The series is $0 + 0x + 0x^2 + \cdots$`, say: S`The series does exist. All the derivatives are zero, so every term is zero.` }
           ]
         },
         reveal: S`The series converges everywhere, to the wrong function. Only the remainder shrinking to zero makes the series equal $f$.`,
@@ -825,6 +843,7 @@
       {
         type: 'limits', id: 'edges',
         title: 'Sanity checks',
+        say: S`At the center the polynomial equals the function, so the error there is zero. A polynomial of degree at most n comes back exactly, and an odd function such as sine keeps only odd powers at zero.`,
         tests: [
           { name: 'At the center', result: S`$P_n(a) = f(a)$, so the error there is zero.` },
           { name: 'Polynomials', result: S`If $f$ has degree at most $n$, then $P_n = f$.` },
@@ -834,6 +853,8 @@
       {
         type: 'check', id: 'relativity',
         title: 'Recover an old formula',
+        say: S`In relativity, a mass m moving at speed v has kinetic energy m c squared times gamma minus one. The factor gamma depends on v compared with the speed of light. Put the steps in order to find what this becomes at slow speeds.`,
+        sayWhy: S`The first term left is one half m v squared, the kinetic energy of ordinary mechanics. The next one stays tiny until v gets close to the speed of light.`,
         body: S`An object of mass $m$ moves at speed $v$, and $c$ is the speed of light. Relativity gives its kinetic energy as $mc^2(\gamma - 1)$, with $\gamma = (1 - v^2/c^2)^{-1/2}$.`,
         question: 'Put the steps in order to find it for slow speeds.',
         answer: {
@@ -855,6 +876,7 @@
       {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
+        say: S`You can build a Taylor polynomial by matching derivatives at a center, and bound its error with the next derivative. You can also explain why a smooth function may still differ from its series.`,
         points: [
           'Build a Taylor polynomial by matching derivatives at a center.',
           'Bound the error with the next derivative.',

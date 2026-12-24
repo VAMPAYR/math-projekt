@@ -2,6 +2,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
+const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
 const { after, before, test } = require('node:test');
@@ -18,12 +19,24 @@ const freePort = () => new Promise(resolve => {
 });
 
 /* A raw request, because an HTTP client would tidy the path first. */
-const ask = (target, host = `127.0.0.1:${port}`) => new Promise((resolve, reject) => {
-  const socket = net.connect(port, '127.0.0.1', () => socket.write(`GET ${target} HTTP/1.1\r\nHost: ${host}\r\nConnection: close\r\n\r\n`));
-  let answer = '';
-  socket.on('data', part => { answer += part; });
+const send = (target, { host = `127.0.0.1:${port}`, range, method = 'GET' } = {}) => new Promise((resolve, reject) => {
+  const socket = net.connect(port, '127.0.0.1', () => socket.write(`${method} ${target} HTTP/1.1\r\nHost: ${host}\r\n${range ? `Range: ${range}\r\n` : ''}Connection: close\r\n\r\n`));
+  const parts = [];
+  socket.on('data', part => parts.push(part));
   socket.on('error', reject);
-  socket.on('close', () => resolve(Number(answer.split(' ')[1])));
+  socket.on('close', () => {
+    const answer = Buffer.concat(parts);
+    const gap = answer.indexOf('\r\n\r\n');
+    const [first, ...lines] = answer.toString('latin1', 0, gap).split('\r\n');
+    const head = Object.fromEntries(lines.map(line => [line.split(':')[0].toLowerCase(), line.slice(line.indexOf(':') + 1).trim()]));
+    resolve({ status: Number(first.split(' ')[1]), head, body: answer.subarray(gap + 4) });
+  });
+});
+const ask = async (target, host) => (await send(target, { host })).status;
+/* 127.0.0.2 is this computer too, but only a server that is open to the network answers there. */
+const isOpen = where => new Promise(resolve => {
+  const socket = net.connect({ port: where, host: '127.0.0.2', timeout: 3000 }, () => { socket.destroy(); resolve(true); });
+  for (const name of ['error', 'timeout']) socket.on(name, () => { socket.destroy(); resolve(false); });
 });
 
 before(async () => {
@@ -40,6 +53,10 @@ test('project files are served', async () => {
   assert.equal(await ask('/'), 200);
   assert.equal(await ask('/js/engine.js'), 200);
   assert.equal(await ask('/index.html', `localhost:${port}`), 200);
+});
+
+test('without --phone, the server is closed to the network', async () => {
+  assert.equal(await isOpen(port), false);
 });
 
 test('a malformed address gets an answer and leaves the server running', async () => {
@@ -59,6 +76,61 @@ test('a page of another site cannot read the project under its own name', async 
   assert.equal(await ask('/index.html', `localhost.attacker.example:${port}`), 403);
 });
 
+/* A film arrives in pieces, because a browser asks for the part that it needs. */
+const sample = '/vendor/katex/katex.min.css';
+const whole = fs.readFileSync(path.join(root, sample));
+const size = whole.length;
+
+test('a piece of a file is exactly the piece that was asked for', async () => {
+  const pieces = { 'bytes=0-': [0, size - 1], 'bytes=0-0': [0, 0], 'bytes=10-19': [10, 19], 'BYTES=10-19': [10, 19], [`bytes=${size - 5}-`]: [size - 5, size - 1], 'bytes=-7': [size - 7, size - 1] };
+  for (const [range, [from, to]] of Object.entries(pieces)) {
+    const { status, head, body } = await send(sample, { range });
+    assert.equal(status, 206, range);
+    assert.equal(head['content-range'], `bytes ${from}-${to}/${size}`, range);
+    assert.equal(Number(head['content-length']), to - from + 1, range);
+    assert.ok(body.equals(whole.subarray(from, to + 1)), `${range}: other bytes`);
+  }
+});
+
+test('a wrong range never reads past the file', async () => {
+  const far = '9'.repeat(400);
+  for (const [range, first] of [[`bytes=0-${size + 1000}`, 0], [`bytes=${size - 3}-${far}`, size - 3], [`bytes=-${far}`, 0]]) {
+    const { status, head, body } = await send(sample, { range });
+    assert.equal(status, 206, range.slice(0, 40));
+    assert.equal(head['content-range'], `bytes ${first}-${size - 1}/${size}`);
+    assert.ok(body.equals(whole.subarray(first)));
+  }
+  for (const range of [`bytes=${size}-`, `bytes=${size + 5}-${size + 9}`, `bytes=${far}-`, 'bytes=-0']) {
+    const { status, head, body } = await send(sample, { range });
+    assert.equal(status, 416, range.slice(0, 40));
+    assert.equal(head['content-range'], `bytes */${size}`);
+    assert.equal(body.length, 0);
+  }
+  for (const range of ['bytes=19-10', 'bytes=-', 'bytes=a-b', 'bytes=-5-9', 'bytes=0-1,4-5', 'bytes=0x0-0x9', 'bytes=1e1-', 'lines=0-1', '0-1']) {
+    const { status, head, body } = await send(sample, { range });
+    assert.equal(status, 200, range);
+    assert.equal(head['content-range'], undefined, range);
+    assert.ok(body.equals(whole), range);
+  }
+  assert.equal(server.exitCode, null);
+});
+
+test('only GET is answered with a piece, and every answer names its length', async () => {
+  const head = await send(sample, { method: 'HEAD', range: 'bytes=0-9' });
+  assert.deepEqual([head.status, Number(head.head['content-length']), head.body.length], [200, size, 0]);
+  const page = await send('/');
+  assert.equal(Number(page.head['content-length']), page.body.length);
+  const start = await send('/', { range: 'bytes=0-99' });
+  assert.equal(start.head['content-range'], `bytes 0-99/${page.body.length}`, 'The page has the same length in pieces, with the courses of this computer');
+  assert.ok(start.body.equals(page.body.subarray(0, 100)));
+});
+
+test('a range opens no door that is closed without one', async () => {
+  const range = 'bytes=0-9';
+  for (const target of ['/.git/HEAD', '/GIT~1/HEAD', '/js%5c..%5c.git%5cHEAD', '/sources', '/..%2f..%2f..%2f..%2f..%2f..%2fWindows%2fwin.ini', '/index.html::$DATA', '/js']) assert.equal((await send(target, { range })).status, 404, target);
+  assert.equal((await send(sample, { range, host: 'attacker.example' })).status, 403);
+});
+
 test('with --phone, the network sees the site and no other file', async () => {
   const other = await freePort();
   const phone = spawn(process.execPath, [path.join(root, 'tools', 'serve.cjs'), '--phone', String(other)], { stdio: ['ignore', 'pipe', 'inherit'] });
@@ -68,9 +140,10 @@ test('with --phone, the network sees the site and no other file', async () => {
   try {
     const said = await new Promise(resolve => { let text = ''; phone.stdout.on('data', part => { text += part; if (text.includes('own progress')) resolve(text); }); });
     assert.doesNotMatch(said, /localhost|127\.0\.0\.1/, 'A second address on this computer would show empty progress');
+    assert.equal(await isOpen(other), true);
     const own = `127.0.0.1:${other}`;
     for (const target of ['/', '/js/engine.js', '/sw.js', '/manifest.webmanifest', '/vendor/katex/katex.min.css']) assert.equal(await status(target, own), 200, target);
-    for (const target of ['/package.json', '/tools/serve.cjs', '/tests/serve.test.cjs', '/node_modules/', '/.git/config', '/js/../README.md']) assert.equal(await status(target, own), 404, target);
+    for (const target of ['/package.json', '/tools/serve.cjs', '/tests/serve.test.cjs', '/node_modules/', '/.git/config', '/js/../README.md', '/films/fonts.py', '/films/scenes/film.py']) assert.equal(await status(target, own), 404, target);
     assert.equal(await status('/', 'evil.example'), 403);
   } finally { phone.kill(); }
 });

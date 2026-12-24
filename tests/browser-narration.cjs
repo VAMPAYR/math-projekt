@@ -45,6 +45,7 @@ function standIn() {
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(standIn);
     const asked = [];
+    if (!recorded) await page.route('**/js/narration_voices.js', route => route.fulfill({ contentType: 'text/javascript', body: 'window.NarrationVoices = [];' }));
     if (recorded) {
       await page.route('**/js/narration_voices.js', route => route.fulfill({ contentType: 'text/javascript', body: `window.NarrationVoices = [{ id: 'test', label: 'Test voice', path: 'audio/test', type: 'wav', lessons: ['${lesson}'] }];` }));
       await page.route('**/audio/test/**', route => {
@@ -74,7 +75,8 @@ function standIn() {
       await settled();
       const first = await page.evaluate(() => said.map(item => item.text).join(' '));
       const title = await page.locator('.lr-title').innerText();
-      assert.ok(first.includes(title.split(/[.?]/)[0].slice(0, 20)), `The title is read: ${first}`);
+      assert.ok(first.startsWith(lines([lesson]).find(line => line.lesson === lesson).text.slice(0, 30)), `The text of the card comes first: ${first}`);
+      assert.ok(!first.includes(title.split(/[.?]/)[0]), 'A title that only names the card is not read');
       assert.doesNotMatch(first, /[\\${}<>]/, 'No formula code is read');
       assert.equal(await page.locator('[data-voice] option').first().innerText(), 'Standard voice');
       if (shots) await page.screenshot({ path: `${shots}/listen-desktop.png` });
@@ -113,7 +115,10 @@ function standIn() {
       await listen.click();
       await pause(400);
       await settled();
+      /* A card can be a single clip, so the second one may come from the next card. */
+      for (let i = 1; asked.length < 2 && i < 6; i++) { await page.evaluate(n => LessonRunner.goTo(n), i); await pause(400); await settled(); }
       assert.ok(asked.length >= 2, 'Clips were requested');
+      await page.evaluate(() => LessonRunner.goTo(0));
       for (const file of asked) assert.ok(known.has(file.split('/').pop().replace('.wav', '')), `${file} is on the list of recordable lines`);
       const spoken = await page.evaluate(() => said.map(item => item.text));
       assert.ok(spoken.length >= 1 && known.get(asked[1].split('/').pop().replace('.wav', '')).startsWith(spoken[0].slice(0, 30)), 'The device reads the missing line');

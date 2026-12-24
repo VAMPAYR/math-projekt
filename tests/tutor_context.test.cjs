@@ -156,16 +156,16 @@ const { TutorVoice } = load({}, ['context', 'providers', 'voice']);
 
 const SPOKEN = [
   [R`\frac{1}{2}mv^2`, 'one half m v squared'],
-  [R`\frac{3}{4}`, '3 quarters'],
+  [R`\frac{3}{4}`, 'three quarters'],
   [R`2\frac{1}{2}`, '2 and one half'],
-  [R`\frac{a+b}{c}`, 'the fraction a plus b, over c, end fraction'],
-  [R`x^3 - x^{n+1}`, 'x cubed minus x to the power n plus 1, end power'],
-  [R`x^10`, 'x to the power 1 0'],
-  [R`x^{10}`, 'x to the power 10'],
+  [R`\frac{a+b}{c}`, 'a plus b, all over c'],
+  [R`x^3 - x^{n+1}`, 'x cubed minus x to the n plus 1'],
+  [R`x^10`, 'x to the first times 0'],
+  [R`x^{10}`, 'x to the tenth'],
   [R`(x+1)^2`, 'the quantity x plus 1, squared'],
   [R`(-3)^2`, 'the quantity negative 3, squared'],
   [R`\sqrt{2}`, 'the square root of 2'],
-  [R`\sqrt[3]{x+1}`, 'the cube root of x plus 1, end root'],
+  [R`\sqrt[3]{x+1}`, 'the cube root of x plus 1'],
   [R`\int_0^1 x^2\,dx`, 'the integral from 0 to 1 of x squared, d x'],
   [R`\sum_{i=1}^{n} i`, 'the sum from i equals 1 to n of i'],
   [R`\lim_{x \to 0} f(x)`, 'the limit as x approaches 0 of f of x'],
@@ -177,26 +177,26 @@ const SPOKEN = [
   [R`f'(x)`, 'f prime of x'],
   [R`f^{-1}(x)`, 'f inverse of x'],
   [R`A^T A^{-1}`, 'A transpose A inverse'],
-  [R`\sin^2\theta`, 'sine squared of theta'],
+  [R`\sin^2\theta`, 'sine squared theta'],
   [R`\Delta x \, \Delta p \ge \frac{\hbar}{2}`, 'delta x delta p is greater than or equal to h bar over 2'],
   [R`\Omega_\varepsilon`, 'capital omega sub epsilon'],
   [R`90^\circ`, '90 degrees'],
   [R`|x| < 2`, 'the absolute value of x is less than 2'],
   [R`P(A|B)`, 'the probability of A given B'],
   [R`P(x) = x^2`, 'P of x equals x squared'],
-  [R`P(X > 2)`, 'the probability of X is greater than 2'],
+  [R`P(X > 2)`, 'the probability that X is greater than 2'],
   [R`(A \cup B)^c`, 'the quantity A union B, complement'],
   [R`\nabla \cdot \mathbf{E}`, 'del dot E'],
   [R`\langle \phi | \psi \rangle`, 'bra phi, ket psi'],
-  [R`{\rm kg}`, 'k g'],
-  [R`x \in [0,1)`, 'x is in the interval from 0 to 1'],
+  [R`{\rm kg}`, 'kilograms'],
+  [R`x \in [0,1)`, 'x is in the interval from 0 up to, but not including, 1'],
   [R`\mathbf{a}\cdot\mathbf{b}`, 'a dot b'],
   [R`3 \cdot 4`, '3 times 4'],
   [R`\binom{n}{k}`, 'n choose k'],
   [R`1{,}000`, '1000'],
   [R`\$40`, '40 dollars'],
-  [R`5\text{ m/s}`, '5 m per s'],
-  [R`\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}`, 'a 2 by 2 matrix. Row 1: 1, 2. Row 2: 3, 4. End matrix']
+  [R`5\text{ m/s}`, '5 meters per second'],
+  [R`\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}`, 'the matrix with rows 1, 2; and 3, 4']
 ];
 
 test('TeX is read the way a teacher says it', () => {
@@ -230,7 +230,7 @@ test('broken TeX never throws', () => {
 
 test('a whole reply becomes plain sentences in short pieces', () => {
   const spoken = TutorVoice.toSpeech('## Plan\n\n**Good.** Take $f(x) = x^2$.\n\n- First, find `f`\n- Then [check](http://a.example) it\n\n```js\nlet x;\n```\nDone');
-  assert.equal(spoken, 'Plan. Good. Take f of x equals x squared. First, find f. Then check it. There is a block of code on the screen. Done');
+  assert.equal(spoken, 'Plan. Good. Take f of x equal to x squared. First, find f. Then check it. There is a block of code on the screen. Done');
   const pieces = plain(TutorVoice.speechChunks(`${'word '.repeat(120)}. Short one. Another.`));
   assert.ok(pieces.length > 2);
   assert.ok(pieces.every(piece => piece.length <= 220));

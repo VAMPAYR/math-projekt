@@ -110,7 +110,7 @@
     return `<p>${all ? 'Every lesson is saved on this device.' : 'Lessons that you have opened are saved. You can save all of them, which takes about 15 MB.'}</p>
       ${note ? `<p role="alert">${note}</p>` : ''}
       <button type="button" class="btn${all || prompt ? '' : ' btn-primary'}" data-app="save">${all ? 'Check for changes' : 'Save all lessons'}</button>
-      <p class="app-note">The tutor always needs a connection.</p>`;
+      <p class="app-note">The tutor, the films, and the recorded voice always need a connection.</p>`;
   }
 
   function draw(note) {
