@@ -165,20 +165,69 @@ const ProblemEngine = (() => {
   const escAttr = value => String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   /* ---- Option order ----
-     Learners must not be able to answer by position. The order comes from the
-     topic key and the question, so it is the same on every visit. Grading,
-     wrongExplanations, telemetry, and stored review items keep the authored index. */
+     Learners must not be able to answer by position, and a problem that comes
+     back must be read again. So the options change places each time a page draws
+     the problem. The order on the page is kept, because the feedback names its
+     letters. Grading, wrongExplanations, telemetry, and stored review items use
+     the authored index. */
+  const drawn = new Map();
   function namesLetters(prob) {
     const text = JSON.stringify([prob.explanation, prob.correctExplanation, prob.incorrectExplanation, prob.wrongExplanations, prob.hint, prob.solution]) || '';
     return /\b(?:[Oo]ptions?|[Cc]hoices?|[Aa]nswers?)\s+\(?[A-F]\b|(?:^|[\s"])\([A-F]\)/.test(text.replace(/\$[^$]*\$/g, ' '));
   }
 
-  function optionOrder(prob, moduleId, topicId) {
+  const problemKey = (prob, moduleId, topicId) => `${moduleId}::${topicId}:${(prob && (prob.question || prob.scenario)) || ''}`;
+
+  /* ============================================================
+     CHANGING NUMBERS
+     js/modules/vary_*.js lists rows of numbers for a problem, with @a, @b in its texts. Each time a page draws the
+     problem, another row takes its place, so a remembered answer does not help. The rows are fixed: a test checks
+     every answer, and a voice can be recorded for each one. docs/changing-numbers.md explains the form.
+     ============================================================ */
+  const varied = new WeakMap();
+  const withRow = (text, row) => String(text).replace(/@([a-zA-Z])/g, (mark, name) => (name in row ? row[name] : mark));
+  const numbersOf = row => Object.fromEntries(Object.entries(row).map(([name, value]) => [name, Number(value)]));
+
+  function drawNumbers(prob, moduleId, topicId) {
+    if (!prob) return prob;
+    let state = varied.get(prob);
+    if (!state) {
+      const list = (root.MathNumbers || {})[`${moduleId}::${topicId}`] || [];
+      state = { from: list.find(entry => withRow(entry.question, entry.rows[0]) === prob.question), at: -1 };
+      varied.set(prob, state);
+    }
+    const { from, at } = state;
+    if (!from) return prob;
+    const others = from.rows.map((_, i) => i).filter(i => i !== at);
+    state.at = others[Math.floor(Math.random() * others.length)];
+    const row = from.rows[state.at];
+    const values = numbersOf(row);
+    ['question', 'hint', 'explanation'].forEach(field => { if (from[field]) prob[field] = withRow(from[field], row); });
+    prob.accept = [values.x];
+    prob.slips = (from.slips || []).map(([value, text]) => [value(values), withRow(text, row)]);
+    return prob;
+  }
+
+  /* What a teacher says to a typical wrong answer: slips = [[wrong value, words], ...]. Rounded answers count too. */
+  function typical(prob, typed) {
+    const value = prob && prob.slips ? parseNumericAnswer(typed) : null;
+    const found = value === null ? null : prob.slips.find(([wrong]) => Math.abs(value - wrong) <= 0.006 * Math.max(1, Math.abs(wrong)));
+    return found ? found[1] : '';
+  }
+
+  /* The order for a page that is about to be drawn. */
+  function drawOptions(prob, moduleId, topicId) {
     const options = (prob && prob.options) || [];
     const library = root.LessonLibrary;
-    if (!library || typeof library.displayOrder !== 'function' || namesLetters(prob)) return options.map((_, i) => i);
-    return library.displayOrder(options.length, `${moduleId}::${topicId}:${prob.question || prob.scenario || ''}`, options);
+    const key = problemKey(prob, moduleId, topicId);
+    const order = !library || typeof library.displayOrder !== 'function' || namesLetters(prob) ? options.map((_, i) => i)
+      : library.displayOrder(options.length, `${key}::${library.newVisit()}`, options);
+    drawn.set(key, order);
+    return order;
   }
+
+  /* The order on the page. */
+  const optionOrder = (prob, moduleId, topicId) => drawn.get(problemKey(prob, moduleId, topicId)) || drawOptions(prob, moduleId, topicId);
 
   /* The letter a learner sees beside an authored option. */
   const optionLetter = (prob, index, moduleId, topicId) => letter(optionOrder(prob, moduleId, topicId).indexOf(index));
@@ -353,6 +402,7 @@ const ProblemEngine = (() => {
 
     problems.forEach((prob, idx) => {
       const frId = `fr-${topicId}-${idx}`;
+      drawNumbers(prob, moduleId, topicId);
       markCardShown(frId);
       const call = `ProblemEngine.checkFreeResponse('${frId}',${idx},'${topicId}','${moduleId}')`;
       const hint = hintBlock(frId, prob.hint, `ProblemEngine.showFRHint('${frId}')`);
@@ -416,7 +466,7 @@ const ProblemEngine = (() => {
       report(frId, { correct: true, final: true, xp: result.xpGained, target: input, say: prob.explanation });
     } else {
       // The typed answer stays in the field, so one sign can be fixed without retyping.
-      const message = slip(userAnswer, prob.accept, prob.type, prob.tolerance) || prob.wrongHint
+      const message = typical(prob, userAnswer) || slip(userAnswer, prob.accept, prob.type, prob.tolerance) || prob.wrongHint
         || (prob.hint && !hintUsed ? 'Check each step once more. The hint may help.' : 'Check each step once more, then change your answer.');
       input.classList.add('incorrect');
       byId(`${frId}-incorrect`).classList.add('show');
@@ -1453,7 +1503,7 @@ const ProblemEngine = (() => {
           <div class="exercise-question">${prob.scenario}</div>
           <div class="ss-question">${STRATEGY_ASK}</div>
           <div class="exercise-options ss-options" role="group" aria-label="Methods">${optionButtons({
-            texts: prob.options, order: optionOrder(prob, moduleId, topicId),
+            texts: prob.options, order: drawOptions(prob, moduleId, topicId),
             attrs: i => `id="${ssId}-opt-${i}" onclick="ProblemEngine.selectStrategy('${ssId}',${i},${idx},'${topicId}','${moduleId}')"`
           })}
           </div>
@@ -1541,6 +1591,9 @@ const ProblemEngine = (() => {
     resetStepBuilder,
     matchSelect,
     checkAnswer,
+    drawNumbers,
+    typical,
+    drawOptions,
     optionOrder,
     optionLetter,
     /* Card pieces for the views that engine.js and speed_drill.js draw. */
@@ -1916,6 +1969,7 @@ const PracticeStage = (() => {
     view.sheet.hidden = false;
     view.sheet.scrollTop = 0;
     view.foot.dataset.tone = right ? 'right' : 'retry';
+    if (!right && !quiet && root.LessonNarration) root.LessonNarration.offerHelp(view.sheet.querySelector('.lr-say'), [{ html: spoken(say) }]);
     const height = view.sheet.offsetHeight;
     view.el.style.setProperty('--pr-sheet', `${height}px`);
     if (quiet) return;
@@ -1929,6 +1983,7 @@ const PracticeStage = (() => {
 
   function closeSheet() {
     if (!view || view.sheet.hidden) return;
+    if (root.LessonNarration) root.LessonNarration.endHelp();
     view.sheet.hidden = true;
     view.sheet.innerHTML = '';
     delete view.foot.dataset.tone;
@@ -1942,6 +1997,14 @@ const PracticeStage = (() => {
     copy.querySelectorAll('.katex').forEach(math => { const source = math.querySelector('annotation'); math.replaceWith(source ? `$${source.textContent}$` : math.textContent); });
     copy.querySelectorAll('button').forEach(button => button.remove());
     return copy.innerHTML.replace(/<\/h4>/, '. </h4>');
+  }
+
+  /* Help for the ear: no heading, and the answer itself in place of its letter. */
+  function spoken(say) {
+    const copy = say.cloneNode(true);
+    copy.querySelectorAll('h4').forEach(title => title.remove());
+    copy.querySelectorAll('strong').forEach(strong => { if (/^(?:Answer|Better fit): [A-F]\.$/.test(strong.textContent.trim())) strong.replaceWith(copy.querySelector('.pr-option') ? 'The answer is: ' : ''); });
+    return plain(copy);
   }
 
   /* Keeps the part of the card that matters above the tray. */

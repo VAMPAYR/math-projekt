@@ -34,6 +34,7 @@ Several agents may share one checkout. Split the work by file, and give each fil
 |---|---|---|
 | Lessons for one course | `js/lessons/<module-id>.js` | `js/lesson_library.js` (`authored` list) |
 | Practice for one course | The `deepen_*.js` file of the course | None |
+| Changing numbers for one course | `js/modules/vary_<course>.js` ([changing-numbers.md](changing-numbers.md)) | `index.html` for a new file |
 | New topics or a new course | Your `new_*.js` or `m_*.js` file | `index.html`, `js/engine.js`, `js/ui/iso_art.js`, `tests/curriculum_completeness.test.cjs` |
 | Figures for one subject | One file in `js/widgets/` or `js/labs/`, and its test | `docs/widget-catalog.md`, and `index.html` for a new file |
 | Tutor | `js/tutor/` | `index.html` |

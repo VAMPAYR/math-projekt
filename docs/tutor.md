@@ -114,6 +114,12 @@ The **Listen** button in a lesson reads each card aloud and marks the part that 
 
 Some cards show a [film](films.md). It uses the same voice and the same speed, whether Listen is on or off, and it has its own button to turn the voice off. The card and the film never speak at the same time: a film that starts silences the card, and Listen stops the film.
 
+### Help after a wrong answer
+
+The feedback to a wrong answer has a **Hear this** button, in lessons and in practice. It reads the feedback once, while the rest of the page stays silent. **After every mistake** starts it without a tap. The offer does not appear while Listen is on, because Listen reads the feedback anyway, and it never appears after a right answer.
+
+The words come from the feedback of the chosen option, the `slips` of a typed problem ([changing-numbers.md](changing-numbers.md)), or the general advice. Good help names the slip and points to the next step. It leaves the answer out.
+
 ### Writing a script
 
 Text on a card is written for the eye. Read aloud, it sounds clipped and repeats itself. A lesson that gets a recorded voice therefore carries a script:

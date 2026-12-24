@@ -9,7 +9,7 @@ const words = parts => plain(parts).map(part => narration.words(part.html));
 
 test('a card without a script is read for a listener: the situation, the question, and short options in words', () => {
   const card = { type: 'check', title: 'A line', body: '<p>It has slope $m$.</p><ul><li>One</li><li>Two</li></ul>', question: 'What is $m$?', answer: { kind: 'choice', options: [{ text: 'Half' }, { text: 'None' }] } };
-  assert.deepEqual(words(narration.cardParts(card, { order: [1, 0] })), ['It has slope m. One. Two.', 'What is m?', 'A: None.', 'B: Half.'], 'The title is a label for the eye');
+  assert.deepEqual(words(narration.cardParts(card, { order: [1, 0] })), ['It has slope m. One. Two.', 'What is m?', 'None.', 'Half.'], 'The title is a label for the eye, and the letters change from visit to visit');
   assert.deepEqual(plain(narration.cardParts(card, { order: [1, 0] })).map(part => part.at), ['.lr-body', '.lr-question', '.lr-opt:nth-child(1)', '.lr-opt:nth-child(2)']);
   const formulas = { ...card, answer: { kind: 'choice', options: [{ text: '$\\frac{1}{2}$' }, { text: 'None' }] } };
   assert.deepEqual(words(narration.cardParts(formulas)), ['It has slope m. One. Two.', 'What is m?'], 'Formulas are compared by eye');

@@ -1685,12 +1685,13 @@ const MathEngine = (() => {
   /* choose(i) gives the inline call for authored option i; submit is the call for a typed answer. */
   function studyCard({ id, className = '', kind, index, moduleId, topicId, prob, label, choose, submit, sure = true, hint = null, solved = '' }) {
     const ui = ProblemEngine.ui;
+    if (kind === 'free' && !solved) { ProblemEngine.drawNumbers(prob, moduleId, topicId); hint = hint && prob.hint; }
     const help = ui.hintBlock(id, solved ? null : hint, `MathEngine.showHint('${id}')`);
     const ask = kind === 'qc' ? ui.quantities(prob)
       : `<div class="exercise-question">${prob.scenario || prob.question || ''}</div>${prob.setup ? `<div class="problem-setup">${prob.setup}</div>` : ''}${kind === 'strategy' ? `<div class="ss-question">${ui.STRATEGY_ASK}</div>` : ''}`;
     const answer = kind === 'free' ? ui.answerField({ id, prob, onEnter: submit, disabled: !!solved })
       : `<div class="exercise-options" id="${id}-options" role="group" aria-label="Answer choices">${ui.optionButtons({
-        texts: kind === 'qc' ? ui.QC_CHOICES : prob.options || [], order: kind === 'qc' ? null : ProblemEngine.optionOrder(prob, moduleId, topicId),
+        texts: kind === 'qc' ? ui.QC_CHOICES : prob.options || [], order: kind === 'qc' ? null : ProblemEngine.drawOptions(prob, moduleId, topicId),
         attrs: i => `id="${id}-opt-${i}" onclick="${choose(i)}"`, disabled: !!solved
       })}</div>`;
     markEngineCardShown(id);
@@ -1717,7 +1718,7 @@ const MathEngine = (() => {
     }
     let say = why;
     if (!correct) {
-      const slip = kind === 'free' ? '' : prob.wrongExplanations?.[selected] || '';
+      const slip = kind === 'free' ? ProblemEngine.typical(prob, document.getElementById(`${id}-input`)?.value) : prob.wrongExplanations?.[selected] || '';
       const answer = kind === 'free' ? ui.acceptedText(prob.accept) : kind === 'qc' ? ui.letter(answerIdx) : ProblemEngine.optionLetter(prob, answerIdx, moduleId, topicId);
       say = `${slip ? `<p>${slip}</p>` : ''}<p><strong>${kind === 'strategy' ? 'Better fit' : 'Answer'}: ${answer}.</strong> ${why}</p>`;
     }
@@ -3163,7 +3164,7 @@ const MathEngine = (() => {
       return `${ui.cardOpen(exId, '', { field: 'exercises', index: idx, moduleId, topicId, difficulty: ex.difficulty, label: `Problem ${idx + 1}` })}
           <div class="exercise-question">${ex.question}</div>
           <div class="exercise-options" id="${exId}-options" role="group" aria-label="Answer choices">${ui.optionButtons({
-            texts: ex.options, order: ProblemEngine.optionOrder(ex, moduleId, topicId),
+            texts: ex.options, order: ProblemEngine.drawOptions(ex, moduleId, topicId),
             attrs: i => `data-exercise="${exId}" onclick="MathEngine.checkAnswer(this, ${i}, ${ex.correctIndex}, '${exId}')"`
           })}
           </div>
@@ -3292,7 +3293,7 @@ const MathEngine = (() => {
       // A daily miss can be tried again, so its message leaves the answer out.
       if (isDaily) ui.markOption(btn, 'miss');
       const slip = exercise.wrongExplanations?.[selectedIdx] || exercise.incorrectExplanation || (isDaily ? 'That choice does not fit. Work the problem once more before you choose again.' : '');
-      const answer = isDaily ? '' : `<p><strong>Answer: ${ProblemEngine.optionLetter(exercise, correctIdx, moduleId, topicId)}.</strong> ${slip ? exercise.options[correctIdx] : buildCorrectFeedbackHtml(exercise)}</p>`;
+      const answer = isDaily ? '' : `<p><strong>Answer: ${ProblemEngine.optionLetter(exercise, correctIdx, moduleId, topicId)}.</strong> ${slip ? `<span class="pr-option">${exercise.options[correctIdx]}</span>` : buildCorrectFeedbackHtml(exercise)}</p>`;
       ui.fill(`${exId}-incorrect-text`, `${slip ? `<p>${slip}</p>` : ''}${answer}`);
       document.getElementById(`${exId}-incorrect`).classList.add('show');
       GameState.recordWrongAnswer();

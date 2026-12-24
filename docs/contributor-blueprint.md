@@ -81,6 +81,7 @@ Each recipe ends with the commands that check it. Paths in angle brackets are yo
 1. To correct an item, find its text in `js/modules/` and edit it in place.
 2. To add items to a topic, open the `deepen_*.js` file of its course and append to the lists there. Only the first `DeepenContent.add` call for a topic takes effect, so do not write a second one. For a topic from a `new_*.js` or `m_*.js` file, append to the lists in that file.
 3. Follow the item formats in [CONTRIBUTING.md](../CONTRIBUTING.md#practice-item-formats).
+4. To give a typed problem new numbers on every visit, follow [changing-numbers.md](changing-numbers.md).
 
 ```bash
 node tools/check_content.cjs <module-id>

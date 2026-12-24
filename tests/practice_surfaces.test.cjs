@@ -51,13 +51,14 @@ function strategyModule(count = 12) {
   return [{ id: 'mod', topics: [{ id: 'topic', strategySelect }] }];
 }
 
-test('options show in a stable shuffled order while every button keeps its authored index', () => {
+test('options change places each time a page draws them, while every button keeps its authored index', () => {
   const modules = strategyModule();
   const { get } = load([LIBRARY, PROBLEMS], modules);
   const engine = get('ProblemEngine');
   const problems = modules[0].topics[0].strategySelect;
+  const before = engine.renderStrategySelect(problems, 'mod', 'topic');
   const html = engine.renderStrategySelect(problems, 'mod', 'topic');
-  assert.equal(engine.renderStrategySelect(problems, 'mod', 'topic'), html, 'the same page shows the same order');
+  assert.notEqual(html, before, 'a second visit shows a new order');
   const buttons = readButtons(html);
   assert.equal(buttons.length, problems.length * 4);
   const places = new Set();
@@ -94,19 +95,23 @@ test('a shuffled choice is graded, explained, and stored by its authored index',
   assert.equal(calls.correct, 1);
 });
 
-test('the seed separates topics, and items that name a letter or a position keep the authored order', () => {
+test('the right option visits every place, and items that name a letter or a position keep the authored order', () => {
   const { get } = load([LIBRARY, PROBLEMS]);
   const engine = get('ProblemEngine');
   const options = ['red', 'green', 'blue', 'grey'];
   const item = extra => ({ question: 'Which color?', options, correctIndex: 0, ...extra });
-  const order = (problem, topic = 'topic', module = 'mod') => [...engine.optionOrder(problem, module, topic)];
-  const orders = new Set(Array.from({ length: 12 }, (_, i) => order(item(), `topic-${i}`).join('')));
-  assert.ok(orders.size > 3, 'the same question in another topic has its own order');
-  assert.notEqual(order(item(), 'limits', 'calculus-1').join(''), order(item(), 'limits', 'calculus1').join(''), 'duplicate topic ids stay separate');
+  const order = problem => [...engine.drawOptions(problem, 'mod', 'topic')];
+  const places = [0, 0, 0, 0];
+  for (let i = 0; i < 400; i++) places[order(item()).indexOf(0)]++;
+  places.forEach(n => assert.ok(n > 50 && n < 150, `the right option lands evenly: ${places}`));
+  const shown = order(item());
+  assert.deepEqual([...engine.optionOrder(item(), 'mod', 'topic')], shown, 'the feedback uses the order on the page');
+  engine.drawOptions(item(), 'other', 'topic');
+  assert.deepEqual([...engine.optionOrder(item(), 'mod', 'topic')], shown, 'topics with the same name stay separate');
   const fixed = [0, 1, 2, 3];
   assert.deepEqual(order(item({ explanation: 'Option C has the wrong hue.' })), fixed);
-  assert.deepEqual(order(item({ options: ['1', '2', 'All of the above', 'None of the above'] })), fixed);
-  assert.deepEqual(order(item({ options: ['2', '4', '6', '8'] })), fixed, 'numbers in order stay in order');
+  assert.deepEqual(order(item({ options: ['1', '2', 'All of the above', 'None of the above'] })).slice(2), [2, 3], 'options about the others stay at the end');
+  assert.ok(['0123', '3210'].includes(order(item({ options: ['2', '4', '6', '8'] })).join('')), 'sorted numbers stay sorted');
 });
 
 test('quantitative comparison keeps its four fixed choices', () => {
@@ -118,7 +123,7 @@ test('quantitative comparison keeps its four fixed choices', () => {
   buttons.forEach((button, i) => { assert.equal(button.index, i % 4); assert.equal(button.text, engine.ui.QC_CHOICES[i % 4]); });
 });
 
-test('no topic in the curriculum shows its correct options in one fixed place', () => {
+test('no choice problem in the curriculum shows its right option in the same place on every visit', () => {
   const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const scripts = [...page.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => match[1].split('?')[0]).filter(src => src.startsWith('js/modules/'));
   const { context, get } = load([LIBRARY, PROBLEMS, ...scripts]);
@@ -126,14 +131,22 @@ test('no topic in the curriculum shows its correct options in one fixed place', 
   const stuck = [];
   let checked = 0;
   context.MATH_MODULES.forEach(module => module.topics.forEach(topic => {
-    const items = (topic.exercises || []).filter(item => Array.isArray(item.options) && item.options.length > 2);
-    if (items.length < 6) return;
-    checked++;
-    items.forEach(item => assert.deepEqual([...engine.optionOrder(item, module.id, topic.id)].sort(), Array.from(item.options, (_, i) => i), `${topic.id} shows every option once`));
-    if (new Set(items.map(item => engine.optionLetter(item, item.correctIndex, module.id, topic.id))).size === 1) stuck.push(`${module.id}/${topic.id}`);
+    [...(topic.exercises || []), ...(topic.strategySelect || [])].filter(item => Array.isArray(item.options) && item.options.length > 1).forEach(item => {
+      checked++;
+      const all = Array.from(item.options, (_, i) => i);
+      const places = new Set();
+      for (let visit = 0; visit < 60; visit++) {
+        const order = [...engine.drawOptions(item, module.id, topic.id)];
+        if (!visit) assert.deepEqual([...order].sort(), all, `${topic.id} shows every option once`);
+        places.add(order.indexOf(item.correctIndex));
+        if (places.size > 1) return;
+      }
+      stuck.push(`${module.id}/${topic.id}: ${item.options[item.correctIndex]}`);
+    });
   }));
-  assert.ok(checked > 50, `checked ${checked} topics`);
-  assert.deepEqual(stuck, []);
+  assert.ok(checked > 1500, `checked ${checked} problems`);
+  /* "Both" and "None of the above" close their list, so only such an answer may stay in its place. */
+  assert.deepEqual(stuck.filter(line => !/: \W*(?:both|neither|none|all of|any of)\b/i.test(line)), []);
 });
 
 test('practice sets use every problem once and mix the item types', () => {

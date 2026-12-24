@@ -6,7 +6,6 @@
 
   const KEY = 'math_projekt_narration';
   const RATES = [0.75, 1, 1.25, 1.5];
-  const LETTERS = 'ABCDEFGH';
   const doc = root.document;
   const library = () => root.LessonLibrary;
   const kit = () => root.TutorVoice;
@@ -65,7 +64,8 @@
       add(card.question, card.title ? '.lr-question' : '.lr-title');
       if (card.answer.kind === 'manipulate' && !text && !card.question) add(card.answer.prompt, '.lr-goal');
       const options = list(card.answer.options);
-      if (options.length && readable(options)) (order || options.map((_, i) => i)).forEach((i, k) => { if (options[i]) add(`${LETTERS[k]}: ${options[i].text}`, `.lr-opt:nth-child(${k + 1})`); });
+      /* The letters stay silent, because the order changes from visit to visit and a recorded line has to fit every order. */
+      if (options.length && readable(options)) (order || options.map((_, i) => i)).forEach((i, k) => { if (options[i]) parts.push({ html: ended(options[i].text), at: `.lr-opt:nth-child(${k + 1})`, seen: true }); });
     }
     return parts.filter(part => part.html);
   }
@@ -81,9 +81,8 @@
   function lessonLines(moduleId, topicId, spec) {
     const lines = new Map();
     const add = parts => parts.forEach(part => { const text = words(part.html); if (text) lines.set(clipName(text), text); });
-    root.LessonRunner.core.keyed(spec.cards).forEach(({ card, key }) => {
-      const order = card.answer && card.answer.options ? root.LessonRunner.core.optionOrder(card, `${moduleId}::${topicId}::${key}`) : null;
-      add(cardParts(card, { order, steps: Infinity, open: true }));
+    spec.cards.forEach(card => {
+      add(cardParts(card, { steps: Infinity, open: true }));
       if (card.claim) add(cardParts(card, {}));
       add(revealParts(card));
       const told = card.film && root.LessonFilms && root.LessonFilms[card.film];
@@ -112,7 +111,7 @@
     if (settings) return settings;
     let saved = {};
     try { saved = JSON.parse(root.localStorage.getItem(KEY)) || {}; } catch (error) { /* a private window, or a damaged record */ }
-    settings = { voice: typeof saved.voice === 'string' ? saved.voice.slice(0, 300) : '', rate: RATES.includes(saved.rate) ? saved.rate : 1 };
+    settings = { voice: typeof saved.voice === 'string' ? saved.voice.slice(0, 300) : '', rate: RATES.includes(saved.rate) ? saved.rate : 1, help: saved.help === true };
     return settings;
   }
   function set(name, value) {
@@ -166,22 +165,23 @@
   }
 
   /* TutorVoice owns the loudspeaker, so a spoken tutor reply and the narration never overlap.
-     The device reads a line whose recording is missing. Feedback without a planned recording stays on the screen, because a second voice in between sounds odd. */
-  const clips = (voice, lesson) => ({
+     The device reads a line whose recording is missing. Options and feedback without a recording stay on the screen, because a second voice in between sounds odd.
+     A learner who asks for help aloud (`need`: 'must') always hears it. */
+  const clips = (voice, lesson, need) => ({
     available: () => true,
     async speak({ text, rate, lang, signal }) {
-      if (!SHARED.includes(text) && !planned(lesson, clipName(text))) return;
+      if (need !== 'must' && !SHARED.includes(text) && !planned(lesson, clipName(text))) return;
       const url = `${voice.path}/${SHARED.includes(text) ? 'shared' : lesson.replace('::', '/')}/${clipName(text)}.${voice.type || 'mp3'}`;
-      if (await playClip(url, rate, signal) || signal.aborted) return;
+      if (await playClip(url, rate, signal) || signal.aborted || need === 'may') return;
       if (device()) await device().speak({ text, rate, lang, signal });
     }
   });
 
-  function speak(text, lesson) {
+  function speak(text, lesson, need) {
     const pick = chosen(lesson);
     const options = { rate: read().rate, lang: language() };
     if (pick.kind === 'service') return root.Tutor.speakAs(pick.id, text, options);
-    if (pick.kind === 'recorded') return kit().speak(text, { ...options, adapter: clips(pick.voice, lesson) });
+    if (pick.kind === 'recorded') return kit().speak(text, { ...options, adapter: clips(pick.voice, lesson, need) });
     return kit().speak(text, { ...options, adapter: 'browser', voice: pick.id });
   }
 
@@ -225,7 +225,7 @@
       mark(el);
       if (el && el.scrollIntoView && parts.length > 1 && part !== parts[0]) el.scrollIntoView({ block: 'nearest' });
       let finished = false;
-      try { finished = await speak(text, place.lesson); } catch (error) { if (mine === turn) { mark(null); say(error.message); } return; }
+      try { finished = await speak(text, place.lesson, part.seen ? 'may' : ''); } catch (error) { if (mine === turn) { mark(null); say(error.message); } return; }
       if (mine !== turn) return;
       if (!finished) break;
     }
@@ -245,6 +245,57 @@
     const mine = ++turn;
     const finished = await speak(source(html), place ? place.lesson : '');
     return mine === turn && finished !== false;
+  }
+
+  /* ============================================================
+     HELP AFTER A WRONG ANSWER
+     The card can stay silent while the help is spoken, the way a teacher steps in after a mistake.
+     ============================================================ */
+  const SPEAKER = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4.5 4.5 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></svg>';
+  let help = null; /* { button } while help is spoken */
+
+  function endHelp() {
+    if (!help) return;
+    const { button } = help;
+    help = null;
+    stop();
+    button.classList.remove('is-on');
+    button.lastElementChild.textContent = 'Hear this';
+  }
+
+  async function giveHelp(button, parts, lesson) {
+    endHelp();
+    hush();
+    const mine = help = { button };
+    button.classList.add('is-on');
+    button.lastElementChild.textContent = 'Stop';
+    for (const part of parts) {
+      const text = part.html && words(part.html) && source(part.html);
+      if (!text) continue;
+      const finished = await speak(text, lesson, 'must').catch(() => false);
+      if (help !== mine) return;
+      if (finished === false) break;
+    }
+    endHelp();
+  }
+
+  /** Puts "Hear this" under the feedback to a wrong answer. With "After every mistake" the voice starts by itself.
+      While Listen is on, the whole lesson is read, so the offer is not needed. */
+  function offerHelp(host, parts, lesson = '') {
+    if (!host || (on && place) || !available(lesson) || !parts.some(part => words(part.html))) return;
+    const box = doc.createElement('div');
+    box.className = 'lr-help';
+    box.innerHTML = `<button type="button" class="lr-hear">${SPEAKER}<span>Hear this</span></button>
+      <label class="lr-hear-all"><input type="checkbox"${read().help ? ' checked' : ''}><span>After every mistake</span></label>`;
+    host.append(box);
+    const button = box.querySelector('button');
+    button.addEventListener('click', () => (help && help.button === button ? endHelp() : giveHelp(button, parts, lesson)));
+    box.querySelector('input').addEventListener('change', event => {
+      set('help', event.target.checked);
+      if (event.target.checked && !help) giveHelp(button, parts, lesson);
+    });
+    /* The sound for a wrong answer ends first. */
+    if (read().help) root.setTimeout(() => { if (button.isConnected && !help) giveHelp(button, parts, lesson); }, 450);
   }
 
   const say = message => { const note = place && place.bar.querySelector('.lr-voice-note'); if (note) { note.textContent = message || ''; note.hidden = !message; } };
@@ -321,7 +372,10 @@
     if (on) play(parts); else place.last = parts;
   }
 
-  if (root.addEventListener) root.addEventListener('pagehide', hush);
+  if (root.addEventListener) {
+    root.addEventListener('pagehide', hush);
+    root.addEventListener('hashchange', endHelp);
+  }
 
-  root.LessonNarration = { SHARED, cardParts, stepParts, breakParts, lessonLines, words, clipName, available, chosen, attach, detach, toggle, show, stop, lend, line, rate: () => read().rate, isOn: () => on };
+  root.LessonNarration = { SHARED, cardParts, stepParts, breakParts, lessonLines, words, clipName, available, chosen, attach, detach, toggle, show, stop, lend, line, offerHelp, endHelp, rate: () => read().rate, isOn: () => on };
 })(typeof window !== 'undefined' ? window : globalThis);

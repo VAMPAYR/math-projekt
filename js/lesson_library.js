@@ -82,24 +82,31 @@
 
   const closeTo = (a, b, tolerance) => Math.abs(a - b) <= (tolerance > 0 ? tolerance : 0) + 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 
-  /* Display order for options. Authors tend to write the correct option first, so the order is shuffled the
-     same way every time. Numeric lists and "none of the above" options keep the authored order. */
+  /* Display order for options. Authors tend to write the correct option first, so the order is shuffled.
+     The same seed gives the same order; a new visit brings a new seed, so nobody can answer from the place of an option.
+     A sorted list of numbers stays sorted and runs up or down, unless its middle would never move. A short option about the others, such as "Both" or
+     "None of the above", stays at the end. A list keeps the authored order when an option names another one by its letter. */
+  const ABOUT_OTHERS = /^\W*(?:both|neither|none|all of|any of)(?:\s+\S+){0,3}$|\bof the above\b/i;
+  const NAMES_LETTER = /\boptions? [a-f]\b|\b(?:[Bb]oth|[Nn]either|[Ee]ither) \(?[A-F]\)? (?:and|n?or) \(?[A-F]\b/;
+  const newVisit = () => Math.random().toString(36).slice(2, 10);
   function displayOrder(count, seed, options) {
     const order = Array.from({ length: count }, (_, i) => i);
-    if (options) {
-      const texts = options.map(o => plainText(isObject(o) ? o.text : o));
-      if (texts.some(t => /\b(?:above|below|both|neither|none of|all of|options? [a-f]\b)/i.test(t))) return order;
-      const numbers = texts.map(t => parseNumber(t));
-      if (numbers.every(n => n !== null) && (numbers.every((n, i) => !i || n > numbers[i - 1]) || numbers.every((n, i) => !i || n < numbers[i - 1]))) return order;
-    }
     let state = hash(String(seed)) || 1;
     const next = () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
     next();
+    const raw = options && options.map(o => String(isObject(o) ? o.text : o));
+    const texts = raw && raw.map(plainText);
+    if (texts) {
+      if (texts.some(t => NAMES_LETTER.test(t))) return order;
+      const numbers = texts.map(t => parseNumber(t));
+      if (count % 2 === 0 && numbers.every(n => n !== null) && (numbers.every((n, i) => !i || n > numbers[i - 1]) || numbers.every((n, i) => !i || n < numbers[i - 1]))) return next() < 0.5 ? order : order.reverse();
+    }
     for (let i = count - 1; i > 0; i--) {
       const j = Math.floor(next() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
-    return order;
+    const last = i => !!texts && ABOUT_OTHERS.test(texts[i]) && !raw[i].includes('<code'); /* None is also a value in Python. */
+    return order.filter(i => !last(i)).concat(order.filter(last).sort((a, b) => a - b));
   }
 
   /* ============================================================
@@ -1239,7 +1246,7 @@
 
   const api = {
     register, load, authored, get, resolve, validate, compile, TYPES: Object.keys(TYPES), KINDS: Object.keys(KINDS), LIMITS,
-    keys: () => [...specs.keys()], parseNumber, closeTo, displayOrder, wordCount, plainText, textProblems, secondsFor, hash
+    keys: () => [...specs.keys()], parseNumber, closeTo, displayOrder, newVisit, wordCount, plainText, textProblems, secondsFor, hash
   };
   root.LessonLibrary = api;
 })(typeof window !== 'undefined' ? window : globalThis);

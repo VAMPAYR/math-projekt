@@ -353,6 +353,13 @@
 .lr-message + .lr-message { margin-top: var(--s3); }
 .lr-why summary { width: max-content; min-height: 44px; margin: var(--s2) 0 var(--s1) calc(-1 * var(--s3)); padding: 0 var(--s3); color: var(--ink-2); }
 .lr-why-body { padding-bottom: var(--s2); line-height: 1.5; }
+/* Spoken help under the feedback to a wrong answer. */
+.lr-help { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s5); margin: var(--s2) 0 var(--s1); }
+.lr-hear { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; margin-left: calc(-1 * var(--s3)); padding: 0 var(--s3); border: 0; border-radius: var(--r-md); background: transparent; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.lr-hear:hover, .lr-hear.is-on { background: color-mix(in srgb, currentColor 9%, transparent); }
+.lr-hear .icon { width: 22px; height: 22px; }
+.lr-hear-all { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; color: var(--ink-2); font-size: var(--text-sm); cursor: pointer; }
+.lr-hear-all input { width: 20px; height: 20px; margin: 0; accent-color: currentColor; }
 .lr-xp { align-self: start; padding: 4px 12px; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .lr-sure { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); width: 100%; }

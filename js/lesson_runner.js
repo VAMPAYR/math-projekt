@@ -306,6 +306,7 @@
     const attempts = [];
     const hints = [];
     const listeners = options.emit || (() => {});
+    let visit = options.visit || library().newVisit(); /* options and tiles change places on every run */
     let index = 0;
     let earned = 0;
 
@@ -396,6 +397,7 @@
       get total() { return cards.length; },
       get card() { return cards[index].card; },
       get key() { return cards[index].key; },
+      get visit() { return visit; },
       get state() { return stateOf(index); },
       get earned() { return earned; },
       get preview() { return preview; },
@@ -469,7 +471,7 @@
         return to;
       },
 
-      restart() { record.run = {}; index = 0; attempts.length = 0; hints.length = 0; earned = 0; save(); listeners('card', info(0)); },
+      restart() { record.run = {}; visit = library().newVisit(); index = 0; attempts.length = 0; hints.length = 0; earned = 0; save(); listeners('card', info(0)); },
 
       summary() {
         const questions = cards.map((c, i) => ({ card: c.card, index: i, state: api.stateAt(i) })).filter(q => scored(q.card));
@@ -741,7 +743,7 @@
 
   function order(host, card, state, change) {
     const a = card.answer;
-    const start = library().displayOrder(a.items.length, `${view.session.key}:order`);
+    const start = library().displayOrder(a.items.length, `${view.session.key}:order:${view.session.visit}`);
     let sequence = Array.isArray(state.a) && state.a.length === a.items.length ? state.a.slice() : start.every((v, i) => v === i) ? start.slice(1).concat(start[0]) : start.slice();
     host.innerHTML = `<ol class="lr-order" aria-labelledby="${view.labelId}">${sequence.map(i => `
       <li class="lr-row" data-i="${i}">
@@ -865,7 +867,7 @@
     let template = a.template.replace(/\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$/g, m => m.replace(/\{(\d+)\}/g, (all, i) => (a.solution[i] === undefined ? all : `{\\htmlData{slot=${i}}{${strut(m)}\\hspace{${width}em}}}`)));
     template = template.replace(/\{(\d+)\}/g, (all, i) => (a.solution[i] === undefined ? all : `<span class="lr-hole" data-slot="${i}" style="width:${width}em"></span>`));
     host.innerHTML = `<div class="lr-slots"><div class="lr-template">${tex(template, { trust: true, output: 'html' })}</div>
-      <div class="lr-tray" role="group" aria-label="Tiles">${trayOrder(a.tiles, a.solution, `${view.session.key}:tiles`).map(i => `<span class="lr-seat" data-seat="${i}"><button type="button" class="lr-tile" data-tile="${i}"><span>${tileTex(a.tiles[i])}</span></button></span>`).join('')}</div></div>`;
+      <div class="lr-tray" role="group" aria-label="Tiles">${trayOrder(a.tiles, a.solution, `${view.session.key}:tiles:${view.session.visit}`).map(i => `<span class="lr-seat" data-seat="${i}"><button type="button" class="lr-tile" data-tile="${i}"><span>${tileTex(a.tiles[i])}</span></button></span>`).join('')}</div></div>`;
     host.querySelectorAll('.katex-html').forEach(el => el.removeAttribute('aria-hidden'));
     const tray = host.querySelector('.lr-tray');
     const holes = a.solution.map((_, i) => {
@@ -1329,7 +1331,7 @@
     view.wrap.appendChild(view.stage);
     view.scroll.scrollTop = 0;
     if (card.answer) {
-      const seed = `${session.moduleId}::${session.topicId}::${session.key}`;
+      const seed = `${session.moduleId}::${session.topicId}::${session.key}::${session.visit}`;
       view.order = card.answer.options ? optionOrder(card, seed) : null;
       view.control = CONTROLS[card.answer.kind](view.stage.querySelector('.lr-answer'), card, state, () => renderBar());
       if (DONE.includes(state.s)) view.control.lock(state.s, state.a);
@@ -1453,10 +1455,12 @@
     animate(view.sheet, { y: [view.sheet.offsetHeight + 24, 0] }, { spring: tone === 'right' ? 'pop' : 'settle' });
     announce(`${title}. ${speech(message || '')}`);
     view.said = [{ html: title, el: view.sheet.querySelector('h3') }, { html: told || message, el: view.sheet.querySelector('.lr-message') }];
+    if (tone !== 'right') { call(voice(), 'offerHelp', view.sheet.querySelector('.lr-say'), view.said.slice(1), `${view.session.moduleId}::${view.session.topicId}`); measure(); }
     narrate(view.said);
   }
   function closeSheet() {
     if (view.sheet.hidden) return;
+    call(voice(), 'endHelp');
     view.sheet.hidden = true;
     view.sheet.innerHTML = '';
     delete view.foot.dataset.tone;
@@ -1578,7 +1582,7 @@
     const line = doc.createElement('div');
     line.className = 'lr-message';
     line.innerHTML = tex(paragraph(part));
-    view.sheet.querySelector('.lr-say').appendChild(line);
+    view.sheet.querySelector('.lr-say').insertBefore(line, view.sheet.querySelector('.lr-help'));
     animate(line, { y: [10, 0], opacity: [0, 1] }, { spring: 'glide' });
     announce(speech(part));
     view.said = [...view.said, { html: part, el: line }];

@@ -15,7 +15,7 @@ Each topic opens as a short card lesson: act on a figure, make a prediction, bui
 - **32 courses with 235 topics**, from number systems to linear algebra, vector calculus, probability, statistics, quantitative finance, the mathematics and physics of the Landau theoretical minimum, and Python from first principles.
 - **Card lessons** with nine card types and seven kinds of answer, among them dragging a figure to a goal, filling slots in a formula, ordering a proof, and estimating.
 - **317 interactive figures**, 40 of them 3D labs. Each one also works with the keyboard, describes its state in words, and states what to look for. The 3D labs have a 2D version for browsers without WebGL.
-- **About 5,000 practice items** with hints and worked explanations, and more than 1,000 flash cards. Wrong options in newer items explain the slip behind them.
+- **About 5,000 practice items** with hints and worked explanations, and more than 1,000 flash cards. Wrong options in newer items explain the slip behind them. The options change places on every visit, and some problems change their numbers.
 - **Practice, Challenge, Flash Cards, spaced review, a speed drill, and three small games.**
 - **A reference page for every topic** with the full explanation, formal definitions, worked examples, and links to what comes before and after.
 - **Python programs that run on the page.** Edit a program, test it, and step through it line by line while a figure shows its names and objects. Each topic of the Python course ends with an explanation to write and programs to build, repair, and improve. Nothing is installed or sent.

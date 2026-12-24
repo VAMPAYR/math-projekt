@@ -102,12 +102,20 @@ test('typed numbers are read the way learners write them', () => {
   for (const text of ['', 'x', '1+1', '3/0', '--2']) assert.equal(library.parseNumber(text), null, `"${text}" is not a number`);
 });
 
-test('option order is stable, complete, and keeps ordered lists in order', () => {
+test('option order follows the seed, is complete, and keeps sorted numbers sorted', () => {
   const words = ['alpha', 'beta', 'gamma', 'delta'].map(text => ({ text }));
   const first = plain(library.displayOrder(4, 'seed', words));
   assert.deepEqual(plain(library.displayOrder(4, 'seed', words)), first);
   assert.deepEqual(first.slice().sort(), [0, 1, 2, 3]);
-  assert.deepEqual(plain(library.displayOrder(4, 'seed', ['1', '2', '5', '9'].map(text => ({ text })))), [0, 1, 2, 3]);
+  const numbers = ['1', '2', '5', '9'].map(text => ({ text }));
+  const ways = new Set(Array.from({ length: 40 }, (_, i) => library.displayOrder(4, `visit-${i}`, numbers).join('')));
+  assert.deepEqual([...ways].sort(), ['0123', '3210'], 'numbers run up or down');
+  const seen = texts => new Set(Array.from({ length: 60 }, (_, i) => library.displayOrder(texts.length, `visit-${i}`, texts).join('')));
+  assert.deepEqual([...seen(['None of the above', 'It grows', 'It shrinks'])].sort(), ['120', '210'], 'an option about the others stays last');
+  assert.deepEqual([...seen(['Rising', 'Falling', 'Both'])].sort(), ['012', '102']);
+  assert.equal(seen(['Add 2 to both sides', 'Lies above it', 'Both limits are 1, yet one series converges']).size, 6, 'the same words inside a sentence change places like any other option');
+  assert.deepEqual([...seen(['One', 'Two', 'Both A and B'])], ['012'], 'letters must match the authored list');
+  assert.notEqual(library.newVisit(), library.newVisit());
   const places = [0, 0, 0, 0];
   for (let i = 0; i < 400; i++) places[library.displayOrder(4, `lesson-${i}`, words).indexOf(0)]++;
   places.forEach(n => assert.ok(n > 60 && n < 140, `the first option lands evenly: ${places}`));

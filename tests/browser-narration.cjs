@@ -4,12 +4,13 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { chromium, devices } = require('playwright');
-const { lines } = require('../tools/narration.cjs');
+const { lines, load } = require('../tools/narration.cjs');
 
 const port = 8890 + Math.floor(Math.random() * 100);
 const base = `http://127.0.0.1:${port}/`;
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const lesson = 'calculus-1::derivatives';
+const { specs } = load();
 const shots = process.env.MATH_SHOTS;
 
 /* A tenth of a second of silence. */
@@ -87,7 +88,7 @@ function standIn() {
       await settled();
       const last = await page.evaluate(() => said[said.length - 1]);
       assert.deepEqual([last.rate, last.voice], [1.25, 'two']);
-      assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('math_projekt_narration'))), { voice: 'device:two', rate: 1.25 });
+      assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('math_projekt_narration'))), { voice: 'device:two', rate: 1.25, help: false });
 
       /* The next card is read without another click, and pressing the button in the middle stops the voice. */
       await page.evaluate(() => { said.length = 0; window.slow = true; LessonRunner.goTo(1); });
@@ -138,7 +139,42 @@ function standIn() {
       const strange = asked.filter(file => !known.has(file.split('/').pop().replace('.wav', '')));
       assert.deepEqual(strange, [], 'Lines that the tool does not list');
     };
-    await Promise.all([own(), clips()]);
+    /* Help after a wrong answer: it waits for a tap, or it starts by itself when the learner asks for that. */
+    const help = async () => {
+      const { page } = await open({ ...devices['Pixel 7'], viewport: { width: 320, height: 640 } });
+      const cards = specs.get(lesson).cards;
+      const at = cards.findIndex(card => card.answer && card.answer.kind === 'choice' && card.answer.options.some(option => !option.correct && option.feedback));
+      const wrong = cards[at].answer.options.findIndex(option => !option.correct && option.feedback);
+      const miss = async () => {
+        await page.evaluate(n => { LessonRunner.goTo(0); LessonRunner.goTo(n); }, at);
+        await page.locator(`.lr-opt[data-i="${wrong}"]`).click();
+        await page.locator('.lr-go').click();
+        await page.locator('.lr-hear').waitFor();
+      };
+      await miss();
+      await pause(600);
+      assert.equal(await page.evaluate(() => said.length), 0, 'The help is silent until the learner asks for it');
+      const hear = page.locator('.lr-hear');
+      await page.evaluate(() => { window.slow = true; });
+      await hear.click();
+      await page.waitForFunction(() => said.length === 1);
+      assert.match(await hear.innerText(), /Stop/);
+      await hear.click();
+      await pause(80);
+      assert.match(await hear.innerText(), /Hear this/);
+      assert.equal(await page.evaluate(() => said.length), 1, 'A second tap stops the voice');
+      const box = page.locator('.lr-hear-all input');
+      const fits = await page.evaluate(() => [...document.querySelectorAll('.lr-hear, .lr-hear-all')].every(el => { const b = el.getBoundingClientRect(); return b.height >= 44 && b.left >= 0 && b.right <= innerWidth; }) && document.documentElement.scrollWidth <= innerWidth);
+      assert.ok(fits, 'The help fits a narrow phone');
+      if (shots) await page.screenshot({ path: `${shots}/help-phone.png` });
+      await box.check();
+      await page.waitForFunction(() => said.length === 2);
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('math_projekt_narration')).help), true);
+      await page.evaluate(() => LessonRunner.goTo(0));
+      await pause(80);
+      assert.equal(await page.evaluate(() => said.length), 2, 'The voice stops with the card');
+    };
+    await Promise.all([own(), clips(), help()]);
     assert.deepEqual(errors, []);
     console.log('Narration: ok');
   } finally { await browser.close(); server.kill(); }

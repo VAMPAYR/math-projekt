@@ -368,7 +368,7 @@ Two more fields serve the ear and the eye:
 { kind: 'estimate', min: 0, max: 100, step: 1, value: 64, tolerance: 5, unit: '%', verify: () => 100 * 16 / 25 }
 ```
 
-- **Option order**: options are shuffled the same way on every visit, so the correct one may be authored first. Rising or falling numeric lists and options such as "Both" keep their order; `keepOrder: true` forces it.
+- **Option order**: options, tiles, and the lines of an `order` card change places on every visit and stay put while the learner tries again, so the correct one may be authored first. A sorted list of numbers runs up or down. A short option about the others, such as "Both" or "None of the above", stays at the end. `keepOrder: true` keeps the authored order. Never write "option B" in a text, because letters move too.
 - **`verify`** computes the answer from the givens, independently of `accept`. An authored `number` answer must have it. Every accepted number must lie within `tolerance` of the result. An `estimate` shows `value` as the truth, so `value` must match `verify` to the precision it is written in. Curriculum items may carry `verify` too, and the compiler passes it on.
 - **Typed numbers** may be `12`, `-3/4`, `1.5e-3`, `3×10^8`, `5√2`, or `2π/3`. Set `tolerance` when a rounded value is acceptable. Without a message for a specific wrong number, the runner recognizes a flipped sign, a reciprocal, a factor of ten, and a near miss.
 - **`feedback`** names the reasoning error. In `order` the key is the index of the item that belongs at the first wrong position. In `slots` the key is `slot:tile`.
