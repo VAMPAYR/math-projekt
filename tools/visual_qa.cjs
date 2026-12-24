@@ -66,7 +66,7 @@ function inspect() {
 }
 
 async function open(browser, { width, height, theme }) {
-  const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1024, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1024, reducedMotion: 'reduce', serviceWorkers: 'block' });
   /* A blank page between two views has no storage. */
   await context.addInitScript(name => { if (location.protocol !== 'about:') localStorage.setItem('math_projekt_theme', name); }, theme);
   const page = await context.newPage();

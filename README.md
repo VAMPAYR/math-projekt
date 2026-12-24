@@ -19,7 +19,7 @@ Each topic opens as a short card lesson: act on a figure, make a prediction, bui
 - **Practice, Challenge, Flash Cards, spaced review, a speed drill, and three small games.**
 - **A reference page for every topic** with the full explanation, formal definitions, worked examples, and links to what comes before and after.
 - **An optional tutor.** It gives scripted hints without any setup. You can connect a model on your own computer, or an online service with your own key. Read [what it sends](docs/tutor.md) first.
-- **Light and dark themes**, support for reduced motion, and layouts from 320 pixels up.
+- **Light and dark themes**, support for reduced motion, and layouts from 320 pixels up. You can install the site on a phone and use it without a connection.
 
 There is no server, no analytics, and no leaderboard.
 
@@ -52,6 +52,12 @@ npm start
 ```
 
 Open `http://127.0.0.1:8777`. This needs Node.js and no `npm install`. Any other static server works too, and so does opening `index.html` directly. Some features, such as a tutor on your own computer, need a server.
+
+### On a phone
+
+The site works in the browser of an Android phone or an iPhone. Open **More tools**, then **Use as an app**, to put it on the home screen and to save all lessons for use without a connection. Both need an address that begins with `https`, except on the computer that serves the site.
+
+To try your local copy on a phone in the same Wi-Fi network, run `npm run phone` and open the address that it prints. In this mode the server gives out the site and no other file of the folder.
 
 In the header, open **More tools** and choose **Save or restore progress** to export your progress as a file or to import it in another browser.
 

@@ -170,6 +170,8 @@ const MathEngine = (() => {
     const selectedTheme = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.dataset.theme = selectedTheme;
     document.documentElement.style.colorScheme = selectedTheme;
+    /* The status bar of a phone takes the color of the page. */
+    document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content', selectedTheme === 'dark' ? '#121317' : '#f4f6f9');
     const toggle = document.getElementById('theme-toggle-btn');
     if (toggle) {
       const nextTheme = selectedTheme === 'dark' ? 'light' : 'dark';
@@ -384,6 +386,14 @@ const MathEngine = (() => {
             onchange="MathEngine.importProgressFile(this.files[0]); this.value = ''">
         </div>`
     });
+  }
+
+  function showApp() {
+    if (typeof Offline === 'undefined') return;
+    const view = openSheet({ id: 'app-overlay', label: 'app-title', html: `${sheetHead('app-title', 'Use it as an app')}
+      <p>Math Projekt runs in the browser of any phone or computer. Installed, it opens from the home screen in its own window.</p>
+      <div class="app-sheet"></div>` });
+    Offline.mount(view.querySelector('.app-sheet'));
   }
 
   function closeProgressTools() {
@@ -4121,6 +4131,7 @@ const MathEngine = (() => {
     switchBackgroundTab,
     showMiniGames,
     showProgressTools,
+    showApp,
     closeProgressTools,
     exportProgressFile,
     openImportProgressDialog,

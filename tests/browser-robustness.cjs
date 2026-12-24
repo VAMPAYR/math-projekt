@@ -10,7 +10,7 @@ let browser;
 (async () => {
   browser = await chromium.launch({ headless: true });
   const appUrl = new URL(process.env.MATH_TEST_URL || 'http://127.0.0.1:8765');
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   const errors = [];
   const outside = [];
   context.on('request', request => { const url = new URL(request.url()); if (/^http/.test(url.protocol) && url.origin !== appUrl.origin) outside.push(url.href); });

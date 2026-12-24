@@ -14,12 +14,19 @@
   <link rel="icon" href="assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="icon" href="assets/icon-512.png" sizes="512x512" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#121317">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Math Projekt">
 
   <!-- Apply the saved theme and rail width before the first paint -->
   <script>
     (function (root) {
       var saved = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
-      if (saved('math_projekt_theme') === 'light') root.dataset.theme = 'light';
+      if (saved('math_projekt_theme') === 'light') {
+        root.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f4f6f9';
+      }
       root.dataset.rail = innerWidth < 1100 || saved('math_projekt_sidebar_collapsed') === 'true' ? 'compact' : 'full';
     })(document.documentElement);
   </script>
@@ -80,6 +87,7 @@
     <symbol id="i-idea" viewBox="0 0 24 24"><path d="M8.7 14.7a6 6 0 1 1 6.6 0c-.8.6-1.3 1.2-1.3 2.3h-4c0-1.1-.5-1.7-1.3-2.3zM10 20.5h4"/></symbol>
     <symbol id="i-season" viewBox="0 0 24 24"><path d="M6.5 3.5h11M6.5 20.5h11M8 3.5C8 8 12 9 12 12s-4 4-4 8.5M16 3.5C16 8 12 9 12 12s4 4 4 8.5"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M8.5 3h7A1.5 1.5 0 0 1 17 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5v-15A1.5 1.5 0 0 1 8.5 3zM10.75 17.75h2.5"/></symbol>
     <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3.5v10M8 10l4 4 4-4M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.7a2.4 2.4 0 1 1 3.5 2.1c-.8.4-1.2.9-1.2 1.7M12 16.5h.01"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 4.5h9.5l3 3.5-3 3.5H5.5"/></symbol>
@@ -136,6 +144,7 @@
               <button type="button" class="menu-item" data-phone onclick="MathEngine.toggleTheme()"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><span>Light or dark</span></button>
               <button type="button" class="menu-item" data-go="/path"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg><span>Learning path</span></button>
               <button type="button" class="menu-item" data-go="/achievements"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-medal"/></svg><span>Achievements</span></button>
+              <button type="button" class="menu-item" id="app-btn" onclick="MathEngine.showApp()"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span>Use as an app</span></button>
               <button type="button" class="menu-item" id="progress-tools-btn" onclick="MathEngine.showProgressTools()"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-save"/></svg><span>Save or restore progress</span></button>
               <button type="button" class="menu-item" data-go="/snapshot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-snapshot"/></svg><span>Study snapshot</span></button>
               <button type="button" class="menu-item" data-go="/science"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-idea"/></svg><span>How learning works</span></button>
@@ -192,6 +201,9 @@
 
   <!-- Earlier canvas figures -->
   <script defer src="js/visualizations.js"></script>
+
+  <!-- Install help and the offline copy (sw.js) -->
+  <script defer src="js/offline.js"></script>
 
   <!-- Sound effects (synthesized, no assets) -->
   <script defer src="js/sfx.js"></script>

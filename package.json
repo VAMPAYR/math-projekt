@@ -5,6 +5,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "start": "node tools/serve.cjs",
+    "phone": "node tools/serve.cjs --phone",
     "test": "node --test tests/*.test.cjs",
     "validate": "node tools/validate.cjs",
     "qa": "node tools/visual_qa.cjs",

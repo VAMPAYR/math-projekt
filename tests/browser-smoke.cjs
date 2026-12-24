@@ -7,7 +7,7 @@ let browser;
 
 (async () => {
   browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block' });
   const errors = [];
   const missingAssets = [];
   const appUrl = new URL(process.env.MATH_TEST_URL || 'http://127.0.0.1:8765');

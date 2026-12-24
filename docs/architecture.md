@@ -17,7 +17,7 @@ Math Projekt is a static site. The browser loads plain scripts from `index.html`
 ## Load order
 
 1. `vendor/katex`, `vendor/motion`
-2. `js/sdk/` : `motion_kit.js`, `figure.js`, `widgets.js`, `lab3d.js`
+2. `js/sdk/` : `motion_kit.js`, `tex.js`, `figure.js`, `widgets.js`, `lab3d.js`
 3. `js/ui/` : `brand.js`, `iso_art.js`
 4. `js/widgets/*.js` (2D) and `js/labs/*.js` (3D scene definitions; Three.js itself stays unloaded)
 5. Practice, review, and engagement systems
@@ -33,6 +33,8 @@ Math Projekt is a static site. The browser loads plain scripts from `index.html`
 | Global | File | Responsibility |
 |---|---|---|
 | `MotionKit` | `js/sdk/motion_kit.js` | Named springs, tweening numeric state, reduced-motion policy |
+| `MathTex` | `js/sdk/tex.js` | Turns a slash inside a formula into a stacked fraction, wherever its reading is certain. Every place that calls KaTeX uses it |
+| `Offline` | `js/offline.js`, `sw.js` | The saved copy for use without a connection, and the "Use as an app" sheet. The network answers first; the copy answers when it fails or takes longer than four seconds |
 | `MathFig` | `js/sdk/figure.js` | 2D figure runtime and label layout |
 | `MathWidgets` | `js/sdk/widgets.js` | One registry for 2D widgets and 3D labs; mounting, controls, goals |
 | `Lab3D` | `js/sdk/lab3d.js` | Three.js lifecycle, theme sync, fallbacks |
@@ -75,7 +77,7 @@ While `LessonRunner.isOpen()` is true, `markTopicComplete` announces completion 
 
 Existing keys keep their schema: `math_hero_progress`, `math_hero_game_state`, `math_hero_streak`, `math_hero_srs`, `math_hero_telemetry`, `math_hero_engagement`. Records use the composite key `moduleId::topicId`.
 
-New keys: `math_projekt_lessons` (resume position and completion per lesson), `math_projekt_profile` (`{ seen, goal, minutes, start, last }` from onboarding and the last lesson opened), `math_projekt_theme`, `math_projekt_sidebar_collapsed`, `math_projekt_open_categories`, `math_hero_sound_muted`, `math_projekt_tutor` (provider choice and preferences, never keys), and `math_projekt_tutor_keys` (tutor keys only). The key record lives in `sessionStorage`; a learner can opt in to `localStorage`. Exports and study snapshots never contain it.
+New keys: `math_projekt_offline` (`{ all, at }`: whether every lesson is saved, and when), `math_projekt_lessons` (resume position and completion per lesson), `math_projekt_profile` (`{ seen, goal, minutes, start, last }` from onboarding and the last lesson opened), `math_projekt_theme`, `math_projekt_sidebar_collapsed`, `math_projekt_open_categories`, `math_hero_sound_muted`, `math_projekt_tutor` (provider choice and preferences, never keys), and `math_projekt_tutor_keys` (tutor keys only). The key record lives in `sessionStorage`; a learner can opt in to `localStorage`. Exports and study snapshots never contain it.
 
 ## Figure lifecycle
 

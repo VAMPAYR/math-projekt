@@ -246,6 +246,7 @@ These checks need a browser, the running site, and `npm install`. They are not p
 | `node tools/visual_qa.cjs --lessons <module-id>` | The same, on every card of a course |
 | `node tools/visual_qa.cjs --widgets <prefix>` | The same, for figures |
 | `node tools/screenshots.cjs` | Nothing. It takes the README pictures again after a change of the design |
+| `node tests/browser-offline.cjs` | Files that are missing from the offline copy, and faults in the "Use as an app" sheet on Android and iPhone screens |
 | `node tools/play_lessons.cjs <module-id>` | Cards that a learner cannot finish, and "Show me" steps that miss their goal |
 | `node tools/shot.cjs "#/learn/<module>/<topic>" tmp/card.png` | One screenshot, with the errors of that page |
 

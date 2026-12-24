@@ -58,3 +58,19 @@ test('a page of another site cannot read the project under its own name', async 
   assert.equal(await ask('/index.html', 'attacker.example'), 403);
   assert.equal(await ask('/index.html', `localhost.attacker.example:${port}`), 403);
 });
+
+test('with --phone, the network sees the site and no other file', async () => {
+  const other = await freePort();
+  const phone = spawn(process.execPath, [path.join(root, 'tools', 'serve.cjs'), '--phone', String(other)], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const status = (target, host) => new Promise((resolve, reject) => {
+    require('node:http').get({ host: '127.0.0.1', port: other, path: target, headers: { host } }, res => { res.resume(); resolve(res.statusCode); }).on('error', reject);
+  });
+  try {
+    const said = await new Promise(resolve => phone.stdout.once('data', part => resolve(String(part))));
+    assert.match(said, new RegExp(`127\\.0\\.0\\.1:${other}`));
+    const own = `127.0.0.1:${other}`;
+    for (const target of ['/', '/js/engine.js', '/sw.js', '/manifest.webmanifest', '/vendor/katex/katex.min.css']) assert.equal(await status(target, own), 200, target);
+    for (const target of ['/package.json', '/tools/serve.cjs', '/tests/serve.test.cjs', '/node_modules/', '/.git/config', '/js/../README.md']) assert.equal(await status(target, own), 404, target);
+    assert.equal(await status('/', 'evil.example'), 403);
+  } finally { phone.kill(); }
+});

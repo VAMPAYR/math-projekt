@@ -195,7 +195,7 @@ async function play(page, moduleId, topicId, report) {
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
-  const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1024, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1024, reducedMotion: 'reduce', serviceWorkers: 'block' });
   await context.addInitScript(name => localStorage.setItem('math_projekt_theme', name), option('theme', 'light'));
   const page = await context.newPage();
   let current = 'start';
