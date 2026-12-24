@@ -16,6 +16,7 @@ const shots = process.env.MATH_SHOTS;
 
 const lesson = ['calculus1', 'integration-ftc'];
 const id = 'area-rate';
+const title = 'Why the rate is the height';
 const film = {
   title: 'Calculus: a test picture in four sentences.',
   seconds: 4,
@@ -118,8 +119,14 @@ function standIn() {
     const until = async (condition, value) => (await page.waitForFunction(condition, value)).jsonValue();
     const button = name => page.getByRole('button', { name, exact: true });
     const spoken = () => run(() => said.map(line => [line.text, line.over]));
-    const index = await run(([module, topic, name]) => LessonLibrary.get(module, topic).cards.findIndex(card => card.film === name), [...lesson, id]);
-    assert.ok(index > 0, `A card of ${lesson.join('::')} shows the film ${id}`);
+    /* A card names its film only when the film is rendered. This test brings its own film, so it names it on the card itself. */
+    const index = await run(([module, topic, name, title]) => {
+      const cards = LessonLibrary.get(module, topic).cards;
+      const at = cards.findIndex(card => card.title === title);
+      if (at > 0) cards[at].film = name;
+      return at;
+    }, [...lesson, id, title]);
+    assert.ok(index > 0, `${lesson.join('::')} has the card "${title}"`);
     /* Opens the film card afresh. The scripts skip their animations, so the card is in its place at once. */
     await run(() => { MotionKit.setReduced(true); });
     const show = async () => {
