@@ -71,4 +71,5 @@ Set `MANIM_PYTHON`, `FILM_FONTS`, or `FILM_WORK` when Manim, the fonts, or the w
 - Keep labels at size 32 or larger. A phone shows the film at about a third of its size.
 - Write a line as it should be read, with formulas in dollar signs. The caption shows the formula, and the voice says it in words.
 - Let one thing move at a time, and name it in the line while it moves.
+- The card's own `say` never mentions the film, because the card has to make sense without it.
 - State every assumption that the picture depends on.

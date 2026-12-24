@@ -837,7 +837,7 @@
       {
         type: 'define', id: 'volume',
         title: 'Volumes of revolution',
-        say: S`Spinning a region like this makes a solid of revolution, and the film takes its volume apart in two ways. Both formulas need a region where x is zero or more, so that the axis does not cut through it. The radii and the heights must be continuous.`,
+        say: S`Spinning a region like this makes a solid of revolution. You can cut its volume apart in two ways. Both formulas need a region where x is zero or more, so that the axis does not cut through it. The radii and the heights must be continuous.`,
         term: 'Solid of revolution',
         symbol: S`$V = \int \pi (R^2 - r^2)\,dy = \int 2\pi x\,h(x)\,dx$`,
         statement: S`These hold for a region with $x \ge 0$ that turns once around the vertical axis. Washers are cut across the axis, with outer radius $R$ and inner radius $r$. Shells wrap around it, with radius $x$ and height $h$.`,

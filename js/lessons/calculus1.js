@@ -949,7 +949,7 @@
       {
         type: 'derive', id: 'ftc1',
         title: 'Why the rate is the height',
-        say: S`The area grows as fast as the curve is high, and the film shows why. The steps then turn the same picture into a proof, for a function that is continuous.`,
+        say: S`The area grows as fast as the curve is high. The steps prove it with one thin sliver of area, for a function that is continuous.`,
         body: S`Let $A(x) = \int_a^x f(t)\,dt$ with $f$ continuous.`,
         steps: [
           { say: S`When x moves on by h, the area gains one thin sliver. The gain divided by h is the sliver's average height.`, tex: S`\frac{A(x+h) - A(x)}{h} = \frac1h\int_x^{x+h} f(t)\,dt`, why: 'Only the new sliver remains.' },

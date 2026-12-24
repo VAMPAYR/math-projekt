@@ -820,7 +820,7 @@
       {
         type: 'derive', id: 'project',
         title: 'Pick out one strength',
-        say: S`Integration finds the strength of each sine wave in f directly. The film shows the idea with two waves, and the steps carry it over to any two whole number frequencies. They assume that f is a sum of sines, and that you may integrate the series term by term.`,
+        say: S`Integration finds the strength of each sine wave in f directly. The steps show it for any two whole number frequencies. They assume that f is a sum of sines, and that you may integrate the series term by term.`,
         body: S`Suppose $f(x) = \sum_n b_n \sin nx$ on $[-\pi, \pi]$, and term-by-term integration is allowed.`,
         steps: [
           { say: S`The product of two different sines is half the difference of two cosines. Each of them completes whole periods, so the integral is zero.`, tex: S`\int_{-\pi}^{\pi}\sin nx\,\sin mx\,dx = 0 \quad (n \ne m)`, why: S`The product is half of $\cos(n-m)x - \cos(n+m)x$, and each completes whole periods.` },

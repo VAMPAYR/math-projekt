@@ -54,6 +54,13 @@ test('the lines follow the rules for lesson text', () => {
   assert.deepEqual(errors, []);
 });
 
+test('the spoken text of a card makes sense without its film', () => {
+  /* A card shows its film only when the film is rendered and listed, and a listener may not see the screen. */
+  const lines = [...specs].flatMap(([lesson, spec]) => spec.cards.flatMap((card, i) => [card.say, ...(card.steps || []).map(step => step.say)].filter(Boolean).map(say => ({ at: `${lesson} card ${i}`, say }))));
+  assert.ok(lines.length > 100);
+  assert.deepEqual(lines.filter(line => /\bthe film\b/i.test(line.say)).map(line => `${line.at}: ${line.say}`), []);
+});
+
 test('the voice can record the lines of a film with its lesson', () => {
   for (const { lesson, card } of used) {
     const lines = narration.lessonLines(...lesson.split('::'), specs.get(lesson)).map(line => line.text);
