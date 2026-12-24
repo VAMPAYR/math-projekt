@@ -1,4 +1,4 @@
-/* Python from First Principles, topics 10 to 13: iteration, classes, errors, and the capstone. See m_python.js for the code marks. */
+/* Python from First Principles, topics 10 to 12 and 17: iteration, classes, errors, and the capstone. See m_python.js for the code marks. */
 (function () {
   'use strict';
   if (!window.DeepenContent || !window.PyText) return;
@@ -678,7 +678,7 @@ for data in [[3, 5], []]:
         { title: 'What a passing test says', content: T`A test refutes "the program is right for all inputs" when it fails. When it passes, it confirms one input. This is the asymmetry of every general claim: one counterexample is enough to refute it, and no number of examples proves it.` }
       ]
     },
-    cliffhanger: { question: 'You now have all the parts: objects, protocols, functions of functions, tests. Can you build something that a calculus book would call impossible for a computer: exact derivatives without algebra?', targetModuleId: 'python', targetTopicId: 'dual-numbers', label: 'Continue to the Capstone' },
+    cliffhanger: { question: 'You can now build and test programs with lists and dictionaries. How does a program find the shortest way through a map, or the shortest solution of a puzzle?', targetModuleId: 'python', targetTopicId: 'graphs-search', label: 'Continue to Graphs and Shortest Paths' },
 
     codeTasks: {
       explain: {
@@ -838,7 +838,7 @@ def words(text):
   });
 
   /* ============================================================
-     13. Capstone: dual numbers
+     17. Capstone: dual numbers
      ============================================================ */
   window.DeepenContent.addTopic('python', {
     id: 'dual-numbers',

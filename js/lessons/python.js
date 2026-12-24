@@ -18,6 +18,7 @@
   });
   const trace = (code, more = {}) => Object.assign({ widget: 'python.trace', params: Object.assign({ code }, more.params) }, more.figure);
   const END = { set: { step: 600 }, animate: 'glide' };
+  const PLACES = [128, 64, 32, 16, 8, 4, 2, 1].map(p => `flip-${p}`);
 
 register('objects-names', {
   objective: 'Predict what a program prints by drawing names, objects, and the arrows between them.',
@@ -1747,6 +1748,613 @@ except ValueError:
         'Raise early with a clear message, and handle only what you expect.',
         'Halve the search with a prediction at each look.',
         'Turn every mistake into a test that fails before the repair.'
+      ]
+    }
+  ]
+});
+
+register('graphs-search', {
+  objective: 'Describe a map or a puzzle as a graph, and find a shortest way with a search in waves.',
+  minutes: 12,
+  cards: [
+    {
+      type: 'predict', id: 'first-touch',
+      title: 'Which wave touches the flag?',
+      body: 'A search starts at the top left. In each round it enters every free place next to a place that it knows. Gray blocks are walls.',
+      question: 'The shortest way to the flag has 17 steps. When does the search touch it?',
+      figure: { widget: 'python.waves', params: { round: 0 }, controls: [], readout: false },
+      answer: { kind: 'choice', options: [
+        { text: 'In round 17', correct: true, feedback: 'Each round goes one step further in all directions.' },
+        { text: 'Later, because it also walks into dead ends', feedback: 'It enters the dead ends too, but in the same rounds. They cost work and no rounds.' }
+      ] },
+      then: { set: { round: 17 }, animate: 'glide' },
+      reveal: 'After round 5, exactly the places at distance 5 or less are known. So the number of the round is the distance.'
+    },
+    {
+      type: 'define', id: 'graph',
+      title: 'Places and connections',
+      term: 'Graph',
+      symbol: T`$G = (V, E)$`,
+      statement: T`A graph consists of a set $V$ of places and a set $E$ of connections between pairs of places. In Python, a dictionary leads from each place to the list of its neighbors.`,
+      hypotheses: ['A place can be a city, a person, or one position of a puzzle.', 'The distance is the smallest number of connections between two places.']
+    },
+    {
+      type: 'check', id: 'by-hand',
+      title: 'Count by hand',
+      body: T`«««
+roads = {
+    "A": ["B", "C"],
+    "B": ["A", "D"],
+    "C": ["A", "D"],
+    "D": ["B", "C", "E"],
+    "E": ["D"],
+}
+»»»`,
+      question: 'What is the distance from A to E?',
+      answer: { kind: 'number', accept: [3], tolerance: 0, unit: 'steps', verify: () => { const g = { A: 'BC', B: 'AD', C: 'AD', D: 'BCE', E: 'D' }; const d = { A: 0 }; const q = ['A']; for (const p of q) for (const n of g[p]) if (!(n in d)) { d[n] = d[p] + 1; q.push(n); } return d.E; }, feedback: { 4: 'Count the connections on the way. The places on it are one more.', 2: 'D is reached in two steps, and E comes after D.' } },
+      hint: 'First wave: B and C. Which places does the second wave add?',
+      reveal: 'B and C have distance 1, D has distance 2, and E has distance 3.'
+    },
+    {
+      type: 'idea', id: 'queue',
+      title: 'First found, first handled',
+      body: T`<p>The program keeps the places in a list, the <strong>queue</strong>, in the order of discovery. The loop takes them from the front. New places join at the end.</p><p>A dictionary notes the distance of every known place. A place that is already known is skipped, so nothing is handled twice.</p>`
+    },
+    {
+      type: 'discover', id: 'watch',
+      title: 'Watch the queue grow',
+      body: 'The loop runs through a list that becomes longer while it runs.',
+      figure: trace(P`
+near = {1: [2, 3], 2: [1, 4], 3: [1, 4],
+        4: [2, 3, 5], 5: [4]}
+known = {1: 0}
+queue = [1]
+for place in queue:
+    for x in near[place]:
+        if x not in known:
+            known[x] = known[place] + 1
+            queue.append(x)
+print(known)
+`),
+      answer: { kind: 'manipulate', goal: { named: 'end' }, prompt: T`Run the program to its end, and compare the order in «queue» with the numbers in «known».` },
+      reveal: T`The queue is $1, 2, 3, 4, 5$ and the distances are $0, 1, 1, 2, 3$. They never fall.`
+    },
+    {
+      type: 'check', id: 'why-shortest',
+      title: 'Say why',
+      question: 'Why is the first number that a place gets already its smallest?',
+      answer: { kind: 'choice', options: [
+        { text: 'All places at distance 1 are handled before any at distance 2, and so on', correct: true, feedback: 'So a place is found from a neighbor that is as close to the start as possible.' },
+        { text: 'The program compares all ways and keeps the best', feedback: 'It never compares ways. A known place is simply skipped.' },
+        { text: 'Every place has only one way to it', feedback: 'Place 4 can be reached through 2 and through 3.' }
+      ] },
+      reveal: 'A shorter way would come through a place that was handled earlier, and that place would have found this one already.'
+    },
+    {
+      type: 'check', id: 'order',
+      title: 'Put one round in order',
+      question: 'What happens when the loop handles a place?',
+      answer: { kind: 'order', items: ['Take the next place from the front of the queue', 'Look at each of its neighbors', 'Skip a neighbor that is already known', 'Give a new neighbor its distance and add it to the end'], feedback: { 0: 'The round starts with a place.', 1: 'Only a neighbor can be known or new.', 2: 'The test comes before the change.' } },
+      reveal: 'The neighbor becomes known at the moment when it joins the queue. If the program waited longer, the same place could join many times.'
+    },
+    {
+      type: 'check', id: 'cost',
+      title: 'What does it cost?',
+      body: T`A map has $400$ crossings and $700$ two-way streets. Every crossing can be reached.`,
+      question: 'How often does the inner loop run in total?',
+      answer: { kind: 'number', accept: [1400], tolerance: 0, unit: 'times', verify: () => 2 * 700, feedback: { 700: 'Each street stands in two lists, one for each of its ends.', 280000: 'The inner loop only looks at the neighbors of one place.' } },
+      reveal: T`Each street is seen from both ends: $2 \cdot 700$. With $V$ places and $E$ connections the cost is $O(V + E)$.`
+    },
+    {
+      type: 'check', id: 'write',
+      title: 'Write the search',
+      body: T`Return a dictionary with the distance of every place that can be reached.`,
+      figure: { widget: 'python.write', params: { code: P`
+def distances(near, start):
+    known = {start: 0}
+    queue = [start]
+    for place in queue:
+        for x in near[place]:
+            known[x] = known[place] + 1
+            queue.append(x)
+        if len(queue) > 99:
+            break
+    return known
+`, tests: 'distances({1: [2], 2: [1]}, 1) == {1: 0, 2: 1}\ndistances({1: [2, 3], 2: [1, 4], 3: [1, 4], 4: [2, 3]}, 1)[4] == 2\ndistances({1: [], 2: []}, 1) == {1: 0}' } },
+      answer: { kind: 'manipulate', goal: { state: 'passed', is: true }, solution: { code: P`
+def distances(near, start):
+    known = {start: 0}
+    queue = [start]
+    for place in queue:
+        for x in near[place]:
+            if x not in known:
+                known[x] = known[place] + 1
+                queue.append(x)
+    return known
+` }, prompt: 'One test is missing, so the search walks back and forth. Add it, and remove the emergency brake.' },
+      hint: 'When should a neighbor be skipped?',
+      reveal: T`Without «if x not in known» the search returns to the start and raises its distance again and again.`
+    },
+    {
+      type: 'check', id: 'puzzle',
+      title: 'A puzzle is a graph too',
+      body: T`Start with the number $1$. One step adds $1$ or doubles the number.`,
+      question: T`How many steps are needed at least to reach $12$?`,
+      answer: { kind: 'number', accept: [4], tolerance: 0, unit: 'steps', verify: () => { const d = { 1: 0 }; const q = [1]; for (const p of q) for (const n of [p + 1, 2 * p]) if (!(n in d) && n <= 12) { d[n] = d[p] + 1; q.push(n); } return d[12]; }, feedback: { 5: T`Try to end with two doublings: $3, 6, 12$.` } },
+      hint: T`Search from the other end: $12$ can come from $11$ or from $6$.`,
+      reveal: T`$1, 2, 3, 6, 12$. The places are numbers, and nobody had to write the graph down.`
+    },
+    {
+      type: 'counterexample', id: 'lengths',
+      title: 'When roads have lengths',
+      claim: 'The search in waves always finds the shortest road trip.',
+      drops: 'Every connection has the same length.',
+      body: T`<p>One road of $100$ km leads from A to B. Another way uses two roads of $10$ km each. The first wave finds the single road and stops there.</p><p>The search counts roads. For kilometers, the program must always continue with the place that has the smallest total so far.</p>`
+    },
+    {
+      type: 'recap', id: 'keep',
+      title: 'What you can do now',
+      points: [
+        'Name the places and the steps of a problem.',
+        'Search in waves with a queue and a dictionary of known places.',
+        'Explain why the first way found has the fewest steps.',
+        T`Predict the cost $O(V + E)$, and say when waves are not enough.`
+      ]
+    }
+  ]
+});
+
+register('bits-bytes', {
+  objective: 'Read a row of bits as a number, as a negative number, and as text.',
+  minutes: 12,
+  cards: [
+    {
+      type: 'predict', id: 'what-is-it',
+      title: 'What do these bits say?',
+      body: T`One program reads these eight bits as the number $72$. Another reads them as the letter H.`,
+      question: 'Which program is right?',
+      figure: { widget: 'python.bits', params: { pattern: 72 }, controls: [], readout: false },
+      answer: { kind: 'choice', options: [
+        { text: 'Both, because bits get their meaning from an agreement', correct: true, feedback: 'The pattern is the same. The two programs follow different agreements.' },
+        { text: 'Only the first, because bits are numbers', feedback: 'Reading them as a number is an agreement too.' }
+      ] },
+      then: { set: { pattern: 72 }, animate: false },
+      reveal: T`Place values give $64 + 8 = 72$, and the worldwide list of characters has H at number $72$.`
+    },
+    {
+      type: 'idea', id: 'double',
+      title: 'Each bit doubles',
+      body: T`<p>A <strong>bit</strong> is one choice between $0$ and $1$. Each further bit doubles the number of patterns, so $n$ bits have $2^n$ patterns.</p><p>Eight bits are a <strong>byte</strong>, with $256$ patterns. The places count $1, 2, 4, 8, 16, 32, 64, 128$ from right to left.</p>`
+    },
+    {
+      type: 'discover', id: 'build-a',
+      title: 'Build a letter',
+      body: T`The letter A has the number $65$. Each button flips one place.`,
+      figure: { widget: 'python.bits', params: { pattern: 0 }, controls: PLACES, readout: true },
+      answer: { kind: 'manipulate', goal: { named: 'letter' }, prompt: 'Build the pattern of the letter A, number 65.' },
+      reveal: T`$65 = 64 + 1$, so the pattern is $01000001$.`
+    },
+    {
+      type: 'check', id: 'read',
+      title: 'Read a pattern',
+      question: T`Which number has the binary digits $101100$?`,
+      answer: { kind: 'number', accept: [44], tolerance: 0, verify: () => parseInt('101100', 2), feedback: { 13: 'You read the digits from the other end.', 22: 'The last place counts 1, and it holds a 0. Check the other places again.' } },
+      hint: T`The places count $32, 16, 8, 4, 2, 1$.`,
+      reveal: T`$32 + 8 + 4 = 44$.`
+    },
+    {
+      type: 'discover', id: 'divide',
+      title: 'Find the digits',
+      body: T`Dividing by $2$ again and again gives the digits from right to left.`,
+      figure: trace(P`
+n = 13
+digits = ""
+while n > 0:
+    digits = str(n % 2) + digits
+    n = n // 2
+print(digits)
+`),
+      answer: { kind: 'manipulate', goal: { named: 'end' }, prompt: T`Run the program to its end. In each round compare «n» with the digit that is added.` },
+      reveal: T`$13, 6, 3, 1$ leave the remainders $1, 0, 1, 1$. Written from right to left they are $1101 = 8 + 4 + 1$.`
+    },
+    {
+      type: 'check', id: 'write-binary',
+      title: 'Read digits with a loop',
+      body: T`A further digit on the right moves the others one place to the left.`,
+      figure: { widget: 'python.write', params: { code: P`
+def from_binary(text):
+    value = 0
+    for digit in text:
+        value = value + int(digit)
+    return value
+`, tests: 'from_binary("1") == 1\nfrom_binary("1011") == 11\nfrom_binary("100000") == 32' } },
+      answer: { kind: 'manipulate', goal: { state: 'passed', is: true }, solution: { code: P`
+def from_binary(text):
+    value = 0
+    for digit in text:
+        value = 2 * value + int(digit)
+    return value
+` }, prompt: 'Change one line so that the function returns the number.' },
+      hint: 'What happens to the value of all earlier digits when they move one place?',
+      reveal: T`After each round, «value» is the number that the digits so far stand for. Moving them one place doubles it.`
+    },
+    {
+      type: 'check', id: 'width',
+      title: 'How many bits?',
+      question: T`A school gives each of its $900$ students a different pattern. How many bits are needed at least?`,
+      answer: { kind: 'number', accept: [10], tolerance: 0, unit: 'bits', verify: () => { let n = 0; while (2 ** n < 900) n++; return n; }, feedback: { 9: T`$2^9 = 512$ patterns are not enough.`, 900: 'Each bit doubles the number of patterns, so far fewer are needed.' } },
+      reveal: T`$2^9 = 512$ is too small, and $2^{10} = 1024$ is enough.`
+    },
+    {
+      type: 'define', id: 'complement',
+      title: 'Numbers below zero',
+      term: "Two's complement",
+      symbol: T`$-b_{7} \cdot 128 + b_6 \cdot 64 + \cdots + b_0$`,
+      statement: T`With eight bits, the first place counts $-128$ in place of $+128$. All other places count as before. The range is $-128$ to $127$.`,
+      hypotheses: ['The number of bits must be fixed first.', T`Counting goes around like a clock: one step below $0$ is the pattern of $255$.`]
+    },
+    {
+      type: 'discover', id: 'minus-three',
+      title: 'Build a negative number',
+      figure: { widget: 'python.bits', params: { pattern: 3, signed: true }, controls: PLACES, readout: true },
+      answer: { kind: 'manipulate', goal: { named: 'minus' }, solution: { pattern: 253 }, prompt: 'The first place counts $-128$. Build the number $-3$.' },
+      hint: T`$-128 + 125 = -3$. How do you build $125$ from the seven other places?`,
+      reveal: T`$-128 + 64 + 32 + 16 + 8 + 4 + 1 = -3$. Without a sign, the same pattern is $253 = 256 - 3$.`
+    },
+    {
+      type: 'check', id: 'overflow',
+      title: 'Over the edge',
+      body: T`A game stores points in eight bits with a sign. A player has $127$ points and wins one more.`,
+      question: 'What does the game show?',
+      answer: { kind: 'choice', options: [
+        { text: T`$-128$`, correct: true, feedback: T`$01111111$ becomes $10000000$, and the first place counts $-128$.` },
+        { text: T`$128$`, feedback: T`$128$ lies outside the range of eight bits with a sign.` },
+        { text: T`$0$`, feedback: T`This would happen without a sign, one step after $255$.` }
+      ] },
+      reveal: T`This is called overflow. A whole number in Python cannot overflow, because it uses as many bits as it needs. In tables with a fixed width it can.`
+    },
+    {
+      type: 'derive', id: 'utf8',
+      title: 'One letter, two bytes',
+      body: T`The letter é has the number $233$. One byte must also say how to read it, so UTF-8 uses two.`,
+      steps: [
+        { tex: String.raw`233 = 3 \cdot 64 + 41`, why: 'Cut off the last six bits. They go into the second byte.' },
+        { tex: String.raw`192 + 3 = 195`, why: T`$192$ is $11000000$. This mark says: a character with two bytes begins here.`, ask: 'What does the first byte look like?' },
+        { tex: String.raw`128 + 41 = 169`, why: T`$128$ is $10000000$. This mark says: I belong to the character before me.`, ask: 'And the second byte?' }
+      ]
+    },
+    {
+      type: 'check', id: 'two-bytes',
+      title: 'Write another letter',
+      body: T`The letter ö has the number $246 = 3 \cdot 64 + 54$.`,
+      question: 'Which two bytes does UTF-8 use?',
+      answer: gaps({ template: G`[{0}, {1}]`, tiles: ['195', '182', '246', '54'], solution: ['195', '182'],
+        feedback: { '0:246': T`$246$ is the number of the character. A first byte needs the mark $192$.`, '1:54': T`A following byte needs the mark $128$.` } }),
+      reveal: T`$192 + 3 = 195$ and $128 + 54 = 182$. Only the second byte differs from é, because the two letters have the same first part.`
+    },
+    {
+      type: 'check', id: 'garbled',
+      title: 'A strange name',
+      body: 'A website shows the name José as "JosÃ©". Every other letter is right.',
+      question: 'What happened?',
+      answer: { kind: 'choice', options: [
+        { text: 'The two bytes of é were read as two characters', correct: true, feedback: T`An older agreement gives $195$ and $169$ a character each.` },
+        { text: 'The bytes were damaged on the way', feedback: 'Damage would hit the other letters too, and it would not give the same pair each time.' },
+        { text: 'The font has no é', feedback: 'Then you would see an empty box in its place.' }
+      ] },
+      reveal: 'The data is intact. Read it again as UTF-8, and the name is right.'
+    },
+    {
+      type: 'limits', id: 'readings',
+      title: 'Where readings go wrong',
+      tests: [
+        { name: 'Unknown agreement', result: 'Bits alone never tell which reading is meant. The type of a file or of a variable must say it.' },
+        { name: 'Fixed width', result: T`With eight bits and a sign, $100 + 100$ gives $-56$.` },
+        { name: 'Counting characters', result: T`«len("é")» is $1$, and in a UTF-8 file the letter takes two bytes. Most emoji take four.` }
+      ]
+    },
+    {
+      type: 'recap', id: 'keep',
+      title: 'What you can do now',
+      points: [
+        T`Read and write whole numbers in base two.`,
+        'Read a pattern with a sign, and foresee an overflow.',
+        'Explain how UTF-8 writes a character with several bytes.',
+        'Ask for the agreement before you say what bits mean.'
+      ]
+    }
+  ]
+});
+
+register('source-machine', {
+  objective: 'Follow a line of Python down to instructions, and build the machine that carries them out.',
+  minutes: 13,
+  cards: [
+    {
+      type: 'predict', id: 'who',
+      title: 'Who knows about brackets?',
+      body: T`A processor carries out one small instruction after another. It knows nothing about brackets.`,
+      question: T`How can «2 * (3 + 4)» still give $14$?`,
+      figure: { widget: 'python.stack', params: { program: 'first', step: 0 }, controls: [], readout: false },
+      answer: { kind: 'choice', options: [
+        { text: 'The order of the instructions already contains the brackets', correct: true, feedback: 'Python worked out the structure before the first instruction ran.' },
+        { text: 'There is an instruction for brackets', feedback: 'No instruction in the list speaks of brackets.' }
+      ] },
+      then: { set: { step: 5 }, animate: 'glide' },
+      reveal: T`The sum comes before the multiplication in the list. The machine only follows the list.`
+    },
+    {
+      type: 'idea', id: 'layers',
+      title: 'Four forms of one program',
+      body: T`<p>You type <strong>characters</strong>. Python groups them into names, numbers, and signs. It finds the structure, a <strong>tree</strong>. It flattens the tree into a list of small instructions, the <strong>bytecode</strong>. A program called the interpreter carries them out.</p><p>The interpreter itself is <strong>machine code</strong>, the only language of the chip.</p>`
+    },
+    {
+      type: 'check', id: 'top',
+      title: 'The top of the tree',
+      question: T`In «1 + 2 * 3», which operation is at the top of the tree?`,
+      answer: { kind: 'choice', options: [
+        { text: 'The addition, because it is done last', correct: true, feedback: 'It needs the product before it can start.' },
+        { text: 'The multiplication, because it is done first', feedback: 'What is done first lies deepest in the tree.' }
+      ] },
+      reveal: T`The tree is «("+", 1, ("*", 2, 3))». With brackets, «(1 + 2) * 3» has the multiplication at the top.`
+    },
+    {
+      type: 'discover', id: 'three-high',
+      title: 'Three values wait',
+      body: T`«push» puts a value on the stack. A sign takes the two top values and puts back the result.`,
+      figure: { widget: 'python.stack', params: { program: 'second', step: 0 }, controls: ['program', 'step'], readout: true },
+      answer: { kind: 'manipulate', goal: { named: 'three' }, prompt: 'Find an expression and a moment at which three values wait on the stack.' },
+      reveal: T`In «2 * (3 + 4)» the $2$ must wait until the sum is ready. In «2 * 3 + 4» the product is formed at once.`
+    },
+    {
+      type: 'check', id: 'follow',
+      title: 'Follow the stack',
+      body: T`<p>push 10, push 4, push 3, subtract, multiply</p>`,
+      question: 'Here subtract means: lower value minus top value. What is left at the end?',
+      answer: { kind: 'number', accept: [10], tolerance: 0, verify: () => 10 * (4 - 3), feedback: { '-10': 'The value below the top comes first: 4 minus 3.', 37: 'subtract comes before multiply.', 18: 'Here subtract joins only the two values on top.' } },
+      reveal: T`subtract gives $4 - 3 = 1$, and multiply gives $10 \cdot 1 = 10$. The expression was «10 * (4 - 3)».`
+    },
+    {
+      type: 'check', id: 'flatten',
+      title: 'Flatten a tree',
+      question: T`Put the instructions for «(5 + 1) * 7» in order.`,
+      answer: { kind: 'order', items: ['push 5', 'push 1', 'add', 'push 7', 'multiply'], feedback: { 0: 'Begin with the left part, from its left.', 2: 'The left part is finished by its sign before the right part starts.', 4: 'The top of the tree comes last.' } },
+      reveal: 'Left part, right part, sign. The rule holds at every level of the tree, so a short recursive function can flatten any expression.'
+    },
+    {
+      type: 'check', id: 'build',
+      title: 'Build the machine',
+      body: T`Each instruction is a tuple such as «("push", 7)» or «("subtract",)».`,
+      figure: { widget: 'python.write', params: { code: P`
+def run(code):
+    stack = []
+    for name, *rest in code:
+        if name == "push":
+            stack.append(rest[0])
+        else:
+            a = stack.pop()
+            b = stack.pop()
+            if name == "add":
+                stack.append(a + b)
+            else:
+                stack.append(a - b)
+    return stack.pop()
+`, tests: 'run([("push", 5)]) == 5\nrun([("push", 2), ("push", 3), ("add",)]) == 5\nrun([("push", 7), ("push", 2), ("subtract",)]) == 5' } },
+      answer: { kind: 'manipulate', goal: { state: 'passed', is: true }, solution: { code: P`
+def run(code):
+    stack = []
+    for name, *rest in code:
+        if name == "push":
+            stack.append(rest[0])
+        else:
+            b = stack.pop()
+            a = stack.pop()
+            if name == "add":
+                stack.append(a + b)
+            else:
+                stack.append(a - b)
+    return stack.pop()
+` }, prompt: 'Sums are right and differences are wrong. Repair the machine.' },
+      hint: 'Which of the two values was pushed last?',
+      reveal: 'The second value lies on top, so it comes off first. A sum hides the mistake, because its order does not matter.'
+    },
+    {
+      type: 'define', id: 'chip',
+      title: 'The chip',
+      term: 'Program counter',
+      symbol: T`$c \to c + 1$`,
+      statement: T`Below all programs, the chip repeats one cycle. It fetches the instruction at the address $c$ in the program counter, carries it out, and moves on to $c + 1$. A jump sets $c$ to another address.`,
+      hypotheses: ['Instructions are bytes in the same memory as the data.', 'A jump back that depends on a test is a loop.']
+    },
+    {
+      type: 'check', id: 'jump',
+      title: 'Count the instructions',
+      body: T`<ol start="0"><li>set «n» to $3$</li><li>lower «n» by $1$</li><li>jump to 1 if «n» is not zero</li><li>stop</li></ol>`,
+      question: 'How many instructions does the chip carry out, the stop included?',
+      answer: { kind: 'number', accept: [8], tolerance: 0, unit: 'instructions', verify: () => { let c = 1; let n = 3; do { n--; c += 2; } while (n); return c + 1; }, feedback: { 4: 'The jump goes back, so two of the lines run several times.', 7: 'Count the stop as well.' } },
+      reveal: T`$1 + 3 \cdot 2 + 1 = 8$. Every «while» and every «for» ends as a test with a jump back.`
+    },
+    {
+      type: 'check', id: 'speed',
+      title: 'Where the time goes',
+      body: T`A Python loop adds ten million numbers in half a second. A library with a loop in machine code needs a hundredth of a second.`,
+      question: 'What does the interpreter do extra for each addition? Choose all.',
+      answer: { kind: 'multi', options: [
+        { text: 'It fetches and reads bytecode', correct: true, feedback: 'The machine for the bytecode is itself a program.' },
+        { text: 'It looks up the types of both objects', correct: true, feedback: T`«+» means one thing for numbers and another for lists.` },
+        { text: 'It reads your source text again', feedback: 'The text is read once, before the run.' },
+        { text: 'It compares every pair of numbers', feedback: 'Both loops make one pass.' }
+      ] },
+      reveal: T`Both programs take $n$ additions, so their order of growth is the same. The constant factor differs.`
+    },
+    {
+      type: 'limits', id: 'ai',
+      title: 'What each layer promises',
+      tests: [
+        { name: 'A compiler', result: 'It keeps the meaning of the program exactly.' },
+        { name: 'A library', result: 'It does what its description says. Read the description.' },
+        { name: 'A language model that writes code', result: 'It turns a sentence into a likely program. The sentence can be read in several ways, and the program can be wrong. You must read it and test it.' }
+      ]
+    },
+    {
+      type: 'recap', id: 'keep',
+      title: 'What you can do now',
+      points: [
+        'Name the forms that a line of Python passes through.',
+        'Flatten an expression, and follow its stack.',
+        'Explain a loop as a test with a jump.',
+        'Say why a library can be faster with the same method.'
+      ]
+    }
+  ]
+});
+
+register('limits-computation', {
+  objective: 'Prove that no program can tell for every program whether it stops, and say what to do in its place.',
+  minutes: 13,
+  cards: [
+    {
+      type: 'predict', id: 'prize',
+      title: 'The perfect checker',
+      body: 'A company offers a prize for a program that reads any program and always says correctly whether it will stop.',
+      question: 'Can somebody win the prize with enough time and a better computer?',
+      answer: { kind: 'choice', options: [
+        { text: 'No, such a program cannot exist', correct: true, feedback: 'The next cards prove it.' },
+        { text: 'Yes, it is only very hard', feedback: 'Many people think so. The proof on the next cards needs six lines of Python.' }
+      ] },
+      reveal: 'Some tasks wait for a better idea. This one is impossible, and that can be proved.'
+    },
+    {
+      type: 'idea', id: 'assume',
+      title: 'Suppose it exists',
+      body: T`<p>Somebody hands us «stops(f, x)». It returns «True» if the call «f(x)» ends and «False» if it runs forever. It always answers, and it is always right.</p><p>We do not ask how it works. We only use it, inside a new program.</p>`
+    },
+    {
+      type: 'check', id: 'contrary',
+      title: 'A program that does the opposite',
+      body: T`«««
+def contrary(f):
+    if stops(f, f):
+        while True:
+            pass
+    return "I stopped"
+»»»`,
+      question: T`The checker says that «contrary(contrary)» stops. What does the call do?`,
+      answer: { kind: 'choice', options: [
+        { text: 'It runs forever', correct: true, feedback: 'The test is true, so it enters the endless loop.' },
+        { text: 'It stops', feedback: T`Read the line below «if stops(f, f):».` }
+      ] },
+      reveal: 'The prediction was "stops", and the program runs forever. So this prediction is wrong.'
+    },
+    {
+      type: 'check', id: 'other-case',
+      title: 'The other prediction',
+      question: T`Now the checker says that «contrary(contrary)» runs forever. Complete the sentence.`,
+      answer: gaps({ template: T`<p>Then «stops(f, f)» is {0}, and the call gives {1}.</p>`, tiles: ['False', '"I stopped"', 'True'], solution: ['False', '"I stopped"'],
+        feedback: { '0:True': T`«True» would be the prediction that it stops.`, '1:True': T`Read the last line of «contrary».` } }),
+      reveal: 'Again the prediction is wrong. Both answers fail for this one call, so a checker that is always right does not exist.'
+    },
+    {
+      type: 'define', id: 'undecidable',
+      title: 'The halting problem',
+      term: 'Undecidable question',
+      symbol: T`$H(p, x)$`,
+      statement: T`A yes or no question is undecidable if no program stops on every input with the right answer. "Does the program $p$ stop on the input $x$?" is undecidable.`,
+      hypotheses: ['It speaks about one method for all programs.', 'It does not depend on the speed of a computer.']
+    },
+    {
+      type: 'discover', id: 'diagonal',
+      title: 'A row that is missing',
+      body: 'Each row shows on which inputs one program stops. Each button flips one entry of your row.',
+      figure: { widget: 'python.diagonal', params: { own: 28, diagonal: true }, controls: ['flip-1', 'flip-2', 'flip-3', 'flip-4', 'flip-5', 'diagonal'], readout: true },
+      answer: { kind: 'manipulate', goal: { named: 'flipped' }, prompt: 'Build a row that differs from program 1 at input 1, from program 2 at input 2, and so on to program 5.' },
+      hint: 'Read the marked entries from the top left to the bottom right, and take the opposite of each.',
+      reveal: T`The new row equals no row of the table. The same rule works for a table with infinitely many rows. The program «contrary» would have exactly this row.`
+    },
+    {
+      type: 'check', id: 'entries',
+      title: 'How much must you read?',
+      question: T`A table has $300$ rows and $300$ columns. How many entries must you read to build a row that is missing from it in this way?`,
+      answer: { kind: 'number', accept: [300], tolerance: 0, unit: 'entries', verify: () => Array.from({ length: 300 }, (_, i) => i).length, feedback: { 90000: 'You do not need the whole table. One entry of each row is enough.' } },
+      reveal: 'One entry for each row, on the diagonal. The new row differs from every row at one place, and one place is enough.'
+    },
+    {
+      type: 'check', id: 'what-it-says',
+      title: 'What did we prove?',
+      question: 'Which statements are true? Choose all.',
+      answer: { kind: 'multi', options: [
+        { text: 'No single method is right for all programs', correct: true, feedback: 'This is the theorem.' },
+        { text: 'For some given programs you can prove that they stop', correct: true, feedback: 'A loop variant does that.' },
+        { text: 'You can never know whether a program stops', feedback: 'For many programs it is easy to see.' },
+        { text: 'A faster computer will solve it', feedback: 'The proof does not mention time.' }
+      ] },
+      reveal: 'The limit concerns a method for all programs. The program in front of you may have a simple proof.'
+    },
+    {
+      type: 'discover', id: 'limit-run',
+      title: 'Half an answer',
+      body: T`Run a program with a limit. If it stops, the answer is a certain yes. If not, you know nothing yet.`,
+      figure: trace(P`
+n = 6
+steps = 0
+while n != 1 and steps < 20:
+    if n % 2 == 0:
+        n = n // 2
+    else:
+        n = 3 * n + 1
+    steps += 1
+print(n, steps)
+`),
+      answer: { kind: 'manipulate', goal: { named: 'end' }, prompt: 'Run the program to its end. Did it stop by itself, or because of the limit?' },
+      reveal: T`It reaches $1$ after $8$ steps. Nobody has proved that this rule reaches $1$ from every start.`
+    },
+    {
+      type: 'check', id: 'after-limit',
+      title: 'After the limit',
+      body: 'A program was stopped after a million steps, before it had finished.',
+      question: 'What do you know?',
+      answer: { kind: 'choice', options: [
+        { text: 'It does not stop within a million steps', correct: true, feedback: 'Nothing more is certain.' },
+        { text: 'It runs forever', feedback: 'It might have stopped in the next step.' },
+        { text: 'It contains a mistake', feedback: 'Some correct programs simply need longer.' }
+      ] },
+      reveal: 'The editor of this course also works with a limit. It says "stopped after so many steps" and never "this runs forever".'
+    },
+    {
+      type: 'counterexample', id: 'open',
+      title: 'Unknown is something else',
+      claim: 'A question that nobody can answer yet is undecidable.',
+      drops: 'One method for a whole family of inputs.',
+      body: T`<p>Does the rule with $3n + 1$ reach $1$ from every start? Nobody knows. Yet this is one question with one answer. One of two tiny programs, which print "yes" and "no", is right about it. We only do not know which one.</p><p>Undecidable describes a family of questions for which no single program is right every time.</p>`
+    },
+    {
+      type: 'check', id: 'subset',
+      title: 'Finding is harder than checking',
+      body: T`You look for a selection of $n$ numbers with a given sum by trying all of them. For $n = 20$ this takes one second.`,
+      question: T`How many seconds does it take for $n = 30$?`,
+      answer: { kind: 'number', accept: [1024], tolerance: 0, unit: 'seconds', verify: () => 2 ** 30 / 2 ** 20, feedback: { 10: T`Each further number doubles the work, and there are $10$ more.`, 1.5: 'The work does not grow in step with n. It doubles with each number.', 20: 'Ten doublings are far more than ten times two.' } },
+      reveal: T`$2^{10} = 1024$ seconds, about $17$ minutes. To check a selection that somebody shows you, one sum is enough.`
+    },
+    {
+      type: 'check', id: 'trust',
+      title: 'A program from a language model',
+      body: 'A language model writes a function for you, and you must rely on it.',
+      question: 'What is the best plan?',
+      answer: { kind: 'choice', options: [
+        { text: 'Say what a right result is, test that on many inputs, and read the loops', correct: true, feedback: 'You use the easy direction: checking.' },
+        { text: 'Ask another program to confirm that it is right in every case', feedback: 'No program can do this for all programs.' },
+        { text: 'Trust it, because the model has seen millions of programs', feedback: 'A likely program is not always a right one.' }
+      ] },
+      reveal: 'The limit holds for people and machines alike. Whoever can state and check what is right stays in charge.'
+    },
+    {
+      type: 'recap', id: 'keep',
+      title: 'What you can do now',
+      points: [
+        'Prove that no perfect checker for endless loops exists.',
+        'Say what the proof rules out, and what it leaves open.',
+        'Run unknown programs with a limit, and read the result with care.',
+        'Use the gap between finding a solution and checking one.'
       ]
     }
   ]

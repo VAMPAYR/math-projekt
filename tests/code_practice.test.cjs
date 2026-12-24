@@ -29,7 +29,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 test('every topic with code tasks shows its prompt, its tasks, and closed hints and solutions', () => {
   const { practice } = load();
   const topics = course.topics.filter(topic => topic.codeTasks);
-  assert.equal(topics.length, 13);
+  assert.equal(topics.length, 17);
   topics.forEach(topic => {
     const html = practice.render(course, topic);
     assert.ok(html.includes(topic.codeTasks.explain.prompt), topic.id);

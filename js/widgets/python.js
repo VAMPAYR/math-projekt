@@ -1,4 +1,4 @@
-/* Widgets of the Python course: the viewer, the editor, and five drawings. The interface is described in docs/widget-sdk.md. */
+/* Widgets of the Python course: the viewer, the editor, and nine drawings. The interface is described in docs/widget-sdk.md. */
 (function (root) {
   'use strict';
 
@@ -110,14 +110,14 @@
         s.rows.forEach((row, i) => {
           const y = h * (i + 0.5);
           const home = i === s.home;
-          out.push(box(ctx, left / 2 + 2, y, 28, tall, { fill: home ? 'marigold' : 'soft', stroke: 'edge', width: home ? 2.5 : 1.5, round: 7, hue: 'cobalt' }), small(ctx, left / 2 + 2, y, String(i), { fill: 'ink' }));
+          out.push(box(ctx, left / 2 + 2, y, 28, tall, { fill: 'soft', stroke: home ? 'hue' : 'edge', width: home ? 3 : 1.5, round: 7, hue: home ? 'marigold' : 'cobalt' }), small(ctx, left / 2 + 2, y, String(i), { fill: 'ink' }));
           if (!row.length) out.push(ctx.el('path', { d: `M${left + 8} ${y}H${left + 30}`, stroke: 'grid', width: 2 }));
           row.forEach((word, k) => {
             const x = left + 8 + space * k + w / 2;
             const found = word === s.word;
             const passed = home && k < s.looks - 1;
             out.push(ctx.el('path', { d: `M${x - w / 2 - 9} ${y}h9`, stroke: 'ink', width: 1.5 }));
-            out.push(box(ctx, x, y, w, tall, { hue: found ? 'marigold' : 'cobalt', fill: found ? 'solid' : passed ? 'soft' : 'paper', stroke: found ? 'edge' : 'hue', width: 1.75, round: 7 }), small(ctx, x, y, word, { fill: 'ink' }));
+            out.push(box(ctx, x, y, w, tall, { hue: found ? 'marigold' : 'cobalt', fill: found || passed ? 'soft' : 'paper', stroke: 'hue', width: found ? 3 : 1.75, round: 7 }), small(ctx, x, y, word, { fill: 'ink' }));
           });
         });
         return out;
@@ -287,6 +287,202 @@
       fig.label(s => [Math.min(s.stored, s.apart ? -0.3 : 0), 0.62], '\\texttt{0.3}', { prefer: 'c', pin: true, hue: 'cobalt', show: s => s.apart });
       fig.label(s => [Math.min(s.sum, 0.72), 0.62], '\\texttt{0.1 + 0.2}', { prefer: 'c', pin: true, hue: 'persimmon', show: s => s.apart });
       fig.label([0, 0.72], '\\texttt{0.3} \\text{ and } \\texttt{0.1 + 0.2}', { prefer: 'c', pin: true, hue: 'ink', show: s => !s.apart });
+    }
+  });
+
+  /* ---------- Eight bits and three ways to read them ---------- */
+  const PLACES = [128, 64, 32, 16, 8, 4, 2, 1];
+  W.register({
+    id: 'python.bits',
+    title: 'Eight bits',
+    tags: ['python', 'programming'],
+    params: {
+      pattern: { default: 72, min: 0, max: 255, step: 1, discrete: true, label: 'Pattern, read as a number from 0 to 255' },
+      signed: { default: false, label: 'The first place counts as minus 128' }
+    },
+    view: { x: [0, 8], y: [0, 3] }, height: 150, minHeight: 140, pad: 6,
+    derive(s) {
+      const value = s.signed && s.pattern > 127 ? s.pattern - 256 : s.pattern;
+      return { value, hex: `0x${s.pattern.toString(16).padStart(2, '0')}`, letter: /^[A-Za-z0-9]$/.test(String.fromCharCode(s.pattern)) ? String.fromCharCode(s.pattern) : '', ones: PLACES.filter(p => s.pattern & p).length };
+    },
+    controls: PLACES.map(p => ({ type: 'button', id: `flip-${p}`, label: String(p), animate: false, set: s => ({ pattern: s.pattern ^ p }) }))
+      .concat({ type: 'toggle', key: 'signed', label: 'First place counts $-128$' }),
+    readout: [
+      { label: 'Number', value: s => s.value },
+      { label: 'Hexadecimal', value: s => s.hex },
+      { label: 'Letter or digit', value: s => s.letter, show: s => !!s.letter }
+    ],
+    describe: s => `Eight bits: ${s.pattern.toString(2).padStart(8, '0').split('').join(' ')}. As a number ${s.signed ? 'with a negative first place ' : ''}they mean ${s.value}. In hexadecimal they are ${s.hex.slice(2)}.${s.letter ? ` As a character they mean ${s.letter}.` : ''}`,
+    goals: {
+      minus: { prompt: 'Let the first place count $-128$, and build the number $-3$.', check: s => s.signed && s.value === -3, solution: { signed: true, pattern: 253 } },
+      letter: { prompt: 'Build the pattern that stands for the letter A, number 65.', check: s => s.pattern === 65, solution: { pattern: 65 } }
+    },
+    build(fig) {
+      fig.custom(ctx => {
+        const s = ctx.state;
+        const space = Math.min(62, (ctx.width - 8) / 8);
+        const left = (ctx.width - 8 * space) / 2;
+        const w = space - 6;
+        const y = ctx.height * 0.62;
+        return PLACES.flatMap((p, i) => {
+          const x = left + space * (i + 0.5);
+          const on = !!(s.pattern & p);
+          const minus = s.signed && i === 0;
+          return [
+            small(ctx, x, y - w / 2 - 20, minus ? '−128' : String(p), { fill: minus ? 'persimmon' : on ? 'ink' : 'muted' }),
+            box(ctx, x, y, w, w, { hue: minus ? 'persimmon' : 'cobalt', fill: on ? 'solid' : 'paper', stroke: on ? 'edge' : 'hue', width: 1.75, round: 8 }),
+            print(ctx, x, y, on ? '1' : '0', { fill: on ? 'paper' : 'ink' })
+          ];
+        });
+      }, { key: true });
+    }
+  });
+
+  /* ---------- Search in waves ---------- */
+  const MAZE = ['..#......', '.##.####.', '....#....', '.##.#.##.', '.#..#..#.', '...##.#..'];
+  const [ROWS, COLS] = [MAZE.length, MAZE[0].length];
+  const HOME = [0, 0];
+  const AIM = [5, 8];
+  const waves = (() => {
+    const at = MAZE.map(row => [...row].map(() => -1));
+    const from = {};
+    const queue = [HOME];
+    at[HOME[0]][HOME[1]] = 0;
+    for (const [r, c] of queue) {
+      [[r - 1, c], [r, c + 1], [r + 1, c], [r, c - 1]].forEach(([y, x]) => {
+        if (y < 0 || x < 0 || y >= ROWS || x >= COLS || MAZE[y][x] === '#' || at[y][x] >= 0) return;
+        at[y][x] = at[r][c] + 1;
+        from[`${y},${x}`] = [r, c];
+        queue.push([y, x]);
+      });
+    }
+    const way = [];
+    for (let p = AIM; p; p = from[p.join()]) way.push(p.join());
+    return { at, way, need: at[AIM[0]][AIM[1]], last: Math.max(...at.flat()) };
+  })();
+  W.register({
+    id: 'python.waves',
+    title: 'Search in waves',
+    tags: ['python', 'programming'],
+    params: { round: { default: 0, min: 0, max: waves.last, step: 1, discrete: true, label: 'Largest distance reached' } },
+    view: { x: [0, COLS], y: [0, ROWS] }, height: 290, minHeight: 230, pad: 4,
+    derive(s) { const all = waves.at.flat(); return { reached: all.filter(d => d >= 0 && d <= s.round).length, front: all.filter(d => d === s.round).length, found: s.round >= waves.need }; },
+    controls: [{ type: 'stepper', key: 'round', label: 'Distance' }],
+    readout: [{ label: 'Places reached', value: s => s.reached }, { label: 'In the newest wave', value: s => s.front }],
+    describe: s => `A maze with ${ROWS} rows and ${COLS} columns. The search starts at the top left. All places at distance ${s.round} or less are marked with their distance: ${s.reached} places, ${s.front} of them in the newest wave.${s.found ? ` The goal at the bottom right is ${waves.need} steps away, and a shortest way is marked.` : ' The goal at the bottom right is not reached yet.'}`,
+    goals: { found: { prompt: 'Send out waves until the first one touches the flag, and stop there.', check: s => s.round === waves.need, solution: { round: waves.need } } },
+    build(fig) {
+      fig.custom(ctx => {
+        const s = ctx.state;
+        const size = Math.min((ctx.width - 4) / COLS, ctx.height / ROWS);
+        const left = (ctx.width - size * COLS) / 2;
+        const top = (ctx.height - size * ROWS) / 2;
+        return waves.at.flatMap((row, r) => row.flatMap((d, c) => {
+          const [x, y] = [left + size * (c + 0.5), top + size * (r + 0.5)];
+          if (MAZE[r][c] === '#') return [box(ctx, x, y, size - 3, size - 3, { hue: 'muted', fill: 'muted', stroke: false, round: 5 })];
+          const known = d >= 0 && d <= s.round;
+          const newest = d === s.round;
+          const way = s.found && waves.way.includes(`${r},${c}`);
+          const cell = box(ctx, x, y, size - 3, size - 3, { hue: way || newest ? 'marigold' : 'cobalt', fill: way || newest || known ? 'soft' : 'paper', stroke: way || newest ? 'hue' : 'grid', width: way || newest ? 3 : 1.5, round: 5 });
+          if (known) return [cell, small(ctx, x, y, String(d), { fill: 'ink' })];
+          if (r === AIM[0] && c === AIM[1]) return [cell, ctx.el('path', { d: `M${x - 6} ${y + 10}V${y - 10}L${x + 9} ${y - 4}L${x - 6} ${y + 2}`, stroke: 'persimmon', fill: 'none', width: 2.25 })];
+          return [cell];
+        }));
+      }, { key: true });
+    }
+  });
+
+  /* ---------- A machine with a stack ---------- */
+  const STACK_CODE = {
+    first: { text: '2 * (3 + 4)', code: [['push', 2], ['push', 3], ['push', 4], ['add'], ['multiply']] },
+    second: { text: '2 * 3 + 4', code: [['push', 2], ['push', 3], ['multiply'], ['push', 4], ['add']] }
+  };
+  const stackAfter = (code, steps) => code.slice(0, steps).reduce((stack, [name, value]) => {
+    if (name === 'push') return [...stack, value];
+    const [a, b] = stack.slice(-2);
+    return [...stack.slice(0, -2), name === 'add' ? a + b : a * b];
+  }, []);
+  W.register({
+    id: 'python.stack',
+    title: 'A machine with a stack',
+    tags: ['python', 'programming'],
+    params: {
+      program: { default: 'first', options: ['first', 'second'], label: 'Expression' },
+      step: { default: 0, min: 0, max: 5, step: 1, discrete: true, label: 'Instructions done' }
+    },
+    view: { x: [0, 10], y: [0, 6] }, height: 270, minHeight: 240, pad: 6,
+    derive(s) { const stack = stackAfter(STACK_CODE[s.program].code, s.step); return { stack, size: stack.length, top: stack.length ? stack[stack.length - 1] : '', done: s.step === 5 }; },
+    controls: [
+      { type: 'segmented', key: 'program', label: 'Expression', animate: false, options: Object.entries(STACK_CODE).map(([value, p]) => ({ value, label: p.text })) },
+      { type: 'stepper', key: 'step', label: 'Instructions done' }
+    ],
+    readout: [{ label: 'Values on the stack', value: s => s.size }, { label: 'On top', value: s => s.top, show: s => s.size > 0 }],
+    describe: s => `The instructions for ${STACK_CODE[s.program].text}: ${STACK_CODE[s.program].code.map(i => i.join(' ')).join(', ')}. After ${s.step} of them the stack holds ${s.stack.length ? `${s.stack.join(', ')}, with ${s.top} on top` : 'nothing'}.`,
+    goals: {
+      end: { prompt: 'Carry out all five instructions.', check: s => s.done, solution: { step: 5 } },
+      three: { prompt: 'Find an expression and a moment at which three values wait on the stack.', check: s => s.size === 3, solution: { program: 'first', step: 3 } }
+    },
+    build(fig) {
+      fig.custom(ctx => {
+        const s = ctx.state;
+        const { code } = STACK_CODE[s.program];
+        const h = (ctx.height - 30) / 5;
+        const wide = Math.min(150, ctx.width * 0.44);
+        const [a, b] = [ctx.width * 0.27, ctx.width * 0.76];
+        const out = [small(ctx, a, 9, 'instructions', { fill: 'muted' }), small(ctx, b, 9, 'stack', { fill: 'muted' })];
+        code.forEach(([name, value], i) => {
+          const y = 26 + h * (i + 0.5);
+          const next = i === s.step;
+          out.push(box(ctx, a, y, wide, h - 7, { hue: next ? 'marigold' : 'cobalt', fill: next || i < s.step ? 'soft' : 'paper', stroke: next ? 'hue' : 'grid', width: next ? 3 : 1.5, round: 7 }));
+          out.push(small(ctx, a, y, value === undefined ? name : `${name} ${value}`, { fill: 'ink' }));
+        });
+        const w = Math.min(84, ctx.width * 0.3);
+        out.push(ctx.el('path', { d: `M${b - w / 2 - 8} 30V${ctx.height - 4}H${b + w / 2 + 8}V30`, stroke: 'muted', fill: 'none', width: 2 }));
+        s.stack.forEach((value, i) => {
+          const y = ctx.height - 8 - h * (i + 0.5) + 3;
+          out.push(box(ctx, b, y, w, h - 7, { hue: 'teal', fill: 'solid', stroke: 'edge', width: 1.5, round: 7 }), print(ctx, b, y, String(value), { fill: 'paper' }));
+        });
+        return out;
+      }, { key: true });
+    }
+  });
+
+  /* ---------- A row that is missing from every table ---------- */
+  const TABLE = [[1, 1, 0, 1, 0], [0, 0, 1, 0, 1], [1, 1, 1, 0, 0], [0, 1, 0, 1, 1], [1, 0, 0, 1, 0]];
+  const ownRow = own => range(5).map(c => (own >> (4 - c)) & 1);
+  W.register({
+    id: 'python.diagonal',
+    title: 'The missing row',
+    tags: ['python', 'programming'],
+    params: {
+      own: { default: 28, min: 0, max: 31, step: 1, discrete: true, label: 'Your row as a number of five bits' },
+      diagonal: { default: false, label: 'The diagonal is marked' }
+    },
+    view: { x: [0, 6], y: [0, 7] }, height: 310, minHeight: 270, pad: 4,
+    derive(s) { const row = ownRow(s.own); return { row, same: TABLE.filter(r => r.every((v, c) => v === row[c])).length, flipped: TABLE.every((r, i) => r[i] !== row[i]) }; },
+    controls: range(5).map(c => ({ type: 'button', id: `flip-${c + 1}`, label: `Flip ${c + 1}`, animate: false, set: s => ({ own: s.own ^ (1 << (4 - c)) }) }))
+      .concat({ type: 'toggle', key: 'diagonal', label: 'Mark the diagonal' }),
+    readout: [{ label: 'Programs with the same row', value: s => s.same }],
+    describe: s => `A table with a row for each of five programs and a column for each of five inputs. ${TABLE.map((r, i) => `Program ${i + 1}: ${r.map(v => (v ? 'stops' : 'runs on')).join(', ')}`).join('. ')}. Your row: ${s.row.map(v => (v ? 'stops' : 'runs on')).join(', ')}. ${s.same ? 'It equals a row of the table.' : 'It equals no row of the table.'}`,
+    goals: { flipped: { prompt: 'Build a row that differs from program 1 at input 1, from program 2 at input 2, and so on to program 5.', check: s => s.flipped, solution: { own: 9 } } },
+    build(fig) {
+      fig.custom(ctx => {
+        const s = ctx.state;
+        const h = (ctx.height - 26) / 6.4;
+        const left = 74;
+        const w = Math.min(64, (ctx.width - left - 4) / 5);
+        const cell = (v, r, c, y, own) => {
+          const x = left + w * (c + 0.5);
+          const mark = s.diagonal && (own || r === c);
+          return [box(ctx, x, y, w - 5, h - 6, { hue: 'teal', fill: v ? 'solid' : 'paper', stroke: mark ? 'marigold' : v ? 'edge' : 'hue', width: mark ? 4 : 1.5, round: 6 }), small(ctx, x, y, v ? 'stop' : 'run', { fill: v ? 'paper' : 'ink' })];
+        };
+        const out = range(5).map(c => small(ctx, left + w * (c + 0.5), 10, String(c + 1), { fill: 'muted' }));
+        out.push(small(ctx, 32, 10, 'input', { fill: 'muted' }));
+        TABLE.forEach((row, r) => { const y = 24 + h * (r + 0.5); out.push(small(ctx, 34, y, `prog. ${r + 1}`, { fill: 'ink' }), ...row.flatMap((v, c) => cell(v, r, c, y, false))); });
+        const y = 24 + h * 5.9;
+        out.push(small(ctx, 34, y, 'yours', { fill: 'persimmon' }), ...s.row.flatMap((v, c) => cell(v, 5, c, y, true)));
+        return out;
+      }, { key: true });
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

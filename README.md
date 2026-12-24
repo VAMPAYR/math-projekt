@@ -12,9 +12,9 @@ Each topic opens as a short card lesson: act on a figure, make a prediction, bui
 
 ## What is here
 
-- **32 courses with 231 topics**, from number systems to linear algebra, vector calculus, probability, statistics, quantitative finance, the mathematics and physics of the Landau theoretical minimum, and Python from first principles.
+- **32 courses with 235 topics**, from number systems to linear algebra, vector calculus, probability, statistics, quantitative finance, the mathematics and physics of the Landau theoretical minimum, and Python from first principles.
 - **Card lessons** with nine card types and seven kinds of answer, among them dragging a figure to a goal, filling slots in a formula, ordering a proof, and estimating.
-- **313 interactive figures**, 40 of them 3D labs. Each one also works with the keyboard, describes its state in words, and states what to look for. The 3D labs have a 2D version for browsers without WebGL.
+- **317 interactive figures**, 40 of them 3D labs. Each one also works with the keyboard, describes its state in words, and states what to look for. The 3D labs have a 2D version for browsers without WebGL.
 - **About 5,000 practice items** with hints and worked explanations, and more than 1,000 flash cards. Wrong options in newer items explain the slip behind them.
 - **Practice, Challenge, Flash Cards, spaced review, a speed drill, and three small games.**
 - **A reference page for every topic** with the full explanation, formal definitions, worked examples, and links to what comes before and after.
@@ -38,8 +38,8 @@ Every topic has a card lesson, practice, and a reference page. The card lessons 
 | Calculus, linear algebra, and statistics | 9 | 62 | 62 | 0 |
 | Theoretical physics | 12 | 85 | 85 | 0 |
 | Quantitative finance | 2 | 11 | 11 | 0 |
-| Programming | 1 | 13 | 13 | 0 |
-| **Total** | **32** | **231** | **231** | **0** |
+| Programming | 1 | 17 | 17 | 0 |
+| **Total** | **32** | **235** | **235** | **0** |
 
 The last line of `node tools/check_lessons.cjs` prints the present number of authored lessons.
 
