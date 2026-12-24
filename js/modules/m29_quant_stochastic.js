@@ -332,12 +332,12 @@
               {
                 title: 'Compute long-run variance',
                 content: S`Since $\alpha + \beta = 0.1 + 0.8 = 0.9 < 1$, the variance process is stationary with $\bar{\sigma}^2 = 0.2 / (1 - 0.9) = 2.0$.`,
-                why: S`Persistence below $1$ ensures volatility shocks eventually revert toward $\bar{\sigma}^2$.`
+                why: S`Persistence below $1$ makes volatility shocks revert toward $\bar{\sigma}^2$.`
               },
               {
                 title: 'Update one step forward',
                 content: S`Substituting $\varepsilon_{t-1}^2 = 4$ and $\sigma_{t-1}^2 = 2$ gives $\sigma_t^2 = 0.2 + 0.1(4) + 0.8(2) = 0.2 + 0.4 + 1.6 = 2.2$.`,
-                why: S`Because $\alpha$ weights the squared innovation and $\beta$ weights prior variance, large shocks elevate future conditional variance.`
+                why: S`Because $\alpha$ weights the squared innovation and $\beta$ weights prior variance, large shocks raise future conditional variance.`
               }
             ]
           }
@@ -349,7 +349,7 @@
             { title: 'Core Task', content: S`Determine whether a time series is stationary, quantify its variance and autocorrelation decay, and model time-varying dispersion.` },
             { title: 'Method', content: S`Verify $|\phi| < 1$ (or companion eigenvalue magnitudes $< 1$) for ARMA, inspect unit roots via differencing tests, and check squared residuals for ARCH/GARCH clustering with $\alpha + \beta < 1$.` },
             { title: 'Contrasting/Limiting Case', content: S`A trend-stationary series $Y_t = a + bt + \varepsilon_t$ reverts to the line $a + bt$ after detrending. A random walk with drift $Y_t = Y_{t-1} + c + \varepsilon_t$ absorbs every shock permanently and requires first-differencing $\Delta Y_t$.` },
-            { title: 'When This Method Fails', content: S`Standard OLS regression fails on non-stationary random walks by producing spurious high $R^2$ and divergent $t$-statistics. Constant-variance ARMA fails to warn of elevated risk during clustered volatility bursts.` }
+            { title: 'When This Method Fails', content: S`Standard OLS regression fails on non-stationary random walks by producing spurious high $R^2$ and divergent $t$-statistics. Constant-variance ARMA fails to warn of higher risk during clustered volatility bursts.` }
           ]
         },
         universityWalkthrough: {
@@ -518,7 +518,7 @@
           }
         ],
         hook: {
-          html: S`<div class="callout callout-puzzle"><h4>Puzzle: Why the Noisier Asset Gets Zero Penalty</h4><p>Suppose two uncorrelated assets have variances $\sigma_1^2 = 1$ and $\sigma_2^2 = 3$. Putting $100\%$ into the safer asset gives portfolio variance $1.00$. Shifting $25\%$ into the riskier asset lowers total portfolio variance to $(0.75)^2(1) + (0.25)^2(3) = 0.75$. Diversification strictly beats choosing the safest single asset.</p></div>`
+          html: S`<div class="callout callout-puzzle"><h4>Puzzle: Why the Noisier Asset Gets Zero Penalty</h4><p>Suppose two uncorrelated assets have variances $\sigma_1^2 = 1$ and $\sigma_2^2 = 3$. Putting $100\%$ into the safer asset gives portfolio variance $1.00$. Shifting $25\%$ into the riskier asset lowers total portfolio variance to $(0.75)^2(1) + (0.25)^2(3) = 0.75$. Diversification beats choosing the safest single asset.</p></div>`
         },
         whyExists: {
           html: S`<p>Allocation and calibration problems minimize quadratic objectives subject to budgets and bounds. Convexity guarantees that every Karush–Kuhn–Tucker (KKT) stationary point is globally optimal, whereas non-convex objectives trap local solvers and ill-conditioned covariance matrices turn small data noise into extreme, unstable weights.</p>`
@@ -540,7 +540,7 @@
           {
             term: 'Complementary Slackness',
             symbol: S`$\lambda_i \ge 0,\; g_i(w^*) \le 0,\; \lambda_i g_i(w^*) = 0$`,
-            definition: S`For each inequality constraint $g_i(w) \le 0$, either the constraint is strictly inactive ($g_i(w^*) < 0$) and its multiplier vanishes ($\lambda_i = 0$), or the constraint binds actively ($g_i(w^*) = 0$) with a nonnegative shadow multiplier $\lambda_i \ge 0$.`
+            definition: S`For each inequality constraint $g_i(w) \le 0$, either the constraint is inactive ($g_i(w^*) < 0$) and its multiplier vanishes ($\lambda_i = 0$), or the constraint binds actively ($g_i(w^*) = 0$) with a nonnegative shadow multiplier $\lambda_i \ge 0$.`
           },
           {
             term: 'Spectral Condition Number',
@@ -598,7 +598,7 @@
           intro: 'Connect positive-definite Hessians to stable inverse-variance weights.',
           sections: [
             { title: 'Core Argument', content: S`In eigen-coordinates of $\Sigma = Q \Lambda Q^T$, the quadratic form $w^T \Sigma w = \sum_k \lambda_k y_k^2$ stretches directions by $\lambda_k$. The inverse $\Sigma^{-1} = Q \Lambda^{-1} Q^T$ flips those scales to $1/\lambda_k$, concentrating sensitivity onto the smallest eigenvalue direction $\lambda_{\min}$.` },
-            { title: 'Worked Transfer Chain', content: S`When two assets correlate at $\rho = 0.99$, the difference direction $y_- = (w_1 - w_2)/\sqrt{2}$ has tiny variance $\lambda_{\min} \approx 0.01 \sigma^2$. Inverting $\Sigma$ multiplies tiny mean estimation error along $y_-$ by $100$, producing huge offsetting long-short weights. Adding diagonal ridge $\tau I$ shifts every eigenvalue to $\lambda_k + \tau$, lowering $\kappa(\Sigma + \tau I)$ dramatically.` },
+            { title: 'Worked Transfer Chain', content: S`When two assets correlate at $\rho = 0.99$, the difference direction $y_- = (w_1 - w_2)/\sqrt{2}$ has tiny variance $\lambda_{\min} \approx 0.01 \sigma^2$. Inverting $\Sigma$ multiplies tiny mean estimation error along $y_-$ by $100$, producing huge offsetting long-short weights. Adding diagonal ridge $\tau I$ shifts every eigenvalue to $\lambda_k + \tau$, lowering $\kappa(\Sigma + \tau I)$.` },
             { title: 'Check for Understanding', content: S`For a convex quadratic program with $w_i \ge 0$, if the unconstrained optimum gives $w_2 = -0.3$ and the constrained KKT optimum gives $w_2^* = 0$, what sign must the multiplier $\lambda_2$ for $g_2(w) = -w_2 \le 0$ carry?` }
           ]
         },
@@ -754,10 +754,10 @@
           }
         ],
         hook: {
-          html: S`<div class="callout callout-puzzle"><h4>Puzzle: Four Times the Work for Half the Error</h4><p>A simulation using $N = 1{,}000$ independent paths produces a standard error of $\$0.40$. Cutting that error to $\$0.20$ requires $4{,}000$ paths; cutting it to $\$0.04$ demands $100{,}000$ paths. Brute force converges slowly, yet smart pairing cuts variance dramatically at zero extra sampling cost.</p></div>`
+          html: S`<div class="callout callout-puzzle"><h4>Puzzle: Four Times the Work for Half the Error</h4><p>A simulation using $N = 1{,}000$ independent paths produces a standard error of $\$0.40$. Cutting that error to $\$0.20$ requires $4{,}000$ paths; cutting it to $\$0.04$ demands $100{,}000$ paths. Brute force converges slowly, yet smart pairing cuts variance at zero extra sampling cost.</p></div>`
         },
         whyExists: {
-          html: S`<p>High-dimensional integrals and path-dependent expectations rarely admit closed-form formulas. Monte Carlo turns expectation evaluation into sample averaging whose error scales cleanly as $\sigma / \sqrt{N}$, independent of dimension, while variance-reduction techniques exploit structure such as monotonicity to achieve higher precision per compute budget.</p>`
+          html: S`<p>High-dimensional integrals and path-dependent expectations rarely admit closed-form formulas. Monte Carlo turns expectation evaluation into sample averaging whose error scales as $\sigma / \sqrt{N}$, independent of dimension, while variance-reduction techniques exploit structure such as monotonicity to achieve higher precision per compute budget.</p>`
         },
         concept: {
           html: S`
@@ -810,7 +810,7 @@
             steps: [
               {
                 title: S`Evaluate antithetic pair variance for $g$`,
-                content: S`Here $\rho = -12/16 = -0.75$. Thus $\mathrm{Var}(\bar{Y}_{\mathrm{anti}}) = \frac{16}{2}(1 - 0.75) = 8(0.25) = 2$. Two independent draws give variance $16/2 = 8$, so antithetic pairing achieves a $4\times$ variance reduction.`,
+                content: S`Here $\rho = -12/16 = -0.75$. So $\mathrm{Var}(\bar{Y}_{\mathrm{anti}}) = \frac{16}{2}(1 - 0.75) = 8(0.25) = 2$. Two independent draws give variance $16/2 = 8$, so antithetic pairing achieves a $4\times$ variance reduction.`,
                 why: 'Negative covariance cancels random upward and downward excursions inside each pair.'
               },
               {
@@ -962,7 +962,7 @@
           { type: 'how', front: 'How does quasi-Monte Carlo error trade off with dimension d?', back: 'Low-discrepancy error scales as $O((\\ln N)^d / N)$, outperforming $O(N^{-1/2})$ in low dimension while degrading when $d$ is very large.' }
         ],
         stuckGuide: {
-          html: S`<div class="callout callout-tip"><h4>Check Equal Compute Budgets</h4><p>Always compare one antithetic pair $(Z, -Z)$ against <em>two</em> independent draws ($\sigma^2/2$), ensuring you account for both payoff evaluations.</p></div><div class="callout callout-warning"><h4>Do Not Forget the Square</h4><p>Standard error shrinks with $\sqrt{N}$, so cutting error by factor $k$ requires $k^2$ times the sample count.</p></div>`
+          html: S`<div class="callout callout-tip"><h4>Check Equal Compute Budgets</h4><p>Always compare one antithetic pair $(Z, -Z)$ against <em>two</em> independent draws ($\sigma^2/2$), so that you account for both payoff evaluations.</p></div><div class="callout callout-warning"><h4>Do Not Forget the Square</h4><p>Standard error shrinks with $\sqrt{N}$, so cutting error by factor $k$ requires $k^2$ times the sample count.</p></div>`
         },
         cliffhanger: {
           question: 'When a contract can be replicated exactly across two discrete market outcomes, why does the true probability $p$ vanish completely from its fair price?',
@@ -995,7 +995,7 @@
           html: S`<div class="callout callout-puzzle"><h4>Puzzle: Two Analysts Disagree on $p$ Yet Agree on Price</h4><p>Suppose a stock worth $\$100$ either rises to $\$120$ or falls to $\$80$. Analyst A thinks an up-move has $90\%$ probability; Analyst B thinks it has only $10\%$ probability. With a $5\%$ risk-free rate, both analysts must price a $\$100$-strike call option at the exact same value, $\$11.90$. How can beliefs vanish from valuation?</p></div>`
         },
         whyExists: {
-          html: S`<p>Replication replaces subjective forecasting with linear algebra. If a portfolio of the underlying asset and cash reproduces every possible future payoff of a derivative, the law of one price locks its present cost to the cost of the hedge. The resulting algebra produces an artificial probability $q$ that prices every claim cleanly by discounted expectation.</p>`
+          html: S`<p>Replication replaces subjective forecasting with linear algebra. If a portfolio of the underlying asset and cash reproduces every possible future payoff of a derivative, the law of one price locks its present cost to the cost of the hedge. The resulting algebra produces an artificial probability $q$ that prices every claim by discounted expectation.</p>`
         },
         concept: {
           html: S`
@@ -1066,7 +1066,7 @@
             steps: [
               {
                 title: 'Identify the dominated asset',
-                content: S`Even the worst stock outcome ($105$) strictly beats the risk-free bond return ($102$), violating $d < R$.`,
+                content: S`Even the worst stock outcome ($105$) beats the risk-free bond return ($102$), violating $d < R$.`,
                 why: 'Riskless borrowing costs less than the guaranteed minimum return of the stock.'
               },
               {
@@ -1108,7 +1108,7 @@
             ],
             correctIndex: 0,
             hint: S`<p>Determine when $q = (R - d)/(u - d)$ lies strictly between $0$ and $1$.</p>`,
-            correctExplanation: S`With $u > d$, $0 < q < 1$ holds precisely when $d < R < u$, ensuring the risk-free bond neither dominates nor is dominated by the stock.`,
+            correctExplanation: S`With $u > d$, $0 < q < 1$ holds precisely when $d < R < u$. The risk-free bond then neither dominates the stock nor is dominated by it.`,
             wrongExplanations: {
               1: S`When $R < d$, borrowing at $R$ to buy the asset creates a guaranteed profit in both states.`,
               2: S`When $R > u$, shorting the asset to lend at $R$ creates a guaranteed profit in both states.`,
@@ -1221,7 +1221,7 @@
           html: S`<div class="callout callout-tip"><h4>Keep Sign of $\Delta$ Explicit</h4><p>Calls satisfy $V_u \ge V_d$ giving $\Delta \ge 0$; puts satisfy $V_u \le V_d$ giving $\Delta \le 0$.</p></div><div class="callout callout-warning"><h4>Consistent Factor Convention</h4><p>Always compare $d < R < u$ using matching compounding periods: $R = 1 + r$ for discrete step return or $R = e^{r\Delta t}$ for continuous rate $r$ over step $\Delta t$.</p></div>`
         },
         cliffhanger: {
-          question: S`When the discrete time step $\Delta t$ shrinks to zero, why does the ordinary chain rule miss a crucial $-\frac{1}{2}\sigma^2 t$ drift term?`,
+          question: S`When the discrete time step $\Delta t$ shrinks to zero, why does the ordinary chain rule miss the $-\frac{1}{2}\sigma^2 t$ drift term?`,
           targetModuleId: 'quant-stochastic',
           targetTopicId: 'ito-diffusion-black-scholes',
           label: 'Continue to Ito Calculus and Black-Scholes Scaling'
@@ -1302,7 +1302,7 @@
               },
               {
                 title: 'Compute numerical drift difference',
-                content: S`With $\sigma = 0.20$, $\frac{1}{2}\sigma^2 = 0.5(0.04) = 0.02$. Hence log-drift is $0.08 - 0.02 = 0.06$ per year, so median price grows as $e^{0.06t}$ while mean price grows as $e^{0.08t}$.`,
+                content: S`With $\sigma = 0.20$, $\frac{1}{2}\sigma^2 = 0.5(0.04) = 0.02$. So log-drift is $0.08 - 0.02 = 0.06$ per year, so median price grows as $e^{0.06t}$ while mean price grows as $e^{0.08t}$.`,
                 why: 'Positive right-skewness in the lognormal distribution lifts the mean above the median.'
               }
             ]

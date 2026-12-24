@@ -98,7 +98,7 @@
       cards: [
         { title: 'Core Task', content: S`Identify what each quantity measures, state its unit, and predict the unit of the required answer before computing.` },
         { title: 'Method', content: S`Match the story to the operation: combine like totals with addition, measure gaps with subtraction, scale or accumulate constant rates with multiplication, and split or measure equal chunks with division.` },
-        { title: 'Contrasting Case', content: S`Compare $15\text{ km/h} \times 2\text{ h} = 30\text{ km}$ with $15\text{ km} + 2\text{ h}$. The first cancels hours cleanly; the second has no meaning without a model.` },
+        { title: 'Contrasting Case', content: S`Compare $15\text{ km/h} \times 2\text{ h} = 30\text{ km}$ with $15\text{ km} + 2\text{ h}$. The first cancels hours; the second has no meaning without a model.` },
         { title: 'When This Method Fails', content: S`Multiplying a rate by duration fails when the rate changes over time. In that case, split the interval into constant pieces or integrate the rate function.` }
       ]
     },
@@ -207,7 +207,7 @@
           { content: S`Multiply the unit rate by the new duration: $5\text{ L/min} \times 4\text{ min} = 20\text{ L}$.` },
           { content: S`Verify units: minutes cancel and the remaining unit is liters.` }
         ],
-        explanation: S`Converting to a unit rate first isolates the scaling factor and ensures dimensional consistency.`
+        explanation: S`Converting to a unit rate first isolates the scaling factor and keeps the units consistent.`
       }
     ],
     flashCards: [
@@ -234,7 +234,7 @@
       {
         term: 'Zero-Product Property',
         symbol: S`$ab = 0 \iff a = 0 \text{ or } b = 0$`,
-        definition: S`Over the real numbers, a product equals zero precisely when at least one factor equals zero. Factoring preserves the zero root that dividing by a variable silently removes.`
+        definition: S`Over the real numbers, a product equals zero precisely when at least one factor equals zero. Factoring preserves the zero root that dividing by a variable removes.`
       }
     ],
     stuckGuide: {
@@ -246,7 +246,7 @@
       cards: [
         { title: 'Core Task', content: S`Determine the exact solution set of an equation while keeping all domain restrictions visible from the first line.` },
         { title: 'Method', content: S`Use one-to-one moves freely (adding constants, multiplying by nonzero constants). Factor instead of dividing by unknowns. Verify all candidates after squaring or clearing denominators.` },
-        { title: 'Contrasting Case', content: S`Adding $3$ to both sides of $x - 3 = 7$ is strictly reversible over $\mathbb{R}$. Squaring both sides of $\sqrt{x + 6} = x$ merges positive and negative values of $x$, so $x = -2$ emerges as a false candidate.` },
+        { title: 'Contrasting Case', content: S`Adding $3$ to both sides of $x - 3 = 7$ is reversible over $\mathbb{R}$. Squaring both sides of $\sqrt{x + 6} = x$ merges positive and negative values of $x$, so $x = -2$ emerges as a false candidate.` },
         { title: 'When This Method Fails', content: S`Back-substitution alone verifies candidates that you found; it cannot recover a valid solution (like $x = 0$) that was discarded early by dividing by $x$.` }
       ]
     },
@@ -307,7 +307,7 @@
           'Assume $x > 0$ because zero is trivial'
         ],
         correctIndex: 1,
-        explanation: S`Setting each factor to zero gives $x = 0$ and $x = 7$ cleanly without discarding the zero root.`,
+        explanation: S`Setting each factor to zero gives $x = 0$ and $x = 7$ without discarding the zero root.`,
         wrongExplanations: {
           0: S`Dividing by $x$ assumes $x \neq 0$ and loses the valid solution $x = 0$.`,
           2: 'Squaring complicates the equation unnecessarily when it is already factored.',
@@ -360,7 +360,7 @@
     ],
     flashCards: [
       { type: 'define', front: 'When is a function one-to-one (injective)?', back: 'When f(a) = f(b) implies a = b on the stated domain: no two distinct inputs share the same output.' },
-      { type: 'why', front: 'Why can dividing both sides of an equation by x break equivalence?', back: 'Because division requires x to be nonzero, silently deleting x = 0 if it was a valid solution.' },
+      { type: 'why', front: 'Why can dividing both sides of an equation by x break equivalence?', back: 'Because division requires x to be nonzero, deleting x = 0 if it was a valid solution.' },
       { type: 'how', front: 'How do you handle a non-injective step such as squaring both sides?', back: 'Track domain constraints before squaring and substitute every candidate solution back into the original equation.' }
     ]
   });
@@ -390,7 +390,7 @@
     },
     selfStudyGuide: {
       title: 'Comparing Tables, Graphs, and Formulas',
-      intro: 'Move cleanly among representations while tracking what each view reveals and hides.',
+      intro: 'Move among representations while tracking what each view reveals and hides.',
       cards: [
         { title: 'Core Task', content: S`Verify whether a rule defines a unique output per input, state its domain, and interpret coefficients in context.` },
         { title: 'Method', content: S`Use tables to test concrete values, graphs to spot symmetry and vertical-line failures, and equations to compute general predictions and parameter meanings.` },
@@ -693,7 +693,7 @@
       title: 'Axioms Govern Transfer Across Domains',
       intro: 'Bridge scalar algebra to linear algebra and geometric symmetry.',
       sections: [
-        { title: 'Core Argument', content: S`An argument transfers cleanly from real numbers to matrices or functions only when every axiom used in the proof still holds in the target setting. Commutativity fails in general matrix multiplication, while associativity $(AB)C = A(BC)$ continues to hold.` },
+        { title: 'Core Argument', content: S`An argument transfers from real numbers to matrices or functions only when every axiom used in the proof still holds in the target setting. Commutativity fails in general matrix multiplication, while associativity $(AB)C = A(BC)$ continues to hold.` },
         { title: 'Worked Transfer Chain', content: S`Let $f(x) = 3x$ and $g(x) = x - 2$. Applying $f$ then $g$ at $x = 4$ gives $g(f(4)) = g(12) = 10$. Reversing the order gives $f(g(4)) = f(2) = 6$. The gap of $4$ shows the two maps fail to commute.` },
         { title: 'Check for Understanding', content: S`Matrix multiplication is associative, so grouping changes do not alter $(AB)C$, yet swapping adjacent factors can change the product.` }
       ]
@@ -824,7 +824,7 @@
     },
     selfStudyGuide: {
       title: 'Separating Pattern, Proof, and Counterexample',
-      intro: 'Match the strength of your conclusion strictly to the evidence you hold.',
+      intro: 'Match the strength of your conclusion to the evidence you hold.',
       cards: [
         { title: 'Core Task', content: S`Distinguish statements proved across a domain from patterns supported only by finite examples, and separate average from instantaneous rates.` },
         { title: 'Method', content: S`Name the exact domain, state every assumption, look for a counterexample before attempting a general proof, and test limiting cases and units.` },

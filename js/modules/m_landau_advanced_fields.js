@@ -153,7 +153,7 @@
       problem: String.raw`Let $\omega_0=2$ rad/s, $\omega_p=2$ rad/s, $\gamma=1$ s⁻¹ and $\omega=1$ rad/s. Find $\chi$ and $\epsilon_r$.`,
       steps: [
         { title: 'Insert values with compatible units', content: String.raw`$\chi=4/(4-1-i)=4/(3-i)$. Every term in the denominator has units s⁻², so $\chi$ is dimensionless.` },
-        { title: 'Multiply by the conjugate', content: String.raw`$4/(3-i)=4(3+i)/(3^2+1^2)=1.2+0.4i$. Thus $\epsilon_r=2.2+0.4i$.` },
+        { title: 'Multiply by the conjugate', content: String.raw`$4/(3-i)=4(3+i)/(3^2+1^2)=1.2+0.4i$. So $\epsilon_r=2.2+0.4i$.` },
         { title: 'Check the interpretation', content: String.raw`The positive imaginary part at positive frequency agrees with passive absorption under the declared $e^{-i\omega t}$ convention. Changing conventions changes the sign of the displayed imaginary part, not the physical absorbed power.` }
       ]
     },
@@ -202,7 +202,7 @@
       title: 'Running Couplings and Renormalization Conditions',
       description: 'Solve a scale-evolution model and distinguish a reference convention from a measurable prediction.',
       concept: { html: R`<p><strong>What is changing?</strong> In a quantum field theory, a coupling defined at one reference scale need not have the same numerical value when a different reference scale is used. A renormalization condition specifies how the parameter is defined from a chosen reference quantity. A physical prediction must be compared consistently at the same perturbative order and does not become arbitrary merely because this reference scale was chosen.</p>
-<p>To practice the mathematics, consider a deliberately simplified dimensionless model $g(\mu)$ with $\mu>0$ and $\mu_0>0$, satisfying $\mu\,dg/d\mu=b g^2$ for constant $b>0$. The ratio $\mu/\mu_0$ is dimensionless, so its logarithm is defined. Separating variables gives $1/g(\mu)=1/g_0-b\ln(\mu/\mu_0)$ and hence $g(\mu)=g_0/[1-bg_0\ln(\mu/\mu_0)]$, where $g_0=g(\mu_0)\ne0$.</p>
+<p>To practice the mathematics, consider a deliberately simplified dimensionless model $g(\mu)$ with $\mu>0$ and $\mu_0>0$, satisfying $\mu\,dg/d\mu=b g^2$ for constant $b>0$. The ratio $\mu/\mu_0$ is dimensionless, so its logarithm is defined. Separating variables gives $1/g(\mu)=1/g_0-b\ln(\mu/\mu_0)$ and so $g(\mu)=g_0/[1-bg_0\ln(\mu/\mu_0)]$, where $g_0=g(\mu_0)\ne0$.</p>
 <p>The constant solution $g\equiv0$ also solves the equation; dividing by $g^2$ excludes it from the nonzero derivation. For positive $g_0$, the nonzero solution increases with $\mu$ while its denominator is positive. Its formal pole occurs where $bg_0\ln(\mu/\mu_0)=1$. Near the pole a small-coupling approximation has already failed, so the pole does not establish what an actual material or quantum field theory does. The coefficient $b$, the coupling definition, thresholds and higher terms must come from the particular theory; this exercise is not a computed QED beta function.</p>
 <p><strong>Transfer:</strong> The method is an initial-value problem in the variable $\ln\mu$. The same calculation occurs for any quantity governed by $dg/dt=bg^2$, but its physical meaning depends on the model. Always state the starting value, the dimensionless scale ratio and the range in which the approximation is credible.</p>
 <p>For an expanded treatment of renormalization in field theory, see the <a href="https://www.slac.stanford.edu/econf/C0605151/progfiles/notes/maxwell1.pdf" target="_blank" rel="noopener noreferrer">SLAC lecture notes on renormalization and running coupling</a>.</p>` },

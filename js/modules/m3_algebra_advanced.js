@@ -38,7 +38,7 @@
           { term: 'Variable', definition: 'A letter representing an unknown quantity. $x$, $y$, $n$ are common.' }
         ],
         whyExists: { html: `
-          <p><strong>Why factor polynomials?</strong> Factoring transforms addition/subtraction into multiplication. Multiplication has a powerful property that addition lacks: <strong>the zero product property</strong>. If $ab = 0$, then $a = 0$ or $b = 0$. This property lets us solve equations.</p>
+          <p><strong>Why factor polynomials?</strong> Factoring transforms addition/subtraction into multiplication. Multiplication has a property that addition lacks: <strong>the zero product property</strong>. If $ab = 0$, then $a = 0$ or $b = 0$. This property lets us solve equations.</p>
           <p><strong>Practical application:</strong> Every time an engineer calculates where a projectile hits the ground ($h(t) = 0$), they factor a polynomial. Revenue optimization, structural load analysis, and circuit design all reduce to finding polynomial roots.</p>
           ${WHY('Why does the distributive property make factoring possible?', '<p>The distributive axiom states $a(b + c) = ab + ac$. Factoring reads this equation <strong>right to left</strong>: if you see $ab + ac$, you can rewrite it as $a(b + c)$. Every factoring technique is a pattern-matched application of this single axiom. Without the distributive property, factoring would be impossible.</p>')}
           ${WHY('Why can\'t all polynomials be factored over the integers?', '<p>Consider $x^2 + 1$. For this to factor as $(x + a)(x + b)$, we need $ab = 1$ and $a + b = 0$. No pair of integers satisfies both conditions simultaneously. Over the <strong>complex numbers</strong>, it factors as $(x + i)(x - i)$. The algebraic closure of a number system determines what can be factored.</p>')}
@@ -547,7 +547,7 @@
             <div class="callout callout-puzzle">
               <h4> Puzzle: The Rice on the Chessboard</h4>
               <p>A king offers a reward: 1 grain of rice on the first square of a chessboard, 2 on the second, 4 on the third, doubling each time. How many grains on the 64th square?</p>
-              <p>Square 64 has $2^{63}$ grains. That is approximately $9.2 \\times 10^{18}$ grains, roughly 400 times the world's annual rice production. Exponential growth is deceptively powerful.</p>
+              <p>Square 64 has $2^{63}$ grains. That is approximately $9.2 \\times 10^{18}$ grains, roughly 400 times the world's annual rice production. Doubling looks harmless for the first few squares.</p>
             </div>
           `
         },

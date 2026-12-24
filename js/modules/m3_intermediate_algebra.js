@@ -40,7 +40,7 @@ topics: [
       { question: 'What does the exponent (the small raised number) mean?', answer: '$x^3$ means $x \\times x \\times x$ (multiply $x$ by itself 3 times). The exponent counts how many copies of the base you are multiplying together. $2^4 = 2 \\times 2 \\times 2 \\times 2 = 16$.' },
       { question: 'Why does $x^0 = 1$ when $x \\neq 0$?', answer: 'For nonzero $x$, the quotient rule gives $x^1 / x^1 = x^0 = 1$. The division in this argument requires $x \\neq 0$; it does not establish a value for $0^0$.' },
       { question: 'Why do exponents add when you multiply? ($x^a \\cdot x^b = x^{a+b}$)', answer: '$x^2 \\cdot x^3 = (x \\cdot x) \\cdot (x \\cdot x \\cdot x) = x^5$. You are just counting the total number of $x$\'s being multiplied. Two copies times three copies equals five copies.' },
-      { question: 'What is a square root and when does it reverse squaring?', answer: 'For a real input $x \\geq 0$, $\\sqrt{x}$ is the unique nonnegative number whose square is $x$. Both $3$ and $-3$ square to $9$, but $\\sqrt{9}=3$. Thus $\\sqrt{x^2}=|x|$: squaring is inverted by the principal square root only when the original input is restricted to $x \\geq 0$. Squaring a number between 0 and 1 makes it smaller, so it does not always make a number bigger.' }
+      { question: 'What is a square root and when does it reverse squaring?', answer: 'For a real input $x \\geq 0$, $\\sqrt{x}$ is the unique nonnegative number whose square is $x$. Both $3$ and $-3$ square to $9$, but $\\sqrt{9}=3$. So $\\sqrt{x^2}=|x|$: squaring is inverted by the principal square root only when the original input is restricted to $x \\geq 0$. Squaring a number between 0 and 1 makes it smaller, so it does not always make a number bigger.' }
     ],
     concept: { html: `
     <div class="callout callout-key"><h4>Exponent Rules</h4>
@@ -179,7 +179,7 @@ topics: [
     { term: 'FOIL', definition: '$(a+b)(c+d) = ac + ad + bc + bd$. Factoring is FOIL in reverse (Topic 3.1).' }
   ],
   whyExists: { html: `
-    <p><strong>Why factor?</strong> Factoring converts addition/subtraction into multiplication, unlocking the <strong>Zero Product Property</strong>: if $ab = 0$, then $a = 0$ or $b = 0$. This is how we solve quadratic equations.</p>
+    <p><strong>Why factor?</strong> Factoring converts addition/subtraction into multiplication. Then you can use the <strong>Zero Product Property</strong>: if $ab = 0$, then $a = 0$ or $b = 0$. This is how we solve quadratic equations.</p>
     ${WHY('Why does the Zero Product Property work?', '<p>Suppose $ab = 0$ and $a \\neq 0$. Then $b = \\frac{0}{a} = 0$. So at least one factor must be zero. This property holds in $\\mathbb{R}$ and $\\mathbb{C}$ because they have no "zero divisors."</p>')}
   ` },
   formalDefinitions: [

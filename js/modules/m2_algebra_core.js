@@ -49,7 +49,7 @@ topics: [
     ]
   },
   hook: { html: `<div class="callout callout-puzzle"><h4>Puzzle: The Broken Calculator</h4>
-    <p>A calculator can only show the answer, not the steps. It displays: "$? + 7 = 15$." You know instantly that $? = 8$: you mentally <em>undid</em> the $+7$.</p>
+    <p>A calculator can only show the answer, not the steps. It displays: "$? + 7 = 15$." You know that $? = 8$: you mentally <em>undid</em> the $+7$.</p>
     <p>Now it displays: "$3 \\cdot ? - 5 = 43$." Guess-and-check suddenly feels slow. But the same undo move still works, applied twice in reverse order: add back the $5$ (getting $48$), then divide out the $3$ (getting $16$).</p>
     <p>That is what algebra is: the guessing you already do, turned into a procedure that never gets harder as the puzzles do. This topic builds the vocabulary; the next one builds the procedure.</p></div>` },
   concept: { html: `
@@ -85,7 +85,7 @@ topics: [
     problem: 'Evaluate $3x^2 - 2x + 4$ when $x = -2$, then simplify $5(2x - 3) + 4x$.',
     steps: [
       { title: 'Substitute $x = -2$', content: '$3(-2)^2 - 2(-2) + 4$', why: 'Replace every $x$ with $(-2)$. Use parentheses around negative numbers to avoid sign errors.' },
-      { title: 'Apply exponents first', content: '$3(4) - 2(-2) + 4 = 12 + 4 + 4 = 20$', why: '$(-2)^2 = (-2)(-2) = 4$, not $-4$. The parentheses ensure the negative is squared too.' },
+      { title: 'Apply exponents first', content: '$3(4) - 2(-2) + 4 = 12 + 4 + 4 = 20$', why: '$(-2)^2 = (-2)(-2) = 4$, not $-4$. The parentheses mean that the negative is squared too.' },
       { title: 'Simplify $5(2x-3) + 4x$', content: '$10x - 15 + 4x = 14x - 15$', why: 'Distribute the 5: $5 \\cdot 2x = 10x$, $5 \\cdot (-3) = -15$. Then combine like terms: $10x + 4x = 14x$.' }
     ]
   }],

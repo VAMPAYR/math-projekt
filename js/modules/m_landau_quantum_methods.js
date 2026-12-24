@@ -102,7 +102,7 @@
           ]),
           example('Shift a trial state', S`Use $\psi_d(x)=\pi^{-1/4}e^{-(x-d)^2/2}$ for the same oscillator. Find its energy as a function of real $d$.`, [
             S`The shifted Gaussian has $\langle x\rangle=d$, $\langle x^2\rangle=d^2+1/2$, and $\langle p^2\rangle=1/2$.`,
-            S`Thus $E(d)=[1/2+d^2+1/2]/2=1/2+d^2/2$.`,
+            S`So $E(d)=[1/2+d^2+1/2]/2=1/2+d^2/2$.`,
             S`The minimum is at $d=0$; at $d=2$ the bound is $5/2$. A trial family constrained away from the minimum still gives an upper bound but may be less informative.`
           ])
         ],

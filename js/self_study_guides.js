@@ -158,7 +158,7 @@
       cards: [
         {
           title: 'Core Task',
-          content: String.raw`<p>An algebraic expression is a calculation rule with at least one value left open. In $3x + 5$, the letter $x$ is the open value, $3x$ means three copies of $x$, and $+5$ shifts the result upward by 5.</p><p>The task is not only to get a number. The task is to preserve the structure of the rule. When $x = 4$, the expression becomes $3(4) + 5 = 12 + 5 = 17$. When $x = 10$, the same rule becomes $3(10) + 5 = 35$.</p>`
+          content: String.raw`<p>An algebraic expression is a calculation rule with at least one value left open. In $3x + 5$, the letter $x$ is the open value, $3x$ means three copies of $x$, and $+5$ shifts the result upward by 5.</p><p>Preserve the structure of the rule while you compute the number. When $x = 4$, the expression becomes $3(4) + 5 = 12 + 5 = 17$. When $x = 10$, the same rule becomes $3(10) + 5 = 35$.</p>`
         },
         {
           title: 'Method',

@@ -329,7 +329,7 @@
 <p>$$R_i = \alpha_i + \beta_i F_m + \varepsilon_i, \qquad \mathbb{E}[\varepsilon_i] = 0,\quad \mathrm{Cov}(F_m, \varepsilon_i) = 0.$$ </p>
 <p>Here $F_m$ is the common market factor with variance $\sigma_m^2$, $\beta_i = \mathrm{Cov}(R_i, F_m)/\sigma_m^2$ measures systematic sensitivity, and $\varepsilon_i$ is the idiosyncratic residual with variance $\sigma_{\varepsilon, i}^2$. Orthogonality between $F_m$ and $\varepsilon_i$ eliminates the cross-term, yielding the exact additive variance decomposition:</p>
 <p>$$\sigma_i^2 = \underbrace{\beta_i^2 \sigma_m^2}_{\text{systematic variance}} + \underbrace{\sigma_{\varepsilon, i}^2}_{\text{idiosyncratic variance}}.$$ </p>
-<p>The fraction of total variance explained by the factor equals $R^2 = \beta_i^2 \sigma_m^2 / \sigma_i^2$. Setting portfolio beta to zero ($\beta_p = \sum_i w_i \beta_i = 0$) makes the portfolio <em>market-neutral</em> with respect to $F_m$: its systematic variance $\beta_p^2 \sigma_m^2$ drops to zero. Market neutrality differs strictly from zero variance because $\mathrm{Var}(R_p) = \sigma_{\varepsilon, p}^2$ persists, including any omitted common factors absorbed into $\varepsilon_i$.</p>
+<p>The fraction of total variance explained by the factor equals $R^2 = \beta_i^2 \sigma_m^2 / \sigma_i^2$. Setting portfolio beta to zero ($\beta_p = \sum_i w_i \beta_i = 0$) makes the portfolio <em>market-neutral</em> with respect to $F_m$: its systematic variance $\beta_p^2 \sigma_m^2$ drops to zero. Market neutrality differs from zero variance because $\mathrm{Var}(R_p) = \sigma_{\varepsilon, p}^2$ persists, including any omitted common factors absorbed into $\varepsilon_i$.</p>
 <p>For $K$ common factors $\mathbf{F} = (F_1, \dots, F_K)^\top$ with factor covariance matrix $\boldsymbol{\Sigma}_F$ and portfolio factor-exposure vector $\mathbf{b}_p = \mathbf{B}^\top \mathbf{w}$, total portfolio variance takes the quadratic matrix form:</p>
 <p>$$\mathrm{Var}(R_p) = \mathbf{b}_p^\top \boldsymbol{\Sigma}_F \mathbf{b}_p + \sigma_{\varepsilon, p}^2.$$ </p>
 <p>For two factors with exposures $b_1, b_2$, standard deviations $\sigma_1, \sigma_2$, and correlation $\rho_{12}$, the systematic variance equals $b_1^2 \sigma_1^2 + b_2^2 \sigma_2^2 + 2 b_1 b_2 \rho_{12} \sigma_1 \sigma_2$. During calm periods where $\rho_{12} \approx 0$, the cross-term vanishes and exposures appear orthogonal. During stress regimes, correlations across supposedly distinct style factors spike sharply toward $\pm 1$, multiplying portfolio variance through the cross-term even if individual factor volatilities stay unchanged.</p>
@@ -459,7 +459,7 @@
             'Their sampling variances collapse to zero because the factors share extra information.',
             S`The matrix $\mathbf{X}^\top \mathbf{X}$ becomes ill-conditioned with a tiny eigenvalue, inflating $\mathrm{Var}(\hat{\boldsymbol{\beta}})$ and destabilizing individual loadings.`,
             S`Estimated residuals lose orthogonality to the column space of $\mathbf{X}$.`,
-            'The total portfolio variance drops strictly to the idiosyncratic baseline.'
+            'The total portfolio variance drops to the idiosyncratic baseline.'
           ],
           correctIndex: 1,
           hint: S`<p>Inspect the eigenvalues of $(\mathbf{X}^\top \mathbf{X})^{-1}$ when two columns of $\mathbf{X}$ are almost linearly dependent.</p>`,
@@ -499,7 +499,7 @@
           scenario: S`A multi-factor portfolio appears diversified with low volatility in a quiet sample where value and momentum factors show $\rho = -0.1$. Before deploying capital, you need to assess crash-regime risk.`,
           options: [
             'Report only the historical calm-regime standard deviation because sample estimates are unbiased.',
-            S`Recompute $\mathbf{b}_p^\top \boldsymbol{\Sigma}_F \mathbf{b}_p$ with elevated stress correlations and inspect the condition number of factor exposures.`,
+            S`Recompute $\mathbf{b}_p^\top \boldsymbol{\Sigma}_F \mathbf{b}_p$ with higher stress correlations and inspect the condition number of factor exposures.`,
             S`Force all factor betas to zero by dividing weights by $\sqrt{K}$.`,
             'Drop one factor from the model so the off-diagonal covariance term disappears algebraically.'
           ],
@@ -883,10 +883,10 @@
         }
       ],
       hook: {
-        html: S`<div class="callout callout-puzzle"><h4>Puzzle: 90% Accuracy on Random Walk Labels</h4><p>Suppose labels measure overlapping 5-day forward returns $y_t = (P_{t+5} - P_t)/P_t$. Run standard random 5-fold cross-validation on a feature matrix derived from recent prices: index $t = 40$ lands in validation while $t = 39$ and $t = 41$ land in training, sharing four out of five days of identical price movement. The model memorizes shared future realizations and reports impressive out-of-sample scores that collapse instantly in live trading.</p></div>`
+        html: S`<div class="callout callout-puzzle"><h4>Puzzle: 90% Accuracy on Random Walk Labels</h4><p>Suppose labels measure overlapping 5-day forward returns $y_t = (P_{t+5} - P_t)/P_t$. Run standard random 5-fold cross-validation on a feature matrix derived from recent prices: index $t = 40$ lands in validation while $t = 39$ and $t = 41$ land in training, sharing four out of five days of identical price movement. The model memorizes shared future realizations and reports impressive out-of-sample scores that collapse in live trading.</p></div>`
       },
       whyExists: {
-        html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Standard supervised learning workflows assume i.i.d. observations. Financial time series violate that assumption through overlapping forward labels, serial correlation, regime shifts, and massive strategy search. Evaluating $M$ candidate models on the same finite history guarantees spurious winners by extreme-value chance alone. Leakage-free validation combines temporal purging, post-validation embargoes, strictly causal preprocessing, and multiple-testing adjustments.</p>`
+        html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Standard supervised learning workflows assume i.i.d. observations. Financial time series violate that assumption through overlapping forward labels, serial correlation, regime shifts, and massive strategy search. Evaluating $M$ candidate models on the same finite history guarantees spurious winners by extreme-value chance alone. Leakage-free validation combines temporal purging, post-validation embargoes, causal preprocessing, and multiple-testing adjustments.</p>`
       },
       concept: {
         html: S`<p>Consider daily observations indexed $t = 0, 1, \dots, N-1$, where label $y_t$ depends on prices spanning the closed interval $[t, t+h]$ for horizon $h \ge 1$. Under random $k$-fold cross-validation, adjacent timestamps split across training and validation sets, causing direct overlap of realized future returns.</p>
@@ -917,7 +917,7 @@
         }
       ],
       stuckGuide: {
-        html: S`<div class="callout callout-tip"><h4>Audit Every Transform for Time Direction</h4><p>Fit scalers, PCA rotations, imputers, and feature selectors strictly on past training rows inside each cross-validation fold. Never compute statistics once over the full dataset before splitting.</p></div><div class="callout callout-warning"><h4>Count Every Trial, Including Discarded Ones</h4><p>The multiple-testing count $M$ includes every hyperparameter tweak, feature drop, and dead-end strategy tested during research, not solely the single model presented in the final report.</p></div>`
+        html: S`<div class="callout callout-tip"><h4>Audit Every Transform for Time Direction</h4><p>Fit scalers, PCA rotations, imputers, and feature selectors on past training rows inside each cross-validation fold. Never compute statistics once over the full dataset before splitting.</p></div><div class="callout callout-warning"><h4>Count Every Trial, Including Discarded Ones</h4><p>The multiple-testing count $M$ includes every hyperparameter tweak, feature drop, and dead-end strategy tested during research, not solely the single model presented in the final report.</p></div>`
       },
       selfStudyGuide: {
         title: 'Leakage-Free Financial ML Validation',
@@ -1011,7 +1011,7 @@
           ],
           correctIndex: 0,
           hint: S`<p>Ask which timestamps contributed to $\mu_{\text{all}}$ and $\sigma_{\text{all}}$ when transforming an early row $t = 5$.</p>`,
-          correctExplanation: S`Future spikes and regime shifts alter $\mu_{\text{all}}$ and $\sigma_{\text{all}}$, silently leaking future distributional information into past features.`,
+          correctExplanation: S`Future spikes and regime shifts alter $\mu_{\text{all}}$ and $\sigma_{\text{all}}$, leaking future distributional information into past features.`,
           wrongExplanations: {
             1: 'Affine transformation preserves time order completely.',
             2: S`Component-wise $z$-scoring leaves pairwise feature correlations unchanged.`,
@@ -1170,14 +1170,14 @@
         html: S`<div class="callout callout-puzzle"><h4>Puzzle: Combining Two "Zero-Risk" Positions Creates a Loss of 100</h4><p>Two independent credit positions each lose $100$ with probability $4\%$ and lose $0$ with probability $96\%$. Evaluated individually at the $95\%$ confidence level, each position reports $\mathrm{VaR}_{0.95} = 0$. Combine them into one portfolio and the $95\%$ Value-at-Risk jumps to $100$. Value-at-Risk fails subadditivity, penalizing diversification rather than rewarding it.</p></div>`
       },
       whyExists: {
-        html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Even a leak-free model operates with estimated parameters ($\hat{\mu}, \hat{\sigma}$) and imperfect distributional assumptions. Gaussian tail models dramatically understate extreme shocks, sample expected returns carry huge sampling error relative to volatility, and Value-at-Risk ignores tail severity beyond a quantile threshold. Robust risk engineering pairs coherent tail metrics (Expected Shortfall / CVaR) with Bayesian shrinkage, heavy-tail stress tests, and fractional Kelly sizing.</p>`
+        html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Even a leak-free model operates with estimated parameters ($\hat{\mu}, \hat{\sigma}$) and imperfect distributional assumptions. Gaussian tail models understate extreme shocks, sample expected returns carry huge sampling error relative to volatility, and Value-at-Risk ignores tail severity beyond a quantile threshold. Robust risk engineering pairs coherent tail metrics (Expected Shortfall / CVaR) with Bayesian shrinkage, heavy-tail stress tests, and fractional Kelly sizing.</p>`
       },
       concept: {
         html: S`<p>Define loss as $L = -R$, so positive values of $L$ denote financial losses. At confidence level $\alpha \in (0, 1)$, <strong>Value-at-Risk (VaR)</strong> is the lower $\alpha$-quantile of the loss distribution:</p>
 <p>$$\mathrm{VaR}_\alpha(L) = \inf\{x \in \mathbb{R} : P(L \le x) \ge \alpha\}.$$ </p>
 <p>VaR reveals nothing about losses strictly larger than the threshold and fails <em>subadditivity</em> ($\rho(L_A + L_B) \le \rho(L_A) + \rho(L_B)$) for skewed or discrete distributions. By contrast, <strong>Expected Shortfall</strong> (Conditional Value-at-Risk, $\mathrm{CVaR}_\alpha$) averages all losses in the upper $(1 - \alpha)$ tail:</p>
 <p>$$\mathrm{CVaR}_\alpha(L) = \frac{1}{1 - \alpha}\int_\alpha^1 \mathrm{VaR}_u(L)\,du.$$ </p>
-<p>For continuous distributions, this equals $\mathbb{E}[L \mid L \ge \mathrm{VaR}_\alpha(L)]$; for discrete distributions, it weights the boundary atom accurately so the tail mass equals exactly $1 - \alpha$. Moreover, $\mathrm{CVaR}_\alpha$ is a <em>coherent</em> risk measure: it satisfies monotonicity, translation invariance, positive homogeneity, and subadditivity, ensuring diversification can never increase measured portfolio tail risk.</p>
+<p>For continuous distributions, this equals $\mathbb{E}[L \mid L \ge \mathrm{VaR}_\alpha(L)]$; for discrete distributions, it weights the boundary atom accurately so the tail mass equals exactly $1 - \alpha$. Moreover, $\mathrm{CVaR}_\alpha$ is a <em>coherent</em> risk measure: it satisfies monotonicity, translation invariance, positive homogeneity, and subadditivity. Diversification can therefore never increase measured portfolio tail risk.</p>
 <p>Expected returns carry far more estimation noise than variances. Under a conjugate Normal-Normal model with prior $\mu \sim \mathcal{N}(\mu_0, \tau_0^2)$ and observed sample mean $\bar{r} \mid \mu \sim \mathcal{N}(\mu, \sigma^2/n)$, Bayes' rule produces the <strong>shrinkage posterior mean</strong>:</p>
 <p>$$\hat{\mu}_{\text{post}} = w\,\bar{r} + (1 - w)\,\mu_0, \qquad w = \frac{\tau_0^2}{\tau_0^2 + \sigma^2/n}.$$ </p>
 <p>When sample noise $\sigma^2/n$ is large compared to prior variance $\tau_0^2$, the data weight $w$ approaches $0$ and the estimate shrinks heavily toward the skeptical prior $\mu_0$ (often $0$ for excess alpha).</p>
@@ -1296,7 +1296,7 @@
           ],
           correctIndex: 0,
           hint: S`<p>Compare a single quantile cutoff against the average loss across all outcomes above that cutoff.</p>`,
-          correctExplanation: S`Averaging the quantile function over $[\alpha, 1]$ measures full tail severity and preserves convexity, ensuring diversification never increases measured risk.`,
+          correctExplanation: S`Averaging the quantile function over $[\alpha, 1]$ measures full tail severity and preserves convexity, so diversification never increases measured risk.`,
           wrongExplanations: {
             1: 'CVaR coherence holds for all integrable loss distributions without requiring normality.',
             2: S`In the two-position default example, standalone VaR equals $0$ while CVaR equals $80$.`,

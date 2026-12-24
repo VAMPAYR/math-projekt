@@ -112,7 +112,7 @@
         S`Apply the triangle inequality to bound its distance from $0$`
       ],
       correctIndex: 0,
-      explanation: S`Multiplying by $10^6$ shifts the repeating block cleanly so subtraction cancels the entire infinite tail, yielding $999{,}999x = 142{,}857$, hence $x = \frac{1}{7} \in \mathbb{Q}$.`,
+      explanation: S`Multiplying by $10^6$ shifts the repeating block so subtraction cancels the entire infinite tail, yielding $999{,}999x = 142{,}857$, so $x = \frac{1}{7} \in \mathbb{Q}$.`,
       wrongExplanations: {
         1: S`Non-terminating decimals are rational whenever they repeat eventually; truncation discards information.`,
         2: S`A rational number such as $1/7$ need not have an integer square root.`,
@@ -137,7 +137,7 @@
           wrongHint: S`Divide both 27 and 99 by 9.`
         }
       ],
-      completionMessage: S`Every repeating decimal reduces cleanly to a ratio of integers.`
+      completionMessage: S`Every repeating decimal reduces to a ratio of integers.`
     },
     cliffhanger: {
       question: S`Once you know $\mathbb{Q}$ is closed under addition, subtraction, multiplication, and division by nonzero elements, why do exact fraction rules matter more than decimal approximations?`,
@@ -413,7 +413,7 @@
           wrongHint: S`List every integer in $\{0, \dots, 14\}$ that leaves remainder $2$ when divided by $5$.`
         }
       ],
-      completionMessage: S`You used the partition property of an equivalence relation to classify all 15 elements cleanly.`
+      completionMessage: S`You used the partition property of an equivalence relation to classify all 15 elements.`
     },
     cliffhanger: {
       question: S`Equivalence classes replace individual numbers with symbolic representatives. How do we write and evaluate general symbolic expressions safely when letters stand in for unknown numbers?`,
@@ -700,7 +700,7 @@
           wrongHint: S`Rearrange $4 - y = 1$ for $y$.`
         }
       ],
-      completionMessage: S`You solved the system cleanly via elimination and back-substitution.`
+      completionMessage: S`You solved the system via elimination and back-substitution.`
     },
     cliffhanger: {
       question: S`How can you predict whether two lines intersect once, run parallel forever, or overlap completely before solving their system?`,
@@ -926,7 +926,7 @@
       correctIndex: 0,
       explanation: S`Scaling $\pi r^2 = 100\pi$ by $\frac{72}{360} = \frac{1}{5}$ gives $20\pi$ directly, matching $\frac{1}{2}r^2\theta$ with $\theta = \frac{2\pi}{5}$ rad.`,
       wrongExplanations: {
-        1: S`The formula $\frac{1}{2}r^2\theta$ strictly requires $\theta$ in radians; plugging degrees inflates the answer by $180/\pi \approx 57.3$.`,
+        1: S`The formula $\frac{1}{2}r^2\theta$ requires $\theta$ in radians; plugging degrees inflates the answer by $180/\pi \approx 57.3$.`,
         2: S`That computes arc length ($4\pi$), not sector area ($20\pi$).`,
         3: S`That lacks both the factor of $r$ for area dimensions and the radian conversion.`
       }
@@ -949,7 +949,7 @@
           wrongHint: S`Compute one-sixth of the full area $144\pi$.`
         }
       ],
-      completionMessage: S`You separated linear arc scaling from quadratic area scaling cleanly.`
+      completionMessage: S`You separated linear arc scaling from quadratic area scaling.`
     },
     cliffhanger: {
       question: S`Revolving or extruding flat shapes like circles lifts geometry into three dimensions. How do base area and height combine into volume and surface area?`,
@@ -1165,7 +1165,7 @@
       completionMessage: S`You factored a non-monic quadratic by grouping and extracted both exact roots.`
     },
     cliffhanger: {
-      question: S`Factoring works cleanly whenever roots are rational. What universal formula solves $ax^2 + bx + c = 0$ even when factoring fails completely?`,
+      question: S`Factoring works whenever roots are rational. What universal formula solves $ax^2 + bx + c = 0$ even when factoring fails completely?`,
       targetModuleId: 'intermediate-algebra',
       targetTopicId: 'quadratic-equations',
       label: S`Continue to Quadratic Equations`
@@ -1197,7 +1197,7 @@
         S`Set the derivative to zero and ignore the vertical shift`
       ],
       correctIndex: 0,
-      explanation: S`The sign of $\Delta = (-4)^2 - 4(3)(5) = -44 < 0$ instantly classifies the equation as having zero real roots.`,
+      explanation: S`The sign of $\Delta = (-4)^2 - 4(3)(5) = -44 < 0$ classifies the equation as having zero real roots.`,
       wrongExplanations: {
         1: S`Failing to factor over $\mathbb{Z}$ does not distinguish irrational real roots ($\Delta > 0$) from complex roots ($\Delta < 0$).`,
         2: S`The $y$-intercept $5$ tells you where the curve crosses the $y$-axis, not whether it dips below the $x$-axis.`,
@@ -1300,7 +1300,7 @@
       {
         term: 'Remainder & Factor Theorems',
         symbol: S`$P(c) = 0 \iff (x - c) \mid P(x)$`,
-        definition: S`For any polynomial $P(x)$ over $\mathbb{R}$ or $\mathbb{C}$ and constant $c$, dividing $P(x)$ by $(x - c)$ leaves remainder $P(c)$. Hence $(x - c)$ is a factor of $P(x)$ if and only if $P(c) = 0$.`
+        definition: S`For any polynomial $P(x)$ over $\mathbb{R}$ or $\mathbb{C}$ and constant $c$, dividing $P(x)$ by $(x - c)$ leaves remainder $P(c)$. So $(x - c)$ is a factor of $P(x)$ if and only if $P(c) = 0$.`
       },
       {
         term: 'Rational Root Theorem',
@@ -1508,7 +1508,7 @@
           wrongHint: S`Substitute $8$ into $2x + 3$.`
         }
       ],
-      completionMessage: S`You evaluated the composite function strictly from the inside out.`
+      completionMessage: S`You evaluated the composite function from the inside out.`
     },
     cliffhanger: {
       question: S`Once you understand a single parent graph like $y = f(x)$, how do simple algebraic tweaks like $f(x - h)$ and $a f(x) + k$ shift, stretch, and reflect its entire shape?`,
@@ -1640,7 +1640,7 @@
 
   applyEnrichment('precalculus', 'poly-rational-graphs', {
     hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Holes vs. Cliffs</h4>
-    <p>Both $f(x) = \frac{x^2 - 4}{x - 2}$ and $g(x) = \frac{1}{x - 2}$ are undefined at $x = 2$. Yet $f(x)$ quietly skips a single missing dot on a straight line, while $g(x)$ explodes vertically to $\pm\infty$. Factoring reveals which zeros cancel and which become walls.</p></div>`,
+    <p>Both $f(x) = \frac{x^2 - 4}{x - 2}$ and $g(x) = \frac{1}{x - 2}$ are undefined at $x = 2$. Yet $f(x)$ skips a single missing dot on a straight line, while $g(x)$ explodes vertically to $\pm\infty$. Factoring reveals which zeros cancel and which become walls.</p></div>`,
     formalDefinitions: [
       {
         term: 'Vertical Asymptote vs. Hole',
@@ -1711,7 +1711,7 @@
         S`Write $f^{-1}(x) = \pm\sqrt{x + 4}$ and treat it as a single function`
       ],
       correctIndex: 0,
-      explanation: S`Restricting to $x \ge 0$ makes $f$ strictly increasing (hence injective), so swapping $x, y$ uniquely yields $f^{-1}(x) = \sqrt{x + 4}$ on $[-4, \infty)$.`,
+      explanation: S`Restricting to $x \ge 0$ makes $f$ strictly increasing, so injective, so swapping $x, y$ uniquely yields $f^{-1}(x) = \sqrt{x + 4}$ on $[-4, \infty)$.`,
       wrongExplanations: {
         1: S`$\frac{1}{f(x)}$ is the multiplicative reciprocal, not the compositional inverse $f^{-1}$.`,
         2: S`Inverses reflect across the line $y = x$, not the $x$-axis.`,
@@ -1736,7 +1736,7 @@
           wrongHint: S`Divide $8$ by $3$.`
         }
       ],
-      completionMessage: S`You found an inverse value cleanly without needing to memorize a formula for $f^{-1}(x)$.`
+      completionMessage: S`You found an inverse value without needing to memorize a formula for $f^{-1}(x)$.`
     },
     cliffhanger: {
       question: S`Equations like $y = x^2$ are parabolas. Slice a double cone at every possible angle and three more classic curves emerge: circles, ellipses, and hyperbolas.`,
@@ -1886,7 +1886,7 @@
       completionMessage: S`You converted radians to degrees and read the signed $x$-coordinate off the unit circle.`
     },
     cliffhanger: {
-      question: S`Every point $(\cos\theta, \sin\theta)$ satisfies $x^2 + y^2 = 1$. How does that single circle equation generate an entire toolkit of trigonometric identities and equations?`,
+      question: S`Every point $(\cos\theta, \sin\theta)$ satisfies $x^2 + y^2 = 1$. How does that single circle equation lead to the other trigonometric identities?`,
       targetModuleId: 'trigonometry',
       targetTopicId: 'trig-identities',
       label: S`Continue to Trig Identities`
@@ -1895,7 +1895,7 @@
 
   applyEnrichment('trigonometry', 'trig-identities', {
     hook: S`<div class="callout callout-puzzle"><h4>Puzzle: One Equation, Three Identities</h4>
-    <p>Start with $\sin^2\theta + \cos^2\theta = 1$. Divide every term by $\cos^2\theta$ to unlock $\tan^2\theta + 1 = \sec^2\theta$. Divide by $\sin^2\theta$ instead to unlock $1 + \cot^2\theta = \csc^2\theta$. You only need one identity to derive all three.</p></div>`,
+    <p>Start with $\sin^2\theta + \cos^2\theta = 1$. Divide every term by $\cos^2\theta$ to get $\tan^2\theta + 1 = \sec^2\theta$. Divide by $\sin^2\theta$ instead to get $1 + \cot^2\theta = \csc^2\theta$. You only need one identity to derive all three.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`To solve $\cos(2x) = \cos x$ for $x \in [0, 2\pi)$, which identity turns the equation into a clean quadratic in a single trig function?`,
@@ -2055,7 +2055,7 @@
   applyEnrichment('calculus-1', 'limits-continuity', {
     strategySelect: {
       difficulty: 'medium',
-      scenario: S`Direct substitution into $\lim_{x \to 0} \frac{\sqrt{x + 9} - 3}{x}$ yields the indeterminate form $\frac{0}{0}$. What move resolves it cleanly?`,
+      scenario: S`Direct substitution into $\lim_{x \to 0} \frac{\sqrt{x + 9} - 3}{x}$ yields the indeterminate form $\frac{0}{0}$. What move resolves it?`,
       options: [
         S`Multiply numerator and denominator by the conjugate $\sqrt{x + 9} + 3$ to cancel $x$`,
         S`Declare the limit does not exist immediately because of $0/0$`,
@@ -2120,7 +2120,7 @@
       difficulty: 'medium',
       problem: S`Use the Chain Rule to compute $f'(1)$ for $f(x) = (x^2 + 1)^3$.`,
       steps: [
-        { given: S`Outer function $u^3$ differentiates to $3u^2$; inner function $u = x^2 + 1$ differentiates to $2x$. Hence $f'(x) = 3(x^2 + 1)^2(2x) = 6x(x^2 + 1)^2$.` },
+        { given: S`Outer function $u^3$ differentiates to $3u^2$; inner function $u = x^2 + 1$ differentiates to $2x$. So $f'(x) = 3(x^2 + 1)^2(2x) = 6x(x^2 + 1)^2$.` },
         {
           prompt: S`Evaluate the factor $(x^2 + 1)^2$ at $x = 1$.`,
           accept: [4],
@@ -2134,10 +2134,10 @@
           wrongHint: S`Multiply $6 \cdot 1 \cdot 4$.`
         }
       ],
-      completionMessage: S`You applied the Chain Rule cleanly and evaluated the exact tangent slope at $x = 1$.`
+      completionMessage: S`You applied the Chain Rule and evaluated the exact tangent slope at $x = 1$.`
     },
     cliffhanger: {
-      question: S`Once you can compute $f'(x)$ for any function, how does setting $f'(x) = 0$ unlock optimization, curve sketching, and related rates?`,
+      question: S`Once you can compute $f'(x)$ for any function, how does setting $f'(x) = 0$ help you find the largest and smallest values?`,
       targetModuleId: 'calculus-1',
       targetTopicId: 'derivative-applications',
       label: S`Continue to Applications of Derivatives`
@@ -2258,7 +2258,7 @@
       completionMessage: S`You rescaled the argument to deploy the fundamental sine limit without invoking L'H\^opital's Rule.`
     },
     cliffhanger: {
-      question: S`Once limits handle $0/0$ ratios cleanly, what limit computes the exact slope of every smooth curve at a single point?`,
+      question: S`Once limits handle $0/0$ ratios, what limit computes the exact slope of every smooth curve at a single point?`,
       targetModuleId: 'calculus1',
       targetTopicId: 'derivatives-rules',
       label: S`Continue to Differentiation Rules`
@@ -2282,7 +2282,7 @@
     ],
     strategySelect: {
       difficulty: 'medium',
-      scenario: S`To differentiate $y = \frac{x^3 + 4x}{x}$ cleanly, which tactic saves time and avoids Quotient Rule mistakes?`,
+      scenario: S`To differentiate $y = \frac{x^3 + 4x}{x}$, which tactic saves time and avoids Quotient Rule mistakes?`,
       options: [
         S`Simplify algebraically first for $x \neq 0$ to $y = x^2 + 4$, then apply the Power Rule to get $y' = 2x$`,
         S`Apply the Quotient Rule and leave $(x^2)$ unsimplified`,
@@ -2414,7 +2414,7 @@
       completionMessage: S`You used FTC Part 2 to convert a Riemann limit into a clean difference of antiderivatives.`
     },
     cliffhanger: {
-      question: S`Simple power rules handle $3x^2 + 2$. What methods unlock integrals of nested compositions, products like $xe^x$, and rational fractions?`,
+      question: S`Simple power rules handle $3x^2 + 2$. What methods handle integrals of nested compositions, products like $xe^x$, and rational fractions?`,
       targetModuleId: 'calculus-2',
       targetTopicId: 'integration-fundamentals',
       label: S`Continue to Calculus 2`
@@ -2472,10 +2472,10 @@
           wrongHint: S`Subtract $1/3$ from $8/3$.`
         }
       ],
-      completionMessage: S`You transformed both integrand and bounds cleanly without needing to back-substitute.`
+      completionMessage: S`You transformed both integrand and bounds without needing to back-substitute.`
     },
     cliffhanger: {
-      question: S`Substitution handles Chain Rule integrals. What broader toolkit handles products, trigonometric powers, and rational expressions?`,
+      question: S`Substitution handles Chain Rule integrals. What other methods handle products, trigonometric powers, and rational expressions?`,
       targetModuleId: 'calculus-2',
       targetTopicId: 'integration-techniques',
       label: S`Continue to Integration Techniques`
@@ -2574,7 +2574,7 @@
       difficulty: 'medium',
       problem: S`Build the degree-2 Maclaurin polynomial $T_2(x)$ for $f(x) = e^{2x}$ and evaluate $T_2(0.5)$.`,
       steps: [
-        { given: S`Compute derivatives at $0$: $f(0) = 1$, $f'(0) = 2$, and $f''(0) = 4$. Thus $T_2(x) = 1 + 2x + c x^2$.` },
+        { given: S`Compute derivatives at $0$: $f(0) = 1$, $f'(0) = 2$, and $f''(0) = 4$. So $T_2(x) = 1 + 2x + c x^2$.` },
         {
           prompt: S`Enter the coefficient $c = \frac{f''(0)}{2!}$.`,
           accept: [2],
@@ -2591,7 +2591,7 @@
       completionMessage: S`You remembered the factorial denominator $2!$ and approximated $e$ quadratically.`
     },
     cliffhanger: {
-      question: S`Power series rely on knowing how to integrate products cleanly. Let us sharpen integration by parts as a standalone tool.`,
+      question: S`Power series rely on knowing how to integrate products. Let us sharpen integration by parts as a standalone tool.`,
       targetModuleId: 'calculus2',
       targetTopicId: 'integration-by-parts',
       label: S`Continue to Integration by Parts`
@@ -2630,7 +2630,7 @@
       wrongExplanations: {
         1: S`Choosing $dv = \ln x\,dx$ requires already knowing $\int \ln x\,dx$.`,
         2: S`That simply recreates the original integral multiplied by $x$.`,
-        3: S`No factor of $2x$ matches $du = 2x\,dx$ cleanly.`
+        3: S`No factor of $2x$ matches $du = 2x\,dx$.`
       }
     },
     fadedExamples: {
@@ -2641,7 +2641,7 @@
         {
           prompt: S`The boundary term $\left[-\frac{x}{2}\cos(2x)\right]_0^{\pi/2}$ equals $c\pi$. Enter $c$ (fraction or decimal).`,
           accept: ['1/4', 0.25],
-          explanation: S`At $x = \pi/2$, $\cos(\pi) = -1$, so $-\frac{\pi}{4}(-1) - 0 = \frac{\pi}{4}$, hence $c = \frac{1}{4}$.`,
+          explanation: S`At $x = \pi/2$, $\cos(\pi) = -1$, so $-\frac{\pi}{4}(-1) - 0 = \frac{\pi}{4}$, so $c = \frac{1}{4}$.`,
           wrongHint: S`Substitute $x = \pi/2$ into $-\frac{x}{2}\cos(2x)$ and recall $\cos(\pi) = -1$.`
         },
         {
@@ -2726,7 +2726,7 @@
     ],
     strategySelect: {
       difficulty: 'medium',
-      scenario: S`Which test most cleanly decides whether $\sum_{n=1}^{\infty} \frac{3^n}{n!}$ converges?`,
+      scenario: S`Which test most decides whether $\sum_{n=1}^{\infty} \frac{3^n}{n!}$ converges?`,
       options: [
         S`Ratio Test: $\lim_{n\to\infty} \left|\frac{a_{n+1}}{a_n}\right| = \lim_{n\to\infty} \frac{3}{n+1} = 0 < 1$, so it converges`,
         S`Geometric Series Test`,
@@ -2734,7 +2734,7 @@
         S`$p$-Series Test`
       ],
       correctIndex: 0,
-      explanation: S`Factorials and exponentials cancel cleanly inside $\frac{a_{n+1}}{a_n} = \frac{3}{n+1} \to 0 < 1$, proving absolute convergence.`,
+      explanation: S`Factorials and exponentials cancel inside $\frac{a_{n+1}}{a_n} = \frac{3}{n+1} \to 0 < 1$, proving absolute convergence.`,
       wrongExplanations: {
         1: S`The ratio of consecutive terms depends on $n$, so it is not geometric.`,
         2: S`$\lim a_n = 0$ is always inconclusive under the Divergence Test.`,
@@ -2952,7 +2952,7 @@
           wrongHint: S`Multiply matching components and sum: $2 - 4 - 2$.`
         }
       ],
-      completionMessage: S`You computed both vector norm and dot product cleanly (and $\mathbf{u}\cdot\mathbf{v} < 0$ signals an obtuse angle).`
+      completionMessage: S`You computed both vector norm and dot product (and $\mathbf{u}\cdot\mathbf{v} < 0$ signals an obtuse angle).`
     },
     cliffhanger: {
       question: S`On a 1D curve there is only one slope $f'(x)$. On a 3D surface $z = f(x, y)$, infinitely many directions leave each point; how do partial derivatives and the gradient capture all of them at once?`,
@@ -2967,7 +2967,7 @@
       {
         term: 'Partial Derivative',
         symbol: S`$\frac{\partial f}{\partial x}(a,b) = \lim_{h \to 0} \frac{f(a+h,b) - f(a,b)}{h}$`,
-        definition: S`Holding $y = b$ constant, $\partial f / \partial x$ measures the instantaneous rate of change of $f(x, y)$ strictly along the $x$-axis direction.`
+        definition: S`Holding $y = b$ constant, $\partial f / \partial x$ measures the instantaneous rate of change of $f(x, y)$ along the $x$-axis direction.`
       },
       {
         term: 'Gradient Vector',
@@ -3071,7 +3071,7 @@
       completionMessage: S`You integrated layer by layer from inside out using Fubini's theorem.`
     },
     cliffhanger: {
-      question: S`Dot products output scalars. What 3D vector product produces a new vector strictly perpendicular to both inputs simultaneously?`,
+      question: S`Dot products output scalars. What 3D vector product produces a new vector perpendicular to both inputs simultaneously?`,
       targetModuleId: 'calculus3',
       targetTopicId: 'vectors-space',
       label: S`Continue to Vectors in Space`
@@ -3179,7 +3179,7 @@
           wrongHint: S`Compute $\frac{4(3) - 1(4)}{5}$.`
         }
       ],
-      completionMessage: S`You normalized the direction vector and projected the gradient cleanly onto $\mathbf{u}$.`
+      completionMessage: S`You normalized the direction vector and projected the gradient onto $\mathbf{u}$.`
     },
     cliffhanger: {
       question: S`Circular regions look ugly in $(x, y)$ coordinates because of $\sqrt{R^2 - x^2}$. How does changing variables in multiple integrals make round volumes effortless?`,
@@ -3227,7 +3227,7 @@
           wrongHint: S`Multiply $2$ by $4$.`
         }
       ],
-      completionMessage: S`You included the Jacobian factor $r$ and factored the polar integral cleanly.`
+      completionMessage: S`You included the Jacobian factor $r$ and factored the polar integral.`
     },
     cliffhanger: {
       question: S`Scalar integrals measure volume and mass over fixed regions. What happens when a particle moves along a 3D trajectory $\mathbf{r}(t)$ as time ticks forward?`,
@@ -3435,7 +3435,7 @@
           wrongHint: S`Compute $2.2^2 = 4.84$ and subtract from $6.8$.`
         }
       ],
-      completionMessage: S`You computed both mean and variance cleanly using the shortcut formula $E[X^2] - (E[X])^2$.`
+      completionMessage: S`You computed both mean and variance using the shortcut formula $E[X^2] - (E[X])^2$.`
     },
     cliffhanger: {
       question: S`Theoretical distributions describe ideal populations. When you actually collect a messy real-world dataset, which summary numbers tell the honest story when extreme outliers appear?`,
@@ -3592,7 +3592,7 @@
 
   applyEnrichment('probability-statistics', 'correlation-regression', {
     hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Zero Correlation Does Not Mean No Relationship</h4>
-    <p>Plot points cleanly along the perfect parabola $y = x^2$ from $x = -3$ to $x = +3$. You know $y$ with 100% certainty from $x$, yet Pearson's correlation $r$ equals exactly $0$. Why? Because $r$ measures only straight-line association.</p></div>`,
+    <p>Plot points along the perfect parabola $y = x^2$ from $x = -3$ to $x = +3$. You know $y$ with 100% certainty from $x$, yet Pearson's correlation $r$ equals exactly $0$. Why? Because $r$ measures only straight-line association.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`A least-squares regression predicts test score from study hours for data spanning $1$ to $8$ hours. Which claim about a slope $b_1 = 4$ and $r = 0.85$ is valid?`,
@@ -3684,7 +3684,7 @@
       {
         type: 'how',
         front: S`What breaks if you swap quantifiers without checking the domain $D$?`,
-        back: S`Truth values change, and universal claims over an empty domain $D = \varnothing$ hold vacuously while existential claims fail automatically. Always fix the domain and read quantifiers strictly left to right.`
+        back: S`Truth values change, and universal claims over an empty domain $D = \varnothing$ hold vacuously while existential claims fail automatically. Always fix the domain and read quantifiers left to right.`
       }
     ]
   });
@@ -3700,7 +3700,7 @@
       {
         type: 'why',
         front: S`Why is proving the contrapositive $\neg Q \implies \neg P$ logically equivalent to proving $P \implies Q$?`,
-        back: S`Both statements are false solely when $P$ is true and $Q$ is false. Contrapositive proof works cleanly when $\neg Q$ yields stronger algebraic structure than $P$ alone.`
+        back: S`Both statements are false solely when $P$ is true and $Q$ is false. Contrapositive proof works when $\neg Q$ yields stronger algebraic structure than $P$ alone.`
       },
       {
         type: 'how',
@@ -3996,7 +3996,7 @@
       {
         type: 'how',
         front: S`State the arc length integral for a smooth curve $y = f(x)$ on $[a, b]$ and explain why $f'$ must be continuous.`,
-        back: S`$L = \int_a^b \sqrt{1 + [f'(x)]^2}\,dx$, derived from Pythagorean segments $\sqrt{dx^2 + dy^2}$. Continuity of $f'$ ensures the integrand is defined and Riemann integrable.`
+        back: S`$L = \int_a^b \sqrt{1 + [f'(x)]^2}\,dx$, derived from Pythagorean segments $\sqrt{dx^2 + dy^2}$. Continuity of $f'$ makes the integrand defined and Riemann integrable.`
       },
       {
         type: 'why',

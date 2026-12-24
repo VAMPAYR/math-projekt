@@ -619,7 +619,7 @@ const MathGlossary = (() => {
         aliases: ['sine law', 'sine rule'],
         plain: 'In any triangle, the ratio of each side length to the sine of its opposite angle is constant.',
         formal: S`$\frac{a}{\sin A} = \frac{b}{\sin B} = \frac{c}{\sin C} = 2R$.`,
-        example: S`Works cleanly for ASA and AAS triangles; the SSA case can yield zero, one, or two valid triangles.`,
+        example: S`Works for ASA and AAS triangles; the SSA case can yield zero, one, or two valid triangles.`,
         contrast: 'Law of Cosines resolves SAS and SSS triangles without the SSA ambiguity.'
       },
       {
@@ -663,7 +663,7 @@ const MathGlossary = (() => {
       {
         term: 'Removable Discontinuity',
         aliases: ['hole discontinuity'],
-        plain: 'A single missing or misplaced dot where a curve otherwise joins seamlessly.',
+        plain: 'A single missing or misplaced dot where a curve otherwise joins.',
         formal: S`$\lim_{x \to a} f(x)$ exists finitely, yet either $f(a)$ is undefined or $f(a) \neq \lim_{x \to a} f(x)$.`,
         example: S`$f(x) = \frac{\sin x}{x}$ has a removable discontinuity at $x = 0$ filled by setting $f(0) = 1$.`,
         contrast: 'Jump and infinite discontinuities cannot be repaired by changing one point.'
@@ -888,7 +888,7 @@ const MathGlossary = (() => {
         aliases: ['d alembert ratio test'],
         plain: 'Compares consecutive term sizes against a geometric ratio to detect rapid decay or growth.',
         formal: S`Let $L = \lim_{n \to \infty} |a_{n+1}/a_n|$. $L < 1$: converges absolutely; $L > 1$: diverges; $L = 1$: inconclusive.`,
-        example: S`Works cleanly on factorials: for $a_n = x^n/n!$, $L = \lim |x|/(n+1) = 0 < 1$ for every $x$.`,
+        example: S`Works on factorials: for $a_n = x^n/n!$, $L = \lim |x|/(n+1) = 0 < 1$ for every $x$.`,
         contrast: S`Fails to distinguish $p$-series like $\sum 1/n$ vs $\sum 1/n^2$ because both give $L = 1$.`
       },
       {
@@ -1066,7 +1066,7 @@ const MathGlossary = (() => {
       {
         term: 'Orthogonal',
         aliases: ['orthogonality'],
-        plain: 'Surfaces, gradients, or coordinate axes meeting cleanly at right angles.',
+        plain: 'Surfaces, gradients, or coordinate axes meeting at right angles.',
         formal: S`Two curves intersect orthogonally when their tangent vectors satisfy $\mathbf{T}_1 \cdot \mathbf{T}_2 = 0$.`,
         example: S`Where $\nabla f \neq \mathbf{0}$, contour lines of a differentiable $f$ cross the steepest-ascent paths at right angles.`,
         contrast: 'Non-orthogonal coordinates introduce cross terms in the metric and length element.'
@@ -1168,7 +1168,7 @@ const MathGlossary = (() => {
         plain: S`In a normal distribution, roughly $68\%$, $95\%$, and $99.7\%$ of data lie within $1, 2$, and $3$ standard deviations of the mean.`,
         formal: S`About $34\%$ lies between $\mu$ and $\mu + \sigma$; $13.5\%$ lies between $\mu + \sigma$ and $\mu + 2\sigma$.`,
         example: S`With $\mu = 100$ and $\sigma = 15$, roughly $16\%$ of values exceed $115$.`,
-        contrast: 'Applies strictly to normal curves; skewed distributions break symmetry.'
+        contrast: 'Applies to normal curves; skewed distributions break symmetry.'
       }
     ],
 
@@ -1194,7 +1194,7 @@ const MathGlossary = (() => {
         aliases: ['identity tensor'],
         plain: 'A selector symbol equaling 1 when both indices match and 0 whenever they differ.',
         formal: S`$\delta_{ij} = 1$ if $i = j$, and $0$ if $i \neq j$.`,
-        example: S`$\delta_{ij} v_j = v_i$ extracts the $i$-th component cleanly; $\delta_{ii} = 3$ in 3D.`,
+        example: S`$\delta_{ij} v_j = v_i$ extracts the $i$-th component; $\delta_{ii} = 3$ in 3D.`,
         contrast: S`Levi-Civita $\varepsilon_{ijk}$ encodes antisymmetric volume and cross products.`
       },
       {
@@ -1341,7 +1341,7 @@ const MathGlossary = (() => {
       {
         term: 'Cyclic Coordinate',
         aliases: ['ignorable coordinate'],
-        plain: 'A coordinate missing from the Lagrangian, which instantly locks its partner momentum into a constant of motion.',
+        plain: 'A coordinate missing from the Lagrangian, which locks its partner momentum into a constant of motion.',
         formal: S`If $\frac{\partial L}{\partial q_i} = 0$, then $p_i = \frac{\partial L}{\partial \dot{q}_i} = \text{const}$.`,
         example: S`Central potentials $U(r)$ lack the polar angle $\phi$, immediately conserving angular momentum $p_\phi = mr^2\dot{\phi}$.`,
         contrast: 'Expresses Noether’s symmetry link directly in coordinates.'
@@ -1405,7 +1405,7 @@ const MathGlossary = (() => {
         term: 'Four-Velocity',
         aliases: ['4-velocity'],
         find: ['four-momentum'],
-        plain: 'The spacetime direction tangent to a particle worldline, normalized strictly to the speed of light.',
+        plain: 'The spacetime direction tangent to a particle worldline, normalized to the speed of light.',
         formal: S`$u^\mu = dx^\mu / ds$ satisfies $u_\mu u^\mu = 1$ (with $p^\mu = mc u^\mu$).`,
         example: S`For a particle at speed $v < c$, $u^\mu = \gamma(1, \mathbf{v}/c)$ with $\gamma = (1 - v^2/c^2)^{-1/2}$.`,
         contrast: 'Three-velocity has arbitrary magnitude below $c$; four-velocity always keeps unit norm.'
@@ -1441,7 +1441,7 @@ const MathGlossary = (() => {
         find: ['retarded time'],
         plain: 'Accounts for light-speed delay so fields felt right now reflect where the source stood earlier when the signal departed.',
         formal: S`$t_{\text{ret}} = t - |\mathbf{r} - \mathbf{r}'|/c$.`,
-        example: S`If the Sun vanished instantly, Earth would keep orbiting and seeing daylight for roughly $8.3$ minutes.`,
+        example: S`If the Sun vanished, Earth would keep orbiting and seeing daylight for roughly $8.3$ minutes.`,
         contrast: 'Static Coulomb law assumes instant updates; retarded potentials enforce causality.'
       },
       {
@@ -1493,7 +1493,7 @@ const MathGlossary = (() => {
         term: 'Partition Function',
         aliases: ['partition functions'],
         find: ['canonical partition function'],
-        plain: 'The master normalization sum over every microstate weighted by its Boltzmann factor; differentiating it unlocks all thermodynamics.',
+        plain: 'The master normalization sum over every microstate weighted by its Boltzmann factor; its derivatives give the energy, the entropy, and the pressure.',
         formal: S`$Z(\beta, V, N) = \sum_n e^{-\beta E_n}$ with $\beta = 1/(k_B T)$ and $F = -k_B T \ln Z$.`,
         example: S`Mean energy follows straight from $E = -\partial \ln Z / \partial \beta$.`,
         contrast: 'Microcanonical fixes exact energy; canonical couples to a temperature bath.'
@@ -1578,7 +1578,7 @@ const MathGlossary = (() => {
         find: ['kelvin circulation theorem'],
         plain: 'Twice the local spin rate of a fluid element, given by the curl of the velocity field.',
         formal: S`$\boldsymbol{\omega} = \nabla \times \mathbf{v}$; circulation $\Gamma = \oint \mathbf{v}\cdot d\mathbf{l}$.`,
-        example: S`In ideal barotropic flow, circulation around a loop drifting with the fluid stays strictly constant.`,
+        example: S`In ideal barotropic flow, circulation around a loop drifting with the fluid stays constant.`,
         contrast: 'Potential flow has zero vorticity; boundary layers generate vorticity through viscosity.'
       },
       {
@@ -1615,7 +1615,7 @@ const MathGlossary = (() => {
         term: 'Kramers-Kronig Relations',
         aliases: [],
         find: ['causality dispersion relation'],
-        plain: 'Causality (no response before a push) locks the real wave-speed part of a susceptibility strictly to its imaginary absorption part.',
+        plain: 'Causality (no response before a push) locks the real wave-speed part of a susceptibility to its imaginary absorption part.',
         formal: S`$\operatorname{Re}\varepsilon(\omega) - 1 = \frac{1}{\pi}\mathcal{P}\int_{-\infty}^{\infty} \frac{\operatorname{Im}\varepsilon(\omega')}{\omega' - \omega}\,d\omega'$.`,
         example: S`Measuring a material’s absorption spectrum across all frequencies determines its refractive index completely.`,
         contrast: 'Pure consequence of analyticity in the upper half complex frequency plane.'
@@ -1682,8 +1682,8 @@ const MathGlossary = (() => {
         find: ['creation and annihilation operators', 'fock space'],
         plain: 'Promotes field amplitudes into operators that add or remove identical particles from chosen modes automatically preserving symmetry.',
         formal: S`Bosons: $[a_i, a_j^\dagger] = \delta_{ij}$. Fermions: $\{c_i, c_j^\dagger\} = \delta_{ij}$.`,
-        example: S`Many-body states write cleanly as $|n_1, n_2, \dots\rangle$ without juggling giant symmetrized wavefunctions.`,
-        contrast: 'First quantization tracks fixed $N$ coordinates; second quantization handles variable particle numbers effortlessly.'
+        example: S`Many-body states write as $|n_1, n_2, \dots\rangle$ without juggling giant symmetrized wavefunctions.`,
+        contrast: 'First quantization tracks fixed $N$ coordinates; second quantization handles variable particle numbers.'
       },
       {
         term: 'Green’s Function (Many-Body)',
@@ -1809,7 +1809,7 @@ const MathGlossary = (() => {
         term: 'Event Horizon',
         aliases: [],
         find: ['schwarzschild radius'],
-        plain: 'A one-way causal boundary in spacetime beyond which every forward-in-time path points strictly inward.',
+        plain: 'A one-way causal boundary in spacetime beyond which every forward-in-time path points inward.',
         formal: S`For a non-rotating mass $M$, $r_s = \frac{2GM}{c^2}$.`,
         example: S`The coordinate blow-up at $r = r_s$ in Schwarzschild coordinates disappears in infalling coordinates; $r = 0$ is the true curvature singularity.`,
         contrast: 'Light cones tilt inward so strongly inside $r_s$ that no signal escapes back out.'
@@ -1848,7 +1848,7 @@ const MathGlossary = (() => {
         term: 'Liouville Theorem',
         aliases: ["liouville's theorem"],
         find: ['phase volume conservation'],
-        plain: 'A swarm of nearby systems may stretch thin into filaments over time, yet its total volume inside phase space stays strictly constant.',
+        plain: 'A swarm of nearby systems may stretch thin into filaments over time, yet its total volume inside phase space stays constant.',
         formal: S`$\frac{d}{dt}\int dq\,dp = 0$, giving $\frac{\partial \rho}{\partial t} + \{\rho, H\} = 0$.`,
         example: S`Justifies treating equal phase-space volumes as equally probable in statistical mechanics.`,
         contrast: 'Dissipative friction shrinks phase-space volume toward attractors.'
@@ -1886,7 +1886,7 @@ const MathGlossary = (() => {
         find: ['abbreviated action'],
         plain: 'Converts particle mechanics into a wave-front PDE whose surfaces of constant action run orthogonal to trajectories.',
         formal: S`$\frac{\partial S}{\partial t} + H\left(q, \frac{\partial S}{\partial q}, t\right) = 0$.`,
-        example: S`Separates variables cleanly for Kepler orbits and bridges directly to the Schrödinger wave equation.`,
+        example: S`Separates variables for Kepler orbits and bridges directly to the Schrödinger wave equation.`,
         contrast: 'Replaces solving trajectory ODEs with finding one scalar action function $S$.'
       },
       {
@@ -1970,7 +1970,7 @@ const MathGlossary = (() => {
         find: ['unitarity bound'],
         plain: 'Total particles deflected in every direction leave a matching shadow directly behind the target in the forward beam.',
         formal: S`$\sigma_{\text{tot}} = \frac{4\pi}{k}\operatorname{Im} f(0)$.`,
-        example: S`Conservation of probability strictly forces a nonzero imaginary forward amplitude whenever scattering occurs.`,
+        example: S`Conservation of probability forces a nonzero imaginary forward amplitude whenever scattering occurs.`,
         contrast: 'Applies equally to elastic and inelastic total cross-sections.'
       }
     ],
@@ -2098,7 +2098,7 @@ const MathGlossary = (() => {
         term: 'Girsanov Theorem',
         aliases: ["girsanov's theorem"],
         find: ['change of measure', 'radon-nikodym'],
-        plain: 'Shifts the drift of a Brownian motion cleanly by reweighting path probabilities while keeping volatility completely untouched.',
+        plain: 'Shifts the drift of a Brownian motion by reweighting path probabilities while keeping volatility completely untouched.',
         formal: S`Defining $\widetilde{W}_t = W_t + \int_0^t \theta_s\,ds$ produces a standard Brownian motion under $\mathbb{Q}$.`,
         example: S`Replaces real drift $\mu$ with risk-free rate $r$ using market price of risk $\theta = (\mu - r)/\sigma$.`,
         contrast: S`Changes probability weights (drift); cannot alter volatility $\sigma$ between equivalent measures.`
@@ -2167,7 +2167,7 @@ const MathGlossary = (() => {
         plain: 'Accidentally feeding information into a historical decision that was unavailable at that exact moment in real time.',
         formal: S`Every feature $X_t$ and scaler fit must remain $\mathcal{F}_t$-measurable.`,
         example: S`Z-scoring returns with the full-decade mean and variance leaks future crashes into early backtest trades.`,
-        contrast: 'Walk-forward expanding windows fit parameters strictly on past data.'
+        contrast: 'Walk-forward expanding windows fit parameters on past data.'
       },
       {
         term: 'Sharpe Ratio',

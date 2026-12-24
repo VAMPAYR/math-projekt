@@ -193,7 +193,7 @@ topics: [
       content: '<p>Counting developed before formal symbolic mathematics because people needed to track objects, time, distance, and exchange. Number systems expanded whenever an existing system could not represent a needed quantity.</p><p><strong>Zero</strong> gives place value and represents the size of an empty collection. <strong>Negative numbers</strong> represent directed quantities such as debt, temperature below a reference point, and movement in the opposite direction. <strong>Irrational numbers</strong> show that some exact lengths, such as $\\sqrt{2}$, cannot be written as ratios of integers.</p><p>The sequence of number systems is practical before it is abstract: natural numbers count, integers allow subtraction, rationals allow division by nonzero rational numbers, reals fill continuous measurement, and complex numbers solve polynomial equations that real numbers cannot solve.</p>'
     },
     mathGrammar: [
-      { question: 'What does the symbol "$\\in$" mean?', answer: '"Is an element of." When we write $3 \\in \\mathbb{Z}$, we are saying "3 belongs to the set of integers." Think of it as saying this thing lives inside this group.' },
+      { question: 'What does the symbol "$\\in$" mean?', answer: '"Is an element of." When we write $3 \\in \\mathbb{Z}$, we are saying "3 belongs to the set of integers." The thing on the left is a member of the set on the right.' },
       { question: 'What is a set?', answer: 'A collection of distinct objects (just a group of things), written with curly braces. $\\{1, 2, 3\\}$ is a set. The order does not matter: $\\{3, 1, 2\\}$ is the same set. No duplicates allowed.' },
       { question: 'Why do we need different number sets?', answer: 'Number systems let us describe different quantities and solve different equations. This lesson uses $\\mathbb{N}=\\{1,2,3,\\ldots\\}$; other conventions include $0$. Integers include negatives, rationals represent quotients with nonzero integer denominators, reals include irrational numbers such as $\\sqrt{2}$, and complex numbers include $i$ with $i^2=-1$.' }
     ],
@@ -767,7 +767,7 @@ topics: [
     problem: 'Prove that $\\sqrt{2}$ is irrational.',
     steps: [
       { title: 'Assume the opposite', content: 'Suppose $\\sqrt{2}$ is rational: $\\sqrt{2} = p/q$ in lowest terms ($\\gcd(p,q) = 1$).', why: 'Contradiction proofs start by assuming the negation of the conclusion.' },
-      { title: 'Square both sides', content: '$2 = p^2/q^2$, so $p^2 = 2q^2$. Thus $p^2$ is even, so $p$ is even: $p = 2k$.', why: 'If $p^2$ is even, $p$ must be even (odd squared is odd).' },
+      { title: 'Square both sides', content: '$2 = p^2/q^2$, so $p^2 = 2q^2$. So $p^2$ is even, so $p$ is even: $p = 2k$.', why: 'If $p^2$ is even, $p$ must be even (odd squared is odd).' },
       { title: 'Substitute', content: '$(2k)^2 = 2q^2 \\Rightarrow 4k^2 = 2q^2 \\Rightarrow q^2 = 2k^2$. So $q$ is even.', why: 'Same reasoning: $q^2$ is even implies $q$ is even.' },
       { title: 'Contradiction', content: 'Both $p$ and $q$ are even, contradicting $\\gcd(p,q) = 1$. Therefore $\\sqrt{2}$ is irrational. $\\blacksquare$', why: 'We assumed lowest terms, but found both are even: contradiction.' }
     ]
@@ -803,7 +803,7 @@ topics: [
   ],
   stuckGuide: { html: `<div class="callout callout-tip"><h4>Proof Strategy</h4>
     <ol><li><strong>What type of statement?</strong> $P \\to Q$: try direct first. "Not possible": try contradiction. $\\exists x$: find an example.</li>
-    <li><strong>Start from definitions.</strong> Write out EXACTLY what the hypothesis means.</li>
+    <li><strong>Start from definitions.</strong> Write out what the hypothesis means, word for word.</li>
     <li><strong>If direct fails:</strong> try contrapositive. If that fails: try contradiction.</li></ol></div>` }
 }
 

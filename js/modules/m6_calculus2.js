@@ -77,7 +77,7 @@
           <p><strong>Why does integration exist?</strong> Differentiation can find velocity from position. Integrating velocity gives the change in position; an initial position determines the position itself. More broadly, integration computes <strong>accumulated totals</strong> from rates: distance from speed, profit change from marginal profit, and mass from density over a region.</p>
           <p><strong>Why is area under a curve the answer?</strong> If a car moves at speed $v(t)$, in a tiny time interval $dt$, it covers $v(t)\\,dt$ distance. The total distance is the sum of all these tiny rectangles: $\\sum v(t_i)\\Delta t$. As $\\Delta t \\to 0$, this Riemann sum becomes $\\int v(t)\\,dt$. The integral IS the area because area is what accumulation looks like geometrically.</p>
           <p><strong>The Fundamental Theorem of Calculus (FTC):</strong> If $f$ is continuous on $[a,b]$ and $F$ is an antiderivative of $f$ there, then $\\int_a^b f(x)\\,dx = F(b) - F(a)$. A definite integral is a number describing signed accumulation; an indefinite integral denotes a family of antiderivatives on an interval. The theorem connects these ideas under its hypotheses.</p>
-          ${WHY('Why is FTC true?', '<p>For continuous $f$, define $G(x) = \\int_a^x f(t)\\,dt$. For $h \\ne 0$, the difference quotient is $\\frac{G(x+h) - G(x)}{h} = \\frac{1}{h}\\int_x^{x+h} f(t)\\,dt$. Continuity makes this average approach $f(x)$ as $h \\to 0$. Thus $G\'(x)=f(x)$ at interior points. An antiderivative differs from $G$ by a constant on the interval, which yields the endpoint formula.</p>')}
+          ${WHY('Why is FTC true?', '<p>For continuous $f$, define $G(x) = \\int_a^x f(t)\\,dt$. For $h \\ne 0$, the difference quotient is $\\frac{G(x+h) - G(x)}{h} = \\frac{1}{h}\\int_x^{x+h} f(t)\\,dt$. Continuity makes this average approach $f(x)$ as $h \\to 0$. So $G\'(x)=f(x)$ at interior points. An antiderivative differs from $G$ by a constant on the interval, which yields the endpoint formula.</p>')}
         ` },
         hook: { html: `
           <div class="callout callout-puzzle"><h4> Puzzle: Distance from Speed</h4>
@@ -184,7 +184,7 @@ ${integralFigure}
       type: 'mc',
       options: ['$\\int_0^1 x\\,dx$ is larger', '$\\int_0^1 x^2\\,dx$ is larger', 'They are equal', 'Cannot determine'],
       correctIndex: 0,
-      solution: { steps: ['For $0 < x < 1$, we have $x > x^2$ (because squaring a fraction makes it smaller).', 'Since $x > x^2$ on $[0,1]$, the area under x is larger.', 'Compute: $\\int_0^1 x\\,dx = 1/2$ and $\\int_0^1 x^2\\,dx = 1/3$. Indeed $1/2 > 1/3$.'] }
+      solution: { steps: ['For $0 < x < 1$, we have $x > x^2$ (because squaring a fraction makes it smaller).', 'Since $x > x^2$ on $[0,1]$, the area under x is larger.', 'Compute: $\\int_0^1 x\\,dx = 1/2$ and $\\int_0^1 x^2\\,dx = 1/3$. And $1/2 > 1/3$.'] }
     },
     {
       question: 'If F(x) is an antiderivative of f(x), and $F(2) = 5$, $F(5) = 11$, what is the integral of f(x) from 2 to 5?',
@@ -498,7 +498,7 @@ ${integralFigure}
           <p><strong>Why use polynomial approximations?</strong> Polynomials use addition and multiplication. For example, $\\sin(x) = x - \\frac{x^3}{6} + \\frac{x^5}{120} - \\cdots$ can approximate $\\sin(0.5)$ by arithmetic. Numerical libraries may use different approximations and range-reduction methods.</p>
           <p><strong>Why do the coefficients have this form?</strong> If $f(x)$ equals a power series $\\sum c_n x^n$ near zero, differentiating the series gives $c_n = \\frac{f^{(n)}(0)}{n!}$. Derivatives at a point determine the formal Taylor coefficients, but they do not always determine the original function nearby. To establish equality, show that the Taylor remainder tends to zero at the input in question.</p>
           <p><strong>Practical application:</strong> Physics linearizes complex forces using Taylor expansions. $\\sin\\theta \\approx \\theta$ for small angles drives pendulum theory. Signal processing, numerical methods, and differential equation solvers all rely on Taylor approximations.</p>
-          ${WHY('Why the factorial in the denominator?', '<p>When you differentiate $x^n$ repeatedly, each differentiation multiplies by the current power: $\\frac{d^n}{dx^n}x^n = n!$. The $n!$ in the denominator of $\\frac{f^{(n)}(a)}{n!}$ cancels this, ensuring each coefficient captures exactly the right derivative value. Without the factorial, the coefficients would grow uncontrollably.</p>')}
+          ${WHY('Why the factorial in the denominator?', '<p>When you differentiate $x^n$ repeatedly, each differentiation multiplies by the current power: $\\frac{d^n}{dx^n}x^n = n!$. The $n!$ in the denominator of $\\frac{f^{(n)}(a)}{n!}$ cancels this, so each coefficient matches its derivative. Without the factorial, the coefficients would grow uncontrollably.</p>')}
         ` },
         hook: { html: `
           <div class="callout callout-puzzle"><h4> Puzzle: How Does Your Calculator Compute $\\sin(0.5)$?</h4>
@@ -599,7 +599,7 @@ ${integralFigure}
     { difficulty: 'hard', question: 'Comparison test for improper integrals: if $0 \\leq f \\leq g$ and $\\int g$ diverges, can we conclude about $\\int f$?', accept: ['no', 'nothing'], placeholder: 'Conclusion?', explanation: 'If the larger diverges, we cannot conclude about the smaller (it might still converge).' },
     { difficulty: 'easy', question: '$\\int_1^{e^2} \\frac{1}{x}\\,dx =$?', accept: [2], placeholder: 'Number', explanation: '$[\\ln x]_1^{e^2} = 2 - 0 = 2$.' },
     { difficulty: 'hard', question: 'Gamma function: $\\Gamma(n) = (n-1)!$ for positive integers. $\\Gamma(5) =$?', accept: [24, '24'], placeholder: 'Number', explanation: '$\\Gamma(5) = 4! = 24$.' },
-    { difficulty: 'medium', question: 'Taylor remainder ensures the polynomial approximation has bounded:', accept: ['error'], placeholder: 'What?', explanation: 'Remainder: bounds the approximation error.' },
+    { difficulty: 'medium', question: 'The Taylor remainder shows that the polynomial approximation has bounded:', accept: ['error'], placeholder: 'What?', explanation: 'Remainder: bounds the approximation error.' },
     { difficulty: 'hard', question: 'Parametric arc length: $L = \\int_a^b \\sqrt{(dx/dt)^2 + (dy/dt)^2}\\,$ ?', accept: ['dt'], placeholder: 'Variable', explanation: '$L = \\int \\sqrt{(x\'(t))^2 + (y\'(t))^2}\\,dt$.' },
     { difficulty: 'medium', question: 'Type I improper integral: infinite _____ of integration.', accept: ['limits', 'bounds'], placeholder: 'What?', explanation: 'Type I: $\\int_a^{\\infty}$ or $\\int_{-\\infty}^b$.' },
     { difficulty: 'hard', question: 'Dirichlet integral: $\\int_0^{\\infty} \\frac{\\sin x}{x}\\,dx =$?', accept: ['pi/2', '\\pi/2'], placeholder: 'Value', explanation: '$\\int_0^{\\infty} \\frac{\\sin x}{x}\\,dx = \\frac{\\pi}{2}$.' }

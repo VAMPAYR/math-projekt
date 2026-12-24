@@ -57,7 +57,7 @@ topics: [
       { question: 'What does $f(x)$ mean?', answer: '$f(x)$ is read "f of x." It means: apply the function $f$ to the input $x$. If $f(x) = 2x + 1$, then $f(3) = 2(3) + 1 = 7$. The parentheses here do NOT mean multiplication. They mean: feed this value into the function.' },
       { question: 'Why do we use functions?', answer: 'Functions specify one output for each allowed input. For a constant-speed model, distance depends on speed and time; force can depend on both mass and acceleration. Other scientific models use relations, operators, or probability rather than a single-valued function of one input.' },
       { question: 'How do I find the domain?', answer: 'Start with the domain stated in the problem or model, then check that the rule is defined there. In real-valued examples, exclude zero denominators and negative square-root inputs. A model may impose additional restrictions: $f(t)=t^2$ may be used only for $t \\geq 0$ when t is elapsed time.' },
-      { question: 'What does "undefined" mean?', answer: 'The function has no output for that input. $f(x) = \\frac{1}{x}$ is undefined at $x = 0$ because $\\frac{1}{0}$ has no answer. The function literally has no answer for that input. It breaks.' }
+      { question: 'What does "undefined" mean?', answer: 'The function has no output for that input. $f(x) = \\frac{1}{x}$ is undefined at $x = 0$ because $\\frac{1}{0}$ has no answer. The function has no answer for that input. It breaks.' }
     ],
     concept: { html: `
 
@@ -207,7 +207,7 @@ topics: [
       { left: 'Square root of negative', right: 'Not real' },
       { left: 'Log of non-positive', right: 'Undefined' }
     ] },
-    { difficulty: 'medium', instruction: 'Match each function type to its key property:', pairs: [
+    { difficulty: 'medium', instruction: 'Match each function type to its main property:', pairs: [
       { left: 'One-to-one', right: 'Passes horizontal line test' },
       { left: 'Even function', right: '$f(-x) = f(x)$' },
       { left: 'Odd function', right: '$f(-x) = -f(x)$' },

@@ -328,7 +328,7 @@
         stuckGuide: { html: S`<p>Verify units and transversality: (1) convert frequency prefixes (kHz, MHz, GHz) to Hz ($\mathrm{s^{-1}}$) and distinguish $f$ from angular frequency $\omega=2\pi f$; (2) check $B=E/c$ in SI (Tesla equals V/m divided by m/s); (3) remember a wave-equation solution also needs $\nabla\cdot\mathbf E=\nabla\cdot\mathbf B=0$.</p>` },
         selfStudyGuide: guide(
           'Linking Local Conservation to Plane-Wave Relations',
-          'Move cleanly between curl equations, continuity, wave speed, and amplitude ratios.',
+          'Move between curl equations, continuity, wave speed, and amplitude ratios.',
           S`<p>Check local charge conservation via continuity, derive wave speed and wavelength relations in vacuum, and convert between $\mathbf E$ and $\mathbf B$ amplitudes and directions.</p>`,
           S`<ol><li>For continuity, match signs in $\nabla\cdot\mathbf J=-\partial_t\rho$.</li><li>For monochromatic waves, use $c=f\lambda=\omega/k$ after converting all units to meters and seconds.</li><li>For plane-wave polarization, enforce $\hat{\mathbf k}\cdot\mathbf E=0$ and compute $\mathbf B=(\hat{\mathbf k}\times\mathbf E)/c$.</li></ol>`,
           S`<p>In vacuum, $c$ is fixed across all frequencies, so doubling $f$ halves $\lambda$. Inside a linear nondispersive medium, $v=1/\sqrt{\mu\epsilon}$ replaces $c$, changing both wavelength and $B_0/E_0=1/v$.</p>`,
@@ -339,7 +339,7 @@
           'Taking curls couples Faraday and Ampere-Maxwell into a second-order hyperbolic PDE.',
           S`<p>Without the displacement term $\mu_0\epsilon_0\partial_t\mathbf E$, taking the divergence of Ampere's law forces $\nabla\cdot\mathbf J=0$, violating conservation whenever charge accumulates. Adding $\mu_0\epsilon_0\partial_t\mathbf E$ restores continuity and closes the curl feedback loop: $\nabla\times\mathbf E=-\partial_t\mathbf B$ fed into $\nabla\times\mathbf B=\mu_0\epsilon_0\partial_t\mathbf E$ yields $\partial_t^2\mathbf E=c^2\nabla^2\mathbf E$.</p>`,
           S`<ol><li>Substitute a plane wave $\mathbf E=\mathbf E_0 e^{i(\mathbf k\cdot\mathbf x-\omega t)}$ into $\nabla\cdot\mathbf E=0$ to obtain $\mathbf k\cdot\mathbf E_0=0$ (transversality).</li><li>Substitute the same ansatz into Faraday's law to obtain $\mathbf k\times\mathbf E_0=\omega\mathbf B_0$, which sets direction and ratio $B_0=E_0/c$.</li><li>Substitute into Ampere-Maxwell to verify $\omega^2=c^2|\mathbf k|^2$.</li></ol>`,
-          S`<p>Check the Poynting direction $\mathbf E\times\mathbf B$: since $\mathbf B=(\hat{\mathbf k}\times\mathbf E)/c$ and $\hat{\mathbf k}\cdot\mathbf E=0$, the cross product points strictly along $+\hat{\mathbf k}$.</p>`
+          S`<p>Check the Poynting direction $\mathbf E\times\mathbf B$: since $\mathbf B=(\hat{\mathbf k}\times\mathbf E)/c$ and $\hat{\mathbf k}\cdot\mathbf E=0$, the cross product points along $+\hat{\mathbf k}$.</p>`
         ),
         cliffhanger: {
           question: 'Vacuum waves propagate at a fixed speed c. What changes in Maxwell equations when microscopic charges inside matter polarize and magnetize in response to the applied fields?',
@@ -403,7 +403,7 @@
           S`Why did Maxwell add the displacement current $\mu_0\epsilon_0\partial_t\mathbf E$ to Ampere's law?`,
           S`Without it, taking the divergence forces $\nabla\cdot\mathbf J=0$, contradicting $\partial_t\rho+\nabla\cdot\mathbf J=0$ whenever charge density changes in time.`,
           S`How do you verify whether a proposed sinusoidal field $\mathbf E(\mathbf x,t)$ is a valid source-free vacuum wave?`,
-          S`Check that it satisfies both the wave equation ($\omega=c|\mathbf k|$) and the divergence constraint ($\nabla\cdot\mathbf E=0$, hence $\mathbf k\cdot\mathbf E_0=0$), then construct $\mathbf B$ from Faraday's law.`
+          S`Check that it satisfies both the wave equation ($\omega=c|\mathbf k|$) and the divergence constraint ($\nabla\cdot\mathbf E=0$, so $\mathbf k\cdot\mathbf E_0=0$), then construct $\mathbf B$ from Faraday's law.`
         )
       },
 
@@ -425,7 +425,7 @@
         stuckGuide: { html: S`<p>Apply the exact conservation pair: (1) check whether $\sigma_{\mathrm{free}}$ is zero before equating $D_{1n}$ and $D_{2n}$; (2) subtract the vacuum term $\epsilon_0\mathbf E$ once when extracting $\mathbf P=\mathbf D-\epsilon_0\mathbf E$; (3) never assume $\mathbf D=\epsilon\mathbf E$ with a scalar constant for nonlinear, anisotropic, or strongly dispersive materials.</p>` },
         selfStudyGuide: guide(
           'Applying Macroscopic Fields and Interface Boundary Laws',
-          'Keep universal Maxwell equations strictly separated from material-specific constitutive laws.',
+          'Keep universal Maxwell equations separated from material-specific constitutive laws.',
           S`<p>Relate macroscopic fields $\mathbf E,\mathbf D,\mathbf P$ inside a material and connect field components across an interface with specified free surface charge.</p>`,
           S`<ol><li>Fix the interface normal $\hat{\mathbf n}$ pointing from medium 1 into medium 2.</li><li>Apply $D_{2n}-D_{1n}=\sigma_{\mathrm{free}}$ and $\mathbf E_{2t}=\mathbf E_{1t}$ (plus $B_{2n}=B_{1n}$ and $\hat{\mathbf n}\times(\mathbf H_2-\mathbf H_1)=\mathbf K_{\mathrm{free}}$ for magnetic media).</li><li>Substitute the stated constitutive law ($\mathbf D=\epsilon\mathbf E$ only when linear and isotropic).</li><li>Solve for the unknown field or polarization $\mathbf P=\mathbf D-\epsilon_0\mathbf E$.</li></ol>`,
           S`<p>In vacuum, $\epsilon=\epsilon_0$ gives $\mathbf P=\mathbf 0$ and $\chi_e=0$. Across a charge-free interface ($\sigma_{\mathrm{free}}=0$), normal $\mathbf D$ is continuous while normal $\mathbf E$ drops by factor $\epsilon_1/\epsilon_2$.</p>`,
@@ -519,7 +519,7 @@
             definition: S`Equals $c^2 p_\mu p^\mu$ under signature $(+---)$. Applies to massive particles ($E=\gamma mc^2$, $v/c=pc/E$) and massless particles ($m=0\implies E=pc$). Total energy $E$ includes rest energy $mc^2$.`
           }
         ],
-        stuckGuide: { html: S`<p>Three habits eliminate sign and factor errors: (1) write down the metric signature $(+---)$ before classifying $\Delta s^2$; (2) assign proper time $\Delta\tau$ strictly to the clock present at both events, so the lab time $\Delta t=\gamma\Delta\tau$ is larger; (3) subtract rest energy $mc^2$ when asked for kinetic energy $K=(\gamma-1)mc^2$.</p>` },
+        stuckGuide: { html: S`<p>Three habits eliminate sign and factor errors: (1) write down the metric signature $(+---)$ before classifying $\Delta s^2$; (2) assign proper time $\Delta\tau$ to the clock present at both events, so the lab time $\Delta t=\gamma\Delta\tau$ is larger; (3) subtract rest energy $mc^2$ when asked for kinetic energy $K=(\gamma-1)mc^2$.</p>` },
         selfStudyGuide: guide(
           'Working with Invariants Instead of Memorized Factors',
           'Compute invariant inner products first, then extract frame-dependent components.',
@@ -566,7 +566,7 @@
           wrongExplanations: {
             1: S`$pc/(mc^2)$ equals $\gamma v/c$, which exceeds $1$ for fast particles and cannot represent a speed fraction.`,
             2: S`Newtonian scaling fails at relativistic momenta where $E\neq mc^2+p^2/(2m)$.`,
-            3: S`Any particle with $m>0$ has finite $\gamma$ and strictly satisfies $v/c<1$ even for $pc\gg mc^2$.`
+            3: S`Any particle with $m>0$ has finite $\gamma$ and satisfies $v/c<1$ even for $pc\gg mc^2$.`
           }
         },
         fadedExamples: {
@@ -630,7 +630,7 @@
           'Spacetime derivatives in the action generate both PDE dynamics and Noether currents.',
           S`<p>Varying $S=\int\mathcal L\,d^4x$ gives $\delta S=\int[(\partial\mathcal L/\partial\phi)\delta\phi+(\partial\mathcal L/\partial(\partial_\mu\phi))\partial_\mu\delta\phi]\,d^4x$. Integrating the second term by parts shifts $\partial_\mu$ onto $\partial\mathcal L/\partial(\partial_\mu\phi)$ with a minus sign, producing a boundary divergence that vanishes for compactly supported variations.</p>`,
           S`<ol><li>Verify $\mathcal L=\tfrac12[(\partial_t\phi)^2-|\nabla\phi|^2-m^2\phi^2]$ gives $\Pi^0=\partial_t\phi$, $\boldsymbol\Pi=-\nabla\phi$, and $\partial\mathcal L/\partial\phi=-m^2\phi$.</li><li>Assemble $-m^2\phi-\partial_t^2\phi+\nabla^2\phi=0$, equivalent to $(\partial_t^2-\nabla^2+m^2)\phi=0$.</li><li>Confirm that the plane-wave substitution turns this PDE into $-\omega^2+|\mathbf k|^2+m^2=0$, matching the relativistic invariant $E^2=p^2+m^2$ with $\hbar=c=1$.</li></ol>`,
-          S`<p>Check the sign of the potential energy: Hamiltonian density $\mathcal H=\Pi^0\partial_t\phi-\mathcal L=\tfrac12[(\partial_t\phi)^2+|\nabla\phi|^2+m^2\phi^2]$ is strictly nonnegative for real $\phi$.</p>`
+          S`<p>Check the sign of the potential energy: Hamiltonian density $\mathcal H=\Pi^0\partial_t\phi-\mathcal L=\tfrac12[(\partial_t\phi)^2+|\nabla\phi|^2+m^2\phi^2]$ is nonnegative for real $\phi$.</p>`
         ),
         cliffhanger: {
           question: 'Classical fields evolve smoothly according to stationary action. What changes when each plane-wave mode of the field carries discrete energy quanta $\hbar\omega$ and alternative paths interfere as complex amplitudes?',
@@ -646,7 +646,7 @@
             placeholder: 'Enter a number',
             hint: S`<p>Substitute $\phi\propto e^{i(\mathbf k\cdot\mathbf x-\omega t)}$ to get $-\omega^2+|\mathbf k|^2+16=0$, then take the positive root.</p>`,
             explanation: S`$\omega^2=3^2+16=25$, so the positive branch is $\omega=5$.`,
-            solution: S`Using $\partial_t^2\to -\omega^2$ and $-\nabla^2\to +|\mathbf k|^2$, we get $\omega^2=9+16=25$, hence $\omega=5$.`
+            solution: S`Using $\partial_t^2\to -\omega^2$ and $-\nabla^2\to +|\mathbf k|^2$, we get $\omega^2=9+16=25$, so $\omega=5$.`
           }
         ],
         strategySelect: {
@@ -898,7 +898,7 @@
             definition: S`For positive $\mu,m$ in the same units, $I(\Lambda,m)-I(\Lambda,\mu)=\tfrac12\ln[(\Lambda^2+m^2)/(\Lambda^2+\mu^2)]+\ln(\mu/m)$. Both logarithms act on dimensionless ratios. Toy illustration only; distinct from a full QED loop calculation.`
           }
         ],
-        stuckGuide: { html: S`<p>Watch three details: (1) check the sign of the operator $-d^2/dx^2+m^2$, which makes $G'(0^+)-G'(0^-)=-1$ rather than $+1$; (2) subtract two cutoff integrals before sending $\Lambda\to\infty$; (3) keep every logarithm argument strictly dimensionless by tracking mass ratios.</p>` },
+        stuckGuide: { html: S`<p>Watch three details: (1) check the sign of the operator $-d^2/dx^2+m^2$, which makes $G'(0^+)-G'(0^-)=-1$ rather than $+1$; (2) subtract two cutoff integrals before sending $\Lambda\to\infty$; (3) keep every logarithm argument dimensionless by tracking mass ratios.</p>` },
         selfStudyGuide: guide(
           'Inverting Linear Operators and Canceling Cutoffs',
           'Combine Fourier multiplication with jump conditions and dimensionless subtractions.',
@@ -981,7 +981,7 @@
       },
 
       'advanced-anisotropic-dielectrics': {
-        hook: { html: S`<p>Point an electric field at $45^\circ$ between the optical axes of a birefringent crystal and the displacement vector $\mathbf D$ tilts away from $\mathbf E$. Why does a symmetric tensor rotate generic field directions while keeping its principal axes strictly aligned?</p>` },
+        hook: { html: S`<p>Point an electric field at $45^\circ$ between the optical axes of a birefringent crystal and the displacement vector $\mathbf D$ tilts away from $\mathbf E$. Why does a symmetric tensor rotate generic field directions while keeping its principal axes aligned?</p>` },
         definition: { html: S`<p>In a homogeneous, linear, nondispersive anisotropic dielectric in SI units, $\mathbf D=\epsilon_0\boldsymbol\epsilon_r\mathbf E$, where $\mathbf E$ is in $\mathrm{V/m}$, $\mathbf D$ is in $\mathrm{C/m^2}$, and $\boldsymbol\epsilon_r$ is a dimensionless real symmetric positive-definite $3\times 3$ matrix. In an orthonormal eigenbasis (principal axes), $D_i=\epsilon_0\epsilon_i E_i$ with $\epsilon_i>0$, and the electric energy density is $u=\tfrac12\mathbf E\cdot\mathbf D=\tfrac12\epsilon_0\sum_i \epsilon_i E_i^2$ (in $\mathrm{J/m^3}$).</p>` },
         formalDefinitions: [
           {
@@ -1068,7 +1068,7 @@
           S`Check model assumptions and common basis, apply the tensor to form $\mathbf D$, then evaluate the quadratic form.`
         ),
         flashCards: cards3(
-          S`When is $\mathbf D$ strictly parallel to $\mathbf E$ in an anisotropic dielectric with $\mathbf D=\epsilon_0\boldsymbol\epsilon_r\mathbf E$?`,
+          S`When is $\mathbf D$ parallel to $\mathbf E$ in an anisotropic dielectric with $\mathbf D=\epsilon_0\boldsymbol\epsilon_r\mathbf E$?`,
           S`Exactly when $\mathbf E$ is an eigenvector of $\boldsymbol\epsilon_r$ (aligned with a principal axis or inside a degenerate eigenspace).`,
           S`Why must $\boldsymbol\epsilon_r$ be positive definite for a passive linear nondispersive dielectric?`,
           S`Positive definiteness guarantees $u=\tfrac12\epsilon_0\mathbf E^T\boldsymbol\epsilon_r\mathbf E>0$ for every nonzero field $\mathbf E$.`,
@@ -1177,7 +1177,7 @@
 
       'advanced-running-couplings': {
         hook: { html: S`<p>In the toy equation $\mu\,dg/d\mu=bg^2$ with $b>0$ and $g(\mu_0)=1/10$, pushing the scale $\mu$ up to $e^{10}\mu_0$ drives the algebraic denominator straight to zero. Does that formal pole reveal a physical infinity in real nature, or does it expose the exact scale where the truncated equation loses validity?</p>` },
-        definition: { html: S`<p>Consider the deliberately simplified dimensionless running-coupling model $g(\mu)$ for scale $\mu>0$ and reference scale $\mu_0>0$ (same units), governed by $\mu\,dg/d\mu=dg/d(\ln\mu)=bg^2$ with constant $b>0$ and initial condition $g(\mu_0)=g_0\neq 0$. Separating variables yields $1/g(\mu)=1/g_0-b\ln(\mu/\mu_0)$, hence $g(\mu)=g_0/[1-bg_0\ln(\mu/\mu_0)]$. The trivial solution $g\equiv 0$ solves the ODE separately.</p>` },
+        definition: { html: S`<p>Consider the deliberately simplified dimensionless running-coupling model $g(\mu)$ for scale $\mu>0$ and reference scale $\mu_0>0$ (same units), governed by $\mu\,dg/d\mu=dg/d(\ln\mu)=bg^2$ with constant $b>0$ and initial condition $g(\mu_0)=g_0\neq 0$. Separating variables yields $1/g(\mu)=1/g_0-b\ln(\mu/\mu_0)$, so $g(\mu)=g_0/[1-bg_0\ln(\mu/\mu_0)]$. The trivial solution $g\equiv 0$ solves the ODE separately.</p>` },
         formalDefinitions: [
           {
             term: 'Toy Beta-Function Solution',
@@ -1204,7 +1204,7 @@
           S`Changing $\mu_0$ shifts the parametrization $g_0$ while preserving the curve $g(\mu)$.`,
           S`<p>Notice the invariance of the combination $1/g(\mu)+b\ln\mu$: replacing the reference pair $(\mu_0, g_0)$ by $(\mu_1, g(\mu_1))$ produces the exact same function $g(\mu)$. A renormalization condition chooses one convenient point along this trajectory without changing physical predictions computed consistently to the same perturbative order.</p>`,
           S`<ol><li>Evaluate $1/g(\mu_1)=1/g_0-b\ln(\mu_1/\mu_0)$ for a new reference scale $\mu_1$.</li><li>Plug $(\mu_1, g(\mu_1))$ back into the solution formula and verify $\ln(\mu/\mu_1)+\ln(\mu_1/\mu_0)=\ln(\mu/\mu_0)$ recovers the original $g(\mu)$.</li><li>Locate the pole $1-bg_0\ln(\mu/\mu_0)=0$ and flag that the small-$g$ hypothesis fails well before that scale.</li></ol>`,
-          S`<p>Check direction: with $b>0$ and $g_0>0$, $\frac{dg}{d\ln\mu}=bg^2>0$, so $g$ increases strictly with $\mu$ on the positive-denominator branch.</p>`
+          S`<p>Check direction: with $b>0$ and $g_0>0$, $\frac{dg}{d\ln\mu}=bg^2>0$, so $g$ increases with $\mu$ on the positive-denominator branch.</p>`
         ),
         cliffhanger: {
           question: 'Classical and quantum fields live on a fixed flat Minkowski stage. What happens when Einstein equivalence principle forces the spacetime metric itself to curve in response to energy and momentum?',
@@ -1438,7 +1438,7 @@
           'A tensor transforms specifically to cancel changes in coordinate differentials.',
           S`<p>Under $x^\mu\mapsto x'^\mu$, differentials transform as $dx'^\mu=(\partial x'^\mu/\partial x^\alpha)dx^\alpha$, while the metric transforms as $g'_{\mu\nu}=(\partial x^\alpha/\partial x'^\mu)(\partial x^\beta/\partial x'^\nu)g_{\alpha\beta}$. Contracting the two cancels the Jacobian matrices identically, keeping $ds^2=g_{\mu\nu}dx^\mu dx^\nu$ invariant across every chart.</p>`,
           S`<ol><li>Write a flat-spacetime timelike segment $(\Delta t,\Delta x)$ in units $c=1$ with signature $(+---)$.</li><li>Compute $\Delta s^2=\Delta t^2-\Delta x^2>0$ and verify $\Delta\tau=\sqrt{\Delta s^2}$.</li><li>Compare with the moving-clock factor $\Delta t\sqrt{1-v^2}$ using $v=\Delta x/\Delta t$ and confirm exact agreement.</li></ol>`,
-          S`<p>Because spatial displacements enter with a minus sign, detours shrink $\Delta\tau$; thus the unaccelerated straight timelike worldline maximizes proper time between two fixed events in flat spacetime.</p>`
+          S`<p>Because spatial displacements enter with a minus sign, detours shrink $\Delta\tau$, so the unaccelerated straight timelike worldline maximizes proper time between two fixed events in flat spacetime.</p>`
         ),
         cliffhanger: {
           question: 'When the metric varies with position, freely falling bodies follow paths that extremize proper time. Why can the geodesic equation contain nonzero Christoffel symbols even on a completely flat plane?',
@@ -1679,7 +1679,7 @@
       },
 
       'gravity-curvature': {
-        hook: { html: S`<p>In vacuum with zero cosmological constant, Einstein's field equation collapses to $R_{\mu\nu}=0$ and $\mathcal R=0$. Outside a star or black hole, matter is absent, yet planets still orbit and tides still stretch falling bodies. How can Ricci curvature vanish identically while spacetime stays genuinely curved?</p>` },
+        hook: { html: S`<p>In vacuum with zero cosmological constant, Einstein's field equation collapses to $R_{\mu\nu}=0$ and $\mathcal R=0$. Outside a star or black hole, matter is absent, yet planets still orbit and tides still stretch falling bodies. How can Ricci curvature vanish identically while spacetime stays curved?</p>` },
         definition: { html: S`<p>Using signature $(+---)$ and convention $R^\rho{}_{\sigma\mu\nu}=\partial_\mu\Gamma^\rho_{\nu\sigma}-\partial_\nu\Gamma^\rho_{\mu\sigma}+\Gamma^\rho_{\mu\lambda}\Gamma^\lambda_{\nu\sigma}-\Gamma^\rho_{\nu\lambda}\Gamma^\lambda_{\mu\sigma}$, define Ricci tensor $R_{\sigma\nu}=R^\rho{}_{\sigma\rho\nu}$ and scalar curvature $\mathcal R=g^{\sigma\nu}R_{\sigma\nu}$ (units $\mathrm{length}^{-2}$). Einstein's equation is $G_{\mu\nu}-\Lambda g_{\mu\nu}=(8\pi G/c^4)T_{\mu\nu}$, where $G_{\mu\nu}=R_{\mu\nu}-\tfrac12 g_{\mu\nu}\mathcal R$ is the Einstein tensor.</p>` },
         formalDefinitions: [
           {
@@ -1797,7 +1797,7 @@
           S`Order the steps to show that 4D vacuum with $\Lambda=0$ forces $R_{\mu\nu}=0$ without forcing flatness.`,
           [
             S`Write Einstein's equation with $T_{\mu\nu}=0$ and $\Lambda=0$: $R_{\mu\nu}-\tfrac12 g_{\mu\nu}\mathcal R=0$.`,
-            S`Contract with $g^{\mu\nu}$ using $g^{\mu\nu}g_{\mu\nu}=4$ to obtain $-\mathcal R=0$, hence $\mathcal R=0$.`,
+            S`Contract with $g^{\mu\nu}$ using $g^{\mu\nu}g_{\mu\nu}=4$ to obtain $-\mathcal R=0$, so $\mathcal R=0$.`,
             S`Substitute $\mathcal R=0$ back into the field equation to deduce $R_{\mu\nu}=0$.`,
             S`Note that $R_{\mu\nu}$ is a contraction of $R^\rho{}_{\sigma\mu\nu}$, leaving the trace-free Weyl components free to stay nonzero in 4D.`
           ],
@@ -2000,7 +2000,7 @@
             correctExplanation: S`Curvature invariants such as $R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma}=12r_s^2/r^6$ stay finite at $r=r_s$ (equal to $12/r_s^4$) and diverge only at $r=0$.`,
             wrongExplanations: {
               0: S`The true curvature singularity sits at $r=0$, not at the horizon $r=r_s$.`,
-              2: S`At $r=r_s$, gravity is strictly strong-field and far outside the Newtonian limit.`,
+              2: S`At $r=r_s$, gravity is strong-field and far outside the Newtonian limit.`,
               3: S`The surface area of the sphere at $r=r_s$ is $4\pi r_s^2>0$.`
             }
           },
@@ -2044,7 +2044,7 @@
             S`Apply the weak-field formula directly at $r=2r_s$ without checking $r_s/r\ll 1$.`
           ],
           correctIndex: 0,
-          explanation: S`Setting $dr=d\theta=d\phi=0$ gives $d\tau_i=\sqrt{1-r_s/r_i}\,dt$; taking the ratio eliminates coordinate time $dt$ cleanly.`,
+          explanation: S`Setting $dr=d\theta=d\phi=0$ gives $d\tau_i=\sqrt{1-r_s/r_i}\,dt$; taking the ratio eliminates coordinate time $dt$.`,
           wrongExplanations: {
             1: S`Zero coordinate velocity does not remove gravitational redshift in curved spacetime.`,
             2: S`Clock rates follow $\sqrt{1-r_s/r}$ rather than linear proportionality in $r$.`,

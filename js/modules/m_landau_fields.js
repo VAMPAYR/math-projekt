@@ -137,7 +137,7 @@
         examples:[example('Derive a wave relation',R`For $\partial_t^2\phi-\partial_x^2\phi+9\phi=0$, test $\phi=e^{i(kx-\omega t)}$ and find $\omega^2$ when $k=4$.`,[
           ['Differentiate',R`$\partial_t^2\phi=-\omega^2\phi$ and $\partial_x^2\phi=-k^2\phi$.`,'Each derivative contributes the relevant factor.'],
           ['Substitute',R`$-\omega^2+k^2+9=0$, so $\omega^2=16+9=25$.`,'The exponential is nonzero, so its coefficient must vanish.'],
-          ['Interpret',R`The positive-frequency branch has $\omega=5$; the squared relation also allows $\omega=-5$.`,'State the branch instead of silently discarding a sign.']
+          ['Interpret',R`The positive-frequency branch has $\omega=5$; the squared relation also allows $\omega=-5$.`,'State the branch instead of discarding a sign.']
         ]),example('Recover a wave equation',R`Set $m=0$ in the free scalar-field equation. What changes?`,[
           ['Set the parameter',R`The equation becomes $\partial_t^2\phi-\nabla^2\phi=0$.`,'Only the mass term disappears.'],
           ['Read the dispersion',R`$\omega^2=|\mathbf k|^2$ in units where $c=1$.`,'For nonzero wave number the phase-speed magnitude is one in these units.']

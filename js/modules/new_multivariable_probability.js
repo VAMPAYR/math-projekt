@@ -244,7 +244,7 @@
       card('Which implies which?', 'Differentiable implies continuous and partials exist. The reverses fail.')
     ],
     verificationHabits: [
-      habit('Domain', 'Confirm that each test path stays in the domain and truly reaches the point.'),
+      habit('Domain', 'Confirm that each test path stays in the domain and reaches the point.'),
       habit('Special value', 'Try both axes and a diagonal before attempting a proof.'),
       habit('Failure condition', 'A polar bound counts only if it is independent of the angle.'),
       habit('Order of magnitude', 'Compare the degrees of numerator and denominator to guess the answer first.')
@@ -320,7 +320,7 @@
     ]),
     selfStudyGuide: guide('Method notes', 'Candidates come from equations. The decision comes from comparison.',
       'Identify the objective, the constraint, and the feasible set.',
-      'Substitute when the constraint solves cleanly. Use multipliers when it does not.',
+      'Substitute when the constraint solves. Use multipliers when it does not.',
       S`If $\lambda=0$, the constraint does not bind: the point is already a critical point of $f$.`,
       'If the constraint has a cusp or the set is unbounded, the candidate list can miss the answer or no answer may exist.'),
     universityWalkthrough: walk('From fences to prices', 'Geometry first, then interpretation.',
@@ -380,7 +380,7 @@
       ], completionMessage: 'The multiplier predicts the change to first order.' }
     ],
     strategySelect: [
-      ss('medium', S`Maximize $f=x^2 y$ on $x+y=3$ with $x,y\ge0$.`, ['Substitute y = 3 - x and use the closed interval method', 'Apply only the second derivative test in two variables', S`Set $\nabla f=0$`, 'Conclude there is no maximum'], 0, 'The constraint solves cleanly and the interval keeps its endpoints.', ['The two-variable test ignores the constraint.', 'That looks for unconstrained critical points.', 'The segment is closed and bounded, so a maximum exists.']),
+      ss('medium', S`Maximize $f=x^2 y$ on $x+y=3$ with $x,y\ge0$.`, ['Substitute y = 3 - x and use the closed interval method', 'Apply only the second derivative test in two variables', S`Set $\nabla f=0$`, 'Conclude there is no maximum'], 0, 'The constraint solves and the interval keeps its endpoints.', ['The two-variable test ignores the constraint.', 'That looks for unconstrained critical points.', 'The segment is closed and bounded, so a maximum exists.']),
       ss('medium', S`Extremize $f=x+y$ on $x^4+y^4+xy=10$, which you cannot solve for $y$ by hand.`, ['Substitute', 'Lagrange multipliers', 'Set both partials of f to zero', 'Use polar area'], 1, 'Multipliers never require solving the constraint for a variable.', ['No clean substitution exists.', 'The partials of f are never zero.', 'Area is not being asked.']),
       ss('hard', S`Find extrema of a smooth $f$ on a closed square.`, ['Only Lagrange multipliers on each edge', 'Interior critical points, then each edge, then the four corners', 'Only interior critical points', 'Only the corners'], 1, 'Every possible location must be listed.', ['That misses the interior and the corners.', 'Extrema often sit on the boundary.', 'Edges and the interior can beat the corners.'])
     ],

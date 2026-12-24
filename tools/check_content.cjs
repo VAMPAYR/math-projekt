@@ -8,6 +8,8 @@ const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 const BANNED = /\b(delve|tapestry|paradigm|symphony|testament|furthermore|moreover|consequently|subsequently|nevertheless|nonetheless|thereby|whereby|wherein|underpin\w*|underscor\w*|bolster\w*|cornerstone|bedrock|holistic|synergy|multifaceted|intricate|meticulous|groundbreaking|innovative|transformative|cutting-edge|unprecedented|profound|compelling|captivating|undeniably|fundamentally|essentially|ultimately|arguably|potentially|utiliz\w*|leverag(?:es|ing)|foster\w*|facilitat\w*|streamlin\w*)\b|\u2014|it is important to note|it is worth noting/i;
+/* Worn-out phrases of machine-made prose. Say the plain thing instead: so, gives, means that, use. */
+const CLICHE = /\b(thus|hence|crucial(?:ly)?|pivotal|seamless(?:ly)?|effortless(?:ly)?|empower\w*|ensur(?:e|es|ing)|unlock(?:s|ing)|toolkit|deep dive|game.changer|cleanly|silently|genuinely|let(?:'s| us) (?:dive|explore|unpack)|dive in|buckle up|picture this|here(?:'s| is) the (?:thing|kicker|catch|twist)|at its core|in a nutshell|in today's|(?:key|main) takeaway|the bottom line is|let that sink in|it turns out|simply put|look no further|a (?:world|wealth|plethora|myriad) of|(?:is|are) not just \w[^.]{0,60}\. (?:It|They) (?:is|are))\b/i;
 const LOST_ESCAPE = /[\x00-\x08\x0b\x0c\x0e-\x1f]|(?<![\\a-zA-Z])(?:rac\{|imes\b|heta\b|ext\{|abla\b|artial\b)/;
 
 function loadCurriculum() {
@@ -67,7 +69,7 @@ function checkText(text, where, katex, errors) {
   if (typeof text !== 'string') { errors.push(`${where}: expected text`); return; }
   if (LOST_ESCAPE.test(text)) errors.push(`${where}: a TeX command lost its backslash; use String.raw`);
   const prose = text.replace(/\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$/g, ' ');
-  const banned = prose.match(BANNED);
+  const banned = prose.match(BANNED) || prose.match(CLICHE);
   if (banned) errors.push(`${where}: wording "${banned[0]}" is on the avoid list`);
   if (prose.replace(/\\\$/g, '').includes('$')) errors.push(`${where}: unbalanced $ delimiter`);
   if (/\\(?:frac|sqrt|int|sum|vec|mathbf|mathrm|omega|theta|pi|partial|nabla|text)\b/.test(prose)) errors.push(`${where}: TeX outside $...$`);
@@ -172,7 +174,7 @@ function checkModule(context, moduleId, katex) {
   return { errors, counts };
 }
 
-module.exports = { loadCurriculum, katexRenderer, checkModule, checkText, walkText, checkNotation, walkNotation, mathTex, BANNED };
+module.exports = { loadCurriculum, katexRenderer, checkModule, checkText, walkText, checkNotation, walkNotation, mathTex, BANNED, CLICHE };
 
 if (require.main === module) {
   const context = loadCurriculum();

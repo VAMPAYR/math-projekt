@@ -183,7 +183,7 @@
 
   applyEnrichment('landau-math', 'eigenmodes', {
     hook: { html: S`<p>A $2\times 2$ matrix with a repeated eigenvalue $\lambda=1$ looks just like the identity matrix on paper. Yet $J=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ shears the plane and possesses only one independent eigenvector direction. Counting roots of the characteristic polynomial alone cannot guarantee independent modes.</p>` },
-    definition: { html: S`<p>For a linear operator $A$ on a complex or real vector space $V$, a nonzero vector $v\in V$ is an eigenvector with eigenvalue $\lambda$ if $Av=\lambda v$. On finite-dimensional $\mathbb C^n$, a Hermitian matrix satisfies $A^\dagger=A$, guaranteeing strictly real eigenvalues and an orthonormal eigenbasis. Units of $\lambda$ equal units of output divided by units of input.</p>` },
+    definition: { html: S`<p>For a linear operator $A$ on a complex or real vector space $V$, a nonzero vector $v\in V$ is an eigenvector with eigenvalue $\lambda$ if $Av=\lambda v$. On finite-dimensional $\mathbb C^n$, a Hermitian matrix satisfies $A^\dagger=A$, guaranteeing real eigenvalues and an orthonormal eigenbasis. Units of $\lambda$ equal units of output divided by units of input.</p>` },
     formalDefinitions: [
       { term: 'Characteristic Equation', symbol: S`\det(A-\lambda I)=0`, definition: S`Determines candidate eigenvalues $\lambda$ of an $n\times n$ matrix $A$. Algebraic multiplicity equals root multiplicity; geometric multiplicity equals $\dim\ker(A-\lambda I)$.` },
       { term: 'Hermitian Operator (Finite Dim.)', symbol: S`A^\dagger = A`, definition: S`Equals its conjugate transpose. All eigenvalues are real, and eigenvectors belonging to distinct eigenvalues are orthogonal under $\langle u,v\rangle=u^\dagger v$.` }
@@ -196,7 +196,7 @@
         { title: 'Core Task', content: S`Compute eigenvalues and eigenvectors of a linear map, test diagonalizability, and change to an eigenbasis to decouple linear evolution or quadratic forms.` },
         { title: 'Method', content: S`Compute $\det(A-\lambda I)=0$, find $\ker(A-\lambda I)$ for each root, assemble $P$ from independent eigenvectors, and check $P^{-1}AP=D$. For Hermitian $A$, use $P^\dagger AP=D$.` },
         { title: 'Contrasting / Limiting Case', content: S`A real symmetric matrix $\begin{pmatrix}2&1\\1&2\end{pmatrix}$ is Hermitian and yields orthogonal eigenvectors $(1,1)^T$ and $(1,-1)^T$. A diagonal matrix already lists its eigenvalues on the diagonal.` },
-        { title: 'When This Method Fails', content: S`Diagonalization fails for defective matrices where geometric multiplicity is strictly less than algebraic multiplicity. For infinite-dimensional operators, domain conditions distinguish symmetric from truly self-adjoint operators.` }
+        { title: 'When This Method Fails', content: S`Diagonalization fails for defective matrices where geometric multiplicity is strictly less than algebraic multiplicity. For infinite-dimensional operators, domain conditions distinguish symmetric from self-adjoint operators.` }
       ]
     },
     universityWalkthrough: {
@@ -204,7 +204,7 @@
       intro: 'Derive reality and orthogonality directly from the conjugate inner product.',
       sections: [
         { title: 'Core Argument', content: S`For $A^\dagger=A$ and nonzero $Av=\lambda v$, compute $v^\dagger Av=\lambda v^\dagger v$. Taking the conjugate transpose gives $v^\dagger A^\dagger v=\overline\lambda v^\dagger v$. Since $A^\dagger=A$ and $v^\dagger v>0$, $\lambda=\overline\lambda$, so $\lambda\in\mathbb R$.` },
-        { title: 'Worked Transfer Chain', content: S`If $Av_1=\lambda_1 v_1$ and $Av_2=\lambda_2 v_2$ with $\lambda_1\ne\lambda_2$, then $\lambda_2(v_1^\dagger v_2)=v_1^\dagger Av_2=(Av_1)^\dagger v_2=\lambda_1(v_1^\dagger v_2)$. Thus $(\lambda_2-\lambda_1)(v_1^\dagger v_2)=0$, forcing $v_1^\dagger v_2=0$. This holds identically for real symmetric stiffness matrices and finite quantum Hamiltonians.` },
+        { title: 'Worked Transfer Chain', content: S`If $Av_1=\lambda_1 v_1$ and $Av_2=\lambda_2 v_2$ with $\lambda_1\ne\lambda_2$, then $\lambda_2(v_1^\dagger v_2)=v_1^\dagger Av_2=(Av_1)^\dagger v_2=\lambda_1(v_1^\dagger v_2)$. So $(\lambda_2-\lambda_1)(v_1^\dagger v_2)=0$, forcing $v_1^\dagger v_2=0$. This holds identically for real symmetric stiffness matrices and finite quantum Hamiltonians.` },
         { title: 'Check for Understanding', content: S`Check whether $M=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ is Hermitian. Here $M^\dagger=-M$ (skew-Hermitian), and its eigenvalues are $\pm i$, purely imaginary rather than real.` }
       ]
     },
@@ -318,7 +318,7 @@
     },
     universityWalkthrough: {
       title: 'Excising a Singularity in Gauss Law',
-      intro: 'Handle the inverse-square field rigorously without silently dividing by zero.',
+      intro: 'Handle the inverse-square field rigorously without dividing by zero.',
       sections: [
         { title: 'Core Argument', content: S`Define $V_\epsilon=\{x\in V: |x|\ge \epsilon\}$ excluding a small ball $B_\epsilon$ around the singularity. On $V_\epsilon$, $F=\mathbf r/r^3$ is smooth and $\nabla\cdot F=0$. The boundary of $V_\epsilon$ consists of $\partial V$ (outward normal) and $\partial B_\epsilon$ (normal pointing toward the origin, i.e., $-\hat{\mathbf r}$).` },
         { title: 'Worked Transfer Chain', content: S`By the divergence theorem on $V_\epsilon$, $0=\iint_{\partial V}F\cdot n\,dS+\iint_{\partial B_\epsilon}F\cdot(-\hat{\mathbf r})\,dS$. Since $F\cdot\hat{\mathbf r}=1/\epsilon^2$ on $\partial B_\epsilon$ and the area is $4\pi\epsilon^2$, the inner integral is $-4\pi$. Therefore $\iint_{\partial V}F\cdot n\,dS=4\pi$ for every closed surface enclosing the origin once.` },
@@ -387,7 +387,7 @@
         difficulty: 'medium',
         problem: S`Use the divergence theorem to find the outward flux of $F=(x^2,y,2z)$ through the unit cube $[0,1]^3$.`,
         steps: [
-          { given: S`$F$ is polynomial, hence smooth throughout the cube.` },
+          { given: S`$F$ is polynomial, so smooth throughout the cube.` },
           { given: S`Compute divergence: $\nabla\cdot F=2x+1+2=2x+3$.` },
           { prompt: S`Evaluate $\int_0^1 (2x+3)\,dx$ as a number.`, accept: [4], tolerance: 0, placeholder: 'Number', explanation: S`$[x^2+3x]_0^1=1+3=4$.`, wrongHint: S`Antiderivative is $x^2+3x$ evaluated from 0 to 1.` },
           { prompt: S`Multiply by $\int_0^1 dy \int_0^1 dz$ to enter the total outward flux.`, accept: [4], tolerance: 0, placeholder: 'Number', explanation: S`The remaining unit-square integral equals $1$, so total flux is $4$.`, wrongHint: S`The integrand depends only on $x$, and both $y$ and $z$ span length 1.` }
@@ -735,7 +735,7 @@
         steps: [
           { given: S`$g(x)=(x/\pi)^2$ is even, so all sine coefficients $b_n=0$.` },
           { given: S`$a_0=\frac1\pi\int_{-\pi}^\pi (x/\pi)^2\,dx=\frac{2}{\pi^3}\int_0^\pi x^2\,dx$.` },
-          { prompt: S`Evaluate $\frac{2}{\pi^3}\cdot\frac{\pi^3}{3}$ to enter $a_0$ as a fraction.`, accept: ['2/3'], tolerance: 1e-6, placeholder: 'e.g. 2/3', explanation: S`$a_0=2/3$.`, wrongHint: S`The $\pi^3$ factors cancel cleanly.` },
+          { prompt: S`Evaluate $\frac{2}{\pi^3}\cdot\frac{\pi^3}{3}$ to enter $a_0$ as a fraction.`, accept: ['2/3'], tolerance: 1e-6, placeholder: 'e.g. 2/3', explanation: S`$a_0=2/3$.`, wrongHint: S`The $\pi^3$ factors cancel.` },
           { prompt: S`Enter the series constant term $a_0/2$ as a fraction.`, accept: ['1/3'], tolerance: 1e-6, placeholder: 'e.g. 1/3', explanation: S`The average value of $(x/\pi)^2$ on $[-\pi,\pi]$ is $a_0/2=1/3$.`, wrongHint: S`Divide $a_0$ by 2.` }
         ],
         completionMessage: S`Mean value verified: $a_0/2=1/3$ matches the average of $(x/\pi)^2$.`
@@ -775,7 +775,7 @@
       cards: [
         { title: 'Core Task', content: S`Evolve eigenmodes of linear PDEs, construct 1D Green functions from homogeneous pieces and jump matching, and superpose responses against distributed sources.` },
         { title: 'Method', content: S`For $-G''=\delta(x-\xi)$: solve $G''=0$ on both sides, impose boundary conditions, match $G(\xi^-)=G(\xi^+)$, and enforce $G'(\xi^-)-G'(\xi^+)=1$.` },
-        { title: 'Contrasting / Limiting Case', content: S`Dirichlet ends ($u(0)=u(L)=0$) select $\sin(n\pi x/L)$ with strictly positive eigenvalues $(n\pi/L)^2$, ensuring invertibility. Neumann ends ($u'(0)=u'(L)=0$) admit the constant mode $n=0$.` },
+        { title: 'Contrasting / Limiting Case', content: S`Dirichlet ends ($u(0)=u(L)=0$) select $\sin(n\pi x/L)$ with strictly positive eigenvalues $(n\pi/L)^2$, so the operator is invertible. Neumann ends ($u'(0)=u'(L)=0$) admit the constant mode $n=0$.` },
         { title: 'When This Method Fails', content: S`A standard Green function fails to exist for $-u''=f$ with pure Neumann boundary conditions because constants lie in the nullspace; a compatibility condition $\int f=0$ and modified Green function are required.` }
       ]
     },
@@ -974,7 +974,7 @@
       { term: 'Cauchy-Riemann Equations', symbol: S`u_x=v_y,\qquad u_y=-v_x`, definition: S`Necessary for complex differentiability where real partials exist; sufficient on an open neighborhood when $u_x,u_y,v_x,v_y$ are continuous there.` },
       { term: 'Harmonic Conjugate Property', symbol: S`u_{xx}+u_{yy}=0,\qquad v_{xx}+v_{yy}=0`, definition: S`On any open set where $f=u+iv$ is analytic, both real and imaginary parts satisfy Laplace's equation (smoothness follows automatically from analyticity).` }
     ],
-    stuckGuide: { html: S`<ol><li>Split $f(x+iy)$ cleanly into real part $u(x,y)$ and imaginary part $v(x,y)$.</li><li>Compute all four first partial derivatives $u_x, u_y, v_x, v_y$ and check continuity.</li><li>Test both Cauchy-Riemann equations $u_x=v_y$ and $u_y=-v_x$ across the open domain (not just at isolated points).</li><li>For potential or logarithm questions, check excluded singularities and branch cuts before declaring analyticity.</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Split $f(x+iy)$ into real part $u(x,y)$ and imaginary part $v(x,y)$.</li><li>Compute all four first partial derivatives $u_x, u_y, v_x, v_y$ and check continuity.</li><li>Test both Cauchy-Riemann equations $u_x=v_y$ and $u_y=-v_x$ across the open domain (not just at isolated points).</li><li>For potential or logarithm questions, check excluded singularities and branch cuts before declaring analyticity.</li></ol>` },
     selfStudyGuide: {
       title: 'Analytic Functions Study Notes',
       intro: 'Treat complex differentiability as a strict directional-invariance constraint coupling two real fields.',
@@ -991,7 +991,7 @@
       sections: [
         { title: 'Core Argument', content: S`For an analytic function $f=u+iv$, all derivatives exist and are continuous. Differentiating $u_x=v_y$ with respect to $x$ gives $u_{xx}=v_{yx}$; differentiating $u_y=-v_x$ with respect to $y$ gives $u_{yy}=-v_{xy}$. By equality of mixed partials, $u_{xx}+u_{yy}=0$.` },
         { title: 'Worked Transfer Chain', content: S`For $f(z)=z^2$, $u=x^2-y^2$ satisfies $u_{xx}+u_{yy}=2+(-2)=0$ and $v=2xy$ satisfies $v_{xx}+v_{yy}=0$. In source-free 2D electrostatics, curves of constant $u$ (equipotentials) intersect curves of constant $v$ (field lines) orthogonally because $\nabla u\cdot\nabla v=u_xv_x+u_yv_y=u_x(-u_y)+u_y(u_x)=0$.` },
-        { title: 'Check for Understanding', content: S`For $u=x^2+y^2$, $\nabla^2 u=4\ne 0$. Hence no harmonic conjugate $v$ exists on any open disk, regardless of trial formulas.` }
+        { title: 'Check for Understanding', content: S`For $u=x^2+y^2$, $\nabla^2 u=4\ne 0$. So no harmonic conjugate $v$ exists on any open disk, regardless of trial formulas.` }
       ]
     },
     cliffhanger: {
@@ -1113,7 +1113,7 @@
       intro: 'Verify both the pole selection and the decay of the closing arc.',
       sections: [
         { title: 'Core Argument', content: S`For $f(z)=1/(1+z^2)=1/[(z-i)(z+i)]$, closing $[-R,R]$ with an upper semicircle $C_R$ (radius $R>1$, counterclockwise) encloses only $z=i$. Its simple-pole residue is $\lim_{z\to i}(z-i)f(z)=1/(2i)$.` },
-        { title: 'Worked Transfer Chain', content: S`On $C_R$, the reverse triangle inequality gives $|z^2+1|\ge |z|^2-1=R^2-1$. Thus $M\le 1/(R^2-1)$ and $L(C_R)=\pi R$, so $|\int_{C_R}f(z)\,dz|\le \pi R/(R^2-1)\to 0$ as $R\to\infty$. Therefore $\int_{-\infty}^\infty \frac{dx}{1+x^2}=2\pi i\cdot\frac{1}{2i}=\pi$.` },
+        { title: 'Worked Transfer Chain', content: S`On $C_R$, the reverse triangle inequality gives $|z^2+1|\ge |z|^2-1=R^2-1$. So $M\le 1/(R^2-1)$ and $L(C_R)=\pi R$, so $|\int_{C_R}f(z)\,dz|\le \pi R/(R^2-1)\to 0$ as $R\to\infty$. Therefore $\int_{-\infty}^\infty \frac{dx}{1+x^2}=2\pi i\cdot\frac{1}{2i}=\pi$.` },
         { title: 'Check for Understanding', content: S`Closing in the lower half-plane runs clockwise around $z=-i$, giving $-2\pi i\cdot \operatorname{Res}(f;-i)=-2\pi i\cdot\frac{1}{-2i}=\pi$: the exact same real integral.` }
       ]
     },
@@ -1267,7 +1267,7 @@
       },
       {
         difficulty: 'hard',
-        question: S`Why must the Bromwich inversion line $\operatorname{Re}s=c$ lie strictly to the right of all singularities of $F(s)$ for a causal unilateral transform?`,
+        question: S`Why must the Bromwich inversion line $\operatorname{Re}s=c$ lie to the right of all singularities of $F(s)$ for a causal unilateral transform?`,
         options: [
           S`Because the contour must stay inside the transform's half-plane of convergence so left-closure captures all causal modes for $t>0$.`,
           S`Because closing to the right is required for all $t>0$.`,
@@ -1276,7 +1276,7 @@
         ],
         correctIndex: 0,
         hint: S`<p>Recall the region of convergence of $\int_0^\infty e^{-st}e^{\sigma_0 t}\,dt$.</p>`,
-        correctExplanation: S`The unilateral transform converges for $\operatorname{Re}s>\sigma_0$. Keeping $\operatorname{Re}s=c>\sigma_0$ ensures convergence and places every singularity inside the left-hand closure for $t>0$.`,
+        correctExplanation: S`The unilateral transform converges for $\operatorname{Re}s>\sigma_0$. Keeping $\operatorname{Re}s=c>\sigma_0$ gives convergence and places every singularity inside the left-hand closure for $t>0$.`,
         wrongExplanations: {
           1: S`For $t>0$, $e^{st}$ decays as $\operatorname{Re}s\to-\infty$, so you close to the left.`,
           2: S`Left-half-plane poles produce the decaying transient modes of $f(t)$.`,
@@ -1332,7 +1332,7 @@
     flashCards: [
       { type: 'define', front: S`What is the Laplace transform of $f'(t)$ for causal $f$?`, back: S`$sF(s)-f(0^+)$, assuming $f$ is continuous (piecewise smooth) on $[0,\infty)$ and of exponential order.` },
       { type: 'why', front: S`Why do poles in the left half-plane ($\operatorname{Re}s<0$) correspond to decaying transients?`, back: S`Each simple pole $s_k=\sigma_k+i\omega_k$ contributes $r_k e^{\sigma_k t}e^{i\omega_k t}$, whose magnitude shrinks when $\sigma_k<0$.` },
-      { type: 'how', front: S`How do you locate the vertical Bromwich contour for inversion?`, back: S`Place $\operatorname{Re}s=c$ strictly to the right of every singularity of $F(s)$ within the transform's region of convergence.` }
+      { type: 'how', front: S`How do you locate the vertical Bromwich contour for inversion?`, back: S`Place $\operatorname{Re}s=c$ to the right of every singularity of $F(s)$ within the transform's region of convergence.` }
     ]
   });
 
@@ -1592,7 +1592,7 @@
     stuckGuide: { html: S`<ol><li>Check whether the boundary data depend only on $\theta$ (axisymmetric $\Rightarrow P_\ell(\cos\theta)$) or also on $\phi$ (requires full spherical harmonics $Y_{\ell m}$).</li><li>Substitute $x=\cos\theta$ so the domain becomes $x\in[-1,1]$.</li><li>Express low-degree polynomials directly in terms of $P_0=1$, $P_1=x$, $P_2=\frac{1}{2}(3x^2-1)$, or integrate against $P_\ell$.</li><li>Verify endpoint normalization $P_\ell(1)=1$ and parity $P_\ell(-x)=(-1)^\ell P_\ell(x)$.</li></ol>` },
     selfStudyGuide: {
       title: 'Legendre Modes Study Notes',
-      intro: S`Exploit orthogonality and parity on $x=\cos\theta\in[-1,1]$ to match spherical boundaries cleanly.`,
+      intro: S`Exploit orthogonality and parity on $x=\cos\theta\in[-1,1]$ to match spherical boundaries.`,
       cards: [
         { title: 'Core Task', content: S`Verify Legendre polynomial solutions, decompose axisymmetric angular data $g(\cos\theta)$ into $P_\ell(\cos\theta)$, and apply orthogonality integrals.` },
         { title: 'Method', content: S`For polynomial data, invert low-order definitions ($x^2=\frac13 P_0+\frac23 P_2$) directly. For general $g(x)$, compute $a_\ell=\frac{2\ell+1}{2}\int_{-1}^1 g(x)P_\ell(x)\,dx$.` },
@@ -1618,7 +1618,7 @@
     addExercises: [
       {
         difficulty: 'medium',
-        question: S`Why do the Legendre polynomials $P_\ell(x)$ have strictly nonnegative integer index $\ell$ in spherical boundary-value problems?`,
+        question: S`Why do the Legendre polynomials $P_\ell(x)$ have nonnegative integer index $\ell$ in spherical boundary-value problems?`,
         options: [
           S`Regularity at the poles $x=\pm 1$ ($\theta=0,\pi$) requires the power series to terminate as a polynomial.`,
           S`Because $\cos\theta$ can only equal integers.`,
@@ -1649,7 +1649,7 @@
         wrongExplanations: {
           1: S`$\sin\theta$ is smooth everywhere on $[0,\pi]$.`,
           2: S`Legendre polynomials are mutually orthogonal on $[-1,1]$.`,
-          3: S`$\ell=1$ is allowed and in fact carries the $Y_{1,\pm 1}$ terms of $\sin\theta\cos\phi$.`
+          3: S`$\ell=1$ is allowed and carries the $Y_{1,\pm 1}$ terms of $\sin\theta\cos\phi$.`
         }
       }
     ],
@@ -1710,7 +1710,7 @@
     definition: { html: S`<p>For real modulus $|k|<1$, the complete elliptic integral of the first kind is $K(k)=\int_0^{\pi/2}\frac{d\theta}{\sqrt{1-k^2\sin^2\theta}}$ (some conventions write $m=k^2$). For $|z|<1$ and $c\notin\{0,-1,-2,\dots\}$, the Gauss hypergeometric function is $ {}_2F_1(a,b;c;z)=\sum_{n=0}^\infty \frac{(a)_n(b)_n}{(c)_n}\frac{z^n}{n!}$, where $(a)_0=1$ and $(a)_n=a(a+1)\cdots(a+n-1)$.</p>` },
     formalDefinitions: [
       { term: S`Complete Elliptic Integral $K(k)$`, symbol: S`K(k)=\int_0^{\pi/2}[1-k^2\sin^2\theta]^{-1/2}\,d\theta`, definition: S`Defined for real $|k|<1$; satisfies $K(0)=\pi/2$ and diverges as $k\to 1^-$. Note convention distinction between modulus $k$ and parameter $m=k^2$.` },
-      { term: 'Hypergeometric Connection', symbol: S`K(k)=\frac{\pi}{2}\,{}_2F_1\!\left(\frac12,\frac12;1;k^2\right)`, definition: S`Links the elliptic integral directly to a power series convergent strictly on $|k|<1$.` }
+      { term: 'Hypergeometric Connection', symbol: S`K(k)=\frac{\pi}{2}\,{}_2F_1\!\left(\frac12,\frac12;1;k^2\right)`, definition: S`Links the elliptic integral directly to a power series convergent on $|k|<1$.` }
     ],
     stuckGuide: { html: S`<ol><li>Verify whether the source uses modulus $k$ or parameter $m=k^2$ before substituting numbers.</li><li>Check the convergence domain ($|k|<1$ or $|z|<1$) before truncating a series.</li><li>For $n$-th series terms, compute rising factorials $(a)_n$ step by step starting from $(a)_0=1$.</li><li>Test the $k=0$ or $z=0$ limit to anchor both prefactors and physical units.</li></ol>` },
     selfStudyGuide: {
@@ -1720,7 +1720,7 @@
         { title: 'Core Task', content: S`Evaluate $K(0)$ and low-order series expansions of $K(k)$ and $ {}_2F_1(a,b;c;z)$ within their convergence domain, and identify failure near the boundary $|k|=1$.` },
         { title: 'Method', content: S`Expand $(1-k^2\sin^2\theta)^{-1/2}=1+\frac12 k^2\sin^2\theta+O(k^4)$ and integrate term by term on $[0,\pi/2]$ (or use the $ {}_2F_1$ formula directly).` },
         { title: 'Contrasting / Limiting Case', content: S`For a small pendulum amplitude $\theta_0\ll 1$, $k=\sin(\theta_0/2)\approx \theta_0/2$, giving $T=4\sqrt{\ell/g}\,K(k)\approx 2\pi\sqrt{\ell/g}(1+\theta_0^2/16)$.` },
-        { title: 'When This Method Fails', content: S`Evaluating the $ {}_2F_1$ series at $|z|\ge 1$ fails outside its convergence disk. Replacing $k$ with $m=k^2$ silently introduces a large numerical error whenever $0< k<1$.` }
+        { title: 'When This Method Fails', content: S`Evaluating the $ {}_2F_1$ series at $|z|\ge 1$ fails outside its convergence disk. Replacing $k$ with $m=k^2$ introduces a large numerical error whenever $0< k<1$.` }
       ]
     },
     universityWalkthrough: {
@@ -1728,7 +1728,7 @@
       intro: 'Connect the exact integral directly to physical slowing near an unstable equilibrium.',
       sections: [
         { title: 'Core Argument', content: S`Conservation of energy for a pendulum of length $\ell$ released from angle $\theta_0\in(0,\pi)$ gives $T=4\sqrt{\ell/g}\,K(k)$ with $k=\sin(\theta_0/2)$. At small $\theta_0$, $k\to 0$ and $K(0)=\pi/2$ recovers $T_0=2\pi\sqrt{\ell/g}$.` },
-        { title: 'Worked Transfer Chain', content: S`From $K(k)=\frac{\pi}{2}\,{}_2F_1(\frac12,\frac12;1;k^2)$, the $n=1$ term is $\frac{\pi}{2}\cdot\frac{(1/2)(1/2)}{1\cdot 1}k^2=\frac{\pi}{2}\cdot\frac{k^2}{4}$. Thus $T/T_0=1+\frac{1}{4}k^2+O(k^4)\approx 1+\frac{\theta_0^2}{16}$. Even at $\theta_0=60^\circ$ ($k=1/2$), the first correction alone adds $1/16=6.25\%$ to the period.` },
+        { title: 'Worked Transfer Chain', content: S`From $K(k)=\frac{\pi}{2}\,{}_2F_1(\frac12,\frac12;1;k^2)$, the $n=1$ term is $\frac{\pi}{2}\cdot\frac{(1/2)(1/2)}{1\cdot 1}k^2=\frac{\pi}{2}\cdot\frac{k^2}{4}$. So $T/T_0=1+\frac{1}{4}k^2+O(k^4)\approx 1+\frac{\theta_0^2}{16}$. Even at $\theta_0=60^\circ$ ($k=1/2$), the first correction alone adds $1/16=6.25\%$ to the period.` },
         { title: 'Check for Understanding', content: S`As $\theta_0\to\pi^-$, $k\to 1^-$ and the integrand $(1-\sin^2\theta)^{-1/2}=1/\cos\theta$ becomes non-integrable at $\theta=\pi/2$, matching the infinite time required to approach the upright unstable equilibrium.` }
       ]
     },
@@ -1752,7 +1752,7 @@
         hint: S`<p>Examine the denominator $\sqrt{1-\sin^2\theta}=\cos\theta$ near the upper limit $\theta=\pi/2$.</p>`,
         correctExplanation: S`At $k=1$, the integrand becomes $\sec\theta$, whose integral on $[0,\pi/2)$ diverges logarithmically to $+\infty$.`,
         wrongExplanations: {
-          1: S`The integrand is strictly $\ge 1$ everywhere on $[0,\pi/2)$, so $K(k)\ge \pi/2$ always.`,
+          1: S`The integrand is $\ge 1$ everywhere on $[0,\pi/2)$, so $K(k)\ge \pi/2$ always.`,
           2: S`$\pi/2$ is the $k=0$ value, the minimum of $K(k)$ on $[0,1)$.`,
           3: S`The integral exceeds $\pi/2\approx 1.57$ for all $k\in(0,1)$.`
         }
@@ -1955,7 +1955,7 @@
       { term: 'Work-Energy Theorem', symbol: S`W_{\rm net}=\int_C \mathbf F_{\rm net}\cdot d\mathbf r=\Delta\left(\tfrac12 mv^2\right)`, definition: S`Holds for both conservative and nonconservative forces on a constant-mass particle in an inertial frame.` },
       { term: 'Conservative Potential Relation', symbol: S`\mathbf F=-\nabla U(x,y,z)`, definition: S`Valid on simply connected regions when $\nabla\times\mathbf F=0$ and $\mathbf F$ has no explicit time or velocity dependence; $U$ is defined up to an additive constant.` }
     ],
-    stuckGuide: { html: S`<ol><li>Separate conservative forces (assign $U$) from nonconservative forces (compute $W_{\rm nc}$ explicitly).</li><li>Choose a single zero-reference level for each potential energy term and keep it fixed.</li><li>Apply $K_i+U_i+W_{\rm nc}=K_f+U_f$, ensuring signed dot products for $\mathbf F\cdot d\mathbf r$.</li><li>Verify $K\ge 0$ everywhere along the allowed region $U(x)\le E$.</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Separate conservative forces (assign $U$) from nonconservative forces (compute $W_{\rm nc}$ explicitly).</li><li>Choose a single zero-reference level for each potential energy term and keep it fixed.</li><li>Apply $K_i+U_i+W_{\rm nc}=K_f+U_f$, with signed dot products for $\mathbf F\cdot d\mathbf r$.</li><li>Verify $K\ge 0$ everywhere along the allowed region $U(x)\le E$.</li></ol>` },
     selfStudyGuide: {
       title: 'Work and Energy Study Notes',
       intro: S`Account for every force once: either inside $U$ or inside $W_{\rm nc}$, never both and never neither.`,
@@ -2227,7 +2227,7 @@
         hint: S`<p>Check external impulse first, then compare $\tfrac12(m_1v_1^2+m_2v_2^2)$ before and after sticking.</p>`,
         correctExplanation: S`Internal collision forces cancel in pairs, conserving $\mathbf p$. Deformation converts part of kinetic energy into heat/sound, lowering $K$.`,
         wrongExplanations: {
-          1: S`Kinetic energy is strictly reduced when two moving bodies stick together in a common frame.`,
+          1: S`Kinetic energy is reduced when two moving bodies stick together in a common frame.`,
           2: S`External horizontal impulse is zero, so total momentum cannot change.`,
           3: S`Total momentum and total energy (including internal energy) are both conserved.`
         }
@@ -2287,7 +2287,7 @@
           { content: S`Substitute conserved angular momentum $\dot\theta=\ell/(mr^2)$ to form $U_{\rm eff}(r)=U(r)+\ell^2/(2mr^2)$.` },
           { content: S`Analyze allowed regions ($U_{\rm eff}\le E$) and circular orbits ($U'_{\rm eff}=0$, $U''_{\rm eff}>0$).` }
         ],
-        explanation: S`Angular momentum conservation eliminates $\dot\theta$ cleanly and constructs the centrifugal barrier.`
+        explanation: S`Angular momentum conservation eliminates $\dot\theta$ and constructs the centrifugal barrier.`
       }
     ],
     flashCards: [
@@ -2302,7 +2302,7 @@
     definition: { html: S`<p>For independent generalized coordinates $q=(q_1,\dots,q_n)$ and a smooth Lagrangian $L(q,\dot q,t)$ (often $L=T-U$ for ideal holonomic constraints and conservative forces), stationary action $S[q]=\int_{t_1}^{t_2} L\,dt$ with fixed endpoints yields the Euler-Lagrange equations $\frac{d}{dt}\left(\frac{\partial L}{\partial\dot q_i}\right)-\frac{\partial L}{\partial q_i}=0$.</p>` },
     formalDefinitions: [
       { term: 'Canonical (Conjugate) Momentum', symbol: S`p_i=\frac{\partial L}{\partial\dot q_i}`, definition: S`Units equal action per unit $q_i$ (angular momentum when $q_i$ is an angle). Equals ordinary $m\dot x$ only in Cartesian coordinates without velocity-dependent potentials.` },
-      { term: 'Cyclic Coordinate Theorem', symbol: S`\frac{\partial L}{\partial q_i}=0 \implies \frac{dp_i}{dt}=0`, definition: S`Whenever $L$ has no explicit dependence on $q_i$, its conjugate momentum $p_i$ is strictly conserved along solutions.` }
+      { term: 'Cyclic Coordinate Theorem', symbol: S`\frac{\partial L}{\partial q_i}=0 \implies \frac{dp_i}{dt}=0`, definition: S`Whenever $L$ has no explicit dependence on $q_i$, its conjugate momentum $p_i$ is conserved along solutions.` }
     ],
     stuckGuide: { html: S`<ol><li>Select independent generalized coordinates matching the degrees of freedom.</li><li>Express kinetic energy $T$ and potential energy $U$ in $(q,\dot q,t)$ (check all constraint relations first).</li><li>Form $L=T-U$ (confirm no nonconservative forces or velocity-dependent terms are omitted).</li><li>Differentiate $\partial L/\partial\dot q_i$ and $\partial L/\partial q_i$ treating $q$ and $\dot q$ as independent variables, then apply $d/dt$ last.</li></ol>` },
     selfStudyGuide: {
@@ -2320,7 +2320,7 @@
       intro: 'Separate algebraic argument differentiation from total time differentiation.',
       sections: [
         { title: 'Core Argument', content: S`In the action $S[q]=\int L(q(t),\dot q(t),t)\,dt$, $L$ is a scalar function of $2n+1$ independent slots. Computing $\partial L/\partial q_i$ asks how $L$ shifts when position changes at fixed velocity; $\partial L/\partial\dot q_i$ asks how $L$ shifts when velocity changes at fixed position. Only afterward is the path $q(t)$ plugged in for $d/dt$.` },
-        { title: 'Worked Transfer Chain', content: S`For $L=\tfrac12 m(\dot r^2+r^2\dot\theta^2)-U(r)$, $\partial L/\partial r=mr\dot\theta^2-U'(r)$ (treating $\dot\theta$ as fixed!) and $\partial L/\partial\dot r=m\dot r$. Thus $m\ddot r=mr\dot\theta^2-U'(r)$, producing the exact centrifugal acceleration term automatically.` },
+        { title: 'Worked Transfer Chain', content: S`For $L=\tfrac12 m(\dot r^2+r^2\dot\theta^2)-U(r)$, $\partial L/\partial r=mr\dot\theta^2-U'(r)$ (treating $\dot\theta$ as fixed!) and $\partial L/\partial\dot r=m\dot r$. So $m\ddot r=mr\dot\theta^2-U'(r)$, producing the exact centrifugal acceleration term automatically.` },
         { title: 'Check for Understanding', content: S`If someone differentiates $r$ inside $\tfrac12 mr^2\dot\theta^2$ using the product rule with $d\dot\theta/dr$, they break the partial-derivative rule and lose the correct radial equation.` }
       ]
     },
@@ -2344,7 +2344,7 @@
         hint: S`<p>Differentiate $\tfrac12 mr^2\dot\theta^2$ with respect to $\dot\theta$ and check whether $\theta$ appears explicitly in $L$.</p>`,
         correctExplanation: S`$\partial L/\partial\dot\theta=mr^2\dot\theta$ (angular momentum); since $\theta$ does not appear in $L$, $dp_\theta/dt=0$.`,
         wrongExplanations: {
-          0: S`The power of $r$ is $r^2$, not $r$, and $p_\theta$ is strictly conserved.`,
+          0: S`The power of $r$ is $r^2$, not $r$, and $p_\theta$ is conserved.`,
           2: S`Missing $r^2$ gives the wrong units for angular momentum.`,
           3: S`$-U'(r)$ is $\partial L/\partial r$, not $\partial L/\partial\dot\theta$.`
         }
@@ -2388,7 +2388,7 @@
         steps: [
           { given: S`Compute $\partial L/\partial\dot x=4\dot x+3x$.` },
           { given: S`Time derivative: $\frac{d}{dt}(4\dot x+3x)=4\ddot x+3\dot x$.` },
-          { prompt: S`Enter the coefficient of $\dot x$ in $\partial L/\partial x=a\dot x-10x$.`, accept: [3], tolerance: 0, placeholder: 'Number', explanation: S`$\partial(3x\dot x)/\partial x=3\dot x$, so $a=3$. Notice $3\dot x$ cancels cleanly in Euler-Lagrange!`, wrongHint: S`Differentiate $3x\dot x$ with respect to $x$ at fixed $\dot x$.` },
+          { prompt: S`Enter the coefficient of $\dot x$ in $\partial L/\partial x=a\dot x-10x$.`, accept: [3], tolerance: 0, placeholder: 'Number', explanation: S`$\partial(3x\dot x)/\partial x=3\dot x$, so $a=3$. Notice $3\dot x$ cancels in Euler-Lagrange!`, wrongHint: S`Differentiate $3x\dot x$ with respect to $x$ at fixed $\dot x$.` },
           { prompt: S`The resulting equation is $4\ddot x+kx=0$. Enter $k$.`, accept: [10], tolerance: 0, placeholder: 'Number', explanation: S`$(4\ddot x+3\dot x)-(3\dot x-10x)=4\ddot x+10x=0$, so $k=10$.`, wrongHint: S`Subtract $-10x$ to get $+10x$.` }
         ],
         completionMessage: S`Notice how adding a total time derivative $\frac{d}{dt}(\frac32 x^2)=3x\dot x$ leaves the equation of motion $4\ddot x+10x=0$ unchanged!`
@@ -2525,13 +2525,13 @@
     ],
     flashCards: [
       { type: 'define', front: S`What is the Legendre transform defining the Hamiltonian $H$?`, back: S`$H(q,p,t)=\sum_i p_i\dot q_i-L(q,\dot q,t)$ after eliminating $\dot q$ via $p_i=\partial L/\partial\dot q_i$.` },
-      { type: 'why', front: S`Why must $L$ be regular ($\det[\partial^2 L/\partial\dot q_i\partial\dot q_j]\ne 0$) for standard Hamiltonian dynamics?`, back: S`Regularity guarantees by the inverse function theorem that $\dot q\mapsto p$ can be inverted locally to express $H$ strictly in $(q,p,t)$.` },
+      { type: 'why', front: S`Why must $L$ be regular ($\det[\partial^2 L/\partial\dot q_i\partial\dot q_j]\ne 0$) for standard Hamiltonian dynamics?`, back: S`Regularity guarantees by the inverse function theorem that $\dot q\mapsto p$ can be inverted locally to express $H$ in $(q,p,t)$.` },
       { type: 'how', front: S`How do you check rapidly whether $H$ is conserved along solutions?`, back: S`Compute $\partial H/\partial t$; if $H$ has no explicit time dependence, $dH/dt=0$ automatically.` }
     ]
   });
 
   applyEnrichment('landau-mechanics', 'mechanics-normal-modes', {
-    hook: { html: S`<p>Pull back one mass of two coupled identical pendulums and release from rest. It stops dead after a few seconds while the other pendulum swings wildly, then the energy sloshes back and forth (beats). A single-coordinate picture looks messy, yet superposing two rigid-pattern normal modes explains the entire beat cycle effortlessly.</p>` },
+    hook: { html: S`<p>Pull back one mass of two coupled identical pendulums and release from rest. It stops dead after a few seconds while the other pendulum swings wildly, then the energy sloshes back and forth (beats). A single-coordinate picture looks messy, yet superposing two rigid-pattern normal modes explains the entire beat cycle.</p>` },
     definition: { html: S`<p>Near a stable equilibrium of a conservative $n$-DOF system, small displacements $\mathbf q$ obey $M\ddot{\mathbf q}+K\mathbf q=0$, with symmetric positive-definite mass matrix $M$ and symmetric stiffness matrix $K$. A normal mode $\mathbf q(t)=\mathbf a\cos(\omega t+\phi)$ satisfies the generalized eigenproblem $K\mathbf a=\omega^2 M\mathbf a$ ($\det(K-\omega^2 M)=0$).</p>` },
     formalDefinitions: [
       { term: 'Generalized Secular Equation', symbol: S`\det(K-\omega^2 M)=0`, definition: S`Finds all squared mode frequencies $\omega^2$. Positive $\omega^2$ oscillates; zero $\omega^2$ reflects a rigid/free shift; negative $\omega^2$ signals instability.` },
@@ -2553,7 +2553,7 @@
       intro: 'Recover the energy-transfer oscillation directly from mode addition.',
       sections: [
         { title: 'Core Argument', content: S`Starting the equal-mass, equal-spring system from $x_1(0)=A$, $x_2(0)=0$, $\dot x_1(0)=\dot x_2(0)=0$ decomposes as $\frac{A}{2}(1,1)+\frac{A}{2}(1,-1)$. Each mode oscillates independently at $\omega_+$ and $\omega_-$.` },
-        { title: 'Worked Transfer Chain', content: S`Thus $x_1(t)=\frac{A}{2}(\cos\omega_+ t+\cos\omega_- t)=A\cos\!\left(\frac{\omega_--\omega_+}{2}t\right)\cos\!\left(\frac{\omega_-+\omega_+}{2}t\right)$, and $x_2(t)=A\sin\!\left(\frac{\omega_--\omega_+}{2}t\right)\sin\!\left(\frac{\omega_-+\omega_+}{2}t\right)$. For weak coupling ($\omega_-\approx\omega_+$), energy transfers smoothly back and forth between masses.` },
+        { title: 'Worked Transfer Chain', content: S`So $x_1(t)=\frac{A}{2}(\cos\omega_+ t+\cos\omega_- t)=A\cos\!\left(\frac{\omega_--\omega_+}{2}t\right)\cos\!\left(\frac{\omega_-+\omega_+}{2}t\right)$, and $x_2(t)=A\sin\!\left(\frac{\omega_--\omega_+}{2}t\right)\sin\!\left(\frac{\omega_-+\omega_+}{2}t\right)$. For weak coupling ($\omega_-\approx\omega_+$), energy transfers smoothly back and forth between masses.` },
         { title: 'Check for Understanding', content: S`Check $t=0$: $x_1(0)=A\cdot 1\cdot 1=A$, $x_2(0)=A\cdot 0\cdot 0=0$, matching both initial positions exactly.` }
       ]
     },
@@ -2648,10 +2648,10 @@
   });
 
   applyEnrichment('landau-mechanics', 'mechanics-rigid-bodies', {
-    hook: { html: S`<p>Apply the parallel-axis theorem between two parallel axes on a uniform disk, neither passing through the center of mass: $I_{\rm rim}=I_{\rm chord}+Md^2$. That calculation fails dramatically because the formula $I=I_{\rm CM}+Md^2$ requires one axis to pass through the center of mass so the linear cross term $\int \mathbf r'\,dM$ vanishes identically.</p>` },
+    hook: { html: S`<p>Apply the parallel-axis theorem between two parallel axes on a uniform disk, neither passing through the center of mass: $I_{\rm rim}=I_{\rm chord}+Md^2$. That calculation fails because the formula $I=I_{\rm CM}+Md^2$ requires one axis to pass through the center of mass so the linear cross term $\int \mathbf r'\,dM$ vanishes identically.</p>` },
     definition: { html: S`<p>For a rigid body of total mass $M$, kinetic energy splits into $K=\tfrac12 Mv_{\rm CM}^2+\tfrac12\boldsymbol\omega^{\mathsf T}I_{\rm CM}\boldsymbol\omega$, where $I_{\rm CM}$ is the symmetric inertia tensor ($\mathrm{kg\,m^2}$) about the center of mass. For fixed-axis rotation about a principal/symmetric axis, $\tau=I\alpha$. For parallel axes with one through the CM separated by distance $d$, $I=I_{\rm CM}+Md^2$.</p>` },
     formalDefinitions: [
-      { term: 'Parallel-Axis Theorem', symbol: S`I=I_{\rm CM}+Md^2`, definition: S`Valid strictly when the reference axis passes through the center of mass and the target axis is parallel to it at perpendicular distance $d$.` },
+      { term: 'Parallel-Axis Theorem', symbol: S`I=I_{\rm CM}+Md^2`, definition: S`Valid when the reference axis passes through the center of mass and the target axis is parallel to it at perpendicular distance $d$.` },
       { term: 'Inertia Tensor Action', symbol: S`\mathbf L_{\rm CM}=I_{\rm CM}\boldsymbol\omega`, definition: S`Linear map relating angular velocity to angular momentum about the CM. Parallel to $\boldsymbol\omega$ if and only if $\boldsymbol\omega$ lies along a principal axis (eigenvector of $I_{\rm CM}$).` }
     ],
     stuckGuide: { html: S`<ol><li>Specify the exact reference point/axis (fixed pivot or center of mass) before writing $I$, $\mathbf L$, or $\boldsymbol\tau$.</li><li>Check whether the rotation axis is a principal axis before assuming $\mathbf L\parallel\boldsymbol\omega$.</li><li>When shifting parallel axes, always step through $I_{\rm CM}$ first ($I_2=I_1-Md_1^2+Md_2^2$).</li><li>Verify torque work $\tau\Delta\theta$ equals rotational kinetic energy gain $\Delta(\tfrac12 I\omega^2)$ for fixed-axis checks.</li></ol>` },
@@ -2671,7 +2671,7 @@
       sections: [
         { title: 'Core Argument', content: S`Expanding $|\mathbf r'+\mathbf d|^2=|\mathbf r'|^2+2\mathbf d\cdot\mathbf r'+d^2$ produces a cross term $2\mathbf d\cdot\int \mathbf r'\,dm$. That cross term vanishes precisely when the origin of $\mathbf r'$ sits at the center of mass ($\int\mathbf r'\,dm=0$).` },
         { title: 'Worked Transfer Chain', content: S`A uniform rod of mass $M$ and length $L$ has $I_{\rm end}=\tfrac13 ML^2$. To find $I$ at a point $L/4$ from that end, do NOT add $M(L/4)^2$. First go back to the CM ($d_1=L/2$): $I_{\rm CM}=\tfrac13 ML^2-M(L/2)^2=\tfrac{1}{12}ML^2$. Then shift out by $d_2=L/4$: $I=\tfrac{1}{12}ML^2+\tfrac{1}{16}ML^2=\tfrac{7}{48}ML^2$.` },
-        { title: 'Check for Understanding', content: S`Notice $I$ is always strictly minimized at the center of mass: moving closer to the CM must decrease $I$, confirming $\tfrac{7}{48}<\tfrac13$.` }
+        { title: 'Check for Understanding', content: S`Notice $I$ is always minimized at the center of mass: moving closer to the CM must decrease $I$, confirming $\tfrac{7}{48}<\tfrac13$.` }
       ]
     },
     cliffhanger: {
@@ -2767,7 +2767,7 @@
     hook: { html: S`<p>Drop a coin straight down inside an elevator accelerating upward, or fire a projectile northward across a rotating carousel. An observer standing still in those coordinates sees unexplained sideways deflection or extra weight. No new physical interaction appeared: apparent forces arise solely from differentiating vectors in an accelerating or rotating coordinate basis.</p>` },
     definition: { html: S`<p>Relative to an inertial frame, let a rigid frame have origin acceleration $\mathbf a_O$, angular velocity $\boldsymbol\omega$ ($\mathrm{rad/s}$), and angular acceleration $\dot{\boldsymbol\omega}$. Then $m\mathbf a_{\rm rel}=\mathbf F_{\rm real}-m\mathbf a_O-2m\boldsymbol\omega\times\mathbf v_{\rm rel}-m\dot{\boldsymbol\omega}\times\mathbf r-m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r)$, introducing translational, Coriolis, Euler, and centrifugal apparent forces.</p>` },
     formalDefinitions: [
-      { term: 'Coriolis Apparent Force', symbol: S`\mathbf F_{\rm Cor}=-2m\boldsymbol\omega\times\mathbf v_{\rm rel}`, definition: S`Acts strictly on objects moving relative to the rotating frame ($\mathbf v_{\rm rel}\ne 0$). Perpendicular to $\mathbf v_{\rm rel}$, so it does zero work in the rotating frame.` },
+      { term: 'Coriolis Apparent Force', symbol: S`\mathbf F_{\rm Cor}=-2m\boldsymbol\omega\times\mathbf v_{\rm rel}`, definition: S`Acts on objects moving relative to the rotating frame ($\mathbf v_{\rm rel}\ne 0$). Perpendicular to $\mathbf v_{\rm rel}$, so it does zero work in the rotating frame.` },
       { term: 'Centrifugal Apparent Force', symbol: S`\mathbf F_{\rm cf}=-m\boldsymbol\omega\times(\boldsymbol\omega\times\mathbf r)`, definition: S`Points radially outward perpendicular to the rotation axis with magnitude $m\omega^2 r_\perp$, even when $\mathbf v_{\rm rel}=0$.` }
     ],
     stuckGuide: { html: S`<ol><li>Choose one frame (inertial OR rotating) and do not mix apparent forces onto an inertial diagram.</li><li>List $\mathbf a_O$, $\boldsymbol\omega$, $\dot{\boldsymbol\omega}$, $\mathbf r$, and $\mathbf v_{\rm rel}$ as explicit vectors.</li><li>Compute each cross product carefully with the right-hand rule before applying the leading minus sign.</li><li>Check which terms vanish ($\boldsymbol\omega=0$ for pure translation; $\mathbf v_{\rm rel}=0$ kills Coriolis; $\dot{\boldsymbol\omega}=0$ kills Euler).</li></ol>` },
@@ -2842,7 +2842,7 @@
         explanation: S`Even at $\mathbf v_{\rm rel}=0$, nonzero $\boldsymbol\omega$ gives centrifugal force and nonzero $\dot{\boldsymbol\omega}$ adds the tangential Euler force.`,
         wrongExplanations: {
           0: S`Omitting the Euler force misses the tangential push from angular acceleration.`,
-          2: S`Coriolis is strictly zero when $\mathbf v_{\rm rel}=0$.`,
+          2: S`Coriolis is zero when $\mathbf v_{\rm rel}=0$.`,
           3: S`Being at rest in an accelerating/rotating frame still requires real forces to maintain that state.`
         }
       }
@@ -3000,10 +3000,10 @@
   });
 
   applyEnrichment('landau-analytical-mechanics', 'euler-rigid-body', {
-    hook: { html: S`<p>Spin a rectangular book about its intermediate principal axis (neither the longest nor the shortest inertia axis) and toss it in the air: it flips over cleanly mid-flight despite zero external torque! Even with $\boldsymbol\tau=0$, the body-frame angular velocity vector wanders dramatically because the basis itself rotates with the body.</p>` },
+    hook: { html: S`<p>Spin a rectangular book about its intermediate principal axis (neither the longest nor the shortest inertia axis) and toss it in the air: it flips over mid-flight despite zero external torque! Even with $\boldsymbol\tau=0$, the body-frame angular velocity vector wanders because the basis itself rotates with the body.</p>` },
     definition: { html: S`<p>In body-fixed principal axes through the CM (or fixed pivot) with constant principal moments $I_1,I_2,I_3$, angular momentum has components $L_i=I_i\omega_i$, and $\boldsymbol\tau=(d\mathbf L/dt)_{\rm body}+\boldsymbol\omega\times\mathbf L$ yields Euler's equations: $I_1\dot\omega_1+(I_3-I_2)\omega_2\omega_3=\tau_1$, and its two cyclic permutations.</p>` },
     formalDefinitions: [
-      { term: 'Euler Rigid-Body Equations', symbol: S`I_1\dot\omega_1+(I_3-I_2)\omega_2\omega_3=\tau_1\;\text{(cyclic)}`, definition: S`Valid strictly in body-fixed principal axes with constant $I_1,I_2,I_3$. Torque-free solutions conserve both rotational kinetic energy and $|\mathbf L|^2$.` },
+      { term: 'Euler Rigid-Body Equations', symbol: S`I_1\dot\omega_1+(I_3-I_2)\omega_2\omega_3=\tau_1\;\text{(cyclic)}`, definition: S`Valid in body-fixed principal axes with constant $I_1,I_2,I_3$. Torque-free solutions conserve both rotational kinetic energy and $|\mathbf L|^2$.` },
       { term: 'Body-Frame Precession Rate (Sym. Top)', symbol: S`\alpha=\frac{I_3-I}{I}\Omega`, definition: S`For a torque-free symmetric top ($I_1=I_2=I$, $\omega_3=\Omega$), transverse components $(\omega_1,\omega_2)$ rotate in the body frame at signed rate $\alpha$.` }
     ],
     stuckGuide: { html: S`<ol><li>Choose principal axes attached to the rigid body so $I$ stays diagonal and constant in time.</li><li>Write the cyclic triad carefully: $(1,2,3)\to(2,3,1)\to(3,1,2)$ (watch the sign of $(I_3-I_2)$, $(I_1-I_3)$, $(I_2-I_1)$).</li><li>Set $\tau_i=0$ for torque-free motion and immediately exploit the two conserved scalars $2K=\sum I_i\omega_i^2$ and $L^2=\sum I_i^2\omega_i^2$.</li><li>Distinguish body-frame rotation rate $\alpha$ of $\boldsymbol\omega$ from space-frame precession rate of the symmetry axis.</li></ol>` },
@@ -3120,14 +3120,14 @@
     definition: { html: S`<p>In 1 degree of freedom, a smooth invertible map $(q,p)\mapsto(Q,P)$ is canonical if it preserves the fundamental Poisson bracket $\{Q,P\}_{q,p}=\frac{\partial Q}{\partial q}\frac{\partial P}{\partial p}-\frac{\partial Q}{\partial p}\frac{\partial P}{\partial q}=1$ on its domain. When generated by a type-2 function $F_2(q,P,t)$, we have $p=\frac{\partial F_2}{\partial q}$, $Q=\frac{\partial F_2}{\partial P}$, and new Hamiltonian $K(Q,P,t)=H+\frac{\partial F_2}{\partial t}$.</p>` },
     formalDefinitions: [
       { term: 'Poisson Bracket (1 DOF)', symbol: S`\{Q,P\}_{q,p}=\frac{\partial Q}{\partial q}\frac{\partial P}{\partial p}-\frac{\partial Q}{\partial p}\frac{\partial P}{\partial q}`, definition: S`Equals $+1$ for every canonical map in 1 DOF. In $n>1$ DOF, all brackets $\{Q_i,P_j\}=\delta_{ij}$ and $\{Q_i,Q_j\}=\{P_i,P_j\}=0$ are required.` },
-      { term: 'Type-2 Generating Relations', symbol: S`p=\frac{\partial F_2}{\partial q},\;Q=\frac{\partial F_2}{\partial P},\;K=H+\frac{\partial F_2}{\partial t}`, definition: S`Constructs canonical transformations automatically when $\det[\partial^2 F_2/\partial q\partial P]\ne 0$ ensures local invertibility.` }
+      { term: 'Type-2 Generating Relations', symbol: S`p=\frac{\partial F_2}{\partial q},\;Q=\frac{\partial F_2}{\partial P},\;K=H+\frac{\partial F_2}{\partial t}`, definition: S`Constructs canonical transformations automatically when $\det[\partial^2 F_2/\partial q\partial P]\ne 0$ gives local invertibility.` }
     ],
     stuckGuide: { html: S`<ol><li>Specify the domain where the coordinate map is smooth and bijective (watch for branch cuts or $q=0$ singularities).</li><li>Check $\{Q,P\}_{q,p}=1$ (or full Jacobian symplectic condition in $n>1$ DOF).</li><li>If time-dependent, derive $K=H+\partial F_2/\partial t$ instead of just substituting into $H$.</li><li>Express $K$ exclusively in the new variables $(Q,P,t)$ before applying Hamilton's equations.</li></ol>` },
     selfStudyGuide: {
       title: 'Canonical Transformations Study Notes',
       intro: 'Verify bracket preservation, invertibility domain, and explicit time terms together.',
       cards: [
-        { title: 'Core Task', content: S`Test whether a phase-space map is canonical via $\{Q,P\}$, apply type-2 generating functions $F_2(q,P,t)$, and transform Hamiltonians cleanly.` },
+        { title: 'Core Task', content: S`Test whether a phase-space map is canonical via $\{Q,P\}$, apply type-2 generating functions $F_2(q,P,t)$, and transform Hamiltonians.` },
         { title: 'Method', content: S`Compute $Q_q,Q_p,P_q,P_p$, verify $Q_qP_p-Q_pP_q=1$, invert to write $(q,p)$ in terms of $(Q,P)$, and form $K(Q,P,t)=H(q(Q,P),p(Q,P),t)+\partial F_2/\partial t$.` },
         { title: 'Contrasting / Limiting Case', content: S`For $Q=p$, $P=-q$, $\{Q,P\}=0-(1)(-1)=+1$: swapping position and momentum (with one minus sign) is canonical! Swapping without the minus sign ($Q=p, P=q$) gives $\{Q,P\}=-1$, failing canonicity.` },
         { title: 'When This Method Fails', content: S`In $n\ge 2$ DOF, $\det(J)=1$ alone is NOT sufficient to guarantee a map is canonical; all pairwise brackets must match. A chart like $Q=q^2/2, P=p/q$ breaks down at $q=0$ and loses the sign of $q$.` }
@@ -3245,7 +3245,7 @@
       cards: [
         { title: 'Core Task', content: S`Verify complete solutions $S(q,t;\alpha)$ of the Hamilton-Jacobi PDE, recover trajectories via $\beta=\partial S/\partial\alpha$, and compute $J(E)$ and $\omega(J)$ for periodic 1-DOF systems.` },
         { title: 'Method', content: S`For a harmonic oscillator ($H=p^2/(2m)+m\omega^2q^2/2$), compute the ellipse area $\pi a b=\pi\sqrt{2E/(m\omega^2)}\sqrt{2mE}=2\pi E/\omega$, divide by $2\pi$ to get $J=E/\omega$, so $H=\omega J$.` },
-        { title: 'Contrasting / Limiting Case', content: S`For a harmonic oscillator, $\omega(J)=dH/dJ=\omega$ is strictly independent of $J$ (isochronous). For a nonlinear pendulum or box potential, $H(J)$ is nonlinear in $J$, so frequency depends on energy.` },
+        { title: 'Contrasting / Limiting Case', content: S`For a harmonic oscillator, $\omega(J)=dH/dJ=\omega$ is independent of $J$ (isochronous). For a nonlinear pendulum or box potential, $H(J)$ is nonlinear in $J$, so frequency depends on energy.` },
         { title: 'When This Method Fails', content: S`Action-angle variables fail on unbound scattering orbits (no closed loop), at equilibrium fixed points ($E=0$ where angle $\theta$ is undefined), and on separatrices (where period $T\to\infty$). Classical $J$ alone is not quantized without quantum rules.` }
       ]
     },
@@ -3270,7 +3270,7 @@
         question: S`For a 1D periodic system with $H(J)=c J^2$ ($c>0$), how does the oscillation frequency $\omega=dH/dJ$ depend on the action $J$?`,
         options: [
           S`$\omega=2cJ$, growing linearly with $J$ (and proportional to $\sqrt{E}$).`,
-          S`$\omega=c$, strictly independent of energy.`,
+          S`$\omega=c$, independent of energy.`,
           S`$\omega=\frac13 cJ^3$.`,
           S`$\omega=0$ for all $J>0$.`
         ],
@@ -3361,7 +3361,7 @@
       cards: [
         { title: 'Core Task', content: S`Compute deflection angles $\chi(b,E)$, invert to $b(\chi)$, evaluate $d\sigma/d\Omega$ via the Jacobian, and diagnose the forward divergence as $\chi\to 0$.` },
         { title: 'Method', content: S`Use $\frac{d\sigma}{d\Omega}=\frac{b}{\sin\chi}\left|\frac{db}{d\chi}\right|$. For Rutherford scattering, check scaling: doubling energy $E$ cuts $d\sigma/d\Omega$ by $4\times$; doubling $\kappa$ multiplies it by $4\times$.` },
-        { title: 'Contrasting / Limiting Case', content: S`For a hard sphere of radius $R$ ($b=R\cos(\chi/2)$), $d\sigma/d\Omega=R^2/4$ is strictly isotropic and integrates to the finite geometric area $\sigma_{\rm tot}=\pi R^2$.` },
+        { title: 'Contrasting / Limiting Case', content: S`For a hard sphere of radius $R$ ($b=R\cos(\chi/2)$), $d\sigma/d\Omega=R^2/4$ is isotropic and integrates to the finite geometric area $\sigma_{\rm tot}=\pi R^2$.` },
         { title: 'When This Method Fails', content: S`Integrating unshielded Rutherford $d\sigma/d\Omega$ down to $\chi=0$ diverges ($\sigma_{\rm tot}=\infty$); real systems have screening or angular cutoffs. When quantum wavelength $\lambda\sim d$, classical trajectories break down.` }
       ]
     },

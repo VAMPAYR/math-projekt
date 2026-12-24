@@ -316,7 +316,7 @@
     ],
     whyExists: { html: String.raw`
       <p><strong>Purpose.</strong> Linear equations are the first model for constant change. If a quantity grows by the same amount for every equal step in input, its graph is a line.</p>
-      ${WHY('Why slope matters', '<p>Slope is not just the tilt of a graph. It is the unit rate. A slope of 12 dollars per gigabyte means each additional gigabyte adds 12 dollars to the bill.</p>')}
+      ${WHY('Why slope matters', '<p>Slope is the unit rate. A slope of 12 dollars per gigabyte means each additional gigabyte adds 12 dollars to the bill.</p>')}
     ` },
     formalDefinitions: [
       { term: 'Slope', symbol: '$m=\\frac{\\Delta y}{\\Delta x}$', definition: 'The change in output divided by the change in input.' },
@@ -548,7 +548,7 @@
     ],
     whyExists: { html: String.raw`
       <p><strong>Purpose.</strong> Matrices store the coefficients of a linear system in a compact table. This lets the same solving method work for two equations, three equations, or much larger systems.</p>
-      ${WHY('Why matrices are not just notation', '<p>Elimination is the real operation. A matrix keeps only the coefficients and constants, then row operations track the same equation changes without rewriting every variable each time.</p>')}
+      ${WHY('Why use a matrix', '<p>The work is elimination. A matrix keeps only the coefficients and constants, then row operations track the same equation changes without rewriting every variable each time.</p>')}
     ` },
     formalDefinitions: [
       { term: 'Matrix', symbol: '$A=[a_{ij}]$', definition: 'A rectangular array of numbers.' },
@@ -665,7 +665,7 @@
       { term: 'Cross section', definition: 'A slice of a solid used to compute volume.' }
     ],
     whyExists: { html: String.raw`
-      <p><strong>Purpose.</strong> Integration is not only antiderivatives. A definite integral totals a changing quantity over an interval.</p>
+      <p><strong>Purpose.</strong> A definite integral totals a changing quantity over an interval.</p>
       ${WHY('Why units identify the meaning', '<p>If the integrand is miles per hour and the input is hours, the integral has units of miles. The units reveal whether the result is distance, area, volume, mass, or another accumulated quantity.</p>')}
     ` },
     formalDefinitions: [
@@ -926,7 +926,7 @@
       }
     ],
     exercises: [
-      { difficulty: 'easy', question: 'A vector field assigns to each point:', options: ['A vector', 'A triangle', 'A probability', 'A single fixed number only'], correctIndex: 0, hint: '<p>Read the term literally.</p>', correctExplanation: 'A vector field assigns a vector to points in a region.', wrongExplanations: { 1: 'Geometry may visualize a field, but the object is a vector.', 2: 'Probability is unrelated here.', 3: 'A scalar field assigns numbers.' } },
+      { difficulty: 'easy', question: 'A vector field assigns to each point:', options: ['A vector', 'A triangle', 'A probability', 'A single fixed number only'], correctIndex: 0, hint: '<p>Read the term.</p>', correctExplanation: 'A vector field assigns a vector to points in a region.', wrongExplanations: { 1: 'Geometry may visualize a field, but the object is a vector.', 2: 'Probability is unrelated here.', 3: 'A scalar field assigns numbers.' } },
       { difficulty: 'medium', question: '$\\langle1,2\\rangle\\cdot\\langle3,4\\rangle$ equals:', options: ['$11$', '$10$', '$7$', '$24$'], correctIndex: 0, hint: '<p>Multiply corresponding components and add.</p>', correctExplanation: '$1(3)+2(4)=11$.', wrongExplanations: { 1: 'Check the second product.', 2: 'That adds all components.', 3: 'That multiplies all components.' } },
       { difficulty: 'hard', question: 'If $\\vec F=\\nabla f$, work from point A to point B equals:', options: ['$f(B)-f(A)$', '$f(A)-f(B)$', '$0$ always', 'Path length'], correctIndex: 0, hint: '<p>Use the fundamental theorem for line integrals.</p>', correctExplanation: 'For a conservative field, work equals potential at the endpoint minus potential at the start.', wrongExplanations: { 1: 'The order is endpoint minus start.', 2: 'Work can be nonzero.', 3: 'Path length is not enough to compute work.' } }
     ],
