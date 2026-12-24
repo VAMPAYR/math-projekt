@@ -398,7 +398,7 @@
 <h4>A faster check</h4>
 <p>Series near $0$, such as $\sin x \approx x - x^3/6$ and $e^x \approx 1 + x + x^2/2$, often show the answer at a glance and confirm your work.</p>
 <h4>A habit worth keeping</h4>
-<p>Write the form beside the limit before every step, such as "0/0". The label forces you to check the hypothesis again. It also tells you when to stop: the moment the label becomes an ordinary number, substitute and finish. A table of values near the point is a useful second witness. For $\sin 3x / x$, the inputs $0.1$ and $0.01$ give $2.955$ and $2.9996$, which agrees with the limit $3$.</p>`),
+<p>Write the form beside the limit before every step, such as $0/0$. The label forces you to check the hypothesis again. It also tells you when to stop: the moment the label becomes an ordinary number, substitute and finish. A table of values near the point is a useful second witness. For $\sin 3x / x$, the inputs $0.1$ and $0.01$ give $2.955$ and $2.9996$, which agrees with the limit $3$.</p>`),
     definition: S`L'Hôpital's rule replaces the limit of an indeterminate quotient $f/g$ of type $0/0$ or $\infty/\infty$ with the limit of $f'/g'$, when that second limit exists and the hypotheses hold.`,
     formalDefinitions: [
       term('L\'Hôpital, type 0/0', S`$\lim \frac{f}{g} = \lim \frac{f'}{g'}$`, S`$f, g$ differentiable near $a$ (not necessarily at $a$), $g' \ne 0$ near $a$, $f, g \to 0$, and $\lim f'/g'$ exists or is $\pm\infty$.`),
@@ -424,7 +424,7 @@
       ])
     ],
     abstraction: html(S`<p>The rule compares orders of vanishing. If $f$ behaves like $c(x-a)^m$ and $g$ like $d(x-a)^n$, the ratio is controlled by $m - n$. Repeated differentiation counts down these orders.</p>`),
-    stuckGuide: stuck('Limit strategy', ['Substitute first. If you get a number, you are done.', 'Name the form. Only quotients of type 0/0 or infinity over infinity fit the rule.', 'Rewrite products, differences, and powers as quotients.', 'Simplify between applications.', 'If the derivatives oscillate or loop, switch to algebra, bounds, or series.']),
+    stuckGuide: stuck('Limit strategy', ['Substitute first. If you get a number, you are done.', 'Name the form. Only quotients of type $0/0$ or infinity over infinity fit the rule.', 'Rewrite products, differences, and powers as quotients.', 'Simplify between applications.', 'If the derivatives oscillate or loop, switch to algebra, bounds, or series.']),
     selfStudyGuide: study('Limits with a checklist', 'State the form before you differentiate.',
       'Classify the form, verify the hypotheses, and find the limit.',
       'Substitute, rewrite as a quotient, differentiate separately, simplify, repeat only if still indeterminate.',
@@ -470,13 +470,13 @@
       num('medium', S`Find $\lim_{x\to\infty} (x^2+1)^{1/\ln x}$, to 4 decimal places.`, 7.3891, 0.00005, () => Math.exp(Math.log(1e24 + 1) / Math.log(1e12)), 'Name the form, then take a logarithm.', S`The form is $\infty^0$. The logarithm is $\dfrac{\ln(x^2+1)}{\ln x}$, and its derivative ratio $\dfrac{2x^2}{x^2+1}$ tends to $2$. The limit is $e^2 \approx 7.3891$.`),
       num('medium', S`A deposit of 100 USD earns 5% per year, compounded $n$ times. Find the limit of the balance after one year as $n \to \infty$, in dollars to 3 decimal places.`, 105.127, 0.0005, () => 100 * Math.exp(1e7 * Math.log1p(0.05 / 1e7)), S`The model is $100(1 + 0.05/n)^n$.`, S`$\ln(\text{factor}) \to 0.05$, so the balance tends to $100e^{0.05} \approx 105.127$.`),
       num('medium', S`A loan of $12000$ USD is repaid in $24$ equal monthly payments. At monthly rate $r$, each payment is $\dfrac{12000\,r}{1 - (1+r)^{-24}}$ USD. Find the limit of the payment as $r \to 0^+$.`, 500, 0.001, () => 12000 * 1e-9 / -Math.expm1(-24 * Math.log1p(1e-9)), S`Treat $r$ as the variable. The form is $0/0$.`, S`The derivative ratio is $\dfrac{12000}{24(1+r)^{-25}} \to 500$. Without interest you repay $12000/24$ each month.`),
-      num('hard', S`Find $\lim_{x\to0} \dfrac{\sin x - x}{x^3}$, to 4 decimal places.`, -0.1667, 0.00005, () => (Math.sin(1e-3) - 1e-3) / 1e-9, 'Apply the rule until the form is determinate.', S`Three steps give $-\cos x/6 \to -1/6$.`),
+      num('hard', S`Find $\lim_{x\to0} \dfrac{\sin x - x}{x^3}$, to 4 decimal places.`, -0.1667, 0.00005, () => (Math.sin(1e-3) - 1e-3) / 1e-9, 'Apply the rule until the form is determinate.', S`Three steps give $-\frac{\cos x}{6} \to -\frac{1}{6}$.`),
       num('hard', S`Find $\lim_{x\to0^+} \left(\dfrac1x - \dfrac{1}{e^x - 1}\right)$.`, 0.5, 0.001, () => 1 / 1e-4 - 1 / Math.expm1(1e-4), 'Combine the fractions first.', S`$\dfrac{e^x - 1 - x}{x(e^x - 1)}$ tends to $1/2$.`),
       num('hard', S`Find the positive constant $k$ with $\lim_{x\to0} \dfrac{e^{kx} - 1 - kx}{x^2} = 8$.`, 4, 0.001, () => Math.sqrt(2 * 8), S`Apply the rule twice with $k$ in place.`, S`The limit is $k^2/2$, so $k = 4$.`),
       num('hard', S`Find $\lim_{x\to\infty} \dfrac{3e^x + e^{-x}}{2e^x - e^{-x}}$. Repeating the rule will not finish it.`, 1.5, 0.001, () => (3 * Math.exp(20) + Math.exp(-20)) / (2 * Math.exp(20) - Math.exp(-20)), S`Divide top and bottom by $e^x$.`, S`Two applications return the starting fraction. Dividing by $e^x$ gives $\dfrac{3 + e^{-2x}}{2 - e^{-2x}} \to 1.5$.`)
     ],
     exercises: [
-      mc('easy', S`Which limit is a $0/0$ form at $x = 2$?`, [S`$\dfrac{x + 2}{x - 2}$`, S`$\dfrac{x - 2}{x + 2}$`, S`$\dfrac{x^2 - 4}{x - 2}$`, S`$\dfrac{x^2 + 4}{x^2 - 4}$`], 2, 'Substitute 2 into both parts.', 'Top and bottom both vanish.', ['The top is 4, so this is not 0/0.', 'This is 0 over 4, which equals 0.', 'The top is 8 while the bottom vanishes.']),
+      mc('easy', S`Which limit is a $0/0$ form at $x = 2$?`, [S`$\dfrac{x + 2}{x - 2}$`, S`$\dfrac{x - 2}{x + 2}$`, S`$\dfrac{x^2 - 4}{x - 2}$`, S`$\dfrac{x^2 + 4}{x^2 - 4}$`], 2, 'Substitute 2 into both parts.', 'Top and bottom both vanish.', ['The top is 4, so this is not $0/0$.', 'This is 0 over 4, which equals 0.', 'The top is 8 while the bottom vanishes.']),
       mc('easy', S`Which is the correct use of the rule on $f/g$?`, [S`$\left(\dfrac{f}{g}\right)'$`, S`$f'/g'$`, S`$f'g - fg'$`, S`$g'/f'$`], 1, 'The two derivatives are taken separately.', S`The rule compares $f'$ with $g'$.`, ['That is the quotient rule.', 'That is only the numerator of the quotient rule.', 'This inverts the ratio.']),
       mc('medium', S`Error check: $\lim_{x\to0} \dfrac{x^2 + 1}{x + 1} = \lim_{x\to0} \dfrac{2x}{1} = 0$. What is wrong?`, ['The form is not indeterminate; the limit is 1', 'The derivative of the top is wrong', 'The rule needs two applications', S`The denominator derivative should be $x$`], 0, 'Substitute first.', S`Substitution gives $1/1 = 1$, so the hypotheses fail.`, [S`$(x^2+1)' = 2x$ is right.`, 'No application is allowed.', S`$(x+1)' = 1$ is right.`]),
       mc('medium', S`Does the rule decide $\lim_{x\to\infty} \dfrac{x + \cos x}{x}$?`, ['Yes, the limit does not exist', 'Yes, the limit is 2', 'Yes, the limit is 0', S`No, because $f'/g'$ oscillates; another method gives 1`], 3, 'Look at condition 4.', S`$1 - \sin x$ has no limit, so the rule says nothing. Splitting the fraction gives $1$.`, ['A missing limit of the derivative ratio does not transfer to the original.', 'No step produces 2.', 'No step produces 0.']),
@@ -745,12 +745,12 @@
       faded('easy', S`Find $T_2$ for $\int_0^4 x^2\,dx$.`, [
         given(S`$h = 2$ with grid $0, 2, 4$.`),
         blank(S`Enter $y_1 = f(2)$.`, 4, S`$2^2 = 4$.`, 'Square the middle point.'),
-        blank(S`Enter $T_2$.`, 24, S`$1 \cdot (0 + 8 + 16) = 24$. The exact value $64/3$ is lower, as concavity predicts.`, 'Weights are 1, 2, 1 times h/2.')
+        blank(S`Enter $T_2$.`, 24, S`$1 \cdot (0 + 8 + 16) = 24$. The exact value $64/3$ is lower, as concavity predicts.`, 'Weights are 1, 2, 1 times $h/2$.')
       ], 'You applied chords and predicted the sign of the error.'),
       faded('medium', S`Find $S_2$ for the same integral.`, [
         given(S`$S_2 = \tfrac{h}{3}(y_0 + 4y_1 + y_2)$ with $h = 2$.`),
         blank(S`Enter $y_0 + 4y_1 + y_2$.`, 32, S`$0 + 16 + 16 = 32$.`, 'Apply weights 1, 4, 1.'),
-        blank(S`Enter $S_2$ as a fraction.`, '64/3', S`$\tfrac23 \cdot 32 = 64/3$, exact for a quadratic.`, 'Multiply by 2/3.')
+        blank(S`Enter $S_2$ as a fraction.`, '64/3', S`$\tfrac23 \cdot 32 = 64/3$, exact for a quadratic.`, 'Multiply by $2/3$.')
       ], 'Parabolas reproduce quadratics exactly.')
     ],
     stepBuilder: [builder('medium', 'Order the steps that guarantee a Simpson estimate.', [
@@ -783,7 +783,7 @@
       mc('medium', S`For a concave down $f$, which ordering holds?`, [S`$T_n \le I \le M_n$`, S`$M_n \le I \le T_n$`, S`$L_n \le I \le R_n$`, S`$I \le T_n \le M_n$`], 0, 'Chords lie below a concave down graph.', 'The trapezoid rule is low and the midpoint rule is high.', ['That is the concave up order.', 'This depends on monotonicity, not concavity.', S`$T_n$ cannot exceed $I$ here.`]),
       mc('medium', S`Doubling $n$ in Simpson's rule changes the error bound by the factor`, [S`$1/2$`, S`$1/4$`, S`$1/8$`, S`$1/16$`], 3, S`The bound has $n^4$.`, S`$1/2^4 = 1/16$.`, ['That is first order.', 'That is second order.', 'No rule here has third order.']),
       mc('hard', S`Does the Simpson error bound apply to $\int_0^1 \sqrt{x}\,dx$?`, [S`Yes, with $K_4 = 1$`, S`Yes, since $f$ is continuous`, S`No, because $\sqrt{x}$ cannot be sampled at $0$`, S`No, $f^{(4)}$ is unbounded near $0$`], 3, 'Check the hypothesis near the left end.', 'The rule can still be computed, but the bound gives nothing.', [S`No finite $K_4$ exists.`, 'Continuity alone is not enough.', S`$\sqrt{0} = 0$ is fine.`]),
-      mc('hard', S`Error check: a student computes $S_4 = \tfrac{h}{3}(y_0 + 2y_1 + 4y_2 + 2y_3 + y_4)$. What is wrong?`, ['The factor should be h/2', 'The weights 4 and 2 are swapped', 'The end weights should be 2', 'Nothing is wrong'], 1, 'Each odd-indexed point sits in the middle of one parabola.', S`The pattern is $1,4,2,4,1$.`, [S`$h/2$ belongs to the trapezoid rule.`, 'End weights are 1.', S`These weights add to $10$, so $f = 1$ would give $10h/3$ instead of $4h$.`])
+      mc('hard', S`Error check: a student computes $S_4 = \tfrac{h}{3}(y_0 + 2y_1 + 4y_2 + 2y_3 + y_4)$. What is wrong?`, ['The factor should be $h/2$', 'The weights 4 and 2 are swapped', 'The end weights should be 2', 'Nothing is wrong'], 1, 'Each odd-indexed point sits in the middle of one parabola.', S`The pattern is $1,4,2,4,1$.`, [S`$h/2$ belongs to the trapezoid rule.`, 'End weights are 1.', S`These weights add to $10$, so $f = 1$ would give $10h/3$ instead of $4h$.`])
     ],
     multiPart: [
       multi('hard', S`Estimate $\pi$ from $\pi = \int_0^1 \dfrac{4}{1+x^2}\,dx$.`, [
@@ -910,7 +910,7 @@
       'Conclude the integral converges.'
     ], 'One trouble point per piece.')],
     matching: [match('Match each integral to its behavior:', [
-      [S`$\int_1^\infty x^{-2}$`, 'Converges to 1'], [S`$\int_0^1 x^{-1/2}$`, 'Converges to 2'], [S`$\int_1^\infty x^{-1}$`, 'Diverges logarithmically'], [S`$\int_0^1 x^{-2}$`, 'Diverges like 1/t']
+      [S`$\int_1^\infty x^{-2}$`, 'Converges to 1'], [S`$\int_0^1 x^{-1/2}$`, 'Converges to 2'], [S`$\int_1^\infty x^{-1}$`, 'Diverges logarithmically'], [S`$\int_0^1 x^{-2}$`, 'Diverges like $1/t$']
     ])],
     freeResponse: [
       num('easy', S`Evaluate $\int_1^\infty x^{-3}\,dx$.`, 0.5, 0.001, () => 1 / (3 - 1), S`Use $1/(p-1)$.`, S`$\tfrac12$.`),
@@ -922,7 +922,7 @@
       num('medium', S`Evaluate $\int_2^\infty \dfrac{dx}{x(\ln x)^2}$, to 4 decimal places.`, 1.4427, 0.00005, () => 1 / Math.log(2), S`Substitute $u = \ln x$.`, S`$\int_{\ln 2}^\infty u^{-2} = 1/\ln 2 \approx 1.4427$.`),
       num('hard', S`Evaluate $\int_3^\infty \dfrac{2\,dx}{x^2 - 1}$, to 4 decimal places.`, 0.6931, 0.00005, () => -Math.log((3 - 1) / (3 + 1)), 'Use partial fractions and keep the two logarithms together.', S`$\ln\frac{x-1}{x+1}$ rises from $\ln\tfrac12$ to $0$, giving $\ln 2$.`),
       num('hard', S`Find the smallest integer $p$ for which $\int_1^\infty \dfrac{x}{x^p + 1}\,dx$ converges.`, 3, 0.001, () => [1, 2, 3, 4].find(p => p - 1 > 1), 'Compare with a pure power.', S`The integrand behaves like $x^{1-p}$, so $p - 1 \gt 1$.`),
-      num('hard', S`Lifting a 1 kg mass from Earth's surface to infinity takes $mgR$ joules, with $g = 9.81$ m/s² and $R = 6.371 \times 10^6$ m. It comes from $\int_R^\infty mgR^2/r^2\,dr$. Enter the energy in MJ, to 1 decimal place.`, 62.5, 0.05, () => (9.81 * 6371000) / 1e6, 'The integral of 1/r² from R is 1/R.', S`$mgR = 62.5$ MJ.`),
+      num('hard', S`Lifting a 1 kg mass from Earth's surface to infinity takes $mgR$ joules, with $g = 9.81$ m/s² and $R = 6.371 \times 10^6$ m. It comes from $\int_R^\infty mgR^2/r^2\,dr$. Enter the energy in MJ, to 1 decimal place.`, 62.5, 0.05, () => (9.81 * 6371000) / 1e6, 'The integral of $1/r^{2}$ from R is $1/R$.', S`$mgR = 62.5$ MJ.`),
       num('hard', S`A lifetime has density $0.25e^{-0.25t}$ per year. Find the mean $\int_0^\infty t \cdot 0.25e^{-0.25t}\,dt$ in years.`, 4, 0.001, () => 1 / 0.25, 'Use the result for x e to the minus x.', S`Substitute $x = 0.25t$; the mean is $4 \cdot 1 = 4$.`),
       num('hard', S`Cut an uneven gap around $0$ and find $\lim_{t\to0^+}\left(\int_{-1}^{-3t}\frac{dx}{x} + \int_{t}^{1}\frac{dx}{x}\right)$, to 4 decimal places.`, 1.0986, 0.00005, () => { const t = 1e-6; return Math.log(3 * t) - Math.log(t); }, 'Compute each logarithm before the limit.', S`$\ln 3t - \ln t = \ln 3$. The principal value uses a symmetric gap and equals $0$. Two cuts give two answers, so $\int_{-1}^{1} dx/x$ itself has no value.`)
     ],
@@ -932,7 +932,7 @@
       mc('medium', S`Error check: $\int_{-1}^{1} x^{-2}dx = [-1/x]_{-1}^{1} = -2$. What is wrong?`, ['The integrand blows up at 0, and the integral diverges', 'The antiderivative is wrong', 'The limits were swapped', 'The answer should be 2'], 0, 'A positive function cannot give negative area.', 'The Fundamental Theorem needs continuity on the whole interval.', [S`$-1/x$ is a correct antiderivative.`, 'The limits are in order.', 'No finite value exists.']),
       mc('medium', S`$0 \le f \le g$ on $[1,\infty)$ and $\int g$ diverges. Then $\int f$`, ['diverges', 'converges', S`equals $\int g$`, 'may converge or diverge'], 3, 'Which direction does comparison allow?', S`Take $g = 1/x$ with $f = 1/x^2$ or $f = 1/(2x)$.`, ['A smaller function can converge.', 'A smaller function can still diverge.', 'Nothing forces equality.']),
       mc('hard', S`What is true of $\int_{-\infty}^{\infty} x\,dx$?`, ['It equals 0 by symmetry', S`It equals $\infty - \infty = 0$`, 'It diverges, although symmetric limits give 0', 'It converges absolutely'], 2, 'Each half is taken separately.', 'Both halves are infinite.', ['Symmetry applies only to convergent integrals.', 'Infinity minus infinity is not a number.', S`$\int |x|$ is infinite.`]),
-      mc('hard', S`Which argument shows $\int_1^\infty \frac{\cos x}{x^2}dx$ converges?`, ['Comparison of cos x / x² itself below 1/x²', S`$|\cos x|/x^2 \le 1/x^2$, so it converges absolutely`, 'The integrand tends to 0', 'Its antiderivative is bounded at infinity by inspection'], 1, 'Comparison needs nonnegative functions.', 'Absolute convergence implies convergence.', [S`$\cos x / x^2$ takes negative values, so that test does not apply.`, S`$1/x$ also tends to 0.`, 'No elementary antiderivative is available.'])
+      mc('hard', S`Which argument shows $\int_1^\infty \frac{\cos x}{x^2}dx$ converges?`, ['Comparison of $\\cos x / x^{2}$ itself below $1/x^{2}$', S`$|\cos x|/x^2 \le 1/x^2$, so it converges absolutely`, 'The integrand tends to 0', 'Its antiderivative is bounded at infinity by inspection'], 1, 'Comparison needs nonnegative functions.', 'Absolute convergence implies convergence.', [S`$\cos x / x^2$ takes negative values, so that test does not apply.`, S`$1/x$ also tends to 0.`, 'No elementary antiderivative is available.'])
     ],
     multiPart: [
       multi('hard', S`Rotate $y = 1/x$ for $x \ge 1$ about the $x$-axis.`, [
@@ -949,7 +949,7 @@
       ], 'Factorials appear as areas.')
     ],
     strategySelect: [
-      pick('medium', S`You must decide whether $\int_1^\infty \frac{dx}{x^3 + \ln x}$ converges. Which method is fastest?`, ['Find an antiderivative', 'Use partial fractions', 'Compare with 1/x³', 'Apply the principal value'], 2, S`$\ln x \ge 0$, so the integrand is at most $x^{-3}$.`, ['None is elementary here.', 'The denominator is not a polynomial.', 'Principal values do not apply to tails.']),
+      pick('medium', S`You must decide whether $\int_1^\infty \frac{dx}{x^3 + \ln x}$ converges. Which method is fastest?`, ['Find an antiderivative', 'Use partial fractions', 'Compare with $1/x^{3}$', 'Apply the principal value'], 2, S`$\ln x \ge 0$, so the integrand is at most $x^{-3}$.`, ['None is elementary here.', 'The denominator is not a polynomial.', 'Principal values do not apply to tails.']),
       pick('hard', S`You meet $\int_0^3 \frac{dx}{(x-1)^{2/3}}$. What do you do first?`, ['Apply the Fundamental Theorem from 0 to 3 without comment', 'Declare divergence because the function is unbounded', 'Replace it by a principal value', 'Split at x = 1 and take a limit on each side'], 3, S`The exponent $2/3$ is below 1, so each side converges.`, ['The blow-up must be addressed, even if the number happens to match.', 'Unbounded integrals can converge.', 'Each side converges, so no special value is needed.'])
     ],
     flashCards: [
@@ -1002,7 +1002,7 @@
 <p><strong>Geometric:</strong> for $|r| \lt 1$, the tail of $\sum r^n$ after $N$ is $r^{N+1}/(1-r)$.</p>
 <p>For $\sum 1/n^3$, ten terms leave a tail of at most $\int_{10}^\infty x^{-3} = 0.005$.</p>
 <h4>State your reason</h4>
-<p>A complete answer has three parts: the test, proof that its hypotheses hold, and the conclusion. "The terms behave like 2/n squared, both series have positive terms, and the limit of their ratio is 1, so the series converges by limit comparison." Saying only "p-series" leaves out the step that connects your series to the benchmark. The first few terms never decide convergence. Only the tail matters.</p>`),
+<p>A complete answer has three parts: the test, proof that its hypotheses hold, and the conclusion. "The terms behave like $2/n^2$, both series have positive terms, and the limit of their ratio is 1, so the series converges by limit comparison." Saying only "p-series" leaves out the step that connects your series to the benchmark. The first few terms never decide convergence. Only the tail matters.</p>`),
     definition: S`Test selection matches the dominant behavior of $a_n$ to a test whose hypotheses hold and whose conclusion is decisive.`,
     formalDefinitions: [
       term('Term test', S`$a_n \not\to 0$`, S`If the terms do not tend to zero, $\sum a_n$ diverges. The converse fails.`),
@@ -1049,7 +1049,7 @@
       ], 'Exponential decay beats the factor n.'),
       faded('medium', S`Bound the tail of $\sum 1/n^2$ after $20$ terms.`, [
         given(S`$R_{20} \le \int_{20}^\infty x^{-2}dx$.`),
-        blank(S`Enter the upper bound.`, 0.05, S`$1/20 = 0.05$.`, 'The integral is 1/N.'),
+        blank(S`Enter the upper bound.`, 0.05, S`$1/20 = 0.05$.`, 'The integral is $1/N$.'),
         blank(S`Enter the lower bound to 4 decimal places.`, 0.0476, S`$1/21 \approx 0.0476$.`, 'Start the integral at N + 1.')
       ], 'The tail is trapped in a narrow band.')
     ],
@@ -1072,7 +1072,7 @@
       num('medium', S`Find $L = \lim a_n/(1/n^2)$ for $a_n = \dfrac{3n+1}{n^3+5}$.`, 3, 0.001, () => ((3e6 + 1) * 1e12) / (1e18 + 5), 'Multiply out.', S`$L = 3$, so the series converges with $\sum 1/n^2$.`),
       num('medium', S`For $\sum (-1)^{n+1}/n^2$, find $s_4$ to 4 decimal places.`, 0.7986, 0.00005, () => 1 - 1 / 4 + 1 / 9 - 1 / 16, 'Add four terms.', S`$s_4 \approx 0.7986$, within $1/25 = 0.04$ of the sum.`),
       num('hard', S`Find the smallest $N$ guaranteeing $|R_N| \le 0.001$ for $\sum (-1)^{n+1}/n$.`, 999, 0.001, () => Math.round(1 / 0.001) - 1, 'Use the first omitted term.', S`$1/(N+1) \le 0.001$ gives $N = 999$.`),
-      num('hard', S`Using $R_N \le \int_N^\infty x^{-2}dx$, find the smallest $N$ guaranteeing a tail at most $0.01$ for $\sum 1/n^2$.`, 100, 0.001, () => Math.round(1 / 0.01), 'The integral equals 1/N.', S`$1/N \le 0.01$.`),
+      num('hard', S`Using $R_N \le \int_N^\infty x^{-2}dx$, find the smallest $N$ guaranteeing a tail at most $0.01$ for $\sum 1/n^2$.`, 100, 0.001, () => Math.round(1 / 0.01), 'The integral equals $1/N$.', S`$1/N \le 0.01$.`),
       num('hard', S`Find the tail $\sum_{n=5}^\infty (1/3)^n$, to 5 decimal places.`, 0.00617, 0.000005, () => (1 / 3) ** 5 / (1 - 1 / 3), 'Factor out the first term.', S`$(1/3)^5 \cdot \tfrac32 = 1/162$.`),
       num('hard', S`The series $\sum_{n=1}^\infty \dfrac{\sqrt{n+1} - \sqrt{n}}{n^p}$ converges exactly when $p \gt p_0$. Enter $p_0$.`, 0.5, 0.001, () => { const gap = n => 1 / (Math.sqrt(n + 1) + Math.sqrt(n)); return 1 - Math.log2(gap(1e8) / gap(2e8)); }, 'Multiply by the conjugate to see how fast the top shrinks.', S`The top equals $\dfrac{1}{\sqrt{n+1} + \sqrt{n}}$, which behaves like $\tfrac12 n^{-1/2}$. The terms behave like $\tfrac12 n^{-(p + 1/2)}$, so you need $p + \tfrac12 \gt 1$.`),
       num('hard', S`Enter the ratio test limit for $\sum n!/n^n$, to 4 decimal places.`, 0.3679, 0.00005, () => Math.exp(-1e7 * Math.log1p(1e-7)), S`The ratio is $(n/(n+1))^n$.`, S`It tends to $1/e \approx 0.3679$, so the series converges.`)
@@ -1083,7 +1083,7 @@
       mc('medium', S`$\sum (-1)^n/n^{2}$ is`, ['absolutely convergent', 'conditionally convergent', 'divergent', 'convergent only if rearranged'], 0, 'Test the absolute values.', S`$\sum 1/n^2$ converges.`, ['Conditional needs the absolute series to diverge.', 'Absolute convergence rules this out.', 'No rearrangement is needed.']),
       mc('medium', S`Error check: "$1/(n^2) \le 1/n$ and $\sum 1/n$ diverges, so $\sum 1/n^2$ diverges." What is wrong?`, ['The inequality is false', 'The terms are not positive', 'A bound above by a divergent series says nothing', 'Comparison needs equality'], 2, 'Recall the two legal directions.', 'Divergence needs a bound from below.', ['The inequality is true.', 'They are positive.', 'Inequalities are allowed.']),
       mc('hard', S`Does the alternating series test apply to $b_n = \dfrac{2 + (-1)^n}{n}$ in $\sum (-1)^n b_n$?`, [S`Yes, since $b_n \to 0$`, S`Yes, since $b_n \gt 0$`, S`No, since $b_n$ does not tend to $0$`, S`No, $b_n$ is not eventually decreasing`], 3, 'Write consecutive terms.', S`The values jump between $3/n$ and $1/n$. In fact the series is $\sum (2(-1)^n + 1)/n$, which diverges.`, ['A limit of zero is one of two conditions.', 'Positivity is not enough.', 'They do tend to zero.']),
-      mc('hard', S`Which is true of $\sum \dfrac{1}{n (\ln n)^2}$ from $n = 2$?`, ['Converges by the integral test', 'Diverges because terms exceed 1/n²', 'Ratio test proves convergence', 'Diverges like the harmonic series'], 0, S`Substitute $u = \ln x$.`, S`$\int du/u^2$ converges.`, ['Being larger than a convergent series proves nothing.', 'The ratio limit is 1.', 'The logarithm squared is enough to converge.'])
+      mc('hard', S`Which is true of $\sum \dfrac{1}{n (\ln n)^2}$ from $n = 2$?`, ['Converges by the integral test', 'Diverges because terms exceed $1/n^{2}$', 'Ratio test proves convergence', 'Diverges like the harmonic series'], 0, S`Substitute $u = \ln x$.`, S`$\int du/u^2$ converges.`, ['Being larger than a convergent series proves nothing.', 'The ratio limit is 1.', 'The logarithm squared is enough to converge.'])
     ],
     multiPart: [
       multi('hard', S`Study $\sum_{n=1}^\infty (-1)^{n+1}/\sqrt{n}$.`, [
@@ -1101,7 +1101,7 @@
     ],
     strategySelect: [
       pick('medium', S`Which test should you try for $\sum \dfrac{2^n n!}{(2n)!}$?`, ['Ratio test', 'Integral test', 'Term test only', 'p-series comparison'], 0, 'Factorials cancel in ratios.', ['A factorial has no convenient integral here.', 'The terms tend to zero, so it decides nothing.', 'The decay is far faster than any power.']),
-      pick('hard', S`For $\sum \sin(1/n)$, which plan works?`, ['Ratio test', 'Term test', 'Limit comparison with 1/n', 'Alternating series test'], 2, S`$\sin(1/n)/(1/n) \to 1$.`, [S`The ratio limit is 1.`, 'The terms tend to zero.', 'All terms are positive.'])
+      pick('hard', S`For $\sum \sin(1/n)$, which plan works?`, ['Ratio test', 'Term test', 'Limit comparison with $1/n$', 'Alternating series test'], 2, S`$\sin(1/n)/(1/n) \to 1$.`, [S`The ratio limit is 1.`, 'The terms tend to zero.', 'All terms are positive.'])
     ],
     flashCards: [
       card('define', 'What is conditional convergence?', S`$\sum a_n$ converges while $\sum |a_n|$ diverges.`),
@@ -1113,7 +1113,7 @@
     verificationHabits: [
       habit('Failure condition', 'Confirm positivity before comparing and monotonicity before using the alternating or integral tests.'),
       habit('Special value', 'Compute a few partial sums and see whether they behave as predicted.'),
-      habit('Order of magnitude', 'Compare the decay of the term with 1/n.'),
+      habit('Order of magnitude', 'Compare the decay of the term with $1/n$.'),
       habit('Limiting case', S`For terms like $1/n^p$, your method must change its verdict as $p$ crosses $1$.`)
     ],
     counterexamples: [
@@ -1227,7 +1227,7 @@
       mc('easy', S`The interval of convergence of $\sum x^n$ is`, [S`$[-1, 1]$`, S`$[-1, 1)$`, S`$(-1, 1)$`, 'all real x'], 2, 'Test both ends.', S`At $\pm 1$ the terms do not tend to zero.`, ['Both ends diverge.', 'The left end also diverges.', S`It diverges for $|x| \ge 1$.`]),
       mc('easy', S`Inside the radius, the derivative of a power series`, ['has the same radius', 'has a smaller radius', 'always has radius 1', 'may not exist'], 0, 'Differentiation keeps the radius.', 'The factor n does not change the exponential rate.', ['The radius does not shrink.', 'The radius depends on the coefficients.', 'It exists inside the radius.']),
       mc('medium', S`A power series centered at $0$ converges at $x = 3$. It must converge absolutely at`, [S`$x = 4$`, S`$x = -2$`, S`$x = -3$`, S`every $x$`], 1, S`The radius is at least $3$.`, S`$|-2| \lt 3 \le R$.`, ['Points farther out are not covered.', 'At the same distance, absolute convergence is not promised.', 'R could be exactly 3.']),
-      mc('medium', S`Error check: a student writes $\dfrac{1}{1-3x} = \sum 3x^n$ for $|x| \lt 1$. The correct statement is`, [S`$\sum 3x^n$, $|x| \lt 1/3$`, S`$\sum (x/3)^n$, $|x| \lt 3$`, S`$\sum 3^n x$, $|x| \lt 1/3$`, S`$\sum (3x)^n$, $|x| \lt 1/3$`], 3, 'Substitute the whole expression.', S`$u = 3x$ with $|u| \lt 1$.`, ['Only x is raised, so the 3 is not.', 'That is 1/(1 - x/3).', 'The exponent belongs to x too.']),
+      mc('medium', S`Error check: a student writes $\dfrac{1}{1-3x} = \sum 3x^n$ for $|x| \lt 1$. The correct statement is`, [S`$\sum 3x^n$, $|x| \lt 1/3$`, S`$\sum (x/3)^n$, $|x| \lt 3$`, S`$\sum 3^n x$, $|x| \lt 1/3$`, S`$\sum (3x)^n$, $|x| \lt 1/3$`], 3, 'Substitute the whole expression.', S`$u = 3x$ with $|u| \lt 1$.`, ['Only x is raised, so the 3 is not.', 'That is $1/(1 - x/3)$.', 'The exponent belongs to x too.']),
       mc('hard', S`A function has derivatives of all orders at $0$. Its Taylor series`, ['always equals the function', 'always diverges away from 0', 'has radius at least 1', 'may converge to a different function'], 3, S`Recall $e^{-1/x^2}$.`, 'Equality needs the remainder to vanish.', [S`$e^{-1/x^2}$ is a counterexample.`, 'Many converge everywhere.', 'The radius can be 0.']),
       mc('hard', S`The radius of the series of $1/(4+x^2)$ about $0$ is`, ['4', '2', S`$\infty$, since the function never blows up on the real line`, '1'], 1, S`Write $\tfrac14 \cdot 1/(1 + x^2/4)$.`, S`$x^2/4 \lt 1$.`, [S`The condition is $x^2 \lt 4$. Take the square root to bound $|x|$.`, 'Complex zeros of the denominator limit the radius.', 'Rescaling changes the radius from 1.'])
     ],

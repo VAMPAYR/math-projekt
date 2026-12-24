@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { root, read, loadWidgets, fullState, goalMet, goalReached } = require('./registry.cjs');
-const { loadCurriculum, katexRenderer, checkText } = require('./check_content.cjs');
+const { loadCurriculum, katexRenderer, checkText, checkNotation } = require('./check_content.cjs');
 
 const SKIP = new Set(['kind', 'type', 'id', 'widget', 'params', 'controls', 'readout', 'set', 'state', 'named', 'accept', 'unit', 'placeholder', 'difficulty', 'source', 'html', 'verify']);
 const plain = text => String(text || '').replace(/<[^<>]+>/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -45,7 +45,7 @@ function walk(value, where, visit) {
 function checkLesson(spec, context) {
   const { topic, library, widgets, katex } = context;
   const errors = [...library.validate(spec, widgets)];
-  walk(spec.cards, 'cards', (text, where) => checkText(text, where, katex, errors));
+  walk(spec.cards, 'cards', (text, where) => { checkText(text, where, katex, errors); if (!/\.(?:tiles|solution|also)\[/.test(where)) checkNotation(text, where, errors); });
   walk(spec.objective, 'objective', (text, where) => checkText(text, where, katex, errors));
   const cards = (spec.cards || []).filter(Boolean);
   const kinds = new Set(cards.map(card => card.answer && card.answer.kind).filter(Boolean));

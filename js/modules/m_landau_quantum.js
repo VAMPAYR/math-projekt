@@ -49,7 +49,7 @@
           choice('What does the expectation value of an observable describe?', ['The most likely outcome in every state', 'The average over repeated identically prepared measurements', 'A value obtained with certainty in one trial', 'The largest eigenvalue'], 1, 'Consider repeated preparations.', 'The expectation is the probability-weighted mean.', {0:'A mean need not equal the mode.',2:'An eigenstate yields a certain outcome, but a general superposition need not.',3:'The mean depends on the state and need not be the largest eigenvalue.'}),
           choice(S`For $\Delta x\Delta p\geq\hbar/2$, which statement is justified?`, ['Both standard deviations can be zero', 'Their product has the stated lower bound', S`Each standard deviation is always at least $\hbar/2$`, 'One measured position fixes a later momentum exactly'], 1, 'The inequality constrains a product.', 'The product, not each factor separately, has the lower bound.', {0:'A zero product violates the positive bound.',2:'The two quantities have different units and the bound applies to their product.',3:'One outcome does not establish an exact later momentum.'})
         ],
-        freeResponse: [number('An observable takes values 1 and -1 with probabilities 3/4 and 1/4. Enter its expectation.', 0.5, 'Multiply each value by its probability and add.', S`$(3/4)(1)+(1/4)(-1)=1/2$.`)]
+        freeResponse: [number('An observable takes values 1 and -1 with probabilities $3/4$ and $1/4$. Enter its expectation.', 0.5, 'Multiply each value by its probability and add.', S`$(3/4)(1)+(1/4)(-1)=1/2$.`)]
       },
       {
         id: 'quantum-dynamics', title: 'Schrödinger Evolution and Stationary States',
@@ -65,7 +65,7 @@
           choice('For a closed system with a time-independent self-adjoint Hamiltonian, which quantity is preserved by its unitary evolution?', ['State norm', 'Every relative phase', 'Every position probability', 'Every measurement outcome'], 0, 'Unitary maps preserve inner products.', 'The norm is preserved, while relative phases and some measurement probabilities can change.', {1:'Different energies produce different phase rates.',2:'A wave packet can move and spread.',3:'Repeated measurements can have probabilistic outcomes.'}),
           choice(S`Two energies differ by $\Delta E$. The magnitude of their relative angular frequency is:`, [S`$\Delta E\hbar$`, S`$\Delta E/\hbar$`, S`$\hbar/\Delta E$`, S`$\Delta E^2/\hbar$`], 1, 'The phase exponent must be dimensionless.', S`The phase is $-\Delta E t/\hbar$, so the angular frequency is $\Delta E/\hbar$.`, {0:S`Multiplication by $\hbar$ has the wrong units.`,2:'This is a time scale, not angular frequency.',3:'The extra energy factor gives incorrect units.'})
         ],
-        freeResponse: [number('In units with ℏ = 1, the energy gap is 3. Enter the magnitude of the relative angular frequency.', 3, 'Divide the energy gap by ℏ.', 'The angular frequency is 3/1 = 3.')]
+        freeResponse: [number('In units with ℏ = 1, the energy gap is 3. Enter the magnitude of the relative angular frequency.', 3, 'Divide the energy gap by ℏ.', 'The angular frequency is $3/1 = 3$.')]
       },
       {
         id: 'quantum-bound-states', title: 'Boundary Conditions and Quantized Energy',
@@ -98,7 +98,7 @@
           choice(S`If an ideal $+x$ spin state is measured along $z$, the probability of $+z$ is:`, ['$0$', '$1/4$', '$1/2$', '$1$'], 2, S`Expand $|+x\rangle$ in the $z$ basis.`, S`Its $+z$ coefficient is $1/\sqrt2$, so the probability is $1/2$.`, {0:'The $+z$ amplitude is nonzero.',1:'This could be a joint probability for two selected outcomes, not this conditional measurement.',3:'A definite x outcome is not a definite z outcome.'}),
           choice('For the singlet, measuring the two spins along the same axis produces:', ['Identical outcomes with certainty', 'Opposite outcomes with certainty', 'Two independent uniformly random outcomes', 'A predetermined positive outcome for each particle'], 1, 'Inspect the two joint terms in the singlet.', 'The same-axis outcomes are opposite, while either local sign is equally probable.', {0:'The singlet has opposite same-axis outcomes.',2:'The outcomes are correlated rather than independent.',3:'Neither local sign is certain.'})
         ],
-        freeResponse: [number('In the singlet, enter the probability that the first z spin is positive.', 0.5, 'Sum the joint probabilities for all second-particle outcomes.', 'Only the (+,−) outcome contributes, with probability 1/2.')]
+        freeResponse: [number('In the singlet, enter the probability that the first z spin is positive.', 0.5, 'Sum the joint probabilities for all second-particle outcomes.', 'Only the (+,−) outcome contributes, with probability $1/2$.')]
       },
       {
         id: 'thermodynamics-entropy', title: 'Thermodynamics and Entropy',
@@ -130,7 +130,7 @@
           choice(S`For a nondegenerate two-level system with weights $1$ and $1/3$, the excited-state probability is:`, ['$1/3$', '$1/4$', '$3/4$', '$4/3$'], 1, 'Normalize the excited weight by the sum of both weights.', S`$Z=1+1/3=4/3$ and $(1/3)/(4/3)=1/4$.`, {0:'The raw weight must be normalized.',2:'That is the ground-state probability.',3:'A probability cannot exceed one.'}),
           choice('When three distinct microstates have the same energy, their combined partition-function weight is:', ['The weight of one state', 'Three times the weight of one state', 'The cube of the weight', 'Always zero'], 1, 'Sum over microstates, not just distinct energies.', 'Each state contributes the same Boltzmann weight, so the three terms add.', {0:'It omits two states.',2:'The terms add; they are not independent copies being multiplied here.',3:'Finite-energy states have positive Boltzmann weights at positive temperature.'})
         ],
-        freeResponse: [number('A two-level system has Boltzmann weights 1 and 1/3. Enter the excited-state probability.', 0.25, 'Divide the excited weight by their sum.', 'The probability is (1/3)/(1+1/3) = 1/4.')]
+        freeResponse: [number('A two-level system has Boltzmann weights 1 and $1/3$. Enter the excited-state probability.', 0.25, 'Divide the excited weight by their sum.', 'The probability is $(1/3)/(1+1/3) = 1/4$.')]
       },
       {
         id: 'quantum-statistics', title: 'Identical Particles and Quantum Statistics',
@@ -189,9 +189,9 @@
       ],
       exercises: [
         choice('Which property must every density operator have?', ['Positive semidefinite with trace 1', 'Every diagonal entry equal to 1', 'Trace 0', 'A single nonzero component in every basis'], 0, 'Think of how measurement probabilities and total probability constrain the matrix.', 'A density operator is positive semidefinite and has unit trace.', {1:'Diagonal entries are probabilities and generally differ.',2:'Unit trace gives normalized total probability.',3:'A change of basis changes components, and mixed states can have multiple eigenvalues.'}),
-        choice('Can a pure two-particle state have a mixed single-particle reduced state?', ['Yes, when the state is entangled', 'No, purity is always inherited by subsystems', 'Only if total probability exceeds one', 'Only when there are no correlations'], 0, 'Consider the singlet and trace out one spin.', 'The singlet is pure as a joint state but has reduced density operator I/2.', {1:'Entanglement supplies a counterexample.',2:'Both states remain normalized.',3:'Entanglement involves correlations.'})
+        choice('Can a pure two-particle state have a mixed single-particle reduced state?', ['Yes, when the state is entangled', 'No, purity is always inherited by subsystems', 'Only if total probability exceeds one', 'Only when there are no correlations'], 0, 'Consider the singlet and trace out one spin.', 'The singlet is pure as a joint state but has reduced density operator $I/2$.', {1:'Entanglement supplies a counterexample.',2:'Both states remain normalized.',3:'Entanglement involves correlations.'})
       ],
-      freeResponse: [number('A density matrix is diag(3/4, 1/4). Enter Tr(ρ²).', 0.625, 'Square each diagonal entry and add.', 'Tr(ρ²) = 9/16 + 1/16 = 5/8 = 0.625.')]
+      freeResponse: [number('A density matrix is $\\operatorname{diag}(3/4, 1/4)$. Enter $\\operatorname{Tr}(\\rho^2)$.', 0.625, 'Square each diagonal entry and add.', '$\\operatorname{Tr}(\\rho^2) = 9/16 + 1/16 = 5/8 = 0.625$.')]
     },
     {
       id: 'grand-canonical', title: 'Chemical Potential and Variable Particle Number',
@@ -205,9 +205,9 @@
       ],
       exercises: [
         choice('Which quantities may fluctuate in the grand canonical ensemble?', ['Energy and particle number', 'Neither energy nor particle number', 'Particle number only, with energy strictly fixed', 'Temperature of the ideal reservoir from trial to trial'], 0, 'Identify what the reservoir exchanges with the system.', 'The modeled system exchanges energy and particles with a reservoir at fixed temperature and chemical potential.', {1:'That describes neither permitted exchange.',2:'Energy also fluctuates.',3:'The reservoir parameters define the ensemble.'}),
-        choice(S`For one fermionic mode with $\mu=\epsilon$ and $T>0$, the mean occupancy is:`, ['$0$', '$1/4$', '$1/2$', '$1$'], 2, 'Compare the weights of the empty and occupied states.', 'Both weights are 1, so the occupied probability is 1/2.', {0:'The occupied state has nonzero weight.',1:'There are two equal weights, not four.',3:'The empty state also has nonzero weight.'})
+        choice(S`For one fermionic mode with $\mu=\epsilon$ and $T>0$, the mean occupancy is:`, ['$0$', '$1/4$', '$1/2$', '$1$'], 2, 'Compare the weights of the empty and occupied states.', 'Both weights are 1, so the occupied probability is $1/2$.', {0:'The occupied state has nonzero weight.',1:'There are two equal weights, not four.',3:'The empty state also has nonzero weight.'})
       ],
-      freeResponse: [number('A fermionic mode has μ = ε at positive temperature. Enter its mean occupation.', 0.5, 'The empty and occupied states have equal weights.', 'Both weights are 1, giving a probability and mean occupation of 1/2.')]
+      freeResponse: [number('A fermionic mode has μ = ε at positive temperature. Enter its mean occupation.', 0.5, 'The empty and occupied states have equal weights.', 'Both weights are 1, giving a probability and mean occupation of $1/2$.')]
     },
     {
       id: 'phase-transitions', title: 'Phase Transitions, Symmetry, and Limits',
@@ -223,7 +223,7 @@
         choice('What distinguishes a sharp equilibrium phase transition from a steep finite-system crossover in this discussion?', ['A nonanalyticity in an appropriate thermodynamic limit', 'Any graph with a nonzero slope', 'A finite number of states alone', 'The use of a logarithm'], 0, 'Examine the limiting behavior of the free energy.', 'The thermodynamic limit can produce a nonanalytic free energy; a finite system can remain smooth.', {1:'A smooth curve can have a nonzero slope.',2:'A finite number of states does not itself establish a nonanalyticity.',3:'Taking a logarithm does not itself establish a phase transition.'}),
         choice('Why does the average magnetization vanish for a finite, exactly spin-reversal-symmetric model at zero field?', ['Configurations of opposite magnetization have equal weight', 'Each individual spin must be zero', 'Temperature is always zero', 'The free energy is undefined'], 0, 'Pair a configuration with its global spin reversal.', 'Equal-weight opposite magnetizations cancel in the ensemble average.', {1:'Each spin may be nonzero even when its average is zero.',2:'The cancellation follows from symmetry, not a zero-temperature assumption.',3:'The finite-system free energy is well defined.'})
       ],
-      freeResponse: [number('In the mean-field convention Tc = J/kB, let J/kB = 2 K. Enter Tc in kelvin.', 2, 'Use the given ratio directly.', 'Tc = J/kB = 2 K.')]
+      freeResponse: [number('In the mean-field convention $T_c = J/k_B$, let $J/k_B = 2$ K. Enter $T_c$ in kelvin.', 2, 'Use the given ratio directly.', '$T_c = J/k_B = 2$ K.')]
     }
   );
 })();

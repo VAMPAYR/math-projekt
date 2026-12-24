@@ -1118,7 +1118,7 @@
       ]
     },
     cliffhanger: {
-      question: 'When the integrand is e^{st} F(s) along a vertical line in the complex s-plane, how do the poles of F(s) govern whether a physical system decays or blows up in time?',
+      question: 'When the integrand is $e^{st} F(s)$ along a vertical line in the complex s-plane, how do the poles of F(s) govern whether a physical system decays or blows up in time?',
       targetModuleId: 'landau-math-methods',
       targetTopicId: 'laplace-response',
       label: 'Open Laplace Response'

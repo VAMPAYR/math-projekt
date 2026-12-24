@@ -410,7 +410,7 @@
             1: S`Each derivative of $e^{2x}$ brings a factor $2$. Two give $4$.`
           }
         },
-        hint: 'Check for 0/0 before each step.',
+        hint: 'Check for $0/0$ before each step.',
         reveal: S`First step: $(2e^{2x} - 2)/(2x)$, still $0/0$. Second: $4e^{2x}/2 \to 2$.`
       },
       {
@@ -430,9 +430,9 @@
         answer: {
           kind: 'choice',
           options: [
-            { text: 'f/g tends to 1', correct: true, feedback: S`$f/g = 1 + \sin x / x$, and the second term vanishes.` },
-            { text: 'f/g oscillates forever', feedback: S`The derivatives give $1 + \cos x$, which oscillates. The quotient itself does not: $\sin x / x \to 0$.` },
-            { text: 'f/g goes to infinity', feedback: S`$x + \sin x$ is at most $x + 1$, so the ratio stays near $1$.` }
+            { text: '$f/g$ tends to 1', correct: true, feedback: S`$f/g = 1 + \sin x / x$, and the second term vanishes.` },
+            { text: '$f/g$ oscillates forever', feedback: S`The derivatives give $1 + \cos x$, which oscillates. The quotient itself does not: $\sin x / x \to 0$.` },
+            { text: '$f/g$ goes to infinity', feedback: S`$x + \sin x$ is at most $x + 1$, so the ratio stays near $1$.` }
           ]
         },
         reveal: S`The rule speaks only when $f'/g'$ has a limit, finite or infinite. Here $1 + \cos x$ has none, so the rule is silent and algebra finds the answer.`,

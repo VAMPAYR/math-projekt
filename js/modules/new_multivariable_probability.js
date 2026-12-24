@@ -198,7 +198,7 @@
     exercises: [
       mc('easy', S`Along which path does $\frac{x^2-y^2}{x^2+y^2}$ approach $-1$ at the origin?`, [S`$y=0$`, S`$y=x$`, S`$x=0$`, S`$y=-x$`], 2, 'Set one variable to zero and simplify.', S`On $x=0$ the quotient is $\frac{-y^2}{y^2}=-1$.`, ['On the x-axis the quotient equals 1.', 'On y = x the numerator vanishes, giving 0.', 'On y = -x the squares are equal, giving 0.']),
       mc('easy', 'Every line through a point gives the same limit value. What follows?', ['The limit exists and equals that value', 'Only that any existing limit must equal that value', 'The function is continuous there', 'The function is differentiable there'], 1, 'Think about the parabola puzzle.', 'Lines give a candidate. Curves may still give other values.', ['Curved paths are untested, so existence does not follow.', 'Continuity needs the limit to exist, which lines alone cannot show.', 'Differentiability is stronger than continuity and is not implied either.']),
-      mc('medium', S`Both partials of $f$ exist at $(a,b)$. Which statement must be true?`, [S`$f$ is continuous at $(a,b)$`, S`$f$ has a tangent plane at $(a,b)$`, S`$x \mapsto f(x,b)$ is continuous at $x=a$`, S`All directional derivatives exist at $(a,b)$`], 2, 'A partial is a one-variable derivative.', 'A differentiable one-variable slice is continuous. Nothing is claimed away from that line.', ['The function xy/(x^2+y^2), given the value 0 at the origin, has both partials there and is discontinuous.', 'A tangent plane requires differentiability, which partials do not give.', 'Partials control only the two axis directions.']),
+      mc('medium', S`Both partials of $f$ exist at $(a,b)$. Which statement must be true?`, [S`$f$ is continuous at $(a,b)$`, S`$f$ has a tangent plane at $(a,b)$`, S`$x \mapsto f(x,b)$ is continuous at $x=a$`, S`All directional derivatives exist at $(a,b)$`], 2, 'A partial is a one-variable derivative.', 'A differentiable one-variable slice is continuous. Nothing is claimed away from that line.', ['The function $xy/(x^2+y^2)$, given the value 0 at the origin, has both partials there and is discontinuous.', 'A tangent plane requires differentiability, which partials do not give.', 'Partials control only the two axis directions.']),
       mc('medium', S`A student writes: in polar form $\frac{xy^2}{x^2+y^4}=\frac{r\cos\theta\sin^2\theta}{\cos^2\theta+r^2\sin^4\theta}\to 0$ for each $\theta$, so the limit is $0$. What is the error?`, ['The polar substitution is algebraically wrong', 'The convergence is checked for fixed angle only, so curved paths are missed', 'Polar coordinates cannot be used at the origin', 'The limit is actually infinite'], 1, 'Ask whether one bound works for all angles at once.', S`Along $x=y^2$ the angle changes as $r\to0$ and the value stays $\frac12$.`, ['The algebra is correct.', 'Polar coordinates are fine when the bound is uniform in the angle.', 'The values stay bounded by one half in size.']),
       mc('hard', 'Which hypothesis guarantees differentiability at a point?', ['Both partials exist at the point', 'The function is continuous and both partials exist', 'Both partials exist near the point and are continuous at it', 'Every directional derivative exists at the point'], 2, 'Only one option controls the slopes nearby.', 'Continuous partials keep the tangent plane error small in every direction.', ['Existence at one point says nothing about the neighborhood.', 'The square root of |xy| satisfies this and is not differentiable.', 'Directional derivatives can all exist while no single plane matches them.']),
       mc('hard', S`A contour map near a point $P$ shows level curves labeled $0$, $1$, and $2$ that all run into $P$. What can you conclude?`, [S`$f$ has no limit at $P$`, S`$f$ is differentiable at $P$`, S`The limit at $P$ equals $1$`, S`The gradient at $P$ is zero`], 0, 'Each level curve is a path into P.', 'Three paths carry three different constant values.', ['A differentiable function is continuous, which these paths rule out.', 'Averaging the labels has no meaning for a limit.', 'Partial derivatives can exist even at a discontinuity. The three labels say nothing about their values.'])
@@ -214,7 +214,7 @@
       fr('hard', S`Find the value along $x=y^2$ of $\frac{2xy^2}{x^2+y^4}$ as $(x,y)\to(0,0)$.`, 1, 1e-9, () => { const y = 1e-3, x = y * y; return 2 * x * y * y / (x * x + y ** 4); }, S`The quotient is $\frac{2y^4}{2y^4}=1$, although every line gives $0$.`, 'Replace x by y squared.'),
       fr('hard', S`The function $f=\frac{x^2y}{x^2+y^2}$ with $f(0,0)=0$. Compute the directional derivative at the origin along the unit vector $\left(\frac{1}{\sqrt2},\frac{1}{\sqrt2}\right)$. Give 3 decimals.`, 0.354, 0.001, () => { const f = (x, y) => x * x * y / (x * x + y * y), u = 1 / Math.SQRT2, t = 1e-5; return f(t * u, t * u) / t; }, S`$f(tu_1,tu_2)=t\,u_1^2u_2$, so the derivative is $u_1^2u_2=\frac{1}{2\sqrt2}\approx 0.354$. Both partials are $0$, so $\nabla f\cdot\mathbf u=0$ disagrees. The function is not differentiable.`, 'Use the limit definition, not the gradient formula.'),
       fr('hard', 'What value must be assigned at the origin to make $\\frac{1-\\cos\\sqrt{x^2+y^2}}{x^2+y^2}$ continuous?', 0.5, 1e-4, () => { const r = 1e-3; return (1 - Math.cos(r)) / (r * r); }, S`With $r=\sqrt{x^2+y^2}$ the quotient is $\frac{1-\cos r}{r^2}\to\frac12$.`, 'Reduce to a one-variable limit in r.'),
-      fr('medium', S`Use the tangent plane of $f=\sqrt{x^2+y^2}$ at $(3,4)$ to estimate $f(3.02,3.99)$.`, 5.004, 1e-6, () => { const f = (x, y) => Math.hypot(x, y); return f(3, 4) + diff(x => f(x, 4), 3) * 0.02 + diff(y => f(3, y), 4) * -0.01; }, S`$L=5+0.6(0.02)+0.8(-0.01)=5.004$. Away from the origin the partials are continuous, so the estimate is justified.`, 'The slopes are 3/5 and 4/5.'),
+      fr('medium', S`Use the tangent plane of $f=\sqrt{x^2+y^2}$ at $(3,4)$ to estimate $f(3.02,3.99)$.`, 5.004, 1e-6, () => { const f = (x, y) => Math.hypot(x, y); return f(3, 4) + diff(x => f(x, 4), 3) * 0.02 + diff(y => f(3, y), 4) * -0.01; }, S`$L=5+0.6(0.02)+0.8(-0.01)=5.004$. Away from the origin the partials are continuous, so the estimate is justified.`, 'The slopes are $3/5$ and $4/5$.'),
       fr('hard', S`Which exponent makes the two terms of the denominator in $\frac{x^3y}{x^6+y^2}$ balance along $y=x^k$? Enter $k$.`, 3, 0, () => [1, 2, 3, 4].find(k => { const g = x => x ** 3 * x ** k / (x ** 6 + (x ** k) ** 2); return Math.abs(g(1e-2) - 0.5) < 1e-9; }), S`$x^6$ and $y^2=x^{2k}$ match when $k=3$. On $y=x^3$ the value is $\frac12$, while on $y=0$ it is $0$.`, 'Set the powers of x equal.')
     ],
     multiPart: [
@@ -232,7 +232,7 @@
       ], completionMessage: 'The error is the squared distance, which is the clearest picture of a tangent plane.' }
     ],
     strategySelect: [
-      ss('medium', S`You suspect that $\frac{x^2 y}{x^4+y^2}$ has no limit at the origin.`, ['Test lines only', S`Compare $y=0$ with $y=x^2$`, 'Differentiate numerator and denominator', 'Substitute the origin'], 1, 'The parabola balances the denominator terms and gives a different value.', ['Every line gives 0, so lines cannot settle it.', 'No L Hopital rule of this form exists for two variables.', 'Substitution gives 0/0, which decides nothing.']),
+      ss('medium', S`You suspect that $\frac{x^2 y}{x^4+y^2}$ has no limit at the origin.`, ['Test lines only', S`Compare $y=0$ with $y=x^2$`, 'Differentiate numerator and denominator', 'Substitute the origin'], 1, 'The parabola balances the denominator terms and gives a different value.', ['Every line gives 0, so lines cannot settle it.', 'No L Hopital rule of this form exists for two variables.', 'Substitution gives $0/0$, which decides nothing.']),
       ss('medium', S`You want to prove $\frac{y^4}{x^2+y^2}\to 0$.`, ['Check several paths', 'Show both partials exist', S`Bound it by $y^2$`, 'Plug in small numbers'], 2, S`Since $\frac{y^2}{x^2+y^2}\le1$, the size is at most $y^2 \to 0$.`, ['Finitely many paths cannot prove a limit.', 'Partials do not control the limit.', 'Numerical samples are evidence, not proof.']),
       ss('hard', S`A function has continuous partial derivative formulas away from the origin, and you ask whether it is differentiable at $(1,1)$.`, ['Use the definition with a limit', 'Invoke the continuous-partials condition on a disk around (1,1)', 'Compare paths into (1,1)', 'Use polar coordinates'], 1, 'A small disk around (1,1) avoids the origin, so the sufficient condition applies at once.', ['The definition works but is far more work than needed.', 'Paths can only disprove limits.', 'Polar coordinates centered at the origin do not help here.'])
     ],
@@ -357,7 +357,7 @@
       fr('medium', S`Find the maximum of $f=xy$ on $x^2+4y^2=8$.`, 2, 1e-6, () => maxOn(t => Math.sqrt(8) * Math.cos(t) * Math.sqrt(2) * Math.sin(t), 0, 2 * Math.PI), S`$y=2\lambda x$ and $x=8\lambda y$ give $x^2=4y^2=4$, so $xy=2$.`, 'Multiply the first equation by x and the second by y.'),
       fr('medium', S`A rectangle has one side along a river and uses $100$ m of fence for the other three sides. What is the largest area in square meters?`, 1250, 1e-4, () => maxOn(x => x * (100 - 2 * x), 0, 50), 'With two sides x and one side 100 - 2x the best is x = 25.', 'Model: area = x(100 - 2x) on [0, 50].'),
       fr('medium', S`Find the minimum of $f=x^2+y^2-4y$ on the disk $x^2+y^2\le 9$.`, -4, 1e-4, () => { const f = (x, y) => x * x + y * y - 4 * y; return -maxOn(y => -f(0, y), -3, 3); }, 'The interior critical point (0,2) lies in the disk with value -4.', 'Solve grad f = 0 first.'),
-      fr('medium', S`Find the maximum of $f=x^2+y^2-4y$ on $x^2+y^2\le 9$.`, 21, 1e-4, () => maxOn(t => 9 - 12 * Math.sin(t), 0, 2 * Math.PI), 'On the circle f = 9 - 4y, largest at y = -3.', 'On the boundary replace x^2 + y^2 by 9.'),
+      fr('medium', S`Find the maximum of $f=x^2+y^2-4y$ on $x^2+y^2\le 9$.`, 21, 1e-4, () => maxOn(t => 9 - 12 * Math.sin(t), 0, 2 * Math.PI), 'On the circle f = 9 - 4y, largest at y = -3.', 'On the boundary replace $x^2 + y^2$ by 9.'),
       fr('medium', S`Maximize $f=xy$ on the triangle with $x\ge0$, $y\ge0$, $x+2y\le 8$.`, 8, 1e-4, () => maxOn(y => (8 - 2 * y) * y, 0, 4), 'The slanted edge gives (8 - 2y)y, largest at y = 2.', 'The only critical point of xy is (0,0), so look along the edges.'),
       fr('hard', S`A closed cylinder holds $V=54\pi$ cubic centimeters. Find the radius in cm that minimizes its surface area.`, 3, 1e-4, () => solve(r => diff(x => 2 * Math.PI * x * x + 2 * 54 * Math.PI / x, r), 1, 8), S`$S=2\pi r^2+108\pi/r$, so $S'=0$ gives $r^3=27$. The height is $6$, equal to the diameter.`, 'Eliminate the height with the volume.'),
       fr('hard', S`For $f=x+y$ on $x^2+y^2=c$ with $c > 0$, find $dM/dc$ at $c=2$, where $M$ is the maximum.`, 0.5, 1e-6, () => diff(c => maxOn(t => Math.sqrt(c) * (Math.cos(t) + Math.sin(t)), 0, 2 * Math.PI, 20000), 2, 1e-3), S`$M=\sqrt{2c}$, so $M'=1/\sqrt{2c}=0.5$. This equals $\lambda=1/(2x)$ at $x=1$.`, 'Find M(c) first.'),
@@ -374,7 +374,7 @@
       ], completionMessage: 'The saddle inside never wins; both extrema sit on the boundary.' },
       { difficulty: 'medium', question: S`Maximize $f=xy$ subject to $x+y=c$.`, parts: [
         part('Maximum value when c = 12:', 36, 1e-6, () => maxOn(x => x * (12 - x), 0, 12), 'x = y = 6.'),
-        part('Multiplier when c = 12:', 6, 1e-9, () => 12 / 2, 'λ = y = c/2.'),
+        part('Multiplier when c = 12:', 6, 1e-9, () => 12 / 2, '$\\lambda = y = c/2$.'),
         part('Estimate the maximum at c = 12.1 with the multiplier:', 36.6, 1e-9, () => 36 + 6 * 0.1, 'M(c + h) ≈ M(c) + λh.'),
         part('Check: exact maximum at c = 12.1:', 36.6025, 1e-6, () => (12.1 / 2) ** 2, 'The error 0.0025 is the square of half the step.')
       ], completionMessage: 'The multiplier predicts the change to first order.' }
@@ -481,8 +481,8 @@
         given(S`The routes give $z_s=z_x x_s+z_y y_s=y(1)+x(1)$.`),
         blank('Value of x:', 4, '3 + 1 = 4.', 'x = s + t.'),
         blank('Value of y:', 2, '3 - 1 = 2.', 'y = s - t.'),
-        blank('Value of z_s:', 6, '2 + 4 = 6.', 'Add y and x.')
-      ], 'Check: z = s squared minus t squared, so z_s = 2s = 6.')
+        blank('Value of $z_s$:', 6, '2 + 4 = 6.', 'Add y and x.')
+      ], 'Check: $z = s^2 - t^2$, so $z_s = 2s = 6$.')
     ],
     stepBuilder: [builder('medium', S`Find $dy/dx$ for $y^2+xy=6$ at $(1,2)$.`, [
       S`Set $F=y^2+xy-6$ and confirm $F(1,2)=0$.`,
@@ -494,9 +494,9 @@
       mc('easy', S`For $w=f(x,y,z)$ with $x,y,z$ all functions of $t$, how many terms does $dw/dt$ have?`, ['1', '2', '3', '6'], 2, 'Count routes.', 'One route through each of x, y, z.', ['One term would ignore two dependencies.', 'There are three intermediate variables.', 'Six would count edges, not routes.']),
       mc('easy', S`At a point, $\nabla f=\langle3,4\rangle$. The greatest directional derivative is`, ['3', '4', '5', '7'], 2, 'Use the length of the gradient.', S`$|\nabla f|=5$.`, ['That is the rate along x only.', 'That is the rate along y only.', 'Adding components is not a length.']),
       mc('medium', S`A student computes $D_{\mathbf u}f$ with $\mathbf u=\langle1,1\rangle$ and gets $14$. What is the correct value?`, [S`$14$`, S`$7$`, S`$14/\sqrt2$`, S`$14\sqrt2$`], 2, 'What is the length of u?', S`Divide by $|\mathbf u|=\sqrt2$.`, ['The vector was not normalized.', 'Halving divides by the sum of components, not the length.', 'Multiplying goes the wrong way.']),
-      mc('medium', S`For $F(x,y)=x^2+y^2-25=0$, at which point does the theorem fail to give $y$ as a function of $x$?`, [S`$(3,4)$`, S`$(5,0)$`, S`$(0,5)$`, S`$(-3,-4)$`], 1, S`Find where $F_y=0$.`, S`$F_y=2y=0$ at $(5,0)$, where the circle is vertical and has two y values for nearby x.`, ['F_y = 8 there.', 'F_y = 10 there.', 'F_y = -8 there.']),
+      mc('medium', S`For $F(x,y)=x^2+y^2-25=0$, at which point does the theorem fail to give $y$ as a function of $x$?`, [S`$(3,4)$`, S`$(5,0)$`, S`$(0,5)$`, S`$(-3,-4)$`], 1, S`Find where $F_y=0$.`, S`$F_y=2y=0$ at $(5,0)$, where the circle is vertical and has two y values for nearby x.`, ['$F_y = 8$ there.', '$F_y = 10$ there.', '$F_y = -8$ there.']),
       mc('hard', S`$z=f(x,y)$ with $x=r\cos\theta$, $y=r\sin\theta$. Which is $\partial z/\partial\theta$?`, [S`$f_x\cos\theta+f_y\sin\theta$`, S`$-f_x r\sin\theta+f_y r\cos\theta$`, S`$f_x r\sin\theta+f_y r\cos\theta$`, S`$-f_x\sin\theta+f_y\cos\theta$`], 1, S`Differentiate $x$ and $y$ with respect to $\theta$.`, S`$x_\theta=-r\sin\theta$ and $y_\theta=r\cos\theta$.`, ['That is the derivative with respect to r.', 'The derivative of cosine is negative sine.', 'The factor r is missing.']),
-      mc('hard', S`Both partials of $f$ exist at the origin, $\nabla f(0,0)=\mathbf 0$, and $f(t,t)=t/2$. What does this show?`, [S`The chain rule gives $1/2$`, S`$f$ is not differentiable at the origin`, S`$f$ has a maximum there`, S`The path is not differentiable`], 1, 'Compare the formula with the true derivative.', S`The formula predicts $0$, the true rate is $\frac12$, so a hypothesis failed: differentiability.`, ['The formula gives 0, not 1/2.', 'The function takes both signs along the diagonal.', 'The path (t, t) is smooth.'])
+      mc('hard', S`Both partials of $f$ exist at the origin, $\nabla f(0,0)=\mathbf 0$, and $f(t,t)=t/2$. What does this show?`, [S`The chain rule gives $1/2$`, S`$f$ is not differentiable at the origin`, S`$f$ has a maximum there`, S`The path is not differentiable`], 1, 'Compare the formula with the true derivative.', S`The formula predicts $0$, the true rate is $\frac12$, so a hypothesis failed: differentiability.`, ['The formula gives 0, not $1/2$.', 'The function takes both signs along the diagonal.', 'The path (t, t) is smooth.'])
     ],
     freeResponse: [
       fr('easy', S`$z=x^2+y^2$, $x=3t$, $y=4t$. Find $dz/dt$ at $t=1$.`, 50, 1e-4, () => diff(t => (3 * t) ** 2 + (4 * t) ** 2, 1), 'z = 25 t squared, so the rate is 50.', 'Use two routes.'),
@@ -514,21 +514,21 @@
     ],
     multiPart: [
       { difficulty: 'hard', question: S`A drone flies over a hill of height $h=100-x^2-2y^2$ with $x=1+2t$, $y=2-t$. Units are meters and seconds.`, parts: [
-        part(S`Find $h_x$ at $t=0$.`, -2, 1e-4, () => diff(x => 100 - x * x - 8, 1), 'h_x = -2x.'),
-        part(S`Find $h_y$ at $t=0$.`, -8, 1e-4, () => diff(y => 100 - 1 - 2 * y * y, 2), 'h_y = -4y.'),
+        part(S`Find $h_x$ at $t=0$.`, -2, 1e-4, () => diff(x => 100 - x * x - 8, 1), '$h_x = -2x$.'),
+        part(S`Find $h_y$ at $t=0$.`, -8, 1e-4, () => diff(y => 100 - 1 - 2 * y * y, 2), '$h_y = -4y$.'),
         part(S`Find $dh/dt$ for the ground under the drone at $t=0$.`, 4, 1e-4, () => diff(t => 100 - (1 + 2 * t) ** 2 - 2 * (2 - t) ** 2, 0), '(-2)(2) + (-8)(-1) = 4.'),
-        part('Check: find the slope of the ground per meter traveled horizontally, to 2 decimals.', 1.79, 0.01, () => 4 / Math.hypot(2, -1), 'Divide by the speed √5. This is the directional derivative.')
+        part('Check: find the slope of the ground per meter traveled horizontally, to 2 decimals.', 1.79, 0.01, () => 4 / Math.hypot(2, -1), 'Divide by the speed $\\sqrt{5}$. This is the directional derivative.')
       ], completionMessage: 'A time rate equals the directional derivative times the speed.' },
       { difficulty: 'medium', question: S`Work on the circle $x^2+y^2=100$ at $(6,8)$.`, parts: [
         part(S`Find $dy/dx$.`, -0.75, 1e-4, () => diff(x => Math.sqrt(100 - x * x), 6), '-6/8.'),
-        part(S`A point on the circle has $x'=4$. Find $y'$.`, -3, 1e-4, () => -0.75 * 4, 'y′ = (dy/dx) x′.'),
+        part(S`A point on the circle has $x'=4$. Find $y'$.`, -3, 1e-4, () => -0.75 * 4, '$y^{\\prime} = (dy/dx)\\, x^{\\prime}$.'),
         part('Check: the dot product of position and velocity is', 0, 1e-9, () => 6 * 4 + 8 * -3, 'Motion on a circle is perpendicular to the radius.')
       ], completionMessage: 'Implicit slope, related rates, and geometry agree.' }
     ],
     strategySelect: [
       ss('medium', S`You need the slope of $\sin(xy)+y^5+x=1$ at a point on the curve.`, ['Solve for y first', S`Use $y'=-F_x/F_y$ after checking $F_y\ne0$`, 'Use polar coordinates', 'Differentiate only the x terms'], 1, 'No formula for y exists, and none is needed.', ['The equation does not solve for y in elementary terms.', 'Polar coordinates add nothing.', 'y depends on x, so its terms contribute.']),
       ss('medium', 'Temperature is known only through its gradient at one point. A probe passes through with known velocity.', [S`Dot the gradient with the velocity`, 'Dot the gradient with the unit direction only', 'Multiply gradient length by time', 'Integrate the gradient'], 0, 'The time rate is the gradient dotted with the velocity.', ['That gives the rate per unit distance, not per second.', 'Lengths ignore direction.', 'Integration is not needed for an instantaneous rate.']),
-      ss('hard', S`A function is $\frac{xy^2}{x^2+y^2}$ with value $0$ at the origin, and you want its rate along $(t,t)$ at $t=0$.`, ['Apply the chain rule with the partials', 'Substitute the path first, then differentiate', 'Use implicit differentiation', 'Set the rate to 0'], 1, 'The function is not differentiable at the origin, so compose first: g(t) = t/2.', ['The partials are 0 and give the wrong answer.', 'No implicit equation is present.', 'The actual rate is 1/2.'])
+      ss('hard', S`A function is $\frac{xy^2}{x^2+y^2}$ with value $0$ at the origin, and you want its rate along $(t,t)$ at $t=0$.`, ['Apply the chain rule with the partials', 'Substitute the path first, then differentiate', 'Use implicit differentiation', 'Set the rate to 0'], 1, 'The function is not differentiable at the origin, so compose first: $g(t) = t/2$.', ['The partials are 0 and give the wrong answer.', 'No implicit equation is present.', 'The actual rate is $1/2$.'])
     ],
     flashCards: [
       card('How do you read a dependency tree?', 'Multiply along each route and add the routes.'),
@@ -650,20 +650,20 @@
     freeResponse: [
       fr('easy', S`A flat roof makes a $60^\circ$ angle with the horizontal. Its shadow straight down covers $20$ m² of floor. Find the area of the roof in m².`, 40, 1e-4, () => double(() => Math.hypot(1, Math.tan(Math.PI / 3)), 0, 4, 0, 5, 10), S`$dS=\frac{dA}{\cos60^\circ}=2\,dA$, so the area is $40$ m².`, 'The shadow is smaller than the roof by the cosine of the tilt.'),
       fr('easy', S`Find the flux of $\mathbf F=\langle0,0,4\rangle$ upward through the disk $x^2+y^2\le 9$ in the plane $z=0$. Give 1 decimal.`, 113.1, 0.05, () => double((r) => 4 * r, 0, 3, 0, TAU, 40), S`$4\cdot 9\pi\approx113.1$.`, 'The normal is k.'),
-      fr('medium', S`Find the surface area of the cone $z=\sqrt{x^2+y^2}$ with $z\le 2$, to 2 decimals.`, 17.77, 0.01, () => double(r => Math.SQRT2 * r, 0, 2, 0, TAU, 40), S`$dS=\sqrt2\,dA$, so the area is $4\pi\sqrt2\approx17.77$.`, 'The slopes satisfy g_x² + g_y² = 1.'),
+      fr('medium', S`Find the surface area of the cone $z=\sqrt{x^2+y^2}$ with $z\le 2$, to 2 decimals.`, 17.77, 0.01, () => double(r => Math.SQRT2 * r, 0, 2, 0, TAU, 40), S`$dS=\sqrt2\,dA$, so the area is $4\pi\sqrt2\approx17.77$.`, 'The slopes satisfy $g_x^2 + g_y^2 = 1$.'),
       fr('medium', S`A thin hemisphere $x^2+y^2+z^2=4$, $z\ge0$, has surface density $z$ in kg/m². Find its mass in kg, to 2 decimals.`, 25.13, 0.01, () => double(p => 2 * Math.cos(p) * 4 * Math.sin(p), 0, Math.PI / 2, 0, TAU, 100), S`Mass $=\int_0^{2\pi}\int_0^{\pi/2}2\cos\phi\cdot4\sin\phi\,d\phi\,d\theta=8\pi\approx25.13$.`, 'Use spherical angles.'),
       fr('medium', S`Water flows with $\mathbf F=\langle3,0,0\rangle$ m/s. Find the volume per second through a $2$ m² flat net whose normal makes $60^\circ$ with the flow.`, 3, 1e-4, () => 3 * 2 * Math.cos(Math.PI / 3), S`$3\cdot2\cos60^\circ=3$ m³/s.`, 'Only the normal component crosses.'),
       fr('medium', S`Find the outward flux of $\mathbf F=\langle x,0,0\rangle$ through the side wall of $x^2+y^2=4$, $0\le z\le 5$. Give 2 decimals.`, 62.83, 0.01, () => double(t => 2 * Math.cos(t) * Math.cos(t) * 2, 0, TAU, 0, 5, 40), S`With $x=2\cos\theta$ and $\mathbf n=\langle\cos\theta,\sin\theta,0\rangle$, $\mathbf F\cdot\mathbf n=2\cos^2\theta$ and $dS=2\,d\theta\,dz$. The flux is $5\int_0^{2\pi}4\cos^2\theta\,d\theta=20\pi\approx62.83$.`, 'The normal is radial, and F · n changes around the wall.'),
       fr('medium', S`Outward flux of $\mathbf F=\langle0,0,z\rangle$ through the six faces of the cube $[0,2]^3$: find the total.`, 8, 1e-6, () => double(() => 2, 0, 2, 0, 2, 10) - double(() => 0, 0, 2, 0, 2, 10), 'Only the top contributes: 2 times area 4.', 'Check which faces have F · n nonzero.'),
       fr('hard', S`Find the upward flux of $\mathbf F=\langle x,y,z\rangle$ through $z=4-x^2-y^2$ with $z\ge0$. Give 1 decimal.`, 75.4, 0.05, () => double((r) => (2 * r * r + 4 - r * r) * r, 0, 2, 0, TAU, 100), S`$\mathbf F\cdot\langle2x,2y,1\rangle=r^2+4$. The integral is $2\pi\int_0^2(r^2+4)r\,dr=24\pi\approx75.4$.`, 'Substitute z first, then use polar coordinates.'),
       fr('hard', S`Find the area of the sphere of radius $3$ between the latitudes $z=0$ and $z=2$. Give 1 decimal.`, 37.7, 0.05, () => double(p => 9 * Math.sin(p), Math.acos(2 / 3), Math.PI / 2, 0, TAU, 100), S`$2\pi a\cdot\Delta z=2\pi\cdot3\cdot2=12\pi\approx37.7$.`, 'Use z = 3 cos φ.'),
-      fr('hard', S`A point source gives $\mathbf F=\mathbf r/|\mathbf r|^3$. Find the flux upward through the disk $x^2+y^2\le 1$ at height $z=1$. Give 2 decimals.`, 1.84, 0.01, () => double(r => r / (r * r + 1) ** 1.5, 0, 1, 0, TAU, 200), S`$2\pi\int_0^1\frac{r}{(r^2+1)^{3/2}}dr=2\pi\left(1-\frac1{\sqrt2}\right)\approx1.84$.`, 'On the disk F · k = 1/(r² + 1)^{3/2}.'),
+      fr('hard', S`A point source gives $\mathbf F=\mathbf r/|\mathbf r|^3$. Find the flux upward through the disk $x^2+y^2\le 1$ at height $z=1$. Give 2 decimals.`, 1.84, 0.01, () => double(r => r / (r * r + 1) ** 1.5, 0, 1, 0, TAU, 200), S`$2\pi\int_0^1\frac{r}{(r^2+1)^{3/2}}dr=2\pi\left(1-\frac1{\sqrt2}\right)\approx1.84$.`, 'On the disk $\\mathbf{F} \\cdot \\mathbf{k} = 1/(r^2 + 1)^{3/2}$.'),
       fr('medium', S`A surface is $\mathbf r(u,v)=\langle u, v, uv\rangle$. Find $|\mathbf r_u\times\mathbf r_v|$ at $(u,v)=(2,2)$.`, 3, 1e-9, () => { const a = [1, 0, 2], b = [0, 1, 2]; return Math.hypot(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]); }, S`$\mathbf r_u=\langle1,0,2\rangle$, $\mathbf r_v=\langle0,1,2\rangle$, cross $\langle-2,-2,1\rangle$, length $3$.`, 'Differentiate, then cross.'),
       fr('medium', S`A heat flux is $\mathbf q=\langle0,0,-200\rangle$ W/m². Find the power in watts flowing downward through a sloped roof that covers $12$ m² of floor.`, 2400, 1e-6, () => double(() => 200, 0, 4, 0, 3, 10), 'The slope does not matter: 200 times the shadow area.', 'Project onto the floor.')
     ],
     multiPart: [
       { difficulty: 'hard', question: S`Let $S$ be $z=x+y$ above $[0,1]^2$, oriented upward, and $\mathbf F=\langle x,y,z\rangle$.`, parts: [
-        part(S`Find $|\mathbf r_x\times\mathbf r_y|$, to 3 decimals.`, 1.732, 0.001, () => Math.hypot(1, 1, 1), '√3.'),
+        part(S`Find $|\mathbf r_x\times\mathbf r_y|$, to 3 decimals.`, 1.732, 0.001, () => Math.hypot(1, 1, 1), '$\\sqrt{3}$.'),
         part('Find the area of S, to 3 decimals.', 1.732, 0.001, () => double(() => Math.hypot(1, 1, 1), 0, 1, 0, 1, 10), 'Constant factor over a unit square.'),
         part(S`Find the flux of $\mathbf F$.`, 0, 1e-9, () => double((x, y) => -x - y + (x + y), 0, 1, 0, 1, 10), 'F · (−1, −1, 1) = −x − y + z = 0.'),
         part('Check: find F · n at the point (1, 1, 2).', 0, 1e-9, () => (-1 - 1 + 2) / Math.hypot(1, 1, 1), 'F lies in the plane through the origin, so nothing crosses it.')
@@ -672,7 +672,7 @@
         part('Flux through the top:', 12.57, 0.01, () => double(r => 4 * r, 0, 1, 0, TAU, 20), '4 times π.'),
         part('Flux through the bottom:', 0, 1e-9, () => 0 * Math.PI, 'z = 0 on the bottom.'),
         part('Flux through the side wall:', 0, 1e-9, () => double(t => Math.cos(t) * 0 + Math.sin(t) * 0, 0, TAU, 0, 2, 20), 'F is vertical and the normal is horizontal.'),
-        part('Check: total flux equals the volume integral of 2z. Compute that integral.', 12.57, 0.01, () => double((r, z) => 2 * z * r * TAU, 0, 1, 0, 2, 20), '2π · (1/2) · 4 = 4π.')
+        part('Check: total flux equals the volume integral of 2z. Compute that integral.', 12.57, 0.01, () => double((r, z) => 2 * z * r * TAU, 0, 1, 0, 2, 20), '$2\\pi \\cdot (1/2) \\cdot 4 = 4\\pi$.')
       ], completionMessage: 'The totals agree. The next topic explains why.' }
     ],
     strategySelect: [
@@ -783,7 +783,7 @@
       faded('medium', S`Find the outward flux of $\mathbf F=\langle 2x, 3y, -z\rangle$ through the sphere of radius $3$, as a multiple of $\pi$.`, [
         given('The field is smooth and the sphere is closed, so use the divergence theorem.'),
         blank('Divergence of F:', 4, '2 + 3 - 1 = 4.', 'Add the three partials.'),
-        blank('Volume of the ball as a multiple of π:', 36, '(4/3)(27) = 36.', 'Use (4/3)πr³.'),
+        blank('Volume of the ball as a multiple of π:', 36, '$(4/3)(27) = 36$.', 'Use $(4/3)\\pi r^{3}$.'),
         blank('Flux as a multiple of π:', 144, '4 times 36.', 'Multiply.')
       ], 'No surface parametrization was needed.')
     ],
@@ -794,7 +794,7 @@
       S`Area $=6\pi$.`
     ], 'A planimeter measures area this way.')],
     matching: matching('Match each integral to the theorem that converts it:', [
-      [S`Circulation around a plane curve`, 'Green: double integral of Q_x − P_y'],
+      [S`Circulation around a plane curve`, 'Green: double integral of $Q_x - P_y$'],
       [S`Circulation around a space curve`, 'Stokes: flux of the curl'],
       [S`Flux out of a closed surface`, 'Divergence: triple integral of the divergence'],
       [S`Integral of a gradient along a curve`, 'Fundamental theorem for line integrals']
@@ -810,7 +810,7 @@
     freeResponse: [
       fr('easy', S`A simple closed curve is traced counterclockwise. The circulation of $\langle -y,x\rangle$ around it is $14$. Find the area it encloses.`, 7, 1e-4, () => Math.PI * solve(r => circle((x, y) => [-y, x], r) - 14, 0.1, 5) ** 2, S`$Q_x-P_y=2$, so the circulation is twice the area. The area is $7$ whatever the shape.`, 'What does Green’s theorem say about this field?'),
       fr('easy', S`Find the outward flux of $\langle x,y,z\rangle$ through the surface of the cube $[0,2]^3$.`, 24, 1e-6, () => 2 * 4 + 2 * 4 + 2 * 4, 'Divergence 3 times volume 8.', 'Use the divergence theorem. Check with three faces.'),
-      fr('medium', S`Find $\oint (3y)\,dx+(7x)\,dy$ counterclockwise around a region of area $5$.`, 20, 1e-6, () => (7 - 3) * 5, 'The integrand Q_x − P_y is 4.', 'Compute Q_x − P_y.'),
+      fr('medium', S`Find $\oint (3y)\,dx+(7x)\,dy$ counterclockwise around a region of area $5$.`, 20, 1e-6, () => (7 - 3) * 5, 'The integrand $Q_x - P_y$ is 4.', 'Compute $Q_x - P_y$.'),
       fr('medium', S`Find the circulation of the vortex field $\left\langle\frac{-y}{x^2+y^2},\frac{x}{x^2+y^2}\right\rangle$ counterclockwise around the circle of radius $5$ centered at the origin, to 2 decimals.`, 6.28, 0.01, () => circle(vortex, 5), '2π for every radius.', 'The hole matters.'),
       fr('medium', S`Find the circulation of $\left\langle\frac{-y}{x^2+y^2},\frac{x}{x^2+y^2}\right\rangle$ around the circle of radius $1$ centered at $(3,0)$.`, 0, 1e-6, () => circle(vortex, 1, 3, 0), 'The disk avoids the origin, so Green’s theorem gives 0.', 'Is the singularity inside?'),
       fr('medium', S`Find the outward flux of $\langle x^3,y^3,z^3\rangle$ through the unit sphere, to 2 decimals.`, 7.54, 0.01, () => double((r, p) => 3 * r * r * r * r * Math.sin(p) * TAU, 0, 1, 0, Math.PI, 100), S`Divergence $3r^2$ gives $3\cdot\frac{4\pi}{5}=\frac{12\pi}{5}\approx7.54$.`, 'Integrate 3r² in spherical coordinates.'),
@@ -836,7 +836,7 @@
     ],
     strategySelect: [
       ss('medium', S`Flux of a field with $\nabla\cdot\mathbf F=5$ out of a complicated but closed smooth solid of known volume.`, ['Parametrize the surface', 'Multiply 5 by the volume', 'Use Stokes’ theorem', 'Use a line integral'], 1, 'The theorem converts the flux into a volume integral of a constant.', ['Needlessly hard.', 'Stokes concerns curl and a boundary curve.', 'A closed surface has no boundary curve.']),
-      ss('medium', S`Circulation of $\langle e^{x^2},\;x\,,\;0\rangle$ around the unit circle in $z=0$.`, ['Integrate directly', 'Use Stokes or Green with curl k', 'Use the divergence theorem', 'Claim zero because the field is smooth'], 1, 'The troublesome term has no curl, and Q_x − P_y = 1 gives π.', ['The exponential term resists direct integration.', 'Divergence applies to closed surfaces.', 'Smooth fields can have nonzero circulation.']),
+      ss('medium', S`Circulation of $\langle e^{x^2},\;x\,,\;0\rangle$ around the unit circle in $z=0$.`, ['Integrate directly', 'Use Stokes or Green with curl k', 'Use the divergence theorem', 'Claim zero because the field is smooth'], 1, 'The troublesome term has no curl, and $Q_x - P_y = 1$ gives $\\pi$.', ['The exponential term resists direct integration.', 'Divergence applies to closed surfaces.', 'Smooth fields can have nonzero circulation.']),
       ss('hard', 'Flux of a smooth field through an open cup whose rim is a circle in z = 0.', ['Apply the divergence theorem directly', 'Close it with a flat disk, apply the theorem, subtract the disk flux', 'Use Stokes with the field itself', 'Flux through open surfaces is zero'], 1, 'The disk is easy and closes the region.', ['The surface is not closed.', 'Stokes needs a curl, and F may not be one.', 'Open surfaces can carry flux.'])
     ],
     flashCards: [
@@ -943,7 +943,7 @@
       faded('medium', S`Waiting time is uniform on $[2,12]$ minutes. Find the 80th percentile.`, [
         given(S`$F(x)=\frac{x-2}{10}$ on the interval.`),
         blank('Set F(q) equal to what number?', 0.8, 'The 80th percentile has cumulative probability 0.8.', 'Convert the percent to a decimal.'),
-        blank('Value of q in minutes:', 10, 'q = 2 + 0.8 × 10.', 'Solve (q − 2)/10 = 0.8.')
+        blank('Value of q in minutes:', 10, 'q = 2 + 0.8 × 10.', 'Solve $(q - 2)/10 = 0.8$.')
       ], 'You ran the cumulative function backward.')
     ],
     stepBuilder: [builder('medium', S`Find the median of an exponential variable with rate $\lambda$.`, [
@@ -954,19 +954,19 @@
     ], 'A long right tail pulls the mean above the median.')],
     exercises: [
       mc('easy', 'For a continuous random variable, P(X = 4) equals', ['the density at 4', '0', 'F(4)', '1 − F(4)'], 1, 'A single point has no width.', 'Area over one point is zero.', ['A density is a rate, not a probability.', 'F(4) is the probability of at most 4.', 'That is the probability above 4.']),
-      mc('easy', 'A density takes the value 3 at some point. This is', ['impossible', 'allowed, because probability is area', 'allowed only for discrete variables', 'a sign the area exceeds 1'], 1, 'Think of uniform on [0, 1/3].', 'Height 3 over width 1/3 has area 1.', ['Heights are not probabilities.', 'Discrete variables have no density here.', 'A tall narrow density can have area 1.']),
+      mc('easy', 'A density takes the value 3 at some point. This is', ['impossible', 'allowed, because probability is area', 'allowed only for discrete variables', 'a sign the area exceeds 1'], 1, 'Think of uniform on $[0, 1/3]$.', 'Height 3 over width $1/3$ has area 1.', ['Heights are not probabilities.', 'Discrete variables have no density here.', 'A tall narrow density can have area 1.']),
       mc('medium', S`A part has lasted $5$ years. Its lifetime is exponential with mean $10$ years. The chance it lasts at least $3$ more years is`, [S`$e^{-0.8}$`, S`$e^{-0.3}$`, S`$e^{-0.5}$`, S`$1-e^{-0.3}$`], 1, 'Use memorylessness.', S`$P(X > 3)=e^{-3/10}$.`, ['That is the unconditional chance of lasting 8 years.', 'That is the chance of lasting the first 5 years.', 'That is the chance of failing within 3 more years.']),
       mc('medium', 'A cumulative distribution graph rises steeply near 20 and is flat from 30 to 40. What does the flat part say?', ['Values from 30 to 40 are very likely', 'There is almost no probability between 30 and 40', 'The density is constant and positive there', 'The median is in that range'], 1, 'The slope of F is the density.', 'No rise means no added probability.', ['Likely regions make F climb.', 'A positive constant density makes F rise in a straight line.', 'A flat stretch need not contain the median.']),
       mc('hard', S`A student models incomes with mean $50$ and SD $40$ (thousand USD) as normal. What is the clearest objection?`, ['The SD must be smaller than 10', 'The model gives sizable probability to negative incomes', 'A normal model has no percentiles', 'The mean of a normal must be 0'], 1, 'Compute the z-score of zero income.', S`$z=-1.25$, so about 11% of the model lies below zero.`, ['Any positive SD is allowed.', 'Every normal has percentiles.', 'Any mean is allowed.']),
       mc('hard', S`$X$ is standard normal. Which is largest?`, [S`$P(0 < X < 0.5)$`, S`$P(0.5 < X < 1)$`, S`$P(1 < X < 1.5)$`, S`$P(2 < X < 3)$`], 0, 'Equal widths, compare heights.', 'The density is highest near 0.', ['The density is lower there than between 0 and 0.5.', 'The density has already fallen well below its peak.', 'Twice the width still sits far out in the tail: about 0.02.'])
     ],
     freeResponse: [
-      fr('easy', S`$X$ is uniform on $[0,8]$. Find $P(2\le X\le 5)$.`, 0.375, 1e-9, () => simpson(() => 1 / 8, 2, 5, 10), '3/8.', 'Length over total length.'),
-      fr('easy', S`$X$ is uniform on $[4,10]$. Find the variance.`, 3, 1e-6, () => simpson(x => (x - 7) ** 2 / 6, 4, 10, 10), '36/12 = 3.', 'Use (b − a)²/12.'),
-      fr('medium', S`A density is $f(x)=c(4-x)$ on $[0,4]$. Find $c$.`, 0.125, 1e-9, () => 1 / simpson(x => 4 - x, 0, 4, 10), 'The triangle area is 8c, so c = 1/8.', 'Total area is 1.'),
-      fr('medium', S`For $f(x)=\frac{4-x}{8}$ on $[0,4]$, find $P(X > 2)$.`, 0.25, 1e-9, () => simpson(x => (4 - x) / 8, 2, 4, 10), 'The small triangle has base 2 and height 1/4.', 'Shade the area to the right of 2.'),
-      fr('medium', S`Waiting time is exponential with mean $4$ minutes. Find $P(X < 2)$ to 3 decimals.`, 0.393, 0.001, () => expCdf(2, 1 / 4), S`$1-e^{-0.5}\approx0.393$.`, 'The rate is 1/4 per minute.'),
-      fr('medium', S`Find the 90th percentile, to 2 decimals, of an exponential wait with rate $0.5$ per minute.`, 4.61, 0.01, () => solve(q => expCdf(q, 0.5) - 0.9, 0, 30), S`$q=\ln 10/0.5\approx4.61$ minutes.`, 'Set the survival probability to 0.1.'),
+      fr('easy', S`$X$ is uniform on $[0,8]$. Find $P(2\le X\le 5)$.`, 0.375, 1e-9, () => simpson(() => 1 / 8, 2, 5, 10), '$3/8$.', 'Length over total length.'),
+      fr('easy', S`$X$ is uniform on $[4,10]$. Find the variance.`, 3, 1e-6, () => simpson(x => (x - 7) ** 2 / 6, 4, 10, 10), '$36/12 = 3$.', 'Use (b − a)²/12.'),
+      fr('medium', S`A density is $f(x)=c(4-x)$ on $[0,4]$. Find $c$.`, 0.125, 1e-9, () => 1 / simpson(x => 4 - x, 0, 4, 10), 'The triangle area is 8c, so $c = 1/8$.', 'Total area is 1.'),
+      fr('medium', S`For $f(x)=\frac{4-x}{8}$ on $[0,4]$, find $P(X > 2)$.`, 0.25, 1e-9, () => simpson(x => (4 - x) / 8, 2, 4, 10), 'The small triangle has base 2 and height $1/4$.', 'Shade the area to the right of 2.'),
+      fr('medium', S`Waiting time is exponential with mean $4$ minutes. Find $P(X < 2)$ to 3 decimals.`, 0.393, 0.001, () => expCdf(2, 1 / 4), S`$1-e^{-0.5}\approx0.393$.`, 'The rate is $1/4$ per minute.'),
+      fr('medium', S`Find the 90th percentile, to 2 decimals, of an exponential wait with rate $0.5$ per minute.`, 4.61, 0.01, () => solve(q => expCdf(q, 0.5) - 0.9, 0, 30), S`$q=\frac{\ln 10}{0.5}\approx4.61$ minutes.`, 'Set the survival probability to 0.1.'),
       fr('medium', S`Scores are normal with mean $500$ and SD $100$. Find $P(X > 650)$ to 3 decimals.`, 0.067, 0.001, () => 1 - Phi(1.5), S`$z=1.5$, so $1-0.9332\approx0.067$.`, 'Standardize first.'),
       fr('medium', S`Fill volumes are normal with mean $355$ mL and SD $4$ mL. Find the volume, to 1 decimal, exceeded by only 5% of cans.`, 361.6, 0.05, () => 355 + 4 * zq(0.95), S`$355+1.645(4)\approx361.6$ mL.`, 'This is the 95th percentile.'),
       fr('hard', S`A normal variable has $P(X < 40)=0.1587$ and $P(X < 70)=0.9772$. Find the standard deviation, to the nearest whole number.`, 10, 0.5, () => (70 - 40) / (zq(0.9772) - zq(0.1587)), 'The z-values are −1 and 2, so 3σ = 30.', 'Convert both probabilities to z.'),
@@ -977,9 +977,9 @@
     multiPart: [
       { difficulty: 'hard', question: S`A lifetime has density $f(t)=\frac{3t^2}{8}$ for $0\le t\le 2$ years.`, parts: [
         part('Check the total area.', 1, 1e-9, () => simpson(t => 3 * t * t / 8, 0, 2, 100), 't³/8 at 2 equals 1.'),
-        part('Find F(1).', 0.125, 1e-9, () => simpson(t => 3 * t * t / 8, 0, 1, 100), '1/8.'),
-        part('Find the median, to 3 decimals.', 1.587, 0.001, () => solve(q => q ** 3 / 8 - 0.5, 0, 2), 'q = 4^(1/3).'),
-        part('Find the mean.', 1.5, 1e-9, () => simpson(t => t * 3 * t * t / 8, 0, 2, 100), '3·16/32 = 1.5.'),
+        part('Find F(1).', 0.125, 1e-9, () => simpson(t => 3 * t * t / 8, 0, 1, 100), '$1/8$.'),
+        part('Find the median, to 3 decimals.', 1.587, 0.001, () => solve(q => q ** 3 / 8 - 0.5, 0, 2), '$q = 4^{1/3}$.'),
+        part('Find the mean.', 1.5, 1e-9, () => simpson(t => t * 3 * t * t / 8, 0, 2, 100), '$3 \\cdot 16/32 = 1.5$.'),
         part('Check: the mean minus the median, to 3 decimals. A negative value matches a tail on the left.', -0.087, 0.001, () => 1.5 - Math.cbrt(4), 'The mean sits below the median.')
       ], completionMessage: 'A left tail pulls the mean below the median.' },
       { difficulty: 'medium', question: 'Parcel weights are normal with mean 2.0 kg and SD 0.3 kg.', parts: [
@@ -1101,7 +1101,7 @@
       faded('medium', S`Independent $X,Y$ have variances $4$ and $9$. Find the standard deviation of $X-Y$.`, [
         given(S`$\operatorname{Var}(X-Y)=\operatorname{Var}X+\operatorname{Var}Y$ because $(-1)^2=1$ and the covariance is $0$.`),
         blank('Variance of X − Y:', 13, '4 + 9.', 'Variances add even for a difference.'),
-        blank('Standard deviation, to 3 decimals:', 3.606, '√13.', 'Take the square root.', 0.001)
+        blank('Standard deviation, to 3 decimals:', 3.606, '$\\sqrt{13}$.', 'Take the square root.', 0.001)
       ], 'Spreads combine through variances, never by adding standard deviations.')
     ],
     stepBuilder: [builder('medium', S`Show that $\operatorname{Var}(X+Y)=\operatorname{Var}X+\operatorname{Var}Y+2\operatorname{Cov}(X,Y)$.`, [
@@ -1115,7 +1115,7 @@
       mc('easy', 'A marginal distribution is found by', ['dividing a row by its total', 'adding over the other variable', 'multiplying two marginals', 'subtracting the means'], 1, 'Think of the margin of a table.', 'Totals of rows or columns.', ['That gives a conditional distribution.', 'That gives the independence model.', 'That appears in covariance.']),
       mc('easy', 'Which always holds, dependent or not?', ['E[X + Y] = E[X] + E[Y]', 'Var(X + Y) = Var X + Var Y', 'E[XY] = E[X]E[Y]', 'SD(X + Y) = SD X + SD Y'], 0, 'One rule needs no assumption.', 'Expectation is linear whenever the means exist.', ['That needs zero covariance.', 'That needs zero covariance.', 'That holds only for perfect positive correlation.']),
       mc('medium', 'The joint support is a disk and the density is uniform on it. X and Y are', ['independent because the density is constant', 'dependent because the range of Y changes with X', 'independent because the covariance is 0', 'perfectly correlated'], 1, 'Near the edge of the disk, how large can Y be?', 'The support is not a rectangle.', ['A constant density is not enough.', 'Zero covariance does not imply independence.', 'The covariance is 0 by symmetry.']),
-      mc('medium', S`A student uses this table and writes $P(Y=1\mid X=1)=P(X=1,Y=1)=0.1$. ${jointHtml} The error is`, ['using the wrong cell', 'not dividing by P(X = 1)', 'not adding the columns', 'nothing'], 1, 'Conditioning rescales.', 'The answer is 0.1/0.6 = 1/6.', ['The cell is right.', 'Columns do not enter.', 'A conditional differs from a joint probability.']),
+      mc('medium', S`A student uses this table and writes $P(Y=1\mid X=1)=P(X=1,Y=1)=0.1$. ${jointHtml} The error is`, ['using the wrong cell', 'not dividing by P(X = 1)', 'not adding the columns', 'nothing'], 1, 'Conditioning rescales.', 'The answer is $0.1/0.6 = 1/6$.', ['The cell is right.', 'Columns do not enter.', 'A conditional differs from a joint probability.']),
       mc('hard', S`$X$ and $Y$ have correlation $0$. Which must be true?`, ['They are independent', 'Var(X + Y) = Var X + Var Y', 'E[X] = E[Y]', 'Y does not depend on X'], 1, 'Look at the cross term.', 'Zero correlation means zero covariance.', ['A square relationship can have zero correlation.', 'Means are unrelated to correlation.', 'Y may be a function of X, as X squared.']),
       mc('hard', 'Changing units of X from meters to centimeters changes', ['covariance and correlation', 'covariance but not correlation', 'correlation only', 'neither'], 1, 'Divide by standard deviations.', 'Covariance scales by 100 and so does the SD.', ['Correlation is unit free.', 'Covariance carries units.', 'Covariance has units of X times Y.'])
     ],
@@ -1125,7 +1125,7 @@
       fr('medium', S`Use this table to find $E[Y\mid X=1]$, to 3 decimals. ${jointHtml}`, 0.833, 0.001, () => sum(J[1].map((p, y) => y * p)) / sum(J[1]), S`$0\cdot\frac12+1\cdot\frac16+2\cdot\frac13=\frac56$.`, 'Rescale the row first.'),
       fr('medium', S`Use this table to find $P(X=1\mid Y=0)$. ${jointHtml}`, 0.75, 1e-9, () => J[1][0] / (J[0][0] + J[1][0]), '0.3/0.4.', 'Divide by the column total.'),
       fr('medium', S`Two fair dice give $X$ (first) and $S$ (sum). Find $\operatorname{Cov}(X,S)$, to 3 decimals.`, 2.917, 0.001, () => dice((a, b) => a * (a + b)) - dice(a => a) * dice((a, b) => a + b), S`$\operatorname{Cov}(X,X+Y)=\operatorname{Var}X=\frac{35}{12}$.`, 'Write S = X + Y.'),
-      fr('medium', S`Two fair dice. Find $E[\max]$, the mean of the larger face, to 3 decimals.`, 4.472, 0.001, () => dice((a, b) => Math.max(a, b)), S`$\frac{161}{36}\approx4.472$.`, 'P(max = k) = (2k − 1)/36.'),
+      fr('medium', S`Two fair dice. Find $E[\max]$, the mean of the larger face, to 3 decimals.`, 4.472, 0.001, () => dice((a, b) => Math.max(a, b)), S`$\frac{161}{36}\approx4.472$.`, '$P(\\max = k) = (2k - 1)/36$.'),
       fr('medium', S`$\operatorname{Var}X=16$, $\operatorname{Var}Y=25$, $\rho=0.5$. Find $\operatorname{Var}(X+Y)$.`, 61, 1e-9, () => 16 + 25 + 2 * 0.5 * 4 * 5, 'Covariance is 10, so 41 + 20.', 'Cov = ρ σx σy.'),
       fr('hard', S`Two assets each have SD $10$ and correlation $-0.6$. Find the SD of the half and half mix, to 2 decimals.`, 4.47, 0.01, () => Math.sqrt(0.25 * 100 + 0.25 * 100 + 2 * 0.25 * -0.6 * 100), S`Variance $50+50(-0.6)=20$.`, 'Include the cross term.'),
       fr('hard', S`Twenty-five independent readings each have SD $2$ mm. Find the SD of their average in mm.`, 0.4, 1e-9, () => Math.sqrt(sum(Array(25).fill(4)) / 25 ** 2), S`$2/\sqrt{25}=0.4$.`, 'Variances of independent terms add.'),
@@ -1138,11 +1138,11 @@
         part('Find P(Y = 1), to 3 decimals.', 0.667, 0.001, () => 2 / 3, 'Two of three values.'),
         part('Find Cov(X, Y).', 0, 1e-9, () => sum([-1, 0, 1].map(x => x ** 3 / 3)) - sum([-1, 0, 1].map(x => x / 3)) * sum([-1, 0, 1].map(x => x * x / 3)), 'E[X³] = 0 and E[X] = 0.'),
         part('Find P(X = 0, Y = 0), to 3 decimals.', 0.333, 0.001, () => 1 / 3, 'Y = 0 only when X = 0.'),
-        part('Check independence: compute P(X = 0)P(Y = 0), to 3 decimals.', 0.111, 0.001, () => (1 / 3) * (1 / 3), 'It differs from 1/3, so they are dependent.')
+        part('Check independence: compute P(X = 0)P(Y = 0), to 3 decimals.', 0.111, 0.001, () => (1 / 3) * (1 / 3), 'It differs from $1/3$, so they are dependent.')
       ], completionMessage: 'Zero covariance and complete dependence can coexist.' },
       { difficulty: 'medium', question: 'Weigh two packages: independent, means 3 kg and 5 kg, SDs 0.3 kg and 0.4 kg.', parts: [
         part('Mean total in kg:', 8, 1e-9, () => 3 + 5, 'Means add.'),
-        part('SD of the total in kg:', 0.5, 1e-9, () => Math.hypot(0.3, 0.4), '√(0.09 + 0.16).'),
+        part('SD of the total in kg:', 0.5, 1e-9, () => Math.hypot(0.3, 0.4), '$\\sqrt{0.09 + 0.16}$.'),
         part('Mean of the difference (second minus first) in kg:', 2, 1e-9, () => 5 - 3, 'Subtract means.'),
         part('Check: SD of that difference in kg.', 0.5, 1e-9, () => Math.hypot(0.3, -0.4), 'Same as the sum.')
       ], completionMessage: 'Sums and differences of independent quantities have the same spread.' }
@@ -1253,8 +1253,8 @@
     fadedExamples: [
       faded('medium', S`$n=25$, $\bar x=53$, $s=10$. Test $H_0:\mu=50$.`, [
         given(S`The statistic is $t=(\bar x-\mu_0)/(s/\sqrt n)$ with $24$ df.`),
-        blank('Standard error:', 2, '10/√25.', 'Divide s by the square root of n.'),
-        blank('t statistic:', 1.5, '3/2.', 'Difference over standard error.')
+        blank('Standard error:', 2, '$10/\\sqrt{25}$.', 'Divide s by the square root of n.'),
+        blank('t statistic:', 1.5, '$3/2$.', 'Difference over standard error.')
       ], 'A two-sided p-value near 0.15 is weak evidence against 50.')
     ],
     stepBuilder: [builder('medium', 'Choose a sample size so a 95% margin for a mean is at most 2 units when σ = 10.', [
@@ -1273,28 +1273,28 @@
     ],
     freeResponse: [
       fr('easy', S`The mean of $36$ independent timings has standard deviation $1.5$ s. Find the standard deviation $\sigma$ of one timing, in seconds.`, 9, 1e-6, () => solve(s => Math.sqrt(s * s / 36) - 1.5, 0, 50), S`$\sigma/\sqrt{36}=1.5$, so $\sigma=9$ s.`, S`Start from $\sigma/\sqrt n$ and solve for $\sigma$.`),
-      fr('easy', S`$n=16$, $\bar x=52$, $s=8$, $\mu_0=50$. Find $t$.`, 1, 1e-9, () => tstat(52, 50, 8, 16), '2/(8/4) = 1.', 'Difference over standard error.'),
+      fr('easy', S`$n=16$, $\bar x=52$, $s=8$, $\mu_0=50$. Find $t$.`, 1, 1e-9, () => tstat(52, 50, 8, 16), '$2/(8/4) = 1$.', 'Difference over standard error.'),
       fr('medium', S`A sample of $9$ has $\bar x=20$, $s=3$. With $t^*=2.306$, give the upper end of the 95% interval to 2 decimals.`, 22.31, 0.01, () => 20 + tq(0.975, 8) * 3 / Math.sqrt(9), '20 + 2.306(1).', 'Upper end is mean plus margin.'),
       fr('medium', S`Data $4, 6, 8, 10, 12$ (seconds). Find the standard error of the mean to 3 decimals.`, 1.414, 0.001, () => Math.sqrt(variance([4, 6, 8, 10, 12]) / 5), S`$s^2=10$, $SE=\sqrt{2}$.`, 'Find s with n − 1.'),
       fr('medium', S`Each person is measured before and after a program. Both sets of scores have standard deviation $10$, and their correlation is $0.8$. Find the standard deviation of the differences, to 2 decimals.`, 6.32, 0.01, () => Math.sqrt(10 ** 2 + 10 ** 2 - 2 * 0.8 * 10 * 10), S`$\operatorname{Var}(A-B)=100+100-2(0.8)(10)(10)=40$, and $\sqrt{40}\approx6.32$. Unpaired groups would give $\sqrt{200}\approx14.14$, which is why pairing helps.`, 'Use the variance of a difference, including the covariance term.'),
       fr('medium', S`Two groups: $s_1=6$, $n_1=36$; $s_2=8$, $n_2=64$. Find the standard error of the difference in means, to 3 decimals.`, 1.414, 0.001, () => Math.sqrt(36 / 36 + 64 / 64), S`$\sqrt{1+1}$.`, 'Add the variances of the two means.'),
-      fr('medium', S`Means $82$ and $78$, standard error $1.6$. Find the two-sample $t$ statistic.`, 2.5, 1e-9, () => (82 - 78) / 1.6, '4/1.6.', 'Difference over SE.'),
+      fr('medium', S`Means $82$ and $78$, standard error $1.6$. Find the two-sample $t$ statistic.`, 2.5, 1e-9, () => (82 - 78) / 1.6, '$4/1.6$.', 'Difference over SE.'),
       fr('hard', S`A test gives $t=2.0$ with $15$ degrees of freedom. Find the two-sided p-value to 3 decimals. (The area below $2.0$ for $t_{15}$ is $0.9680$.)`, 0.064, 0.001, () => pTwo(2, 15), '2(1 − 0.9680) = 0.064.', 'Double the upper tail.'),
       fr('hard', S`With known $\sigma$, a sample of $40$ gives a margin of error of $6$. What sample size gives a margin of $2$ at the same confidence level?`, 360, 1e-6, () => solve(n => 6 * Math.sqrt(40 / n) - 2, 40, 2000), S`The margin is proportional to $1/\sqrt n$. Dividing it by $3$ takes $3^2=9$ times the data: $360$.`, 'How does the margin depend on n?'),
-      fr('hard', S`A one-sided z test at $\alpha=0.05$ has $\sigma=10$, $n=25$, and the true mean is $5$ units above the null. Find the power to 3 decimals. Use $z^*=1.645$.`, 0.804, 0.001, () => zPower(5, 10, 25, 0.05), S`Reject when $z > 1.645$. Under the alternative $z$ is centered at $2.5$, so power $=\Phi(0.855)\approx0.804$.`, 'Shift the center of z by δ√n/σ.'),
+      fr('hard', S`A one-sided z test at $\alpha=0.05$ has $\sigma=10$, $n=25$, and the true mean is $5$ units above the null. Find the power to 3 decimals. Use $z^*=1.645$.`, 0.804, 0.001, () => zPower(5, 10, 25, 0.05), S`Reject when $z > 1.645$. Under the alternative $z$ is centered at $2.5$, so power $=\Phi(0.855)\approx0.804$.`, 'Shift the center of z by $\\delta\\sqrt{n}/\\sigma$.'),
       fr('hard', S`Welch degrees of freedom for $s_1=s_2=5$ and $n_1=n_2=10$.`, 18, 1e-6, () => welch(5, 10, 5, 10), 'Equal spreads and sizes give n1 + n2 − 2.', 'Use the Welch formula.'),
       fr('medium', S`A 90% interval for a mean is $(12.4,\,15.0)$. Find the margin of error.`, 1.3, 1e-9, () => (15 - 12.4) / 2, 'Half the width.', 'The estimate is the midpoint.')
     ],
     multiPart: [
       { difficulty: 'hard', question: S`Five volunteers type before and after practice. Differences (after minus before, words per minute): $4, 2, 6, 3, 5$.`, parts: [
-        part('Mean difference:', 4, 1e-9, () => mean([4, 2, 6, 3, 5]), '20/5.'),
-        part('Sample standard deviation of the differences, to 3 decimals:', 1.581, 0.001, () => Math.sqrt(variance([4, 2, 6, 3, 5])), '√2.5.'),
-        part('t statistic for mean difference 0, to 2 decimals:', 5.66, 0.01, () => tstat(4, 0, Math.sqrt(2.5), 5), '4/√0.5.'),
+        part('Mean difference:', 4, 1e-9, () => mean([4, 2, 6, 3, 5]), '$20/5$.'),
+        part('Sample standard deviation of the differences, to 3 decimals:', 1.581, 0.001, () => Math.sqrt(variance([4, 2, 6, 3, 5])), '$\\sqrt{2.5}$.'),
+        part('t statistic for mean difference 0, to 2 decimals:', 5.66, 0.01, () => tstat(4, 0, Math.sqrt(2.5), 5), '$4/\\sqrt{0.5}$.'),
         part('Lower end of the 95% interval, t* = 2.776, to 2 decimals:', 2.04, 0.01, () => 4 - tq(0.975, 4) * Math.sqrt(2.5 / 5), '4 − 2.776(0.707).'),
         part('Check: enter 1 if 0 lies outside the interval, else 0.', 1, 0, () => (4 - tq(0.975, 4) * Math.sqrt(0.5) > 0 ? 1 : 0), 'This agrees with a large t.')
       ], completionMessage: 'The interval and the test tell the same story.' },
       { difficulty: 'medium', question: S`A filler is set for $500$ mL. Sample: $n=36$, $\bar x=498.5$, $s=3$.`, parts: [
-        part('Standard error:', 0.5, 1e-9, () => 3 / 6, '3/√36.'),
+        part('Standard error:', 0.5, 1e-9, () => 3 / 6, '$3/\\sqrt{36}$.'),
         part('t statistic:', -3, 1e-9, () => tstat(498.5, 500, 3, 36), '−1.5/0.5.'),
         part('Two-sided p-value with 35 df, to 3 decimals:', 0.005, 0.001, () => pTwo(-3, 35), 'Small: the mean appears below 500.'),
         part('Check size: the shortfall as a percent of 500.', 0.3, 1e-9, () => 1.5 / 500 * 100, 'Statistically clear, practically small or not depends on the rules for the product.')
@@ -1410,14 +1410,14 @@
       faded('medium', S`A claim says colors are equally likely among 4 colors. 80 items give 26, 18, 22, 14.`, [
         given(S`Each expected count is $80/4=20$.`),
         blank('Sum of (O − E)²:', 80, '36 + 4 + 4 + 36.', 'Square each gap.'),
-        blank('Chi-square statistic:', 4, '80/20.', 'Divide by the expected count.'),
+        blank('Chi-square statistic:', 4, '$80/20$.', 'Divide by the expected count.'),
         blank('Degrees of freedom:', 3, '4 − 1.', 'Categories minus one.')
       ], 'With p near 0.26, these counts are consistent with equal shares.')
     ],
     stepBuilder: [builder('medium', 'In the morning 30 people choose tea and 20 choose coffee. In the evening 20 choose tea and 30 choose coffee. Test independence of time and drink.', [
       'Row and column totals are all 50 and n = 100.',
       'Each expected count is 25.',
-      'Each cell contributes 25/25 = 1.',
+      'Each cell contributes $25/25 = 1$.',
       'The statistic is 4 with df = 1.',
       'The p-value is about 0.046.'
     ], 'Check expected counts before reading the p-value.')],
@@ -1430,14 +1430,14 @@
       mc('hard', 'Every department admits women at a higher rate than men, yet overall men have the higher rate. This can happen when', ['the arithmetic is wrong', 'women apply more to departments with low admission rates', 'the departments are equal in size and difficulty', 'the samples are random'], 1, 'Think about where each group applies.', 'Different mixes reweight the rates.', ['No error is needed.', 'If all departments admitted at similar rates, the mix could not reverse the comparison.', 'Random sampling does not prevent it.'])
     ],
     freeResponse: [
-      fr('easy', S`Find the proportion of evening people who chose tea. ${prefHtml}`, 0.4, 1e-9, () => rate(prefTable[1][0], sum(prefTable[1])), '20/50.', 'Condition on the evening row.'),
-      fr('easy', S`A row total is $40$, a column total $30$, and $n=120$. Find the expected count.`, 10, 1e-9, () => expected([[0, 40], [30, 50]])[0][0], '40 × 30 / 120 = 10.', 'Multiply margins, divide by n.'),
-      fr('medium', S`A coin lands heads $60$ times in $100$. Find the chi-square statistic for fairness.`, 4, 1e-9, () => chiStat([60, 40], [50, 50]), '100/50 + 100/50.', 'Two cells.'),
+      fr('easy', S`Find the proportion of evening people who chose tea. ${prefHtml}`, 0.4, 1e-9, () => rate(prefTable[1][0], sum(prefTable[1])), '$20/50$.', 'Condition on the evening row.'),
+      fr('easy', S`A row total is $40$, a column total $30$, and $n=120$. Find the expected count.`, 10, 1e-9, () => expected([[0, 40], [30, 50]])[0][0], '$40 \\times 30 / 120 = 10$.', 'Multiply margins, divide by n.'),
+      fr('medium', S`A coin lands heads $60$ times in $100$. Find the chi-square statistic for fairness.`, 4, 1e-9, () => chiStat([60, 40], [50, 50]), '$100/50 + 100/50$.', 'Two cells.'),
       fr('medium', S`A genetics model predicts ratio $3:1$. You see $70$ and $30$. Find $\chi^2$ to 3 decimals.`, 1.333, 0.001, () => chiStat([70, 30], [75, 25]), S`$\frac{25}{75}+\frac{25}{25}=\frac43$.`, 'Expected counts are 75 and 25.'),
       fr('medium', S`Find the chi-square statistic for ${htmlTable(['', 'Yes', 'No'], [['New', 45, 15], ['Old', 30, 30]])}`, 8, 1e-9, () => tableStat([[45, 15], [30, 30]]), 'Expected 37.5 and 22.5 per row, giving 1.5 + 2.5 + 1.5 + 2.5.', 'Find expected counts first.'),
       fr('medium', S`Find the p-value, to 3 decimals, for $\chi^2=4$ with $1$ degree of freedom. It equals $P(|Z| > 2)$.`, 0.046, 0.001, () => chiTail(4, 1), '2(1 − 0.97725).', 'Use the normal connection.'),
       fr('medium', S`Three categories have claimed shares $0.5, 0.3, 0.2$ and $n=200$. Observed $90, 70, 40$. Find $\chi^2$ to 3 decimals.`, 2.667, 0.001, () => chiStat([90, 70, 40], [100, 60, 40]), '1 + 1.667 + 0.', 'Expected counts 100, 60, 40.'),
-      fr('hard', S`Find the overall recovery percent for Drug A. ${simpsonHtml}`, 70, 0.05, () => 100 * rate(45 + 130, 50 + 200), '175/250 = 70%.', 'Add the counts first. Averaging the two percentages gives a different number.'),
+      fr('hard', S`Find the overall recovery percent for Drug A. ${simpsonHtml}`, 70, 0.05, () => 100 * rate(45 + 130, 50 + 200), '$175/250 = 70\\%$.', 'Add the counts first. Averaging the two percentages gives a different number.'),
       fr('hard', S`Among severe cases, by how many percentage points is Drug A’s recovery rate higher than Drug B’s? ${simpsonHtml}`, 5, 0.05, () => 100 * (130 / 200 - 30 / 50), '65 − 60 = 5.', 'Compute each rate within the severe row.'),
       fr('hard', S`Suppose half of Drug A’s patients had been mild cases and half severe, with the recovery rates observed here. Find Drug A’s overall recovery percent, to 1 decimal. ${simpsonHtml}`, 77.5, 0.05, () => 100 * (0.5 * 45 / 50 + 0.5 * 130 / 200), 'The average of 90 and 65 is 77.5. The same mix gives Drug B 72.5, so A stays ahead.', 'Weight the two rates equally.'),
       fr('hard', S`A $2\times2$ table with margins all equal to $50$ has $\chi^2=9$. How far is each cell from its expected count?`, 7.5, 1e-9, () => solve(d => tableStat([[25 + d, 25 - d], [25 - d, 25 + d]]) - 9, 0, 24), S`$4d^2/25=9$ gives $d=7.5$.`, 'All cells differ by the same amount.'),
@@ -1445,15 +1445,15 @@
     ],
     multiPart: [
       { difficulty: 'hard', question: S`A study of $200$ users: ${htmlTable(['', 'Clicked', 'Did not'], [['Design 1', 30, 70], ['Design 2', 50, 50]])} Users were assigned at random.`, parts: [
-        part('Expected clicks for Design 1:', 40, 1e-9, () => expected([[30, 70], [50, 50]])[0][0], '100 × 80 / 200.'),
-        part('Chi-square statistic, to 3 decimals:', 8.333, 0.001, () => tableStat([[30, 70], [50, 50]]), '100/40 + 100/60 per row.'),
+        part('Expected clicks for Design 1:', 40, 1e-9, () => expected([[30, 70], [50, 50]])[0][0], '$100 \\times 80 / 200$.'),
+        part('Chi-square statistic, to 3 decimals:', 8.333, 0.001, () => tableStat([[30, 70], [50, 50]]), '$100/40 + 100/60$ per row.'),
         part('p-value with 1 df, to 3 decimals:', 0.004, 0.001, () => chiTail(tableStat([[30, 70], [50, 50]]), 1), 'Small.'),
         part('Difference in click proportions:', 0.2, 1e-9, () => 50 / 100 - 30 / 100, '0.5 − 0.3.'),
         part('Check: z statistic for two proportions, squared, to 3 decimals:', 8.333, 0.001, () => { const p = 0.4; const z = 0.2 / Math.sqrt(p * (1 - p) * (1 / 100 + 1 / 100)); return z * z; }, 'It equals chi-square.')
       ], completionMessage: 'Random assignment allows a causal reading for these users.' },
       { difficulty: 'medium', question: S`A die is rolled $120$ times with counts $15, 22, 18, 25, 16, 24$.`, parts: [
-        part('Expected count per face:', 20, 1e-9, () => 120 / 6, '120/6.'),
-        part('Chi-square statistic:', 4.5, 1e-9, () => chiStat([15, 22, 18, 25, 16, 24], Array(6).fill(20)), '90/20.'),
+        part('Expected count per face:', 20, 1e-9, () => 120 / 6, '$120/6$.'),
+        part('Chi-square statistic:', 4.5, 1e-9, () => chiStat([15, 22, 18, 25, 16, 24], Array(6).fill(20)), '$90/20$.'),
         part('Degrees of freedom:', 5, 0, () => [15, 22, 18, 25, 16, 24].length - 1, '6 − 1.'),
         part('p-value to 2 decimals:', 0.48, 0.01, () => chiTail(4.5, 5), 'Consistent with a fair die.')
       ], completionMessage: 'A large p-value leaves the fair model standing, without proving it.' }

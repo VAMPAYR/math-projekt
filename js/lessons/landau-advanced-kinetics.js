@@ -245,7 +245,7 @@
         steps: [
           { tex: S`\frac{dH}{dt} = \int C[f]\,\ln\frac{f}{f_*}\,d^3v`, why: S`The gas is uniform and unforced, and $\int C\,d^3v = 0$ removes the other term.` },
           { tex: S`\frac{dH}{dt} = \tfrac14\int B\,(X - Y)\ln\frac{Y}{X}`, why: S`Use the same swaps as for collision invariants, with $\psi = \ln(f/f_*)$.` },
-          { ask: 'What sign has (X − Y) ln(X/Y)?', tex: S`(X - Y)\ln\frac{X}{Y} \ge 0`, why: S`The logarithm increases, so both factors have the same sign.` },
+          { ask: 'What sign has $(X - Y) \\ln(X/Y)$?', tex: S`(X - Y)\ln\frac{X}{Y} \ge 0`, why: S`The logarithm increases, so both factors have the same sign.` },
           { tex: S`\frac{dH}{dt} = -\tfrac14\int B\,(X-Y)\ln\frac{X}{Y} \le 0`, why: S`$B$ is never negative.` }
         ]
       },

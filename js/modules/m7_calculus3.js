@@ -106,7 +106,7 @@
         flashCards: [
       { type: 'define', front: 'What is a vector?', back: 'Quantity with magnitude AND direction. Written as $\\langle a, b \\rangle$ or $\\langle a, b, c \\rangle$. Unlike numbers, vectors encode direction.' },
       { type: 'why', front: 'Why vectors instead of numbers?', back: 'Velocity, force, wind all have direction. A single number (scalar) cannot capture which way.' },
-      { type: 'how', front: 'How does the dot product work?', back: 'a*b = |a||b|cos(theta) = a1b1+a2b2. Measures alignment. Zero means perpendicular.' }
+      { type: 'how', front: 'How does the dot product work?', back: '$\\mathbf{a} \\cdot \\mathbf{b} = |\\mathbf{a}||\\mathbf{b}|\\cos \\theta = a_1b_1+a_2b_2$. Measures alignment. Zero means perpendicular.' }
     ],
     exercises: [{
           difficulty: 'easy',
@@ -149,23 +149,23 @@
     {
       question: 'If a = <1,0> and b = <0,1>, what is the dot product a . b?',
       type: 'mc',
-      options: ['0', '1', '-1', 'sqrt(2)'],
+      options: ['$0$', '$1$', '$-1$', '$\\sqrt{2}$'],
       correctIndex: 0,
       solution: { steps: ['a . b = (1)(0) + (0)(1) = 0.', 'This makes sense: the x-axis and y-axis are perpendicular, and perpendicular vectors have dot product 0.'] }
     },
     {
       question: 'What is |<3, 4, 0>|?',
       type: 'mc',
-      options: ['5', '7', '25', 'sqrt(7)'],
+      options: ['$5$', '$7$', '$25$', '$\\sqrt{7}$'],
       correctIndex: 0,
-      solution: { steps: ['|<3,4,0>| = sqrt(3^2 + 4^2 + 0^2) = sqrt(9 + 16) = sqrt(25) = 5.', 'This is the 3-4-5 right triangle in disguise.'] }
+      solution: { steps: ['$|\\langle 3,4,0 \\rangle| = \\sqrt{3^2 + 4^2 + 0^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$.', 'This is the 3-4-5 right triangle in disguise.'] }
     },
     {
       question: 'If two vectors point in the exact same direction, their dot product equals:',
       type: 'mc',
       options: ['The product of their magnitudes', '0', '1', 'The sum of their magnitudes'],
       correctIndex: 0,
-      solution: { steps: ['a . b = |a||b|cos(theta). Same direction means theta = 0, cos(0) = 1.', 'So a . b = |a||b|.'] }
+      solution: { steps: ['$\\mathbf{a} \\cdot \\mathbf{b} = |\\mathbf{a}||\\mathbf{b}|\\cos \\theta$. Same direction means $\\theta = 0$, and $\\cos 0 = 1$.', 'So a . b = |a||b|.'] }
     }
     ],
         freeResponse: [
@@ -331,18 +331,18 @@
         },
 
     {
-      question: 'For f(x,y) = xy + y^2, what is the partial derivative df/dx?',
+      question: 'For $f(x,y) = xy + y^2$, what is the partial derivative $\\partial f/\\partial x$?',
       type: 'mc',
       options: ['y', 'x + 2y', 'xy', '1'],
       correctIndex: 0,
-      solution: { steps: ['Treat y as a constant.', 'd/dx of xy = y (y is treated as a constant coefficient).', 'd/dx of y^2 = 0 (y^2 is a constant in x).', 'df/dx = y + 0 = y.'] }
+      solution: { steps: ['Treat y as a constant.', '$\\frac{\\partial}{\\partial x}(xy) = y$ ($y$ is treated as a constant coefficient).', '$\\frac{\\partial}{\\partial x}(y^2) = 0$ ($y^2$ is a constant in $x$).', '$\\partial f/\\partial x = y + 0 = y$.'] }
     },
     {
-      question: 'For f(x,y) = xy + y^2, what is df/dy?',
+      question: 'For $f(x,y) = xy + y^2$, what is $\\partial f/\\partial y$?',
       type: 'mc',
       options: ['x + 2y', 'y', '2y', 'x'],
       correctIndex: 0,
-      solution: { steps: ['Treat x as a constant.', 'd/dy of xy = x (x is the constant coefficient).', 'd/dy of y^2 = 2y.', 'df/dy = x + 2y.'] }
+      solution: { steps: ['Treat x as a constant.', '$\\frac{\\partial}{\\partial y}(xy) = x$ ($x$ is the constant coefficient).', '$\\frac{\\partial}{\\partial y}(y^2) = 2y$.', '$\\partial f/\\partial y = x + 2y$.'] }
     }
     ],
         freeResponse: [
@@ -530,7 +530,7 @@
     { difficulty: 'easy', question: 'Area in polar: $A = \\frac{1}{2}\\int r^2\\,d$ ?', accept: ['theta', '\\theta', 'dtheta'], placeholder: 'Variable', explanation: '$A = \\frac{1}{2}\\int_\\alpha^\\beta r^2\\,d\\theta$.' },
     { difficulty: 'hard', question: 'Triple integral in spherical: $dV = \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi\\,d$ ?', accept: ['theta', '\\theta'], placeholder: 'Variable', explanation: '$dV = \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$.' },
     { difficulty: 'easy', question: 'In cylindrical: $x = r\\cos\\theta$, $y = r\\sin\\theta$. Volume element $dV =$?', accept: ['r dr dtheta dz', 'r dz dr dtheta'], placeholder: 'Element', explanation: '$dV = r\\,dr\\,d\\theta\\,dz$.' },
-    { difficulty: 'hard', question: 'Center of mass: $\\bar{x} = \\frac{\\iint x\\rho\\,dA}{\\iint \\rho\\,dA}$. For uniform density, simplifies to:', accept: ['centroid x', 'iint x dA / iint dA'], placeholder: 'What?', explanation: 'Uniform: $\\bar{x} = \\iint x\\,dA / \\iint dA$. Geometric centroid.' },
+    { difficulty: 'hard', question: 'Center of mass: $\\bar{x} = \\frac{\\iint x\\rho\\,dA}{\\iint \\rho\\,dA}$. For uniform density, simplifies to:', accept: ['centroid x', 'iint x dA / iint dA'], placeholder: 'What?', explanation: 'Uniform: $\\bar{x} = \\frac{\\iint x\\,dA}{\\iint dA}$. Geometric centroid.' },
     { difficulty: 'medium', question: 'Find the average value of $f(x,y) = xy^2$ on the rectangle $0 \\leq x \\leq 2$, $0 \\leq y \\leq 3$.', accept: [3, '3'], placeholder: 'Number', explanation: 'The integral is $\\int_0^2 x\\,dx \\cdot \\int_0^3 y^2\\,dy = 2 \\cdot 9 = 18$. Divide by the area $6$ to get the average, $3$.' },
     { difficulty: 'hard', question: 'Jacobian for polar: $|J| = $ ?', accept: ['r'], placeholder: 'Factor', explanation: '$x = r\\cos\\theta, y = r\\sin\\theta$. $|J| = r$.' },
     { difficulty: 'easy', question: 'Green\'s theorem relates a line integral to a _____ integral.', accept: ['double', 'area'], placeholder: 'Type', explanation: '$\\oint_C \\vec{F} \\cdot d\\vec{r} = \\iint_D (\\partial Q/\\partial x - \\partial P/\\partial y)\\,dA$.' },

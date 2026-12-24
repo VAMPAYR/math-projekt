@@ -777,7 +777,7 @@
           { tex: S`x^2 + y^2 = 25`, why: 'The ladder has a fixed length, at every instant.' },
           { ask: 'Differentiate each term in t.', tex: S`2x\,\frac{dx}{dt} + 2y\,\frac{dy}{dt} = 0`, why: S`The chain rule: $x^2$ changes through $x$.` },
           { tex: S`\frac{dy}{dt} = -\frac{x}{y}\,\frac{dx}{dt}`, why: S`Solve for the unknown rate, with $y > 0$.` },
-          { ask: 'What is x/y when the ladder is nearly flat?', text: S`It is huge, so the top drops very fast. The minus sign says the height falls.`, why: S`$y \to 0$ while $x \to 5$.` }
+          { ask: 'What is $x/y$ when the ladder is nearly flat?', text: S`It is huge, so the top drops very fast. The minus sign says the height falls.`, why: S`$y \to 0$ while $x \to 5$.` }
         ]
       },
       {

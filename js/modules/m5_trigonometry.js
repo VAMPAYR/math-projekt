@@ -248,7 +248,7 @@ topics: [
     title: 'Right Triangle Trigonometry',
     problem: 'A ladder 13 ft long leans against a wall. Its base is 5 ft from the wall. Find the angle the ladder makes with the ground.',
     steps: [
-      { title: 'Identify sides', content: 'Hypotenuse = 13, Adjacent = 5. Use $\\cos\\theta = \\frac{\\text{adj}}{\\text{hyp}}$.', why: 'SOH-CAH-TOA: Cosine = Adjacent / Hypotenuse.' },
+      { title: 'Identify sides', content: 'Hypotenuse = 13, Adjacent = 5. Use $\\cos\\theta = \\frac{\\text{adj}}{\\text{hyp}}$.', why: 'SOH-CAH-TOA: $\\cos\\theta = \\frac{\\text{adjacent}}{\\text{hypotenuse}}$.' },
       { title: 'Compute', content: '$\\cos\\theta = \\frac{5}{13} \\approx 0.3846$. $\\theta = \\arccos(0.3846) \\approx 67.4°$.', why: 'The inverse cosine (arccos) reverses the cosine function to find the angle.' },
       { title: 'Height up the wall', content: '$\\sin(67.4°) = \\frac{h}{13}$, so $h = 13\\sin(67.4°) \\approx 12$ ft.', why: 'Pythagorean verification: $5^2 + 12^2 = 25 + 144 = 169 = 13^2$. This is a 5-12-13 right triangle.' }
     ]
@@ -283,10 +283,10 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What is a radian?', back: 'Angle subtended by arc equal to radius. 2*pi radians = 360 degrees. Connects angle to arc length: arc = r*theta.' },
-      { type: 'why', front: 'Why radians instead of degrees?', back: 'Radians define an angle as arc length divided by radius. This gives s = r theta and d/dx sin(x) = cos(x). A degree-valued input adds a pi/180 factor to the derivative.' },
-      { type: 'define', front: 'Sin and cos on unit circle?', back: 'At angle theta, the point on the unit circle is (cos theta, sin theta). Cosine = x, sine = y.' },
-      { type: 'how', front: 'Why does sin^2 + cos^2 = 1?', back: 'The point (cos, sin) is ON the circle x^2+y^2=1. Substituting gives the identity. True for all angles.' }
+      { type: 'define', front: 'What is a radian?', back: 'Angle subtended by arc equal to radius. $2 \\pi$ radians = 360 degrees. Connects angle to arc length: arc = $r \\theta$.' },
+      { type: 'why', front: 'Why radians instead of degrees?', back: 'Radians define an angle as arc length divided by radius. This gives $s = r \\theta$ and $d/dx \\sin(x) = \\cos(x)$. A degree-valued input adds a $\\pi/180$ factor to the derivative.' },
+      { type: 'define', front: 'Sin and cos on unit circle?', back: 'At angle $\\theta$, the point on the unit circle is $(\\cos \\theta, \\sin \\theta)$. Cosine = x, sine = y.' },
+      { type: 'how', front: 'Why does $\\sin^2 \\theta + \\cos^2 \\theta = 1$?', back: 'The point $(\\cos \\theta, \\sin \\theta)$ is ON the circle $x^2+y^2=1$. Substituting gives the identity. True for all angles.' }
     ],
     exercises: [
     { difficulty: 'easy', question: 'Convert $90°$ to radians:', options: ['$\\pi$', '$\\frac{\\pi}{2}$', '$\\frac{\\pi}{4}$', '$2\\pi$'], correctIndex: 1, hint: '<p>$180° = \\pi$ radians.</p>', correctExplanation: '$90° = 90 \\cdot \\frac{\\pi}{180} = \\frac{\\pi}{2}$.', wrongExplanations: { 0: '$\\pi$ radians $= 180°$, not $90°$.', 2: '$\\frac{\\pi}{4} = 45°$, not $90°$.', 3: '$2\\pi = 360°$.' } },
@@ -298,25 +298,25 @@ topics: [
   ,
 
     {
-      question: 'sin(pi/6) = ?',
+      question: '$\\sin(\\pi/6)$ = ?',
       type: 'mc',
-      options: ['1/2', 'sqrt(3)/2', 'sqrt(2)/2', '1'],
+      options: ['$1/2$', '$\\sqrt{3}/2$', '$\\sqrt{2}/2$', '1'],
       correctIndex: 0,
-      solution: { steps: ['pi/6 = 30 degrees.', 'In a 30-60-90 triangle: sides are 1, sqrt(3), 2.', 'sin(30) = opposite/hypotenuse = 1/2.'] }
+      solution: { steps: ['$\\pi/6 = 30$ degrees.', 'In a 30-60-90 triangle: sides are 1, $\\sqrt{3}$, 2.', '$\\sin 30^\\circ = \\text{opposite}/\\text{hypotenuse} = 1/2$.'] }
     },
     {
-      question: 'cos(pi/4) = ?',
+      question: '$\\cos(\\pi/4)$ = ?',
       type: 'mc',
-      options: ['sqrt(2)/2', '1/2', 'sqrt(3)/2', '0'],
+      options: ['$\\sqrt{2}/2$', '$1/2$', '$\\sqrt{3}/2$', '0'],
       correctIndex: 0,
-      solution: { steps: ['pi/4 = 45 degrees.', 'In a 45-45-90 triangle: sides are 1, 1, sqrt(2).', 'cos(45) = adjacent/hypotenuse = 1/sqrt(2) = sqrt(2)/2.'] }
+      solution: { steps: ['$\\pi/4 = 45$ degrees.', 'In a 45-45-90 triangle: sides are 1, 1, $\\sqrt{2}$.', '$\\cos 45^\\circ = \\text{adjacent}/\\text{hypotenuse} = 1/\\sqrt{2} = \\sqrt{2}/2$.'] }
     },
     {
-      question: 'What quadrant is 5*pi/4 in?',
+      question: 'What quadrant is $5 \\pi/4$ in?',
       type: 'mc',
       options: ['Quadrant III (third)', 'Quadrant II', 'Quadrant IV', 'Quadrant I'],
       correctIndex: 0,
-      solution: { steps: ['5*pi/4 = 225 degrees (5/4 of 180).', 'Between 180 and 270: that is Quadrant III.', 'In Q3, both sin and cos are negative.'] }
+      solution: { steps: ['$5 \\pi/4 = 225$ degrees ($5/4$ of 180).', 'Between 180 and 270: that is Quadrant III.', 'In Q3, both sin and cos are negative.'] }
     }
     ],
   freeResponse: [
@@ -351,11 +351,11 @@ topics: [
     { difficulty: 'hard', question: 'DeMoivre\'s theorem: $(\\cos\\theta + i\\sin\\theta)^n =$?', accept: ['cos(ntheta)+isin(ntheta)'], placeholder: 'Expression', explanation: '$\\cos(n\\theta) + i\\sin(n\\theta)$.' },
     { difficulty: 'easy', question: 'Cotangent = cos / ?', accept: ['sin', 'sine'], placeholder: 'Function', explanation: '$\\cot x = \\cos x / \\sin x$.' },
     { difficulty: 'hard', question: 'Arc length in radians: $s = r$ times what angle measure?', accept: ['theta', '\\theta'], placeholder: 'Angle measure', explanation: '$s = r\\theta$, with $\\theta$ in radians.' },
-    { difficulty: 'easy', question: 'SOHCAHTOA: $\\tan = $ opposite / ?', accept: ['adjacent'], placeholder: 'Side', explanation: '$\\tan \\theta = \\frac{\\text{opposite}}{\\text{adjacent}}$.' },
+    { difficulty: 'easy', question: 'SOH-CAH-TOA: $\\tan\\theta = \\dfrac{\\text{opposite}}{?}$ Which side goes below the bar?', accept: ['adjacent'], placeholder: 'Side', explanation: '$\\tan \\theta = \\frac{\\text{opposite}}{\\text{adjacent}}$.' },
     { difficulty: 'hard', question: 'Euler\'s formula: $e^{i\\theta} = \\cos\\theta + i$ ?', accept: ['sin(theta)', 'sin theta', '\\sin\\theta'], placeholder: 'Term', explanation: '$e^{i\\theta} = \\cos\\theta + i\\sin\\theta$.' },
-    { difficulty: 'easy', question: 'SOH: $\\sin = $ opposite / ?', accept: ['hypotenuse'], placeholder: 'Side', explanation: '$\\sin \\theta = \\frac{\\text{opposite}}{\\text{hypotenuse}}$.' },
+    { difficulty: 'easy', question: 'SOH: $\\sin\\theta = \\dfrac{\\text{opposite}}{?}$ Which side goes below the bar?', accept: ['hypotenuse'], placeholder: 'Side', explanation: '$\\sin \\theta = \\frac{\\text{opposite}}{\\text{hypotenuse}}$.' },
     { difficulty: 'hard', question: '$\\cos(60°) =$?', accept: ['1/2', '0.5'], placeholder: 'Value', explanation: '$\\cos(60°) = 1/2$.' },
-    { difficulty: 'medium', question: 'CAH: $\\cos = $ adjacent / ?', accept: ['hypotenuse'], placeholder: 'Side', explanation: '$\\cos \\theta = \\frac{\\text{adjacent}}{\\text{hypotenuse}}$.' },
+    { difficulty: 'medium', question: 'CAH: $\\cos\\theta = \\dfrac{\\text{adjacent}}{?}$ Which side goes below the bar?', accept: ['hypotenuse'], placeholder: 'Side', explanation: '$\\cos \\theta = \\frac{\\text{adjacent}}{\\text{hypotenuse}}$.' },
     { difficulty: 'hard', question: 'Exact: $\\tan(\\pi/3) =$?', accept: ['sqrt(3)', '\\sqrt{3}'], placeholder: 'Exact value', explanation: '$\\tan(60°) = \\sqrt{3}$. The decimal $1.732$ is an approximation.' },
     { difficulty: 'medium', question: 'Reference angle for $315°$:', accept: [45, '45'], placeholder: 'Degrees', explanation: '$360° - 315° = 45°$.' },
     { difficulty: 'hard', question: 'Exact: $\\sin(75°) = \\sin(45° + 30°) =$?', accept: ['(sqrt(6)+sqrt(2))/4'], placeholder: 'Value', explanation: '$\\frac{\\sqrt{6} + \\sqrt{2}}{4}$. Sum formula.' },
@@ -402,7 +402,7 @@ topics: [
       { question: 'Hypotenuse:', accept: [5, '5'], placeholder: 'Number', explanation: '$\\sqrt{16 + 9} = 5$.' },
       { question: '$\\sin(\\theta) =$?', accept: ['3/5', '0.6'], placeholder: 'Ratio', explanation: '$\\sin = \\text{opp}/\\text{hyp} = 3/5$.' },
       { question: '$\\cos(\\theta) =$?', accept: ['4/5', '0.8'], placeholder: 'Ratio', explanation: '$\\cos = \\text{adj}/\\text{hyp} = 4/5$.' }
-    ], completionMessage: 'SOH-CAH-TOA: Sine=O/H, Cosine=A/H, Tangent=O/A.' },
+    ], completionMessage: 'SOH-CAH-TOA: sine is $O/H$, cosine is $A/H$, tangent is $O/A$.' },
     { difficulty: 'hard', question: 'Geometry: A regular hexagon has side length 6. Find its area using trig.', parts: [
       { question: 'A regular hexagon has how many equilateral triangles?', accept: [6, '6'], placeholder: 'Number', explanation: 'A regular hexagon divides into 6 equilateral triangles from center.' },
       { question: 'Each equilateral triangle has side 6. Area of one triangle using $\\frac{1}{2}ab\\sin C$:', accept: ['9sqrt(3)', '9\\sqrt{3}', '15.59'], placeholder: 'Area', explanation: '$\\frac{1}{2}(6)(6)\\sin(60°) = 18 \\cdot \\frac{\\sqrt{3}}{2} = 9\\sqrt{3}$.' },
@@ -413,8 +413,8 @@ topics: [
     { difficulty: 'easy', context: 'Pythagorean identity:', expression: '$\\sin^2\\theta +$ {{0}} $= 1$', blanks: [ { accept: ['cos^2\\theta', 'cos^2(theta)'], size: 12 } ], explanation: '$\\sin^2\\theta + \\cos^2\\theta = 1$.' },
     { difficulty: 'medium', context: 'ASTC rule:', expression: 'In Q2, {{0}} is positive. In Q3, {{1}} is positive.', blanks: [ { accept: ['sin', 'sine'], size: 6 }, { accept: ['tan', 'tangent'], size: 6 } ], explanation: 'All (Q1), Sin (Q2), Tan (Q3), Cos (Q4).' },
     { difficulty: 'medium', context: 'Arc length:', expression: '$s = r \\cdot$ {{0}}', blanks: [ { accept: ['theta', '\\theta'], size: 6 } ], explanation: 'Arc length = radius times angle (in radians).' },
-    { difficulty: 'easy', context: 'SOH-CAH-TOA:', expression: 'Sine equals opposite divided by {{0}}.', blanks: [ { accept: ['hypotenuse', 'hyp'], size: 12 } ], explanation: 'Sine = Opposite / Hypotenuse.' },
-    { difficulty: 'easy', context: 'Trig ratios:', expression: 'In a right triangle, $\\sin(\\theta) =$ opposite $/$ {{0}}.', blanks: [ { accept: ['hypotenuse', 'hyp'], size: 10 } ], explanation: 'SOH: Sine = Opposite / Hypotenuse.' }
+    { difficulty: 'easy', context: 'SOH-CAH-TOA:', expression: 'Sine equals opposite divided by {{0}}.', blanks: [ { accept: ['hypotenuse', 'hyp'], size: 12 } ], explanation: '$\\sin\\theta = \\frac{\\text{opposite}}{\\text{hypotenuse}}$.' },
+    { difficulty: 'easy', context: 'Trig ratios:', expression: 'In a right triangle, $\\sin(\\theta)$ is the opposite side divided by the {{0}}.', blanks: [ { accept: ['hypotenuse', 'hyp'], size: 10 } ], explanation: 'SOH: $\\sin\\theta = \\frac{\\text{opposite}}{\\text{hypotenuse}}$.' }
   ],
   matching: [
     { difficulty: 'easy', instruction: 'Match each angle to its sine value:', pairs: [
@@ -425,15 +425,15 @@ topics: [
       { left: '$\\pi/2$', right: '$1$' }
     ] },
     { difficulty: 'medium', instruction: 'Match each right-triangle ratio:', pairs: [
-      { left: '$\\sin\\theta$', right: 'Opposite / Hypotenuse' },
-      { left: '$\\cos\\theta$', right: 'Adjacent / Hypotenuse' },
-      { left: '$\\tan\\theta$', right: 'Opposite / Adjacent' }
+      { left: '$\\sin\\theta$', right: '$\\dfrac{\\text{opposite}}{\\text{hypotenuse}}$' },
+      { left: '$\\cos\\theta$', right: '$\\dfrac{\\text{adjacent}}{\\text{hypotenuse}}$' },
+      { left: '$\\tan\\theta$', right: '$\\dfrac{\\text{opposite}}{\\text{adjacent}}$' }
     ] }
   ],
   stuckGuide: { html: `<div class="callout callout-tip"><h4> Trig Strategy</h4>
     <ol><li><strong>ASTC:</strong> All (Q1), Sine (Q2), Tangent (Q3), Cosine (Q4).</li>
     <li><strong>Reference angle:</strong> Acute angle between terminal side and x-axis.</li>
-    <li><strong>SOH-CAH-TOA:</strong> sin=opp/hyp, cos=adj/hyp, tan=opp/adj.</li>
+    <li><strong>SOH-CAH-TOA:</strong> $\\sin\\theta = \\frac{\\text{opp}}{\\text{hyp}}$, $\\cos\\theta = \\frac{\\text{adj}}{\\text{hyp}}$, $\\tan\\theta = \\frac{\\text{opp}}{\\text{adj}}$.</li>
     <li><strong>Arc length:</strong> $s = r\\theta$. Sector area: $A = \\frac{1}{2}r^2\\theta$.</li>
     <li><strong>Triangle area:</strong> $A = \\frac{1}{2}ab\\sin C$ for two sides and included angle.</li></ol></div>` }
 },
@@ -507,7 +507,7 @@ topics: [
     <p>Factor an equation before dividing by a trig expression. Dividing by $\\sin x$ loses solutions with $\\sin x=0$. Squaring can add solutions, so check the original equation afterward. Cancellation simplifies a formula only on its original domain; it does not make an undefined input valid.</p>
     <p>To prove an identity, transform one side into the other or reduce both sides independently to the same expression. State any excluded angles first. Reversible algebra is also valid, but starting by assuming the desired equality without justifying each reversal can produce a circular proof.</p></div>
     ${WHY('Why are double-angle formulas useful?', '<p>They connect powers of a trig function to multiples of its angle. For example, $\\sin^2x=(1-\\cos2x)/2$ separates a constant from an oscillation. Over a full period, the cosine contribution averages to zero, so the mean squared sine is $1/2$.</p>')}
-    ${WHY('Why does tan = sin/cos?', '<p>The unit-circle point has coordinates $(\\cos\\theta,\\sin\\theta)$. Its terminal ray has slope $y/x=\\sin\\theta/\\cos\\theta$ whenever $x\\ne0$. For an acute angle this equals the opposite-to-adjacent side ratio; the coordinate definition also covers other quadrants.</p>')}` },
+    ${WHY('Why is tangent equal to sine over cosine?', '<p>The unit-circle point has coordinates $(\\cos\\theta,\\sin\\theta)$. Its terminal ray has slope $y/x=\\sin\\theta/\\cos\\theta$ whenever $x\\ne0$. For an acute angle this equals the opposite-to-adjacent side ratio; the coordinate definition also covers other quadrants.</p>')}` },
   definition: { html: `<p><strong>Identity:</strong> An equation true for ALL values in its domain (not just specific solutions).</p><p><strong>Trig Equation:</strong> An equation involving trig functions of an unknown angle. May have infinitely many solutions due to periodicity.</p>` },
   examples: [{
     title: 'Solving a Trig Equation',
@@ -557,7 +557,7 @@ topics: [
   flashCards: [
       { type: 'why', front: 'Why do trig identities matter?', back: 'They simplify complex expressions and solve equations. Convert between forms for integration and analysis.' },
       { type: 'how', front: 'How to prove a trig identity?', back: 'State the common domain. Transform one side into the other, or simplify both sides independently to the same expression. Justify division and cancellation by checking denominators.' },
-      { type: 'define', front: 'Reciprocal trig functions?', back: 'sec = 1/cos, csc = 1/sin, cot = cos/sin. They exist because division by trig values is common in applications.' }
+      { type: 'define', front: 'Reciprocal trig functions?', back: '$\\sec \\theta = \\frac{1}{\\cos \\theta}$, $\\csc \\theta = \\frac{1}{\\sin \\theta}$, $\\cot \\theta = \\frac{\\cos \\theta}{\\sin \\theta}$. They exist because division by trig values is common in applications.' }
     ],
     exercises: [
     { difficulty: 'easy', question: '$1 + \\tan^2\\theta = $?', options: ['$\\csc^2\\theta$', '$\\sec^2\\theta$', '$\\cos^2\\theta$', '$\\sin^2\\theta$'], correctIndex: 1, hint: '<p>Pythagorean identity involving tangent.</p>', correctExplanation: 'Divide $\\sin^2\\theta + \\cos^2\\theta = 1$ by $\\cos^2\\theta$: $\\tan^2\\theta + 1 = \\sec^2\\theta$.', wrongExplanations: { 0: '$1 + \\cot^2\\theta = \\csc^2\\theta$, not $1 + \\tan^2\\theta$.', 2: '$\\cos^2\\theta \\lt 1$ for most angles, while $1 + \\tan^2\\theta \\geq 1$.', 3: 'This would require $\\tan^2\\theta = \\sin^2\\theta - 1$, which is generally false.' } },

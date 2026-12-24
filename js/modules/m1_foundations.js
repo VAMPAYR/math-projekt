@@ -227,7 +227,7 @@ topics: [
   <text x="210" y="25" fill="#f59e0b" font-size="13" text-anchor="middle" font-family="Inter,sans-serif">π/4≈0.79</text>
 </svg>
 </div>
-<p class="math-diagram-label">The number line: integers at tick marks, with ½, √2, and π/4 between them</p>
+<p class="math-diagram-label">The number line: integers at tick marks, with $\\frac{1}{2}$, $\\sqrt{2}$, and $\\frac{\\pi}{4}$ between them</p>
 
     <div class="callout callout-key"><h4>The Number System Hierarchy</h4>
     <p>$\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R} \\subset \\mathbb{C}$</p>
@@ -275,7 +275,7 @@ topics: [
       { type: 'define', front: 'What are Natural Numbers?', back: 'N = {1, 2, 3, ...}. The counting numbers, starting from 1.' },
       { type: 'define', front: 'What are Integers?', back: 'Z = {..., -2, -1, 0, 1, 2, ...}. Naturals plus zero plus negatives.' },
       { type: 'why', front: 'Why were negative numbers invented?', back: 'To make subtraction always possible. Without negatives, 3 - 5 has no answer.' },
-      { type: 'why', front: 'Why do irrational numbers exist?', back: 'The diagonal of a unit square is sqrt(2), which cannot be written as any fraction a/b.' },
+      { type: 'why', front: 'Why do irrational numbers exist?', back: 'The diagonal of a unit square is $\\sqrt{2}$, which cannot be written as any fraction $a/b$.' },
       { type: 'define', front: 'What is a real number?', back: 'Any point on the number line. Includes all rationals and irrationals. Denoted R.' }
     ],
     exercises: [
@@ -478,11 +478,11 @@ topics: [
   }],
   flashCards: [
       { type: 'define', front: 'What is a number?', back: 'An abstraction for quantity. "3" represents three of anything. Mathematics studies properties of these abstractions.' },
-      { type: 'why', front: 'Why is division by zero undefined?', back: 'If 6 / 0 = x, then 0 * x = 6. No x satisfies this. Zero times anything is zero, never 6.' },
-      { type: 'why', front: 'Why do fractions need a common denominator for addition?', back: '1/3 and 1/4 are different-sized pieces. Convert to same-sized pieces (twelfths) before combining.' },
-      { type: 'how', front: 'How do you divide fractions?', back: 'Multiply by the reciprocal: (a/b) / (c/d) = (a/b) * (d/c). Flipping and multiplying eliminates the complex fraction.' },
-      { type: 'why', front: 'Why does PEMDAS exist?', back: 'The convention makes grouping unambiguous: multiplication precedes addition, so 3 + 4*2 = 3 + 8 = 11.' },
-      { type: 'define', front: 'What is a fraction?', back: 'a/b is the quotient of a by nonzero b. For positive integers, b counts the equal parts in one whole and each part has size 1/b.' }
+      { type: 'why', front: 'Why is division by zero undefined?', back: 'If $6 / 0 = x$, then $0 \\cdot x = 6$. No x satisfies this. Zero times anything is zero, never 6.' },
+      { type: 'why', front: 'Why do fractions need a common denominator for addition?', back: '$1/3$ and $1/4$ are different-sized pieces. Convert to same-sized pieces (twelfths) before combining.' },
+      { type: 'how', front: 'How do you divide fractions?', back: 'Multiply by the reciprocal: $(a/b) / (c/d) = (a/b) \\cdot (d/c)$. Flipping and multiplying eliminates the complex fraction.' },
+      { type: 'why', front: 'Why does PEMDAS exist?', back: 'The convention makes grouping unambiguous: multiplication precedes addition, so $3 + 4 \\cdot 2 = 3 + 8 = 11$.' },
+      { type: 'define', front: 'What is a fraction?', back: '$a/b$ is the quotient of a by nonzero b. For positive integers, b counts the equal parts in one whole and each part has size $1/b$.' }
     ],
     exercises: [
     { difficulty: 'easy', question: '$8 + 6 \\times 3 =$?', options: ['$42$', '$26$', '$30$', '$14$'], correctIndex: 1, hint: '<p>Multiplication before addition.</p>', correctExplanation: '$6 \\times 3 = 18$. $8 + 18 = 26$. Multiplication first (PEMDAS).', wrongExplanations: { 0: '$(8 + 6) \\times 3 = 42$, but without parentheses, multiply first.', 2: 'Check order of operations: $6 \\times 3 = 18$, then $8 + 18 = 26$.', 3: 'Recheck: $6 \\times 3 = 18$, not 6.' } },

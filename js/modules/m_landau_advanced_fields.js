@@ -229,11 +229,11 @@
       exercises: [
         {
           difficulty: 'medium',
-          question: R`In the toy equation $\mu\,dg/d\mu=b g^2$ with $b>0$ and $g>0$, what is the sign of $dg/d\ln\mu$?`,
+          question: R`In the toy equation $\mu\,dg/d\mu=b g^2$ with $b>0$ and $g>0$, what is the sign of $\frac{dg}{d\ln\mu}$?`,
           options: ['Positive', 'Negative', 'Zero', 'Undetermined from the model'],
           correctIndex: 0,
           hint: '<p>Differentiate with respect to the logarithm of the scale.</p>',
-          correctExplanation: R`$dg/d\ln\mu=\mu\,dg/d\mu=bg^2>0$.`,
+          correctExplanation: R`$\frac{dg}{d\ln\mu}=\mu\,dg/d\mu=bg^2>0$.`,
           wrongExplanations: { 1: 'The square and positive coefficient make the derivative positive.', 2: 'The derivative is positive for nonzero g.', 3: 'The signs of b and g are given.' }
         },
         {

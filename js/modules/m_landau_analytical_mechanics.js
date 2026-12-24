@@ -65,7 +65,7 @@
         exercises: [
           choice('For a torque-free symmetric top, what follows from the third Euler equation?', ['The body-axis component ω₃ is constant', 'The angular velocity must point along the symmetry axis', 'All three body-frame components must be constant', 'The rotational kinetic energy must vanish'], 0, 'Use I₁ = I₂ in the third equation.', 'The torque and the coefficient of ω₁ω₂ both vanish, so I₃ dω₃/dt = 0.', {1:'Transverse components can be nonzero.',2:'The transverse components can rotate in the body frame.',3:'A torque-free body can have nonzero rotational energy.'})
         ],
-        freeResponse: [number('For I = 2, I₃ = 4 and Ω = 3 in consistent units, enter α = (I₃ − I)Ω/I in radians per second.', 3, 'Substitute into the signed body-frame rotation rate.', 'α = (4 − 2) × 3 / 2 = 3 rad/s.')]
+        freeResponse: [number('For I = 2, I₃ = 4 and Ω = 3 in consistent units, enter α = (I₃ − I)Ω/I in radians per second.', 3, 'Substitute into the signed body-frame rotation rate.', '$\\alpha = (4 - 2) \\times 3 / 2 = 3$ rad/s.')]
       },
       {
         id: 'canonical-transformations', title: 'Canonical Transformations',
@@ -89,7 +89,7 @@
         exercises: [
           choice('Which condition is sufficient for a differentiable invertible time-independent transformation in one degree of freedom to be canonical?', ['Its Poisson bracket {Q,P} equals 1', 'Q and P have the same dimensions', 'Its Jacobian is zero', 'The original Hamiltonian is conserved'], 0, 'Use the one-degree-of-freedom bracket.', 'A unit Poisson bracket preserves the symplectic form in one degree of freedom.', {1:'Canonical coordinates need not have the same units.',2:'A zero Jacobian makes the map singular.',3:'Conservation does not establish that a coordinate map is canonical.'})
         ],
-        freeResponse: [number('For Q = q²/2 and P = p/q on q > 0, enter their Poisson bracket {Q,P}.', 1, 'Differentiate Q and P with respect to q and p.', 'The bracket is q(1/q) − 0 = 1.')]
+        freeResponse: [number('For $Q = q^{2}/2$ and $P = p/q$ on $q > 0$, enter their Poisson bracket $\\{Q,P\\}$.', 1, 'Differentiate Q and P with respect to q and p.', 'The bracket is $q(1/q) - 0 = 1$.')]
       },
       {
         id: 'hamilton-jacobi-actions', title: 'Hamilton–Jacobi Theory and Action-Angle Variables',
@@ -111,9 +111,9 @@
           ])
         ],
         exercises: [
-          choice('For a positive-energy harmonic oscillator, what does J = (1/2π)∮p dq measure?', ['Phase-space area divided by 2π', 'The ordinary spatial distance traveled in a period', 'The oscillator mass', 'The instantaneous kinetic energy'], 0, 'Visualize the closed orbit in the q–p plane.', 'The integral encloses phase-space area; dividing by 2π defines J.', {1:'The momentum factor gives the integral units of action.',2:'J varies with energy and frequency, not just mass.',3:'J is constant on the orbit while kinetic energy varies.'})
+          choice('For a positive-energy harmonic oscillator, what does $J = \\frac{1}{2\\pi}\\oint p\\,dq$ measure?', ['Phase-space area divided by 2π', 'The ordinary spatial distance traveled in a period', 'The oscillator mass', 'The instantaneous kinetic energy'], 0, 'Visualize the closed orbit in the q–p plane.', 'The integral encloses phase-space area; dividing by 2π defines J.', {1:'The momentum factor gives the integral units of action.',2:'J varies with energy and frequency, not just mass.',3:'J is constant on the orbit while kinetic energy varies.'})
         ],
-        freeResponse: [number('For a harmonic oscillator with energy 12 J and angular frequency 4 rad/s, enter J in J·s.', 3, 'Divide the energy by the angular frequency.', 'J = E/ω = 12/4 = 3 J·s.')]
+        freeResponse: [number('For a harmonic oscillator with energy 12 J and angular frequency 4 rad/s, enter J in J·s.', 3, 'Divide the energy by the angular frequency.', '$J = E/\\omega = 12/4 = 3$ J·s.')]
       },
       {
         id: 'central-force-scattering', title: 'Central-Force Scattering',
@@ -137,7 +137,7 @@
         exercises: [
           choice('For the ideal repulsive inverse-distance model at fixed energy, what happens when the impact parameter increases?', ['The deflection angle decreases', 'The deflection angle must increase', 'The force changes from repulsive to attractive', 'The reduced mass becomes zero'], 0, 'Inspect tan(χ/2) = κ/(2Eb).', 'At fixed positive κ and E, increasing b decreases tan(χ/2), and hence χ on its physical range.', {1:'The positive inverse relation goes in the opposite direction.',2:'Changing b does not change the sign of κ.',3:'Reduced mass depends on the bodies, not the impact parameter.'})
         ],
-        freeResponse: [number('For E = 1, κ = 2 and b = 1 in consistent units, enter tan(χ/2).', 1, 'Use the repulsive-scattering relation.', 'tan(χ/2) = κ/(2Eb) = 2/(2 × 1 × 1) = 1.')]
+        freeResponse: [number('For E = 1, κ = 2 and b = 1 in consistent units, enter tan(χ/2).', 1, 'Use the repulsive-scattering relation.', '$\\tan(\\chi/2) = \\kappa/(2Eb) = 2/(2 \\times 1 \\times 1) = 1$.')]
       }
     ]
   });

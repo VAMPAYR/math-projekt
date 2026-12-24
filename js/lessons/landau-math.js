@@ -985,7 +985,7 @@
             0.347: S`That is the time for mode $1$. Mode $n$ decays at the rate $\kappa n^2$.`
           }
         },
-        reveal: S`$e^{-18t} = \tfrac12$ gives $t = \ln 2/18 \approx 0.039$ s.`
+        reveal: S`$e^{-18t} = \tfrac12$ gives $t = \frac{\ln 2}{18} \approx 0.039$ s.`
       },
       {
         type: 'predict', id: 'insulate',
@@ -1184,7 +1184,7 @@
             64: S`Slow light bends toward the normal, so the angle gets smaller.`
           }
         },
-        reveal: S`$\sin\theta_2 = \sin 40^\circ/1.6$, so $\theta_2 \approx 23.7^\circ$. This is Snell's law.`
+        reveal: S`$\sin\theta_2 = \frac{\sin 40^\circ}{1.6}$, so $\theta_2 \approx 23.7^\circ$. This is Snell's law.`
       },
       {
         type: 'discover', id: 'throw',

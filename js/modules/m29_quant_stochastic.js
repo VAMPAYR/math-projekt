@@ -39,7 +39,7 @@
         concept: {
           html: S`
             <p>Suppose observations $x_1, \dots, x_n$ are drawn independently from a density family $f(x \mid \theta)$. The <strong>likelihood function</strong> $L(\theta) = \prod_{i=1}^n f(x_i \mid \theta)$ evaluates how probable the observed data appear as a function of $\theta$. Because the logarithm is strictly increasing, maximizing the <strong>log-likelihood</strong> $\ell(\theta) = \sum_{i=1}^n \ln f(x_i \mid \theta)$ produces the same maximizer $\hat{\theta}_{\mathrm{MLE}}$ while converting products into sums.</p>
-            <p>For an exponential waiting-time model $f(x \mid \lambda) = \lambda e^{-\lambda x}$ on $x > 0$, the log-likelihood is $\ell(\lambda) = n\ln\lambda - \lambda \sum_{i=1}^n x_i$. Setting $\ell'(\lambda) = n/\lambda - \sum_{i=1}^n x_i = 0$ yields $\hat{\lambda} = n / \sum_{i=1}^n x_i = 1/\bar{x}$, and $\ell''(\lambda) = -n/\lambda^2 < 0$ confirms a unique global maximum.</p>
+            <p>For an exponential waiting-time model $f(x \mid \lambda) = \lambda e^{-\lambda x}$ on $x > 0$, the log-likelihood is $\ell(\lambda) = n\ln\lambda - \lambda \sum_{i=1}^n x_i$. Setting $\ell'(\lambda) = n/\lambda - \sum_{i=1}^n x_i = 0$ yields $\hat{\lambda} = \frac{n}{\sum_{i=1}^n x_i} = 1/\bar{x}$, and $\ell''(\lambda) = -n/\lambda^2 < 0$ confirms a unique global maximum.</p>
             <p>The <strong>Fisher information</strong> $I_n(\theta) = \mathbb{E}[-\ell''(\theta)]$ measures the expected curvature of the log-likelihood. Sharp peaks carry large information and tight precision. Under regularity conditions, every unbiased estimator $\tilde{\theta}$ obeys the <strong>Cramér–Rao lower bound</strong> $\mathrm{Var}(\tilde{\theta}) \ge 1/I_n(\theta)$. For $n$ exponential observations, $I_n(\lambda) = n/\lambda^2$, so the asymptotic variance floor is $\lambda^2/n$.</p>
             <p><strong>Multiple testing</strong> breaks nominal error rates. Testing $m$ hypotheses simultaneously at threshold $\alpha$ allows false positives to accumulate. The <strong>Bonferroni correction</strong> replaces $\alpha$ with $\alpha/m$ to bound the family-wise error rate (FWER), the probability of even one false rejection. When moderate power matters more than zero tolerance for false alarms, the <strong>Benjamini–Hochberg (BH) procedure</strong> controls the expected <strong>false discovery rate (FDR)</strong> at level $q$: sort $p_{(1)} \le \dots \le p_{(m)}$, find the largest $k$ such that $p_{(k)} \le (k/m)q$, and reject hypotheses $1, \dots, k$.</p>
             <p><strong>Model misspecification</strong> alters estimator efficiency and robustness. Gaussian likelihood corresponds to squared-error loss, giving outliers quadratic leverage. When data follow heavy-tailed distributions such as Laplace noise $f(x \mid \mu) \propto e^{-|x-\mu|/b}$, the MLE is the sample median, which resists extreme spikes that destabilize the sample mean.</p>
@@ -171,7 +171,7 @@
             accept: [0.25, '1/4'],
             tolerance: 0.001,
             placeholder: 'Enter a decimal or fraction',
-            hint: S`<p>Use $\hat{\lambda} = n / \sum_{i=1}^n x_i$.</p>`,
+            hint: S`<p>Use $\hat{\lambda} = \frac{n}{\sum_{i=1}^n x_i}$.</p>`,
             explanation: S`Setting $\ell'(\lambda) = 6/\lambda - 24 = 0$ yields $\hat{\lambda} = 6/24 = 0.25$.`,
             solution: S`$\hat{\lambda} = \dfrac{6}{24} = 0.25$.`
           },
@@ -245,7 +245,7 @@
         flashCards: [
           { type: 'define', front: 'What does Fisher information measure?', back: 'The expected negative second derivative of the log-likelihood, measuring curvature at the parameter value and setting the reciprocal Cramér–Rao variance floor.' },
           { type: 'why', front: 'Why does optional stopping inflate false-positive rates?', back: 'Repeatedly checking and stopping when p drops below 0.05 evaluates the union of rejection events across looks, raising Type I error above the single-look threshold.' },
-          { type: 'how', front: 'How do you apply Benjamini–Hochberg FDR control at level q?', back: 'Sort m p-values in ascending order, find the largest rank k with p_(k) <= (k/m)q, and reject all hypotheses ranked 1 through k.' }
+          { type: 'how', front: 'How do you apply Benjamini–Hochberg FDR control at level q?', back: 'Sort m p-values in ascending order, find the largest rank k with $p_{(k)} \\le (k/m)q$, and reject all hypotheses ranked 1 through k.' }
         ],
         stuckGuide: {
           html: S`<div class="callout callout-tip"><h4>Verify Tails and Looks First</h4><p>Before computing a test statistic, ask two questions: does the likelihood match heavy tails, and was the stopping sample size fixed in advance?</p></div><div class="callout callout-warning"><h4>Do Not Invert Information Twice</h4><p>Fisher information is $I_n(\theta) = n/\lambda^2$ for $\mathrm{Exp}(\lambda)$; the variance floor is its reciprocal $\lambda^2/n$.</p></div>`
@@ -479,8 +479,8 @@
         ],
         flashCards: [
           { type: 'define', front: 'What defines weak (covariance) stationarity?', back: 'Constant finite mean, constant finite variance, and autocovariances that depend solely on time lag k rather than calendar time t.' },
-          { type: 'why', front: 'Why do regressions between independent random walks appear strongly significant?', back: 'Non-stationary variance grows with time t, causing OLS t-statistics and R^2 values to diverge even when true correlation is zero.' },
-          { type: 'how', front: 'How do you check whether a GARCH(1,1) model has a finite long-run variance?', back: 'Verify alpha >= 0, beta >= 0, omega > 0, and alpha + beta < 1; then compute omega / (1 - alpha - beta).' }
+          { type: 'why', front: 'Why do regressions between independent random walks appear strongly significant?', back: 'Non-stationary variance grows with time t, causing OLS t-statistics and $R^2$ values to diverge even when true correlation is zero.' },
+          { type: 'how', front: 'How do you check whether a GARCH(1,1) model has a finite long-run variance?', back: 'Verify $\\alpha \\ge 0$, $\\beta \\ge 0$, $\\omega > 0$, and $\\alpha + \\beta < 1$; then compute $\\omega / (1 - \\alpha - \\beta)$.' }
         ],
         stuckGuide: {
           html: S`<div class="callout callout-tip"><h4>Square $\phi$ Inside the Denominator</h4><p>For AR(1) variance $\sigma^2/(1 - \phi^2)$, square $\phi$ before subtracting from $1$. Using $1 - \phi$ is the GARCH-like mistake for linear persistence.</p></div><div class="callout callout-warning"><h4>Zero Autocorrelation Does Not Imply Independence</h4><p>GARCH innovations have zero linear correlation across lags yet strong correlation in squared magnitudes $\varepsilon_t^2$.</p></div>`
@@ -719,7 +719,7 @@
           }
         ],
         flashCards: [
-          { type: 'define', front: 'What does complementary slackness require in KKT conditions?', back: 'For every inequality constraint g_i(w) <= 0, the product lambda_i * g_i(w*) = 0, so inactive constraints have zero multiplier.' },
+          { type: 'define', front: 'What does complementary slackness require in KKT conditions?', back: 'For every inequality constraint $g_i(w) \\le 0$, the product $\\lambda_i g_i(w^*) = 0$, so inactive constraints have zero multiplier.' },
           { type: 'why', front: 'Why do non-convex optimization problems resist simple gradient guarantees?', back: 'Zero-gradient stationary points can be local minima, maxima, or saddle points, so stopping there does not certify global optimality.' },
           { type: 'how', front: 'How do you stabilize an ill-conditioned sample covariance matrix?', back: 'Measure the condition number kappa(Sigma) = lambda_max / lambda_min and apply regularization such as ridge shrinkage Sigma + tau I to lift small eigenvalues.' }
         ],
@@ -957,9 +957,9 @@
           }
         ],
         flashCards: [
-          { type: 'define', front: 'What is the standard error scaling of independent Monte Carlo?', back: 'sigma / sqrt(N), so halving the error requires four times as many independent samples.' },
-          { type: 'why', front: 'Why do antithetic variates fail on symmetric even payoffs like Z^2?', back: 'Because g(-Z) = g(Z), the correlation equals +1, which doubles variance relative to using the same number of independent draws.' },
-          { type: 'how', front: 'How does quasi-Monte Carlo error trade off with dimension d?', back: 'Low-discrepancy error scales as O((ln N)^d / N), outperforming O(N^{-1/2}) in low dimension while degrading when d is very large.' }
+          { type: 'define', front: 'What is the standard error scaling of independent Monte Carlo?', back: '$\\sigma/ \\sqrt{N}$, so halving the error requires four times as many independent samples.' },
+          { type: 'why', front: 'Why do antithetic variates fail on symmetric even payoffs like $Z^2$?', back: 'Because g(-Z) = g(Z), the correlation equals +1, which doubles variance relative to using the same number of independent draws.' },
+          { type: 'how', front: 'How does quasi-Monte Carlo error trade off with dimension d?', back: 'Low-discrepancy error scales as $O((\\ln N)^d / N)$, outperforming $O(N^{-1/2})$ in low dimension while degrading when $d$ is very large.' }
         ],
         stuckGuide: {
           html: S`<div class="callout callout-tip"><h4>Check Equal Compute Budgets</h4><p>Always compare one antithetic pair $(Z, -Z)$ against <em>two</em> independent draws ($\sigma^2/2$), ensuring you account for both payoff evaluations.</p></div><div class="callout callout-warning"><h4>Do Not Forget the Square</h4><p>Standard error shrinks with $\sqrt{N}$, so cutting error by factor $k$ requires $k^2$ times the sample count.</p></div>`
@@ -1213,7 +1213,7 @@
           }
         ],
         flashCards: [
-          { type: 'define', front: 'What is the risk-neutral probability q in a one-step binomial model?', back: 'q = (R - d) / (u - d), the unique weight making the discounted expected asset price equal its current price S_0.' },
+          { type: 'define', front: 'What is the risk-neutral probability q in a one-step binomial model?', back: '$q = (R - d) / (u - d)$, the unique weight making the discounted expected asset price equal its current price $S_0$.' },
           { type: 'why', front: 'Why does the physical probability p disappear from binomial option prices?', back: 'Because a replicating portfolio (Delta, B) reproduces every future payoff exactly, locking the fair price to the setup cost independent of beliefs about p.' },
           { type: 'how', front: 'How do you check whether a binomial market permits arbitrage?', back: 'Compare the gross risk-free factor R against d and u: arbitrage is ruled out if and only if d < R < u.' }
         ],
@@ -1460,9 +1460,9 @@
           }
         ],
         flashCards: [
-          { type: 'define', front: 'What is the core differentiation rule added by Ito calculus?', back: 'Because Brownian motion has (dW_t)^2 = dt, Taylor expansion keeps the curvature term (1/2) sigma^2 f_xx dt inside df.' },
-          { type: 'why', front: 'Why does the median of geometric Brownian motion grow slower than its mean?', back: 'Concavity of ln(S) introduces a -1/2 sigma^2 t convexity drag, pushing the typical path below the positively skewed expected value e^{mu t}.' },
-          { type: 'how', front: 'How does the Black-Scholes PDE reduce to the heat equation?', back: 'Change to log-price x = ln(S), reverse time tau = T - t, factor out e^{-r tau}, and shift out the drift (r - 1/2 sigma^2) tau.' }
+          { type: 'define', front: 'What is the core differentiation rule added by Ito calculus?', back: 'Because Brownian motion has $(dW_t)^2 = dt$, Taylor expansion keeps the curvature term $\\frac{1}{2}\\sigma^2 f_{xx}\\,dt$ inside $df$.' },
+          { type: 'why', front: 'Why does the median of geometric Brownian motion grow slower than its mean?', back: 'Concavity of $\\ln S$ introduces a $-\\frac{1}{2}\\sigma^2 t$ convexity drag, pushing the typical path below the positively skewed expected value $e^{\\mu t}$.' },
+          { type: 'how', front: 'How does the Black-Scholes PDE reduce to the heat equation?', back: 'Change to log-price $x = \\ln S$, reverse time $\\tau = T - t$, factor out $e^{-r\\tau}$, and shift out the drift $(r - \\frac{1}{2}\\sigma^2)\\tau$.' }
         ],
         stuckGuide: {
           html: S`<div class="callout callout-tip"><h4>Carry Second Derivatives Immediately</h4><p>Whenever transforming a stochastic process $X_t$ by $f(X_t)$, write $f'(x)$ and $f''(x)$ side by side before expanding.</p></div><div class="callout callout-warning"><h4>Mean vs. Median Are Distinct</h4><p>Remember $\mathbb{E}[S_t] = S_0 e^{\mu t}$, whereas $\mathrm{Median}(S_t) = S_0 e^{(\mu - \frac{1}{2}\sigma^2)t}$. Never mix the two rates.</p></div>`

@@ -452,8 +452,8 @@ const SpeedDrill = (() => {
   function go(event) {
     if (!drill || !drill.active || !drill.problem) return;
     /* The second half of a double click on Check would skip the reason that the first half opened. */
-    if (event && event.detail > 1 && Date.now() - wentAt < 500) return;
-    wentAt = Date.now();
+    if (event && event.detail > 1 && event.timeStamp - wentAt < 500) return;
+    wentAt = event ? event.timeStamp : 0;
     if (drill.problem.answered) nextProblem();
     else submitDrillAnswer();
   }

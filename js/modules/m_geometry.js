@@ -388,8 +388,8 @@
         ]
       }],
       flashCards: [
-      { type: 'why', front: 'Why is the Pythagorean theorem true?', back: 'Arrange 4 copies of a right triangle in a square of side a+b. Inner square has area c^2. Algebra gives a^2 + b^2 = c^2.' },
-      { type: 'how', front: 'How to use the Pythagorean theorem?', back: 'For right triangle: a^2 + b^2 = c^2. Substitute known sides, solve for unknown. Example: 3^2 + 4^2 = 25, c = 5.' },
+      { type: 'why', front: 'Why is the Pythagorean theorem true?', back: 'Arrange 4 copies of a right triangle in a square of side a+b. Inner square has area $c^2$. Algebra gives $a^2 + b^2 = c^2$.' },
+      { type: 'how', front: 'How to use the Pythagorean theorem?', back: 'For right triangle: $a^2 + b^2 = c^2$. Substitute known sides, solve for unknown. Example: $3^2 + 4^2 = 25$, $c = 5$.' },
       { type: 'define', front: 'What makes triangles similar?', back: 'Same shape, possibly different size. All angles equal AND sides proportional. Scale one up or down to get the other.' },
       { type: 'why', front: 'Why SSS, SAS, ASA congruence?', back: 'These are the minimum info to uniquely determine a triangle. Three sides, or two sides + included angle, etc. fix it completely.' }
     ],
@@ -403,16 +403,16 @@
     {
       question: 'A right triangle has legs 5 and 12. The hypotenuse is:',
       type: 'mc',
-      options: ['13', '17', '60', 'sqrt(17)'],
+      options: ['$13$', '$17$', '$60$', '$\\sqrt{17}$'],
       correctIndex: 0,
-      solution: { steps: ['c^2 = 5^2 + 12^2 = 25 + 144 = 169.', 'c = sqrt(169) = 13.', 'This is the 5-12-13 Pythagorean triple.'] }
+      solution: { steps: ['$c^2 = 5^2 + 12^2 = 25 + 144 = 169$.', '$c = \\sqrt{169} = 13$.', 'This is the 5-12-13 Pythagorean triple.'] }
     },
     {
       question: 'Triangle ABC has sides 6, 8, 10. Is it a right triangle?',
       type: 'mc',
-      options: ['Yes, because 6^2 + 8^2 = 10^2', 'No, because the sides are not equal', 'Yes, because all sides are even', 'Cannot determine'],
+      options: ['Yes, because $6^2 + 8^2 = 10^2$', 'No, because the sides are not equal', 'Yes, because all sides are even', 'Cannot determine'],
       correctIndex: 0,
-      solution: { steps: ['Check Pythagorean theorem: 36 + 64 = 100.', '10^2 = 100, so the equation holds.', 'It is a right triangle with hypotenuse 10.'] }
+      solution: { steps: ['Check Pythagorean theorem: 36 + 64 = 100.', '$10^2 = 100$, so the equation holds.', 'It is a right triangle with hypotenuse 10.'] }
     }
     ],
     matching: [
@@ -581,9 +581,9 @@
         ]
       }],
       flashCards: [
-      { type: 'define', front: 'What is pi?', back: 'Circumference/diameter for ANY circle. Always 3.14159... Irrational and universal to all circles.' },
-      { type: 'why', front: 'Why is circle area pi*r^2?', back: 'Slice into thin wedges, rearrange into parallelogram. Base = pi*r, height = r. Area = pi*r*r.' },
-      { type: 'how', front: 'How to find arc length?', back: '(angle/360)*2*pi*r for degrees. Or angle*r for radians. Fraction of the full circumference.' }
+      { type: 'define', front: 'What is $\\pi$?', back: 'Circumference/diameter for ANY circle. Always 3.14159... Irrational and universal to all circles.' },
+      { type: 'why', front: 'Why is circle area $\\pi r^2$?', back: 'Slice into thin wedges, rearrange into parallelogram. Base $= \\pi r$, height $= r$. Area $= \\pi r \\cdot r$.' },
+      { type: 'how', front: 'How to find arc length?', back: 'Use $\\frac{\\text{angle}}{360} \\cdot 2\\pi r$ for degrees, or $\\text{angle} \\cdot r$ for radians. Fraction of the full circumference.' }
     ],
     exercises: [
         { difficulty: 'easy', question: 'The area of a circle with radius $7$ is:', options: ['$14\\pi$', '$49\\pi$', '$7\\pi$', '$49$'], correctIndex: 1, hint: '<p>$A = \\pi r^2$.</p>', correctExplanation: '$A = \\pi(7)^2 = 49\\pi \\approx 153.94$ square units.', wrongExplanations: { 0: '$14\\pi = 2\\pi(7)$ is the circumference, not the area.', 2: '$7\\pi$ uses $r$, not $r^2$.', 3: '$49$ is $r^2$ but missing the $\\pi$ factor.' } },
@@ -593,23 +593,23 @@
     {
       question: 'A circle has radius 7. Its circumference is:',
       type: 'mc',
-      options: ['14*pi', '49*pi', '7*pi', '28*pi'],
+      options: ['$14 \\pi$', '$49 \\pi$', '$7 \\pi$', '$28 \\pi$'],
       correctIndex: 0,
-      solution: { steps: ['C = 2*pi*r = 2*pi*7 = 14*pi.'] }
+      solution: { steps: ['$C = 2\\pi r = 2\\pi(7) = 14\\pi$.'] }
     },
     {
       question: 'A circle has diameter 10. Its area is:',
       type: 'mc',
-      options: ['25*pi', '100*pi', '10*pi', '50*pi'],
+      options: ['$25 \\pi$', '$100 \\pi$', '$10 \\pi$', '$50 \\pi$'],
       correctIndex: 0,
-      solution: { steps: ['Radius = diameter/2 = 5.', 'A = pi*r^2 = pi*25 = 25*pi.'] }
+      solution: { steps: ['Radius = diameter/2 = 5.', '$A = \\pi r^2 = \\pi(25) = 25\\pi$.'] }
     },
     {
       question: 'An arc subtends 90 degrees in a circle of radius 4. The arc length is:',
       type: 'mc',
-      options: ['2*pi', 'pi', '4*pi', '8*pi'],
+      options: ['$2 \\pi$', '$\\pi$', '$4 \\pi$', '$8 \\pi$'],
       correctIndex: 0,
-      solution: { steps: ['Arc length = (90/360) * 2*pi*4 = (1/4)*8*pi = 2*pi.'] }
+      solution: { steps: ['Arc length = $\\frac{90}{360} \\cdot 2\\pi(4) = \\frac{1}{4} \\cdot 8\\pi = 2\\pi$.'] }
     }
     ],
     matching: [
@@ -618,15 +618,15 @@
         pairs: [
           { term: 'Radius', definition: 'Distance from center to edge' },
           { term: 'Diameter', definition: 'Distance across the circle through the center (2r)' },
-          { term: 'Circumference', definition: 'Distance around the circle (2 pi r)' },
+          { term: 'Circumference', definition: 'Distance around the circle $(2 \\pi r)$' },
           { term: 'Arc', definition: 'A portion of the circumference' },
           { term: 'Chord', definition: 'A line segment connecting two points on the circle' }
         ]
       }
     ],
     fillBlanks: [
-      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The circumference of a circle with radius r is {{0}}.', blanks: [ { accept: ['2*pi*r'], size: 16 } ], explanation: 'C = 2 times pi times radius.' },
-      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The area of a circle with radius r is {{0}}.', blanks: [ { accept: ['pi*r^2'], size: 16 } ], explanation: 'A = pi times radius squared.' },
+      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The circumference of a circle with radius r is {{0}}.', blanks: [ { accept: ['2*pi*r'], size: 16 } ], explanation: '$C = 2\\pi r$: 2 times $\\pi$ times radius.' },
+      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The area of a circle with radius r is {{0}}.', blanks: [ { accept: ['pi*r^2'], size: 16 } ], explanation: '$A = \\pi r^2$: $\\pi$ times radius squared.' },
       { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The ratio of circumference to diameter is the constant {{0}}.', blanks: [ { accept: ['pi', 'π'], size: 16 } ], explanation: 'Approximately 3.14159...' },
       { difficulty: 'easy', context: 'Area of rectangle:', expression: '$A =$ {{0}} $\\times w$', blanks: [ { accept: ['l', 'L', 'length'], size: 6 } ], explanation: 'Area = length times width.' },
     { difficulty: 'medium', context: 'Pythagorean theorem:', expression: '$a^2 + b^2 =$ {{0}} $^2$', blanks: [ { accept: ['c', 'C'], size: 3 } ], explanation: '$a^2 + b^2 = c^2$.' }
@@ -783,7 +783,7 @@
         problem: 'An ideal thin-walled, open-top cylinder has radius 4 cm and height 10 cm. Find the material area and capacity, ignoring seams and material thickness.',
         steps: [
           { title: 'List the included surfaces', content: 'The container has one circular base and one curved side. It has no top disk.', why: 'A closed-cylinder formula would count an extra face.' },
-          { title: 'Unroll the side', content: 'The side becomes a rectangle of width $2\\pi r=8\\pi$ cm and height 10 cm. Material area $=\\pi(4^2)+(8\\pi)(10)=96\\pi\\approx301.59$ cm².', why: 'The circumference gives the width of the unrolled sheet. The base adds 16 pi square centimeters.' },
+          { title: 'Unroll the side', content: 'The side becomes a rectangle of width $2\\pi r=8\\pi$ cm and height 10 cm. Material area $=\\pi(4^2)+(8\\pi)(10)=96\\pi\\approx301.59$ cm².', why: 'The circumference gives the width of the unrolled sheet. The base adds $16 \\pi$ square centimeters.' },
           { title: 'Compute capacity separately', content: '$V=\\pi(4^2)(10)=160\\pi\\approx502.65$ cm³, about 502.65 mL.', why: 'The volume formula measures enclosed space. One cubic centimeter equals one milliliter. A real container needs allowances for wall thickness and manufacturing waste.' }
         ]
       },
@@ -800,7 +800,7 @@
       flashCards: [
       { type: 'why', front: 'Why is area measured in square units?', back: 'Area counts how many unit squares fit in a region. A 3x4 rectangle fits 12 unit squares. "Square meters" means "how many 1m x 1m squares."' },
       { type: 'how', front: 'How to find the area of an irregular shape?', back: 'Break it into rectangles, triangles, and circles whose areas you know. Add them up. Or subtract: area of a complex shape = large rectangle - cutouts.' },
-      { type: 'why', front: 'Why does volume scale as length cubed?', back: 'Doubling all dimensions of a box: 2l x 2w x 2h = 8(lwh). Volume scales as the cube of the scaling factor: 2^3 = 8.' }
+      { type: 'why', front: 'Why does volume scale as length cubed?', back: 'Doubling all dimensions of a box: $2l \\times 2w \\times 2h = 8(lwh)$. Volume scales as the cube of the scaling factor: $2^3 = 8$.' }
     ],
     exercises: [
         { difficulty: 'easy', question: 'Volume of a box $3 \\times 4 \\times 5$:', options: ['$12$', '$60$', '$47$', '$120$'], correctIndex: 1, hint: '<p>$V = lwh$.</p>', correctExplanation: '$3 \\times 4 \\times 5 = 60$ cubic units.', wrongExplanations: { 0: '$3 \\times 4 = 12$ is just the base area. Multiply by height too.', 2: 'Not a standard formula result.', 3: '$60 \\times 2 = 120$ is not the volume.' } },
@@ -813,14 +813,14 @@
       type: 'mc',
       options: ['96 (four times as large)', '48 (twice as large)', '24 (same)', '72'],
       correctIndex: 0,
-      solution: { steps: ['If length = l, width = w, area = lw = 24.', 'New dimensions: 2l and 2w. New area = (2l)(2w) = 4lw = 4(24) = 96.', 'Doubling both dimensions quadruples the area. This is because area scales as length^2.'] }
+      solution: { steps: ['If length = l, width = w, area = lw = 24.', 'New dimensions: 2l and 2w. New area = (2l)(2w) = 4lw = 4(24) = 96.', 'Doubling both dimensions quadruples the area. This is because area scales as the square of length.'] }
     },
     {
       question: 'A sphere has radius 3. Its volume is:',
       type: 'mc',
-      options: ['36*pi', '108*pi', '27*pi', '12*pi'],
+      options: ['$36 \\pi$', '$108 \\pi$', '$27 \\pi$', '$12 \\pi$'],
       correctIndex: 0,
-      solution: { steps: ['V = (4/3)*pi*r^3 = (4/3)*pi*27 = 36*pi.'] }
+      solution: { steps: ['$V = \\frac{4}{3}\\pi r^3 = \\frac{4}{3}\\pi(27) = 36\\pi$.'] }
     }
     ],
     matching: [
@@ -829,7 +829,7 @@
         pairs: [
           { term: 'Rectangle', definition: 'length times width' },
           { term: 'Triangle', definition: 'half times base times height' },
-          { term: 'Circle', definition: 'pi times radius squared' },
+          { term: 'Circle', definition: '$\\pi$ times radius squared' },
           { term: 'Trapezoid', definition: 'half times (base1 + base2) times height' },
           { term: 'Parallelogram', definition: 'base times height' }
         ]
@@ -838,7 +838,7 @@
     fillBlanks: [
       { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The volume of a rectangular box with length l, width w, height h is {{0}}.', blanks: [ { accept: ['l*w*h', 'lwh'], size: 16 } ], explanation: 'Multiply all three dimensions.' },
       { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The volume of a cylinder with radius r and height h is {{0}}.', blanks: [ { accept: ['pi*r^2*h'], size: 16 } ], explanation: 'Area of circular base times height.' },
-      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The volume of a sphere with radius r is {{0}}.', blanks: [ { accept: ['(4/3)*pi*r^3'], size: 16 } ], explanation: 'Four-thirds pi r-cubed.' },
+      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The volume of a sphere with radius r is {{0}}.', blanks: [ { accept: ['(4/3)*pi*r^3'], size: 16 } ], explanation: 'Volume is $\\frac{4}{3}\\pi r^3$.' },
       { difficulty: 'easy', context: 'Area of a circle:', expression: '$A = \\pi$ {{0}} $^2$', blanks: [ { accept: ['r', 'R'], size: 3 } ], explanation: '$A = \\pi r^2$.' },
     { difficulty: 'medium', context: 'Circumference:', expression: '$C = 2\\pi$ {{0}}', blanks: [ { accept: ['r', 'R'], size: 3 } ], explanation: '$C = 2\\pi r$.' }
     ],
@@ -963,7 +963,7 @@
         title: 'Finding the Equation of a Line',
         problem: 'Find the equation of the line through $(1, 3)$ and $(4, 9)$.',
         steps: [
-          { title: 'Find slope', content: '$m = \\frac{9 - 3}{4 - 1} = \\frac{6}{3} = 2$', why: 'Slope = rise/run = $\\Delta y / \\Delta x$.' },
+          { title: 'Find slope', content: '$m = \\frac{9 - 3}{4 - 1} = \\frac{6}{3} = 2$', why: 'Slope = $\\text{rise}/\\text{run}$ = $\\Delta y / \\Delta x$.' },
           { title: 'Use point-slope form', content: '$y - 3 = 2(x - 1)$', why: 'Point-slope: $y - y_1 = m(x - x_1)$ with $(1, 3)$.' },
           { title: 'Simplify', content: '$y = 2x + 1$', why: 'Distribute and add 3: $y - 3 = 2x - 2 \\Rightarrow y = 2x + 1$.' },
           { title: 'Verify', content: 'Check $(4, 9)$: $2(4) + 1 = 9$ ', why: 'Substitute the other point to confirm.' }
@@ -1008,15 +1008,15 @@
       }
     ],
     fillBlanks: [
-      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The slope of a horizontal line is {{0}}.', blanks: [ { accept: ['0'], size: 16 } ], explanation: 'No rise, any run. Rise/run = 0.' },
+      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The slope of a horizontal line is {{0}}.', blanks: [ { accept: ['0'], size: 16 } ], explanation: 'No rise, any run. $\\text{rise}/\\text{run} = 0$.' },
       { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The slope of a vertical line is {{0}}.', blanks: [ { accept: ['undefined'], size: 16 } ], explanation: 'Zero run between distinct points. Division by zero is undefined.' },
-      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'Two perpendicular lines with finite slopes have slopes that are {{0}} reciprocals of each other.', blanks: [ { accept: ['negative'], size: 16 } ], explanation: 'm1 * m2 = -1 for perpendicular lines.' },
-      { difficulty: 'easy', context: 'Slope formula:', expression: '$m = \\frac{y_2 - y_1}{ {{0}} - x_1}$', blanks: [ { accept: ['x_2', 'x2'], size: 4 } ], explanation: 'Slope = rise / run.' },
+      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'Two perpendicular lines with finite slopes have slopes that are {{0}} reciprocals of each other.', blanks: [ { accept: ['negative'], size: 16 } ], explanation: '$m_1 \\cdot m_2 = -1$ for perpendicular lines.' },
+      { difficulty: 'easy', context: 'Slope formula:', expression: '$m = \\frac{y_2 - y_1}{ {{0}} - x_1}$', blanks: [ { accept: ['x_2', 'x2'], size: 4 } ], explanation: 'Slope = $\\text{rise} / \\text{run}$.' },
     { difficulty: 'medium', context: 'Parallel lines:', expression: 'Nonvertical parallel lines have {{0}} slopes.', blanks: [ { accept: ['equal', 'the same'], size: 8 } ], explanation: 'Distinct nonvertical lines with the same slope are parallel. Equal intercepts would instead make them the same line.' }
     ],
     flashCards: [
       { type: 'why', front: 'Why use coordinates for geometry?', back: 'Descartes merged algebra and geometry. Coordinates turn shapes into equations. You can prove geometric theorems using algebra, and visualize algebraic equations as shapes.' },
-      { type: 'how', front: 'How does the distance formula work?', back: 'It IS the Pythagorean theorem. Distance between (x1,y1) and (x2,y2): d = sqrt((x2-x1)^2 + (y2-y1)^2). The horizontal and vertical differences are the legs.' },
+      { type: 'how', front: 'How does the distance formula work?', back: 'It IS the Pythagorean theorem. Distance between $(x_1,y_1)$ and $(x_2,y_2)$: $d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$. The horizontal and vertical differences are the legs.' },
       { type: 'define', front: 'What is the midpoint formula?', back: 'Average the coordinates: M = ((x1+x2)/2, (y1+y2)/2). The midpoint is equidistant from both endpoints.' }
     ],
     exercises: [

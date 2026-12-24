@@ -99,7 +99,7 @@
             143: S`The solid angle uses $A/r^2$. Divide by the distance twice.`
           }
         },
-        reveal: S`$\Delta\Omega = 0.01/4 = 0.0025$ sr. The rate is $100 \times 0.0025/4\pi \approx 0.020$ per second, about $72$ per hour.`
+        reveal: S`$\Delta\Omega = 0.01/4 = 0.0025$ sr. The rate is $100 \times \frac{0.0025}{4\pi} \approx 0.020$ per second, about $72$ per hour.`
       },
       {
         type: 'derive', id: 'ring-band',

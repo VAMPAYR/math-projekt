@@ -480,7 +480,7 @@
 <h4>Higher order poles</h4>
 <p>For a pole of order $m$, multiply by $(z-z_0)^m$, differentiate $m-1$ times, take the limit, and divide by $(m-1)!$. For a simple pole of $g/h$ with $h(z_0)=0$ and $h'(z_0)\ne0$, the residue is $g(z_0)/h'(z_0)$. Here $1/(2z)$ at $z=i$ gives $1/(2i)$ again.</p>
 <h4>A numerator that oscillates</h4>
-<p>For $k > 0$, apply the same contour to $e^{ikz}/(1+z^2)$. The residue at $i$ is $e^{-k}/(2i)$, so $\int_{-\infty}^{\infty}\cos kx\,/(1+x^2)\,dx=\pi e^{-k}$. Setting $k=0$ returns $\pi$.</p>`,
+<p>For $k > 0$, apply the same contour to $e^{ikz}/(1+z^2)$. The residue at $i$ is $e^{-k}/(2i)$, so $\int_{-\infty}^{\infty}\frac{\cos kx}{1+x^2}\,dx=\pi e^{-k}$. Setting $k=0$ returns $\pi$.</p>`,
     'analytic-functions': String.raw`
 <h4>Why closed-loop integrals vanish</h4>
 <p>Split $\oint f\,dz$ into $\oint(u\,dx-v\,dy)+i\oint(v\,dx+u\,dy)$. With continuous first partials on and inside a simple loop, Green's theorem gives area integrals of $-v_x-u_y$ and $u_x-v_y$. The Cauchy-Riemann equations make both zero. This is Cauchy's theorem, and it fails if a singularity lies inside: $\oint dz/z=2\pi i$ around the origin.</p>

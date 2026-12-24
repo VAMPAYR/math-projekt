@@ -576,7 +576,7 @@
       C('easy', S`For the angle $\theta$, which ratio is $\frac{\text{adjacent}}{\text{hypotenuse}}$?`, S`$\cos\theta$`, [[S`$\sin\theta$`, 'Sine uses the opposite leg.'], [S`$\tan\theta$`, 'Tangent does not use the hypotenuse.'], [S`$1/\cos\theta$`, 'This is hypotenuse over adjacent, the reciprocal.']], 1, 'Cosine compares the adjacent leg with the hypotenuse.', 'Recall the three definitions.'),
       C('easy', S`$\sin 28^\circ$ equals which of these?`, S`$\cos 62^\circ$`, [[S`$\cos 28^\circ$`, 'The same angle gives the other leg.'], [S`$\sin 62^\circ$`, 'Sine of the complement is the cosine of the original angle.'], [S`$\tan 62^\circ$`, 'Tangent is a ratio of legs and can exceed 1.']], 2, 'Complementary angles swap opposite and adjacent.', 'What is 90 minus 28?'),
       C('medium', S`You double every side of a right triangle. What happens to $\tan\theta$?`, 'It stays the same', [['It doubles', 'Both legs double, so their ratio does not change.'], ['It is multiplied by 4', 'Areas scale by 4, ratios of lengths do not.'], ['It halves', 'Nothing divides the ratio by two.']], 0, 'Similar triangles share ratios.', 'Think about what a dilation keeps.'),
-      C('medium', S`A student computes $h = 20\tan 35^\circ$ and gets about 9.48. What went wrong?`, 'The calculator was in radian mode', [['Tangent was the wrong ratio', 'Tangent is correct for a known adjacent leg and an unknown opposite leg.'], ['The angle should be subtracted from 90', 'That would give about 28.6, the height for a different angle.'], ['The student should have divided by 20', 'Solving h/20 = tan 35 requires multiplication.']], 3, S`In radian mode $\tan 35 \approx 0.4738$, giving 9.48 instead of 14.0.`, 'Estimate: tan 35 degrees is about 0.7.'),
+      C('medium', S`A student computes $h = 20\tan 35^\circ$ and gets about 9.48. What went wrong?`, 'The calculator was in radian mode', [['Tangent was the wrong ratio', 'Tangent is correct for a known adjacent leg and an unknown opposite leg.'], ['The angle should be subtracted from 90', 'That would give about 28.6, the height for a different angle.'], ['The student should have divided by 20', 'Solving $h/20 = \\tan 35^\\circ$ requires multiplication.']], 3, S`In radian mode $\tan 35 \approx 0.4738$, giving 9.48 instead of 14.0.`, 'Estimate: tan 35 degrees is about 0.7.'),
       C('medium', 'In triangle ABC the angle at C is not a right angle. Can you write sin A as BC divided by AB?', 'No, the ratio definition needs a right angle at C', [['Yes, this holds in every triangle', 'An equilateral triangle gives a ratio of 1, but sin 60 degrees is not 1.'], ['Yes, if AB is the longest side', 'Being longest does not create a right angle.'], ['Only if A is obtuse', 'An obtuse angle A cannot sit in a right triangle at all.']], 2, 'First drop an altitude to make a right triangle.', 'Test an equilateral triangle.'),
       C('hard', S`As an acute angle $\theta$ increases, which statement is true?`, S`$\sin\theta$ and $\tan\theta$ increase while $\cos\theta$ decreases`, [['All three increase', 'The adjacent leg shrinks relative to the hypotenuse, so cosine falls.'], ['All three stay below 1', 'Tangent exceeds 1 past 45 degrees.'], [S`$\sin\theta$ increases at a steady rate`, 'Sine of 30 is 0.5 and sine of 60 is about 0.87, not 1.0, so the rate is not steady.']], 1, 'With a fixed hypotenuse, the opposite leg grows and the adjacent leg shrinks.', 'Picture a ladder being raised.')
     ],
@@ -657,14 +657,14 @@
     ],
     examples: [
       Ex('A large negative angle', S`Find the coterminal angle in $[0, 2\pi)$ and the reference angle for $-11\pi/4$.`, [
-        ['Add full turns', S`$-11\pi/4 + 4\pi = 5\pi/4$.`, 'Two turns of 8 pi over 4 keep the terminal side.'],
+        ['Add full turns', S`$-11\pi/4 + 4\pi = 5\pi/4$.`, 'Two turns of $8\\pi/4$ keep the terminal side.'],
         ['Locate', S`$5\pi/4$ lies between $\pi$ and $3\pi/2$, in quadrant III.`, 'Compare with the quadrant boundaries.'],
         ['Reduce', S`$5\pi/4 - \pi = \pi/4$.`, 'In quadrant III subtract a half turn.']
       ]),
       Ex('A windshield wiper', S`A blade covers the region from 10 cm to 50 cm from its pivot and sweeps $110^\circ$. Find the area cleaned.`, [
         ['Convert', S`$\theta = 110\pi/180 = 11\pi/18$.`, 'The sector formula needs radians.'],
         ['Subtract sectors', S`$A = \tfrac12(50^2 - 10^2)\theta = 1200\theta$.`, 'The cleaned region is a large sector minus a small one.'],
-        ['Evaluate', S`$A = 1200 \cdot 11\pi/18 \approx 2304$ cm$^2$.`, 'The unit is square length because theta has no unit.']
+        ['Evaluate', S`$A = 1200 \cdot 11\pi/18 \approx 2304$ cm$^2$.`, 'The unit is square length because $\\theta$ has no unit.']
       ])
     ],
     background: { title: 'Sixties and circles', content: S`<p>The 360 degree turn comes from ancient base-sixty arithmetic, where 360 divides evenly in many ways. The radian arrived much later, when calculus made the natural ratio useful.</p>` },
@@ -711,11 +711,11 @@
       F('hard', S`A sector has perimeter 20 and radius $r$. Which $r$ gives the largest area?`, 5, () => { let best = 1; for (let i = 100; i <= 1000; i++) { const r = i / 100; if (r * (20 - 2 * r) / 2 > best * (20 - 2 * best) / 2) best = r; } return best; }, S`The area is $\tfrac12 r(20 - 2r) = 10r - r^2$, a parabola with vertex at $r = 5$.`, 0, 'Write the arc as 20 minus two radii.')
     ],
     exercises: [
-      C('easy', 'What is one radian?', 'The central angle whose arc equals the radius', [['The central angle whose arc equals the diameter', 'That angle measures 2 radians.'], ['One 360th of a turn', 'That is one degree.'], ['The angle of an equilateral triangle', S`That is $\pi/3 \approx 1.047$ radians, slightly more than one.`]], 0, 'Arc over radius equals 1.', 'Use theta = s / r.'),
+      C('easy', 'What is one radian?', 'The central angle whose arc equals the radius', [['The central angle whose arc equals the diameter', 'That angle measures 2 radians.'], ['One 360th of a turn', 'That is one degree.'], ['The angle of an equilateral triangle', S`That is $\pi/3 \approx 1.047$ radians, slightly more than one.`]], 0, 'Arc over radius equals 1.', 'Use $\\theta = s / r$.'),
       C('easy', 'Which angle is coterminal with 40 degrees?', S`$-320^\circ$`, [[S`$220^\circ$`, 'Adding a half turn points the opposite way.'], [S`$-40^\circ$`, 'This is the reflection of the terminal side in the x-axis.'], [S`$320^\circ$`, 'This also mirrors the terminal side rather than matching it.']], 2, '40 minus 360 is -320.', 'Coterminal angles differ by whole turns.'),
-      C('medium', S`A student finds the arc for $r = 5$ and $\theta = 60^\circ$ as $s = 300$. What is the error?`, 'The angle was not converted to radians', [['The formula should be s = r / theta', 'The definition gives arc equals radius times angle.'], ['The radius should be doubled', 'The formula uses the radius.'], ['The answer is correct', 'The whole circle is only about 31.4 long.']], 1, S`$s = 5\pi/3 \approx 5.24$.`, 'Compare with the circumference.'),
+      C('medium', S`A student finds the arc for $r = 5$ and $\theta = 60^\circ$ as $s = 300$. What is the error?`, 'The angle was not converted to radians', [['The formula should be $s = r / \\theta$', 'The definition gives arc equals radius times angle.'], ['The radius should be doubled', 'The formula uses the radius.'], ['The answer is correct', 'The whole circle is only about 31.4 long.']], 1, S`$s = 5\pi/3 \approx 5.24$.`, 'Compare with the circumference.'),
       C('medium', 'Two points sit on a spinning disk, one twice as far from the center. How do their speeds compare?', 'The outer point has the same angular speed and twice the linear speed', [['Both have the same linear speed', 'The outer point covers a longer circle in the same time.'], ['The outer point has twice the angular speed', 'A rigid disk turns every point through the same angle.'], ['The inner point moves faster', 'Its path is shorter for the same period.']], 3, S`$v = r\omega$ with a shared $\omega$.`, 'Which quantity is shared by all points?'),
-      C('medium', S`In which quadrant does an angle of $4$ radians end?`, 'Third', [['First', '4 radians is well past a quarter turn of about 1.57.'], ['Second', '4 is past the half turn of about 3.14.'], ['Fourth', '4 has not reached three quarters of a turn, about 4.71.']], 1, S`$\pi < 4 < 3\pi/2$.`, 'Compare with multiples of pi over 2.'),
+      C('medium', S`In which quadrant does an angle of $4$ radians end?`, 'Third', [['First', '4 radians is well past a quarter turn of about 1.57.'], ['Second', '4 is past the half turn of about 3.14.'], ['Fourth', '4 has not reached three quarters of a turn, about 4.71.']], 1, S`$\pi < 4 < 3\pi/2$.`, 'Compare with multiples of $\\pi/2$.'),
       C('hard', 'A sector keeps its central angle while the radius triples. What happens to arc length and area?', 'Arc triples and area becomes nine times larger', [['Both triple', 'Area depends on the square of the radius.'], ['Both become nine times larger', 'Arc length is linear in the radius.'], ['Arc stays fixed and area triples', 'The arc grows with the radius at a fixed angle.']], 2, 'This is dilation: lengths by k, areas by k squared.', 'Look at the power of r in each formula.')
     ],
     multiPart: [
@@ -734,7 +734,7 @@
     ],
     strategySelect: [
       SS('medium', 'You need the quadrant and the reference angle of a very large angle such as 2000 degrees.', 'Remove whole turns, then compare the remainder with the quadrant boundaries', [['Divide the angle by 360 and use the quotient as the new angle', 'The quotient counts turns; the remainder is the angle.'], ['Subtract 180 repeatedly and ignore how many times', 'An odd number of half turns points the terminal side the opposite way.'], ['Treat it as 2000 radians', 'That changes the angle entirely.']], 1, S`$2000^\circ - 5 \cdot 360^\circ = 200^\circ$, which lies in quadrant III with reference angle $20^\circ$.`),
-      SS('medium', 'You know a wheel radius and its revolutions per second and want the rim speed.', S`Convert revolutions to radians per second, then use $v = r\omega$`, [['Multiply radius by revolutions per second', S`This drops the factor $2\pi$ per revolution.`], [S`Use $A = \tfrac12 r^2 \theta$`, 'That gives area, not speed.'], ['Divide the revolutions by the radius', 'The units do not give a speed.']], 2, 'Each revolution is two pi radians.')
+      SS('medium', 'You know a wheel radius and its revolutions per second and want the rim speed.', S`Convert revolutions to radians per second, then use $v = r\omega$`, [['Multiply radius by revolutions per second', S`This drops the factor $2\pi$ per revolution.`], [S`Use $A = \tfrac12 r^2 \theta$`, 'That gives area, not speed.'], ['Divide the revolutions by the radius', 'The units do not give a speed.']], 2, 'Each revolution is $2\\pi$ radians.')
     ],
     flashCards: [
       card('Define radian measure.', 'Directed arc length divided by radius.'),
@@ -800,8 +800,8 @@
       ]),
       Ex('A tide model', S`Water depth is $d(t) = 5 + 2\cos(\pi t/6)$ meters, $t$ in hours. When in $0 \leq t \lt 12$ is the depth 4 m?`, [
         ['Isolate', S`$\cos(\pi t/6) = -\tfrac12$.`, 'Subtract 5 and divide by 2.'],
-        ['Solve for the angle', S`$\pi t/6 = 2\pi/3$ or $4\pi/3$.`, 'These are both points with cosine -1/2 in one turn.'],
-        ['Solve for time', S`$t = 4$ or $t = 8$.`, 'Multiply by 6 over pi. The period is 12 hours.']
+        ['Solve for the angle', S`$\pi t/6 = 2\pi/3$ or $4\pi/3$.`, 'These are both points with cosine $-1/2$ in one turn.'],
+        ['Solve for time', S`$t = 4$ or $t = 8$.`, 'Multiply by $6/\\pi$. The period is 12 hours.']
       ])
     ],
     background: { title: 'Choosing a branch', content: S`<p>The ranges of the inverse functions are agreements. They are chosen to be single unbroken pieces containing the acute angles, so that right-triangle answers come out as expected.</p>` },
@@ -812,7 +812,7 @@
       S`$\sin x = 1$ has only one point per turn, so the two families merge.`,
       S`Equations such as $\cos x = x$ mix an angle with a plain number and need a graph or numerical method.`),
     universityWalkthrough: walk('Inverses as choices', 'An inverse exists only after a choice of domain.', [
-      ['Core Argument', 'A function has an inverse on a set where it is one-to-one. Restricting sine to the interval from minus pi over 2 to pi over 2 makes it increasing, so each value occurs once.'],
+      ['Core Argument', 'A function has an inverse on a set where it is one-to-one. Restricting sine to the interval from $-\\pi/2$ to $\\pi/2$ makes it increasing, so each value occurs once.'],
       ['Worked Transfer Chain', S`Find $\arccos(\cos 4)$. Since $4 > \pi$, use $\cos 4 = \cos(2\pi - 4)$. The value $2\pi - 4 \approx 2.283$ lies in $[0, \pi]$.`],
       ['Check for Understanding', S`Find $\arctan(\tan 2)$. The answer is $2 - \pi \approx -1.142$.`]
     ]),
@@ -844,22 +844,22 @@
       F('medium', S`How many solutions does $\sin 4x = 0.5$ have on $[0, 2\pi)$?`, 8, () => { const g = i => Math.sin(4 * (i + 0.5) * Math.PI / 3600) - 0.5; return Array.from({ length: 7200 }, (_, i) => i).filter(i => g(i) * g(i + 1) < 0).length; }, 'Four periods fit, with two solutions in each.'),
       F('medium', S`Solve $3\sin x - 1 = 0$. Give the solution in $(90^\circ, 180^\circ)$ to 1 decimal place.`, 160.5, () => 180 - Math.asin(1 / 3) * 180 / Math.PI, S`$180^\circ - \arcsin(1/3) \approx 160.5^\circ$.`, 0.05),
       F('medium', S`Find the sum of all solutions of $2\sin^2 x - \sin x = 0$ on $[0^\circ, 360^\circ)$, in degrees.`, 360, () => [0, 0.5].flatMap(v => [Math.asin(v), Math.PI - Math.asin(v)]).reduce((t, x) => t + x, 0) * 180 / Math.PI, S`$\sin x = 0$ gives 0 and 180; $\sin x = 1/2$ gives 30 and 150.`, 1e-6),
-      F('hard', S`A point moves with height $h(t) = 3 + 2\sin(\pi t/4)$ m. Find the first $t > 0$ in seconds at which $h = 2$, to 3 decimal places.`, 4.667, () => (Math.PI - Math.asin(-0.5)) * 4 / Math.PI, S`$\sin(\pi t/4) = -1/2$ first at $\pi t/4 = 7\pi/6$, so $t = 14/3$.`, 0.0005, 'The first positive angle with sine -1/2 is past a half turn.'),
+      F('hard', S`A point moves with height $h(t) = 3 + 2\sin(\pi t/4)$ m. Find the first $t > 0$ in seconds at which $h = 2$, to 3 decimal places.`, 4.667, () => (Math.PI - Math.asin(-0.5)) * 4 / Math.PI, S`$\sin(\pi t/4) = -1/2$ first at $\pi t/4 = 7\pi/6$, so $t = 14/3$.`, 0.0005, 'The first positive angle with sine $-1/2$ is past a half turn.'),
       F('hard', S`Solve $\sin x + \cos x = 1$ on $[0^\circ, 360^\circ)$. Give the nonzero solution in degrees.`, 90, () => { for (let d = 1; d < 360; d++) if (Math.abs(Math.sin(rad(d)) + Math.cos(rad(d)) - 1) < 1e-9) return d; return NaN; }, S`Squaring gives $\sin 2x = 0$, so $x = 0, 90, 180, 270$. Only 0 and 90 satisfy the original.`, 0, 'Check every candidate after squaring.'),
       F('hard', S`Find $\arccos(\cos 5)$ in radians, to 3 decimal places.`, 1.283, () => Math.acos(Math.cos(5)), S`$2\pi - 5 \approx 1.283$ lies in $[0, \pi]$ and has the same cosine.`, 0.0005)
     ],
     exercises: [
-      C('easy', S`Which is the general solution of $\cos x = 1$?`, S`$x = 2\pi k$`, [[S`$x = \pi k$`, 'Odd multiples of pi give cosine -1.'], [S`$x = 0$ only`, 'Cosine repeats every full turn.'], [S`$x = \pi/2 + 2\pi k$`, 'Cosine is zero there.']], 2, 'Only the rightmost point of the circle works, once per turn.', 'Where is the x-coordinate equal to 1?'),
-      C('easy', S`What is $\arcsin(-1/2)$?`, S`$-\pi/6$`, [[S`$7\pi/6$`, 'The sine matches, but this angle is outside the range of arcsine.'], [S`$11\pi/6$`, 'This is coterminal with the answer and outside the range.'], [S`$\pi/6$`, 'This angle has sine +1/2.']], 1, 'Arcsine returns values from -pi/2 to pi/2.', 'Stay in the range.'),
+      C('easy', S`Which is the general solution of $\cos x = 1$?`, S`$x = 2\pi k$`, [[S`$x = \pi k$`, 'Odd multiples of $\\pi$ give cosine -1.'], [S`$x = 0$ only`, 'Cosine repeats every full turn.'], [S`$x = \pi/2 + 2\pi k$`, 'Cosine is zero there.']], 2, 'Only the rightmost point of the circle works, once per turn.', 'Where is the x-coordinate equal to 1?'),
+      C('easy', S`What is $\arcsin(-1/2)$?`, S`$-\pi/6$`, [[S`$7\pi/6$`, 'The sine matches, but this angle is outside the range of arcsine.'], [S`$11\pi/6$`, 'This is coterminal with the answer and outside the range.'], [S`$\pi/6$`, 'This angle has sine $+1/2$.']], 1, 'Arcsine returns values from $-\\pi/2$ to $\\pi/2$.', 'Stay in the range.'),
       C('medium', S`A student solves $\tan x \sin x = \sin x$ by dividing by $\sin x$. Which solutions are lost?`, S`$x = \pi k$`, [[S`$x = \pi/4 + \pi k$`, 'These come from tan x = 1 and are kept.'], [S`$x = \pi/2 + \pi k$`, 'Tangent is undefined there, so these were never solutions.'], ['None', 'At x = 0 both sides are zero, and division removes it.']], 0, S`Factoring gives $\sin x(\tan x - 1) = 0$.`, 'When is the divisor zero?'),
       C('medium', S`How many solutions does $\cos x = -1.2$ have?`, 'None', [['Two per period', 'That holds for values strictly between -1 and 1.'], ['One per period', 'That holds only for -1 or 1.'], [S`Infinitely many given by $\arccos(-1.2)$`, 'Arccosine is undefined outside [-1, 1].']], 3, 'Cosine never leaves the interval from -1 to 1.', 'Check the range of cosine.'),
-      C('medium', S`Which gives all solutions of $\sin 2x = 0$?`, S`$x = \pi k/2$`, [[S`$x = \pi k$`, 'The period was not divided by 2, so half the solutions are missing.'], [S`$x = 2\pi k$`, 'This keeps only one solution per turn.'], [S`$x = \pi/2 + 2\pi k$`, 'This misses zero and pi.']], 2, S`$2x = \pi k$.`, 'Divide the whole right side.'),
-      C('hard', S`For which $x$ is $\arctan(\tan x) = x - \pi$ true?`, S`$\pi/2 < x < 3\pi/2$`, [[S`$-\pi/2 < x < \pi/2$`, 'There the composition returns x itself.'], [S`$0 < x < \pi$`, 'This interval straddles the break at pi/2.'], ['All real x', 'The shift changes from one period to the next.']], 1, 'Subtracting one period brings x into the range.', 'Which interval lands in the range after subtracting pi?')
+      C('medium', S`Which gives all solutions of $\sin 2x = 0$?`, S`$x = \pi k/2$`, [[S`$x = \pi k$`, 'The period was not divided by 2, so half the solutions are missing.'], [S`$x = 2\pi k$`, 'This keeps only one solution per turn.'], [S`$x = \pi/2 + 2\pi k$`, 'This misses zero and $\\pi$.']], 2, S`$2x = \pi k$.`, 'Divide the whole right side.'),
+      C('hard', S`For which $x$ is $\arctan(\tan x) = x - \pi$ true?`, S`$\pi/2 < x < 3\pi/2$`, [[S`$-\pi/2 < x < \pi/2$`, 'There the composition returns x itself.'], [S`$0 < x < \pi$`, 'This interval straddles the break at $\\pi/2$.'], ['All real x', 'The shift changes from one period to the next.']], 1, 'Subtracting one period brings x into the range.', 'Which interval lands in the range after subtracting $\\pi$?')
     ],
     multiPart: [
       MP('medium', S`Solve $2\cos^2 x + \cos x - 1 = 0$ on $[0^\circ, 360^\circ)$.`, [
         P(S`With $u = \cos x$, give the positive root.`, 0.5, () => (-1 + Math.sqrt(1 + 8)) / 4, S`$(2u - 1)(u + 1) = 0$.`, 1e-9),
-        P('How many solutions does the equation have in the interval?', 3, () => 2 + 1, 'Two angles for u = 1/2 and one for u = -1.'),
+        P('How many solutions does the equation have in the interval?', 3, () => 2 + 1, 'Two angles for $u = 1/2$ and one for $u = -1$.'),
         P('Give the sum of the solutions in degrees.', 540, () => 60 + 300 + 180, 'The solutions are 60, 180, and 300.'),
         P(S`Check by substituting $180^\circ$ into the left side.`, 0, () => Math.round(2 * Math.cos(rad(180)) ** 2 + Math.cos(rad(180)) - 1), '2 - 1 - 1 = 0.')
       ], 'A substitution turned a trigonometric equation into a quadratic.'),
@@ -1008,7 +1008,7 @@
       ], 'A step function can have a sensible average rate and still jump.')
     ],
     strategySelect: [
-      SS('medium', S`You must simplify the difference quotient of $\sqrt{x}$.`, 'Multiply numerator and denominator by the conjugate', [['Cancel the square roots with h', 'h is not a factor inside the radicals.'], [S`Write $\sqrt{x+h} = \sqrt x + \sqrt h$`, 'Roots do not split over sums.'], ['Set h = 0 immediately', 'That gives 0/0.']], 0, 'The conjugate turns a difference of roots into h.'),
+      SS('medium', S`You must simplify the difference quotient of $\sqrt{x}$.`, 'Multiply numerator and denominator by the conjugate', [['Cancel the square roots with h', 'h is not a factor inside the radicals.'], [S`Write $\sqrt{x+h} = \sqrt x + \sqrt h$`, 'Roots do not split over sums.'], ['Set h = 0 immediately', 'That gives $0/0$.']], 0, 'The conjugate turns a difference of roots into h.'),
       SS('medium', 'You want the average speed for a trip made of legs driven at different speeds.', 'Divide total distance by total time', [['Average the speeds', 'This is correct only when the legs take equal times.'], ['Use the speed of the longest leg', 'It ignores the other legs.'], ['Add the speeds and divide by total time', 'The units do not form a speed.']], 1, 'Average rate of change of position is total change over total time.')
     ],
     flashCards: [
@@ -1123,9 +1123,9 @@
       F('hard', S`How many terms of $1 + 2 + 4 + \cdots$ are needed for the sum to exceed 1000?`, 10, () => { let s = 0, n = 0; while (s <= 1000) { s += 2 ** n; n++; } return n; }, S`The sum of $n$ terms is $2^n - 1$, and $2^{10} - 1 = 1023$.`)
     ],
     exercises: [
-      C('easy', 'Which sequence is geometric?', S`$5, -10, 20, -40$`, [[S`$5, 10, 15, 20$`, 'This has a constant difference, so it is arithmetic.'], [S`$1, 4, 9, 16$`, 'Ratios 4, 9/4, 16/9 are not constant.'], [S`$2, 3, 5, 8$`, 'Neither differences nor ratios are constant.']], 3, 'Each term is -2 times the one before.', 'Divide neighbors.'),
+      C('easy', 'Which sequence is geometric?', S`$5, -10, 20, -40$`, [[S`$5, 10, 15, 20$`, 'This has a constant difference, so it is arithmetic.'], [S`$1, 4, 9, 16$`, 'Ratios 4, $9/4$, $16/9$ are not constant.'], [S`$2, 3, 5, 8$`, 'Neither differences nor ratios are constant.']], 3, 'Each term is -2 times the one before.', 'Divide neighbors.'),
       C('easy', S`How many terms does $\sum_{k=5}^{12} a_k$ have?`, '8', [['7', 'Subtracting the limits misses one endpoint.'], ['12', 'This counts from 1, not from 5.'], ['17', 'Adding the limits does not count terms.']], 0, '12 - 5 + 1 = 8.', 'Count both ends.'),
-      C('medium', S`Which series has a finite sum?`, S`$1 - \frac23 + \frac49 - \cdots$`, [[S`$1 + \frac32 + \frac94 + \cdots$`, 'The ratio 3/2 exceeds 1, so the terms grow.'], [S`$1 - 1 + 1 - 1 + \cdots$`, 'The ratio -1 makes partial sums alternate between 1 and 0.'], [S`$1 + 1 + 1 + \cdots$`, 'The ratio is 1 and the partial sums grow without bound.']], 1, S`The ratio is $-2/3$, with absolute value below 1.`, 'Check the size of r.'),
+      C('medium', S`Which series has a finite sum?`, S`$1 - \frac23 + \frac49 - \cdots$`, [[S`$1 + \frac32 + \frac94 + \cdots$`, 'The ratio $3/2$ exceeds 1, so the terms grow.'], [S`$1 - 1 + 1 - 1 + \cdots$`, 'The ratio -1 makes partial sums alternate between 1 and 0.'], [S`$1 + 1 + 1 + \cdots$`, 'The ratio is 1 and the partial sums grow without bound.']], 1, S`The ratio is $-2/3$, with absolute value below 1.`, 'Check the size of r.'),
       C('medium', S`What is wrong with $1 + 2 + 4 + 8 + \cdots = \frac{1}{1-2} = -1$?`, S`The formula requires $|r| < 1$`, [['The first term should be 2', 'The first term of this series is 1.'], ['The formula should be 1/(1 + r)', 'The correct denominator is 1 - r.'], ['Nothing is wrong', 'A sum of positive growing terms cannot be negative.']], 2, 'The partial sums grow without bound.', 'Test the hypothesis of the formula.'),
       C('medium', S`Which is the $x^2$ term of $(1 - 3x)^4$?`, S`$54x^2$`, [[S`$-54x^2$`, 'The factor (-3) is squared, which gives a positive number.'], [S`$6x^2$`, 'The coefficient -3 was not raised to the second power.'], [S`$18x^2$`, 'The binomial coefficient 6 times 9 is 54, not 2 times 9.']], 0, S`$\binom42 (-3x)^2 = 54x^2$.`, 'Include the sign inside the power.'),
       C('hard', S`If $S_n = n^2 + 2n$ is the sum of the first $n$ terms, what is $a_n$?`, S`$2n + 1$`, [[S`$n^2 + 2n$`, 'This is the total, not a single term.'], [S`$2n + 2$`, S`This fails at $n = 1$, where $a_1 = S_1 = 3$.`], [S`$2n - 1$`, 'This is the term for the sum n squared without the extra 2n.']], 1, S`$a_n = S_n - S_{n-1} = 2n + 1$, which also gives $a_1 = 3$.`, 'Subtract consecutive partial sums.')
@@ -1296,7 +1296,7 @@
     verificationHabits: [
       H('Sign', 'Confirm the angle lands in the quadrant shown by the signs of the parts.'),
       H('Conservation', 'The modulus of a product must equal the product of the moduli.'),
-      H('Symmetry', 'The nth roots of a number must be evenly spaced by 360/n degrees.'),
+      H('Symmetry', 'The nth roots of a number must be evenly spaced by $360/n$ degrees.'),
       H('Special value', 'Raise a root to the nth power and recover the original number.')
     ],
     counterexamples: [

@@ -114,9 +114,9 @@ topics: [
   }],
   flashCards: [
       { type: 'define', front: 'What is a function?', back: 'A rule assigning each input x exactly ONE output f(x). Vertical line test: no vertical line hits the graph twice.' },
-      { type: 'why', front: 'Why does domain matter?', back: 'Not every input works. Cannot divide by 0, sqrt negative, or log of 0. Domain = set of valid inputs.' },
-      { type: 'define', front: 'What is composition f(g(x))?', back: 'Feed output of g into f. First compute g(x), then apply f. f(g(3)) with f=x^2, g=x+1: f(4) = 16.' },
-      { type: 'how', front: 'How to find the inverse?', back: 'Replace f(x) with y, swap x and y, solve for y. The inverse undoes the function: f^-1(f(x)) = x.' }
+      { type: 'why', front: 'Why does domain matter?', back: 'Not every input works. You cannot divide by 0, take the square root of a negative number, or take the log of 0. Domain = set of valid inputs.' },
+      { type: 'define', front: 'What is composition f(g(x))?', back: 'Feed output of g into f. First compute g(x), then apply f. $f(g(3))$ with $f=x^2$, $g=x+1$: $f(4) = 16$.' },
+      { type: 'how', front: 'How to find the inverse?', back: 'Replace f(x) with y, swap x and y, solve for y. The inverse undoes the function: $f^{-1}(f(x)) = x$.' }
     ],
     exercises: [
     { difficulty: 'easy', question: 'If $f(x) = 2x + 3$, find $f(4)$:', options: ['$8$', '$11$', '$14$', '$7$'], correctIndex: 1, hint: '<p>Replace $x$ with 4.</p>', correctExplanation: '$f(4) = 2(4) + 3 = 8 + 3 = 11$.', wrongExplanations: { 0: 'You forgot to add 3: $2(4) = 8$, then $8 + 3 = 11$.', 2: '$2(4) + 3 = 11$, not $14$. You may have computed $2(4+3) = 14$.', 3: '$4 + 3 = 7$ ignores the coefficient 2.' } },
@@ -132,7 +132,7 @@ topics: [
     { difficulty: 'medium', question: 'What is the domain of $f(x) = \\sqrt{x - 4}$? Write in interval notation:', accept: ['[4, inf)', '[4,inf)', '[4, infinity)', '[4,\u221e)'], placeholder: 'e.g. [4, inf)', explanation: '$x - 4 \\geq 0 \\Rightarrow x \\geq 4$. Domain: $[4, \\infty)$.' },
     { difficulty: 'medium', question: 'Find the domain of $f(x) = \\frac{1}{x^2 - 9}$. What two values must be excluded?', accept: ['3, -3', '-3, 3', '3,-3', '-3,3'], placeholder: 'a, b', explanation: '$x^2 - 9 = 0 \\Rightarrow x = \\pm 3$. Domain: $\\mathbb{R} \\setminus \\{-3, 3\\}$.' },
     { difficulty: 'hard', question: 'If $f(x) = x^2$ and $g(x) = 2x+1$, find $(f \\circ g)(3)$:', accept: [49], placeholder: 'Enter a number', explanation: '$g(3) = 7$. $f(7) = 49$.' },
-    { difficulty: 'hard', question: 'Find $f^{-1}(x)$ if $f(x) = 2x + 6$. Write as f^{-1}(x)=...:', accept: ['(x-6)/2', '(x - 6)/2', 'x/2-3', 'x/2 - 3'], placeholder: 'e.g. (x-6)/2', explanation: '$y = 2x+6$. Swap: $x = 2y+6$. Solve: $y = \\frac{x-6}{2}$.' },
+    { difficulty: 'hard', question: 'Find $f^{-1}(x)$ if $f(x) = 2x + 6$. Write as $f^{-1}(x) = \\ldots$:', accept: ['(x-6)/2', '(x - 6)/2', 'x/2-3', 'x/2 - 3'], placeholder: 'e.g. (x-6)/2', explanation: '$y = 2x+6$. Swap: $x = 2y+6$. Solve: $y = \\frac{x-6}{2}$.' },
     { difficulty: 'hard', question: 'If $f(x) = \\frac{x+1}{x-2}$, find $f(f(3))$.', accept: ['5/2', '2.5', 2.5], placeholder: 'Enter a number', hint: '<p>Compute $f(3)$ first, then apply $f$ again.</p>', explanation: '$f(3) = \\frac{3+1}{3-2} = \\frac{4}{1} = 4$. Then $f(4) = \\frac{4+1}{4-2} = \\frac{5}{2}$.' },
     { difficulty: 'medium', question: 'If $f(x) = x^2$ and $g(x) = x + 1$, then $(f \\circ g)(2) =$?', accept: [9, '9'], placeholder: 'Number', explanation: '$g(2) = 3$. $f(3) = 9$.' },
     { difficulty: 'hard', question: 'Range of $f(x) = \\sqrt{x - 1}$:', accept: ['[0,inf)', '[0, infinity)', 'y >= 0'], placeholder: 'Interval', explanation: 'Square root outputs $\\geq 0$. Range: $[0, \\infty)$.' },

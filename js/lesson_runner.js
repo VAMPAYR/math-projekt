@@ -535,7 +535,7 @@
     return clean.replace(MATH, (match, block, inline, after = '') => {
       const source = (block === undefined ? inline : block).replace(/&amp;lt;|&lt;/g, '\\lt ').replace(/&amp;gt;|&gt;/g, '\\gt ').replace(/&amp;/g, '&').trim();
       try {
-        const math = katex.renderToString(source, Object.assign({ displayMode: block !== undefined, throwOnError: false, strict: 'ignore' }, options));
+        const math = katex.renderToString(root.MathTex ? root.MathTex.stack(source) : source, Object.assign({ displayMode: block !== undefined, throwOnError: false, strict: 'ignore' }, options));
         /* A browser may break the line before a comma that follows a formula. A formula in one piece keeps its punctuation.
            In a longer one, which may wrap, the punctuation goes into the last piece. */
         if (!after) return math;
@@ -1366,7 +1366,7 @@
     const signature = JSON.stringify([session.index, phase, label, canShow, help]);
     if (view.barSignature === signature) { const go = view.bar.querySelector('.lr-go'); if (go) go.disabled = !ready; return; }
     view.barSignature = signature;
-    view.barAt = Date.now();
+    view.barAt = root.performance.now();
     if (phase === 'confidence') { renderConfidence(); return; }
     const hadFocus = view.bar.contains(doc.activeElement);
     view.bar.innerHTML = `
@@ -1761,8 +1761,10 @@
   }
 
   function onClick(event) {
-    /* The second half of a double click lands on the button that has just taken the place of the first. */
-    if (event.detail > 1 && Date.now() - view.barAt < 500 && view.bar.contains(event.target) && !event.target.closest('[data-act="back"]')) return;
+    /* The second half of a double click lands on the button that has just taken the place of the first.
+       The time of the tap counts: a slow phone may handle the second one much later. */
+    if (event.detail > 1 && event.timeStamp - view.tapAt < 500 && view.barAt >= view.tapAt && view.bar.contains(event.target) && !event.target.closest('[data-act="back"]')) return;
+    view.tapAt = event.timeStamp;
     const sure = event.target.closest('[data-sure]');
     if (sure) {
       const level = Number(sure.dataset.sure);
@@ -1825,7 +1827,7 @@
     if (Math.abs(box.width - doc.documentElement.clientWidth) > 2 || Math.abs(box.top) > 2) doc.body.appendChild(el);
     doc.documentElement.classList.add('lr-open');
     view = {
-      el, options, mod, topic, hue, progress: 0, width: root.innerWidth, barAt: 0, session: null, stage: null, figure: null, control: null, phase: 'loading', barSignature: '',
+      el, options, mod, topic, hue, progress: 0, width: root.innerWidth, barAt: 0, tapAt: 0, session: null, stage: null, figure: null, control: null, phase: 'loading', barSignature: '',
       scroll: el.querySelector('.lr-scroll'), wrap: el.querySelector('.lr-wrap'), foot: el.querySelector('.lr-foot'), sheet: el.querySelector('.lr-sheet'),
       deck: el.querySelector('.lr-deck'), pad: el.querySelector('.lr-pad'), bar: el.querySelector('.lr-bar'), live: el.querySelector('[role="status"]'),
       note: { remove() {} }

@@ -23,7 +23,7 @@
     const katex = win.katex;
     let html = `<code class="tutor-tex">${esc(tex)}</code>`;
     if (katex && typeof katex.renderToString === 'function' && tex.length <= 4000) {
-      try { html = katex.renderToString(tex, { displayMode: Boolean(display), throwOnError: true, trust: false, strict: 'ignore', maxSize: 12, maxExpand: 200 }); } catch (error) { /* the source stays readable */ }
+      try { html = katex.renderToString(win.MathTex ? win.MathTex.stack(tex) : tex, { displayMode: Boolean(display), throwOnError: true, trust: false, strict: 'ignore', maxSize: 12, maxExpand: 200 }); } catch (error) { /* the source stays readable */ }
       if (texCache.size > 400) texCache.clear();
       texCache.set(id, html);
     }

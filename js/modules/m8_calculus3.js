@@ -270,7 +270,7 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What is a partial derivative?', back: 'df/dx treating all other variables as constants. Measures change in one direction only.' },
+      { type: 'define', front: 'What is a partial derivative?', back: '$\\partial f/\\partial x$ treats all other variables as constants. It measures change in one direction only.' },
       { type: 'define', front: 'What is the gradient?', back: 'Vector of all partials: $\\nabla f = \\left\\langle \\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y} \\right\\rangle$. Where it is nonzero, it points uphill (direction of steepest increase).' },
       { type: 'why', front: 'Why does gradient point uphill?', back: 'Each component measures rate of increase in that direction. Combined vector gives maximum total increase.' }
     ],
@@ -285,25 +285,25 @@ topics: [
 
     /* Partial derivative intuition */
     {
-      question: 'For f(x,y) = x^2 + 3y, what is df/dx?',
+      question: 'For $f(x,y) = x^2 + 3y$, what is $\\partial f/\\partial x$?',
       type: 'mc',
-      options: ['2x', '2x + 3', 'x^2', '3'],
+      options: ['$2x$', '$2x + 3$', '$x^2$', '3'],
       correctIndex: 0,
-      solution: { steps: ['Treat y as a constant. The derivative of x^2 is 2x. The derivative of 3y (a constant in x) is 0.', 'df/dx = 2x + 0 = 2x.'] }
+      solution: { steps: ['Treat $y$ as a constant. The derivative of $x^2$ is $2x$. The derivative of $3y$ (a constant in $x$) is 0.', '$\\partial f/\\partial x = 2x + 0 = 2x$.'] }
     },
     {
-      question: 'For f(x,y) = x^2 + 3y, what is df/dy?',
+      question: 'For $f(x,y) = x^2 + 3y$, what is $\\partial f/\\partial y$?',
       type: 'mc',
-      options: ['3', '2x + 3', '0', 'x^2'],
+      options: ['$3$', '$2x + 3$', '$0$', '$x^2$'],
       correctIndex: 0,
-      solution: { steps: ['Treat x as a constant. The derivative of x^2 (a constant in y) is 0. The derivative of 3y is 3.', 'df/dy = 0 + 3 = 3.'] }
+      solution: { steps: ['Treat $x$ as a constant. The derivative of $x^2$ (a constant in $y$) is 0. The derivative of $3y$ is 3.', '$\\partial f/\\partial y = 0 + 3 = 3$.'] }
     },
     {
-      question: 'The gradient of f(x,y) = x^2 + y^2 at the point (3,4) points in which direction?',
+      question: 'The gradient of $f(x,y) = x^2 + y^2$ at the point $(3,4)$ points in which direction?',
       type: 'mc',
       options: ['Away from the origin (outward)', 'Toward the origin', 'Along the x-axis', 'Along the y-axis'],
       correctIndex: 0,
-      solution: { steps: ['gradient f = <2x, 2y>. At (3,4): gradient = <6, 8>.', 'This vector <6,8> points away from the origin in the same direction as <3,4>.', 'For f = x^2 + y^2 (a bowl), the steepest uphill direction is always outward from the center.'] }
+      solution: { steps: ['$\\nabla f = \\langle 2x, 2y \\rangle$. At $(3,4)$, $\\nabla f = \\langle 6, 8 \\rangle$.', 'The vector $\\langle 6, 8 \\rangle$ points away from the origin in the same direction as $\\langle 3, 4 \\rangle$.', 'For $f = x^2 + y^2$ (a bowl), the steepest uphill direction is always outward from the center.'] }
     }
     ],
   freeResponse: [

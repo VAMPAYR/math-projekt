@@ -365,9 +365,6 @@
   font-size: 14px;
   font-weight: 700;
   margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .callout-puzzle h4 { color: var(--accent-amber); }

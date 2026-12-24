@@ -867,7 +867,7 @@
       ex('Gram-Schmidt on two vectors', S`Make $(3,4)$ and $(1,0)$ into an orthonormal basis.`, [
         ['Normalize the first', S`$\mathbf q_1=(3/5,4/5)$.`, 'Its length is 5.'],
         ['Remove the shadow', S`$(1,0)-\tfrac35\mathbf q_1=(16/25,-12/25)$.`, 'Subtracting the projection leaves a perpendicular vector.'],
-        ['Normalize', S`$\mathbf q_2=(4/5,-3/5)$.`, 'Divide by its length 4/5.'],
+        ['Normalize', S`$\mathbf q_2=(4/5,-3/5)$.`, 'Divide by its length $4/5$.'],
         ['Check', S`$\mathbf q_1\cdot\mathbf q_2=12/25-12/25=0$.`, 'Orthogonality confirmed.']
       ]),
       ex('Best constant', S`Find the number $c$ closest in least squares to readings $2,3,7$.`, [

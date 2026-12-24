@@ -92,7 +92,7 @@
         title: 'The three ratios',
         term: 'Sine, cosine, tangent of an acute angle',
         symbol: S`$\sin\theta,\ \cos\theta,\ \tan\theta$`,
-        statement: S`In a right triangle with acute angle $\theta$, the ratios opp/hyp, adj/hyp, and opp/adj are $\sin\theta$, $\cos\theta$, and $\tan\theta$.`,
+        statement: S`In a right triangle with acute angle $\theta$, $\sin\theta = \text{opp}/\text{hyp}$, $\cos\theta = \text{adj}/\text{hyp}$, and $\tan\theta = \text{opp}/\text{adj}$.`,
         hypotheses: ['The triangle has a right angle.', S`$\theta$ is one of the two acute angles.`, S`"Opposite" and "adjacent" are read from $\theta$.`]
       },
       {
@@ -745,7 +745,7 @@
         title: 'Switch the wave',
         body: S`Show the equation $\cos x = -\frac{1}{2}$. Choose the wave, then drag the line.`,
         figure: { widget: 'trig.equation-lines', params: { c: 0.5 }, controls: ['fn'], readout: true },
-        answer: { kind: 'manipulate', goal: { all: [{ state: 'fn', is: 'cos' }, { state: 'c', near: -0.5, tolerance: 0.004 }] }, prompt: 'Set up cos x = −1/2.' },
+        answer: { kind: 'manipulate', goal: { all: [{ state: 'fn', is: 'cos' }, { state: 'c', near: -0.5, tolerance: 0.004 }] }, prompt: 'Set up $\\cos x = -1/2$.' },
         reveal: S`Cosine solutions mirror each other: $x = \pm \frac{2\pi}{3} + 2\pi k$.`
       },
       {

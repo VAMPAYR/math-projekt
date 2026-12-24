@@ -84,10 +84,10 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What is a polynomial?', back: 'Sum of terms with non-negative integer exponents: a_n*x^n + ... + a_1*x + a_0. Degree = highest exponent.' },
-      { type: 'why', front: 'Why does x^0 = 1?', back: 'Pattern: x^3, x^2, x^1 each divide by x. So x^0 = x^1/x = 1. This keeps the rule x^a * x^b = x^(a+b) consistent.' },
+      { type: 'define', front: 'What is a polynomial?', back: 'Sum of terms with non-negative integer exponents: $a_n x^n + \\cdots + a_1 x + a_0$. Degree = highest exponent.' },
+      { type: 'why', front: 'Why does $x^0 = 1$?', back: 'Pattern: $x^3$, $x^2$, $x^1$ each divide by x. So $x^0 = x^1/x = 1$. This keeps the rule $x^a \\cdot x^b = x^{a+b}$ consistent.' },
       { type: 'how', front: 'How to multiply polynomials?', back: 'Distribute every term in the first to every term in the second. Then combine like terms. FOIL is a special case for two binomials.' },
-      { type: 'why', front: 'Why does x^a * x^b = x^(a+b)?', back: 'x^3 * x^2 = (x*x*x)(x*x) = x*x*x*x*x = x^5. Multiplication concatenates the factors: 3+2=5.' }
+      { type: 'why', front: 'Why does $x^a \\cdot x^b = x^{a+b}$?', back: '$x^3 \\cdot x^2 = (x \\cdot x \\cdot x)(x \\cdot x) = x \\cdot x \\cdot x \\cdot x \\cdot x = x^5$. Multiplication concatenates the factors: $3+2=5$.' }
     ],
     exercises: [
     { difficulty: 'easy', question: 'Simplify: $x^3 \\cdot x^5$', options: ['$x^{15}$', '$x^8$', '$x^2$', '$2x^8$'], correctIndex: 1, hint: '<p>Product rule: add exponents.</p>', correctExplanation: '$x^3 \\cdot x^5 = x^{3+5} = x^8$.', wrongExplanations: { 0: 'You multiplied exponents. The product rule ADDS them.', 2: 'You subtracted. The quotient rule subtracts; the product rule adds.', 3: 'Coefficients: $1 \\cdot 1 = 1$, not 2.' } },
@@ -248,8 +248,8 @@ topics: [
   }],
   flashCards: [
       { type: 'why', front: 'Why do we factor?', back: 'Factoring rewrites a sum as a product. If ab=0, then a=0 or b=0 (Zero Product Property). This solves polynomial equations.' },
-      { type: 'how', front: 'Factor x^2 + 5x + 6?', back: 'Find two numbers that multiply to 6 and add to 5: 2 and 3. Answer: (x+2)(x+3). Check by expanding.' },
-      { type: 'why', front: 'Why does "multiply to c, add to b" work?', back: 'If x^2+bx+c = (x+p)(x+q), then p+q=b and p*q=c. Matching coefficients gives the factoring recipe.' },
+      { type: 'how', front: 'Factor $x^2 + 5x + 6$?', back: 'Find two numbers that multiply to 6 and add to 5: 2 and 3. Answer: (x+2)(x+3). Check by expanding.' },
+      { type: 'why', front: 'Why does "multiply to c, add to b" work?', back: 'If $x^2+bx+c = (x+p)(x+q)$, then $p+q=b$ and $p q=c$. Matching coefficients gives the factoring recipe.' },
       { type: 'define', front: 'GCF vs Grouping?', back: 'GCF: pull out largest factor from ALL terms. Grouping: split into pairs, factor each, then factor out common binomial.' }
     ],
     exercises: [
@@ -262,25 +262,25 @@ topics: [
   ,
 
     {
-      question: 'Factor: x^2 - 7x + 12',
+      question: 'Factor: $x^2 - 7x + 12$',
       type: 'mc',
       options: ['(x-3)(x-4)', '(x+3)(x+4)', '(x-2)(x-6)', '(x+3)(x-4)'],
       correctIndex: 0,
-      solution: { steps: ['Find two numbers that multiply to 12 and add to -7.', '-3 and -4: (-3)*(-4)=12, (-3)+(-4)=-7.', 'x^2-7x+12 = (x-3)(x-4).'] }
+      solution: { steps: ['Find two numbers that multiply to 12 and add to -7.', '-3 and -4: $(-3) \\cdot (-4)=12$, $(-3)+(-4)=-7$.', '$x^2-7x+12 = (x-3)(x-4)$.'] }
     },
     {
-      question: 'Factor: 2x^2 + 5x - 3',
+      question: 'Factor: $2x^2 + 5x - 3$',
       type: 'mc',
       options: ['(2x-1)(x+3)', '(2x+1)(x-3)', '(2x+3)(x-1)', '(2x-3)(x+1)'],
       correctIndex: 0,
-      solution: { steps: ['Find two numbers that multiply to 2*(-3)=-6 and add to 5.', '6 and -1: 6*(-1)=-6, 6+(-1)=5.', 'Rewrite: 2x^2+6x-x-3 = 2x(x+3)-1(x+3) = (2x-1)(x+3).'] }
+      solution: { steps: ['Find two numbers that multiply to $2 \\cdot (-3)=-6$ and add to 5.', '6 and -1: $6 \\cdot (-1)=-6$, $6+(-1)=5$.', 'Rewrite: $2x^2+6x-x-3 = 2x(x+3)-1(x+3) = (2x-1)(x+3)$.'] }
     },
     {
-      question: 'Factor completely: 3x^3 - 12x',
+      question: 'Factor completely: $3x^3 - 12x$',
       type: 'mc',
-      options: ['3x(x+2)(x-2)', '3x(x^2-4)', 'x(3x^2-12)', '3(x^3-4x)'],
+      options: ['3x(x+2)(x-2)', '$3x(x^2-4)$', '$x(3x^2-12)$', '$3(x^3-4x)$'],
       correctIndex: 0,
-      solution: { steps: ['GCF: 3x. Factor out: 3x(x^2-4).', 'x^2-4 is a difference of squares: (x+2)(x-2).', 'Fully factored: 3x(x+2)(x-2).'] }
+      solution: { steps: ['GCF: 3x. Factor out: $3x(x^2-4)$.', '$x^2-4$ is a difference of squares: (x+2)(x-2).', 'Fully factored: 3x(x+2)(x-2).'] }
     }
     ],
   freeResponse: [
@@ -423,7 +423,7 @@ topics: [
   }],
   flashCards: [
       { type: 'how', front: 'When to complete the square vs use quadratic formula?', back: 'Complete the square: when leading coefficient is 1 and b is even. Quadratic formula: works for ALL quadratics. Factoring: when roots are rational.' },
-      { type: 'why', front: 'Why does the vertex form reveal the maximum/minimum?', back: 'y = a(x-h)^2 + k. The squared term is always >= 0. When x=h, the squared term is 0, giving y=k. This is the smallest (if a>0) or largest (if a<0) value.' }
+      { type: 'why', front: 'Why does the vertex form reveal the maximum/minimum?', back: '$y = a(x-h)^2 + k$. The squared term is always $\\ge 0$. When $x=h$, the squared term is 0, giving $y=k$. This is the smallest (if $a > 0$) or largest (if $a < 0$) value.' }
     ],
     exercises: [
     { difficulty: 'easy', question: 'Solve by factoring: $x^2 - 9 = 0$', options: ['$x = 9$', '$x = 3$ only', '$x = 3$ or $x = -3$', '$x = \\pm 9$'], correctIndex: 2, hint: '<p>Factor as a difference of squares.</p>', correctExplanation: '$x^2 - 9 = (x+3)(x-3) = 0$. So $x = 3$ or $x = -3$.', wrongExplanations: { 0: '$x^2 = 9$ does not mean $x = 9$. Take the square root: $x = \\pm 3$.', 1: 'You forgot the negative root. $(-3)^2 = 9$ also works.', 3: '$x^2 = 9 \\Rightarrow x = \\pm \\sqrt{9} = \\pm 3$, not $\\pm 9$.' } },
@@ -510,7 +510,7 @@ topics: [
     { term: 'Domain', definition: 'The set of all input values for which an expression is defined. A rational expression is undefined where the denominator equals zero.' }
   ],
   whyExists: { html: `
-    <p><strong>Why rational expressions?</strong> Ratios of quantities arise naturally: rates (distance/time), proportions (scale factors), probabilities (favorable/total). Rational expressions generalize numerical fractions to algebraic fractions.</p>
+    <p><strong>Why rational expressions?</strong> Ratios of quantities arise naturally: rates (distance divided by time), proportions (scale factors), probabilities (favorable/total). Rational expressions generalize numerical fractions to algebraic fractions.</p>
     ${WHY('Why can we cancel common factors?', '<p>$\\frac{ac}{bc} = \\frac{a}{b} \\cdot \\frac{c}{c} = \\frac{a}{b} \\cdot 1 = \\frac{a}{b}$. We are dividing numerator and denominator by the same nonzero quantity $c$, which is valid because $\\frac{c}{c} = 1$ (multiplicative identity).</p>')}
   ` },
   concept: { html: `
@@ -539,7 +539,7 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What is a rational expression?', back: 'A fraction where numerator and/or denominator are polynomials: P(x)/Q(x). Example: (x^2+1)/(x-3). Undefined wherever Q(x)=0.' },
+      { type: 'define', front: 'What is a rational expression?', back: 'A fraction where numerator and/or denominator are polynomials: $P(x)/Q(x)$. Example: $(x^2+1)/(x-3)$. Undefined wherever $Q(x)=0$.' },
       { type: 'why', front: 'Why eliminate fractions when solving rational equations?', back: 'Multiply both sides by the LCD to clear all denominators. This converts a rational equation into a polynomial equation, which is easier to solve. Always check for extraneous solutions.' },
       { type: 'how', front: 'How to add rational expressions?', back: 'Same as adding fractions: find LCD, rewrite each fraction with LCD, add numerators. Then simplify if possible.' }
     ],

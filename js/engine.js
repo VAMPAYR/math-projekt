@@ -3393,12 +3393,13 @@ const MathEngine = (() => {
      KATEX MATH RENDERING
      ============================================================ */
   function normalizeTexForKatex(tex) {
-    return tex
+    const source = tex
       .replace(/&amp;lt;/g, '\\lt ')
       .replace(/&amp;gt;/g, '\\gt ')
       .replace(/&lt;/g, '\\lt ')
       .replace(/&gt;/g, '\\gt ')
       .replace(/&amp;/g, '&');
+    return typeof MathTex === 'undefined' ? source : MathTex.stack(source);
   }
 
   function prepareFigures() {
@@ -3427,6 +3428,18 @@ const MathEngine = (() => {
       if (el.dataset.mathRendered === 'true') return;
       let html = el.innerHTML;
       if (!html.includes('$')) return; /* skip elements without math */
+      /* A formula that is already drawn may show a price, and its $ must not open a new formula. */
+      const drawn = [...el.querySelectorAll('.katex')].filter(node => !node.parentElement.closest('.katex'));
+      if (drawn.length) {
+        const copy = el.cloneNode(true);
+        [...copy.querySelectorAll('.katex')].filter(node => !node.parentElement.closest('.katex')).forEach((node, i) => {
+          const mark = document.createElement('span');
+          mark.dataset.drawn = i;
+          node.replaceWith(mark);
+        });
+        html = copy.innerHTML;
+        if (!html.includes('$')) return;
+      }
       html = html.replace(/\$\s*\?\s*\$/g, '?');
 
       html = html.replace(/\$\$([\s\S]*?)\$\$/g, (match, tex) => {
@@ -3448,7 +3461,7 @@ const MathEngine = (() => {
         }
       });
 
-      el.innerHTML = html;
+      el.innerHTML = drawn.length ? html.replace(/<span data-drawn="(\d+)"><\/span>/g, (_, i) => drawn[i].outerHTML) : html;
       el.dataset.mathRendered = 'true';
     });
   }

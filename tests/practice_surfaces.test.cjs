@@ -231,16 +231,17 @@ test('REGRESSION: a double click on Check keeps the reason open, and leaving a d
   const input = context.document.getElementById('drill-input');
   const tray = context.document.getElementById('drill-feedback');
   input.value = '2';
-  drill.go({ detail: 1 });
-  now += 150;
-  drill.go({ detail: 2 });
+  drill.go({ detail: 1, timeStamp: 1000 });
+  /* A slow phone handles the second tap late. What counts is when the finger came down. */
+  now += 1500;
+  drill.go({ detail: 2, timeStamp: 1150 });
   assert.deepEqual([asked, tray.hidden], [1, false], 'the reason stays');
   now += 900;
-  drill.go({ detail: 1 });
+  drill.go({ detail: 1, timeStamp: 2050 });
   assert.equal(asked, 2);
 
   input.value = '1';
-  drill.go({ detail: 1 });
+  drill.go({ detail: 1, timeStamp: 4000 });
   const find = context.document.getElementById;
   context.document.getElementById = () => null;
   assert.doesNotThrow(() => later(), 'the next question waits for a page that is gone');

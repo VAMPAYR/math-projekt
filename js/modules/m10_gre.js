@@ -289,7 +289,7 @@
         flashCards: [
           { type: 'define', front: 'What does QC choice (D) mean, and when is it impossible?', back: 'It means no single relationship holds for all allowed values. It is impossible when both quantities are pure numbers: then some fixed relationship always exists.' },
           { type: 'how', front: 'Which operations are always safe on both QC quantities?', back: 'Adding or subtracting the same amount, and multiplying or dividing by the same positive number. Multiplying by a negative or by a variable of unknown sign can silently flip the comparison.' },
-          { type: 'how', front: 'What numbers should you test in a QC with variables?', back: 'FONZ: Fractions (1/2), One, Negatives (-1), Zero, plus a large number like 100. Two different orderings prove (D).' },
+          { type: 'how', front: 'What numbers should you test in a QC with variables?', back: 'FONZ: Fractions $(1/2)$, One, Negatives (-1), Zero, plus a large number like 100. Two different orderings prove (D).' },
           { type: 'why', front: 'When can a middle-choice test eliminate choices on one side?', back: 'When choices are ordered and the tested quantity is monotonic over them. Establish the direction of change. Sorted choices alone are insufficient.' }
         ]
       },
@@ -499,7 +499,7 @@
         ],
         flashCards: [
           { type: 'define', front: 'Is 1 prime? Is 2? Is 0 even?', back: '1 is not prime (only one positive factor). 2 is prime, and it is the only even prime. 0 is even, and it is neither positive nor negative.' },
-          { type: 'how', front: 'How do you count the positive factors of n?', back: 'Prime-factorize n, add 1 to each exponent, multiply. Example: 60 = 2^2*3*5 gives (2+1)(1+1)(1+1) = 12 factors.' },
+          { type: 'how', front: 'How do you count the positive factors of n?', back: 'Prime-factorize n, add 1 to each exponent, multiply. Example: $60 = 2^2 \\cdot 3 \\cdot 5$ gives $(2+1)(1+1)(1+1) = 12$ factors.' },
           { type: 'concept', front: 'How do odd sums, odd products, and even powers of a negative base behave?', back: 'Two odd integers add to an even integer. Two odd integers multiply to an odd integer. A negative base raised to an even integer power is positive.' }
         ]
       },
@@ -714,8 +714,8 @@
           }
         ],
         flashCards: [
-          { type: 'how', front: 'Percent change formula, and which value goes in the denominator?', back: 'Percent change = (change / original) * 100%. The denominator is always the starting value, never the ending value.' },
-          { type: 'why', front: 'Why does +20% then -20% land below the start?', back: 'The factors multiply: 1.2 * 0.8 = 0.96. The decrease acts on a larger base, so it removes more than the increase added.' },
+          { type: 'how', front: 'Percent change formula, and which value goes in the denominator?', back: 'Percent change $= \\frac{\\text{change}}{\\text{original}} \\times 100\\%$. The denominator is always the starting value, never the ending value.' },
+          { type: 'why', front: 'Why does +20% then -20% land below the start?', back: 'The factors multiply: $1.2 \\cdot 0.8 = 0.96$. The decrease acts on a larger base, so it removes more than the increase added.' },
           { type: 'how', front: 'A ratio of 3:5 with total 40: how do you find the parts?', back: 'Parts are 3x and 5x, so 8x = 40 and x = 5. The parts are 15 and 25. Ratio numbers are box counts, not amounts.' }
         ]
       },
@@ -972,9 +972,9 @@
         ],
         flashCards: [
           { type: 'how', front: 'When does an inequality flip direction?', back: 'When you multiply or divide both sides by a negative number. Adding or subtracting never flips it.' },
-          { type: 'define', front: 'Solutions of x^2 = 25 versus the value of sqrt(25)?', back: 'x^2 = 25 has two solutions: 5 and -5. The radical symbol sqrt(25) denotes only the nonnegative root: 5.' },
-          { type: 'how', front: 'How do you solve 2^(x) = 8^4 without a calculator?', back: 'Rewrite with a common base: 8 = 2^3, so 8^4 = 2^12, giving x = 12.' },
-          { type: 'concept', front: 'When is difference of squares useful?', back: 'a^2 - b^2 = (a+b)(a-b). Use it when the sum and difference simplify computation or expose factors and roots.' }
+          { type: 'define', front: 'Solutions of $x^2 = 25$ versus the value of $\\sqrt{25}$?', back: '$x^2 = 25$ has two solutions: 5 and -5. The radical symbol $\\sqrt{25}$ denotes only the nonnegative root: 5.' },
+          { type: 'how', front: 'How do you solve $2^{x} = 8^4$ without a calculator?', back: 'Rewrite with a common base: $8 = 2^3$, so $8^4 = 2^{12}$, giving $x = 12$.' },
+          { type: 'concept', front: 'When is difference of squares useful?', back: '$a^2 - b^2 = (a+b)(a-b)$. Use it when the sum and difference simplify computation or expose factors and roots.' }
         ]
       },
 
@@ -1192,7 +1192,7 @@
         ],
         flashCards: [
           { type: 'how', front: 'Average speed for two equal-distance legs at positive speeds a and b?', back: 'Total distance / total time = 2ab/(a+b). It is below the arithmetic mean when a and b differ, and equals it when they match.' },
-          { type: 'how', front: 'Two workers finish alone in a and b hours. Together?', back: 'With constant, positive, additive rates, 1/a + 1/b = 1/t, so t = ab/(a+b). It is faster than either worker alone under these assumptions.' },
+          { type: 'how', front: 'Two workers finish alone in a and b hours. Together?', back: 'With constant, positive, additive rates, $1/a + 1/b = 1/t$, so $t = ab/(a+b)$. It is faster than either worker alone under these assumptions.' },
           { type: 'how', front: 'What does plugging in values establish?', back: 'A mismatch eliminates an expression. A match at one case is insufficient when other choices match too; try another permitted case or derive the expression.' }
         ]
       },
@@ -1425,7 +1425,7 @@
           }
         ],
         flashCards: [
-          { type: 'how', front: 'How do you find a missing value from means and counts?', back: 'Convert each mean to a total: sum = mean * count. Subtract the known total from the required total, and check the updated count.' },
+          { type: 'how', front: 'How do you find a missing value from means and counts?', back: 'Convert each mean to a total: sum = mean × count. Subtract the known total from the required total, and check the updated count.' },
           { type: 'concept', front: 'What happens to mean, median, range, SD if you add 7 to every value? If you double every value?', back: 'Add 7: mean and median rise by 7; range and SD unchanged. Double: all four double.' },
           { type: 'define', front: 'What does the rough 68–95 normal rule give on each side?', back: 'Approximately 34% from the mean to 1 SD, 13.5% from 1 to 2 SDs, and 2.5% beyond 2 SDs per side. These rounded bands differ slightly from more precise normal-curve values.' }
         ]
@@ -1930,7 +1930,7 @@
         ],
         flashCards: [
           { type: 'define', front: 'The third-side rule for triangles?', back: 'Strictly between the difference and the sum of the other two sides: |a-b| < c < a+b. The endpoints give degenerate flat "triangles."' },
-          { type: 'concept', front: 'The Pythagorean triples and special ratios to memorize?', back: 'Triples: 3-4-5, 5-12-13, 8-15-17 (and multiples). 45-45-90: 1:1:sqrt(2). 30-60-90: 1:sqrt(3):2, short side faces 30.' },
+          { type: 'concept', front: 'The Pythagorean triples and special ratios to memorize?', back: 'Triples: 3-4-5, 5-12-13, 8-15-17 (and multiples). 45-45-90: 1:1:$\\sqrt{2}$. 30-60-90: 1:$\\sqrt{3}$:2, short side faces 30.' },
           { type: 'how', front: 'How do you organize a shaded-area calculation?', back: 'Identify the regions. For a complement, subtract unshaded parts from the whole. Otherwise add disjoint pieces or correct for overlap. Use stated measurements.' }
         ]
       },
@@ -2124,8 +2124,8 @@
           }
         ],
         flashCards: [
-          { type: 'how', front: 'Distance between two points on the grid?', back: 'sqrt((dx)^2 + (dy)^2): draw the hidden right triangle and use Pythagoras. Look for 3-4-5 and 5-12-13 shortcuts.' },
-          { type: 'define', front: 'Slopes of parallel and perpendicular lines?', back: 'For nonvertical lines, parallel lines share slopes and perpendicular slopes multiply to -1, such as 2 and -1/2. Vertical lines have undefined slope and are perpendicular to horizontal lines.' },
+          { type: 'how', front: 'Distance between two points on the grid?', back: '$\\sqrt{(dx)^2 + (dy)^2}$: draw the hidden right triangle and use Pythagoras. Look for 3-4-5 and 5-12-13 shortcuts.' },
+          { type: 'define', front: 'Slopes of parallel and perpendicular lines?', back: 'For nonvertical lines, parallel lines share slopes and perpendicular slopes multiply to -1, such as 2 and $-1/2$. Vertical lines have undefined slope and are perpendicular to horizontal lines.' },
           { type: 'how', front: 'First three things to read on any DI chart?', back: 'Title, axis labels, units. Then check whether values are absolute or percentages before touching the questions.' }
         ]
       },
@@ -2459,9 +2459,9 @@
           }
         ],
         flashCards: [
-          { type: 'define', front: 'Percentage points versus relative percent change?', back: 'From 40% to 50%: +10 percentage points; relative increase (50-40)/40 = 25%. Name the baseline.' },
+          { type: 'define', front: 'Percentage points versus relative percent change?', back: 'From 40% to 50%: +10 percentage points; relative increase $(50-40)/40 = 25\\%$. Name the baseline.' },
           { type: 'how', front: 'What denominator does a conditional probability use?', back: 'The group satisfying the condition. For P(A given B), restrict to B and count the A-and-B members within it.' },
-          { type: 'concept', front: 'A uniform length factor k changes area and volume by what factors?', back: 'Area: k^2. Volume: k^3. These rules require similar figures with the same factor on every corresponding length.' },
+          { type: 'concept', front: 'A uniform length factor k changes area and volume by what factors?', back: 'Area: $k^2$. Volume: $k^3$. These rules require similar figures with the same factor on every corresponding length.' },
           { type: 'how', front: 'What should you check after solving a word problem?', back: 'Substitute into the original constraints, check units and allowable values, and answer the quantity and entry form requested.' }
         ]
       }

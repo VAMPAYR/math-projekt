@@ -227,10 +227,10 @@ ${secantFigure}
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What is a derivative?', back: 'Instantaneous rate of change: lim [f(a+h)-f(a)]/h as h->0. Slope of tangent line at a point.' },
-      { type: 'why', front: 'Why is the derivative a limit?', back: 'Slope between two points = [f(a+h)-f(a)]/h. As h->0, secant becomes tangent. Limit gives exact slope.' },
-      { type: 'how', front: 'Why does the power rule work?', back: 'For a positive integer n: expand (x+h)^n by binomial theorem. After subtracting, dividing by h, and letting h->0: nx^(n-1).' },
-      { type: 'why', front: 'Why chain rule uses multiplication?', back: 'Rates compound: dy/dx = dy/du * du/dx. Like converting units: miles/hour * hours/minute.' }
+      { type: 'define', front: 'What is a derivative?', back: 'Instantaneous rate of change: $\\lim_{h \\to 0} \\frac{f(a+h)-f(a)}{h}$. Slope of tangent line at a point.' },
+      { type: 'why', front: 'Why is the derivative a limit?', back: 'Slope between two points = $\\frac{f(a+h)-f(a)}{h}$. As $h \\to 0$, secant becomes tangent. Limit gives exact slope.' },
+      { type: 'how', front: 'Why does the power rule work?', back: 'For a positive integer n: expand $(x+h)^n$ by binomial theorem. After subtracting, dividing by h, and letting $h \\to 0$: $nx^{n-1}$.' },
+      { type: 'why', front: 'Why chain rule uses multiplication?', back: 'Rates compound: $dy/dx = dy/du \\cdot du/dx$. Like converting units: miles per hour times hours per minute.' }
     ],
     exercises: [
     { difficulty: 'easy', question: '$\\frac{d}{dx}[x^5] = $?', options: ['$5x^4$', '$5x^5$', '$x^4$', '$4x^5$'], correctIndex: 0, hint: '<p>Power rule: bring down the exponent, reduce by 1.</p>', correctExplanation: 'Power rule: $nx^{n-1} = 5x^4$.', wrongExplanations: { 1: 'The exponent decreases by 1: $x^{5-1} = x^4$.', 2: 'You dropped the coefficient: $5 \\cdot x^4$, not just $x^4$.', 3: 'The coefficient comes from the old exponent (5), and the new exponent is $5-1=4$.' } },
@@ -242,18 +242,18 @@ ${secantFigure}
   ,
 
     {
-      question: 'The derivative of f(x) = x^4 - 3x^2 + 5 is:',
+      question: 'The derivative of $f(x) = x^4 - 3x^2 + 5$ is:',
       type: 'mc',
-      options: ['4x^3 - 6x', '4x^3 - 6x + 5', 'x^5/5 - x^3', '4x^4 - 6x^2'],
+      options: ['$4x^3 - 6x$', '$4x^3 - 6x + 5$', '$x^5/5 - x^3$', '$4x^4 - 6x^2$'],
       correctIndex: 0,
-      solution: { steps: ['Power rule: d/dx(x^n) = nx^(n-1).', 'd/dx(x^4) = 4x^3.', 'd/dx(-3x^2) = -6x.', 'd/dx(5) = 0.', 'f\'(x) = 4x^3 - 6x.'] }
+      solution: { steps: ['Power rule: $d/dx(x^n) = nx^{n-1}$.', '$d/dx(x^4) = 4x^3$.', '$d/dx(-3x^2) = -6x$.', '$d/dx(5) = 0$.', '$f\'(x) = 4x^3 - 6x$.'] }
     },
     {
-      question: 'If f(x) = sin(x) * x^2, then f\'(x) uses which rule?',
+      question: 'If $f(x) = \\sin(x) \\cdot x^2$, then $f\'(x)$ uses which rule?',
       type: 'mc',
-      options: ['Product rule: f\' = sin(x)*2x + x^2*cos(x)', 'Chain rule', 'Power rule only', 'Quotient rule'],
+      options: ['Product rule: $f\' = 2x \\sin x + x^2 \\cos x$', 'Chain rule', 'Power rule only', 'Quotient rule'],
       correctIndex: 0,
-      solution: { steps: ['f(x) is a product of two functions: sin(x) and x^2.', 'Product rule: (uv)\' = u\'v + uv\'.', 'f\'(x) = cos(x)*x^2 + sin(x)*2x.'] }
+      solution: { steps: ['$f(x)$ is a product of two functions: $\\sin(x)$ and $x^2$.', 'Product rule: (uv)\' = u\'v + uv\'.', '$f\'(x) = x^2 \\cos x + 2x \\sin x$.'] }
     }
     ],
   freeResponse: [
@@ -573,9 +573,9 @@ ${secantFigure}
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What is the Fundamental Theorem of Calculus?', back: 'For f continuous on [a,b]. Part 1: d/dx integral from a to x of f(t)dt = f(x). Part 2: integral from a to b of f(x)dx = F(b)-F(a) where F is an antiderivative of f on the whole interval. Differentiation and integration are inverse operations.' },
+      { type: 'define', front: 'What is the Fundamental Theorem of Calculus?', back: 'For $f$ continuous on $[a,b]$. Part 1: $\\frac{d}{dx} \\int_a^x f(t)\\,dt = f(x)$. Part 2: $\\int_a^b f(x)\\,dx = F(b)-F(a)$, where $F$ is an antiderivative of $f$ on the whole interval. Differentiation and integration are inverse operations.' },
       { type: 'why', front: 'Why is the FTC so important?', back: 'Without it, computing integrals would require Riemann sum limits every time. The FTC says: just find an antiderivative and plug in the bounds. It transforms a limit problem into an algebra problem.' },
-      { type: 'how', front: 'How to evaluate a definite integral?', back: 'Find antiderivative F(x), then compute F(b) - F(a). Example: integral from 1 to 3 of 2x dx = [x^2] from 1 to 3 = 9 - 1 = 8.' }
+      { type: 'how', front: 'How to evaluate a definite integral?', back: 'Find an antiderivative $F(x)$, then compute $F(b) - F(a)$. Example: $\\int_1^3 2x\\,dx = 3^2 - 1^2 = 8$.' }
     ],
     exercises: [
     { difficulty: 'easy', question: '$\\int x^3\\,dx = $?', options: ['$3x^2 + C$', '$\\frac{x^4}{4} + C$', '$x^4 + C$', '$\\frac{x^3}{3} + C$'], correctIndex: 1, hint: '<p>Power rule for integration: add 1 to exponent, divide by new exponent.</p>', correctExplanation: '$\\frac{x^{3+1}}{3+1} + C = \\frac{x^4}{4} + C$.', wrongExplanations: { 0: 'That is the DERIVATIVE of $x^3$, not the integral.', 2: 'Must divide by the new exponent: $\\frac{x^4}{4}$, not $x^4$.', 3: '$\\frac{x^3}{3}$ is $\\int x^2\\,dx$, not $\\int x^3\\,dx$.' } },

@@ -349,7 +349,7 @@
       freeResponse: [
         F('easy', S`A quantity obeys $y' = -0.2y$, with $t$ in seconds. Enter its half-life in seconds, to 3 decimals.`, 3.466, 0.0006,
           () => bisect(t => rk4((_, y) => [-0.2 * y[0]], [1], 0, t, 400)[0] - 0.5, 1, 6),
-          S`Solve $e^{-0.2t} = 1/2$.`, S`$t = \ln 2/0.2 \approx 3.466$ s.`),
+          S`Solve $e^{-0.2t} = 1/2$.`, S`$t = \frac{\ln 2}{0.2} \approx 3.466$ s.`),
         F('easy', S`Solve $\ddot x - x = 0$ with $x(0) = 1$, $\dot x(0) = 0$. Enter $x(1)$ to 3 decimals.`, 1.543, 0.0006,
           () => rk4((_, y) => [y[1], y[0]], [1, 0], 0, 1)[0],
           S`The minus sign gives exponentials, not oscillations.`, S`$x = \cosh t$, so $x(1) \approx 1.543$.`),

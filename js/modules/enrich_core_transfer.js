@@ -176,7 +176,7 @@
           prompt: S`Compute $\frac{3}{8} \cdot \frac{4}{3}$ in lowest terms (e.g. a/b).`,
           accept: ['1/2', 0.5],
           explanation: S`The 3s cancel and $\frac{4}{8} = \frac{1}{2}$.`,
-          wrongHint: S`Cancel the common factor of 3, then reduce 4/8.`
+          wrongHint: S`Cancel the common factor of 3, then reduce $4/8$.`
         },
         {
           prompt: S`Now evaluate $\frac{5}{6} - \frac{1}{2}$ in lowest terms (e.g. a/b).`,

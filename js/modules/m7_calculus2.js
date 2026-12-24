@@ -222,8 +222,8 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What is a sequence?', back: 'An ordered list of numbers: a_1, a_2, a_3, ... Each number is a term. A sequence converges if its terms approach a limit L.' },
-      { type: 'how', front: 'How to determine if a sequence converges?', back: 'Compute lim a_n as n -> infinity. If the limit exists and is finite, the sequence converges. Common techniques include L Hopital, squeeze theorem, and dominant term comparison.' },
+      { type: 'define', front: 'What is a sequence?', back: 'An ordered list of numbers: $a_1, a_2, a_3, \\ldots$ Each number is a term. A sequence converges if its terms approach a limit L.' },
+      { type: 'how', front: 'How to determine if a sequence converges?', back: 'Compute $\\lim_{n \\to \\infty} a_n$. If the limit exists and is finite, the sequence converges. Common techniques include L Hopital, squeeze theorem, and dominant term comparison.' },
       { type: 'why', front: 'Why study sequences before series?', back: 'A series is a sum of sequence terms. If the terms do not approach 0, the series diverges (nth term test). Understanding sequences is prerequisite to series.' }
     ],
     exercises: [
@@ -342,7 +342,7 @@ topics: [
   <text x="168" y="168" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">S₅</text>
 </svg>
 </div>
-<p class="math-diagram-label">A convergent series: partial sums S_n approach the total sum S as n increases</p>
+<p class="math-diagram-label">A convergent series: partial sums $S_n$ approach the total sum $S$ as $n$ increases</p>
 
     <div class="callout callout-key"><h4>Key Convergence Tests</h4>
     <ol>
@@ -363,7 +363,7 @@ topics: [
     <p>Example: $\\sum (-1)^n / n$ converges conditionally. $\\sum 1/n$ diverges, so convergence is conditional.</p></div>
     <div class="callout callout-key"><h4>Power Series & Radius of Convergence</h4>
     <p>$\\sum c_n (x-a)^n$ converges on $(a-R, a+R)$ where $R$ = radius of convergence.</p>
-    <p>Find $R$ using ratio test: $R = \\lim \\frac{|c_n|}{|c_{n+1}|}$ or $R = 1/\\lim\\sqrt[n]{|c_n|}$.</p>
+    <p>Find $R$ using ratio test: $R = \\lim \\frac{|c_n|}{|c_{n+1}|}$ or $R = \\frac{1}{\\lim\\sqrt[n]{|c_n|}}$.</p>
     <p>Must check endpoints ($x = a \\pm R$) separately.</p></div>
     <div class="callout callout-key"><h4>Taylor & Maclaurin Series</h4>
     <p>$$f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x-a)^n$$</p>
@@ -388,7 +388,7 @@ topics: [
   }],
   flashCards: [
       { type: 'define', front: 'What is an infinite series?', back: 'Sum a1+a2+a3+... Its value is the limit of partial sums. Converges if this limit exists and is finite.' },
-      { type: 'why', front: 'Why does the harmonic series diverge?', back: 'Group terms to show each group exceeds 1/2. Infinitely many groups of 1/2 = infinity.' },
+      { type: 'why', front: 'Why does the harmonic series diverge?', back: 'Group terms to show each group exceeds $1/2$. Infinitely many groups of $1/2$ add up without bound.' },
       { type: 'how', front: 'How to choose a convergence test?', back: 'Geometric? Ratio test. Terms not going to 0? Divergence test. Alternating? Alternating series test. Compare to known series.' }
     ],
     exercises: [

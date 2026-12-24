@@ -105,7 +105,7 @@ topics: [
       { type: 'define', front: 'What is probability?', back: 'P(A) = favorable / total outcomes (when equally likely). Always between 0 and 1.' },
       { type: 'why', front: 'Why is P(A or B) not just P(A)+P(B)?', back: 'If A and B overlap, adding counts the overlap twice. Subtract P(A and B) to fix.' },
       { type: 'how', front: 'Permutations vs Combinations?', back: 'Permutations: order matters (nPr). Combinations: order irrelevant (nCr). Committee = combination, ranking = permutation.' },
-      { type: 'define', front: 'What does independent mean?', back: 'P(A and B) = P(A)*P(B). One event does not affect the other. Coin flips are independent.' }
+      { type: 'define', front: 'What does independent mean?', back: '$P(A \\text{ and } B) = P(A) \\cdot P(B)$. One event does not affect the other. Coin flips are independent.' }
     ],
     exercises: [
     { difficulty: 'easy', question: '$\\binom{5}{2} = $?', options: ['$20$', '$10$', '$25$', '$5$'], correctIndex: 1, hint: '<p>$\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$.</p>', correctExplanation: '$\\frac{5!}{2!3!} = \\frac{120}{2 \\cdot 6} = 10$.', wrongExplanations: { 0: '$P(5,2) = 20$ is the permutation. Combination divides by $2! = 2$.', 2: '$5^2 = 25$ is not the combination formula.', 3: '$5 = \\binom{5}{1}$, not $\\binom{5}{2}$.' } },
@@ -119,30 +119,30 @@ topics: [
     {
       question: 'A bag has 5 red and 3 blue marbles. You draw one marble. P(red) = ?',
       type: 'mc',
-      options: ['5/8', '3/8', '5/3', '1/2'],
+      options: ['$5/8$', '$3/8$', '$5/3$', '$1/2$'],
       correctIndex: 0,
-      solution: { steps: ['Total marbles: 5 + 3 = 8.', 'P(red) = favorable / total = 5/8.'] }
+      solution: { steps: ['Total marbles: 5 + 3 = 8.', '$P(\\text{red}) = \\text{favorable} / \\text{total} = 5/8$.'] }
     },
     {
       question: 'You flip a fair coin 3 times. How many possible outcomes?',
       type: 'mc',
       options: ['8', '6', '3', '9'],
       correctIndex: 0,
-      solution: { steps: ['Each flip has 2 outcomes. Three flips: 2 * 2 * 2 = 2^3 = 8.', 'HHH, HHT, HTH, HTT, THH, THT, TTH, TTT.'] }
+      solution: { steps: ['Each flip has 2 outcomes. Three flips: $2 \\cdot 2 \\cdot 2 = 2^3 = 8$.', 'HHH, HHT, HTH, HTT, THH, THT, TTH, TTT.'] }
     },
     {
       question: 'A and B are independent events with P(A)=0.3 and P(B)=0.5. P(A and B) = ?',
       type: 'mc',
       options: ['0.15', '0.80', '0.35', '0.20'],
       correctIndex: 0,
-      solution: { steps: ['For independent events: P(A and B) = P(A) * P(B).', '0.3 * 0.5 = 0.15.'] }
+      solution: { steps: ['For independent events: $P(A \\text{ and } B) = P(A) \\cdot P(B)$.', '$0.3 \\cdot 0.5 = 0.15$.'] }
     },
     {
       question: 'How many ways can you choose 3 students from a class of 10? (order does not matter)',
       type: 'mc',
       options: ['120', '720', '30', '1000'],
       correctIndex: 0,
-      solution: { steps: ['Combination: C(10,3) = 10! / (3! * 7!) = (10*9*8)/(3*2*1) = 720/6 = 120.', 'Order does not matter, so we divide by 3! = 6.'] }
+      solution: { steps: ['Combination: $C(10,3) = 10! / (3! \\cdot 7!) = (10 \\cdot 9 \\cdot 8)/(3 \\cdot 2 \\cdot 1) = 720/6 = 120$.', 'Order does not matter, so we divide by 3! = 6.'] }
     }
     ],
   freeResponse: [

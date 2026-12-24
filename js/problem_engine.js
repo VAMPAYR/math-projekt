@@ -1650,8 +1650,12 @@ const PracticeStage = (() => {
     if (!live()) return;
     const button = target.closest('[data-pr]');
     if (!button || !view.el.contains(button)) return;
-    /* The second half of a double click on Check would close the feedback that the first half opened. */
-    if (button.dataset.pr === 'go' && event.detail > 1 && Date.now() - view.wentAt < 500) return;
+    /* The second half of a double click on Check would close the feedback that the first half opened.
+       The time of the tap counts: a slow phone may handle the second one much later. */
+    if (button.dataset.pr === 'go') {
+      if (event.detail > 1 && event.timeStamp - view.wentAt < 500) return;
+      view.wentAt = event.timeStamp;
+    }
     act(button.dataset.pr, button);
   }
 
@@ -1964,7 +1968,6 @@ const PracticeStage = (() => {
 
   function primary() {
     const card = current();
-    view.wentAt = Date.now();
     if (card.final) { advance(); return; }
     if (flash(card)) {
       if (!flipped(card)) card.el.querySelector('.flash-face').click();

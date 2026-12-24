@@ -255,8 +255,8 @@
           ['The absolute amount of syrup says nothing without the size of the drink.', 'Differences change when you scale a recipe, while its strength does not.', 'A larger batch is not a stronger one.', null])
       ],
       flashCards: [
-        card('How do you undo a p percent decrease?', 'Divide by the factor 1 - p/100. Do not add p percent back.'),
-        card('What distinguishes inverse proportion from direct proportion?', 'In direct proportion y/x is constant. In inverse proportion the product xy is constant.'),
+        card('How do you undo a p percent decrease?', 'Divide by the factor $1 - p/100$. Do not add p percent back.'),
+        card('What distinguishes inverse proportion from direct proportion?', 'In direct proportion $y/x$ is constant. In inverse proportion the product xy is constant.'),
         card('Why does surface to volume ratio fall as a body grows?', 'Area grows with the square of a length and volume with the cube, so their ratio varies as one over the length.'),
         card('Which base does a percentage change use?', 'The value before that change. In a chain of changes each step has a new base.'),
         card('What stays fixed when you dilute a mixture?', 'The amount of the dissolved component. Only the total amount changes.')

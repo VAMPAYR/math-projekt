@@ -494,7 +494,7 @@
           S`The series equals $-\ln(1-z)/z$.`, S`$2\ln 2 \approx 1.386$.`),
         F('hard', S`Enter the value of $\,{}_2F_1(1,1;2;z)$, continued analytically, at $z = -3$, to 3 decimals.`, 0.462, 0.0006,
           () => simpson(t => 1 / (1 + 3 * t), 0, 1),
-          S`The series diverges here. Use the closed form that agrees with it for $|z| < 1$.`, S`$-\ln(1-z)/z = \ln 4/3 \approx 0.462$.`),
+          S`The series diverges here. Use the closed form that agrees with it for $|z| < 1$.`, S`$-\frac{\ln(1-z)}{z} = \frac{\ln 4}{3} \approx 0.462$.`),
         F('hard', S`An ellipse has semi-axes $2$ and $1$. Its perimeter is $8E(k)$ with $k^2 = 3/4$. Enter the perimeter to 2 decimals.`, 9.69, 0.006,
           () => simpson(t => Math.hypot(2 * Math.sin(t), Math.cos(t)), 0, 2 * Math.PI, 2000),
           S`$E(\sqrt3/2) \approx 1.2111$.`, S`$8\times1.2111 \approx 9.69$.`)

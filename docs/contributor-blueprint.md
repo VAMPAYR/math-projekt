@@ -202,7 +202,7 @@ Never put a key in code, a URL, a test, or a log. Keys belong in a field of type
 - **Respect the learner.** No countdown pressure in lessons, no guilt about missed days, no leaderboards, and no celebration after a wrong answer. Feedback says "Not yet" and explains.
 - **Write plainly.** Use short sentences and active verbs. The content checker rejects a list of inflated words; `BANNED` in `tools/check_content.cjs` holds it.
 
-TeX belongs in `String.raw` strings. Put spaces around `<` and `>` inside `$...$`, because `a<b` can open an HTML tag. Write money as `\$5` or `5 USD`.
+TeX belongs in `String.raw` strings, and every formula stands between dollar signs. A slash between two clear parts appears as a stacked fraction (`js/sdk/tex.js`); write `\frac{}{}` where the slash has two readings. Put spaces around `<` and `>` inside `$...$`, because `a<b` can open an HTML tag. Write money as `\$5` or `5 USD`.
 
 ## Accessibility
 

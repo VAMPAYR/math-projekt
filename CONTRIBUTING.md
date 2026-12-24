@@ -203,6 +203,8 @@ Credit requires exactly the listed options.
 ### Notation
 
 - Write TeX in `String.raw` strings, inside `$...$` or `$$...$$`.
+- Put every formula between dollar signs, also a short one: `$\sqrt{3}/2$`, never `sqrt(3)/2`.
+- `a/b` and `\frac{a}{b}` both appear as a stacked fraction. Write `\frac` where a slash has two readings, as in `\ln 4/3`. The checker reports those. Exponents, indices, and units keep the slash, and `{/}` keeps one anywhere.
 - Put spaces around `<` and `>` in formulas, because `a<b` can open an HTML tag.
 - Write money as `\$5` or `5 USD`.
 - Close every HTML tag.

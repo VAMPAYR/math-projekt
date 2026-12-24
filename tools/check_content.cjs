@@ -31,6 +31,36 @@ function katexRenderer() {
   return module.exports;
 }
 
+const mathTex = (() => {
+  const scope = vm.createContext({ window: {} });
+  vm.runInContext(read('js/sdk/tex.js'), scope);
+  return scope.window.MathTex;
+})();
+
+/* Keyboard notation that must stand between dollar signs, so that a learner sees a root, a power, or a stacked fraction. */
+const UNIT = '(?:k|c|m|n|M|µ|μ)?(?:m|g|s|h|L|rad|J|N|W|V|F|C|S|T|K|A|mol|Pa|Hz|eV|min|ft|mi|lb|gal|day|week|year|hour)';
+const UNITS = new RegExp(`(?<![A-Za-z])${UNIT}[²³]?(?:·${UNIT})?/\\(?${UNIT}(?:[²³]|\\^\\d)?(?![A-Za-z])`, 'g');
+const TYPED = [
+  ['a root', /\bsqrt\b|√/],
+  ['a power', /[A-Za-z0-9)]\^[\d({A-Za-z-]/],
+  ['a product', /[A-Za-z0-9)]\s?\*\s?[A-Za-z0-9(]/],
+  ['a fraction', /\b(?:opp|adj|hyp|opposite|adjacent|rise|sin|cos|tan)\s?\/\s?[a-z]|^\s*\d+\/\d+\.?\s*$/i],
+  ['a Greek letter', /\d\s*pi\b|\bpi\s?[*/]|\b(?:sin|cos|tan)\s?\(?theta\b/],
+  ['a limit', /[a-z]\s?->\s?(?:\d|infinity)/],
+  ['an index', /(?<![\w./-])[a-zA-Z]_\{?[a-z0-9]\}?(?![\w.])/]
+];
+function checkNotation(text, where, errors) {
+  if (typeof text !== 'string') return;
+  for (const match of text.matchAll(/\$\$([\s\S]*?)\$\$|\$((?:\\\$|[^$])+?)\$/g)) {
+    for (const { src } of mathTex.openSlashes(normalizeTex(match[1] ?? match[2]))) errors.push(`${where}: unclear fraction "${src}"; write \\frac{}{}`);
+  }
+  const prose = text.replace(/<svg[\s\S]*?<\/svg>|<code>[\s\S]*?<\/code>|\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$|<[^>]*>|&[a-z]+;|\{\{\d+\}\}/g, ' # ').replace(UNITS, ' ');
+  for (const [what, rule] of TYPED) {
+    const found = prose.match(rule);
+    if (found) errors.push(`${where}: ${what} in plain text near "${prose.slice(Math.max(0, found.index - 20), found.index + 25).trim()}"; put it between dollar signs`);
+  }
+}
+
 const normalizeTex = tex => tex.replace(/&lt;/g, '\\lt ').replace(/&gt;/g, '\\gt ').replace(/&amp;/g, '&').trim();
 
 function checkText(text, where, katex, errors) {
@@ -47,7 +77,7 @@ function checkText(text, where, katex, errors) {
     // Three plain words in a row inside math mean that a currency dollar opened it by mistake.
     const words = tex.replace(/\\(?:text|mathrm|operatorname|textbf|textit)\*?\{[^}]*\}|\\[a-zA-Z]+/g, '#');
     if (/(?:^|[^a-zA-Z#])[a-z]{2,} +[a-z]{2,} +[a-z]{2,}/i.test(words)) errors.push(`${where}: words inside math in "${tex.slice(0, 60)}"; write "3 dollars" or escape the dollar sign`);
-    try { katex.renderToString(normalizeTex(tex), { throwOnError: true, strict: 'ignore' }); }
+    try { katex.renderToString(mathTex.stack(normalizeTex(tex)), { throwOnError: true, strict: 'ignore' }); }
     catch (error) { errors.push(`${where}: KaTeX rejects "${tex}": ${error.message}`); }
   }
 }
@@ -60,6 +90,16 @@ function walkText(value, where, katex, errors) {
       if (['accept', 'difficulty', 'type', 'placeholder', 'symbol', 'targetModuleId', 'targetTopicId'].includes(key)) continue;
       walkText(value[key], `${where}.${key}`, katex, errors);
     }
+  }
+}
+
+/* Fields that hold answers, code, or TeX without dollar signs. */
+const NOT_PROSE = new Set(['accept', 'placeholder', 'type', 'id', 'symbol', 'difficulty', 'targetModuleId', 'targetTopicId', 'moduleId', 'topicId', 'graphExplorer', 'tiles', 'tex', 'template', 'solution', 'also', 'feedback']);
+function walkNotation(value, where, errors) {
+  if (typeof value === 'string') checkNotation(value, where, errors);
+  else if (Array.isArray(value)) value.forEach((item, i) => walkNotation(item, `${where}[${i}]`, errors));
+  else if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) if (!NOT_PROSE.has(key) || (key === 'solution' && value.solution && value.solution.steps)) walkNotation(value[key], `${where}.${key}`, errors);
   }
 }
 
@@ -108,6 +148,7 @@ function checkModule(context, moduleId, katex) {
       if (size('counterexamples') < 1) errors.push(`${base}: needs a counterexample`);
     }
     const concept = topic.concept && typeof topic.concept === 'object' ? topic.concept.html : topic.concept;
+    walkNotation(topic, base, errors);
     if (taught.has(base)) {
       checkText(concept, `${base} concept`, katex, errors);
       const words = concept.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
@@ -131,7 +172,7 @@ function checkModule(context, moduleId, katex) {
   return { errors, counts };
 }
 
-module.exports = { loadCurriculum, katexRenderer, checkModule, checkText, walkText, BANNED };
+module.exports = { loadCurriculum, katexRenderer, checkModule, checkText, walkText, checkNotation, walkNotation, mathTex, BANNED };
 
 if (require.main === module) {
   const context = loadCurriculum();

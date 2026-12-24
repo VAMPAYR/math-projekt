@@ -93,7 +93,7 @@ topics: [
       { type: 'define', front: 'What is a variable?', back: 'A letter representing an unknown quantity. In 3x+5, x is the variable. It stands for a number we want to find.' },
       { type: 'why', front: 'Why use letters for unknowns?', back: 'Letters can be manipulated: x + x = 2x. They let us describe patterns for ALL numbers, not just specific cases.' },
       { type: 'define', front: 'Expression vs Equation?', back: 'Expression: no equals sign (3x + 5). Equation: equals sign (3x + 5 = 14). You SOLVE equations, SIMPLIFY expressions.' },
-      { type: 'how', front: 'How do you combine like terms?', back: 'Same variable, same power: add coefficients. 3x + 7x = 10x. Cannot combine 3x and 3x^2 (different powers).' },
+      { type: 'how', front: 'How do you combine like terms?', back: 'Same variable, same power: add coefficients. $3x + 7x = 10x$. Cannot combine 3x and $3x^2$ (different powers).' },
       { type: 'why', front: 'Why can we add the same thing to both sides?', back: 'An equation is a balance. Adding equal amounts to both sides keeps them equal. This is the Addition Property of Equality.' }
     ],
     exercises: [
@@ -262,7 +262,7 @@ topics: [
     </ul>
     ${WHY('Why check for special cases?', '<p>A linear equation $ax + b = cx + d$ has exactly one solution when $a \\neq c$. When $a = c$ AND $b = d$, the equation is an identity. When $a = c$ AND $b \\neq d$, it is a contradiction. Recognizing these cases prevents wasted effort.</p>')}</div>
   
-    ${WHY('Why do we "undo" operations in reverse order?', '<p>Operations are applied in PEMDAS order. To undo them, reverse the order: undo addition/subtraction first, then multiplication/division. In 3x + 5 = 14: first undo +5 (subtract 5), then undo 3* (divide by 3). Like removing layers of clothing: last on, first off.</p>')}
+    ${WHY('Why do we "undo" operations in reverse order?', '<p>Operations are applied in PEMDAS order. To undo them, reverse the order: undo addition/subtraction first, then multiplication/division. In $3x + 5 = 14$: first undo $+5$ (subtract 5), then undo the factor 3 (divide by 3). Like removing layers of clothing: last on, first off.</p>')}
     ${WHY('What does "no solution" mean for an equation?', '<p>Some equations simplify to a false statement like 0 = 5. This means no value of x makes the equation true. Example: 2(x+1) = 2x + 5 simplifies to 2 = 5, which is never true. The lines are parallel and never intersect.</p>')}` },
   definition: { html: `
     <p><strong>Linear Equation in One Variable:</strong> An equation that can be written as $ax + b = 0$ where $a \\neq 0$. The solution is $x = -\\frac{b}{a}$.</p>
@@ -288,8 +288,8 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What makes an equation linear?', back: 'Variable to the first power only. No x^2, sqrt(x). Graph is a straight line. Form: ax + b = c.' },
-      { type: 'how', front: 'When multiply vs divide to solve?', back: 'Variable multiplied (3x=12): divide. Variable divided (x/4=3): multiply. Use the inverse operation.' },
+      { type: 'define', front: 'What makes an equation linear?', back: 'Variable to the first power only. No $x^2$, $\\sqrt{x}$. Graph is a straight line. Form: $ax + b = c$.' },
+      { type: 'how', front: 'When multiply vs divide to solve?', back: 'Variable multiplied $(3x=12)$: divide. Variable divided $(x/4=3)$: multiply. Use the inverse operation.' },
       { type: 'why', front: 'Why do opposite operations?', back: 'Each operation has an inverse: +/- cancel, */div cancel. Applying the inverse isolates the variable.' },
       { type: 'why', front: 'Why isolate the variable?', back: 'To find what number the letter represents. Undo operations until x = [answer].' }
     ],
@@ -422,7 +422,7 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'why', front: 'Why does a negative times a negative equal a positive?', back: 'Pattern: -3*3=-9, -3*2=-6, -3*1=-3, -3*0=0, -3*(-1)=? Each step adds 3. So -3*(-1)=3. Negative*negative=positive.' },
+      { type: 'why', front: 'Why does a negative times a negative equal a positive?', back: 'Pattern: $-3 \\cdot 3=-9$, $-3 \\cdot 2=-6$, $-3 \\cdot 1=-3$, $-3 \\cdot 0=0$, $-3 \\cdot (-1) =$ ? Each step adds 3. So $-3 \\cdot (-1)=3$. Negative times negative is positive.' },
       { type: 'how', front: 'How to add negative numbers?', back: 'Same sign: add magnitudes, keep sign. Different signs: subtract smaller from larger, take sign of the larger. -5+3 = -(5-3) = -2.' },
       { type: 'why', front: 'Why is subtracting a negative the same as adding?', back: '5-(-3) = 5+3 = 8. "Taking away a debt increases your balance." Formally: a-(-b) = a+b because -(-b) = b.' }
     ],

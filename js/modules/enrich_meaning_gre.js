@@ -509,7 +509,7 @@
     flashCards: [
       { type: 'define', front: 'What is included in specifying a function completely?', back: 'The rule mapping inputs to unique outputs, together with its permitted domain.' },
       { type: 'why', front: 'Why can two distinct formulas match the exact same finite table?', back: 'Because adding a term that vanishes at all listed inputs leaves every table entry unchanged while altering unlisted predictions.' },
-      { type: 'how', front: 'How can you turn a two-valued relation like y^2 = x into a function?', back: 'Restrict the permitted outputs to a single branch, such as y >= 0, yielding y = sqrt(x).' }
+      { type: 'how', front: 'How can you turn a two-valued relation like $y^2 = x$ into a function?', back: 'Restrict the permitted outputs to a single branch, such as $y \\ge 0$, yielding $y = \\sqrt{x}$.' }
     ]
   });
 
@@ -650,9 +650,9 @@
       }
     ],
     flashCards: [
-      { type: 'define', front: 'What separates a proportional model from an affine model?', back: 'A proportional model y = kx passes through the origin with constant ratio y/x = k; an affine model y = b + kx includes a nonzero fixed offset b.' },
-      { type: 'why', front: 'Why do a 20% gain and a 20% loss fail to cancel?', back: 'The second 20% applies to the larger post-gain amount, producing 1.20 * 0.80 = 0.96 rather than 1.00.' },
-      { type: 'how', front: 'How do you scale length, area, and volume under uniform factor s > 0?', back: 'Multiply lengths by s, areas by s^2, and volumes by s^3.' }
+      { type: 'define', front: 'What separates a proportional model from an affine model?', back: 'A proportional model $y = kx$ passes through the origin with constant ratio $y/x = k$; an affine model $y = b + kx$ includes a nonzero fixed offset b.' },
+      { type: 'why', front: 'Why do a 20% gain and a 20% loss fail to cancel?', back: 'The second 20% applies to the larger post-gain amount, producing $1.20 \\cdot 0.80 = 0.96$ rather than 1.00.' },
+      { type: 'how', front: 'How do you scale length, area, and volume under uniform factor s > 0?', back: 'Multiply lengths by s, areas by $s^2$, and volumes by $s^3$.' }
     ]
   });
 

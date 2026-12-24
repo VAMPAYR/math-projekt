@@ -412,7 +412,7 @@
         question: 'After about how many hours is half of it gone?',
         answer: { kind: 'estimate', min: 0, max: 10, step: 0.1, value: 3.5, tolerance: 0.3, unit: 'hours', verify: () => Math.log(2) / 0.2 },
         hint: S`Solve $e^{-0.2t} = \tfrac12$.`,
-        reveal: S`$t = \ln 2 / 0.2 \approx 3.5$ hours. A pole carries units of one over time, so $1/0.2 = 5$ hours is the $e$-folding time.`
+        reveal: S`$t = \frac{\ln 2}{0.2} \approx 3.5$ hours. A pole carries units of one over time, so $1/0.2 = 5$ hours is the $e$-folding time.`
       },
       {
         type: 'limits', id: 'edges',

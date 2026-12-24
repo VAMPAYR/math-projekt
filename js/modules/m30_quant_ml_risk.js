@@ -126,7 +126,7 @@
               predict: S`Without computing yet, will exact $g(0.40)$ at $f = 2f^*$ be strongly positive, near zero (slightly negative), or equal to $2g(0.20)$?`
             },
             {
-              title: 'Compare exact log-growth at 2f* and 2.5f*',
+              title: 'Compare exact log-growth at $2f^*$ and $2.5f^*$',
               content: S`At $f = 0.40 = 2f^*$, $g(0.40) = 0.6\ln(1.4) + 0.4\ln(0.6) \approx 0.20188 - 0.20433 = -0.00245 < 0$. At $f = 0.50 > 2f^*$, $g(0.50) = 0.6\ln(1.5) + 0.4\ln(0.5) \approx -0.03398 < 0$, even though arithmetic expectation per trial is $0.50(0.20) = +0.10$.`
             }
           ]
@@ -273,17 +273,17 @@
         {
           type: 'define',
           front: 'What is the binary Kelly fraction f*?',
-          back: 'For a wager paying +b with probability p and -1 with probability q = 1 - p, f* = p - q/b maximizes expected logarithmic wealth E[ln(1 + fR)].'
+          back: 'For a wager paying $+b$ with probability $p$ and $-1$ with probability $q = 1 - p$, $f^* = p - \\frac{q}{b}$ maximizes expected logarithmic wealth $E[\\ln(1 + fR)]$.'
         },
         {
           type: 'why',
-          front: 'Why can wagering above 2f* destroy wealth even when expected profit per bet is positive?',
-          back: 'Compounding depends on E[ln(1 + fR)], where variance deducts approximately (1/2)sigma^2 f^2 from mu f; past 2f*, the variance drag exceeds the linear return gain.'
+          front: 'Why can wagering above $2f^*$ destroy wealth even when expected profit per bet is positive?',
+          back: 'Compounding depends on $E[\\ln(1 + fR)]$, where variance deducts approximately $\\frac{1}{2}\\sigma^2 f^2$ from $\\mu f$; past $2f^*$, the variance drag exceeds the linear return gain.'
         },
         {
           type: 'how',
-          front: 'How does positive autocorrelation distort naive sqrt(T) Sharpe annualization?',
-          back: 'Positive lag covariances push multi-period variance above T * sigma^2, so dividing by sqrt(T) * sigma understates true volatility and overstates the Sharpe ratio.'
+          front: 'How does positive autocorrelation distort naive $\\sqrt{T}$ Sharpe annualization?',
+          back: 'Positive lag covariances push multi-period variance above $T \\cdot \\sigma^2$, so dividing by $\\sqrt{T} \\cdot \\sigma$ understates true volatility and overstates the Sharpe ratio.'
         }
       ],
       cliffhanger: {
@@ -555,17 +555,17 @@
         {
           type: 'define',
           front: 'What is the difference between a market-neutral portfolio and a zero-variance portfolio?',
-          back: 'Market neutrality sets beta_p = 0, eliminating systematic factor variance beta_p^2 * sigma_m^2, while idiosyncratic variance sigma_eps^2 and unmodeled factor risks remain positive.'
+          back: 'Market neutrality sets $\\beta_p = 0$, eliminating systematic factor variance $\\beta_p^2 \\sigma_m^2$, while idiosyncratic variance $\\sigma_\\varepsilon^2$ and unmodeled factor risks remain positive.'
         },
         {
           type: 'why',
           front: 'Why does multicollinearity across style factors destabilize regression estimates?',
-          back: 'Near-linear dependence produces a tiny eigenvalue in X^T X; inverting X^T X magnifies estimation variance sigma_eps^2 (X^T X)^(-1) and causes unstable offsetting coefficients.'
+          back: 'Near-linear dependence produces a tiny eigenvalue in $X^T X$; inverting $X^T X$ magnifies estimation variance $\\sigma_\\varepsilon^2 (X^T X)^{-1}$ and causes unstable offsetting coefficients.'
         },
         {
           type: 'how',
           front: 'How does a stress-regime correlation spike inflate a two-factor portfolio variance?',
-          back: 'It enlarges the off-diagonal cross-term 2 * b1 * b2 * rho12 * sigma1 * sigma2 inside b_p^T Sigma_F b_p even when standalone factor volatilities stay constant.'
+          back: 'It enlarges the off-diagonal cross-term $2 b_1 b_2 \\rho_{12} \\sigma_1 \\sigma_2$ inside $b_p^T \\Sigma_F b_p$ even when standalone factor volatilities stay constant.'
         }
       ],
       cliffhanger: {
@@ -837,7 +837,7 @@
         {
           type: 'define',
           front: 'What is the square-root market impact law?',
-          back: 'One-way fractional execution cost equals s_rel + eta * sigma * sqrt(Q/V), combining half-spread crossing with impact proportional to volatility and the square root of participation.'
+          back: 'One-way fractional execution cost equals $s_{\\text{rel}} + \\eta \\sigma \\sqrt{Q/V}$, combining half-spread crossing with impact proportional to volatility and the square root of participation.'
         },
         {
           type: 'why',
@@ -847,7 +847,7 @@
         {
           type: 'how',
           front: 'How do you balance execution impact against timing risk?',
-          back: 'Minimize the convex objective J(tau) = gamma*Q/tau + lambda*sigma^2*tau, yielding optimal horizon tau* = sqrt(gamma*Q / (lambda*sigma^2)).'
+          back: 'Minimize the convex objective $J(\\tau) = \\frac{\\gamma Q}{\\tau} + \\lambda \\sigma^2 \\tau$, yielding optimal horizon $\\tau^* = \\sqrt{\\frac{\\gamma Q}{\\lambda \\sigma^2}}$.'
         }
       ],
       cliffhanger: {
@@ -1126,7 +1126,7 @@
         {
           type: 'why',
           front: 'Why is a single reported Sharpe ratio misleading after testing M strategies?',
-          back: 'Even if all M strategies have zero edge, taking the best winner raises the false-positive probability to 1 - (1 - alpha)^M, turning noise into apparent statistical significance.'
+          back: 'Even if all M strategies have zero edge, taking the best winner raises the false-positive probability to $1 - (1 - \\alpha)^M$, turning noise into apparent statistical significance.'
         },
         {
           type: 'how',
@@ -1416,7 +1416,7 @@
         {
           type: 'how',
           front: 'How do you shrink a noisy sample mean return toward a skeptical prior?',
-          back: 'Apply the Normal-Normal posterior weighted average mu_post = w * r_bar + (1 - w) * mu_0, where w = tau_0^2 / (tau_0^2 + sigma^2/n).'
+          back: 'Apply the Normal-Normal posterior weighted average $\\mu_{\\text{post}} = w \\bar{r} + (1 - w) \\mu_0$, where $w = \\frac{\\tau_0^2}{\\tau_0^2 + \\sigma^2/n}$.'
         }
       ],
       cliffhanger: {

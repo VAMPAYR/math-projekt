@@ -796,7 +796,7 @@
         question: 'Fill in the three numbers.',
         answer: {
           kind: 'slots',
-          template: S`$x = ({0} \pm \sqrt{{1}})\,/\,{2}$`,
+          template: S`$x = \dfrac{ {0} \pm \sqrt{ {1} } }{ {2} }$`,
           tiles: ['-3', '25', '4', '3', '-7'],
           solution: ['-3', '25', '4'],
           feedback: {
@@ -867,7 +867,7 @@
         question: S`Simplify $\dfrac{x^2 - 9}{x^2 + x - 6}$, and record the values you must exclude.`,
         answer: {
           kind: 'slots',
-          template: S`$(x - {0})\,/\,(x - {1})$<br>with $x \ne 2$ and $x \ne {2}$`,
+          template: S`$\dfrac{x - {0} }{x - {1} }$<br>with $x \ne 2$ and $x \ne {2}$`,
           tiles: ['3', '2', '-3', '-2'],
           solution: ['3', '2', '-3'],
           feedback: {

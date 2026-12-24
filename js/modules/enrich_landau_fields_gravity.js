@@ -536,7 +536,7 @@
           S`<p>A negative $\Delta s^2$ under $(+---)$ means no signal traveling at or below $c$ can connect the events, so no inertial frame puts them at the same spatial location.</p>`
         ),
         cliffhanger: {
-          question: 'Four-vectors track point particles across inertial frames. How do you write an action principle when the degree of freedom is a field phi(x^mu) living at every event in spacetime?',
+          question: 'Four-vectors track point particles across inertial frames. How do you write an action principle when the degree of freedom is a field $\\phi(x^\\mu)$ living at every event in spacetime?',
           targetModuleId: 'landau-fields-relativity',
           targetTopicId: 'classical-field-action',
           label: 'Open Classical Fields and Action'
@@ -633,7 +633,7 @@
           S`<p>Check the sign of the potential energy: Hamiltonian density $\mathcal H=\Pi^0\partial_t\phi-\mathcal L=\tfrac12[(\partial_t\phi)^2+|\nabla\phi|^2+m^2\phi^2]$ is strictly nonnegative for real $\phi$.</p>`
         ),
         cliffhanger: {
-          question: 'Classical fields evolve smoothly according to stationary action. What changes when each plane-wave mode of the field carries discrete energy quanta h-bar omega and alternative paths interfere as complex amplitudes?',
+          question: 'Classical fields evolve smoothly according to stationary action. What changes when each plane-wave mode of the field carries discrete energy quanta $\hbar\omega$ and alternative paths interfere as complex amplitudes?',
           targetModuleId: 'landau-fields-relativity',
           targetTopicId: 'qed-introduction',
           label: 'Open QED Entry Point'
@@ -1012,7 +1012,7 @@
           S`<p>Note that $\mathbf D\times\mathbf E\neq\mathbf 0$ produces an internal alignment tendency between the crystal axes and an applied field unless $\mathbf E$ aligns with a principal axis.</p>`
         ),
         cliffhanger: {
-          question: 'Here permittivity stayed real and independent of frequency. What happens when bound charges have inertia and damping, turning susceptibility chi(omega) into a complex function of driving frequency?',
+          question: 'Here permittivity stayed real and independent of frequency. What happens when bound charges have inertia and damping, turning susceptibility $\chi(\omega)$ into a complex function of driving frequency?',
           targetModuleId: 'landau-advanced-fields',
           targetTopicId: 'advanced-dispersion-lorentz',
           label: 'Open Dispersion and Damped Resonance'
@@ -1204,7 +1204,7 @@
           S`Changing $\mu_0$ shifts the parametrization $g_0$ while preserving the curve $g(\mu)$.`,
           S`<p>Notice the invariance of the combination $1/g(\mu)+b\ln\mu$: replacing the reference pair $(\mu_0, g_0)$ by $(\mu_1, g(\mu_1))$ produces the exact same function $g(\mu)$. A renormalization condition chooses one convenient point along this trajectory without changing physical predictions computed consistently to the same perturbative order.</p>`,
           S`<ol><li>Evaluate $1/g(\mu_1)=1/g_0-b\ln(\mu_1/\mu_0)$ for a new reference scale $\mu_1$.</li><li>Plug $(\mu_1, g(\mu_1))$ back into the solution formula and verify $\ln(\mu/\mu_1)+\ln(\mu_1/\mu_0)=\ln(\mu/\mu_0)$ recovers the original $g(\mu)$.</li><li>Locate the pole $1-bg_0\ln(\mu/\mu_0)=0$ and flag that the small-$g$ hypothesis fails well before that scale.</li></ol>`,
-          S`<p>Check direction: with $b>0$ and $g_0>0$, $dg/d\ln\mu=bg^2>0$, so $g$ increases strictly with $\mu$ on the positive-denominator branch.</p>`
+          S`<p>Check direction: with $b>0$ and $g_0>0$, $\frac{dg}{d\ln\mu}=bg^2>0$, so $g$ increases strictly with $\mu$ on the positive-denominator branch.</p>`
         ),
         cliffhanger: {
           question: 'Classical and quantum fields live on a fixed flat Minkowski stage. What happens when Einstein equivalence principle forces the spacetime metric itself to curve in response to energy and momentum?',
@@ -1236,7 +1236,7 @@
           correctIndex: 0,
           explanation: S`Separating variables in the logarithmic variable $t=\ln(\mu/\mu_0)$ gives the exact toy solution and lets you check proximity to the pole $bg_0 t=1$.`,
           wrongExplanations: {
-            1: S`$\mu\,dg/d\mu=dg/d\ln\mu$ evolves linearly in $\ln\mu$, so adding $e^2$ to $\mu$ mixes scales and units.`,
+            1: S`$\mu\,dg/d\mu=\frac{dg}{d\ln\mu}$ evolves linearly in $\ln\mu$, so adding $e^2$ to $\mu$ mixes scales and units.`,
             2: S`A dimensionless quantity can still depend on the dimensionless scale ratio $\mu/\mu_0$.`,
             3: S`The pole occurs in a regime where $g$ is large and the truncated small-coupling equation has stopped applying.`
           }
@@ -1845,7 +1845,7 @@
           S`<p>Check the static clock shift simultaneously: for a clock held at rest ($dx^i=0$), $d\tau/dt=\sqrt{g_{00}}\simeq\sqrt{1+2\Phi/c^2}\simeq 1+\Phi/c^2<1$ deep in the potential well.</p>`
         ),
         cliffhanger: {
-          question: 'When 2GM/(rc^2) grows comparable to 1, the weak-field expansion collapses. What does the exact vacuum Schwarzschild metric predict for a clock held stationary outside r_s = 2GM/c^2?',
+          question: 'When $2GM/(rc^2)$ grows comparable to 1, the weak-field expansion collapses. What does the exact vacuum Schwarzschild metric predict for a clock held stationary outside $r_s = 2GM/c^2$?',
           targetModuleId: 'landau-gravity',
           targetTopicId: 'gravity-schwarzschild',
           label: 'Open Schwarzschild Exterior'

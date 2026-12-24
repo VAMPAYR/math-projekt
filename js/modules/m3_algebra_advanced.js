@@ -97,9 +97,9 @@
         ],
 
         flashCards: [
-      { type: 'how', front: 'How to factor a difference of squares?', back: 'a^2 - b^2 = (a+b)(a-b). Always. Example: x^2 - 9 = (x+3)(x-3). Works because the middle terms cancel: (a+b)(a-b) = a^2 - ab + ab - b^2 = a^2 - b^2.' },
-      { type: 'why', front: 'Why can you factor a sum of cubes but not a sum of squares?', back: 'a^3 + b^3 = (a+b)(a^2-ab+b^2). But a^2+b^2 has no real factors: (a+bi)(a-bi) requires complex numbers. Sum of squares is irreducible over the reals.' },
-      { type: 'how', front: 'How to factor by grouping?', back: 'Split into two pairs, factor each. Example: x^3+x^2+2x+2 = x^2(x+1)+2(x+1) = (x^2+2)(x+1). The common binomial factor emerges.' }
+      { type: 'how', front: 'How to factor a difference of squares?', back: '$a^2 - b^2 = (a+b)(a-b)$. Always. Example: $x^2 - 9 = (x+3)(x-3)$. Works because the middle terms cancel: $(a+b)(a-b) = a^2 - ab + ab - b^2 = a^2 - b^2$.' },
+      { type: 'why', front: 'Why can you factor a sum of cubes but not a sum of squares?', back: '$a^3 + b^3 = (a+b)(a^2-ab+b^2)$. But $a^2+b^2$ has no real factors: (a+bi)(a-bi) requires complex numbers. Sum of squares is irreducible over the reals.' },
+      { type: 'how', front: 'How to factor by grouping?', back: 'Split into two pairs, factor each. Example: $x^3+x^2+2x+2 = x^2(x+1)+2(x+1) = (x^2+2)(x+1)$. The common binomial factor emerges.' }
     ],
     exercises: [
           {
@@ -367,10 +367,10 @@
         ],
 
         flashCards: [
-      { type: 'define', front: 'What is a quadratic?', back: 'ax^2+bx+c=0, a not zero. At most 2 solutions (roots). Graph is a parabola.' },
-      { type: 'why', front: 'Why does the quadratic formula work?', back: 'Derived by completing the square on ax^2+bx+c=0. Systematic algebra isolates x.' },
-      { type: 'how', front: 'What does the discriminant tell you?', back: 'b^2-4ac: positive=2 roots, zero=1 root, negative=no real roots.' },
-      { type: 'why', front: 'Why does a parabola have a vertex?', back: 'x^2 forces the function to change direction. Vertex is the turning point at x=-b/(2a).' }
+      { type: 'define', front: 'What is a quadratic?', back: '$ax^2+bx+c=0$, a not zero. At most 2 solutions (roots). Graph is a parabola.' },
+      { type: 'why', front: 'Why does the quadratic formula work?', back: 'Derived by completing the square on $ax^2+bx+c=0$. Systematic algebra isolates x.' },
+      { type: 'how', front: 'What does the discriminant tell you?', back: '$b^2-4ac$: positive=2 roots, zero=1 root, negative=no real roots.' },
+      { type: 'why', front: 'Why does a parabola have a vertex?', back: '$x^2$ forces the function to change direction. Vertex is the turning point at $x=-b/(2a)$.' }
     ],
     exercises: [
           {
@@ -404,21 +404,21 @@
 
     /* Quadratic intuition */
     {
-      question: 'A ball thrown upward follows y = -16t^2 + 48t. When does it hit the ground (y = 0)?',
+      question: 'A ball thrown upward follows $y = -16t^2 + 48t$. When does it hit the ground $(y = 0)$?',
       type: 'mc',
       options: ['t = 0 and t = 3', 't = 3 only', 't = 0 and t = 48', 't = 16'],
       correctIndex: 0,
-      solution: { steps: ['Set y = 0: -16t^2 + 48t = 0.', 'Factor: -16t(t - 3) = 0.', 'So t = 0 (launch) or t = 3 (landing). The ball is in the air for 3 seconds.'] }
+      solution: { steps: ['Set $y = 0$: $-16t^2 + 48t = 0$.', 'Factor: -16t(t - 3) = 0.', 'So t = 0 (launch) or t = 3 (landing). The ball is in the air for 3 seconds.'] }
     },
     {
-      question: 'Without solving, how many real solutions does x^2 + 4 = 0 have?',
+      question: 'Without solving, how many real solutions does $x^2 + 4 = 0$ have?',
       type: 'mc',
       options: ['0 (no real solutions)', '1', '2', 'Infinitely many'],
       correctIndex: 0,
-      solution: { steps: ['x^2 + 4 = 0 means x^2 = -4.', 'No real number squared gives a negative. x^2 >= 0 always.', 'Discriminant: b^2 - 4ac = 0 - 16 = -16 < 0, confirming no real roots.'] }
+      solution: { steps: ['$x^2 + 4 = 0$ means $x^2 = -4$.', 'No real number squared gives a negative. $x^2 \\ge 0$ always.', 'Discriminant: $b^2 - 4ac = 0 - 16 = -16 < 0$, confirming no real roots.'] }
     },
     {
-      question: 'If a parabola opens downward, what does that tell you about the value of a in ax^2 + bx + c?',
+      question: 'If a parabola opens downward, what does that tell you about the value of a in $ax^2 + bx + c$?',
       type: 'mc',
       options: ['a < 0', 'a > 0', 'a = 0', 'a = 1'],
       correctIndex: 0,
@@ -640,9 +640,9 @@
         ],
 
         flashCards: [
-      { type: 'define', front: 'What is a logarithm?', back: 'log_b(x)=y means b^y=x. It answers: what power of b gives x? Inverse of exponentiation.' },
-      { type: 'why', front: 'Why is ln(e) = 1?', back: 'ln = log base e. "What power of e gives e?" Answer: 1, because e^1 = e.' },
-      { type: 'how', front: 'Why log(ab) = log(a) + log(b)?', back: 'If a=b^m, c=b^n, then ac=b^(m+n). Taking log: log(ac)=m+n=log(a)+log(c). Multiplication becomes addition.' },
+      { type: 'define', front: 'What is a logarithm?', back: '$\\log_b(x)=y$ means $b^y=x$. It answers: what power of b gives x? Inverse of exponentiation.' },
+      { type: 'why', front: 'Why is ln(e) = 1?', back: '$\\ln = \\log_e$. "What power of e gives e?" Answer: 1, because $e^1 = e$.' },
+      { type: 'how', front: 'Why log(ab) = log(a) + log(b)?', back: 'If $a=b^m$, $c=b^n$, then $ac=b^{m+n}$. Taking log: $\\log(ac)=m+n=\\log(a)+\\log(c)$. Multiplication becomes addition.' },
       { type: 'why', front: 'Why are exponentials important?', back: 'Population growth, decay, compound interest all follow exponentials. Any quantity whose rate equals its value is exponential.' }
     ],
     exercises: [

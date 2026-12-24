@@ -142,7 +142,7 @@ ${integralFigure}
       { type: 'define', front: 'What is an integral?', back: 'Signed area between f(x) and x-axis from a to b. Above = positive, below = negative.' },
       { type: 'why', front: 'Why is integration reverse of differentiation?', back: 'Fundamental Theorem: accumulating tiny rates rebuilds the total. If F is an antiderivative of f, integral = F(b)-F(a).' },
       { type: 'how', front: 'How does u-substitution work?', back: 'When the integrand has f(g(x)) times the derivative of g(x), let u = g(x). This reverses the chain rule.' },
-      { type: 'why', front: 'Why does +C matter?', back: 'Many functions share the same derivative. x^2 and x^2+5 both give 2x. +C includes all antiderivatives.' }
+      { type: 'why', front: 'Why does +C matter?', back: 'Many functions share the same derivative. $x^2$ and $x^2+5$ both give 2x. +C includes all antiderivatives.' }
     ],
     exercises: [{
           difficulty: 'easy',
@@ -180,18 +180,18 @@ ${integralFigure}
 
     /* Intuition: estimating integrals */
     {
-      question: 'Without computing, which is larger: the integral of x from 0 to 1, or the integral of x^2 from 0 to 1? Explain why.',
+      question: 'Without computing, which is larger: $\\int_0^1 x\\,dx$ or $\\int_0^1 x^2\\,dx$? Explain why.',
       type: 'mc',
-      options: ['integral of x is larger', 'integral of x^2 is larger', 'They are equal', 'Cannot determine'],
+      options: ['$\\int_0^1 x\\,dx$ is larger', '$\\int_0^1 x^2\\,dx$ is larger', 'They are equal', 'Cannot determine'],
       correctIndex: 0,
-      solution: { steps: ['For 0 < x < 1, we have x > x^2 (because squaring a fraction makes it smaller).', 'Since x > x^2 on [0,1], the area under x is larger.', 'Compute: integral of x = 1/2, integral of x^2 = 1/3. Indeed 1/2 > 1/3.'] }
+      solution: { steps: ['For $0 < x < 1$, we have $x > x^2$ (because squaring a fraction makes it smaller).', 'Since $x > x^2$ on $[0,1]$, the area under x is larger.', 'Compute: $\\int_0^1 x\\,dx = 1/2$ and $\\int_0^1 x^2\\,dx = 1/3$. Indeed $1/2 > 1/3$.'] }
     },
     {
-      question: 'If F(x) is an antiderivative of f(x), and F(2) = 5, F(5) = 11, what is the integral of f(x) from 2 to 5?',
+      question: 'If F(x) is an antiderivative of f(x), and $F(2) = 5$, $F(5) = 11$, what is the integral of f(x) from 2 to 5?',
       type: 'mc',
       options: ['6', '16', '-6', 'Cannot determine'],
       correctIndex: 0,
-      solution: { steps: ['By the Fundamental Theorem: integral from a to b of f(x)dx = F(b) - F(a).', 'F(5) - F(2) = 11 - 5 = 6.'] }
+      solution: { steps: ['By the Fundamental Theorem: $\\int_a^b f(x)\\,dx = F(b) - F(a)$.', '$F(5) - F(2) = 11 - 5 = 6$.'] }
     },
     {
       question: 'The integral of a constant c from a to b equals:',
@@ -354,7 +354,7 @@ ${integralFigure}
             <li>Powers of $\\sin$ and $\\cos$? <strong>Trig integrals</strong> (identities).</li>
           </ol></div>
     ${WHY('Why does integration by parts work?', '<p>It reverses the product rule. If d(uv) = u dv + v du, integrating both sides: uv = integral(u dv) + integral(v du). Rearranging: integral(u dv) = uv - integral(v du). This transfers difficulty from one factor to another.</p>')}
-    ${WHY('When to use partial fractions vs substitution?', '<p>Partial fractions work for rational functions (polynomial/polynomial) that can be decomposed into simpler fractions. Substitution works when the integrand contains a function and its derivative. If you see f(g(x))*g\\\' (x), substitute. If you see a ratio of polynomials, decompose.</p>')}` },
+    ${WHY('When to use partial fractions vs substitution?', '<p>Partial fractions work for rational functions (polynomial/polynomial) that can be decomposed into simpler fractions. Substitution works when the integrand contains a function and its derivative. If you see $f(g(x)) \\cdot g^{\\prime}(x)$, substitute. If you see a ratio of polynomials, decompose.</p>')}` },
         definition: { html: `
           <p><strong>Integration by Parts (Derived from Product Rule):</strong></p>
           <div class="math-block">$$\\int u\\,dv = uv - \\int v\\,du$$</div>
@@ -390,8 +390,8 @@ ${integralFigure}
         }],
         flashCards: [
       { type: 'how', front: 'How does integration by parts work?', back: 'integral(u dv) = uv - integral(v du). Choose u and dv using LIATE: Logarithmic, Inverse trig, Algebraic, Trig, Exponential.' },
-      { type: 'why', front: 'Why does partial fraction decomposition work?', back: 'Any proper rational function P(x)/Q(x) can be written as a sum of simpler fractions. Integrating simple fractions (1/(x-a), x/(x^2+1)) is straightforward.' },
-      { type: 'how', front: 'When to use trig substitution?', back: 'sqrt(a^2-x^2): let x = a sin theta. sqrt(a^2+x^2): let x = a tan theta. sqrt(x^2-a^2): let x = a sec theta. Each eliminates the square root.' }
+      { type: 'why', front: 'Why does partial fraction decomposition work?', back: 'Any proper rational function $P(x)/Q(x)$ can be written as a sum of simpler fractions. Integrating simple fractions ($1/(x-a)$, $x/(x^2+1)$) is straightforward.' },
+      { type: 'how', front: 'When to use trig substitution?', back: '$\\sqrt{a^2-x^2}$: let $x = a \\sin \\theta$. $\\sqrt{a^2+x^2}$: let $x = a \\tan \\theta$. $\\sqrt{x^2-a^2}$: let $x = a \\sec \\theta$. Each eliminates the square root.' }
     ],
     exercises: [{
           difficulty: 'easy',
@@ -451,7 +451,7 @@ ${integralFigure}
     { difficulty: 'easy', question: 'Volume by disk method: $V = \\pi \\int [f(x)]^2\\,dx$. Cross-sections are:', accept: ['circles', 'disks'], placeholder: 'Shape', explanation: 'Disk method: circular cross-sections.' },
     { difficulty: 'hard', question: 'Catenary curve: $y = a \\cosh(x/a)$. Physics application:', accept: ['hanging chain', 'hanging cable', 'suspension cable'], placeholder: 'What?', explanation: 'Catenary: shape of a freely hanging chain/cable.' },
     { difficulty: 'medium', question: 'Area between curves: $\\int_a^b (f - g)\\,dx$ when $f \\geq g$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: 'Top minus bottom: $\\int (f - g)\\,dx$.' },
-    { difficulty: 'hard', question: 'Centroid $\\bar{x}$ of region under $f$ from $a$ to $b$: $\\frac{\\int_a^b x f(x)\\,dx}{\\int_a^b f(x)\\,dx}$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: '$\\bar{x} = \\int x f / \\int f$.' },
+    { difficulty: 'hard', question: 'Centroid $\\bar{x}$ of region under $f$ from $a$ to $b$: $\\frac{\\int_a^b x f(x)\\,dx}{\\int_a^b f(x)\\,dx}$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: '$\\bar{x} = \\frac{\\int x f}{\\int f}$.' },
     { difficulty: 'medium', question: 'Surface area of revolution about $x$-axis: $SA = 2\\pi \\int f \\sqrt{1 + (f\')^2}\\,dx$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: 'Surface of revolution: $2\\pi \\times$ radius $\\times$ arc length element.' },
     { difficulty: 'hard', question: 'Euler-Maclaurin formula connects sums to:', accept: ['integrals', 'integral approximation'], placeholder: 'What?', explanation: 'Euler-Maclaurin: $\\sum f(k) \\approx \\int f + $ correction terms.' }
         ],
@@ -536,9 +536,9 @@ ${integralFigure}
           ]
         }],
         flashCards: [
-      { type: 'define', front: 'What is a Taylor series?', back: 'The formal sum of f^(n)(a)/n! * (x-a)^n, when all derivatives exist at a. It equals f only where the remainders tend to zero. A series centered at 0 is called a Maclaurin series.' },
-      { type: 'why', front: 'Why use Taylor series?', back: 'Taylor polynomials can approximate functions locally when their remainder is controlled. For example, sin(x) near 0 is approximately x - x^3/6.' },
-      { type: 'how', front: 'How to find the radius of convergence?', back: 'Use the ratio test. When the coefficients are eventually nonzero and the limit exists, R = lim|a_n/a_{n+1}|. The series converges for |x-a| < R and diverges for |x-a| > R. At |x-a| = R, test separately.' }
+      { type: 'define', front: 'What is a Taylor series?', back: 'The formal sum of $\\frac{f^{(n)}(a)}{n!}(x-a)^n$, when all derivatives exist at a. It equals f only where the remainders tend to zero. A series centered at 0 is called a Maclaurin series.' },
+      { type: 'why', front: 'Why use Taylor series?', back: 'Taylor polynomials can approximate functions locally when their remainder is controlled. For example, $\\sin(x)$ near 0 is approximately $x - x^3/6$.' },
+      { type: 'how', front: 'How to find the radius of convergence?', back: 'Use the ratio test. When the coefficients are eventually nonzero and the limit exists, $R = \\lim |a_n/a_{n+1}|$. The series converges for $|x-a| < R$ and diverges for $|x-a| > R$. At $|x-a| = R$, test separately.' }
     ],
     exercises: [{
           difficulty: 'easy',

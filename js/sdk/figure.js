@@ -84,7 +84,7 @@
     if (hit !== undefined) return hit;
     let out;
     if (root.katex && root.katex.renderToString) {
-      try { out = root.katex.renderToString(key, { throwOnError: false, strict: 'ignore' }); } catch (error) { out = escapeHtml(key); }
+      try { out = root.katex.renderToString(root.MathTex ? root.MathTex.stack(key) : key, { throwOnError: false, strict: 'ignore' }); } catch (error) { out = escapeHtml(key); }
       if (texCache.size > 900) texCache.delete(texCache.keys().next().value);
       texCache.set(key, out);
     } else out = `<span class="mf-raw">${escapeHtml(plain(key))}</span>`;

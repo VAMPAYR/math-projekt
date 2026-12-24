@@ -173,7 +173,7 @@
       { type: 'define', front: 'What is a limit?', back: 'lim f(x) as x approaches a = L means f(x) gets close to L near a. The value f(a) does not matter.' },
       { type: 'why', front: 'Why do limits exist in calculus?', back: 'Difference quotients use nonzero increments. A derivative is their limit as the increment approaches zero, when that limit exists.' },
       { type: 'define', front: 'What is continuity?', back: 'f continuous at a means: f(a) exists, limit exists, and they are equal. You can draw the graph without lifting your pen.' },
-      { type: 'why', front: 'Why does the limit ignore the value AT the point?', back: 'f(x) = (x^2-4)/(x-2) is undefined at x=2, but near x=2, f(x) is near 4. Limits describe nearby behavior.' }
+      { type: 'why', front: 'Why does the limit ignore the value AT the point?', back: '$f(x) = (x^2-4)/(x-2)$ is undefined at $x=2$, but near $x=2$, f(x) is near 4. Limits describe nearby behavior.' }
     ],
     exercises: [{
           difficulty: 'easy',
@@ -210,18 +210,18 @@
         },
 
     {
-      question: 'What is the limit of (x^2 - 9)/(x - 3) as x approaches 3?',
+      question: 'What is the limit of $(x^2 - 9)/(x - 3)$ as x approaches 3?',
       type: 'mc',
       options: ['6', '0', '9', 'undefined'],
       correctIndex: 0,
-      solution: { steps: ['Factor numerator: x^2-9 = (x+3)(x-3).', '(x+3)(x-3)/(x-3) = x+3 for x not equal to 3.', 'lim as x->3 of (x+3) = 6.'] }
+      solution: { steps: ['Factor numerator: $x^2-9 = (x+3)(x-3)$.', '$(x+3)(x-3)/(x-3) = x+3$ for x not equal to 3.', '$\\lim_{x \\to 3} (x+3) = 6$.'] }
     },
     {
-      question: 'lim(x->0) sin(x)/x = ?',
+      question: '$\\lim_{x \\to 0} \\frac{\\sin x}{x}$ = ?',
       type: 'mc',
       options: ['1', '0', 'infinity', 'undefined'],
       correctIndex: 0,
-      solution: { steps: ['This is a fundamental limit.', 'As x->0, sin(x) and x are approximately equal.', 'The limit equals 1.', 'This result is essential for deriving the derivative of sin(x).'] }
+      solution: { steps: ['This is a fundamental limit.', 'As $x \\to 0$, $\\sin x$ and $x$ are approximately equal.', 'The limit equals 1.', 'This result is essential for deriving the derivative of sin(x).'] }
     }
     ],
         freeResponse: [

@@ -688,7 +688,7 @@
       {
         type: 'idea', id: 'newton',
         title: 'Friction between layers',
-        body: S`For a Newtonian fluid in simple shear, $\mathord{\tau = \eta\, du/dy}$: stress equals viscosity times how fast the speed changes across the layers.`,
+        body: S`For a Newtonian fluid in simple shear, $\mathord{\tau = \eta\,\frac{du}{dy}}$: stress equals viscosity times how fast the speed changes across the layers.`,
         figure: sketch('Arrows show layers of fluid. The layer at the floor is at rest and each higher layer moves faster. A step marks the gain in speed du over the height dy.',
           path('M40 104L216 16H40Z', 'fill:var(--cobalt-soft);stroke:none') + path('M40 104L216 16', edge('cobalt')) + hatch(20, 104, 280, 12) + path('M20 104H300') + [82, 60, 38, 16].map(y => arrow(40, y, 40 + 2 * (104 - y), y)).join('') +
           path('M128 60H172V38', edge('persimmon'), 'stroke-width="3"') + word(154, 78, 'du', 'persimmon') + word(188, 54, 'dy', 'persimmon') + word(262, 34, 'fast layer', 'fig-ink', 14) + word(256, 94, 'floor: at rest', 'fig-ink', 14), 120, S`Speed $u$ grows steadily with height $y$, so $du/dy$ is the same everywhere.`)
