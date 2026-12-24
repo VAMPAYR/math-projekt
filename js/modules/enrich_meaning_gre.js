@@ -842,10 +842,10 @@
       ]
     },
     cliffhanger: {
-      question: 'How do these meaning, scaling, and checking habits operate under timed quantitative reasoning formats?',
-      targetModuleId: 'gre-quant',
-      targetTopicId: 'gre-quant-playbook',
-      label: 'Continue to The GRE Quant Playbook'
+      question: 'You have named quantities in words and units. How does one letter stand for a quantity you do not know yet?',
+      targetModuleId: 'beginning-algebra',
+      targetTopicId: 'variables-expressions',
+      label: 'Continue to Variables and Expressions'
     },
     exercises: [
       {

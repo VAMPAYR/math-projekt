@@ -30,7 +30,7 @@ Light mode uses white stages on a cool gray page. Dark mode uses neutral charcoa
 | Calculus, Linear Algebra and Probability | persimmon |
 | Theoretical Physics | iris |
 | Quantitative Finance | teal |
-| Exam Preparation | rose |
+| Test Preparation | rose |
 
 Jade is reserved for correct answers. Persimmon-tinted feedback says "Not yet". Every state also has an icon and text, so color never carries meaning alone. Text and hue pairs meet a 4.5:1 contrast ratio.
 

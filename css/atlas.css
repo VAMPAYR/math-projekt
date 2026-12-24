@@ -14,12 +14,16 @@
 .atlas-body { display: grid; grid-template-columns: minmax(0, 1fr) 324px; gap: var(--s7); align-items: start; }
 .atlas[data-view='list'] .atlas-body { grid-template-columns: minmax(0, 760px); }
 .atlas[data-view='list'] .atlas-card { display: none; }
-.atlas-map { position: relative; min-width: 0; }
+.atlas-map { position: relative; isolation: isolate; min-width: 0; }
 .atlas-walk { stroke-width: 4; }
 
 /* ---------- Stages ---------- */
 .atlas-stage { position: relative; }
 .atlas-stage + .atlas-stage { margin-top: var(--s7); }
+/* The island of test preparation: a sunken panel that no walkway reaches. The panel lies under the walkway drawing. */
+.atlas-stage.is-aside { margin-top: var(--s8); padding: var(--s5) var(--s4) var(--s4); }
+.atlas-stage.is-aside::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: var(--r-xl); background: var(--surface); box-shadow: inset 0 0 0 var(--line-w) var(--line); }
+.atlas-stage.is-aside .atlas-stop:not(.is-need, .is-lead) .atlas-name strong, .atlas-stage.is-aside .atlas-meta { background: none; }
 .atlas-stage-head { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s4); }
 .atlas-marker { flex: none; width: 84px; line-height: 0; }
 .atlas-stage-head h2 { font-size: var(--text-xl); }

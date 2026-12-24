@@ -106,7 +106,7 @@ The content checker reads the practice items. It does not read the hook, the con
 
 1. Copy `templates/module.js` to `js/modules/m_<subject>.js`. Set the id, title, description, and `order`.
 2. Add the script tag to `index.html`, after `js/modules/deepen_base.js`.
-3. Add the id to a category in `MODULE_CATEGORIES` in `js/engine.js`. The category gives the course its hue. Without this step, the course appears under "Additional Topics".
+3. Add the id to a category in `MODULE_CATEGORIES` in `js/engine.js`. The category gives the course its hue. Without this step, the course appears under "Additional Topics". A category with `aside: true`, such as Test Preparation, stands apart from the main route: it has its own panel on Home and its own island on the map, and no lesson continues into it or out of it.
 4. Draw an illustration under the same id in `MODULES` in `js/ui/iso_art.js`, with an `alt` text. One marigold part carries the idea.
 5. Raise the module count and the topic count in `tests/curriculum_completeness.test.cjs`.
 6. Optional: add glossary terms. A new course needs its own list in `DATA` in `js/glossary.js`, with at least 6 terms. Add the course to the list in `tests/glossary.test.cjs`, and raise the count there. `MathGlossary.extend` ignores a course that has no list.

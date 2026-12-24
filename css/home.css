@@ -1,11 +1,11 @@
 /* Home, course map, practice hub, achievements, help, and onboarding. */
 
 /* Panels behind an illustration sit one step lighter than the illustration's own base. */
-.continue, .module-category-section, .course, .onb-goal, .onb-start { --panel: color-mix(in oklab, var(--hue-soft) 48%, var(--surface)); }
+.continue, .module-category-section, .land, .course, .onb-goal, .onb-start { --panel: color-mix(in oklab, var(--hue-soft) 48%, var(--surface)); }
 
 /* The outline is drawn above the content, so a tinted panel never covers it. */
-.continue, .module-card, .onb-goal, .course-head { position: relative; }
-.continue::after, .module-card::after, .onb-goal::after, .course-head::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 var(--line-w) var(--line); pointer-events: none; }
+.continue, .module-card, .onb-goal, .course-head, .land { position: relative; }
+.continue::after, .module-card::after, .land::after, .onb-goal::after, .course-head::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 var(--line-w) var(--line); pointer-events: none; }
 
 .kicker { font-size: var(--text-sm); font-weight: 600; color: var(--hue, var(--ink-2)); }
 .view-head { margin-bottom: var(--s6); }
@@ -65,15 +65,15 @@
 .next-step-title { font-family: var(--font-display); font-weight: 600; line-height: 1.25; }
 
 /* One press: the face drops by its depth. */
-.next-step-card, .module-card, .tool, .onb-goal {
+.next-step-card, .module-card, .tool, .onb-goal, .land-course {
   box-shadow: inset 0 0 0 var(--line-w) var(--line), 0 var(--depth) 0 0 var(--edge);
   transition: transform var(--t-fast) var(--ease-spring), box-shadow var(--t-fast) var(--ease-spring);
 }
-.next-step-card:active, .module-card:active, .tool:active, .onb-goal:active {
+.next-step-card:active, .module-card:active, .tool:active, .onb-goal:active, .land-course:active {
   transform: translateY(var(--depth)); box-shadow: inset 0 0 0 var(--line-w) var(--line), 0 0 0 0 var(--edge); transition-duration: var(--t-press);
 }
 @media (hover: hover) and (pointer: fine) {
-  .next-step-card:hover, .module-card:hover, .tool:hover, .onb-goal:hover { box-shadow: inset 0 0 0 var(--line-w) var(--line-strong), 0 var(--depth) 0 0 var(--line-strong); }
+  .next-step-card:hover, .module-card:hover, .tool:hover, .onb-goal:hover, .land-course:hover { box-shadow: inset 0 0 0 var(--line-w) var(--line-strong), 0 var(--depth) 0 0 var(--line-strong); }
 }
 
 /* ---------- Course cards ---------- */
@@ -90,6 +90,20 @@
 .module-card-text { font-size: var(--text-sm); line-height: 1.45; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .module-card-foot { display: flex; align-items: center; gap: var(--s2); margin-top: auto; padding-top: var(--s1); font-size: var(--text-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .module-card-foot .ring { width: 22px; height: 22px; }
+
+/* ---------- Test preparation: a panel of its own, apart from the course grid ---------- */
+.land { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); margin-top: var(--s4); overflow: hidden; border-radius: var(--r-xl); background: var(--surface); }
+.land-art { display: grid; place-items: center; padding: var(--s4); background: var(--panel); }
+.land-art .iso { width: 100%; max-width: 320px; }
+.land-body { padding: var(--s6); }
+.land-body > p:not(.kicker) { max-width: 60ch; margin-top: var(--s2); color: var(--ink-2); }
+.land-courses { display: grid; gap: var(--s3); margin-top: var(--s4); list-style: none; }
+.land-course { display: flex; align-items: center; gap: var(--s3); min-height: 60px; padding: var(--s2) var(--s4); margin-bottom: var(--depth); border-radius: var(--r-md); background: var(--raised); color: var(--ink); text-decoration: none; }
+.land-course .ring { flex: none; width: 28px; height: 28px; }
+.land-course > span { flex: 1; min-width: 0; }
+.land-course strong, .land-course span span { display: block; line-height: 1.35; }
+.land-course strong { font-family: var(--font-display); font-weight: 600; }
+.land-course span span { font-size: var(--text-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* ---------- Tools and the study record ---------- */
 .tool-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: var(--s3); margin-top: var(--s4); }
@@ -134,6 +148,9 @@
   .week { padding: var(--s4); gap: var(--s4); }
   .week-count { width: 100%; }
   .week-care { flex-direction: column; align-items: stretch; gap: var(--s3); }
+  .land { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+  .land-art .iso { max-width: 240px; }
+  .land-body { padding: var(--s5); }
   .module-cards { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
   .module-card { flex-direction: row; align-items: stretch; }
   .module-card-art { width: 116px; flex: none; padding: var(--s2); border-radius: var(--r-lg) 0 0 var(--r-lg); }

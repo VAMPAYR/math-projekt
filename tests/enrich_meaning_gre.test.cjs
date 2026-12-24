@@ -185,10 +185,13 @@ test('all 16 topics exist and receive complete enrichment idempotently', () => {
   }
 });
 
-test('all cliffhangers resolve to active module:topic keys within the two modules', () => {
+test('all cliffhangers resolve to active module:topic keys, and the meaning course continues into algebra', () => {
   const { modules } = loadEnriched(1);
+  const algebra = vm.createContext({ window: {} });
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/modules/m2_algebra_core.js'), 'utf8'), algebra, { filename: 'm2_algebra_core.js' });
+  assert.equal(getTopic(getModule(modules, 'mathematical-meaning'), 'models-evidence-and-limits').cliffhanger.targetModuleId, 'beginning-algebra');
   const keys = new Set();
-  for (const mod of modules) {
+  for (const mod of [...modules, ...algebra.window.MATH_MODULES]) {
     for (const topic of mod.topics) keys.add(`${mod.id}:${topic.id}`);
   }
   for (const modId of ['mathematical-meaning', 'gre-quant']) {
