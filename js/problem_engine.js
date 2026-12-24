@@ -1088,7 +1088,7 @@ const ProblemEngine = (() => {
   }
 
   /* ============================================================
-     QUANTITATIVE COMPARISON (GRE format)
+     QUANTITATIVE COMPARISON
      Two quantities, four fixed answer choices
      ============================================================ */
   const QC_CHOICES = [
@@ -1179,7 +1179,7 @@ const ProblemEngine = (() => {
   }
 
   /* ============================================================
-     MULTI-SELECT (GRE "select all that apply" format)
+     MULTI-SELECT (select all that apply)
      One or more options are correct; no partial credit
      ============================================================ */
   function renderMultiSelect(problems, moduleId, topicId) {
@@ -1187,7 +1187,7 @@ const ProblemEngine = (() => {
       <div class="phase-section">
         <div class="phase-label practice">Multi-select</div>
         <h3>Select all that apply</h3>
-        <p class="phase-subtitle">One or more choices are correct. Credit needs every correct choice and nothing else, as on the GRE.</p>
+        <p class="phase-subtitle">One or more choices are correct. Credit needs every correct choice and nothing else.</p>
         <div class="phase-content">
     `;
 

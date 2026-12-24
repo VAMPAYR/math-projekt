@@ -11,7 +11,7 @@ const EXPECTED_MODULES = [
   'foundations', 'mathematical-meaning', 'beginning-algebra', 'geometry',
   'intermediate-algebra', 'algebra-advanced', 'precalculus', 'trigonometry',
   'calculus-1', 'calculus1', 'calculus-2', 'calculus2', 'calculus-3', 'calculus3',
-  'probability-statistics', 'gre-quant',
+  'probability-statistics',
   'landau-math', 'landau-math-methods', 'landau-mechanics', 'landau-fields-relativity',
   'landau-quantum-statistical', 'landau-continuum-kinetics', 'landau-advanced-fields',
   'landau-advanced-quantum', 'landau-gravity', 'landau-analytical-mechanics',
@@ -135,7 +135,7 @@ test('covers all 30 expected modules with >= 6 valid entries each', () => {
   const { glossary } = loadGlossary();
   assert.ok(glossary && glossary.DATA, 'MathGlossary.DATA must exist');
   const keys = Object.keys(glossary.DATA);
-  assert.equal(keys.length, 30, `Expected 30 modules, found ${keys.length}`);
+  assert.equal(keys.length, 29, `Expected 29 modules, found ${keys.length}`);
   for (const modId of EXPECTED_MODULES) {
     const list = glossary.DATA[modId];
     assert.ok(Array.isArray(list), `Missing module ${modId}`);

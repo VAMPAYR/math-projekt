@@ -947,7 +947,7 @@
   sheet(w => (w < 480 ? 262 : 322), {
     id: 'prob.normal',
     title: 'Area under the normal curve',
-    tags: ['probability', 'normal', 'distribution', 'gre'],
+    tags: ['probability', 'normal', 'distribution'],
     params: {
       a: { default: -1, min: -4, max: 4, step: 0.05, label: 'Left limit in standard units' },
       b: { default: 1, min: -4, max: 4, step: 0.05, label: 'Right limit in standard units' },
@@ -1445,7 +1445,7 @@
   sheet(w => (w < 480 ? 222 : 272), {
     id: 'prob.summary',
     title: 'Mean, median, and spread',
-    tags: ['statistics', 'data', 'gre'],
+    tags: ['statistics', 'data'],
     params: {
       data: { default: [3, 4, 4, 5, 6, 7, 8, 9, 12], label: 'Values from 0 to 20' },
       pick: { default: 9, min: 1, max: 15, step: 1, discrete: true, label: 'Which value the knob moves' },
@@ -1547,7 +1547,7 @@
   sheet(w => (w < 480 ? 340 : 372), {
     id: 'prob.counting',
     title: 'Orders and choices',
-    tags: ['probability', 'counting', 'combinatorics', 'gre'],
+    tags: ['probability', 'counting', 'combinatorics'],
     params: {
       n: { default: 4, min: 3, max: 6, step: 1, discrete: true, label: 'Items to choose from' },
       k: { default: 2, min: 1, max: 3, step: 1, discrete: true, label: 'Slots to fill' },
@@ -1815,7 +1815,7 @@
   sheet(w => (w < 480 ? 300 : 340), {
     id: 'prob.data-chart',
     title: 'Read the chart',
-    tags: ['statistics', 'data', 'gre'],
+    tags: ['statistics', 'data'],
     params: {
       kind: { default: 'bars', options: ['bars', 'lines', 'stacked', 'shares'], label: 'Kind of chart' },
       labels: { default: ['2019', '2020', '2021', '2022', '2023'], label: 'Column names' },
@@ -2200,7 +2200,7 @@
   sheet(w => (w < 480 ? 306 : 356), {
     id: 'prob.simpson',
     title: 'Better in every group, worse overall',
-    tags: ['statistics', 'conditional', 'paradox', 'gre'],
+    tags: ['statistics', 'conditional', 'paradox'],
     params: {
       a0: { default: 0.93, min: 0, max: 1, step: 0.01, label: 'Rate of A in the first group' },
       a1: { default: 0.73, min: 0, max: 1, step: 0.01, label: 'Rate of A in the second group' },

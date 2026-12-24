@@ -42,9 +42,7 @@ function site({ done = [], due = {} } = {}) {
   };
   context.ReviewEngine = { getDueCountForTopic: (topicId, moduleId) => due[`${moduleId}::${topicId}`] || 0, getCalibrationGap: () => ({ gap: 0.12, samples: 9 }) };
   const source = read('js/engine.js').replace(/    init,\r?\n    navigateTo,/, `    __test: { collectModules, renderTopic, referenceSections, referenceFigures, findTopic, practiceCount,
-      finish(keys) { keys.forEach(key => { progress[key] = { completed: true }; }); }, renderCourses, renderAside, getContinue, moduleNumber,
-      list: () => modules, neighbors(moduleId, topicId) { currentModule = moduleId; currentTopic = topicId; return getAdjacentTopics(); },
-      glossary: () => glossaryView, glossaryRows, moreGlossaryRows, topicForEntry, inkOf, tex },\n    init,\n    navigateTo,`);
+      finish(keys) { keys.forEach(key => { progress[key] = { completed: true }; }); }, glossary: () => glossaryView, glossaryRows, moreGlossaryRows, topicForEntry, inkOf, tex },\n    init,\n    navigateTo,`);
   vm.runInContext(source, context, { filename: 'js/engine.js' });
   const engine = vm.runInContext('MathEngine', context);
   engine.__test.collectModules();
@@ -102,11 +100,11 @@ test('older drawings take their colors from tokens', () => {
 
 test('the map places every course once and points its ties along the route', () => {
   const { context, modules } = site();
-  const plan = context.MathMap.plan(modules, context.MathLearningPaths, { aside: ['gre-quant'], asideTitle: 'Test Preparation' });
+  const plan = context.MathMap.plan(modules, context.MathLearningPaths, { aside: ['quant-ml-risk'], asideTitle: 'Additional courses' });
   const courses = plan.stages.flatMap(stage => stage.courses);
   assert.equal(courses.length, modules.length);
   assert.equal(new Set(courses.map(course => course.mod.id)).size, modules.length);
-  assert.equal(plan.stages.at(-1).title, 'Test Preparation');
+  assert.equal(plan.stages.at(-1).title, 'Additional courses');
   const rank = new Map(courses.map((course, i) => [course.mod.id, i]));
   courses.forEach(({ mod, needs, leads }) => {
     needs.forEach(id => assert.ok(rank.get(id) < rank.get(mod.id), `${id} comes before ${mod.id}`));
@@ -114,40 +112,6 @@ test('the map places every course once and points its ties along the route', () 
     assert.ok(needs.length <= 5 && leads.length <= 5);
   });
   assert.equal(courses.filter(course => course.needs.length || course.leads.length).length, courses.length, 'no course stands apart');
-});
-
-test('test preparation stands beside the main route', () => {
-  const { inner, engine, page } = site();
-  const list = inner.list();
-  const main = list.filter(mod => mod.id !== 'gre-quant');
-  assert.equal(list.at(-1).id, 'gre-quant');
-  assert.doesNotMatch(inner.renderCourses(), /gre-quant/, 'the course grid leaves it out');
-  assert.match(inner.renderAside(), /Test Preparation[\s\S]*#\/course\/gre-quant/);
-
-  const gre = list.at(-1);
-  main.forEach((mod, i) => {
-    assert.equal(inner.moduleNumber(mod), i + 1);
-    mod.topics.forEach(topic => {
-      const { prev, next } = inner.neighbors(mod.id, topic.id);
-      assert.ok(![prev, next].some(step => step?.moduleId === 'gre-quant'), `${mod.id}::${topic.id} has an exam lesson as a neighbor`);
-      assert.notEqual(topic.cliffhanger?.targetModuleId, 'gre-quant', `${mod.id}::${topic.id} sends the learner to the exam course`);
-    });
-  });
-  assert.equal(inner.neighbors('gre-quant', gre.topics[0].id).prev, null);
-  assert.equal(inner.neighbors('gre-quant', gre.topics.at(-1).id).next, null);
-
-  engine.showCourse('gre-quant');
-  assert.match(page.innerHTML, /class="kicker">Test Preparation</);
-  engine.showCourse('landau-math');
-  assert.match(page.innerHTML, new RegExp(`Course ${main.findIndex(mod => mod.id === 'landau-math') + 1} of ${main.length}<`));
-});
-
-test('the next lesson reaches test preparation only after every other course', () => {
-  const all = site().modules.flatMap(mod => mod.topics.map(topic => `${mod.id}::${topic.id}`));
-  const main = all.filter(key => !key.startsWith('gre-quant::'));
-  const nextAfter = done => site({ done }).inner.getContinue().mod.id;
-  assert.notEqual(nextAfter(main.slice(1)), 'gre-quant', 'one main lesson is still open');
-  assert.equal(nextAfter(main), 'gre-quant');
 });
 
 test('the map works without paths and fits its columns to the width', () => {

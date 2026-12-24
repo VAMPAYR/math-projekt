@@ -25,10 +25,3 @@ curved integration region. Points, line slopes, translated vectors, and shaded
 boundaries follow the same mathematical models as their curves.
 
 ![Six repaired mathematical diagrams](screenshots/final-figure-gallery.png)
-
-## GRE set relationships
-
-The Venn diagram states the counts and total. Its shape illustrates membership;
-the areas are schematic.
-
-![GRE Venn diagram with counts and total](screenshots/gre-venn.png)

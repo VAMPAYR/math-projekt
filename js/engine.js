@@ -61,14 +61,6 @@ const MathEngine = (() => {
       title: 'Quantitative Finance & Stochastic Modeling',
       description: 'Inference, time series, optimization, Monte Carlo, pricing, risk sizing, and ML rigor.',
       moduleIds: ['quant-stochastic', 'quant-ml-risk']
-    },
-    {
-      id: 'test-prep',
-      hue: 'rose',
-      title: 'Test Preparation',
-      description: 'A refresher for exams that ask high school math. If your algebra, geometry, and statistics are solid, start here at any time. If they are not, the main courses teach the same ideas from the beginning.',
-      moduleIds: ['gre-quant'],
-      aside: true
     }
   ];
   let openCategories = null;
@@ -202,11 +194,11 @@ const MathEngine = (() => {
     if (typeof window.MATH_MODULES !== 'undefined') {
       window.MATH_MODULES.forEach(m => modules.push(m));
     }
-    modules.sort((a, b) => isAside(a.id) - isAside(b.id) || a.order - b.order);
+    modules.sort((a, b) => a.order - b.order);
   }
 
   /* Numbers follow the sorted position, so a new module never leaves a gap or a fraction. */
-  const moduleNumber = mod => routeOf(mod.id).indexOf(mod) + 1;
+  const moduleNumber = mod => modules.indexOf(mod) + 1;
 
   /* ============================================================
      PROGRESS TRACKING
@@ -575,10 +567,6 @@ const MathEngine = (() => {
     const found = MODULE_CATEGORIES.find(cat => cat.moduleIds.includes(moduleId));
     return found ? found.id : 'additional';
   }
-
-  /* An aside category stands beside the main route: lessons never continue from one into the other. */
-  const isAside = moduleId => MODULE_CATEGORIES.some(cat => cat.aside && cat.moduleIds.includes(moduleId));
-  const routeOf = moduleId => modules.filter(mod => isAside(mod.id) === isAside(moduleId));
 
   const hueOf = moduleId => (MODULE_CATEGORIES.find(cat => cat.moduleIds.includes(moduleId)) || { hue: 'cobalt' }).hue;
 
@@ -1014,7 +1002,7 @@ const MathEngine = (() => {
 
   function getAdjacentTopics() {
     const flat = [];
-    routeOf(currentModule).forEach(m => {
+    modules.forEach(m => {
       m.topics.forEach(t => {
         flat.push({ moduleId: m.id, topicId: t.id, moduleTitle: m.title, topicTitle: t.title });
       });
@@ -1085,8 +1073,7 @@ const MathEngine = (() => {
     if (from < 0) from = place(DEFAULT_START);
     if (from < 0) from = 0;
     const open = x => !isFinished(x.mod.id, x.topic.id);
-    const near = x => open(x) && isAside(x.mod.id) === isAside(flat[from].mod.id);
-    const next = flat.slice(from).find(near) || flat.find(near) || flat.find(open) || flat[from];
+    const next = flat.slice(from).find(open) || flat.find(open) || flat[from];
     return { ...next, begun, status: lessonStatus(next.mod.id, next.topic.id) };
   }
 
@@ -1181,10 +1168,7 @@ const MathEngine = (() => {
     const dueQueue = window.ReviewEngine && typeof ReviewEngine.getDueItems === 'function'
       ? ReviewEngine.getDueItems(3)
       : [];
-    /* Test preparation is suggested only to a learner who chose it or has begun it. */
-    const joined = mod => !isAside(mod.id) || mod.id === currentModule || loadProfile().goal === 'gre'
-      || dueQueue.some(item => item.moduleId === mod.id) || mod.topics.some(topic => isFinished(mod.id, topic.id) || lessonStatus(mod.id, topic.id).started);
-    const found = TelemetryAdaptive.getNextSteps(modules.filter(joined), 4, { dueQueue, progress, currentModuleId: currentModule });
+    const found = TelemetryAdaptive.getNextSteps(modules, 4, { dueQueue, progress, currentModuleId: currentModule });
     const steps = (Array.isArray(found) ? found : []).filter(step => !(shown && step.moduleId === shown.mod.id && step.topicId === shown.topic.id)).slice(0, 3);
     if (!steps.length) return '';
     return `<section class="next-steps" aria-labelledby="next-steps-title">
@@ -1216,24 +1200,8 @@ const MathEngine = (() => {
     </a>`;
   }
 
-  /* An aside category gets a panel of its own on Home, apart from the course grid. */
-  function renderAside() {
-    return groupModulesByCategory().filter(group => group.aside).map(group => `<section class="land iso-host" data-hue="${group.hue}" aria-labelledby="cat-${group.id}">
-      <div class="land-art">${art('category', group.id)}</div>
-      <div class="land-body">
-        <p class="kicker">Beside the main courses</p>
-        <h2 id="cat-${group.id}">${escHtml(group.title)}</h2>
-        <p>${escHtml(group.description)}</p>
-        <ul class="land-courses">${group.modules.map(({ mod }) => {
-          const { done, total } = getModuleStats(mod.id);
-          return `<li><a class="land-course" href="#/course/${mod.id}">${ring(total ? Math.round((done / total) * 100) : 0)}<span><strong>${mod.title}</strong><span>${done ? `${done} of ${plural(total, 'topic')}` : plural(total, 'topic')}</span></span>${icon('chevron')}</a></li>`;
-        }).join('')}</ul>
-      </div>
-    </section>`).join('');
-  }
-
   function renderCourses() {
-    return groupModulesByCategory().filter(group => !group.aside).map(group => {
+    return groupModulesByCategory().map(group => {
       const totals = group.modules.reduce((sum, { mod }) => {
         const stats = getModuleStats(mod.id);
         return { done: sum.done + stats.done, total: sum.total + stats.total };
@@ -1309,14 +1277,11 @@ const MathEngine = (() => {
   function renderWelcome() {
     const content = document.getElementById('content-inner');
     const next = getContinue();
-    const examFirst = loadProfile().goal === 'gre';
     const html = `<div class="home page-wide">
       <div class="home-top">${renderContinueCard(next)}${renderPlan(next)}</div>
       ${renderWeek()}
       ${renderNextStepsSection(next)}
-      ${examFirst ? renderAside() : ''}
       <div class="home-courses">${renderCourses()}</div>
-      ${examFirst ? '' : renderAside()}
       <section class="tools" aria-labelledby="tools-title"><h2 id="tools-title">More ways to practice and look around</h2>
         <div class="tool-row">${toolList().map(toolButton).join('')}</div></section>
       ${renderRecord()}
@@ -1406,7 +1371,7 @@ const MathEngine = (() => {
     content.innerHTML = `<div class="course page-wide" data-hue="${hue}">
       <header class="course-head">
         <div class="course-head-text">
-          <p class="kicker">${isAside(moduleId) ? MODULE_CATEGORIES.find(cat => cat.moduleIds.includes(moduleId)).title : `Course ${moduleNumber(mod)} of ${routeOf(moduleId).length}`}</p>
+          <p class="kicker">Course ${moduleNumber(mod)} of ${modules.length}</p>
           <h1>${mod.title}</h1>
           <p class="course-about">${summary(mod)}</p>
           <div class="course-progress">${meter(pct, `${stats.done} of ${stats.total} topics completed`)}<p>${stats.done} of ${plural(stats.total, 'topic')} completed</p></div>
@@ -1605,12 +1570,7 @@ const MathEngine = (() => {
         { ask: 'What is the expected value of one roll of a fair six-sided die?', options: ['$3$', '$3.5$', '$4$'], answer: 1, start: ['probability-statistics', 'counting-probability'] },
         { ask: 'The derivative of $e^{2x}$ is', options: ['$2e^{2x}$', '$e^{2x}$', '$2x\\,e^{2x - 1}$'], answer: 0, start: ['calculus-1', 'limits-continuity'] },
         { ask: 'If $\\mathrm{Var}(X) = 3$, then $\\mathrm{Var}(2X) =$', options: ['$6$', '$5$', '$12$'], answer: 2, start: ['probability-statistics', 'random-variables'] }
-      ], beyond: ['quant-stochastic', 'statistical-inference-rigor'] },
-    { id: 'gre', module: 'gre-quant', title: 'GRE quantitative reasoning', text: 'Question formats and strategy',
-      questions: [
-        { ask: 'What is $15\\%$ of $80$?', options: ['$12$', '$15$', '$8$'], answer: 0, start: ['foundations', 'ratios-percents-rates'] },
-        { ask: 'If $x^2 = 9$, then $x$ is', options: ['$3$ only', '$3$ or $-3$', '$4.5$'], answer: 1, start: ['beginning-algebra', 'linear-equations-one-var'] }
-      ], beyond: ['gre-quant', 'gre-quant-playbook'] }
+      ], beyond: ['quant-stochastic', 'statistical-inference-rigor'] }
   ];
   const MINUTES = [[5, 'One short lesson'], [10, 'A lesson and a review'], [15, 'Steady progress'], [25, 'A longer sitting']];
 
@@ -3878,9 +3838,8 @@ const MathEngine = (() => {
       known.set(mod.id, facts);
       return facts;
     };
-    const exam = MODULE_CATEGORIES.find(category => category.id === 'test-prep');
     mapView = MathMap.mount(content, {
-      modules, paths: window.MathLearningPaths, aside: exam.moduleIds, asideTitle: exam.title, asideText: exam.description,
+      modules, paths: window.MathLearningPaths, aside: modules.filter(mod => getCategoryForModule(mod.id) === 'additional').map(mod => mod.id), asideTitle: 'Additional courses', asideText: 'Join them whenever you like.',
       filter, info, here: here?.mod.id, view: mapMode, onView: view => { mapMode = view; },
       hue: hueOf, about: summary, art: id => art('module', id, { size: 118 }),
       marker: (label, done) => (typeof IsoArt !== 'undefined' ? IsoArt.platform({ state: done ? 'done' : 'open', hue: 'marigold', label, size: 84 }) : label),

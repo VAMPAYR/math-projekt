@@ -61,7 +61,7 @@ const PRIVATE = [
   [/\bsk-[A-Za-z0-9_-]{20,}|\bAIza[0-9A-Za-z_-]{30,}|\bghp_[0-9A-Za-z]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'something that looks like a secret'],
   [/[\w)]\.(?:pdf|epub|mobi|azw3?|djvu)\b(?!\s*\()/, 'an ebook file name']
 ];
-const RULE_FILES = /^(?:\.gitignore|tests\/enrich_meaning_gre\.test\.cjs|\.github\/workflows\/|tools\/validate\.cjs|vendor\/|package-lock\.json)/;
+const RULE_FILES = /^(?:\.gitignore|tests\/enrich_meaning\.test\.cjs|\.github\/workflows\/|tools\/validate\.cjs|vendor\/|package-lock\.json)/;
 
 function privacy(files) {
   const problems = [];

@@ -1,5 +1,5 @@
-/* Verification checks for js/modules/enrich_meaning_gre.js.
-   Run with: node --test tests/enrich_meaning_gre.test.cjs */
+/* Verification checks for js/modules/enrich_meaning.js.
+   Run with: node --test tests/enrich_meaning.test.cjs */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,8 +8,7 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const meaningPath = path.join(root, 'js/modules/m_mathematical_meaning.js');
-const grePath = path.join(root, 'js/modules/m10_gre.js');
-const enrichPath = path.join(root, 'js/modules/enrich_meaning_gre.js');
+const enrichPath = path.join(root, 'js/modules/enrich_meaning.js');
 const enginePath = path.join(root, 'js/problem_engine.js');
 
 const MEANING_TOPIC_IDS = [
@@ -21,23 +20,9 @@ const MEANING_TOPIC_IDS = [
   'models-evidence-and-limits'
 ];
 
-const GRE_TOPIC_IDS = [
-  'gre-quant-playbook',
-  'gre-integers-primes',
-  'gre-fractions-percents',
-  'gre-algebra-toolkit',
-  'gre-word-problems',
-  'gre-statistics',
-  'gre-counting-probability',
-  'gre-geometry',
-  'gre-coordinate-data',
-  'gre-models-transfer'
-];
-
 function loadRaw() {
   const ctx = vm.createContext({ window: {} });
   vm.runInContext(fs.readFileSync(meaningPath, 'utf8'), ctx, { filename: 'm_mathematical_meaning.js' });
-  vm.runInContext(fs.readFileSync(grePath, 'utf8'), ctx, { filename: 'm10_gre.js' });
   return ctx;
 }
 
@@ -45,10 +30,11 @@ function loadEnriched(runCount = 1) {
   const ctx = loadRaw();
   const enrichSrc = fs.readFileSync(enrichPath, 'utf8');
   for (let i = 0; i < runCount; i++) {
-    vm.runInContext(enrichSrc, ctx, { filename: 'enrich_meaning_gre.js' });
+    vm.runInContext(enrichSrc, ctx, { filename: 'enrich_meaning.js' });
   }
   vm.runInContext(fs.readFileSync(enginePath, 'utf8'), ctx, { filename: 'problem_engine.js' });
   return {
+    context: ctx,
     modules: ctx.window.MATH_MODULES,
     problemEngine: vm.runInContext('ProblemEngine', ctx)
   };
@@ -81,7 +67,7 @@ function htmlText(value, label) {
   return value.html;
 }
 
-test('all 16 topics exist and receive complete enrichment idempotently', () => {
+test('all 6 topics exist and receive complete enrichment idempotently', () => {
   const rawModules = loadRaw().window.MATH_MODULES;
   const { modules: once } = loadEnriched(1);
   const { modules: twice } = loadEnriched(2);
@@ -142,59 +128,16 @@ test('all 16 topics exist and receive complete enrichment idempotently', () => {
     // Re-running enrichment must be strictly idempotent.
     assert.deepEqual(JSON.parse(JSON.stringify(topic2)), JSON.parse(JSON.stringify(topic)), `${loc} is not idempotent`);
   }
-
-  const rawGre = getModule(rawModules, 'gre-quant');
-  const onceGre = getModule(once, 'gre-quant');
-  const twiceGre = getModule(twice, 'gre-quant');
-
-  assert.equal(onceGre.topics.length, 10);
-  for (const id of GRE_TOPIC_IDS) {
-    const rawTopic = getTopic(rawGre, id);
-    const topic = getTopic(onceGre, id);
-    const topic2 = getTopic(twiceGre, id);
-    const loc = `gre-quant:${id}`;
-
-    // Existing authored content must not be clobbered.
-    assert.equal(topic.hook, rawTopic.hook, `${loc}.hook overwritten`);
-    assert.equal(topic.stuckGuide, rawTopic.stuckGuide, `${loc}.stuckGuide overwritten`);
-    assert.equal(topic.concept, rawTopic.concept, `${loc}.concept overwritten`);
-
-    htmlText(topic.definition, `${loc}.definition`);
-    assert.ok(Array.isArray(topic.formalDefinitions) && topic.formalDefinitions.length >= 2, `${loc}.formalDefinitions`);
-    assert.equal(topic.selfStudyGuide.cards.length, 4, `${loc}.selfStudyGuide.cards`);
-    assert.ok(topic.selfStudyGuide.cards.some(c => c.title === 'When This Method Fails'), `${loc} missing failure card`);
-    assert.equal(topic.universityWalkthrough.sections.length, 3, `${loc}.universityWalkthrough.sections`);
-    nonemptyText(topic.cliffhanger.question, `${loc}.cliffhanger.question`);
-    nonemptyText(topic.cliffhanger.targetModuleId, `${loc}.cliffhanger.targetModuleId`);
-    nonemptyText(topic.cliffhanger.targetTopicId, `${loc}.cliffhanger.targetTopicId`);
-    nonemptyText(topic.cliffhanger.label, `${loc}.cliffhanger.label`);
-
-    assert.ok(topic.strategySelect.length >= 1, `${loc}.strategySelect`);
-    assert.ok(topic.fadedExamples.length >= 1, `${loc}.fadedExamples`);
-    assert.ok(topic.stepBuilder.length >= 1, `${loc}.stepBuilder`);
-    assert.ok(topic.flashCards.length >= 3, `${loc}.flashCards`);
-
-    // Existing GRE exercises must remain 5-option MCQs with non-empty explanations.
-    for (const [idx, ex] of topic.exercises.entries()) {
-      assert.equal(ex.options.length, 5, `${loc}.exercises[${idx}] must have 5 options`);
-      nonemptyText(ex.correctExplanation, `${loc}.exercises[${idx}].correctExplanation`);
-    }
-
-    // Re-running enrichment must be strictly idempotent.
-    assert.deepEqual(JSON.parse(JSON.stringify(topic2)), JSON.parse(JSON.stringify(topic)), `${loc} is not idempotent`);
-  }
 });
 
-test('all cliffhangers resolve to active module:topic keys, and the meaning course continues into algebra', () => {
-  const { modules } = loadEnriched(1);
-  const algebra = vm.createContext({ window: {} });
-  vm.runInContext(fs.readFileSync(path.join(root, 'js/modules/m2_algebra_core.js'), 'utf8'), algebra, { filename: 'm2_algebra_core.js' });
-  assert.equal(getTopic(getModule(modules, 'mathematical-meaning'), 'models-evidence-and-limits').cliffhanger.targetModuleId, 'beginning-algebra');
+test('all cliffhangers resolve to active module:topic keys in this course or the next', () => {
+  const { modules, context } = loadEnriched(1);
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/modules/m2_algebra_core.js'), 'utf8'), context, { filename: 'm2_algebra_core.js' });
   const keys = new Set();
-  for (const mod of [...modules, ...algebra.window.MATH_MODULES]) {
+  for (const mod of modules) {
     for (const topic of mod.topics) keys.add(`${mod.id}:${topic.id}`);
   }
-  for (const modId of ['mathematical-meaning', 'gre-quant']) {
+  for (const modId of ['mathematical-meaning']) {
     const mod = getModule(modules, modId);
     for (const topic of mod.topics) {
       const targetKey = `${topic.cliffhanger.targetModuleId}:${topic.cliffhanger.targetTopicId}`;
@@ -205,7 +148,7 @@ test('all cliffhangers resolve to active module:topic keys, and the meaning cour
 
 test('every freeResponse and fadedExamples blank passes checkAnswer and rejects a wrong value', () => {
   const { modules, problemEngine } = loadEnriched(1);
-  for (const modId of ['mathematical-meaning', 'gre-quant']) {
+  for (const modId of ['mathematical-meaning']) {
     const mod = getModule(modules, modId);
     for (const topic of mod.topics) {
       const loc = `${modId}:${topic.id}`;
@@ -250,7 +193,7 @@ test('every freeResponse and fadedExamples blank passes checkAnswer and rejects 
 
 test('every strategySelect has valid options and wrongExplanations for every distractor', () => {
   const { modules } = loadEnriched(1);
-  for (const modId of ['mathematical-meaning', 'gre-quant']) {
+  for (const modId of ['mathematical-meaning']) {
     const mod = getModule(modules, modId);
     for (const topic of mod.topics) {
       const loc = `${modId}:${topic.id}`;
@@ -272,7 +215,7 @@ test('every strategySelect has valid options and wrongExplanations for every dis
 
 test('every stepBuilder renders cleanly with 4 flat steps via ProblemEngine.renderStepBuilder', () => {
   const { modules, problemEngine } = loadEnriched(1);
-  for (const modId of ['mathematical-meaning', 'gre-quant']) {
+  for (const modId of ['mathematical-meaning']) {
     const mod = getModule(modules, modId);
     for (const topic of mod.topics) {
       const loc = `${modId}:${topic.id}`;
@@ -301,10 +244,9 @@ test('source has zero control characters, zero lost TeX escapes, zero local path
   // Control characters (outside normal whitespace \n \r \t in source, and NONE in JSON values except escaped \n/\t/\r which JSON escapes as two chars)
   assert.doesNotMatch(rawSrc, /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/, 'control character in source file');
   // Check JSON-parsed strings directly for unexpected control characters
-  // (allow normal formatting newlines \n and \r\n inside m10_gre.js multi-line HTML fields).
-  const checkStrings = (val, loc, allowNewlines = false) => {
+  const checkStrings = (val, loc) => {
     if (typeof val === 'string') {
-      const pattern = allowNewlines ? /[\u0000-\u0009\u000B\u000C\u000E-\u001F]/ : /[\u0000-\u001F]/;
+      const pattern = /[\u0000-\u001F]/;
       assert.doesNotMatch(val, pattern, `control char in ${loc}: ${JSON.stringify(val)}`);
       // Check for lost TeX escapes inside math spans and corrupted TeX tokens anywhere.
       assert.doesNotMatch(val, /(?<![\\a-zA-Z])(?:rac\{|qrt\{|ext\{|dot\b|imes\b)/, `possible lost TeX escape in ${loc}: ${val}`);
@@ -316,16 +258,16 @@ test('source has zero control characters, zero lost TeX escapes, zero local path
         );
       }
     } else if (Array.isArray(val)) {
-      val.forEach((v, i) => checkStrings(v, `${loc}[${i}]`, allowNewlines));
+      val.forEach((v, i) => checkStrings(v, `${loc}[${i}]`));
     } else if (val && typeof val === 'object') {
-      for (const [k, v] of Object.entries(val)) checkStrings(v, `${loc}.${k}`, allowNewlines);
+      for (const [k, v] of Object.entries(val)) checkStrings(v, `${loc}.${k}`);
     }
   };
-  for (const modId of ['mathematical-meaning', 'gre-quant']) {
-    checkStrings(getModule(modules, modId), modId, modId === 'gre-quant');
+  for (const modId of ['mathematical-meaning']) {
+    checkStrings(getModule(modules, modId), modId);
   }
 
-  // Zero local paths or filenames in enrich_meaning_gre.js.
+  // Zero local paths or filenames in enrich_meaning.js.
   assert.doesNotMatch(rawSrc, /[A-Za-z]:\\/, 'Windows path found in enrichment');
   assert.doesNotMatch(rawSrc, /\/Users\/|\/home\//, 'POSIX home path found in enrichment');
   assert.doesNotMatch(rawSrc, /oral[- ]exam/i, 'oral-exam wording found in enrichment');

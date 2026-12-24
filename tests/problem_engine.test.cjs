@@ -423,7 +423,7 @@ test('rendered problem handlers carry the module scope through the learner actio
   }
 });
 
-test('GRE-only activities retain a Practice tab in Learn and Flash Cards', () => {
+test('comparison, multi-select, and numeric activities retain a Practice tab in Learn and Flash Cards', () => {
   for (const activity of [
     { quantComparison: [{ quantityA: '1', quantityB: '2', correctIndex: 1 }] },
     { multiSelect: [{ question: 'Select.', options: ['1'], correctIndices: [0] }] },
@@ -457,7 +457,7 @@ test('review uses the same exact numeric matcher and respects explicit tolerance
   }
 });
 
-test('GRE speed drill rejects numeric prefixes, accepts equivalent values, and scores once per problem', () => {
+test('speed drill rejects numeric prefixes, accepts equivalent values, and scores once per problem', () => {
   for (const [answer, expected] of [['1junk', false], ['1/4', false], ['1.0001', false], ['2/2', true]]) {
     const h = harness();
     const speed = h.load('js/speed_drill.js', 'SpeedDrill');

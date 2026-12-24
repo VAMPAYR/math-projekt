@@ -70,6 +70,31 @@ const MathGlossary = (() => {
         formal: S`For positive integers $a, b$, $\operatorname{lcm}(a, b) = ab / \gcd(a, b)$.`,
         example: S`$\operatorname{lcm}(6, 8) = 24$, used to add $1/6 + 1/8 = 7/24$.`,
         contrast: 'Greatest common divisor shrinks to shared factors; LCM scales up to shared multiples.'
+      },
+      {
+        term: 'Divisibility and Remainder',
+        aliases: [],
+        find: ['modulo arithmetic', 'remainder'],
+        plain: 'Splits an integer into equal full groups plus the leftover piece strictly smaller than the divisor.',
+        formal: S`$n = qd + r$ with $0 \le r < d$.`,
+        example: S`Any integer leaving remainder $2$ when divided by $5$ takes the form $5k + 2$, such as $2, 7, 12$.`,
+        contrast: 'Negative dividends require adjusting until $r$ stays nonnegative: $-1 = (-1)(5) + 4$.'
+      },
+      {
+        term: 'Combined Rates',
+        aliases: ['combined work rate', 'work rates'],
+        plain: 'Two rates at the same task add together. The two times do not.',
+        formal: S`$\frac{1}{t_{\text{together}}} = \frac{1}{t_1} + \frac{1}{t_2}$.`,
+        example: S`A pipe filling a tank in $3$ hr and another in $6$ hr yield $1/3 + 1/6 = 1/2$ tank/hr, finishing in $2$ hr.`,
+        contrast: 'Average speed over equal distances uses the harmonic mean, not the arithmetic mean.'
+      },
+      {
+        term: 'Inclusive Counting',
+        aliases: ['fencepost rule'],
+        plain: 'Counting every integer from $a$ through $b$ inclusive requires adding $1$ to the difference.',
+        formal: S`Count $= b - a + 1$; evenly spaced multiples $= \frac{\text{last} - \text{first}}{\text{step}} + 1$.`,
+        example: S`Integers from $10$ through $25$ inclusive total $25 - 10 + 1 = 16$ numbers.`,
+        contrast: 'Omitting $+1$ creates the classic off-by-one error.'
       }
     ],
 
@@ -1118,35 +1143,6 @@ const MathGlossary = (() => {
         formal: S`$\operatorname{Var}(\varepsilon_i \mid X_i) = \sigma_i^2$ varies across observations $i$.`,
         example: S`Higher-income households show much wider variation in discretionary spending than lower-income households.`,
         contrast: 'Homoskedasticity assumes constant error variance. Heteroskedasticity alone does not bias OLS coefficients, but it makes the usual standard errors unreliable.'
-      }
-    ],
-
-    'gre-quant': [
-      {
-        term: 'Quantitative Comparison',
-        aliases: ['qc problem'],
-        plain: 'Decides whether Quantity A is always greater, Quantity B is always greater, always equal, or impossible to determine.',
-        formal: S`Compare across every allowed assignment; one counterexample reversing the inequality selects Choice D.`,
-        example: S`Comparing $x$ and $x^2$ gives $x^2 > x$ at $x = 2$, yet $x^2 < x$ at $x = 1/2$, forcing Choice D.`,
-        contrast: 'Never assume variables are positive integers unless the prompt explicitly states it.'
-      },
-      {
-        term: 'Divisibility and Remainder',
-        aliases: [],
-        find: ['modulo arithmetic', 'remainder'],
-        plain: 'Splits an integer into equal full groups plus the leftover piece strictly smaller than the divisor.',
-        formal: S`$n = qd + r$ with $0 \le r < d$.`,
-        example: S`Any integer leaving remainder $2$ when divided by $5$ takes the form $5k + 2$, such as $2, 7, 12$.`,
-        contrast: 'Negative dividends require adjusting until $r$ stays nonnegative: $-1 = (-1)(5) + 4$.'
-      },
-      {
-        term: 'Percent Change',
-        aliases: ['percentage change'],
-        find: ['percentage increase', 'percentage decrease'],
-        plain: 'Change measured strictly relative to the original starting value, never the ending value.',
-        formal: S`$\text{\% change} = \frac{\text{new} - \text{old}}{\text{old}} \times 100\%$.`,
-        example: S`Rising $20\%$ then falling $20\%$ leaves $1.2 \times 0.8 = 0.96$, a net $4\%$ drop.`,
-        contrast: 'Percentage points subtract two percentages directly; percent change divides by the base.'
       },
       {
         term: 'Weighted Average',
@@ -1173,22 +1169,6 @@ const MathGlossary = (() => {
         formal: S`About $34\%$ lies between $\mu$ and $\mu + \sigma$; $13.5\%$ lies between $\mu + \sigma$ and $\mu + 2\sigma$.`,
         example: S`With $\mu = 100$ and $\sigma = 15$, roughly $16\%$ of values exceed $115$.`,
         contrast: 'Applies strictly to normal curves; skewed distributions break symmetry.'
-      },
-      {
-        term: 'Rate-Work Harmony',
-        aliases: ['combined work rate'],
-        plain: 'Individual rates add together; individual times never add together.',
-        formal: S`$\frac{1}{t_{\text{together}}} = \frac{1}{t_1} + \frac{1}{t_2}$.`,
-        example: S`A pipe filling a tank in $3$ hr and another in $6$ hr yield $1/3 + 1/6 = 1/2$ tank/hr, finishing in $2$ hr.`,
-        contrast: 'Average speed over equal distances uses the harmonic mean, not the arithmetic mean.'
-      },
-      {
-        term: 'Inclusive Counting',
-        aliases: ['fencepost rule'],
-        plain: 'Counting every integer from $a$ through $b$ inclusive requires adding $1$ to the difference.',
-        formal: S`Count $= b - a + 1$; evenly spaced multiples $= \frac{\text{last} - \text{first}}{\text{step}} + 1$.`,
-        example: S`Integers from $10$ through $25$ inclusive total $25 - 10 + 1 = 16$ numbers.`,
-        contrast: 'Omitting $+1$ creates the classic off-by-one error.'
       }
     ],
 

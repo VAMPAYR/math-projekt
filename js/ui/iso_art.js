@@ -656,33 +656,6 @@ const IsoArt = (() => {
       }));
     } },
 
-    /* An answer sheet, a pencil, and one considered mark. */
-    'gre-quant': { hue: 'rose', alt: 'An answer sheet and a pencil', draw(s) {
-      s.base();
-      s.box(-2.2, -2.55, 0, 4.4, 5.1, 0.16, { hue: 'stone', shadow: true, flat: true });
-      const chosen = [1, 3, 0, 2];
-      range(5, row => {
-        const y = -1.95 + row * 0.98;
-        s.line([[-1.85, y, 0.17], [-1.45, y, 0.17]], { w: 3, layer: 1 });
-        range(5, col => {
-          const x = -0.85 + col * 0.68;
-          if (chosen[row] === col) s.cylinder(x, y, 0.16, 0.24, 0.12, { layer: 1 });
-          else s.line(ringPoints([x, y, 0.17], [1, 0, 0], [0, 1, 0], 0.22, 12), { closed: true, curve: true, w: 1.4, layer: 1 });
-        });
-      });
-      const tip = [-0.85 + 2 * 0.68, -1.95 + 4 * 0.98, 0.2];
-      const dir = unit([0.55, -0.85, 1.55]);
-      const on = k => add(tip, dir, k);
-      s.shadow([[tip[0], tip[1] - 0.1], [tip[0] + 1.1, tip[1] - 1.6], [tip[0] + 1.3, tip[1] - 1.45], [tip[0] + 0.1, tip[1]]], 0.1, 0.16);
-      s.cylinder(tip[0], tip[1], 0.16, 0.24, 0.1, { hue: 'marigold', layer: 1 });
-      s.idea(g => {
-        g.barrel(on(0.12), on(0.3), 0.02, 0.08, { hue: 'ink', layer: 0 });
-        g.barrel(on(0.3), on(0.85), 0.08, 0.3, { hue: 'stone', layer: 1 });
-        g.barrel(on(0.85), on(3.5), 0.3, 0.3, { sides: 6, layer: 2 });
-        g.barrel(on(3.5), on(3.75), 0.31, 0.31, { hue: 'stone', layer: 3 });
-        g.barrel(on(3.75), on(4.15), 0.3, 0.3, { hue: 'rose', layer: 4 });
-      }, { layer: 2 });
-    } },
 
     /* Three pure waves in front; their sum behind them starts to look square. */
     'landau-math': { hue: 'iris', alt: 'Pure waves adding up to a nearly square wave', draw(s) {
@@ -984,33 +957,6 @@ const IsoArt = (() => {
       h.forEach((v, i) => s.box(0.55, y(i), 0, 0.8, 0.8, 0.22 + 0.85 * gauss((i - 3.5) ** 2, 1.6), { shadow: true }));
       const p = h.map((v, i) => [-1.35, y(i) + 0.4, v + 0.7]);
       s.idea(g => { g.tube(p.slice(0, 7), { w: 0.2, straight: true }); g.arrow(p[6], add(p[7], [0, -0.25, 0.2]), { w: 0.2 }); p.slice(0, 7).forEach(q => g.sphere(...q, 0.17, { layer: 1 })); }, { layer: 1 });
-    } },
-    'test-prep': { hue: 'rose', alt: 'An answer sheet, a pencil, and a clock', draw(s) {
-      s.base(4.4, 2.2);
-      s.box(-4, -1.8, 0, 4.4, 3.6, 0.16, { hue: 'stone', flat: true, shadow: true });
-      range(4, r => {
-        const y = -1.3 + r * 0.86;
-        s.line([[-3.7, y, 0.17], [-3.2, y, 0.17]], { w: 3, layer: 1 });
-        range(5, c => {
-          const x = -2.6 + c * 0.62;
-          if (c === [2, 0, 3, 1][r]) s.cylinder(x, y, 0.16, 0.22, 0.1, { layer: 1 });
-          else s.line(ringPoints([x, y, 0.17], [1, 0, 0], [0, 1, 0], 0.2, 12), { closed: true, curve: true, w: 1.3, layer: 1 });
-        });
-      });
-      const c = [2.6, 0, 1.75];
-      s.shadow([[1.6, -0.3], [3.6, -0.3], [3.6, 0.3], [1.6, 0.3]], 0.8);
-      s.box(2.1, -0.35, 0, 1.0, 0.7, 0.4, { layer: 2 });
-      s.barrel(add(c, [0, -0.4, 0]), add(c, [0, 0.25, 0]), 1.3, 1.3, { layer: 2 });
-      s.raw(`<path class="s8" d="${smooth(ringPoints(add(c, [0, 0.26, 0]), [1, 0, 0], [0, 0, 1], 1.06), true)}"/>`, [1.5, 3.7, 0.26, 0.27, 0.6, 2.9], { layer: 3 });
-      s.line([add(c, [0, 0.28, 0]), add(c, [0, 0.28, 0.78])], { ink: true, w: 3, layer: 4 });
-      s.idea(g => { g.tube([add(c, [0, 0.3, 0]), add(c, [0.55, 0.3, 0.3])], { w: 0.17, straight: true }); g.sphere(...add(c, [0, 0.3, 0]), 0.13); }, { layer: 5 });
-      const end = [-1.9, 1.55, 0.36];
-      const dir = unit([1, 0.02, 0]);
-      const on = k => add(end, dir, k);
-      s.barrel(on(0), on(0.18), 0.02, 0.07, { hue: 'ink', layer: 6 });
-      s.barrel(on(0.18), on(0.62), 0.07, 0.22, { hue: 'stone', layer: 7 });
-      s.barrel(on(0.62), on(3.1), 0.22, 0.22, { hue: 'marigold', layer: 8 });
-      s.barrel(on(3.1), on(3.4), 0.22, 0.22, { layer: 9 });
     } }
   };
 

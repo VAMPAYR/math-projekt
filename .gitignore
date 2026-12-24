@@ -22,6 +22,9 @@ references/
 *.azw3
 *.djvu
 
+# Courses for this computer only; tools/serve.cjs adds them to the site
+local/
+
 # Local scratch scripts
 .claude/launch.json
 fix_m1.js

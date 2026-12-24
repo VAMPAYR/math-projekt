@@ -16,7 +16,7 @@ const MathMap = (() => {
 
   /* ---------- Data: which course belongs to which stage, and what it builds on ---------- */
   /* A course joins the first stage that names one of its topics. A course that no stage names stays with
-     the course before it. Courses in `aside` leave the route and stand on an island of their own at the end. */
+     the course before it. Courses in `aside` leave the route and form a branch at the end. */
   function plan(modules, paths, { aside = [], asideTitle = 'Beside the route', asideText = '' } = {}) {
     const ordered = modules.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
     const source = (paths && paths.stages) || [];
@@ -98,7 +98,7 @@ const MathMap = (() => {
 
   function mapHtml(data, view) {
     return `<svg class="walkway atlas-walk" aria-hidden="true" focusable="false"></svg>
-      ${data.stages.map((stage, i) => `<section class="atlas-stage${stage.aside ? ' is-aside' : ''}" aria-labelledby="atlas-stage-${i}">${stageHead(stage, i, view)}
+      ${data.stages.map((stage, i) => `<section class="atlas-stage" aria-labelledby="atlas-stage-${i}">${stageHead(stage, i, view)}
         <ol class="atlas-row">${stage.courses.map(course => tile(course, view)).join('')}</ol></section>`).join('')}`;
   }
 
@@ -108,7 +108,7 @@ const MathMap = (() => {
       ${topic.due ? `<span class="due">${topic.due}<span class="visually-hidden"> to review</span></span>` : ''}</a></li>`).join('')}</ol>`;
 
   function listHtml(data, view) {
-    return data.stages.map((stage, i) => `<section class="atlas-stage${stage.aside ? ' is-aside' : ''}" aria-labelledby="atlas-stage-${i}">${stageHead(stage, i, view)}
+    return data.stages.map((stage, i) => `<section class="atlas-stage" aria-labelledby="atlas-stage-${i}">${stageHead(stage, i, view)}
       <ul class="atlas-list">${stage.courses.map(course => {
         const { mod } = course;
         const info = view.info(mod);
@@ -193,7 +193,7 @@ const MathMap = (() => {
         line(markers[i], seats[0]);
         seats.slice(1).forEach((seat, n) => line(seats[n], seat, finished(row[n]) ? `is-done" data-hue="${row[n].dataset.hue}` : ''));
         const next = markers[i + 1];
-        if (!next || data.stages[i + 1].aside) return;   // no walkway leads to the island
+        if (!next) return;
         const from = seats[seats.length - 1];
         const gap = Math.max(...row.map(stop => stop.getBoundingClientRect().bottom - frame.top)) + 14;
         const r = 18;

@@ -96,7 +96,7 @@ const SpeedDrill = (() => {
       }
     },
     percents: {
-      name: 'Percents', keys: 'decimal', topic: 'gre-quant/gre-fractions-percents',
+      name: 'Percents', keys: 'decimal', topic: 'foundations/ratios-percents-rates',
       generate(difficulty) {
         const p = pickFrom(byLevel(difficulty, [10, 25, 50, 100], [5, 10, 15, 20, 25, 40, 50, 75], [4, 8, 12.5, 15, 30, 35, 60, 85]));
         const n = pickFrom(byLevel(difficulty, [10, 20, 40, 50, 100, 200], [20, 40, 60, 80, 120, 150, 200, 300], [16, 48, 64, 96, 240, 320, 480, 640]));
@@ -105,7 +105,7 @@ const SpeedDrill = (() => {
       }
     },
     fractionDecimal: {
-      name: 'Fractions as decimals', keys: 'decimal', ask: 'Write this as a decimal', topic: 'gre-quant/gre-fractions-percents',
+      name: 'Fractions as decimals', keys: 'decimal', ask: 'Write this as a decimal', topic: 'foundations/ratios-percents-rates',
       generate(difficulty) {
         const [top, bottom] = pickFrom(byLevel(difficulty,
           [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [1, 10]],
@@ -234,7 +234,7 @@ const SpeedDrill = (() => {
     algebra: { name: 'Algebra', desc: 'Equations, powers, factoring', glyph: '<i>x</i>', hue: 'iris', generators: ['linearSolve', 'exponents', 'factoring'] },
     calculus: { name: 'Calculus', desc: 'Derivatives and integrals', glyph: '&int;', hue: 'persimmon', generators: ['derivatives', 'integrals'] },
     trig: { name: 'Trigonometry', desc: 'Sine and cosine on the unit circle', glyph: '<i>&theta;</i>', hue: 'teal', generators: ['unitCircle'] },
-    gre: { name: 'GRE Quant', desc: 'Percents, decimals, mental arithmetic', glyph: '%', hue: 'rose', generators: ['percents', 'fractionDecimal', 'multiplication', 'division', 'linearSolve', 'exponents'] },
+    percents: { name: 'Percents and decimals', desc: 'Percents, fractions, mental arithmetic', glyph: '%', hue: 'rose', generators: ['percents', 'fractionDecimal', 'multiplication', 'division', 'linearSolve', 'exponents'] },
     mixed: { name: 'Mixed', desc: 'A little of everything', glyph: '&hellip;', hue: 'cobalt', generators: ['addition', 'multiplication', 'linearSolve', 'exponents', 'derivatives', 'unitCircle', 'logarithms'] }
   };
 

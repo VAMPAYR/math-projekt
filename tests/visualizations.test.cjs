@@ -235,7 +235,7 @@ test('REGRESSION: axes finish when a tick step is smaller than floating-point sp
 });
 
 test('REGRESSION: quantitative bars expose their units, scale, and exact values', () => {
-  // A chart used in GRE data questions lacked a named vertical scale.
+  // A chart used in data questions lacked a named vertical scale.
   const f = fixture();
   const container = f.add('sales');
   f.viz.barChart('sales', [{ label: 'Jan', value: 40 }, { label: 'Feb', value: 55 }], { yLabel: 'Sales (thousands of dollars)' });

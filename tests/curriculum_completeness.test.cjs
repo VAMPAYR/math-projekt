@@ -185,12 +185,12 @@ test('every js/modules/*.js file is registered in index.html exactly once before
   }
 });
 
-test('curriculum has exactly 31 modules and 221 active topics with complete pedagogy', () => {
+test('curriculum has exactly 30 modules and 211 active topics with complete pedagogy', () => {
   const { modules, studyGuides, walkthroughs } = loadFullCurriculum();
-  assert.equal(modules.length, 31, `expected 31 modules, got ${modules.length}`);
+  assert.equal(modules.length, 30, `expected 30 modules, got ${modules.length}`);
 
   const allTopics = modules.flatMap(mod => (mod.topics || []).map(topic => ({ mod, topic, key: `${mod.id}:${topic.id}` })));
-  assert.equal(allTopics.length, 221, `expected 221 topics, got ${allTopics.length}`);
+  assert.equal(allTopics.length, 211, `expected 211 topics, got ${allTopics.length}`);
 
   const activeKeys = new Set(allTopics.map(entry => entry.key));
   const failures = [];

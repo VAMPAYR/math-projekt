@@ -233,18 +233,6 @@
     [['intermediate-algebra','quadratic-equations'], ['algebra-advanced','quadratic-equations'], 'Core quadratic solving prepares discriminant, vertex, and parameter-dependent analysis.'],
     [['algebra-advanced','exponents-logarithms'], ['precalculus','exponentials-logarithms'], 'Algebraic exponent and log rules support modeling with exponential and logarithmic functions.'],
 
-    // GRE Quant bridges across all ten topics
-    [['mathematical-meaning','models-evidence-and-limits'], ['gre-quant','gre-quant-playbook'], 'Checking assumptions, units, and edge cases supports quantitative comparison strategy.'],
-    [['foundations','number-systems'], ['gre-quant','gre-integers-primes'], 'Divisibility, parity, and primes rely on the arithmetic structure of the integers.'],
-    [['mathematical-meaning','rates-ratios-and-scaling'], ['gre-quant','gre-fractions-percents'], 'Ratio and scaling intuition prevents base-value errors in percent change problems.'],
-    [['beginning-algebra','linear-equations-one-var'], ['gre-quant','gre-algebra-toolkit'], 'Equivalence-preserving manipulation provides the toolkit for rapid equation and inequality checks.'],
-    [['mathematical-meaning','operations-and-quantities'], ['gre-quant','gre-word-problems'], 'Translating verbal relationships into typed quantities guides word-problem setup.'],
-    [['probability-statistics','descriptive-statistics'], ['gre-quant','gre-statistics'], 'Center, spread, and distribution shape ground data-summary comparison questions.'],
-    [['probability-statistics','counting-probability'], ['gre-quant','gre-counting-probability'], 'Systematic counting and sample-space reasoning prevent double counting on exam items.'],
-    [['geometry','triangles'], ['gre-quant','gre-geometry'], 'Triangle angle and similarity facts support general geometric deduction.'],
-    [['geometry','coordinate-geometry'], ['gre-quant','gre-coordinate-data'], 'Slope, intercepts, and distance link plotted equations with graphical data reading.'],
-    [['gre-quant','gre-quant-playbook'], ['gre-quant','gre-models-transfer'], 'General test heuristics extend to mixed modeling items that combine several topics.'],
-
     // Landau mathematical methods internal and cross-module progression
     [['landau-math-methods','analytic-functions'], ['landau-math-methods','residues-and-contours'], 'Holomorphic structure enables contour deformation and residue evaluation of integrals.'],
     [['landau-math-methods','residues-and-contours'], ['landau-math-methods','laplace-response'], 'Inverse Laplace transforms evaluate causal response integrals via Bromwich contours.'],

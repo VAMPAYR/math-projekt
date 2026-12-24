@@ -1,5 +1,6 @@
-// Browser regressions for the figure and GRE curriculum repair.
+// Browser regressions for the figure and curriculum repair.
 // Start the static site, then run with Playwright available through NODE_PATH.
+// MATH_SMOKE_PART=2/4 visits the second quarter of the topics, so that several runs can share the work.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
@@ -54,6 +55,9 @@ let browser;
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   const modules = await page.evaluate(() => window.MATH_MODULES.map(m => ({ id: m.id, topics: m.topics.map(t => t.id) })));
+  const [part, parts] = (process.env.MATH_SMOKE_PART || '1/1').split('/').map(Number);
+  const all = modules.flatMap(mod => mod.topics.map(topicId => ({ mod, topicId })));
+  const mine = all.filter((_, i) => i % parts === part - 1);
   const defects = [];
   let checked = 0;
   let modesChecked = 0;
@@ -98,7 +102,7 @@ let browser;
     findings.forEach(finding => defects.push({ moduleId, topicId, width, finding }));
     checked++;
   };
-  for (const mod of modules) for (const topicId of mod.topics) {
+  for (const { mod, topicId } of mine) {
     await inspectFigures(mod.id, topicId, 1440);
     const modes = await page.locator('.mode-selector .mode-btn').allTextContents();
     for (const label of modes.filter(label => label.trim() !== 'Learn')) {
@@ -109,11 +113,14 @@ let browser;
       modesChecked++;
     }
   }
-  for (const mod of modules) {
-    for (const topicId of mod.topics) await inspectFigures(mod.id, topicId, 390);
-  }
+  for (const { mod, topicId } of mine) await inspectFigures(mod.id, topicId, 390);
   // Narrow-screen charts must remain readable and separately operable by keyboard.
-  await inspectFigures('gre-quant', 'gre-statistics', 390);
+  await inspectFigures('probability-statistics', 'descriptive-statistics', 390);
+  await page.evaluate(() => {
+    const wide = Object.assign(document.createElement('div'), { id: 'wide-chart', className: 'viz-container' });
+    document.getElementById('content-inner').prepend(wide);
+    Viz.barChart('wide-chart', [4, 9, 6, 2].map((value, i) => ({ label: `Group ${i + 1}`, value })), { width: 900, title: 'Wide chart' });
+  });
   const scrollRegion = page.locator('.viz-container.viz-scrollable').first();
   await scrollRegion.waitFor();
   await scrollRegion.focus();
@@ -129,25 +136,32 @@ let browser;
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.waitForFunction(() => !document.querySelector('.viz-container.viz-scrollable'));
   // A theme change must preserve the learner's answer and figure control.
-  await page.evaluate(() => MathEngine.openReference('gre-quant', 'gre-algebra-toolkit'));
-  assert.equal(await page.locator('.ref .fr-input').count(), 0, 'The reference page holds practice again');
-  const slider = page.locator('.intuition-lab input[type=range]').first();
-  await slider.fill('3');
+  await page.evaluate(() => MathEngine.openReference('calculus-1', 'derivatives'));
+  await page.locator('.ref-figure').first().scrollIntoViewIfNeeded();
+  const knob = page.locator('.ref-figure [role="slider"]').first();
+  await knob.focus();
+  const start = await knob.getAttribute('aria-valuenow');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(before => document.querySelector('.ref-figure [role="slider"]').getAttribute('aria-valuenow') !== before, start);
+  await page.waitForTimeout(400);
+  const moved = await knob.getAttribute('aria-valuenow');
   await page.locator('#theme-toggle-btn').click();
-  assert.equal(await slider.inputValue(), '3', 'Theme toggle reset model control');
-  await page.locator('#lesson-practice a[href="#/practice/gre-quant/gre-algebra-toolkit"]').click();
+  assert.equal(await knob.getAttribute('aria-valuenow'), moved, 'Theme toggle reset a figure');
+  await page.evaluate(() => MathEngine.openReference('beginning-algebra', 'linear-equations-one-var'));
+  assert.equal(await page.locator('.ref .fr-input').count(), 0, 'The reference page holds practice again');
+  await page.locator('#lesson-practice a[href="#/practice/beginning-algebra/linear-equations-one-var"]').click();
   await page.getByRole('button', { name: 'All problems' }).click();
   const input = page.locator('.free-response-card .fr-input:visible').first();
   await input.fill('12345');
   await page.locator('#theme-toggle-btn').click();
   assert.equal(await input.inputValue(), '12345', 'Theme toggle discarded numeric input');
   // Numeric entry must work through a real keyboard/DOM interaction.
-  const exactAnswer = await page.evaluate(() => window.MATH_MODULES.find(m => m.id === 'gre-quant').topics
-    .find(t => t.id === 'gre-algebra-toolkit').freeResponse[0].accept[0]);
+  const exactAnswer = await page.evaluate(() => window.MATH_MODULES.find(m => m.id === 'beginning-algebra').topics
+    .find(t => t.id === 'linear-equations-one-var').freeResponse[0].accept[0]);
   await input.fill(String(exactAnswer));
   await input.press('Enter');
   await page.waitForTimeout(100);
-  assert.equal(await input.isDisabled(), true, 'Correct GRE numeric entry did not complete');
+  assert.equal(await input.isDisabled(), true, 'Correct numeric entry did not complete');
   // The grapher keeps the learner's formulas through a theme change, and leaving the page removes it.
   await page.evaluate(() => MathEngine.openReference('trigonometry', 'unit-circle'));
   await page.locator('.graph-explorer-container').first().scrollIntoViewIfNeeded();
@@ -165,33 +179,32 @@ let browser;
   await inspectFigures('geometry', 'points-lines-angles', 390);
   fs.mkdirSync('tmp', { recursive: true });
   await page.locator('.math-diagram').first().screenshot({ path: 'tmp/geometry-mobile.png' });
-  await inspectFigures('gre-quant', 'gre-geometry', 390);
-  await page.locator('.intuition-lab-visual').first().screenshot({ path: 'tmp/triangle-model-mobile.png' });
   await inspectFigures('trigonometry', 'unit-circle', 1440);
   await page.locator('.math-diagram').first().screenshot({ path: 'tmp/trigonometry-desktop.png' });
   // Persist real practice credit, export it, and restore it through FileReader.
-  await page.evaluate(() => MathEngine.markTopicComplete('gre-quant', 'gre-algebra-toolkit'));
-  const mastery = await page.evaluate(() => GameState.getTopicMastery('gre-algebra-toolkit', 'gre-quant'));
-  assert.ok(mastery.score > 0, 'GRE practice did not retain module-specific mastery');
+  await page.evaluate(() => MathEngine.markTopicComplete('beginning-algebra', 'linear-equations-one-var'));
+  const mastery = await page.evaluate(() => GameState.getTopicMastery('linear-equations-one-var', 'beginning-algebra'));
+  assert.ok(mastery.score > 0, 'Practice did not retain module-specific mastery');
   await page.reload({ waitUntil: 'networkidle' });
-  assert.deepEqual(await page.evaluate(() => GameState.getTopicMastery('gre-algebra-toolkit', 'gre-quant')), mastery,
+  assert.deepEqual(await page.evaluate(() => GameState.getTopicMastery('linear-equations-one-var', 'beginning-algebra')), mastery,
     'Practice mastery did not survive reload');
+  const progressFile = `tmp/smoke-progress-${part}.json`;
   const downloadReady = page.waitForEvent('download');
   await page.evaluate(() => MathEngine.exportProgressFile());
-  await (await downloadReady).saveAs('tmp/smoke-progress.json');
-  const exported = fs.readFileSync('tmp/smoke-progress.json', 'utf8');
+  await (await downloadReady).saveAs(progressFile);
+  const exported = fs.readFileSync(progressFile, 'utf8');
   const payload = JSON.parse(exported);
-  assert.equal(payload.storage.math_hero_progress['gre-quant::gre-algebra-toolkit'].completed, true);
+  assert.equal(payload.storage.math_hero_progress['beginning-algebra::linear-equations-one-var'].completed, true);
   assert.equal(payload.storage.math_hero_game_state.masterySchemaVersion, 2);
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'networkidle' });
-  assert.equal(await page.evaluate(() => GameState.getTopicMastery('gre-algebra-toolkit', 'gre-quant').score), 0);
+  assert.equal(await page.evaluate(() => GameState.getTopicMastery('linear-equations-one-var', 'beginning-algebra').score), 0);
   await page.evaluate(data => MathEngine.importProgressFile(new File([data], 'progress.json', { type: 'application/json' })), exported);
-  await page.waitForFunction(() => GameState.getTopicMastery('gre-algebra-toolkit', 'gre-quant').score > 0);
+  await page.waitForFunction(() => GameState.getTopicMastery('linear-equations-one-var', 'beginning-algebra').score > 0);
   await page.reload({ waitUntil: 'networkidle' });
-  assert.deepEqual(await page.evaluate(() => GameState.getTopicMastery('gre-algebra-toolkit', 'gre-quant')), mastery,
+  assert.deepEqual(await page.evaluate(() => GameState.getTopicMastery('linear-equations-one-var', 'beginning-algebra')), mastery,
     'Import did not preserve module-specific mastery');
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('math_hero_progress'))['gre-quant::gre-algebra-toolkit'].completed), true);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('math_hero_progress'))['beginning-algebra::linear-equations-one-var'].completed), true);
   assert.deepEqual(outside, [], 'A page requested something from another server');
   console.log(JSON.stringify({ checked, modesChecked, progressRoundTrip: 'passed', errors, missingAssets, defects }, null, 2));
   await browser.close();
