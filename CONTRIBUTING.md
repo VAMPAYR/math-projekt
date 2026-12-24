@@ -220,7 +220,7 @@ Math Projekt is free for noncommercial use, and its maintainer may offer commerc
 
 - you wrote the change, or you have the right to submit it,
 - it may be published under the licenses in [LICENSE](LICENSE),
-- the maintainer (VAMPAYR) may also publish it under other licenses, including commercial ones.
+- the maintainer, Albaraa Mesawi (VAMPAYR), may also publish it under other licenses, including commercial ones.
 
 You keep the copyright in your work.
 

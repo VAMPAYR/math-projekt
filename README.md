@@ -94,7 +94,7 @@ Reference books stay out of the repository. All lessons, problems, and figures a
 
 ## License
 
-Math Projekt is free for learners, teachers, schools, and other noncommercial use. Commercial use needs permission from the copyright holder.
+Math Projekt is free for learners, teachers, schools, and other noncommercial use. Commercial use needs permission from the copyright holder, Albaraa Mesawi, who sets the price or the share for each case.
 
 - The code uses the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0).
 - The lessons, problems, figures, and documentation use [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

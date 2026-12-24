@@ -1,10 +1,10 @@
 Math Projekt
-Copyright (c) 2026 VAMPAYR
+Copyright (c) 2026 Albaraa Mesawi (VAMPAYR)
 
 Math Projekt is free to use, study, share, and change for noncommercial
 purposes. Commercial use needs written permission from the copyright holder.
 
-Required Notice: Copyright (c) 2026 VAMPAYR (https://github.com/VAMPAYR/math-projekt)
+Required Notice: Copyright (c) 2026 Albaraa Mesawi (https://github.com/VAMPAYR/math-projekt)
 
 
 1. SOFTWARE
@@ -24,7 +24,7 @@ https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
 
 This covers the content of js/lessons/, js/modules/, and docs/, the texts and
 problems in the other files of js/, and the artwork that the site draws.
-Credit it as "Math Projekt by VAMPAYR", with a link to the project, and say
+Credit it as "Math Projekt by Albaraa Mesawi", with a link to the project, and say
 whether you changed it.
 
 
@@ -44,7 +44,8 @@ contain this file.
 
 5. COMMERCIAL USE
 
-The copyright holder may offer other terms, including commercial licenses.
+This includes selling the work, charging for access to it, and using it in a
+paid product. The copyright holder sets the price or the share for each case.
 To ask for permission, open an issue at
 https://github.com/VAMPAYR/math-projekt/issues
 
