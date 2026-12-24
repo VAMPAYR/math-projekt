@@ -104,7 +104,7 @@
   /* ============================================================
      Validation
      ============================================================ */
-  const SHARED = ['id', 'type', 'title', 'body', 'figure', 'more'];
+  const SHARED = ['id', 'type', 'title', 'body', 'figure', 'film', 'more', 'say', 'sayWhy'];
   const ANSWERED = ['question', 'answer', 'hint', 'reveal', 'difficulty', 'source'];
   const TYPES = {
     discover: ANSWERED,
@@ -129,7 +129,7 @@
   const FIGURE_FIELDS = ['widget', 'params', 'controls', 'readout', 'caption', 'locked', 'html'];
   const LIMITS = {
     cards: [8, 16], objective: 32, title: 12, body: 80, question: 60, option: 32, feedback: 45, hint: 45, reveal: 110,
-    statement: 80, hypothesis: 24, step: 60, why: 60, test: 45, point: 32, caption: 40, prompt: 30, more: 140, claim: 45, drops: 45
+    statement: 80, hypothesis: 24, step: 60, why: 60, test: 45, point: 32, caption: 40, prompt: 30, more: 140, claim: 45, drops: 45, say: 75, sayWhy: 50
   };
   const COMMANDS = 'frac|dfrac|sqrt|times|cdot|theta|alpha|beta|gamma|delta|lambda|sigma|omega|phi|psi|rho|mu|tau|partial|nabla|infty|int|sum|prod|vec|mathbf|mathrm|text|left|right|langle|rangle|leq|geq|neq|approx|hbar|begin|end';
   const BARE_COMMAND = new RegExp(`(?<![\\\\a-zA-Z])(?:${COMMANDS})(?![a-zA-Z])`);
@@ -199,6 +199,15 @@
       if (count > allowed) add(where, `${count} words; the limit is ${allowed}`);
       textProblems(value).forEach(p => add(where, p));
     };
+    /* A script holds the words as they are spoken, so it has no formulas and no markup. */
+    const script = (value, where, limit) => {
+      if (value === undefined) return;
+      if (!isText(value)) { add(where, 'must be non-empty text'); return; }
+      const odd = value.match(/[^\p{L}\d\s.,;:?!'"()-]/u);
+      if (odd) add(where, `write "${odd[0]}" as a word; a script is spoken`);
+      const count = wordCount(value);
+      if (count > limit) add(where, `${count} words; the limit is ${limit}`);
+    };
     const texts = (value, where, limit, min, max) => {
       if (!Array.isArray(value)) { add(where, 'must be a list'); return []; }
       if (value.length < min || value.length > max) add(where, `needs ${min} to ${max} entries, has ${value.length}`);
@@ -234,6 +243,8 @@
       text(card.title, `${where}.title`, LIMITS.title, !isText(card.question));
       if (/<(?:p|div|ul|ol|table)\b/i.test(card.title || '')) add(`${where}.title`, 'use inline text only');
       text(card.body, `${where}.body`, LIMITS.body, card.type === 'idea');
+      script(card.say, `${where}.say`, LIMITS.say);
+      script(card.sayWhy, `${where}.sayWhy`, LIMITS.sayWhy);
       if (card.more !== undefined) {
         if (!isObject(card.more)) add(`${where}.more`, 'must be { title, body }');
         else {
@@ -241,6 +252,11 @@
           text(card.more.title, `${where}.more.title`, LIMITS.title);
           text(card.more.body, `${where}.more.body`, LIMITS.more);
         }
+      }
+      if (card.film !== undefined) {
+        if (typeof card.film !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(card.film)) add(`${where}.film`, 'must be the name of a film, such as "area-rate"');
+        if (card.figure !== undefined) add(`${where}.film`, 'a card shows a film or a figure, not both');
+        if (card.answer !== undefined) add(`${where}.film`, 'a film belongs on a card without a question');
       }
       const widget = card.figure === undefined ? null : figure(card.figure, `${where}.figure`);
       if (TYPES[card.type].includes('answer')) answered(card, where, widget);
@@ -267,7 +283,8 @@
         texts(card.steps, `${where}.steps`, 0, 2, 8).forEach((s, k) => {
           const spot = `${where}.steps[${k}]`;
           if (!isObject(s)) { add(spot, 'must be { tex or text, why }'); return; }
-          unknown(s, ['tex', 'text', 'why', 'label', 'ask'], spot);
+          unknown(s, ['tex', 'text', 'why', 'label', 'ask', 'say'], spot);
+          script(s.say, `${spot}.say`, LIMITS.sayWhy);
           if (!isText(s.tex) && !isText(s.text)) add(spot, 'needs tex or text');
           if (isText(s.tex)) {
             if (s.tex.includes('$')) add(`${spot}.tex`, 'write TeX without $; use text for a sentence');
@@ -396,7 +413,8 @@
         options.forEach((o, k) => {
           const own = `${spot}.options[${k}]`;
           if (!isObject(o)) { add(own, 'must be { text, correct, feedback }'); return; }
-          unknown(o, ['text', 'correct', 'feedback'], own);
+          unknown(o, ['text', 'correct', 'feedback', 'say'], own);
+          script(o.say, `${own}.say`, LIMITS.sayWhy);
           text(o.text, `${own}.text`, LIMITS.option);
           if (seen.has(o.text)) add(own, 'repeats another option');
           seen.add(o.text);

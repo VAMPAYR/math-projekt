@@ -20,15 +20,31 @@
 
   function stepParts(step, i) {
     const at = `.lr-step:nth-child(${i + 1})`;
-    return [{ html: [step.label && ended(step.label), step.tex && `$${step.tex}$.`, step.text, step.why].filter(Boolean).join(' '), at }];
+    return [{ html: step.say || [step.label && ended(step.label), step.tex && `$${step.tex}$.`, step.text, step.why].filter(Boolean).join(' '), at }];
   }
-  const breakParts = card => [{ html: card.body, at: '.lr-break' }, { html: card.answer ? '' : card.drops, at: '.lr-drops' }];
+  const breakParts = card => (card.sayWhy && !card.answer ? [{ html: card.sayWhy, at: '.lr-break' }] : [{ html: card.body, at: '.lr-break' }, { html: card.answer ? '' : card.drops, at: '.lr-drops' }]);
 
-  /** The parts that a card shows when it opens. `steps` counts the steps in view, and `order` is the order of the options. */
+  /* A title such as "Water through a pipe" is a label for the eye. It is read only where the text needs it. */
+  const TITLED = ['define', 'derive', 'limits', 'recap'];
+  const asks = text => /\?\s*$/.test(library().plainText(text));
+  /* Options are read when they are a few plain words. Formulas are easier to compare by eye. */
+  const readable = options => options.every(option => !/[$<]/.test(option.text)) && options.reduce((sum, option) => sum + option.text.split(/\s+/).length, 0) <= 24;
+
+  /** What is read when a card opens. `steps` counts the steps in view, and `order` is the order of the options.
+      A card with a script (`say`) is read from the script. Otherwise its text is read: first the situation, then the question. */
   function cardParts(card, { steps = 1, open = false, order } = {}) {
     const parts = [];
     const add = (html, at) => { if (html) parts.push({ html, at }); };
-    add(card.title || card.question, '.lr-title');
+    const shown = () => (card.type === 'derive' ? card.steps.slice(0, steps).forEach((step, i) => parts.push(...stepParts(step, i))) : undefined);
+    if (card.say) {
+      add(card.say, '');
+      shown();
+      if (card.type === 'counterexample' && card.claim && open && !card.answer) parts.push(...breakParts(card));
+      return parts;
+    }
+    const text = card.type === 'counterexample' ? card.claim || card.body : card.body;
+    const late = !!card.title && !card.question && asks(card.title) && !!text && !(card.answer && card.answer.kind === 'manipulate');
+    if (card.title && !late && (TITLED.includes(card.type) || !text)) add(card.title, '.lr-title');
     if (card.type === 'define') {
       add(card.statement, '.lr-statement');
       list(card.hypotheses).forEach((html, i) => add(i ? html : `Holds when: ${html}`, `.lr-hyp li:nth-child(${i + 1})`));
@@ -41,21 +57,22 @@
       add(card.body, '.lr-body');
       if (card.type === 'counterexample' && !card.answer) add(card.drops, '.lr-drops');
       list(card.tests).forEach((test, i) => add(`${ended(test.name)} ${test.result}`, `.lr-test:nth-child(${i + 1})`));
-      if (card.type === 'derive') card.steps.slice(0, steps).forEach((step, i) => parts.push(...stepParts(step, i)));
+      shown();
       list(card.points).forEach((html, i) => add(html, `.lr-points li:nth-child(${i + 1})`));
     }
+    if (late) add(card.title, '.lr-title');
     if (card.answer) {
-      if (card.title) add(card.question, '.lr-question');
-      if (card.answer.kind === 'manipulate') add(card.answer.prompt, '.lr-goal');
+      add(card.question, card.title ? '.lr-question' : '.lr-title');
+      if (card.answer.kind === 'manipulate' && !text && !card.question) add(card.answer.prompt, '.lr-goal');
       const options = list(card.answer.options);
-      (order || options.map((_, i) => i)).forEach((i, k) => { if (options[i]) add(`${LETTERS[k]}: ${options[i].text}`, `.lr-opt:nth-child(${k + 1})`); });
+      if (options.length && readable(options)) (order || options.map((_, i) => i)).forEach((i, k) => { if (options[i]) add(`${LETTERS[k]}: ${options[i].text}`, `.lr-opt:nth-child(${k + 1})`); });
     }
     return parts.filter(part => part.html);
   }
 
-  /* TeX stays in dollar signs here; TutorVoice turns it into words. */
-  const source = html => ended(library().plainText(String(html || '').replace(/<\/(?:li|p|h\d|tr|div)>/gi, match => `\uE000${match}`))
-    .replace(/([.!?:;,]?)\s*\uE000/g, (_, mark) => `${mark || '.'} `).replace(/\s+/g, ' ').trim());
+  /* TeX stays in dollar signs here; TutorVoice turns it into words. The end of a line or a paragraph ends the sentence, unless a formula on its own line completes it. */
+  const source = html => ended(library().plainText(String(html || '').replace(/<\/(?:li|p|h\d|tr|div)>|<br\s*\/?>/gi, match => `\uE000${match}`))
+    .replace(/([.!?:;,]?)\s*\uE000[\s\uE000]*(\$\$)?/g, (_, mark, formula = '') => `${mark || (formula ? '' : '.')} ${formula}`).replace(/\s+/g, ' ').trim());
   const words = html => (library().plainText(html) ? kit().toSpeech(source(html)) : '');
   /* A clip is found by its words. After an edit the words differ, so an outdated clip is never played. */
   const clipName = text => library().hash(text).toString(36);
@@ -69,16 +86,21 @@
       add(cardParts(card, { order, steps: Infinity, open: true }));
       if (card.claim) add(cardParts(card, {}));
       add(revealParts(card));
+      const told = card.film && root.LessonFilms && root.LessonFilms[card.film];
+      if (told) add(told.beats.map(beat => ({ html: beat.say })));
     });
     return [...lines].map(([clip, text]) => ({ clip, text }));
   }
 
-  /** The texts that the feedback sheet can show for a card, apart from those that quote the learner's own answer. */
+  /** The texts that the feedback sheet can read for a card, apart from those that quote the learner's own answer. */
   function revealParts(card) {
     const split = root.LessonRunner.core.splitReveal;
     const reveals = list(card.reveal);
-    const feedback = list(card.answer && card.answer.options).map(option => option.feedback);
-    return [card.hint, ...feedback, reveals.length && split(card).message, ...reveals].filter(Boolean).map(html => ({ html }));
+    /* After a right answer, and after any guess, the script of the explanation is read in place of the option's own line. */
+    const heard = option => !card.sayWhy || (card.type !== 'predict' && (card.answer.kind === 'multi' || !option.correct));
+    const feedback = list(card.answer && card.answer.options).filter(heard).map(option => option.say || option.feedback);
+    const why = card.sayWhy ? [card.answer && card.sayWhy] : [reveals.length && split(card).message, ...reveals];
+    return [card.hint, ...feedback, ...why].filter(Boolean).map(html => ({ html }));
   }
 
   /* ============================================================
@@ -105,7 +127,7 @@
   const language = () => { const own = (root.navigator && root.navigator.language) || ''; return /^en/i.test(own) ? own : 'en-US'; };
   const available = lesson => !!kit() && !!(device() || recorded(lesson).length || services().length);
 
-  /** Falls back to the recorded voice, then to the device, when the stored choice does not exist here. */
+  /** Falls back to the recorded voice, then to the device, when the stored choice does not exist here. A browser without speech takes the first AI voice. */
   function chosen(lesson) {
     const [, kind = '', id = ''] = read().voice.match(/^(recorded|device|service):([\s\S]*)$/) || [];
     if (kind === 'service' && services().some(service => service.id === id)) return { kind, id };
@@ -113,6 +135,7 @@
     const clips = recorded(lesson);
     const voice = clips.find(item => kind === 'recorded' && item.id === id) || clips[0];
     if (voice) return { kind: 'recorded', id: voice.id, voice };
+    if (!device() && services().length) return { kind: 'service', id: services()[0].id };
     return { kind: 'device', id: kind === 'device' ? id : '' };
   }
 
@@ -128,14 +151,26 @@
       audio.playbackRate = rate;
       audio.onended = () => settle(resolve, true);
       audio.onerror = () => settle(resolve, false);
-      audio.play().catch(error => { if (error && error.name === 'NotAllowedError') settle(reject, new Error('Press Listen again. The browser allows sound only after a click on the page.')); });
+      audio.play().catch(error => { if (error && error.name === 'NotAllowedError') settle(reject, new Error('Press the button again. The browser allows sound only after a click on the page.')); });
     });
   }
 
-  /* TutorVoice owns the loudspeaker, so a spoken tutor reply and the narration never overlap. */
+  /* The clips that a recording of a lesson holds. Feedback that depends on the learner's own answer has none. */
+  const kept = new Map();
+  function planned(lesson, clip) {
+    const [moduleId, topicId] = lesson.split('::');
+    const spec = library().get(moduleId, topicId);
+    if (!spec) return true;
+    if (!kept.has(lesson)) kept.set(lesson, new Set(lessonLines(moduleId, topicId, spec).map(line => line.clip)));
+    return kept.get(lesson).has(clip);
+  }
+
+  /* TutorVoice owns the loudspeaker, so a spoken tutor reply and the narration never overlap.
+     The device reads a line whose recording is missing. Feedback without a planned recording stays on the screen, because a second voice in between sounds odd. */
   const clips = (voice, lesson) => ({
     available: () => true,
     async speak({ text, rate, lang, signal }) {
+      if (!SHARED.includes(text) && !planned(lesson, clipName(text))) return;
       const url = `${voice.path}/${SHARED.includes(text) ? 'shared' : lesson.replace('::', '/')}/${clipName(text)}.${voice.type || 'mp3'}`;
       if (await playClip(url, rate, signal) || signal.aborted) return;
       if (device()) await device().speak({ text, rate, lang, signal });
@@ -156,6 +191,7 @@
   let on = false; /* Stays on from card to card until the learner turns it off. */
   let turn = 0;
   let place = null; /* { stage, lesson, bar, button, last } for the open lesson */
+  let film = null; /* { pause, again } of the film that plays. It speaks with the same voice, so only one of the two plays at a time. */
 
   const mark = el => {
     if (place && place.marked) place.marked.classList.remove('is-read');
@@ -169,11 +205,17 @@
     if (kit()) kit().stopSpeaking();
   }
 
+  /* Silence for the card and for a film. */
+  function hush() {
+    if (film) film.pause();
+    stop();
+  }
+
   /** Reads the parts one after another. A newer call replaces an older one. */
   async function play(parts) {
     if (place) place.last = parts;
     if (!on || !place) return;
-    stop();
+    hush();
     const mine = turn;
     say('');
     for (const part of parts) {
@@ -188,6 +230,21 @@
       if (!finished) break;
     }
     mark(null);
+  }
+
+  /** A film takes the voice before it plays, and gives it back with lend(null). The card then falls silent. */
+  function lend(player) {
+    film = null;
+    if (player) stop();
+    film = player;
+  }
+
+  /** Reads one line of that film. Resolves to false when something else took the voice, such as a reply of the tutor. */
+  async function line(html) {
+    if (kit().isSpeaking()) return false;
+    const mine = ++turn;
+    const finished = await speak(source(html), place ? place.lesson : '');
+    return mine === turn && finished !== false;
   }
 
   const say = message => { const note = place && place.bar.querySelector('.lr-voice-note'); if (note) { note.textContent = message || ''; note.hidden = !message; } };
@@ -222,11 +279,11 @@
   function change(event) {
     const { target } = event;
     if (target.matches('[data-voice]')) {
-      if (target.value === 'setup') { stop(); fill(); root.Tutor.openVoiceSettings(); return; }
+      if (target.value === 'setup') { hush(); fill(); root.Tutor.openVoiceSettings(); return; }
       set('voice', target.value);
     } else if (target.matches('[data-rate]')) set('rate', Number(target.value));
     else return;
-    play(place.last || []);
+    if (film) film.again(); else play(place.last || []);
   }
 
   function draw() {
@@ -249,11 +306,11 @@
     bar.addEventListener('click', event => { if (event.target.closest('[data-voice-again]')) play(place.whole()); });
     draw();
   }
-  function detach() { stop(); place = null; }
+  function detach() { hush(); place = null; }
   function toggle() {
     if (!place) return;
+    hush();
     on = !on;
-    if (!on) stop();
     draw();
     if (on) play(place.whole());
   }
@@ -264,7 +321,7 @@
     if (on) play(parts); else place.last = parts;
   }
 
-  if (root.addEventListener) root.addEventListener('pagehide', stop);
+  if (root.addEventListener) root.addEventListener('pagehide', hush);
 
-  root.LessonNarration = { SHARED, cardParts, stepParts, breakParts, lessonLines, words, clipName, available, chosen, attach, detach, toggle, show, stop, isOn: () => on };
+  root.LessonNarration = { SHARED, cardParts, stepParts, breakParts, lessonLines, words, clipName, available, chosen, attach, detach, toggle, show, stop, lend, line, rate: () => read().rate, isOn: () => on };
 })(typeof window !== 'undefined' ? window : globalThis);

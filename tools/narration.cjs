@@ -15,7 +15,7 @@ function load(extra = {}) {
   context.window = context;
   vm.createContext(context);
   const run = file => vm.runInContext(read(file), context, { filename: file });
-  ['js/lesson_library.js', 'js/lesson_runner.js', 'js/tutor/context.js', 'js/tutor/voice.js', 'js/narration.js'].forEach(run);
+  ['js/lesson_library.js', 'js/lesson_runner.js', 'js/tutor/context.js', 'js/tutor/voice.js', 'js/film_list.js', 'js/narration.js'].forEach(run);
   const specs = new Map();
   const library = context.LessonLibrary;
   context.LessonLibrary = Object.assign(Object.create(library), { register: (moduleId, topicId, spec) => specs.set(`${moduleId}::${topicId}`, spec) });

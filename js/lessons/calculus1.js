@@ -893,6 +893,8 @@
       {
         type: 'discover', id: 'strips',
         title: 'Fill the area',
+        say: S`How much area lies under this curve, between one and five? Cover it with strips. Try other rules and other counts until the error almost disappears.`,
+        sayWhy: S`Thinner strips close the gap, and some rules close it much sooner than others. The area is the number that all these sums approach.`,
         body: S`Cover the region under this curve with strips. Try other rules and other counts.`,
         figure: { widget: 'calculus.riemann', params: { fn: 'climb', rule: 'left', n: 4, a: 1, b: 5 }, controls: ['rule', 'n'], readout: true },
         answer: { kind: 'manipulate', goal: { all: [{ named: 'close' }, { state: 'a', near: 1, tolerance: 0.001 }, { state: 'b', near: 5, tolerance: 0.001 }] }, prompt: 'Error below 0.02, from 1 to 5.' },
@@ -901,6 +903,7 @@
       {
         type: 'define', id: 'integral',
         title: 'The definite integral',
+        say: S`The definite integral of f from a to b is the limit of the strip sums as the strips get thinner. Strips below the axis count as negative. Whenever f is continuous from a to b, the limit exists.`,
         term: 'Riemann integral',
         symbol: S`$\displaystyle\int_a^b f(x)\,dx = \lim_{n\to\infty}\sum_{i=1}^n f(x_i^*)\,\Delta x$`,
         statement: S`The limit of sums of strip areas, counted as negative where $f < 0$.`,
@@ -909,6 +912,8 @@
       {
         type: 'check', id: 'left-rule',
         title: 'Too high or too low?',
+        say: S`Take a function that climbs from a to b, and let the left edge of each strip set its height. Does the sum come out too low, too high, or exact?`,
+        sayWhy: S`Too low, because the left edge of a climbing curve is the lowest point of its strip. If the curve falls, the left rule comes out too high.`,
         body: S`A function increases on $[a,b]$. You use left endpoints.`,
         question: 'What does the sum do?',
         answer: {
@@ -924,6 +929,8 @@
       {
         type: 'check', id: 'signed',
         title: 'Area below counts negative',
+        say: S`Area below the axis counts as negative. Drag the right end until the part below cancels the part above.`,
+        sayWhy: S`After one full wave, the two parts cancel and the integral is zero. An integral measures signed area.`,
         body: S`Drag the right end until the area below the axis cancels the area above it.`,
         figure: { widget: 'calculus.accumulator', params: { fn: 'wave', a: 0, x: 1.2 }, controls: ['x'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'cancel' }, prompt: 'Bring the signed area back to zero.' },
@@ -932,6 +939,8 @@
       {
         type: 'check', id: 'fastest',
         title: 'How fast does area grow?',
+        say: S`The lower graph keeps track of the area collected so far. Where does it climb fastest? Drag the end to that point.`,
+        sayWhy: S`It climbs fastest where the curve above is tallest. The growth rate of the area is the height of the curve.`,
         body: S`The lower graph is the area so far. Drag to where it grows fastest.`,
         figure: { widget: 'calculus.accumulator', params: { fn: 'wave', a: 0, x: 0.3 }, controls: ['x'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'fastest' }, prompt: 'Stop where the area climbs fastest.' },
@@ -940,16 +949,18 @@
       {
         type: 'derive', id: 'ftc1',
         title: 'Why the rate is the height',
+        say: S`The area grows as fast as the curve is high, and the film shows why. The steps then turn the same picture into a proof, for a function that is continuous.`,
         body: S`Let $A(x) = \int_a^x f(t)\,dt$ with $f$ continuous.`,
         steps: [
-          { tex: S`\frac{A(x+h) - A(x)}{h} = \frac1h\int_x^{x+h} f(t)\,dt`, why: 'Only the new sliver remains.' },
-          { ask: 'How tall is the sliver on average?', text: S`The average height of the sliver lies between $\min f$ and $\max f$ on $[x, x+h]$.`, why: 'A strip cannot average outside its own heights.' },
-          { tex: S`\lim_{h\to0}\frac{A(x+h) - A(x)}{h} = f(x)`, why: S`Continuity squeezes both bounds to $f(x)$.` }
+          { say: S`When x moves on by h, the area gains one thin sliver. The gain divided by h is the sliver's average height.`, tex: S`\frac{A(x+h) - A(x)}{h} = \frac1h\int_x^{x+h} f(t)\,dt`, why: 'Only the new sliver remains.' },
+          { say: S`An average can't leave the range of its values, so it lies between the lowest and the highest value of the function on the sliver.`, ask: 'How tall is the sliver on average?', text: S`The average height of the sliver lies between $\min f$ and $\max f$ on $[x, x+h]$.`, why: 'A strip cannot average outside its own heights.' },
+          { say: S`Let h shrink to zero. Continuity pulls both of those bounds to f of x, so the derivative of the area is the height.`, tex: S`\lim_{h\to0}\frac{A(x+h) - A(x)}{h} = f(x)`, why: S`Continuity squeezes both bounds to $f(x)$.` }
         ]
       },
       {
         type: 'define', id: 'ftc',
         title: 'Fundamental theorem',
+        say: S`This is the fundamental theorem of calculus, and it works in both directions. Differentiate the area function, and you are back at f. Take any antiderivative, capital F, and the integral from a to b is F at b minus F at a. Both need f to be continuous on the whole interval.`,
         term: 'Fundamental theorem of calculus',
         symbol: S`$\int_a^b f(x)\,dx = F(b) - F(a)$`,
         statement: S`Differentiating the area function returns $f$, and any antiderivative $F$ evaluates the integral.`,
@@ -958,6 +969,8 @@
       {
         type: 'check', id: 'slots',
         title: 'Evaluate at the ends',
+        say: S`Try it on two x, whose antiderivative is x squared. Which two numbers do you subtract to get the integral from one to three?`,
+        sayWhy: S`Nine minus one is eight. The region is a trapezoid, and its area confirms the answer.`,
         body: S`An antiderivative of $2x$ is $x^2$.`,
         question: S`Complete $\int_1^3 2x\,dx$.`,
         answer: {
@@ -976,6 +989,8 @@
       {
         type: 'counterexample', id: 'pole',
         title: 'A pole inside the interval',
+        say: S`This function is positive wherever it is defined, yet the formula gives an area of negative two. What went wrong?`,
+        sayWhy: S`The function has a pole at zero, inside the interval, so the theorem does not apply. Treat the two sides as improper integrals, and both diverge.`,
         claim: S`$\int_{-1}^{1} x^{-2}\,dx = \left[-x^{-1}\right]_{-1}^{1} = -2$.`,
         body: S`The integrand $x^{-2}$ is positive everywhere it is defined.`,
         question: 'What is wrong?',
@@ -983,7 +998,7 @@
           kind: 'choice',
           options: [
             { text: 'f is not defined or bounded at 0', correct: true, feedback: S`The interval contains a pole, so the theorem does not apply.` },
-            { text: 'The antiderivative is wrong', feedback: S`$-x^{-1}$ does differentiate to $x^{-2}$ on each side. The interval crosses $0$.` },
+            { text: 'The antiderivative is wrong', feedback: S`$-x^{-1}$ does differentiate to $x^{-2}$ on each side. The interval crosses $0$.`, say: S`The antiderivative works on each side of zero, but the interval crosses zero.` },
             { text: 'Negative areas are allowed', feedback: S`A positive function cannot have negative area. The computation is invalid.` }
           ]
         },
@@ -993,6 +1008,8 @@
       {
         type: 'check', id: 'substitute',
         title: 'Change the variable',
+        say: S`A change of variable can make an integral easier. Set u equal to x squared, then drag the blue point from two to four and watch the red strip.`,
+        sayWhy: S`Every strip changes its width, its height adjusts, and its area stays the same. That is what d u equals two x d x means.`,
         body: S`In $\int_0^2 \frac{2x}{1+x^2}\,dx$, set $u = x^2$. Drag the blue point on the axis from $2$ to $4$ and watch the red strip.`,
         figure: { widget: 'calculus.substitution', params: { fn: 'square', t: 0, rescale: true }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'changed' }, prompt: 'Change the variable completely.' },
@@ -1001,6 +1018,8 @@
       {
         type: 'check', id: 'log-area',
         title: 'Finish the integral',
+        say: S`In terms of u, the function is one over one plus u, and its antiderivative is the natural log of one plus u. Fill in the value, and remember that the ends have moved too.`,
+        sayWhy: S`In u, the integral runs from zero to four, so its value is the natural log of five, about one point six one.`,
         body: S`With $u = x^2$, the integrand becomes $\frac{1}{1+u}$. For $u > -1$ an antiderivative is $\ln(1+u)$.`,
         question: S`Complete the value of $\int_0^2 \frac{2x}{1+x^2}\,dx$.`,
         answer: {
@@ -1019,6 +1038,8 @@
       {
         type: 'check', id: 'tank',
         title: 'Water through a pipe',
+        say: S`Water flows into a tank at three t squared liters per minute, so the flow keeps growing. How many liters enter during the first four minutes?`,
+        sayWhy: S`Sixty-four liters. The integral adds up the flow, and liters per minute times minutes gives liters.`,
         body: S`Water enters a tank at $r(t) = 3t^2$ liters per minute, from $t = 0$ to $t = 4$.`,
         question: 'How many liters enter?',
         answer: {
@@ -1034,6 +1055,7 @@
       {
         type: 'limits', id: 'edges',
         title: 'Sanity checks',
+        say: S`An integral over no width is zero, and if you swap the two ends, its sign flips. Divide an integral by the width of its interval, and you get the average value, in the units of f. Some functions, such as e to the minus x squared, have an antiderivative that no elementary formula can express.`,
         tests: [
           { name: 'Zero width', result: S`$\int_a^a f = 0$.` },
           { name: 'Swapped limits', result: S`$\int_b^a f = -\int_a^b f$.` },
@@ -1044,6 +1066,7 @@
       {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
+        say: S`You can read an integral as the limit of signed strips, and you know why the area grows at a rate equal to the height. Before you use the formula, check that the function does not break inside the interval.`,
         points: [
           'Read an integral as a limit of signed strip areas.',
           'Explain why the area function has slope f, and apply the theorem.',

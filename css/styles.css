@@ -1081,6 +1081,9 @@
   margin: 12px auto;
 }
 
+/* The empty boxes around fractions, limits, and accents reach far beyond their ink. They must not catch a tap that is meant for a button next to the formula. */
+.katex .vlist-t { pointer-events: none; }
+
 .phase-content .katex svg,
 .callout .katex svg,
 .concept-text .katex svg {

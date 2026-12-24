@@ -293,6 +293,11 @@ LessonLibrary.register('geometry', 'triangles', {
 
 Every card has `type` and may have `id`, `title`, `body`, `figure`, and `more: { title, body }` (an optional expansion). A card that asks something may also have `question`, `answer`, `hint`, `reveal`, `difficulty` (`easy`, `medium`, `hard`), and `source`.
 
+Two more fields serve the ear and the eye:
+
+- **`say`** is what the narration says when the card opens, and **`sayWhy`** is what it says with the explanation. Both hold plain words, at most 75 and 50. A step of a `derive` card and an answer option may have `say` too. The rules are in [the tutor guide](tutor.md#writing-a-script). Without them, the narration reads the text of the card.
+- **`film: 'name'`** puts a short animation on a card that has no figure and no question. The name must be in `js/film_list.js`, which `tools/films.cjs` writes. [Lesson films](films.md) says when a card deserves one.
+
 | `type` | Purpose | Own fields |
 |---|---|---|
 | `discover` | Manipulate first, before any theorem | |

@@ -1105,6 +1105,8 @@
       {
         type: 'discover', id: 'glue-cells',
         title: 'Glue the cells',
+        say: S`Each square cell shows the work that a field does in one trip around its edge, which is called its circulation. Watch the arrows where two cells meet, and push the cells together.`,
+        sayWhy: S`Only the outer rim survives, and the total stays the same. Each shared edge is walked once in each direction, so those two contributions cancel.`,
         body: S`A field does work once around the edge of each cell. That work is the cell's <strong>circulation</strong>, the number inside it. Watch the arrows on the edges that meet.`,
         figure: { widget: 'multi.green-cells', params: { apart: 1 }, controls: ['apart'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'join' }, prompt: 'Push the cells together.' },
@@ -1113,12 +1115,15 @@
       {
         type: 'idea', id: 'green',
         title: 'Green',
-        body: S`<p>Shrink the cells. The circulation of one tiny cell is $(Q_x - P_y)\,dA$, the <strong>curl</strong> times its area. Adding all cells gives Green's theorem:</p><p>$$\oint_C P\,dx + Q\,dy = \iint_D (Q_x - P_y)\,dA$$</p><p>$C$ is the boundary of $D$, traveled with $D$ on your left. $P$ and $Q$ need continuous partial derivatives on all of $D$.</p>`,
+        say: S`Shrink the cells, and each one circulates by about its curl times its area. Adding them gives Green's theorem, in which the work around the boundary equals the curl added up over the region. Here P and Q are the field's components, and they need continuous partial derivatives on and around the region. Travel the boundary with that region on your left.`,
+        body: S`<p>Shrink the cells. The circulation of one tiny cell is $(Q_x - P_y)\,dA$, the <strong>curl</strong> times its area. Adding all cells gives Green's theorem:</p><p>$$\oint_C P\,dx + Q\,dy = \iint_D (Q_x - P_y)\,dA$$</p><p>$D$ is bounded, and its boundary $C$ is piecewise smooth and traveled with $D$ on your left. $P$ and $Q$ need continuous partial derivatives on an open set that contains $D$.</p>`,
         figure: { widget: 'multi.green-cells', params: { apart: 0 }, controls: ['field'], readout: true }
       },
       {
         type: 'check', id: 'green-square',
         title: 'Go around a square',
+        say: S`Put the theorem to use on the field with components x squared minus y, and x plus y squared. What is its circulation counterclockwise around a square of side three?`,
+        sayWhy: S`Eighteen. The curl is two everywhere, one minus negative one, so you only need twice the area of the square.`,
         question: S`Find $\oint (x^2 - y)\,dx + (x + y^2)\,dy$ counterclockwise around a square of side $3$.`,
         answer: {
           kind: 'number', accept: [18], tolerance: 0,
@@ -1134,6 +1139,8 @@
       {
         type: 'discover', id: 'membrane',
         title: 'Stretch a membrane',
+        say: S`Green's theorem works in a flat region. For a surface in space, picture a membrane stretched on a fixed circular rim, with arrows showing the field's curl. Stretch it until its area is more than twice that of the flat disk, and watch the flux of the curl.`,
+        sayWhy: S`The flux does not move, however far you stretch. It always equals the circulation around the rim, and the rim never changed.`,
         body: S`A membrane hangs on a fixed red rim, and the blue arrows are the field's curl. A flat disk on this rim would have area $6.16$. Pull the membrane far from flat.`,
         figure: { widget: 'lab.stokes', params: { field: 'mixed', h: 0.8 }, controls: ['h', 'ripple'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'double' }, prompt: 'Give the membrane more than twice the area of the flat disk.' },
@@ -1142,13 +1149,16 @@
       {
         type: 'define', id: 'stokes',
         title: 'Stokes',
+        say: S`By Stokes' theorem, the flux of the curl through a surface equals the circulation around its rim. The surface must be bounded, piecewise smooth, and two sided, and the field needs continuous partial derivatives on and around it. The direction around the rim follows your right hand. With the thumb along the normal, your fingers point the way.`,
         term: 'Stokes theorem',
         statement: S`$\displaystyle\oint_C \mathbf{F}\cdot d\mathbf{r} = \iint_S (\nabla\times\mathbf{F})\cdot\mathbf{n}\,dS$, where $C$ is the boundary of $S$ and $\nabla\times\mathbf{F}$ is the curl.`,
-        hypotheses: [S`$S$ is bounded, piecewise smooth, and two-sided.`, S`$C$ follows the right hand rule: thumb along $\mathbf{n}$, fingers along $C.$`, S`$\mathbf{F}$ has continuous partials on all of $S.$`]
+        hypotheses: [S`$S$ is bounded, piecewise smooth, and two-sided.`, S`$C$ follows the right hand rule: thumb along $\mathbf{n}$, fingers along $C.$`, S`$\mathbf{F}$ has continuous partials on an open set that contains $S.$`]
       },
       {
         type: 'check', id: 'closed-curl',
         title: 'No rim at all',
+        say: S`Try it on a whole sphere, with a smooth field. What is the total flux of the curl going out through it?`,
+        sayWhy: S`It is zero. A closed surface has no boundary, so the line integral in the theorem has nothing to add up.`,
         question: S`What is the flux of $\nabla\times\mathbf{F}$ out of a whole sphere, if $\mathbf{F}$ is smooth?`,
         answer: {
           kind: 'choice',
@@ -1164,6 +1174,8 @@
       {
         type: 'discover', id: 'box',
         title: 'Cancel a source',
+        say: S`In this picture, flow comes out of sources, marked plus, and vanishes into drains, marked minus. Move and resize the box until it holds a source and a drain and the total flux is zero.`,
+        sayWhy: S`The net outflow is what the sources inside make, minus what the drains inside swallow. A source outside adds nothing, since its flow enters the box and leaves it again.`,
         body: S`Flow comes out of the sources, marked $+$, and vanishes into the drain, marked $-$. The arrows on the box sides show what crosses them.`,
         figure: { widget: 'multi.flux-box', params: {}, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'cancel' }, prompt: 'Box a source and a drain so the flux is zero.' },
@@ -1172,6 +1184,8 @@
       {
         type: 'discover', id: 'gauss-surface',
         title: 'Step outside',
+        say: S`A charge sends field lines out in all directions, and a closed surface measures how many leave it, net of those coming in. Drag the charge until that flux is zero.`,
+        sayWhy: S`The flux is zero once the charge is outside, for the same reason as with the box. Only whether the charge is inside matters, whatever the shape of the surface.`,
         body: S`A charge sends lines out in all directions. A closed surface counts the net number that leave.`,
         figure: { widget: 'lab.gauss', params: { set: 'one', size: 1.4, bend: 0.3 }, controls: ['bend', 'size'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'outside' }, prompt: 'Move the charge until the flux is zero.' },
@@ -1180,13 +1194,16 @@
       {
         type: 'define', id: 'divergence',
         title: 'Divergence theorem',
+        say: S`This is the divergence theorem. The flux going out through the surface of a solid equals the divergence added up over its inside. For a field with components P, Q, and R, the divergence adds each component's derivative in its own direction. The solid must be bounded, with a piecewise smooth boundary. The normal points outward, and the field must be as smooth as Stokes asked, now on and around the solid.`,
         term: 'Divergence theorem',
         statement: S`$\displaystyle\iint_{\partial E} \mathbf{F}\cdot\mathbf{n}\,dS = \iiint_E \nabla\cdot\mathbf{F}\,dV$. The outward flux through the surface $\partial E$ equals the total source strength inside. For $\mathbf{F} = \langle P, Q, R\rangle$, the divergence is $\nabla\cdot\mathbf{F} = P_x + Q_y + R_z$.`,
-        hypotheses: [S`$E$ is a bounded solid with piecewise smooth boundary.`, S`$\mathbf{n}$ points outward.`, S`$\mathbf{F}$ has continuous partials on all of $E.$`]
+        hypotheses: [S`$E$ is a bounded solid with piecewise smooth boundary.`, S`$\mathbf{n}$ points outward.`, S`$\mathbf{F}$ has continuous partials on an open set that contains $E.$`]
       },
       {
         type: 'check', id: 'enclosed',
         title: 'Use the inside',
+        say: S`A closed surface holds a volume of five, and the field has components two x, y, and negative z. How much flux goes out?`,
+        sayWhy: S`Ten. The divergence is two plus one minus one, which is two everywhere, so you multiply it by the volume.`,
         body: S`A closed surface encloses a volume of $5$. The field is $\mathbf{F} = \langle 2x, y, -z\rangle$.`,
         question: 'What is the outward flux?',
         answer: {
@@ -1203,6 +1220,8 @@
       {
         type: 'check', id: 'match',
         title: 'One pattern',
+        say: S`Stokes turns work around a rim into the flux of something, and the divergence theorem, also named for Gauss, turns surface flux into a volume integral. Which quantity does each one integrate?`,
+        sayWhy: S`The curl goes with Stokes and the divergence with Gauss. In each theorem, a derivative added over a region equals the field added over its edge.`,
         question: 'Complete the two theorems.',
         answer: {
           kind: 'slots',
@@ -1221,6 +1240,8 @@
       {
         type: 'counterexample', id: 'singular',
         title: 'A hidden source',
+        say: S`You might expect a field with zero divergence to have no flux through any closed surface. Take the position vector r, divided by the cube of its length. Its divergence is zero away from the origin, and on the unit sphere it points outward with size one. What is its outward flux through that sphere?`,
+        sayWhy: S`The flux is four pi, the area of the sphere times one, so the claim is false. The theorem needs continuous partial derivatives on the whole solid, and this field blows up at the center. A source sits there, like the charge you moved earlier.`,
         claim: 'A field with zero divergence has zero flux through every closed surface.',
         body: S`$\mathbf{F} = \mathbf{r}/|\mathbf{r}|^3$ has zero divergence away from the origin. On the unit sphere it points outward with size $1$.`,
         question: 'What is its outward flux through the unit sphere?',
@@ -1236,6 +1257,7 @@
       {
         type: 'limits', id: 'checks',
         title: 'Check before using',
+        say: S`Reversing the rim or the normal flips the sign. Before you trade one side of a theorem for the other, look for points inside where the field is undefined, and then pick whichever side is easier. For a flat surface in the plane z equals zero with the upward normal, Stokes turns back into Green.`,
         tests: [
           { name: 'Orientation', result: 'Reverse the rim or the normal and the sign flips.' },
           { name: 'Smoothness', result: 'Look for points where the field is undefined inside.' },
@@ -1246,6 +1268,7 @@
       {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
+        say: S`You can explain Green's theorem by the inner edges canceling, and you can choose the easiest surface on a given rim for Stokes. You can also turn flux through a closed surface into a volume integral.`,
         points: [
           'Explain Green as inner edges canceling.',
           'Choose the easiest surface with the given rim for Stokes.',

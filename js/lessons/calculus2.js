@@ -775,6 +775,8 @@
       {
         type: 'discover', id: 'sweep',
         title: 'Slice a dome',
+        say: S`This dome comes from spinning the region under the curve y equals four minus x squared around the vertical axis. Drag one slice up through it, all the way to the top, and watch how its area changes.`,
+        sayWhy: S`Each slice is a thin disk, and its volume is its area times its thickness. Adding all of them gives the volume of the whole dome.`,
         body: S`Drag one slice up through the solid and watch its area. The solid comes from the region under $y = 4 - x^2$, spun around the vertical axis.`,
         figure: { widget: 'calculus.washer', params: { region: 'dome', method: 'washer', t: 0.2 }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'full' }, prompt: 'Carry the slice all the way to the top.' },
@@ -783,6 +785,8 @@
       {
         type: 'check', id: 'slice-area',
         title: 'Read one slice',
+        say: S`Stop the slice at a single height y. It is a disk, and its rim sits on the curve y equals four minus x squared. What is its area?`,
+        sayWhy: S`The area is pi times the quantity four minus y. The radius is x, and the curve already tells you that x squared is four minus y, so there is no root to take.`,
         body: S`A slice at height $y$ is a disk. Its rim lies on the curve $y = 4 - x^2$.`,
         question: S`What is the area of the slice at height $y$?`,
         answer: {
@@ -798,11 +802,14 @@
       {
         type: 'idea', id: 'recipe',
         title: 'Slice, then add',
+        say: S`Cutting something into pieces and adding them up works for many quantities. Give each piece a simple shape, and as the pieces get thinner, the sum turns into an integral. The hard part is choosing the piece.`,
         body: S`<p>One recipe serves many quantities. Cut the object into thin pieces, approximate each piece by a simple shape, and add.</p><p>As the pieces get thinner, the sum becomes an integral. The hard part is choosing the piece.</p>`
       },
       {
         type: 'predict', id: 'shells',
         title: 'Change the cut',
+        say: S`The same dome can also be cut into thin cylinders, nested one inside another around the axis. These are called shells. Will adding up shells give the same volume as adding up disks?`,
+        sayWhy: S`Yes, both come to eight pi. It is one solid, filled exactly once either way, and only the shape of the pieces differs.`,
         body: S`The same solid can be cut into thin cylinders around the axis, called shells.`,
         question: 'Will shells give the same volume as disks?',
         figure: { widget: 'calculus.washer', params: { region: 'dome', method: 'washer', t: 0.5 }, controls: [], readout: false },
@@ -820,6 +827,8 @@
       {
         type: 'discover', id: 'largest',
         title: 'The biggest shell',
+        say: S`Unrolled, one shell is a thin sheet, so its side area is its circumference times its height. Slide the shell in and out, and find the radius where that area is largest.`,
+        sayWhy: S`The largest area comes at a radius of two over the square root of three, about one point one five. Tall shells are narrow and wide shells are short, so the best one sits in between.`,
         body: S`Drag the shell in and out. At radius $x$ its side area is $2\pi x (4 - x^2)$: circumference times height.`,
         figure: { widget: 'calculus.washer', params: { region: 'dome', method: 'shell', t: 0.2 }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'largest-shell' }, prompt: 'Find the shell with the largest area.' },
@@ -828,6 +837,7 @@
       {
         type: 'define', id: 'volume',
         title: 'Volumes of revolution',
+        say: S`Spinning a region like this makes a solid of revolution, and the film takes its volume apart in two ways. Both formulas need a region where x is zero or more, so that the axis does not cut through it. The radii and the heights must be continuous.`,
         term: 'Solid of revolution',
         symbol: S`$V = \int \pi (R^2 - r^2)\,dy = \int 2\pi x\,h(x)\,dx$`,
         statement: S`These hold for a region with $x \ge 0$ that turns once around the vertical axis. Washers are cut across the axis, with outer radius $R$ and inner radius $r$. Shells wrap around it, with radius $x$ and height $h$.`,
@@ -836,6 +846,8 @@
       {
         type: 'discover', id: 'hole',
         title: 'Drill a hole',
+        say: S`This half ball can have a hole drilled through it. Raise the hole radius, and see what happens to each disk.`,
+        sayWhy: S`Each disk becomes a washer, a big disk with a small one removed, so you square each radius first and then subtract. Squaring the difference of the radii gives something else.`,
         body: S`Drill a hole through this half ball and see what each slice becomes.`,
         figure: { widget: 'lab.revolution', params: { shape: 'dome', method: 'washers', turn: 360, hole: 0, n: 6 }, controls: ['hole'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'washers' }, prompt: 'Make the disks into washers.' },
@@ -844,6 +856,8 @@
       {
         type: 'check', id: 'ring-volume',
         title: 'Spin a gap',
+        say: S`The region between the line two x and the parabola x squared, for x from zero to two, spins around the y axis. The picture shows one shell of this solid, both standing and unrolled. What is the volume?`,
+        sayWhy: S`The volume is eight pi over three, about eight point three seven eight. Each shell has height two x minus x squared, and you integrate that height times the circumference.`,
         body: S`The region between $y = x^2$ and $y = 2x$, for $0 \le x \le 2$, spins around the $y$-axis.`,
         figure: { widget: 'calculus.washer', params: { region: 'ring', method: 'shell', t: 0.5, amounts: false }, controls: [], readout: false, locked: true, caption: S`The solid, with one thin shell at $x = 1$. The same shell is unrolled beside it.` },
         question: S`Find the volume. Give 3 decimals or a multiple of $\pi$.`,
@@ -863,6 +877,8 @@
       {
         type: 'discover', id: 'chords',
         title: 'Straighten a curve',
+        say: S`Slicing also measures length. Straight chords follow a quarter circle here, and the two bars show the chain and the curve, each pulled straight. Add chords until the lengths differ by less than zero point zero one.`,
+        sayWhy: S`Six chords are enough. Pythagoras gives the length of each straight chord, and the length of the curve is the limit of these sums.`,
         body: S`Add chords and compare the bars. One is the chain of chords pulled straight. The other is the quarter circle itself, of length $\pi$.`,
         figure: { widget: 'calculus.arc-length', params: { curve: 'quarter', mode: 'chords', n: 2 }, controls: ['n'] },
         answer: { kind: 'manipulate', goal: { named: 'settle' }, prompt: 'Bring the chain within 0.01 of the length of the curve.' },
@@ -871,6 +887,8 @@
       {
         type: 'check', id: 'length',
         title: 'Length of a curve',
+        say: S`To get an integral, look at one tiny piece of a curve. It is the long side of a right triangle, with a run of d x and a rise equal to the slope times d x. For the length of y equals x squared, from zero to one, the square root holds one plus something. What is that something?`,
+        sayWhy: S`The missing term is four x squared, because the slope of x squared is two x, and it is the slope that gets squared. The length comes to about one point four seven nine, a little more than the straight chord.`,
         body: S`A tiny piece of a curve is the hypotenuse of a triangle with legs $dx$ and $dy = f'(x)\,dx$.`,
         question: S`Fill in the length of $y = x^2$ from $0$ to $1$.`,
         answer: {
@@ -889,6 +907,8 @@
       {
         type: 'counterexample', id: 'staircase',
         title: 'The staircase',
+        say: S`If curves get close to a line, it seems that their lengths should get close to its length too. Test that with a staircase that hugs the diagonal of a square with side two. Refine it to thirty two steps or more, and watch the two bars.`,
+        sayWhy: S`The claim fails, because the staircase is always four long while the diagonal is about two point eight three. The steps come close in position, but their directions stay wrong. Lengths do converge when the slopes converge too, which is why the formula uses the derivative.`,
         claim: 'If curves get close to a line, their lengths get close to the line length.',
         body: S`This staircase hugs the diagonal of a square with side $2$. Make its steps finer and compare the bars.`,
         figure: { widget: 'calculus.arc-length', params: { curve: 'line', mode: 'stairs', n: 2 }, controls: ['n'], readout: false },
@@ -899,6 +919,8 @@
       {
         type: 'check', id: 'average',
         title: 'An average temperature',
+        say: S`An integral also gives an average, once you divide it by the length of the interval. The temperature here is fifteen degrees plus eight times a sine, which rises to a peak and falls back during the twelve hours after six in the morning. Roughly what is its average over that time?`,
+        sayWhy: S`About twenty point one degrees. One arch of sine averages two over pi, so you add eight times that to fifteen. The arch is fuller than a triangle, which would have averaged only nineteen.`,
         body: S`The temperature, $t$ hours after $6$ a.m., is $15 + 8\sin(\pi t/12)$ degrees. The average is the integral divided by the length of the interval.`,
         question: 'Estimate the average over the first 12 hours.',
         answer: { kind: 'estimate', min: 10, max: 25, step: 0.1, value: 20.1, tolerance: 0.5, unit: '°C', verify: () => 15 + 16 / Math.PI },
@@ -908,6 +930,7 @@
       {
         type: 'limits', id: 'edges',
         title: 'Check the pieces',
+        say: S`A product of only two lengths cannot be a volume. A cylinder of radius capital R and height H should come out as pi R squared H. With no hole, a washer turns back into a disk.`,
         tests: [
           { name: 'Units', result: S`Area times thickness is a volume. Length times length is not.` },
           { name: 'A cylinder', result: S`Constant radius $R$ and height $H$ give $\pi R^2 H$, as it should.` },
@@ -917,6 +940,7 @@
       {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
+        say: S`You can pick washers or shells by the way your slice runs. You can also get arc length from the slope, and an average from an integral.`,
         points: [
           'Choose washers or shells by the direction of the slice.',
           'Find arc length from the slope, and an average from an integral.',

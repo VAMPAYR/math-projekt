@@ -6,7 +6,8 @@ const vm = require('node:vm');
 const { root, read, loadWidgets, fullState, goalMet, goalReached } = require('./registry.cjs');
 const { loadCurriculum, katexRenderer, checkText, checkNotation } = require('./check_content.cjs');
 
-const SKIP = new Set(['kind', 'type', 'id', 'widget', 'params', 'controls', 'readout', 'set', 'state', 'named', 'accept', 'unit', 'placeholder', 'difficulty', 'source', 'html', 'verify']);
+const films = (() => { const context = { window: {} }; vm.runInNewContext(read('js/film_list.js'), context); return context.window.LessonFilms; })();
+const SKIP = new Set(['film', 'kind', 'type', 'id', 'widget', 'params', 'controls', 'readout', 'set', 'state', 'named', 'accept', 'unit', 'placeholder', 'difficulty', 'source', 'html', 'verify']);
 const plain = text => String(text || '').replace(/<[^<>]+>/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 
 function loadLessons(moduleIds) {
@@ -42,12 +43,52 @@ function walk(value, where, visit) {
   }
 }
 
+// The spoken script of a lesson: `say` and `sayWhy` on cards, `say` on steps. The rules are explained in docs/tutor.md, "Writing a script".
+const MATH_WORD = /^(?:[a-z]|\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|plus|minus|times|over|equals?|squared|cubed|sub|prime|negative|quantity|of|the|to|power|root|square|d|sine|cosine|pi|theta|e)$/;
+function checkScript(cards) {
+  const lines = cards.flatMap((card, i) => [
+    { where: `cards[${i}].say`, card, text: card.say, opens: true },
+    ...(card.steps || []).map((step, k) => ({ where: `cards[${i}].steps[${k}].say`, card, text: step.say, step: true })),
+    ...(card.reveal || (card.type === 'counterexample' && card.claim && !card.answer) ? [{ where: `cards[${i}].sayWhy`, card, text: card.sayWhy }] : [])
+  ]);
+  const errors = [];
+  if (!lines.some(line => line.text)) return errors;
+  lines.filter(line => !line.text).forEach(line => errors.push(`${line.where}: the lesson has a script, but this part has none`));
+  const said = lines.filter(line => line.text);
+  const sentences = text => text.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g).map(part => part.trim()).filter(Boolean);
+  const bare = text => plain(text).replace(/[^\p{L}\d' ]/gu, '').replace(/\s+/g, ' ').trim();
+  const seen = new Map();
+  const phrases = new Map();
+  for (const { where, card, text, opens } of said) {
+    const own = sentences(text);
+    const counts = own.map(part => part.split(/\s+/).length);
+    own.forEach((part, k) => {
+      if (counts[k] > 28) errors.push(`${where}: a sentence of ${counts[k]} words; split it`);
+      if (seen.has(bare(part))) errors.push(`${where}: repeats the sentence "${part}" of ${seen.get(bare(part))}`);
+      seen.set(bare(part), where);
+      let run = 0;
+      bare(part).split(' ').forEach(word => { run = MATH_WORD.test(word) ? run + 1 : 0; if (run === 13) errors.push(`${where}: reads a long formula aloud in "${part}"; name it by its meaning`); });
+    });
+    if (counts.length > 2 && counts.reduce((sum, count) => sum + count, 0) / counts.length < 6) errors.push(`${where}: many clipped sentences; connect them`);
+    if (opens && card.title && bare(own[0]) === bare(card.title)) errors.push(`${where}: starts with the title, which is a label for the eye`);
+    if (opens && /\?\s*$/.test(plain(card.question)) && !text.includes('?')) errors.push(`${where}: the card asks a question, but the script does not`);
+    const list = bare(text).split(' ');
+    new Set(list.map((_, k) => list.slice(k, k + 5)).filter(five => five.length === 5 && five.some(word => word.length > 4)).map(five => five.join(' '))).forEach(five => phrases.set(five, [...(phrases.get(five) || []), where]));
+  }
+  [...phrases].filter(([, places]) => places.length > 2).slice(0, 3).forEach(([five, places]) => errors.push(`${places[2]}: "${five}" is said for the third time in this lesson`));
+  const first = new Map();
+  said.filter(line => line.opens).forEach(({ where, text }) => { const word = bare(text).split(' ')[0]; first.set(word, [...(first.get(word) || []), where]); });
+  [...first].forEach(([word, places]) => { if (places.length > (/^(?:so|now|okay|let's|here|well|and)$/.test(word) ? 1 : 3)) errors.push(`${places[places.length - 1]}: ${places.length} cards of this lesson start with "${word}"`); });
+  return errors;
+}
+
 function checkLesson(spec, context) {
   const { topic, library, widgets, katex } = context;
   const errors = [...library.validate(spec, widgets)];
   walk(spec.cards, 'cards', (text, where) => { checkText(text, where, katex, errors); if (!/\.(?:tiles|solution|also)\[/.test(where)) checkNotation(text, where, errors); });
   walk(spec.objective, 'objective', (text, where) => checkText(text, where, katex, errors));
   const cards = (spec.cards || []).filter(Boolean);
+  errors.push(...checkScript(cards));
   const kinds = new Set(cards.map(card => card.answer && card.answer.kind).filter(Boolean));
   if (kinds.size < 4) errors.push(`uses ${kinds.size} answer kinds; use at least 4`);
   if (![...kinds].some(kind => ['slots', 'order', 'estimate'].includes(kind))) errors.push('needs a slots, order, or estimate answer');
@@ -59,6 +100,7 @@ function checkLesson(spec, context) {
   const practice = new Set([...(topic.freeResponse || []), ...(topic.multipleChoice || [])].map(item => plain(item.question)).filter(Boolean));
   cards.forEach((card, i) => {
     const at = `card ${i + 1} (${card.type})`;
+    if (card.film && !Object.prototype.hasOwnProperty.call(films, card.film)) errors.push(`${at}: no film "${card.film}" in js/film_list.js`);
     if (card.question && practice.has(plain(card.question))) errors.push(`${at}: repeats a practice question`);
     if (!card.answer || card.answer.kind !== 'manipulate') {
       if (card.answer && card.answer.kind === 'number' && typeof card.answer.verify !== 'function') errors.push(`${at}: a number answer needs verify: () => computation`);
@@ -115,4 +157,4 @@ if (require.main === module) {
   process.exitCode = report.length ? 1 : 0;
 }
 
-module.exports = { run, checkLesson, loadLessons };
+module.exports = { run, checkLesson, checkScript, loadLessons };

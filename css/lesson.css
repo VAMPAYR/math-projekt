@@ -55,6 +55,35 @@
 .lr-voice-note { flex: 1 0 100%; color: var(--ink-2); font-size: var(--text-sm); text-align: right; }
 .lr .is-read { border-radius: var(--r-sm); background: var(--hue-soft); box-shadow: 0 0 0 var(--s2) var(--hue-soft); }
 
+/* ---------- Film ---------- */
+/* Every part has its place before the film starts, so nothing moves when it does. */
+.film { display: grid; gap: var(--s2); }
+/* The picture leaves room for the sentence and the buttons on a low screen. */
+.film-screen { position: relative; justify-self: center; width: 100%; max-width: max(13.5rem, (100dvh - 23rem) * 4 / 3); overflow: hidden; border-radius: var(--r-lg); background: var(--fig-bg); box-shadow: 0 0 0 var(--line-w) var(--line); cursor: pointer; }
+.film-screen video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.film-start { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: var(--s3); }
+.film:not([data-state='new']) .film-start, .film-choice { display: none; }
+.film-wait { position: absolute; right: var(--s3); bottom: var(--s3); padding: var(--s1) var(--s3); border-radius: var(--r-pill); background: var(--surface-sunk); color: var(--ink-2); font-size: var(--text-sm); visibility: hidden; }
+.film[data-wait] .film-wait { visibility: visible; animation: lr-wait 1ms linear 500ms both; }
+.film-track { display: flex; gap: var(--s1); }
+.film-track i { flex: 1 1 0; height: 6px; overflow: hidden; border-radius: var(--r-pill); background: var(--line); }
+.film-track b { display: block; height: 100%; border-radius: inherit; background: var(--hue); transform: scaleX(0); transform-origin: left; }
+/* All sentences share one cell, so the longest one sets the height. */
+.film-lines { display: grid; }
+.film-line { grid-area: 1 / 1; color: var(--ink); font-size: var(--text-md); line-height: 1.4; opacity: 0; visibility: hidden; }
+.film-line.is-now { opacity: 1; visibility: visible; transition: opacity var(--t-mid) var(--ease-out); }
+.film-bar { display: flex; align-items: center; margin-inline: calc(-1 * var(--s3)); }
+.film-bar [aria-disabled='true'] { background: none; color: var(--line-strong); cursor: default; }
+.film-read { margin: 0 0 0 auto; padding: 0 var(--s3); font-size: var(--text-sm); }
+.film-note { color: var(--ink-2); font-size: var(--text-sm); }
+.film-note:empty { position: absolute; }
+.film .film-text { display: grid; gap: var(--s2); padding-left: var(--s5); color: var(--ink); font-size: var(--text-md); line-height: 1.45; }
+/* Without motion, reading is a choice of the same size as watching. */
+@media (prefers-reduced-motion: reduce) {
+  .film-choice { display: inline-flex; }
+  .film[data-state='new'] .film-read { visibility: hidden; }
+}
+
 /* ---------- Stage ---------- */
 .lr-scroll { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: var(--s3) var(--lr-pad) 0; scroll-padding: var(--s4); }
 .lr-wrap { position: relative; display: grid; justify-items: center; width: 100%; margin: auto; }
@@ -366,6 +395,8 @@
   .lr-stage[data-layout='split'] .lr-figure { order: 1; width: 100%; margin: var(--s4) 0 0 !important; }
   .lr-stage[data-layout='split'] :is(.lr-more, .lr-question, .lr-answer, .lr-hint) { order: 2; }
   .lr-stage[data-answer='manipulate'] .lr-answer { order: 0; }
+  /* A film introduces the text below it. */
+  .lr-stage[data-film] .lr-content { order: 2; }
 }
 @media (min-width: 1024px) {
   .lr-stage[data-layout='split'] { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: var(--s6); align-items: center; max-width: var(--page-width); padding: var(--s5) var(--s6) var(--s5) var(--s5); }
@@ -387,6 +418,7 @@
   .lr-wrap { margin: 0 auto; }
   .lr-stage { padding: var(--s4); border-radius: var(--r-lg); }
   .lr-figure { margin-bottom: var(--s4) !important; }
+  .film-screen { max-width: max(13.5rem, (100dvh - 22rem) * 4 / 3); }
   .lr-title { font-size: var(--text-xl); }
   .lr-title[data-long='true'], .lr-body, .lr-statement, .lr-ask, .lr-step-text, .lr-question, .lr-points, .lr-goal, .lr-claim { font-size: 1.125rem; }
   .lr-define { padding: var(--s4); }
