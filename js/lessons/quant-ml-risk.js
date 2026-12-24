@@ -168,6 +168,21 @@
         reveal: S`The growth per year is $\tfrac12\ln 0.9 < 0$. Storing part of the seed changes the factors, just as staking a fraction does.`
       },
       {
+        type: 'check', id: 'sharpe-error',
+        title: 'How sure is the ratio?',
+        body: S`Three years of independent returns give a yearly Sharpe ratio of $0.9$. The standard error of such an estimate is about $1/\sqrt{\text{years}}$.`,
+        question: 'How many standard errors is the estimate above zero? Round to two decimals.',
+        answer: {
+          kind: 'number', accept: [1.56], tolerance: 0.006, verify: () => { const mean = 0.9 * 3, sd = Math.hypot(1, 1, 1); return mean / sd; },
+          feedback: {
+            2.7: S`That multiplies by $3$. The error falls with the square root of the years.`,
+            0.52: S`That multiplies the estimate by the error. Divide instead.`,
+            0.9: S`That is the estimate. Divide it by its standard error, $1/\sqrt3$.`
+          }
+        },
+        reveal: S`$0.9\sqrt3 \approx 1.56$. That is less than the usual limit of $1.96$, so three good years can still be luck.`
+      },
+      {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
@@ -320,6 +335,21 @@
         reveal: S`A difference is a hedge. It removes the common factor and keeps, even adds up, the parts each side has alone.`
       },
       {
+        type: 'check', id: 'who-carries',
+        title: 'Equal money, unequal risk',
+        body: S`You hold USD $100$ in a calm fund with volatility $5$% and USD $100$ in a wild fund with volatility $15$%. Their returns are uncorrelated.`,
+        question: 'What percent of the total variance comes from the wild fund?',
+        answer: {
+          kind: 'number', accept: [90], tolerance: 0.5, verify: () => { const total = (a, b) => (a * 5) ** 2 + (b * 15) ** 2; return 100 * (1 - total(1, 0) / total(1, 1)); },
+          feedback: {
+            50: 'That is the share of the money. Compare variances.',
+            75: S`That compares $15$ with $5 + 15$. Variances add, and volatilities do not.`,
+            10: 'That is the share of the calm fund.'
+          }
+        },
+        reveal: S`$\frac{225}{25 + 225} = 90$%. A list of amounts can look balanced while one position decides nearly everything.`
+      },
+      {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
@@ -466,6 +496,21 @@
           }
         },
         reveal: S`$v = \sqrt{2000/0.5} \approx 63$. A cost that rises with speed plus one that falls with it has its minimum where they match, here about USD $32$ each.`
+      },
+      {
+        type: 'check', id: 'free-dealer',
+        title: 'A dealer without a spread',
+        body: 'A dealer has no costs and buys and sells at the mid price. Some customers know where the price will go next. The others trade for reasons of their own.',
+        question: 'What happens to the dealer over many trades?',
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'Breaks even, because purchases and sales balance', feedback: 'The numbers may balance. The informed customers still pick the side that wins.' },
+            { text: 'Gains, because low prices attract more customers', feedback: 'At the mid price each uninformed trade brings nothing, so more of them bring nothing.' },
+            { text: 'Loses to the informed customers', correct: true, feedback: 'They trade only when the price is about to move against the dealer.' }
+          ]
+        },
+        reveal: S`The dealer needs a spread to survive. If a share $\mu$ of the customers is informed about moves of size $J$, a half-spread of $\mu J$ covers these losses.`
       },
       {
         type: 'recap', id: 'keep',
@@ -632,6 +677,23 @@
         reveal: S`Count every variant you score this way. Trying many and keeping the best brings the search problem back.`
       },
       {
+        type: 'check', id: 'frost-alarm',
+        title: 'When should an alarm act?',
+        body: S`Covering the plants for a night costs USD $20$. A frost on uncovered plants costs USD $100$, and covering prevents that loss. A model gives the chance $p$ of frost.`,
+        question: S`Above which $p$ does covering cost less on average?`,
+        answer: {
+          kind: 'number', accept: [0.2], tolerance: 0.001, verify: () => { let p = 0; while (p * 100 < 20 - 1e-9) p += 0.0005; return p; },
+          feedback: {
+            0.5: 'That asks which outcome is more likely. The two mistakes have different costs.',
+            0.8: S`That is the limit for staying uncovered, measured by the chance of no frost.`,
+            0.17: S`That is $20/120$. The $20$ is paid whether frost comes or not, so it is not part of the loss avoided.`,
+            0.167: S`That is $20/120$. The $20$ is paid whether frost comes or not, so it is not part of the loss avoided.`,
+            '1/6': S`That is $20/120$. The $20$ is paid whether frost comes or not, so it is not part of the loss avoided.`
+          }
+        },
+        reveal: S`Cover when $100p > 20$, so when $p > 0.2$. A trading signal works the same way: the gain, the loss, and the cost set the limit, and accuracy alone does not.`
+      },
+      {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
@@ -791,6 +853,21 @@
           }
         },
         reveal: S`$(0.04 \times 50 + 0.01 \times 10)/0.05 = 42$.`
+      },
+      {
+        type: 'check', id: 'bakery-scale',
+        title: 'Which fault shows first?',
+        body: S`Loaves weigh $500$ g on average, with a standard deviation of $10$ g. In bakery A the mean drops by $1$ g. In bakery B the standard deviation doubles to $20$ g. You weigh every loaf.`,
+        question: 'Where do you notice the change after fewer loaves?',
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'In bakery A', feedback: S`A shift of $1$ g is a tenth of the usual scatter. Hundreds of loaves are needed to see it.` },
+            { text: 'In bakery B', correct: true, feedback: S`Loaves that are $30$ g off were very rare before. Now they appear every few loaves.` },
+            { text: 'After about the same number in both', feedback: 'Compare each change with the usual scatter, and ask how often a loaf now looks strange.' }
+          ]
+        },
+        reveal: S`The evidence reaches odds of $20$ to $1$ after about $4$ loaves in B and about $600$ in A, on average, if you know which change to look for. Markets are similar: a jump in volatility shows within days, and a lost edge can hide for years.`
       },
       {
         type: 'recap', id: 'keep',

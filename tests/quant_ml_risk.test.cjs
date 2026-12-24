@@ -465,3 +465,31 @@ test('zero control chars, zero lost TeX escapes, zero local paths, and zero forb
   };
   walk(mod30, 'quant-ml-risk');
 });
+
+/* The tests above read the base file alone. This one reads the course as the site loads it. */
+test('the deepened topics add practice, explanations, and checks to every topic', () => {
+  const { loadCurriculum } = require('../tools/check_content.cjs');
+  const course = loadCurriculum().MATH_MODULES.find(m => m.id === 'quant-ml-risk');
+  const { mod30: base } = loadEnv();
+  assert.deepEqual(Array.from(course.topics, t => t.id), M30_TOPIC_IDS);
+
+  const counts = { exercises: 6, freeResponse: 12, strategySelect: 2, flashCards: 6, multiPart: 1, prereqRecap: 3, formalDefinitions: 5, examples: 3, verificationHabits: 4, counterexamples: 2 };
+  course.topics.forEach((topic, i) => {
+    const loc = `quant-ml-risk:${topic.id}`;
+    for (const [field, count] of Object.entries(counts)) assert.equal(topic[field].length, count, `${loc}.${field} count`);
+
+    // Saved review schedules store positions, so the first items must stay where they were.
+    for (const field of ['exercises', 'freeResponse', 'flashCards']) {
+      base.topics[i][field].forEach((item, k) => assert.equal(topic[field][k].question || topic[field][k].front, item.question || item.front, `${loc}.${field}[${k}] moved`));
+    }
+    assert.ok(topic.concept.html.length > base.topics[i].concept.html.length + 2000, `${loc} has new explanation sections`);
+    assert.ok(topic.examples[2].steps.some(s => s.predict), `${loc}.examples[2] must ask for a prediction`);
+    assert.ok(topic.multiPart[0].parts.length >= 4, `${loc}.multiPart[0].parts`);
+
+    for (const item of [...topic.freeResponse.slice(2), ...topic.multiPart[0].parts]) {
+      assert.equal(typeof item.verify, 'function', `${loc} numeric answer without verify`);
+      const value = item.verify();
+      assert.ok(Math.abs(value - item.accept[0]) <= item.tolerance + 1e-9, `${loc}: verify gives ${value}, the answer is ${item.accept[0]}`);
+    }
+  });
+});

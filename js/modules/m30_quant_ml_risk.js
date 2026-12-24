@@ -142,7 +142,7 @@
             },
             {
               title: 'Compute the exact variance multiplier',
-              content: S`Evaluating $M_{12} = 1 + 2\sum_{k=1}^{11}(1 - k/12)(0.5)^k$ yields $M_{12} \approx 2.667$. Thus 12-month variance is $2.667$ times larger than the i.i.d. assumption.`
+              content: S`Evaluating $M_{12} = 1 + 2\sum_{k=1}^{11}(1 - k/12)(0.5)^k$ yields $M_{12} \approx 2.667$. So the 12-month variance is $2.667$ times larger than the i.i.d. assumption.`
             },
             {
               title: 'Compare exact and asymptotic adjusted Sharpe',
@@ -1177,7 +1177,7 @@
 <p>$$\mathrm{VaR}_\alpha(L) = \inf\{x \in \mathbb{R} : P(L \le x) \ge \alpha\}.$$ </p>
 <p>VaR reveals nothing about losses strictly larger than the threshold and fails <em>subadditivity</em> ($\rho(L_A + L_B) \le \rho(L_A) + \rho(L_B)$) for skewed or discrete distributions. By contrast, <strong>Expected Shortfall</strong> (Conditional Value-at-Risk, $\mathrm{CVaR}_\alpha$) averages all losses in the upper $(1 - \alpha)$ tail:</p>
 <p>$$\mathrm{CVaR}_\alpha(L) = \frac{1}{1 - \alpha}\int_\alpha^1 \mathrm{VaR}_u(L)\,du.$$ </p>
-<p>For continuous distributions, this equals $\mathbb{E}[L \mid L \ge \mathrm{VaR}_\alpha(L)]$; for discrete distributions, it weights the boundary atom accurately so the tail mass equals exactly $1 - \alpha$. Moreover, $\mathrm{CVaR}_\alpha$ is a <em>coherent</em> risk measure: it satisfies monotonicity, translation invariance, positive homogeneity, and subadditivity. Diversification can therefore never increase measured portfolio tail risk.</p>
+<p>For continuous distributions, this equals $\mathbb{E}[L \mid L \ge \mathrm{VaR}_\alpha(L)]$; for discrete distributions, it weights the boundary atom accurately so the tail mass equals exactly $1 - \alpha$. $\mathrm{CVaR}_\alpha$ is also a <em>coherent</em> risk measure: it satisfies monotonicity, translation invariance, positive homogeneity, and subadditivity. Diversification can therefore never increase measured portfolio tail risk.</p>
 <p>Expected returns carry far more estimation noise than variances. Under a conjugate Normal-Normal model with prior $\mu \sim \mathcal{N}(\mu_0, \tau_0^2)$ and observed sample mean $\bar{r} \mid \mu \sim \mathcal{N}(\mu, \sigma^2/n)$, Bayes' rule produces the <strong>shrinkage posterior mean</strong>:</p>
 <p>$$\hat{\mu}_{\text{post}} = w\,\bar{r} + (1 - w)\,\mu_0, \qquad w = \frac{\tau_0^2}{\tau_0^2 + \sigma^2/n}.$$ </p>
 <p>When sample noise $\sigma^2/n$ is large compared to prior variance $\tau_0^2$, the data weight $w$ approaches $0$ and the estimate shrinks heavily toward the skeptical prior $\mu_0$ (often $0$ for excess alpha).</p>

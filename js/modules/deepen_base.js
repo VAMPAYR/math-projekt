@@ -7,7 +7,7 @@
   if (!window.MATH_MODULES) return;
 
   const LISTS = ['exercises', 'freeResponse', 'multiPart', 'strategySelect', 'fadedExamples', 'multiSelect',
-    'quantComparison', 'flashCards', 'verificationHabits', 'counterexamples'];
+    'quantComparison', 'flashCards', 'verificationHabits', 'counterexamples', 'prereqRecap', 'formalDefinitions', 'examples'];
   const applied = new Set();
   const taught = new Set();
 
