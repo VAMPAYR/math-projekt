@@ -44,9 +44,9 @@ const MathEngine = (() => {
     {
       id: 'calculus-prob',
       hue: 'persimmon',
-      title: 'Calculus, Linear Algebra & Probability',
-      description: 'Limits, derivatives, integrals, series, vectors, matrices, and inference.',
-      moduleIds: ['calculus-1', 'calculus1', 'calculus-2', 'calculus2', 'calculus-3', 'calculus3', 'linear-algebra', 'probability-statistics']
+      title: 'Calculus, Linear Algebra & Statistics',
+      description: 'Limits, derivatives, integrals, series, vectors, matrices, probability, and statistical models.',
+      moduleIds: ['calculus-1', 'calculus1', 'calculus-2', 'calculus2', 'calculus-3', 'calculus3', 'linear-algebra', 'probability-statistics', 'statistics-2']
     },
     {
       id: 'physics',

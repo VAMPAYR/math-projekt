@@ -656,6 +656,23 @@ const IsoArt = (() => {
       }));
     } },
 
+    /* Measurements above and below a fitted plane. The marigold one shows its distance from the fit. */
+    'statistics-2': { hue: 'persimmon', alt: 'Data points above and below a tilted plane, with one distance marked', draw(s) {
+      const f = x => 2.3 - 0.5 * x;
+      const e = 1.75;
+      s.base();
+      s.grid(-2.4, 2.4, -2.4, 2.4, 0.8);
+      s.shadow([[-2.5, -e], [2.5, -e], [2.5, e], [-2.5, e]], 0.45);
+      const point = (x, y, d) => {
+        s.line([[x, y, f(x)], [x, y, f(x) + d]], { w: 1.8, layer: 1 });
+        s.sphere(x, y, f(x) + d, 0.27, { layer: 1 });
+      };
+      s.ribbon(f, [-2.5, 2.5], -e, e, { n: 1, th: 0.2 });
+      [[-1.9, 0.9, 0.7], [-0.7, -0.6, 0.6], [1.6, -1.1, 0.75], [1.9, 0.9, 0.55]].forEach(p => point(...p));
+      [[-1.3, -1.35], [0.4, -1.15], [1.45, -1.05]].forEach(([x, d]) => { s.line([[x, e, f(x) - 0.2], [x, e, f(x) + d]], { w: 1.8, layer: 1 }); s.sphere(x, e, f(x) + d, 0.27, { layer: 1 }); });
+      s.idea(g => { g.tube([[0.35, 0.25, f(0.35)], [0.35, 0.25, f(0.35) + 1.7]], { w: 0.14, straight: true }); g.sphere(0.35, 0.25, f(0.35) + 1.95, 0.36, { layer: 1 }); }, { layer: 2 });
+    } },
+
 
     /* Three pure waves in front; their sum behind them starts to look square. */
     'landau-math': { hue: 'iris', alt: 'Pure waves adding up to a nearly square wave', draw(s) {

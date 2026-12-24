@@ -1180,6 +1180,7 @@
     'probability-statistics',
     'quant-ml-risk',
     'quant-stochastic',
+    'statistics-2',
     'trigonometry'
   ];
 

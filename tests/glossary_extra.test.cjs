@@ -10,7 +10,7 @@ const MODULES = [
   'foundations', 'mathematical-meaning', 'beginning-algebra', 'geometry',
   'intermediate-algebra', 'algebra-advanced', 'precalculus', 'trigonometry',
   'calculus-1', 'calculus1', 'calculus-2', 'calculus2', 'calculus-3', 'calculus3',
-  'probability-statistics', 'landau-math', 'landau-math-methods'
+  'probability-statistics', 'statistics-2', 'landau-math', 'landau-math-methods'
 ];
 
 // Loads the base glossary and then the extras. `offered` records what the extras asked to add.

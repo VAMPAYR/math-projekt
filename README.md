@@ -12,7 +12,7 @@ Each topic opens as a short card lesson: act on a figure, make a prediction, bui
 
 ## What is here
 
-- **30 courses with 211 topics**, from number systems to linear algebra, vector calculus, probability, quantitative finance, and the mathematics and physics of the Landau theoretical minimum.
+- **31 courses with 218 topics**, from number systems to linear algebra, vector calculus, probability, statistics, quantitative finance, and the mathematics and physics of the Landau theoretical minimum.
 - **Card lessons** with nine card types and seven kinds of answer, among them dragging a figure to a goal, filling slots in a formula, ordering a proof, and estimating.
 - **297 interactive figures**, 40 of them 3D labs. Each one also works with the keyboard, describes its state in words, and states what to look for. The 3D labs have a 2D version for browsers without WebGL.
 - **About 5,000 practice items** with hints and worked explanations, and more than 1,000 flash cards. Wrong options in newer items explain the slip behind them.
@@ -34,10 +34,10 @@ Every topic has a card lesson, practice, and a reference page. The card lessons 
 | Subject | Courses | Topics | Authored lessons | Compiled lessons |
 |---|---|---|---|---|
 | Core mathematics | 8 | 60 | 60 | 0 |
-| Calculus, linear algebra, and probability | 8 | 55 | 55 | 0 |
+| Calculus, linear algebra, and statistics | 9 | 62 | 62 | 0 |
 | Theoretical physics | 12 | 85 | 85 | 0 |
 | Quantitative finance | 2 | 11 | 11 | 0 |
-| **Total** | **30** | **211** | **211** | **0** |
+| **Total** | **31** | **218** | **218** | **0** |
 
 The last line of `node tools/check_lessons.cjs` prints the present number of authored lessons.
 
