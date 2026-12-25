@@ -5,6 +5,10 @@
   const numbers = window.MathNumbers = window.MathNumbers || {};
   const whole = Number.isInteger;
 
+  /* A negative number in brackets, as in 4 + (-3). */
+  const inBrackets = n => (n < 0 ? `(${n})` : String(n));
+  const divisorCount = n => { let k = 0; for (let d = 1; d <= n; d++) if (n % d === 0) k++; return k; };
+
   numbers['beginning-algebra::linear-equations-one-var'] = [
     {
       question: 'A taxi charges @f dollars plus @r dollars per kilometer. If the total is @t dollars, how many kilometers were traveled?',
@@ -417,17 +421,16 @@
       slips: [[v => v.b / v.a, 'The $x$ is already divided by $@a$. Undo that with a multiplication.']]
     },
     {
-      question: 'Solve: $|@ax - @b| = @c$. Solutions:',
-      first: { a: 2, p: 5, q: 2 },
-      draw: r => ({ a: r.int(2, 5), p: r.int(3, 10), q: r.int(1, 8) }),
-      work: v => ({ b: v.a * (v.p - v.q) / 2, c: v.a * (v.p + v.q) / 2 }),
-      when: v => v.p > v.q && whole(v.b),
-      accept: v => [`${v.p}, -${v.q}`, `-${v.q}, ${v.p}`, `${v.p},-${v.q}`],
-      explanation: S`$@ax - @b = @c \Rightarrow x = @p$. $@ax - @b = -@c \Rightarrow x = -@q$.`,
-      check: v => Math.abs(v.a * v.p - v.b) === v.c && Math.abs(v.a * -v.q - v.b) === v.c,
+      question: 'A taxi ride costs @a dollars at the start and @b dollars for each km. Write the price of a ride of $x$ km as an expression.',
+      first: { a: 4, b: 3 },
+      draw: r => ({ a: r.int(3, 9), b: r.int(2, 7) }),
+      when: v => v.a !== v.b,
+      accept: v => [`${v.b}x+${v.a}`],
+      explanation: S`The $x$ km cost $@b \cdot x$ dollars. Add the @a dollars at the start: $@bx + @a$.`,
+      check: v => v.a > 0 && v.b > 0,
       slips: [
-        [v => `${v.p}`, 'That is one case. The inside of the bars can also equal $-@c$.'],
-        [v => `${v.p}, ${v.q}`, 'Check the sign of the second solution by putting it back into $@ax - @b$.']
+        [v => `${v.a}x+${v.b}`, S`You swapped the two prices. The @a dollars are paid only once.`],
+        [v => `${v.a + v.b}x`, S`Only the price per km is multiplied by $x$. The start costs the same for every ride.`]
       ]
     },
     {
@@ -442,14 +445,17 @@
       ]
     },
     {
-      question: S`Solve: $\frac{x+@p}{@a} = \frac{x-@q}{@b}$. $x =$?`,
-      first: { b: 2, p: 1, q: 2 },
-      draw: r => ({ b: r.int(2, 5), p: r.int(1, 7), q: r.int(1, 7) }),
-      work: v => ({ a: v.b + 1, s: v.b * v.p, t: (v.b + 1) * v.q, x: v.b * v.p + (v.b + 1) * v.q }),
-      explanation: '$@b(x+@p) = @a(x-@q)$. $@bx+@s = @ax-@t$. $x = @x$.',
+      question: S`Simplify: $@ax - (@bx - @c)$`,
+      first: { a: 7, b: 2, c: 5 },
+      draw: r => ({ a: r.int(4, 12), b: r.int(2, 9), c: r.int(1, 12) }),
+      work: v => ({ d: v.a - v.b }),
+      when: v => v.d >= 2,
+      accept: v => [`${v.d}x+${v.c}`],
+      explanation: S`Without the bracket the signs change: $@ax - @bx + @c$. Then $@ax - @bx = @dx$, so the result is $@dx + @c$.`,
+      check: v => [2, 5].every(x => v.a * x - (v.b * x - v.c) === v.d * x + v.c),
       slips: [
-        [v => v.p + v.q, 'Each denominator multiplies the whole other numerator, both terms in it.'],
-        [v => -(v.a * v.p + v.b * v.q), 'Cross multiply: each numerator takes the denominator from the other side.']
+        [v => `${v.d}x-${v.c}`, 'The minus sign in front of the bracket also changes the sign of the number.'],
+        [v => `${v.a + v.b}x+${v.c}`, 'The minus sign in front of the bracket belongs to the first term as well.']
       ]
     },
     {
@@ -461,37 +467,38 @@
       slips: [[v => v.a + v.b, 'You added $@a$. To undo “plus $@a$”, subtract $@a$ from both sides.']]
     },
     {
-      question: 'Solve the system: $x + y = @s$, $x - y = @d$:',
-      first: { p: 7, q: 3 },
-      draw: r => ({ p: r.int(4, 15), q: r.int(1, 12) }),
-      work: v => ({ s: v.p + v.q, d: v.p - v.q, t: 2 * v.p }),
-      when: v => v.p > v.q,
-      accept: v => [`x=${v.p}, y=${v.q}`, `(${v.p},${v.q})`, `${v.p},${v.q}`],
-      explanation: 'Add: $2x = @t, x = @p$. Then $y = @q$.',
-      check: v => v.p + v.q === v.s && v.p - v.q === v.d,
-      slips: [[v => `${v.q},${v.p}`, 'The two values are in the wrong order. Check $x - y = @d$ with your pair.']]
-    },
-    {
-      question: 'Solve: $@ax + @b = x + @c$. $x =$?',
-      first: { a: 2, b: 3, x: 4 },
-      draw: r => ({ a: r.int(2, 6), b: r.int(1, 12), x: r.int(2, 9) }),
-      work: (v, w) => ({ c: (v.a - 1) * v.x + v.b, k: w.lead(v.a - 1), s: (v.a - 1) * v.x, t: v.a === 2 ? '' : ` Divide: $x = ${v.x}$.` }),
-      explanation: '$@ax - x = @c - @b$, so $@kx = @s$.@t',
+      question: S`What is the value of $(@ax)^2 - @ax^2$ at $x = @v$?`,
+      first: { a: 3, v: 4 },
+      draw: r => ({ a: r.int(2, 6), v: r.int(2, 9) }),
+      work: v => ({ p: v.a * v.v, q: (v.a * v.v) ** 2, s: v.v * v.v, t: v.a * v.v * v.v, x: (v.a * v.v) ** 2 - v.a * v.v * v.v }),
+      explanation: S`In $(@ax)^2$ the whole product is squared: $@p^2 = @q$. In $@ax^2$ only $x$ is squared: $@a \cdot @s = @t$. The difference is $@q - @t = @x$.`,
       slips: [
-        [v => (v.c + v.b) / (v.a - 1), 'The $@b$ changed sides but kept its sign. Subtract $@b$ from both sides.'],
-        [v => (v.c - v.b) / (v.a + 1), 'You added the $x$ terms. Subtract $x$ from both sides.']
+        [v => 0, 'The two terms are different. The bracket in the first one puts the factor under the square as well.'],
+        [v => v.q - v.p, 'In the second term, square $x$ before you multiply.']
       ]
     },
     {
-      question: 'Solve: $@ax + @b = @c$. $x =$?',
-      first: { a: 0.5, b: 1.5, x: 4 },
-      draw: r => ({ a: r.pick([0.2, 0.5, 0.4, 0.25, 1.5, 2.5]), b: r.pick([0.5, 1.5, 2.5, 3.5, 1.2]), x: r.int(2, 20) }),
-      work: (v, w) => ({ d: w.round(v.a * v.x, 4), c: w.round(v.a * v.x + v.b, 4) }),
-      when: v => whole(2 * v.d),
-      explanation: '$@ax = @d$. $x = @x$.',
+      question: S`$@ax + @by = @s$. What is $@cx + @dy$?`,
+      first: { a: 2, b: 3, k: 4, s: 7 },
+      draw: r => ({ a: r.int(2, 7), b: r.int(2, 7), k: r.int(2, 6), s: r.int(5, 30) }),
+      work: v => ({ c: v.k * v.a, d: v.k * v.b, x: v.k * v.s }),
+      when: v => v.a !== v.b,
+      explanation: S`Both coefficients are @k times as large: $@cx + @dy = @k(@ax + @by)$. So the value is $@k \cdot @s = @x$.`,
       slips: [
-        [v => (v.c + v.b) / v.a, 'Undo “plus $@b$” by subtracting $@b$ from both sides.'],
-        [v => v.d * v.a, 'You multiplied by $@a$. The $x$ has the factor $@a$, so divide by it.']
+        [v => v.s + v.k, S`Both terms are multiplied by @k, so the value is multiplied by @k as well.`],
+        [v => v.s, 'The coefficients have changed, so the value changes as well.']
+      ]
+    },
+    {
+      question: S`Evaluate $@a - @b(x - @c)^2$ at $x = @v$.`,
+      first: { a: 50, b: 2, c: 3, d: 4 },
+      draw: r => ({ a: r.int(20, 99), b: r.int(2, 5), c: r.int(1, 9), d: r.sign() * r.int(2, 5) }),
+      work: v => ({ v: v.c + v.d, e: v.d < 0 ? `(${v.d})` : String(v.d), q: v.d * v.d, p: v.b * v.d * v.d, x: v.a - v.b * v.d * v.d }),
+      when: v => v.v > 0 && v.x !== 0,
+      explanation: S`The bracket is $@v - @c = @d$, and its square is $@q$. Then $@b \cdot @q = @p$ and $@a - @p = @x$.`,
+      slips: [
+        [v => (v.a - v.b) * v.q, 'The multiplication comes before the subtraction.'],
+        [v => v.a - (v.b * v.d) ** 2, S`Only the bracket is squared. The factor @b stands outside.`]
       ]
     },
     {
@@ -505,17 +512,14 @@
       slips: [[v => `${v.a}x+${v.b}`, 'The $@a$ multiplies every term in the bracket, so the $@b$ gets multiplied too.']]
     },
     {
-      question: S`Solve: $|@ax - @b| \leq @c$. Solution:`,
-      first: { a: 3, b: 1, c: 5 },
-      draw: r => ({ a: r.int(2, 5), b: r.int(1, 6), c: r.int(3, 12) }),
-      work: (v, w) => ({ p: v.c - v.b, q: v.c + v.b, l: w.slash(v.b - v.c, v.a), h: w.slash(v.b + v.c, v.a) }),
-      when: v => v.p > 0,
-      accept: v => [`${v.l} <= x <= ${v.h}`, `[${v.l}, ${v.h}]`],
-      explanation: S`$-@c \leq @ax - @b \leq @c$. $-@p \leq @ax \leq @q$. $@l \leq x \leq @h$.`,
-      check: v => Math.abs(v.a * ((v.b - v.c) / v.a) - v.b) === v.c && Math.abs(v.a * ((v.b + v.c) / v.a) - v.b) === v.c,
+      question: 'Matches form a row of @n @w. Each side is one match, and neighbors share one match. How many matches does the row need?',
+      first: { k: 4, n: 12 },
+      draw: r => ({ k: r.int(3, 6), n: r.int(5, 40) }),
+      work: v => ({ w: { 3: 'triangles', 4: 'squares', 5: 'pentagons', 6: 'hexagons' }[v.k], m: v.k - 1, p: (v.k - 1) * v.n, x: (v.k - 1) * v.n + 1 }),
+      explanation: S`The first shape needs @k matches, and every further one adds @m. With $n$ shapes that is $@m \cdot n + 1$, so the row needs $@m \cdot @n + 1 = @x$ matches.`,
       slips: [
-        [v => `x <= ${v.h}`, 'That is one side only. The expression in the bars must also be at least $-@c$.'],
-        [(v, w) => `${w.slash(-v.c, v.a)} <= x <= ${w.slash(v.c, v.a)}`, 'You divided before you moved the $@b$. Add $@b$ to all three parts first.']
+        [v => v.k * v.n, 'Neighbors share a match. You counted the shared matches twice.'],
+        [v => v.p, S`That is correct for all shapes except the first one, which needs one match more.`]
       ]
     },
     {
@@ -542,15 +546,15 @@
       ]
     },
     {
-      question: 'Solve: $@a(@bx - @c) + @d = @e(x + @f) + x$. $x =$?',
-      first: { a: 2, b: 3, c: 1, e: 3, f: 2, x: 2 },
-      draw: r => ({ a: r.int(2, 4), b: r.int(2, 5), c: r.int(1, 4), e: r.int(2, 5), f: r.int(1, 5), x: r.int(2, 8) }),
-      work: (v, w) => { const k = v.a * v.b - v.e - 1; const d = v.e * v.f + v.a * v.c - k * v.x; return { k, d, p: v.a * v.b, q: v.a * v.c, m: v.e * v.f, t: v.e + 1, u: k * v.x, s: w.plus(d - v.a * v.c), n: d - v.a * v.c }; },
-      when: v => v.k >= 2 && v.d >= 1 && v.d <= 20 && v.n !== 0,
-      explanation: '$@px - @q + @d = @ex + @m + x$. $@px @s = @tx + @m$. $@kx = @u$. $x = @x$.',
+      question: S`$@a(x + @b) - @ax$ has the same value for every $x$. Which value?`,
+      first: { a: 4, b: 7 },
+      draw: r => ({ a: r.int(2, 12), b: r.int(2, 15) }),
+      work: v => ({ x: v.a * v.b }),
+      when: v => v.a !== v.b,
+      explanation: S`$@a(x + @b) = @ax + @a \cdot @b$. The terms $@ax$ and $-@ax$ cancel, and $@a \cdot @b = @x$ is left.`,
       slips: [
-        [v => (v.m + v.c - v.d) / v.k, 'The $@a$ multiplies both terms in its bracket, the $@c$ too.'],
-        [v => (v.m - v.n) / (v.p - v.e), 'There is a separate $x$ at the end of the right side. Combine it with $@ex$.']
+        [v => v.b, S`The factor @a multiplies both terms in the bracket.`],
+        [v => v.a + v.b, S`The factor multiplies the number in the bracket. You added them.`]
       ]
     },
     {
@@ -565,15 +569,15 @@
       ]
     },
     {
-      question: S`Solve: $\frac{@a}{x+@p} = \frac{@b}{x+@q}$. $x =$?`,
-      first: { a: 2, p: 1, q: 2 },
-      draw: r => ({ a: r.int(2, 5), p: r.int(1, 5), q: r.int(2, 12) }),
-      work: v => ({ b: v.a + 1, m: v.a * v.q, n: (v.a + 1) * v.p, x: v.a * v.q - (v.a + 1) * v.p }),
-      when: v => v.x >= 1 && v.x <= 20 && v.p !== v.q,
-      explanation: 'Cross multiply: $@a(x+@q) = @b(x+@p)$. $@ax+@m = @bx+@n$. $x = @x$.',
+      question: S`$@ax + kx - @bx = @cx$ for every $x$. What is $k$?`,
+      first: { a: 5, b: 3, x: 6 },
+      draw: r => ({ a: r.int(2, 12), b: r.int(2, 12), x: r.int(2, 12) }),
+      work: v => ({ c: v.a + v.x - v.b }),
+      when: v => v.c >= 2 && v.a !== v.b,
+      explanation: S`Compare the coefficients: $@a + k - @b = @c$. So $k = @c - @a + @b = @x$.`,
       slips: [
-        [v => v.a * v.p - v.b * v.q, 'Cross multiply: each numerator multiplies the denominator from the other side.'],
-        [v => -v.x, 'Check the sign in the last step. Keep the $x$ term on the side where it stays positive.']
+        [v => v.c - v.a - v.b, S`The term $@bx$ is subtracted on the left side. Add @b to undo this.`],
+        [v => v.c, 'That is the sum of all three coefficients. The other two are known.']
       ]
     },
     {
@@ -585,14 +589,17 @@
       slips: [[v => v.a - v.b, 'The two minus signs together make an addition.']]
     },
     {
-      question: S`Mixture problem: @aL of @p% solution + @bL of @q% solution. Final concentration:`,
-      first: { a: 5, p: 20, b: 3, q: 50 },
-      draw: r => ({ a: r.int(2, 9), p: 10 * r.int(1, 4), b: r.int(2, 9), q: 10 * r.int(3, 8) }),
-      work: (v, w) => { const n = v.a + v.b; const x = (v.a * v.p + v.b * v.q) / n; return { n, d: v.p / 100, e: v.q / 100, m: w.round((v.a * v.p + v.b * v.q) / 100, 4), f: w.round(x / 100, 4), x: w.round(x, 4), y: x }; },
-      when: v => v.a !== v.b && v.q > v.p && Math.abs(v.y * 100 - Math.round(v.y * 100)) < 1e-9,
-      accept: v => [`${v.x}%`, `${v.x}`],
-      explanation: S`$(@a \times @d + @b \times @e)/@n = @m/@n = @f = @x\%$.`,
-      slips: [[v => `${(v.p + v.q) / 2}`, 'The two amounts differ, so the plain average does not work. Count the liters of pure substance.']]
+      question: 'A rectangle is $x$ cm wide, and it is @a cm longer than wide. Write its perimeter as an expression without brackets.',
+      first: { a: 6 },
+      draw: r => ({ a: r.int(2, 25) }),
+      work: v => ({ b: 2 * v.a }),
+      accept: v => [`4x+${v.b}`],
+      explanation: S`The sides are $x$ and $x + @a$, and each occurs twice: $2x + 2(x + @a) = 4x + @b$.`,
+      check: v => [2, 5].every(x => 2 * x + 2 * (x + v.a) === 4 * x + v.b),
+      slips: [
+        [v => `2x+${v.a}`, 'That is one width and one length. The perimeter contains each side twice.'],
+        [v => `x^2+${v.a}x`, 'That is the area. The perimeter adds the four sides.']
+      ]
     },
     {
       question: 'Solve: $@ax = @b$. $x =$?',
@@ -603,14 +610,18 @@
       slips: [[v => v.b - v.a, '$@ax$ means $@a$ times $x$. Undo it with a division.']]
     },
     {
-      question: 'Arithmetic sequence: $a_1 = @a, d = @d$. $a_{@n} =$?',
-      first: { a: 3, d: 5, n: 10 },
-      draw: r => ({ a: r.int(1, 12), d: r.int(2, 9), n: r.int(8, 20) }),
-      work: v => ({ p: (v.n - 1) * v.d, x: v.a + (v.n - 1) * v.d }),
-      explanation: '$a_n = a_1 + (n-1)d = @a + @p = @x$.',
+      question: S`The numbers $@a, @b, @c, @e, \ldots$ grow by the same step each time. Write an expression for the number at position $n$.`,
+      first: { d: 3, s: 2 },
+      draw: r => ({ d: r.int(2, 9), s: r.sign() * r.int(1, 8) }),
+      work: (v, w) => ({ a: v.d + v.s, b: 2 * v.d + v.s, c: 3 * v.d + v.s, e: 4 * v.d + v.s, t: w.plus(v.s) }),
+      when: v => v.a >= 1,
+      accept: v => [`${v.d}n${v.s < 0 ? '-' : '+'}${Math.abs(v.s)}`, `${v.a}+${v.d}(n-1)`],
+      hint: S`<p>By how much do the numbers grow? Then test your expression with n = 1.</p>`,
+      explanation: S`The step is @d, so the expression starts with $@dn$. At $n = 1$ the value must be @a, and $@d @t = @a$. The expression is $@dn @t$.`,
+      check: v => v.d * 4 + v.s === v.e,
       slips: [
-        [v => v.a + v.n * v.d, 'You added $d$ once too often. From the first term to term $@n$ there is one step fewer than $@n$.'],
-        [v => v.p, 'That is the total of the steps. Add the first term.']
+        [v => `${v.d}n+${v.a}`, 'Test it with $n = 1$. The first number must come out.'],
+        [v => `n+${v.d}`, 'Each number grows by the step again. The step is multiplied by $n$.']
       ]
     },
     {
@@ -625,6 +636,17 @@
       ]
     },
     {
+      question: S`Evaluate $x^2 - @axy$ at $x = -@b$ and $y = @c$.`,
+      first: { a: 2, b: 3, c: 4 },
+      draw: r => ({ a: r.int(2, 6), b: r.int(2, 9), c: r.int(2, 7) }),
+      work: v => ({ q: v.b * v.b, p: v.a * v.b * v.c, x: v.b * v.b + v.a * v.b * v.c }),
+      explanation: S`$(-@b)^2 = @q$, and $@a \cdot (-@b) \cdot @c = -@p$. Subtracting a negative number means adding: $@q + @p = @x$.`,
+      slips: [
+        [v => v.q - v.p, S`The product $@axy$ is negative here, and subtracting a negative number means adding.`],
+        [v => v.p - v.q, 'The square of a negative number is positive.']
+      ]
+    },
+    {
       question: 'Average of @a, @b, @c:',
       first: { a: 10, b: 20, x: 20 },
       draw: r => ({ a: r.int(4, 20), b: r.int(12, 35), x: r.int(12, 40) }),
@@ -634,6 +656,18 @@
       slips: [
         [v => 3 * v.x, 'That is the sum. Divide by the number of values.'],
         [v => 3 * v.x / 2, 'Count the values again before you divide.']
+      ]
+    },
+    {
+      question: S`The formula $F = \frac{9}{5}C + 32$ changes degrees Celsius into degrees Fahrenheit. What is $F$ for $C = @c$?`,
+      first: { k: 4 },
+      draw: r => ({ k: r.int(-7, 20) }),
+      work: v => ({ c: 5 * v.k, d: inBrackets(5 * v.k), p: 9 * v.k, x: 9 * v.k + 32 }),
+      when: v => v.k !== 0 && v.k !== 1,
+      explanation: S`$\frac{9}{5} \cdot @d = @p$, and $@p + 32 = @x$.`,
+      slips: [
+        [(v, w) => w.round(9 * (v.c + 32) / 5, 2), 'Multiply before you add 32.'],
+        [v => v.p, 'Add 32 as the last step.']
       ]
     },
     {
@@ -660,15 +694,29 @@
       ]
     },
     {
-      question: 'Geometric mean of @a and @b:',
-      first: { k: 1, m: 2, n: 3 },
-      draw: r => ({ k: r.int(1, 4), m: r.int(1, 5), n: r.int(2, 6) }),
-      work: v => ({ a: v.k * v.m * v.m, b: v.k * v.n * v.n, p: v.k * v.m * v.m * v.k * v.n * v.n, x: v.k * v.m * v.n }),
-      when: v => v.m < v.n && v.a > 1,
-      explanation: S`$\sqrt{@a \times @b} = \sqrt{@p} = @x$.`,
+      question: S`Evaluate $|x - @a| - |x + @b|$ at $x = -@v$.`,
+      first: { a: 4, b: 9, v: 6 },
+      draw: r => ({ a: r.int(2, 12), b: r.int(2, 20), v: r.int(2, 15) }),
+      work: v => ({ i: -v.v - v.a, j: v.b - v.v, m: v.v + v.a, n: Math.abs(v.b - v.v), x: v.v + v.a - Math.abs(v.b - v.v) }),
+      when: v => v.j !== 0 && v.x !== 0,
+      explanation: S`Between the bars are $-@v - @a = @i$ and $-@v + @b = @j$. Their absolute values are @m and @n, and $@m - @n = @x$.`,
       slips: [
-        [v => (v.a + v.b) / 2, 'That is the ordinary average. The geometric mean multiplies the two numbers and takes a square root.'],
-        [v => v.p, 'That is the product. Take its square root.']
+        [v => v.i - v.j, 'An absolute value is never negative. Work out both of them before you subtract.'],
+        [v => v.m + v.n, 'The second absolute value is subtracted.']
+      ]
+    },
+    {
+      question: S`Simplify: $@ax + @by - @cx + @dy$`,
+      first: { a: 7, b: 2, c: 4, d: 5 },
+      draw: r => ({ a: r.int(5, 15), b: r.int(2, 9), c: r.int(2, 9), d: r.int(2, 9) }),
+      work: v => ({ i: v.a - v.c, j: v.b + v.d }),
+      when: v => v.i >= 2,
+      accept: v => [`${v.i}x+${v.j}y`],
+      explanation: S`The terms with $x$ give $@ax - @cx = @ix$, and the terms with $y$ give $@by + @dy = @jy$. The result is $@ix + @jy$.`,
+      check: v => [[2, 3], [5, 1]].every(([x, y]) => v.a * x + v.b * y - v.c * x + v.d * y === v.i * x + v.j * y),
+      slips: [
+        [v => `${v.i + v.j}xy`, 'Terms with different letters stay apart.'],
+        [v => `${v.a + v.c}x+${v.j}y`, S`The term $@cx$ is subtracted.`]
       ]
     },
     {
@@ -930,164 +978,290 @@
       ]
     },
     {
-      question: '$(@ax + @b) + (@cx - @d) =$?',
-      first: { a: 2, b: 3, c: 4, d: 1 },
-      draw: r => ({ a: r.int(2, 9), b: r.int(1, 9), c: r.int(2, 9), d: r.int(1, 9) }),
-      work: v => ({ p: v.a + v.c, q: v.b - v.d }),
-      when: v => v.q !== 0,
-      accept: v => [`${v.p}x${typed(v.q)}`, `${v.p}x ${v.q < 0 ? '-' : '+'} ${Math.abs(v.q)}`],
-      explanation: '$@ax + @cx = @px$, $@b + (-@d) = @q$.',
-      check: v => [2, 5].every(x => (v.a * x + v.b) + (v.c * x - v.d) === v.p * x + v.q),
+      question: S`$-@a + @b =$?`,
+      first: { a: 9, b: 4 },
+      draw: r => ({ a: r.int(2, 30), b: r.int(2, 30) }),
+      work: v => ({ x: v.b - v.a, m: Math.max(v.a, v.b), n: Math.min(v.a, v.b), y: Math.abs(v.b - v.a), s: v.b > v.a ? 'positive' : 'negative' }),
+      when: v => v.a !== v.b,
+      explanation: S`The signs differ, so subtract the sizes: $@m - @n = @y$. The larger size decides the sign, and here it is @s. So $-@a + @b = @x$.`,
       slips: [
-        [v => `${v.p}x+${v.b + v.d}`, 'The second bracket subtracts $@d$. Keep that minus sign when you combine the constants.'],
-        [v => `${v.p + v.q}x`, 'A term with $x$ and a plain number are unlike terms. Keep them apart.']
+        [v => -v.a - v.b, 'You moved to the left. Adding a positive number moves to the right.'],
+        [v => -v.x, 'The size is right. The number with the larger size decides the sign.']
       ]
     },
     {
-      question: '$(x + @a)(x - @b) =$?',
-      first: { a: 2, b: 3 },
-      draw: r => ({ a: r.int(2, 9), b: r.int(2, 9) }),
-      work: v => ({ m: term(v.a - v.b), k: v.a - v.b, p: v.a * v.b }),
-      when: v => v.k !== 0,
-      accept: v => { const mid = `${v.k < 0 ? '-' : '+'}${Math.abs(v.k) === 1 ? '' : Math.abs(v.k)}x`; return [`x^2${mid}-${v.p}`, `x^2 ${v.m} - ${v.p}`]; },
-      explanation: 'FOIL: $x^2 - @bx + @ax - @p = x^2 @m - @p$.',
-      check: v => [2, 5].every(x => (x + v.a) * (x - v.b) === x * x + v.k * x - v.p),
+      question: S`$-@a - (-@b) =$?`,
+      first: { a: 6, b: 11 },
+      draw: r => ({ a: r.int(2, 30), b: r.int(2, 30) }),
+      work: v => ({ x: v.b - v.a }),
+      when: v => v.a !== v.b,
+      explanation: S`Subtracting $-@b$ means adding @b: $-@a + @b = @x$.`,
       slips: [
-        [v => `x^2-${v.p}`, 'The outer and inner products are missing. Multiply each term of one bracket by each term of the other.'],
-        [v => `x^2${term(-v.k).replace(/ /g, '')}-${v.p}`, 'Check the signs of the two middle products before you combine them.']
+        [v => -v.a - v.b, 'The two minus signs in a row make a plus.'],
+        [v => v.a + v.b, 'Only the second number changes its sign. The first one stays negative.']
       ]
     },
     {
-      question: 'Degree of $@cx^@my^@n$:',
-      first: { c: 5, m: 2, n: 3 },
-      draw: r => ({ c: r.int(2, 9), m: r.int(2, 8), n: r.int(2, 8) }),
-      work: v => ({ x: v.m + v.n }),
-      explanation: 'Sum of exponents: $@m + @n = @x$.',
+      question: 'At noon it is @a degrees. By midnight the temperature falls by @b degrees. What is the temperature at midnight?',
+      first: { a: 6, b: 15 },
+      draw: r => ({ a: r.int(2, 15), b: r.int(5, 30) }),
+      work: v => ({ x: v.a - v.b, d: v.b - v.a }),
+      when: v => v.d >= 2 && v.d <= 25,
+      hint: S`<p>Go down to 0 first, and then further.</p>`,
+      explanation: S`It falls by @a degrees down to 0, and by another @d degrees below 0: $@a - @b = @x$.`,
       slips: [
-        [v => v.m * v.n, 'The degree of a term adds the exponents of its variables.'],
-        [v => Math.max(v.m, v.n), 'Both variables count toward the degree of the term.']
+        [v => v.d, 'The temperature falls below 0, so the number is negative.'],
+        [v => v.a + v.b, 'The temperature falls. Subtract.']
       ]
     },
     {
-      question: '$(@ax + @b)^2 =$?',
-      first: { a: 3, b: 2 },
-      draw: r => ({ a: r.int(2, 6), b: r.int(1, 9) }),
-      work: v => ({ p: v.a * v.a, q: 2 * v.a * v.b, s: v.b * v.b }),
-      accept: v => [`${v.p}x^2+${v.q}x+${v.s}`, `${v.p}x^2 + ${v.q}x + ${v.s}`],
-      explanation: '$(a+b)^2 = a^2 + 2ab + b^2 = @px^2 + @qx + @s$.',
-      check: v => [2, 5].every(x => (v.a * x + v.b) ** 2 === v.p * x * x + v.q * x + v.s),
+      question: S`What do you get when you add all integers from $-@n$ to $@m$?`,
+      first: { n: 10, d: 3 },
+      draw: r => ({ n: r.int(4, 40), d: r.int(2, 4) }),
+      work: v => { const rest = Array.from({ length: v.d }, (_, i) => v.n + 1 + i); return { m: v.n + v.d, s: rest.join(' + '), x: rest.reduce((a, b) => a + b, 0) }; },
+      explanation: S`The numbers from $-@n$ to $@n$ cancel in pairs. What remains is $@s = @x$.`,
       slips: [
-        [v => `${v.p}x^2+${v.s}`, 'The square of a sum has a middle term, twice the product of the two parts.'],
-        [v => `${v.p}x^2+${v.q / 2}x+${v.s}`, 'The product of the two parts appears twice in the expansion.']
+        [v => v.m * (v.m + 1) / 2, 'You added only the positive numbers. The negative ones cancel most of them.'],
+        [v => v.m, 'After the pairs cancel, more than one number is left.']
       ]
     },
     {
-      question: S`$x^@m \cdot x^@n =$?`,
-      first: { m: 2, n: 3 },
-      draw: r => ({ m: r.int(2, 9), n: r.int(2, 9) }),
-      work: v => ({ s: v.m + v.n }),
-      when: v => !(v.m === 2 && v.n === 2),
-      accept: v => power('x', v.s),
-      explanation: 'Product of powers: $x^{@m+@n} = x^{@s}$.',
-      check: v => 2 ** v.m * 2 ** v.n === 2 ** v.s,
-      slips: [[v => `x^${v.m * v.n}`, 'You multiplied the exponents. With one base, a product adds them.']]
-    },
-    {
-      question: S`$(x - @a)^3$ expanded: $x^3 - @px^2 + @qx -$ ?`,
-      first: { a: 3 },
-      draw: r => ({ a: r.int(2, 9) }),
-      work: v => ({ p: 3 * v.a, q: 3 * v.a * v.a, x: v.a ** 3 }),
-      explanation: S`$(a-b)^3 = a^3 - 3a^2 b + 3ab^2 - b^3$. Last term: $@a^3 = @x$.`,
+      question: S`Which integer belongs in the gap? $@a + \square = @c$`,
+      first: { a: -5, x: -8 },
+      draw: r => ({ a: r.sign() * r.int(2, 20), x: r.sign() * r.int(2, 20) }),
+      work: v => ({ c: v.a + v.x, b: inBrackets(v.a), y: inBrackets(v.x) }),
+      when: v => v.c !== 0 && Math.abs(v.a) !== Math.abs(v.x),
+      explanation: S`The gap is the difference $@c - @b = @x$. Test it: $@a + @y = @c$.`,
       slips: [
-        [v => v.p, 'The last term is the cube of the second number in the bracket.'],
-        [v => v.a ** 2, 'The bracket appears three times, so the last term has three factors.']
+        [v => v.c + v.a, 'You added the first number to the result. Subtract it.'],
+        [v => -v.x, 'The size is right. Test the sign in the equation.']
       ]
     },
     {
-      question: '$(@ax)^@n =$?',
-      first: { a: 2, n: 3 },
-      draw: r => ({ a: r.int(2, 6), n: r.int(2, 4) }),
-      work: v => ({ p: v.a ** v.n }),
-      accept: v => [`${v.p}x^${v.n}`, `${v.p}x${v.n}`],
-      explanation: S`$@a^@n \cdot x^@n = @px^@n$.`,
-      check: v => (v.a * 5) ** v.n === v.p * 5 ** v.n,
+      question: S`Which number is larger, $-@a$ or $-@b$?`,
+      first: { a: 17, b: 12 },
+      draw: r => ({ a: r.int(2, 60), b: r.int(2, 60) }),
+      work: v => ({ x: -Math.min(v.a, v.b), y: -Math.max(v.a, v.b) }),
+      when: v => v.a !== v.b,
+      explanation: S`On the number line, $@x$ lies to the right of $@y$, so $@x$ is larger.`,
+      check: v => v.x > v.y,
       slips: [
-        [v => `${v.a}x^${v.n}`, 'The exponent applies to the number inside the bracket too.'],
-        [v => `${v.a * v.n}x^${v.n}`, 'You multiplied $@a$ by $@n$. A power repeats $@a$ as a factor.']
+        [v => v.y, 'This number lies further to the left. Among negative numbers, the one closer to 0 is larger.'],
+        [v => -v.x, 'Keep the minus sign. Both numbers are negative.']
       ]
     },
     {
-      question: '$(x^@m)^@n =$?',
-      first: { m: 3, n: 2 },
-      draw: r => ({ m: r.int(2, 9), n: r.int(2, 5) }),
-      work: v => ({ p: v.m * v.n }),
-      when: v => !(v.m === 2 && v.n === 2),
-      accept: v => power('x', v.p),
-      explanation: S`Power of a power: $x^{@m \times @n} = x^{@p}$.`,
-      check: v => (2 ** v.m) ** v.n === 2 ** v.p,
-      slips: [[v => `x^${v.m + v.n}`, 'You added the exponents. A power of a power repeats the inner power as a factor.']]
-    },
-    {
-      question: '$(ab)^@n =$?',
-      first: { n: 2 },
-      draw: r => ({ n: r.int(2, 9) }),
-      accept: v => [`a^${v.n}b^${v.n}`, `a${v.n}b${v.n}`],
-      explanation: '$(ab)^@n = a^@n b^@n$.',
-      check: v => (2 * 3) ** v.n === 2 ** v.n * 3 ** v.n,
-      slips: [[v => `ab^${v.n}`, 'The exponent applies to each factor inside the bracket.']]
-    },
-    {
-      question: S`Rational expressions: $\frac{1}{x-@a} - \frac{1}{x+@a} =$?`,
-      first: { a: 1 },
-      draw: r => ({ a: r.int(1, 9) }),
-      work: v => ({ d: 2 * v.a, s: v.a * v.a }),
-      accept: v => [`${v.d}/((x-${v.a})(x+${v.a}))`, `${v.d}/(x^2-${v.s})`],
-      explanation: S`$\frac{(x+@a)-(x-@a)}{(x-@a)(x+@a)} = \frac{@d}{x^2-@s}$.`,
-      check: v => [11, 13].every(x => Math.abs(1 / (x - v.a) - 1 / (x + v.a) - v.d / (x * x - v.s)) < 1e-9),
-      slips: [[v => `2x/(x^2-${v.s})`, 'The minus sign applies to the whole second numerator, so both of its terms change sign.']]
-    },
-    {
-      question: S`$\frac{x^@m}{x^@n} =$?`,
-      first: { m: 5, n: 2 },
-      draw: r => ({ m: r.int(4, 9), n: r.int(2, 7) }),
-      work: v => ({ d: v.m - v.n }),
-      when: v => v.d >= 2,
-      accept: v => power('x', v.d),
-      explanation: '$x^{@m-@n} = x^{@d}$.',
-      check: v => 2 ** v.m / 2 ** v.n === 2 ** v.d,
-      slips: [[v => `x^${v.m + v.n}`, 'A quotient cancels factors, so subtract the exponents.']]
-    },
-    {
-      question: S`Geometric series finite sum: $S_n = a\frac{1-r^n}{1-r}$. For $a=@a, r=@r, n=@n$:`,
-      first: { a: 2, r: 3, n: 4 },
-      draw: r => ({ a: r.int(2, 6), r: r.int(2, 4), n: r.int(3, 5) }),
-      work: v => ({ p: v.r ** v.n, q: (v.r ** v.n - 1) / (v.r - 1), x: v.a * (v.r ** v.n - 1) / (v.r - 1) }),
-      explanation: S`$@a \cdot \frac{1-@p}{1-@r} = @a \cdot @q = @x$.`,
+      question: S`On five mornings the temperatures are $@l$ degrees. What is their average?`,
+      first: { a: -4, b: -7, c: 2, d: 0, e: -6 },
+      draw: r => ({ a: r.int(-14, 6), b: r.int(-14, 6), c: r.int(-14, 6), d: r.int(-14, 6), e: r.int(-14, 6) }),
+      work: v => { const all = [v.a, v.b, v.c, v.d, v.e], s = all.reduce((p, q) => p + q, 0); return { l: `${all.slice(0, 4).join('$, $')}$, and $${v.e}`, s, x: s / 5, y: all.reduce((p, q) => p + Math.abs(q), 0) / 5 }; },
+      when: v => whole(v.x) && Math.abs(v.x) > 1 && Math.abs(v.e) !== 1 && new Set([v.a, v.b, v.c, v.d, v.e]).size === 5 && [v.a, v.b, v.c, v.d, v.e].some(n => n > 0),
+      explanation: S`The sum is $@s$, and there are five numbers. The average is $\frac{@s}{5} = @x$ degrees.`,
       slips: [
-        [v => v.a * v.r ** (v.n - 1), 'That is only the last term. The sum adds all $@n$ terms.'],
-        [v => v.a * v.p, 'The formula subtracts $r^n$ from $1$ and divides by $1-r$.']
+        [v => v.y, 'You added the numbers without their signs.'],
+        [v => v.s, 'That is the sum. Divide it by the number of mornings.']
       ]
     },
     {
-      question: '$(x^@m)(x^@n) =$?',
-      first: { m: 2, n: 3 },
-      draw: r => ({ m: r.int(2, 9), n: r.int(2, 9) }),
-      work: v => ({ s: v.m + v.n }),
-      when: v => !(v.m === 2 && v.n === 2),
-      accept: v => [`x^${v.s}`],
-      explanation: '$x^{@m+@n} = x^{@s}$.',
-      check: v => 2 ** v.m * 2 ** v.n === 2 ** v.s,
-      slips: [[v => `x^${v.m * v.n}`, 'Count all the factors of $x$ in both brackets together.']]
+      question: S`An account stands at $-@a$ dollars. Then @b dollars come in, and after that @c dollars go out. What is the new balance?`,
+      first: { a: 40, b: 100, c: 85 },
+      draw: r => ({ a: 5 * r.int(2, 30), b: 5 * r.int(4, 40), c: 5 * r.int(2, 40) }),
+      work: v => ({ m: v.b - v.a, x: v.b - v.a - v.c }),
+      when: v => v.x !== 0 && v.m !== 0,
+      explanation: S`After the money comes in, the balance is $-@a + @b = @m$ dollars. Then $@m - @c = @x$ dollars.`,
+      slips: [
+        [v => v.a + v.b - v.c, 'The account starts below 0.'],
+        [v => v.m + v.c, 'The second amount goes out. Subtract it.']
+      ]
     },
     {
-      question: S`Sigma notation: $\sum_{k=1}^{@n} k^2 =$?`,
-      first: { n: 4 },
-      draw: r => ({ n: r.int(3, 9) }),
-      work: v => ({ s: Array.from({ length: v.n }, (_, i) => (i + 1) ** 2).join(' + '), x: v.n * (v.n + 1) * (2 * v.n + 1) / 6 }),
-      explanation: '$@s = @x$.',
+      question: S`$@a \div (-@b) =$?`,
+      first: { b: 7, q: 6, s: 1 },
+      draw: r => ({ b: r.int(2, 12), q: r.int(2, 12), s: r.sign() }),
+      work: v => ({ a: v.s * v.b * v.q, m: v.b * v.q, x: -v.s * v.q, t: v.s > 0 ? 'The signs differ, so the result is negative' : 'Both numbers are negative, so the result is positive' }),
+      explanation: S`$@m \div @b = @q$. @t: $@a \div (-@b) = @x$.`,
       slips: [
-        [v => v.n ** 2, 'That is the last term alone. The sum starts at $k = 1$.'],
-        [v => (v.n * (v.n + 1) / 2) ** 2, 'Square each value of $k$ first, then add the squares.']
+        [v => -v.x, 'Look at both signs. Equal signs give a positive result, and different signs give a negative one.'],
+        [v => -v.a * v.b, 'You multiplied. Look for the number that gives the first one when you multiply it by the second.']
+      ]
+    },
+    {
+      question: S`Two integers add to $@s$ and multiply to $@p$. What is the smaller one?`,
+      first: { x: -9, b: 5 },
+      draw: r => ({ x: r.int(-15, -2), b: r.int(2, 15) }),
+      work: v => ({ s: v.x + v.b, p: v.x * v.b }),
+      when: v => v.s !== 0 && Math.abs(v.s) !== 1,
+      explanation: S`The product is negative, so the numbers have different signs. They are $@x$ and $@b$, because $@b \cdot (@x) = @p$ and $@b + (@x) = @s$. The smaller one is $@x$.`,
+      check: v => v.x + v.b === v.s && v.x * v.b === v.p && v.x < v.b,
+      slips: [
+        [v => v.b, 'That is the larger one of the two.'],
+        [v => -v.b, 'Test your number with the sum as well.']
+      ]
+    },
+    {
+      question: S`$@a \cdot (-@b) =$?`,
+      first: { a: 8, b: 6 },
+      draw: r => ({ a: r.int(3, 15), b: r.int(3, 15) }),
+      work: v => ({ m: v.a * v.b, x: -v.a * v.b }),
+      explanation: S`$@a \cdot @b = @m$. One of the factors is negative, so the product is negative: $@a \cdot (-@b) = @x$.`,
+      slips: [
+        [v => v.m, 'One negative factor makes the product negative.'],
+        [v => v.a - v.b, S`You added $-@b$. The dot between the numbers means multiplication.`]
+      ]
+    },
+    {
+      question: S`A submarine is at $-@a$ meters and rises by @b meters every minute. After how many minutes is it at $-@c$ meters?`,
+      first: { b: 8, x: 6, c: 25 },
+      draw: r => ({ b: r.int(3, 15), x: r.int(3, 15), c: r.int(5, 60) }),
+      work: v => ({ a: v.c + v.b * v.x, d: v.b * v.x }),
+      explanation: S`It rises by $-@c - (-@a) = @d$ meters. That takes $\frac{@d}{@b} = @x$ minutes.`,
+      slips: [
+        [(v, w) => w.round((v.a + v.c) / v.b, 2), 'Both depths lie on the same side of the surface. Subtract their sizes.'],
+        [(v, w) => w.round(v.a / v.b, 2), 'That is the time up to the surface. The submarine stops below it.']
+      ]
+    },
+    {
+      question: S`Find a good order: $-@a + @b + @a - @c$`,
+      first: { a: 37, b: 18, c: 25 },
+      draw: r => ({ a: r.int(23, 98), b: r.int(5, 40), c: r.int(5, 40) }),
+      work: v => ({ x: v.b - v.c }),
+      when: v => v.b !== v.c && v.a !== v.b && v.a !== v.c,
+      explanation: S`$-@a$ and $@a$ add to 0. What remains is $@b - @c = @x$.`,
+      slips: [
+        [v => v.b + v.c, 'The last number is subtracted.'],
+        [v => -v.x, 'Check the signs of the two numbers that remain.']
+      ]
+    },
+    {
+      question: S`$-@a^2 + (-@b)^2 =$?`,
+      first: { a: 5, b: 3 },
+      draw: r => ({ a: r.int(2, 12), b: r.int(2, 12) }),
+      work: v => ({ p: v.a * v.a, q: v.b * v.b, x: v.b * v.b - v.a * v.a }),
+      when: v => v.a !== v.b,
+      explanation: S`Without a bracket, only @a is squared: the first term is $-@p$. With the bracket, the minus sign is squared as well: $(-@b)^2 = @q$. So $-@p + @q = @x$.`,
+      slips: [
+        [v => v.p + v.q, 'The first minus sign stands outside of the square, so the first term is negative.'],
+        [v => -v.p - v.q, 'The bracket puts the second minus sign under the square, so the second term is positive.']
+      ]
+    },
+    {
+      question: S`$|-@a| - |@b| =$?`,
+      first: { a: 12, b: 7 },
+      draw: r => ({ a: r.int(2, 30), b: r.int(2, 30) }),
+      work: v => ({ x: v.a - v.b }),
+      when: v => v.a !== v.b,
+      hint: S`<p>An absolute value is the distance from 0.</p>`,
+      explanation: S`$|-@a| = @a$ and $|@b| = @b$. So the result is $@a - @b = @x$.`,
+      slips: [
+        [v => -v.a - v.b, S`The distance from $-@a$ to 0 is positive.`],
+        [v => v.a + v.b, 'The second absolute value is subtracted.']
+      ]
+    },
+    {
+      question: S`How many pairs of integers $(a, b)$ have the product @n? The pairs $(1, @n)$ and $(@n, 1)$ are different.`,
+      first: { n: 12 },
+      draw: r => ({ n: r.int(6, 60) }),
+      work: v => ({ d: divisorCount(v.n), x: 2 * divisorCount(v.n) }),
+      explanation: S`Each of the @d positive divisors of @n can be $a$, and then $b$ is fixed. The same pairs with two minus signs work as well, so there are $2 \cdot @d = @x$ pairs.`,
+      slips: [
+        [v => v.d, 'Two negative numbers also have a positive product.'],
+        [v => 4 * v.d, 'The two numbers must have the same sign. With different signs the product is negative.']
+      ]
+    },
+    {
+      question: S`Which integer lies @d steps to the left of $-@a$ on the number line?`,
+      first: { d: 7, a: 5 },
+      draw: r => ({ d: r.int(2, 30), a: r.int(2, 30) }),
+      work: v => ({ x: -v.a - v.d }),
+      when: v => v.a !== v.d,
+      explanation: S`Each step to the left subtracts 1: $-@a - @d = @x$.`,
+      slips: [
+        [v => v.d - v.a, 'You went to the right. To the left, the numbers get smaller.'],
+        [v => v.a + v.d, 'All numbers to the left of a negative number are negative.']
+      ]
+    },
+    {
+      question: S`A frog sits at $@a$ on the number line. It jumps @b to the right, then @c to the left, then again @b to the right, and so on. Where is it after @n jumps?`,
+      first: { a: 4, b: 3, c: 8, k: 5 },
+      draw: r => ({ a: r.int(2, 20), b: r.int(2, 9), c: r.int(4, 15), k: r.int(3, 12) }),
+      work: v => ({ n: 2 * v.k, d: v.c - v.b, e: v.b - v.c, p: v.k * (v.c - v.b), x: v.a - v.k * (v.c - v.b) }),
+      when: v => v.d >= 2 && v.x < 0,
+      explanation: S`Two jumps together change the position by $@b - @c = @e$. The @n jumps make @k such pairs, so the frog is at $@a - @k \cdot @d = @x$.`,
+      slips: [
+        [v => v.a - v.n * v.d, S`Two jumps make one pair. There are only @k pairs.`],
+        [v => v.a + v.p, 'The jumps to the left are longer, so the frog moves to the left.']
+      ]
+    },
+    {
+      question: S`$(-@a) \cdot (-@b) \cdot (-@c) =$?`,
+      first: { a: 2, b: 5, c: 7 },
+      draw: r => ({ a: r.int(2, 9), b: r.int(2, 9), c: r.int(2, 9) }),
+      work: v => ({ p: v.a * v.b, x: -v.a * v.b * v.c }),
+      explanation: S`The first two factors give $(-@a) \cdot (-@b) = @p$. The third minus sign makes the product negative: $@p \cdot (-@c) = @x$.`,
+      slips: [
+        [v => -v.x, 'Three minus signs are an odd number, so the product is negative.'],
+        [v => -v.a - v.b - v.c, 'You added the numbers. Multiply them.']
+      ]
+    },
+    {
+      question: S`Choose two different numbers from the list $@a$, $@b$, $@c$, $@d$ and multiply them. What is the largest product you can get?`,
+      first: { a: -9, b: -6, c: 4, d: 7 },
+      draw: r => ({ a: r.int(-15, -4), b: r.int(-12, -2), c: r.int(2, 9), d: r.int(4, 12) }),
+      work: v => ({ x: v.a * v.b, p: v.c * v.d }),
+      when: v => v.a < v.b && v.c < v.d && v.x > v.p,
+      explanation: S`A product is positive when both signs are equal. The two negative numbers give $(@a) \cdot (@b) = @x$, and the two positive ones give $@c \cdot @d = @p$. The largest product is @x.`,
+      check: v => Math.max(v.a * v.b, v.c * v.d, v.a * v.c, v.a * v.d, v.b * v.c, v.b * v.d) === v.x,
+      slips: [
+        [v => v.p, 'Two negative numbers have a positive product as well. Compare it with this one.'],
+        [v => v.a * v.d, 'One negative factor makes the product negative.']
+      ]
+    },
+    {
+      question: S`Which number must you subtract from $@a$ to get $@b$?`,
+      first: { a: -5, x: -8 },
+      draw: r => ({ a: r.sign() * r.int(2, 20), x: r.int(-25, -2) }),
+      work: v => ({ b: v.a - v.x, c: inBrackets(v.a - v.x), m: -v.x }),
+      when: v => v.b !== 0,
+      explanation: S`The number is the difference $@a - @c = @x$. Test it: $@a - (@x) = @a + @m = @b$.`,
+      slips: [
+        [v => v.m, S`Subtracting this number makes $@a$ smaller, and the result must be larger.`],
+        [v => v.a + v.b, 'Subtract the result from the first number. You added them.']
+      ]
+    },
+    {
+      question: S`A golf score tells how many strokes a round is above or below par, the expected number. A player has the scores $@a$, $@b$, and $@c$. Which fourth score gives a total of $@t$?`,
+      first: { a: -3, b: 2, c: -5, x: -2 },
+      draw: r => ({ a: r.sign() * r.int(1, 7), b: r.sign() * r.int(1, 7), c: r.sign() * r.int(1, 7), x: r.sign() * r.int(1, 7) }),
+      work: v => { const s = v.a + v.b + v.c; return { s, t: s + v.x, e: inBrackets(s) }; },
+      when: v => v.s !== 0 && v.t !== 0 && v.t < 0 && new Set([v.a, v.b, v.c]).size === 3,
+      explanation: S`The first three scores add to $@s$. The fourth one is the difference $@t - @e = @x$.`,
+      slips: [
+        [v => v.t + v.s, 'Subtract the sum of the three scores from the total. You added it.'],
+        [v => -v.x, 'The size is right. Add all four scores to test the sign.']
+      ]
+    },
+    {
+      question: S`It is $@a$ degrees now, and the temperature has fallen by @k degrees every hour. What was the temperature @n hours ago?`,
+      first: { a: -10, k: 3, n: 4 },
+      draw: r => ({ a: r.int(-25, -2), k: r.int(2, 5), n: r.int(2, 8) }),
+      work: v => ({ p: v.k * v.n, x: v.a + v.k * v.n }),
+      when: v => Math.abs(v.x) > 1 && v.x <= 25,
+      explanation: S`In @n hours it has fallen by $@n \cdot @k = @p$ degrees. Go back up: $@a + @p = @x$ degrees.`,
+      slips: [
+        [v => v.a - v.p, 'That is the temperature later on, if it goes on falling. Earlier it was warmer.'],
+        [v => v.a + v.k, 'That is the temperature one hour ago.']
+      ]
+    },
+    {
+      question: S`$\frac{@a \cdot (-@b) - @c}{-@d} =$?`,
+      first: { a: 4, b: 5, c: 8, d: 7 },
+      draw: r => ({ a: r.int(2, 9), b: r.int(2, 9), c: r.int(2, 30), d: r.int(2, 9) }),
+      work: v => ({ p: v.a * v.b, s: v.a * v.b + v.c, x: (v.a * v.b + v.c) / v.d }),
+      when: v => whole(v.x) && v.x >= 2,
+      explanation: S`The numerator is $-@p - @c = -@s$. Both signs are equal, so the result is positive: $-@s \div (-@d) = @x$.`,
+      slips: [
+        [v => -v.x, 'A negative number divided by a negative number is positive.'],
+        [(v, w) => w.round((v.p - v.c) / v.d, 2), 'Both parts of the numerator are negative, so their sizes add.']
       ]
     },
     {
@@ -1125,18 +1299,6 @@
       hint: '<p>Subtract the start from the end.</p>',
       explanation: '$@b - (-@a) = @x$. On a number line this is the distance from $-@a$ to $@b$.',
       slips: [[v => Math.abs(v.b - v.a), 'The two readings lie on opposite sides of zero. Count the steps to zero and then past it.']]
-    },
-    {
-      question: S`Write $@z$ in scientific notation as $@d \times 10^{-n}$. What is $n$?`,
-      first: { d: 3, x: 3 },
-      draw: r => ({ d: r.int(2, 9), x: r.int(2, 7) }),
-      work: v => ({ z: `0.${'0'.repeat(v.x - 1)}${v.d}` }),
-      explanation: S`Move the decimal point @x places right: $@z = @d \times 10^{-@x}$.`,
-      check: v => Math.abs(Number(v.z) * 10 ** v.x - v.d) < 1e-9,
-      slips: [
-        [v => v.x - 1, 'You counted the zeros after the point. The point has to pass the digit $@d$ too.'],
-        [v => -v.x, 'The minus sign already stands in the exponent. Give the number after it.']
-      ]
     }
   ];
 
