@@ -158,10 +158,7 @@
           S`Compute what the coefficients must be.`, S`Convergence of a Taylor series does not force it to equal the function.`)
       ],
       freeResponse: [
-        F('hard', S`Use series to find $\lim_{x \to 0} \frac{x - \sin x}{x^3}$, to 4 decimals.`,
-          [0.1667, '1/6'], 6e-5, () => (0.01 - Math.sin(0.01)) / 1e-6,
-          S`Expand $\sin x$ through the cubic term.`,
-          S`$x - \sin x = \frac{x^3}{6} - \frac{x^5}{120} + \cdots$, so the limit is $\frac{1}{6}$.`)
+        { difficulty: 'hard', question: 'Use the series to find $\\lim_{x \\to 0} \\frac{2x - \\sin(2x)}{x^3}$.', accept: ['4/3'], placeholder: 'e.g. 7/3', hint: '<p>Expand the sine through its cubic term.</p>', explanation: 'The linear terms cancel, and the cubic term of the sine leaves $\\frac{(2x)^3}{3!}$. The limit is $\\frac{2^3}{6} = \\frac{4}{3}$.' }
       ],
       strategySelect: [
         Y('medium', S`You want the series of $\frac{x}{1 + x^2}$. What is the quickest route?`,

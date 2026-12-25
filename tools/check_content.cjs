@@ -57,6 +57,9 @@ function checkNotation(text, where, errors) {
   for (const match of text.matchAll(/\$\$([\s\S]*?)\$\$|\$((?:\\\$|[^$])+?)\$/g)) {
     for (const { src } of mathTex.openSlashes(normalizeTex(match[1] ?? match[2]))) errors.push(`${where}: unclear fraction "${src}"; write \\frac{}{}`);
   }
+  /* In "Write it as <a,b,c>." a browser finds a tag of that name and shows nothing. */
+  const lost = text.replace(/\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$/g, ' ').match(/<\/?[a-zA-Z][a-zA-Z0-9]*[^a-zA-Z0-9\s/>][^<>]*>/);
+  if (lost) errors.push(`${where}: a browser reads "${lost[0]}" as a tag and hides it; write &lt; and &gt;`);
   const prose = text.replace(/<svg[\s\S]*?<\/svg>|<code\b[^>]*>[\s\S]*?<\/code>|\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$|<[^>]*>|&[a-z]+;|\{\{\d+\}\}/g, ' # ').replace(UNITS, ' ');
   for (const [what, rule] of TYPED) {
     const found = prose.match(rule);

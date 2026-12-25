@@ -174,8 +174,7 @@
           S`The speed is constant.`, S`Speed $5$ over time $2\pi$ gives $10\pi \approx 31.42$.`),
         F('medium', S`A ball is launched at $20$ m/s, $30^\circ$ above level ground. Using $g = 9.81$ m/s², find the time of flight in seconds, to 2 decimals.`, 2.04, 6e-3, () => { let y = 0, v = 20 * Math.sin(Math.PI / 6), t = 0; const h = 1e-5; while (true) { y += v * h - 4.905 * h * h; v -= 9.81 * h; t += h; if (y <= 0) return t; } },
           S`Set the height to zero.`, S`$t = \frac{2 \cdot 10}{9.81} \approx 2.04$ s.`),
-        F('medium', S`A car takes a circular bend of radius $50$ m at $15$ m/s. Find its acceleration in m/s².`, 4.5, 1e-3, () => len(acc(t => [50 * Math.cos(0.3 * t), 50 * Math.sin(0.3 * t)], 1)),
-          S`At constant speed only the normal component remains.`, S`$v^2/R = 225/50 = 4.5$.`),
+        { difficulty: 'medium', question: 'A car drives through a circular bend of radius $50$ m at the constant speed of $15$ m/s. What is the size of its acceleration, in m/s²?', accept: [4.5], placeholder: 'Number', hint: '<p>At constant speed the acceleration points to the center of the circle.</p>', explanation: 'At constant speed the acceleration points to the center and has the size $\\frac{v^2}{R} = \\frac{225}{50} = 4.5$ m/s².' },
         F('hard', S`Find the curvature of $y = x^2$ at the vertex.`, 2, 1e-3, () => { const r = t => [t, t * t]; const v = vel(r, 0), a = acc(r, 0); return Math.abs(v[0] * a[1] - v[1] * a[0]) / len(v) ** 3; },
           S`$\kappa = \frac{|x'y'' - y'x''|}{|v|^3}$.`, S`At $0$: $\frac{2}{1} = 2$.`),
         F('hard', S`For $\vec r(t) = \langle t, t^2 \rangle$, find the tangential component $a_T$ at $t = 1$, to 3 decimals.`, 1.789, 6e-4, () => der(t => len(vel(u => [u, u * u], t)), 1, 1e-3),
@@ -239,8 +238,7 @@
           S`Compare $d\vec r$ with $ds$.`, S`Work depends on orientation; scalar line integrals do not.`)
       ],
       freeResponse: [
-        F('easy', S`Find the work of $\vec F = \langle 2, 5 \rangle$ along the segment from $(0,0)$ to $(3,1)$.`, 11, 1e-6, () => work(() => [2, 5], line([0, 0], [3, 1]), 0, 1),
-          S`Dot the constant force with the displacement.`, S`$2 \cdot 3 + 5 \cdot 1 = 11$.`),
+        { difficulty: 'medium', question: 'Find the work of $\\vec F = \\langle 2x, 4y \\rangle$ along the segment from $(0,0)$ to $(3,1)$.', accept: [11], placeholder: 'Number', hint: '<p>Describe the segment by a parameter t from 0 to 1.</p>', explanation: 'With $\\vec r = t\\langle 3, 1 \\rangle$ the integrand $\\vec F \\cdot \\vec r\\,\'$ is $(18 + 4)t$. Integrating from 0 to 1 gives $\\frac{18 + 4}{2} = 11$.' },
         F('easy', S`Find the potential difference $f(1,2) - f(0,0)$ for $f = x^2 + 3y$.`, 7, 1e-6, () => work(([x]) => [2 * x, 3], line([0, 0], [1, 2]), 0, 1),
           S`Substitute the endpoints.`, S`$1 + 6 = 7$.`),
         F('medium', S`Compute $\int_C \vec F \cdot d\vec r$ for $\vec F = \langle y, x \rangle$ along $\vec r(t) = \langle t, t^2 \rangle$, $0 \le t \le 2$.`, 8, 1e-5, () => work(([x, y]) => [y, x], t => [t, t * t], 0, 2),

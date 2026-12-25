@@ -49,8 +49,8 @@ test('a second pass changes nothing', () => {
 
 test('keyboard notation outside dollar signs is reported', () => {
   const report = text => { const errors = []; checkNotation(text, 'here', errors); return errors.length; };
-  for (const text of ['sin = opp/hyp', 'c = sqrt(169)', 'Why does x^0 = 1?', 'C = 2*pi*r', '1/2', 'as h->0', 'the term a_n', T`The value is $\ln 4/3$.`]) assert.ok(report(text) > 0, text);
-  for (const text of ['A car moves at 60 km/h.', 'Type a fraction like a/b.', T`The slope is $\text{rise}/\text{run}$.`, 'Two of 10 m/s and 3 kg·m/s.', 'Enter <code>sqrt(2)</code>.', '45 / 50']) assert.equal(report(text), 0, text);
+  for (const text of ['sin = opp/hyp', 'c = sqrt(169)', 'Why does x^0 = 1?', 'C = 2*pi*r', '1/2', 'as h->0', 'the term a_n', T`The value is $\ln 4/3$.`, 'Write it as <a,b,c>.']) assert.ok(report(text) > 0, text);
+  for (const text of ['A car moves at 60 km/h.', 'Type a fraction like a/b.', T`The slope is $\text{rise}/\text{run}$.`, 'Two of 10 m/s and 3 kg·m/s.', 'Enter <code>sqrt(2)</code>.', '45 / 50', 'Write it as &lt;a,b,c&gt;.', '<p class="key">Two lines.<br/>One card.</p>']) assert.equal(report(text), 0, text);
 });
 
 test('every place that draws a formula stacks its fractions', () => {
