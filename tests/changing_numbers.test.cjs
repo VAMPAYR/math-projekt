@@ -27,9 +27,9 @@ function engine(rules = numbers) {
 test('every rule gives true, readable problems with answers that the site accepts', async () => {
   const keys = Object.keys(numbers);
   const courses = ['foundations', 'mathematical-meaning', 'beginning-algebra', 'geometry', 'intermediate-algebra', 'algebra-advanced', 'precalculus', 'trigonometry',
-    'calculus-1', 'calculus1', 'calculus-2', 'calculus2', 'calculus-3', 'calculus3'];
+    'calculus-1', 'calculus1', 'calculus-2', 'calculus2', 'calculus-3', 'calculus3', 'linear-algebra'];
   const without = context.MATH_MODULES.filter(m => courses.includes(m.id)).flatMap(m => m.topics.map(t => `${m.id}::${t.id}`)).filter(key => !(numbers[key] || []).length);
-  assert.equal(without.join(), '', 'every topic of high school and calculus has rules');
+  assert.equal(without.join(), '', 'every topic of high school, calculus, and linear algebra has rules');
   const faults = await checkTopics(keys, { draws: 40, typeset: 1 }); /* the tool draws 200 and typesets 4 */
   assert.deepEqual(faults, []);
 });

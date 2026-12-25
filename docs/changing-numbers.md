@@ -38,6 +38,7 @@ Draw the answer first and compute the question from it. Here `x` is drawn and `c
 | `hint`, `setup`, `explanation`, `solution` | The same texts with marks. Each of these texts that contains a number needs its own version here. |
 | `slips` | Typical wrong answers. Each one has a function for the wrong answer and what a teacher would say to it. |
 | `check` | Only when no equation of the explanation leads to the answer. `v => ...` tests the answer in another way and returns true. For an expression, compare both forms at two values: `v => [2, 5].every(x => v.a * (x + v.b) === v.a * x + v.c)`. |
+| `answers: 3` | Only when the answer can take fewer than four values, such as the rank of a small matrix. It gives the number of values that must occur. |
 | `falseLine: true` | Only when a text shows a false equation on purpose, such as “$6 = 5$, so there is no solution”. |
 
 `work`, `accept`, and the functions of `slips` get a second argument with helpers that write a number properly:

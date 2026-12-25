@@ -18,13 +18,14 @@ const inMath = text => [...text.matchAll(/\$([^$]+)\$/g)].map(m => m[1]).join(' 
 const decimals = n => (/e/.test(String(n)) ? 99 : (String(n).split('.')[1] || '').length);
 
 /* Signs and words that a rule can produce and no author would write. */
-const VERBS = /^(?:is|has|was|does|plus|minus|times|as|this|its|less|gives|makes|leaves|holds|works|needs|equals|means|goes|becomes|adds|divides|shows|stays|lies|starts|ends|falls|returns|reaches|turns|keeps|counts|crosses|passes|satisfies|follows|matches|cancels|remains|brings|takes|moves|yields|multiplies|fits|sits|comes|appears|always|thus)$/;
+const VERBS = /^(?:is|has|was|says|stands|does|plus|minus|times|as|this|its|less|gives|makes|leaves|holds|works|needs|equals|means|goes|becomes|adds|divides|shows|stays|lies|starts|ends|falls|returns|reaches|turns|keeps|counts|crosses|passes|satisfies|follows|matches|cancels|remains|brings|takes|moves|yields|multiplies|fits|sits|comes|appears|always|thus)$/;
 function oddities(text, template = '') {
   const out = [];
   const tex = inMath(text).replace(/\\text\{[^{}]*\}/g, ' ');
   const say = (rule, what) => { const m = tex.match(rule); if (m) out.push(`${what} in "${tex.slice(Math.max(0, m.index - 15), m.index + 20)}"`); };
-  /* The author may write that a fraction is undefined. */
-  if (/@|NaN|undefined|null|Infinity|\[object/.test(/undefined/.test(template) ? text.replace(/undefined/g, '') : text)) out.push('a mark or value is missing');
+  /* The author may write that a fraction is undefined, or name a null space. */
+  const said = ['undefined', 'null'].reduce((words, word) => (template.includes(word) ? words.replaceAll(word, '') : words), text);
+  if (/@|NaN|undefined|\bnull\b|Infinity|\[object/.test(said)) out.push('a mark or value is missing');
   say(/[-+]\s*[-+]|(?:\\cdot|\\times|\\div)\s*-/, 'two signs in a row');
   say(/(?:^|[^\d.\w}^_])1(?:[a-zA-Z]|\\(?:sqrt|pi|theta|sin|cos|tan|ln|log)(?![a-z]))/, 'a coefficient 1');
   say(/(?:^|[^\d.\w}^_])0(?:[a-zA-Z(]|\\(?:sqrt|pi|theta|sin|cos|tan|ln|log)(?![a-z]))/, 'a coefficient 0');
@@ -33,7 +34,7 @@ function oddities(text, template = '') {
   say(/\d\.(?!0+\d(?!\d))\d{6,}/, 'a long decimal'); /* 0.0000002 is a lesson about zeros */
   say(/\\frac\{(-?[\d.]+)\}\{(?:1|-[\d.]+)\}/, 'a fraction over 1 or over a negative number');
   if (/(?:^|[\s(,])-\d/.test(prose(text))) out.push('a negative number in plain text, so its minus sign is only a hyphen');
-  const one = plain(text).replace(/\$/g, '').match(/(?:^|[^\d.,/-])1 ([a-z]+s)\b/);
+  const one = plain(text).replace(/\$/g, '').match(/(?:^|[^\d.,/_-])1 ([a-z]+s)\b/);
   if (one && !VERBS.test(one[1])) out.push(`"${one[0].trim()}" needs the singular`);
   /* an 8, an 11, an 18, an 80, an 11,000, and a 7, a 118, a 1800 */
   const article = plain(text).replace(/\$/g, '').match(/\b(?:[Aa] (?:8[\d,.]*|1[18](?:[,.]\d+|\d{3})?)(?!\d)|[Aa]n (?!8|1[18](?:[,.]|\d{3}\b|\b))\d[\d,.]*)/);
@@ -115,7 +116,7 @@ function checkRule({ rule, topic, engine, katex, draws, typeset, where }) {
   if (meet > draws * 0.4) add(`two slips give the same wrong answer in ${meet} of ${draws} draws, so give them the same words there or change one`);
   const need = Math.min(6, draws / 8);
   if (seen.questions.size < need) add(`only ${seen.questions.size} different questions in ${draws} draws`);
-  if (seen.answers.size < Math.min(4, draws / 8)) add(`only ${seen.answers.size} different answers in ${draws} draws`);
+  if (seen.answers.size < Math.min(rule.answers || 4, draws / 8)) add(`only ${seen.answers.size} different answers in ${draws} draws`);
   return { errors, samples, source, again, questions: seen.questions.size, answers: seen.answers.size };
 }
 
