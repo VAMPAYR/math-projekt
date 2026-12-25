@@ -351,7 +351,7 @@
     freeResponse: [
       { difficulty: 'easy', question: 'Find the y-intercept of $y=4x+9$.', accept: [9, '9'], placeholder: 'Number', explanation: 'In $y=mx+b$, the y-intercept is $b=9$.' },
       { difficulty: 'medium', question: 'Find the slope through $(1,2)$ and $(4,11)$.', accept: [3, '3'], placeholder: 'Number', explanation: '$m=\\frac{11-2}{4-1}=3$.' },
-      { difficulty: 'hard', question: 'Write the equation of a line with slope 5 and y-intercept -1.', accept: ['y=5x-1', 'y = 5x - 1'], placeholder: 'Equation', explanation: 'Use $y=mx+b$ with $m=5$ and $b=-1$.' }
+      { difficulty: 'hard', question: 'Write the equation of a line with slope $5$ and y-intercept $-1$.', accept: ['y=5x-1', 'y = 5x - 1'], placeholder: 'Equation', explanation: 'Use $y=mx+b$ with $m=5$ and $b=-1$.' }
     ],
     stepBuilder: [
       { difficulty: 'medium', question: 'Find the equation of the line through $(2,7)$ and $(5,16)$.', steps: [

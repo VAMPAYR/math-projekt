@@ -318,7 +318,7 @@
   const valueRule = (f, list, start, rest) => ({
     first: { d: start },
     draw: r => ({ d: r.pick(list) }),
-    work: v => { const e = at(f, v.d); return { t: radTex(v.d), l: piLine(v.d, 180), v: e.tex, x: e.n, n: round(e.n, 3) }; },
+    work: v => { const e = at(f, v.d); return { t: radTex(v.d), l: piLine(v.d, 180), v: e.tex, x: e.n, n: round(e.n, 3), s: (Math.abs(at('sin', v.d).n + at('cos', v.d).n) < 1e-9 ? signSlip : sineSlip(f))[1] }; },
     accept: v => forms(exact(v.x)),
     ...rest
   });
@@ -546,7 +546,7 @@
     valueRule('sin', [45, 60, 120, 135, 240, 225, 300, 315], 45, {
       question: S`Exact value: $\sin(@l) =$?`,
       explanation: S`$\sin(@d°) = @v$. The decimal $@n$ is an approximation.`,
-      slips: [signSlip, sineSlip('sin')]
+      slips: [signSlip, [sineSlip('sin')[0], '@s']] /* at 135 degrees both mistakes give the same number */
     }),
     {
       question: S`In which quadrant does an angle of $@a^\circ$ end? Enter 1, 2, 3, or 4.`,
@@ -1259,8 +1259,7 @@
       when: v => whole(v.p),
       explanation: S`$A = \frac{1}{2}(@a)(@b)\sin(@C°) = @p \times @s = @x$.`,
       slips: [
-        [v => v.a * v.b * v.s, S`The factor $\frac{1}{2}$ is missing.`],
-        [v => v.p, 'You left out the sine of the angle between the two sides.']
+        [v => (v.C === 90 ? v.a * v.b : v.p), S`One factor is missing. The formula has the factor $\frac{1}{2}$ and the sine of the angle between the two sides.`]
       ]
     },
     {

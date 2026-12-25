@@ -3,12 +3,16 @@
      node tools/check_numbers.cjs geometry circles         one topic, with the problems that keep their numbers
      node tools/check_numbers.cjs geometry circles show    the same, with two samples of each rule
    Each rule is drawn 200 times. The tool recalculates the equations in the texts, types the answer into the checker of the
-   site, and looks for signs, words, and numbers that no author would write. */
+   site, and looks for signs, words, and numbers that no author would write. It works out a derivative, an integral, a limit,
+   a sum, or a vector again from the question alone (calculus_value.cjs). */
 'use strict';
+const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { loadCurriculum, katexRenderer, checkText, checkNotation } = require('./check_content.cjs');
 const { audit, value } = require('./tex_value.cjs');
+const { secondWay } = require('./calculus_value.cjs');
 
 const FIELDS = ['question', 'setup', 'hint', 'explanation', 'solution'];
+const prose = text => text.replace(/\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$/g, ' # ');
 const plain = html => String(html).replace(/<[a-zA-Z/][^<>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const inMath = text => [...text.matchAll(/\$([^$]+)\$/g)].map(m => m[1]).join(' ; ');
 const decimals = n => (/e/.test(String(n)) ? 99 : (String(n).split('.')[1] || '').length);
@@ -24,12 +28,16 @@ function oddities(text, template = '') {
   say(/[-+]\s*[-+]|(?:\\cdot|\\times|\\div)\s*-/, 'two signs in a row');
   say(/(?:^|[^\d.\w}^_])1(?:[a-zA-Z]|\\(?:sqrt|pi|theta|sin|cos|tan|ln|log)(?![a-z]))/, 'a coefficient 1');
   say(/(?:^|[^\d.\w}^_])0(?:[a-zA-Z(]|\\(?:sqrt|pi|theta|sin|cos|tan|ln|log)(?![a-z]))/, 'a coefficient 0');
-  say(/\^(?:1(?![\d.])|\{1\})/, 'a power of 1');
+  say(/(?<!_(?:\{[^{}]*\}|\\?[^\s{}\\^]))\^(?:1(?![\d.])|\{1\})/, 'a power of 1'); /* the 1 of \int_0^1 is a limit */
   say(/[-+]\s*0(?![\d.])/, 'a zero that is added');
   say(/\d\.(?!0+\d(?!\d))\d{6,}/, 'a long decimal'); /* 0.0000002 is a lesson about zeros */
   say(/\\frac\{(-?[\d.]+)\}\{(?:1|-[\d.]+)\}/, 'a fraction over 1 or over a negative number');
+  if (/(?:^|[\s(,])-\d/.test(prose(text))) out.push('a negative number in plain text, so its minus sign is only a hyphen');
   const one = plain(text).replace(/\$/g, '').match(/(?:^|[^\d.,/-])1 ([a-z]+s)\b/);
   if (one && !VERBS.test(one[1])) out.push(`"${one[0].trim()}" needs the singular`);
+  /* an 8, an 11, an 18, an 80, an 11,000, and a 7, a 118, a 1800 */
+  const article = plain(text).replace(/\$/g, '').match(/\b(?:[Aa] (?:8[\d,.]*|1[18](?:[,.]\d+|\d{3})?)(?!\d)|[Aa]n (?!8|1[18](?:[,.]|\d{3}\b|\b))\d[\d,.]*)/);
+  if (article) out.push(`"${article[0]}" needs the other article`);
   return out;
 }
 
@@ -51,6 +59,8 @@ function checkRule({ rule, topic, engine, katex, draws, typeset, where }) {
 
   const seen = { questions: new Set(), answers: new Set() };
   let shown = 0;
+  let again = 0;
+  let meet = 0;
   const same = (rule.slips || []).map(() => 0);
   for (let i = 0; i < draws; i++) {
     let v;
@@ -68,6 +78,11 @@ function checkRule({ rule, topic, engine, katex, draws, typeset, where }) {
       if (typeof accept[0] === 'number' && decimals(Number(accept[0].toPrecision(12))) > 4 && !(source.tolerance > 0)) add(`the answer ${accept[0]} cannot be typed, and the problem has no tolerance ${at}`);
       for (const [number] of text.question.matchAll(/\d+\.\d+/g)) if (decimals(number) > 4 && !/^0\.0+\d$/.test(number)) add(`the question shows ${number} ${at}`);
       if (rule.check && rule.check(v) !== true) add(`check fails ${at} ${JSON.stringify(v)}`);
+      const second = i < 16 && secondWay(text.question, accept, source.tolerance);
+      if (second) {
+        again += 1;
+        if (!second.holds) add(`the answer is ${accept[0]}, and the question itself gives ${second.got} (${second.way}) ${at}`);
+      }
 
       /* The equations of the question and the explanation must hold, and one of them must lead to the answer. */
       const asked = text.question.match(/\$([a-zA-Z])\s*=\s*\$\s*\?|\$([a-zA-Z])\s*=\s*\?\$/);
@@ -86,6 +101,7 @@ function checkRule({ rule, topic, engine, katex, draws, typeset, where }) {
         if (engine.checkAnswer(typeof value === 'number' ? engine.withNumbers('@a', { a: value }) : value, accept, source.type, source.tolerance)) same[n] += 1;
         oddities(engine.withNumbers(words, v), words).forEach(odd => add(`slip ${n + 1}: ${odd} ${at}`));
       });
+      if (engine.slipsMeet(rule, v)) meet += 1;
       if (i < typeset) {
         const notes = [];
         [...Object.values(text), ...(rule.slips || []).map(slip => engine.withNumbers(slip[1], v))].forEach(value => { checkText(value, at, katex, notes); checkNotation(value, at, notes); });
@@ -95,10 +111,12 @@ function checkRule({ rule, topic, engine, katex, draws, typeset, where }) {
   }
   if (!rule.check && shown < draws * 0.9) add('no equation of the explanation leads to the answer in a form the tool can read, so add check: v => ... that tests the answer in another way');
   same.forEach((count, n) => { if (count > draws * 0.4) add(`slip ${n + 1} is the right answer in ${count} of ${draws} draws`); });
+  /* The site draws again when two mistakes meet, so it needs enough draws in which they do not. */
+  if (meet > draws * 0.4) add(`two slips give the same wrong answer in ${meet} of ${draws} draws, so give them the same words there or change one`);
   const need = Math.min(6, draws / 8);
   if (seen.questions.size < need) add(`only ${seen.questions.size} different questions in ${draws} draws`);
   if (seen.answers.size < Math.min(4, draws / 8)) add(`only ${seen.answers.size} different answers in ${draws} draws`);
-  return { errors, samples, source, questions: seen.questions.size, answers: seen.answers.size };
+  return { errors, samples, source, again, questions: seen.questions.size, answers: seen.answers.size };
 }
 
 function checkTopic(context, key, { draws = 200, typeset = 4, katex = katexRenderer() } = {}) {
@@ -115,12 +133,27 @@ function checkTopic(context, key, { draws = 200, typeset = 4, katex = katexRende
   return { rules, errors, fixed };
 }
 
+/* The faults of many topics. Four threads share the work, and each one loads the site for itself. */
+function checkTopics(keys, options = {}, threads = 4) {
+  const parts = Array.from({ length: Math.min(threads, keys.length) }, (_, i) => keys.filter((_, k) => k % threads === i));
+  return Promise.all(parts.map(part => new Promise((resolve, reject) => {
+    const worker = new Worker(__filename, { workerData: { topics: part, options } });
+    worker.once('message', resolve);
+    worker.once('error', reject);
+  }))).then(lists => lists.flat());
+}
+if (!isMainThread && workerData && workerData.topics) {
+  const context = loadCurriculum();
+  const katex = katexRenderer();
+  parentPort.postMessage(workerData.topics.flatMap(key => checkTopic(context, key, { ...workerData.options, katex }).errors));
+}
+
 /* Every module file, and of the rules only those of one course. */
 const forCourse = id => file => !/\/vary_/.test(file) || file.endsWith(`/vary_${String(id).replace(/-/g, '_')}.js`);
 
-module.exports = { checkTopic, oddities, forCourse };
+module.exports = { checkTopic, checkTopics, oddities, forCourse };
 
-if (require.main === module) {
+if (isMainThread && require.main === module) {
   const [moduleId, topicId, mode] = process.argv.slice(2);
   const context = loadCurriculum(forCourse(moduleId));
   const course = context.MATH_MODULES.find(m => m.id === moduleId);
@@ -131,7 +164,7 @@ if (require.main === module) {
     const { rules, errors, fixed } = checkTopic(context, `${moduleId}::${topic.id}`, { katex });
     faults += errors.length;
     const middle = list => list.sort((a, b) => a - b)[Math.floor(list.length / 2)] || 0;
-    console.log(`${topic.id}: ${rules.length} rules, ${fixed.length} problems with numbers keep them, ${errors.length} faults, about ${middle(rules.map(r => r.questions || 0))} different questions in 200 draws`);
+    console.log(`${topic.id}: ${rules.length} rules, ${fixed.length} problems with numbers keep them, ${errors.length} faults, about ${middle(rules.map(r => r.questions || 0))} different questions in 200 draws, ${rules.filter(r => r.again).length} answers worked out a second time`);
     errors.slice(0, 60).forEach(text => console.log(`  - ${text}`));
     if (topicId) fixed.forEach(({ prob, index }) => console.log(`  keeps its numbers, problem ${index}: ${plain(prob.question).slice(0, 170)} => ${JSON.stringify(prob.accept).slice(0, 60)}`));
     if (mode === 'show') rules.forEach(r => r.samples.slice(1).forEach(s => console.log(`\n  ${r.i + 1}. ${s.question}\n     = ${JSON.stringify(s.answer)}\n     ${s.hint ? `hint: ${s.hint}\n     ` : ''}${s.explanation || ''}${s.slips.map(([value, words]) => `\n     ${value}: ${words}`).join('')}`)));

@@ -86,11 +86,11 @@
       draw: r => ({ a: r.int(-9, 15), b: r.int(-9, 30) }),
       work: v => ({ x: v.a }),
       when: v => v.a !== v.b && v.a * v.b !== 0,
-      explanation: S`$f$ takes @a to @b. The inverse goes back from @b to @a, so $f^{-1}(@b) = @a$.`,
+      explanation: S`$f$ takes $@a$ to $@b$. The inverse goes back from $@b$ to $@a$, so $f^{-1}(@b) = @a$.`,
       check: v => v.x === v.a,
       slips: [
         [v => 1 / v.b, S`The raised $-1$ names the inverse function. It does not mean one divided by $f$.`],
-        [v => v.b, S`That is the input of the inverse here. Ask which number $f$ turned into @b.`]
+        [v => v.b, S`That is the input of the inverse here. Ask which number $f$ turned into $@b$.`]
       ]
     },
     {
@@ -142,7 +142,7 @@
       when: v => v.x !== 0 && v.c !== v.x,
       explanation: S`Solve $@ax @s = @c$. This gives $@ax = @d$ and $x = @x$, so $f^{-1}(@c) = @x$.`,
       slips: [
-        [v => v.a * v.c + v.b, S`That is $f(@c)$. The inverse asks which input gives the output @c.`],
+        [v => v.a * v.c + v.b, S`That is $f(@c)$. The inverse asks which input gives the output $@c$.`],
         [v => (v.c + v.b) / v.a, 'Undo the added number with the opposite operation before you divide.']
       ]
     },
@@ -284,7 +284,7 @@
       draw: r => ({ a: r.int(1, 12), b: r.int(2, 30) }),
       work: (v, w) => ({ s: w.plus(v.a - v.b), x: v.b - v.a }),
       when: v => v.x !== 0,
-      explanation: S`$f(g(x)) = \sqrt{(x - @b) + @a} = \sqrt{x @s}$. The number under the root must not be negative, so $x \ge @b - @a$, which is @x.`,
+      explanation: S`$f(g(x)) = \sqrt{(x - @b) + @a} = \sqrt{x @s}$. The number under the root must not be negative, so $x \ge @b - @a$, which is $@x$.`,
       check: v => v.x - v.b + v.a === 0,
       slips: [
         [v => -v.a, S`That is the domain of $f$ alone. Here the input first passes through $g$.`],

@@ -57,7 +57,9 @@ Draw the answer first and compute the question from it. Here `x` is drawn and `c
 - The answer can be typed: a whole number, a short decimal, or a fraction. A rounded value stands after `\approx`, never after `=`.
 - The numbers vary enough. Six different versions are the minimum, and fifty or more are better.
 - No draw gives a coefficient of 1 or 0, two signs in a row, or “1 hours”.
-
+- A number that can be negative stands between dollar signs, as in `$@a$`. In plain text its minus sign would be a hyphen.
+- A vector outside a formula is written `&lt;@a,@b&gt;`. A browser takes `<a,b>` for a tag and shows nothing.
+- Write “a $@m$ kg stone” and leave the article to the site. It shows “a 7 kg stone” and “an 8 kg stone”.
 - The question does not show the answer. “$49 = 7^2$. What base is squared?” gives it away.
 
 Leave a problem as it is when its point depends on its numbers, such as “How many solutions does this equation have?”.
@@ -67,6 +69,7 @@ Leave a problem as it is when its point depends on its numbers, such as “How m
 - Name the slip, then point to the next step. Leave the answer out.
 - Use one or two short sentences that also work for the ear. The learner can have them read aloud.
 - Pick slips that learners make: a sign, a skipped step, an answer to another question.
+- The slip nearest to the typed number speaks. When two slips with different words end at the same wrong number, the site draws again, because it could not tell which mistake was made. Rules where this happens in more than 40 percent of the draws are reported: give both slips the same words or choose another one.
 
 ## Checks
 
@@ -76,6 +79,6 @@ node tools/check_numbers.cjs geometry circles        one topic, with the problem
 node tools/check_numbers.cjs geometry circles show   the same, with two samples of each rule
 ```
 
-The tool draws each rule 200 times with fixed seeds, so a fault comes back in the next run. It recalculates every equation in the texts (`tools/tex_value.cjs`), types the answer into the checker of the site, and looks for signs, words, and numbers that no author would write. It cannot judge whether a sentence is true or helpful, so read the samples yourself. `tests/changing_numbers.test.cjs` runs the same checks.
+The tool draws each rule 200 times with fixed seeds, so a fault comes back in the next run. It recalculates every equation in the texts (`tools/tex_value.cjs`), types the answer into the checker of the site, and looks for signs, words, and numbers that no author would write. When the question itself holds a derivative, an integral, a limit, a sum, or a vector, `tools/calculus_value.cjs` works out the answer again from the question alone, without the explanation, and the tool reports an answer that differs. It reads the formula best at the start of the question or right after “find” or “evaluate”. The last part of each line tells how many rules it could read. The tool cannot judge whether a sentence is true or helpful, so read the samples yourself. `tests/changing_numbers.test.cjs` runs the same checks.
 
 Only typed answers (`freeResponse`) change their numbers so far. A recorded voice cannot cover numbers that are drawn at random, so the voice of the device reads the help for these problems.

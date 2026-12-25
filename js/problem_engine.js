@@ -186,7 +186,9 @@ const ProblemEngine = (() => {
      tools/check_numbers.cjs tries every rule hundreds of times.
      ============================================================ */
   const shown = value => (typeof value === 'number' ? String(Number(value.toPrecision(12))) : String(value));
-  const withNumbers = (text, v) => String(text).replace(/@([a-zA-Z])/g, (mark, name) => (name in v ? shown(v[name]) : mark));
+  /* The article follows the number: a 7 m rope, an 8 m rope, an 11 m rope, a 118 m rope. */
+  const withArticles = text => text.replace(/\b([Aa])n?( \$?)(?=(\d[\d,.]*))/g, (all, a, gap, number) => a + (/^(?:8|1[18](?:[,.]|\d{3}(?!\d)|$))/.test(number) ? 'n' : '') + gap);
+  const withNumbers = (text, v) => withArticles(String(text).replace(/@([a-zA-Z])/g, (mark, name) => (name in v ? shown(v[name]) : mark)));
   const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 
   /* What a rule may draw. */
@@ -219,6 +221,10 @@ const ProblemEngine = (() => {
     return complete(rule, rule.first);
   }
 
+  /* The typical mistakes for these numbers, and whether two of them with different words end at the same wrong answer. */
+  const slipsFor = (rule, v) => (rule.slips || []).map(([wrong, text]) => [wrong(v, write), withNumbers(text, v)]);
+  const slipsMeet = (rule, v) => slipsFor(rule, v).some(([a, text], i, all) => all.some(([b, words], j) => j < i && words !== text && checkAnswer(shown(a), [b])));
+
   function drawNumbers(prob, moduleId, topicId, seed) {
     if (!prob) return prob;
     if (prob.rule === undefined) prob.rule = ((root.MathNumbers || {})[`${moduleId}::${topicId}`] || []).find(rule => withNumbers(rule.question, complete(rule, rule.first)) === prob.question) || null;
@@ -228,22 +234,29 @@ const ProblemEngine = (() => {
     /* "e.g. 8x" in the answer field shows a form, so the answer must differ from it. */
     const bare = text => String(text).replace(/\s+/g, '').toLowerCase();
     const example = bare(String(prob.placeholder || '').replace(/^e\.?g\.?,?\s*/i, ''));
-    /* The numbers of the last visit do not come back at once. */
-    const stale = v => withNumbers(rule.question, v) === prob.question || (example && answers(v).some(a => bare(a) === example));
+    /* The numbers of the last visit do not come back at once, and a wrong answer must tell which mistake it was. */
+    const stale = v => withNumbers(rule.question, v) === prob.question || (example && answers(v).some(a => bare(a) === example)) || slipsMeet(rule, v);
     let v = null;
     for (let i = 0; i < 20 && (!v || stale(v)); i++) v = rollNumbers(rule, `${seed || root.LessonLibrary.newVisit()}:${i}`);
     ['question', 'setup', 'hint', 'explanation', 'solution'].forEach(field => { if (rule[field]) prob[field] = withNumbers(rule[field], v); });
     prob.accept = answers(v);
-    prob.slips = (rule.slips || []).map(([wrong, text]) => [wrong(v, write), withNumbers(text, v)]);
+    prob.slips = slipsFor(rule, v);
     return prob;
   }
 
-  /* What a teacher says to a typical wrong answer: slips = [[wrong answer, words], ...]. Rounded numbers count too. */
+  /* What a teacher says to a typical wrong answer: slips = [[wrong answer, words], ...]. Rounded numbers count too, so
+     the nearest mistake speaks, and none does when the number lies nearer to the right answer. */
   function typical(prob, typed) {
     if (!prob || !prob.slips) return '';
     const value = parseNumericAnswer(typed);
-    const found = prob.slips.find(([wrong]) => (typeof wrong === 'number' ? value !== null && Math.abs(value - wrong) <= 0.006 * Math.max(1, Math.abs(wrong)) : checkAnswer(typed, [wrong])));
-    return found ? found[1] : '';
+    const gap = to => { const n = typeof to === 'number' ? to : parseNumericAnswer(to); return value === null || n === null ? Infinity : Math.abs(value - n); };
+    let [best, words] = [Math.min(Infinity, ...[].concat(prob.accept ?? []).map(gap)), ''];
+    prob.slips.forEach(([wrong, text]) => {
+      const off = typeof wrong !== 'number' && checkAnswer(typed, [wrong]) ? 0 : gap(wrong);
+      const fits = typeof wrong === 'number' ? off <= 0.006 * Math.max(1, Math.abs(wrong)) : off === 0;
+      if (fits && off < best) [best, words] = [off, text];
+    });
+    return words;
   }
 
   /* The order for a page that is about to be drawn. */
@@ -1622,7 +1635,7 @@ const ProblemEngine = (() => {
     resetStepBuilder,
     matchSelect,
     checkAnswer,
-    drawNumbers, rollNumbers, withNumbers, completeRule: complete, write,
+    drawNumbers, rollNumbers, slipsMeet, withNumbers, completeRule: complete, write,
     typical,
     drawOptions,
     optionOrder,

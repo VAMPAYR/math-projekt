@@ -244,7 +244,7 @@
       ]
     },
     {
-      question: S`A polynomial has the degree @n. The number @a is a zero of multiplicity @i, and @b is a zero of multiplicity @j. How many complex zeros are left, counted with multiplicity?`,
+      question: S`A polynomial has the degree @n. The number $@a$ is a zero of multiplicity @i, and $@b$ is a zero of multiplicity @j. How many complex zeros are left, counted with multiplicity?`,
       first: { a: 2, b: -5, i: 3, j: 2, x: 4 },
       draw: r => ({ a: r.int(1, 9), b: r.int(-9, -1), i: r.int(2, 4), j: r.int(2, 4), x: r.int(2, 8) }),
       work: v => ({ n: v.i + v.j + v.x }),
@@ -330,7 +330,7 @@
       slips: [[v => `-${v.a}+${v.b}i`, 'A conjugate changes the sign of the imaginary part alone. Look at your real part.']]
     },
     {
-      question: 'Two numbers add to @s and multiply to @p. What is the larger one?',
+      question: 'Two numbers add to $@s$ and multiply to $@p$. What is the larger one?',
       first: { a: 5, x: 9 },
       draw: r => ({ a: r.int(-9, 12), x: r.int(2, 15) }),
       work: v => ({ s: v.a + v.x, p: v.a * v.x, q: v.a < 0 ? `(${v.a})` : String(v.a) }),

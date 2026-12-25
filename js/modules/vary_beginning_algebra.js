@@ -1620,7 +1620,7 @@
       ]
     },
     {
-      question: 'Write the equation of a line with slope @m and y-intercept -@b.',
+      question: 'Write the equation of a line with slope $@m$ and y-intercept $-@b$.',
       first: { m: 5, b: 1 },
       draw: r => ({ m: r.int(2, 9), b: r.int(1, 12) }),
       accept: v => [`y=${v.m}x-${v.b}`, `y = ${v.m}x - ${v.b}`],

@@ -14,7 +14,6 @@
   const factored = n => exponents(n).map(([p, e]) => power(p, e)).join(S` \cdot `);
   const divisors = n => range(1, n).filter(d => n % d === 0).length;
   const smallestWith = k => { let n = 1; while (divisors(n) !== k) n++; return n; };
-  const an = n => (/^(8|11$|18$)/.test(String(n)) ? 'an' : 'a');
   const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29];
   const isPrime = n => n > 1 && exponents(n)[0][0] === n;
   const coprimePair = (r, low, high) => { let p = r.int(low, high), q = r.int(low, high); while (gcd(p, q) !== 1 || p === q) { p = r.int(low, high); q = r.int(low, high); } return p < q ? { p, q } : { p: q, q: p }; };
@@ -754,7 +753,7 @@
       first: { p: 2, q: 3, k: 3 },
       draw: r => { const [p, q] = r.pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [3, 8], [5, 6]]); return { p, q, k: r.int(2, 6) }; },
       work: v => ({ l: v.p * v.k, x: v.q * v.k }),
-      when: v => an(v.l) === 'a' && v.l <= 24,
+      when: v => v.l <= 24,
       explanation: S`The grouping face: $@l \div \frac{@p}{@q} = @l \times \frac{@q}{@p} = @x$. A shorter unit fits more times.`,
       slips: [[v => v.l * v.p / v.q, S`You multiplied by $\frac{@p}{@q}$. To count how many pieces fit, divide by the length of one piece.`]]
     },
@@ -763,7 +762,7 @@
       first: { p: 3, q: 4, u: 50 },
       draw: r => { const [p, q] = r.pick([[3, 4], [2, 3], [2, 5], [3, 5], [4, 5], [5, 8], [3, 8]]); return { p, q, u: r.pick([25, 30, 40, 50, 60, 75, 100]) }; },
       work: v => ({ n: v.q * v.u, x: v.p * v.u }),
-      when: v => an(v.n) === 'a' && !/^8/.test(String(v.n)) && v.n <= 750,
+      when: v => v.n <= 750,
       explanation: S`"$\frac{@p}{@q}$ of $@n$": divide first, $@n \div @q = @u$, then $@u \times @p = @x$.`,
       slips: [[v => v.u, S`That is $\frac{1}{@q}$ of the bag. The recipe uses $@p$ of those parts.`], [v => v.n * v.q / v.p, 'You divided by the fraction. A part of the bag must be less than the whole bag, so multiply.']]
     },
@@ -784,7 +783,6 @@
         for (let m = a, n = b; n; [m, n] = [n, m % n]) steps.push(`$${m} \\bmod ${n} = ${m % n}$`);
         return { a, b, s: steps.join(', then '), x: v.g };
       },
-      when: v => an(v.a) === 'a' && !/^8/.test(String(v.a)),
       explanation: 'The side must divide both $@a$ and $@b$, so take the GCF. Euclid: @s, so the side is $@x$ cm.',
       check: v => gcd(v.a, v.b) === v.x,
       slips: [[v => v.b, 'A square with the shorter side does not fill the longer side evenly. The side must divide both $@a$ and $@b$.'], [v => lcm(v.a, v.b), 'That is the least common multiple. A square tile cannot be longer than the board.']]
@@ -939,7 +937,7 @@
       first: { p: 3, q: 4, k: 2 },
       draw: r => { const [p, q] = r.pick([[3, 4], [2, 3], [2, 5], [3, 5], [4, 5], [3, 8]]); return { p, q, k: r.int(2, 6) }; },
       work: v => ({ l: v.p * v.k, x: v.q * v.k }),
-      when: v => an(v.l) === 'a' && v.l <= 24,
+      when: v => v.l <= 24,
       hint: '<p>Divide total volume by volume per portion, then check by multiplication.</p>',
       explanation: '$@l/(@p/@q)=@x$ portions, and $@x(@p/@q)=@l$ liters.',
       solution: '$@l/(@p/@q)=@l(@q/@p)=@x$; multiplying @x portions by $@p/@q$ liter checks the total.',
@@ -1338,13 +1336,23 @@
       question: S`Let $n = @n$. How many of these three statements are true? (1) $n$ is even and larger than @a. (2) $n$ is a multiple of 3 or of 5. (3) If $n$ is odd, then $n$ is smaller than @b.`,
       first: { n: 12, a: 15, b: 20 },
       draw: r => ({ n: r.int(4, 50), a: r.int(5, 40), b: r.int(5, 45) }),
-      work: v => { const even = v.n % 2 === 0, i = even && v.n > v.a, j = v.n % 3 === 0 || v.n % 5 === 0, k = even || v.n < v.b, x = [i, j, k].filter(Boolean).length; return { i: i ? 'true' : 'false', j: j ? 'true' : 'false', k: even ? 'true, because its first part is false' : k ? 'true, because both of its parts are true' : 'false, because its first part is true and its second part is false', x, y: k ? x - 1 : x + 1, z: i ? x - 1 : x + 1 }; },
+      work: v => {
+        const even = v.n % 2 === 0, i = even && v.n > v.a, j = v.n % 3 === 0 || v.n % 5 === 0, k = even || v.n < v.b;
+        const x = [i, j, k].filter(Boolean).length;
+        const third = 'Test the third statement again. It is false only when its first part is true and its second part is false.';
+        const one = 'Test the first statement again. It needs both conditions.';
+        const either = 'Test statements (1) and (3) again. The first needs both conditions. The third is false only when its first part is true and its second part is false.';
+        return {
+          i: i ? 'true' : 'false', j: j ? 'true' : 'false', x, y: k ? x - 1 : x + 1, z: i ? x - 1 : x + 1, t: i === k ? either : third, s: i === k ? either : one,
+          k: even ? 'true, because its first part is false' : k ? 'true, because both of its parts are true' : 'false, because its first part is true and its second part is false'
+        };
+      },
       when: v => v.n !== v.a && v.n !== v.b,
       explanation: S`Statement (1) is @i. Statement (2) is @j. Statement (3) is @k. So the number is @x.`,
       check: v => v.x >= 0 && v.x <= 3,
       slips: [
-        [v => v.y, 'Test the third statement again. It is false only when its first part is true and its second part is false.'],
-        [v => v.z, 'Test the first statement again. It needs both conditions.']
+        [v => v.y, '@t'],
+        [v => v.z, '@s']
       ]
     },
     {
@@ -1650,10 +1658,10 @@
       slips: [[v => v.n * (v.n + 1) / 2, 'That is the sum of the first counting numbers. The odd numbers use $n^2$.'], [v => 2 * v.n - 1, 'That is the last term. The question asks for the sum.']]
     },
     {
-      question: 'The tower puzzle needs $H_n = 2^n - 1$ moves for $n$ discs. At one move per second, how many full minutes pass before @a $@n$-disc tower is finished?',
+      question: 'The tower puzzle needs $H_n = 2^n - 1$ moves for $n$ discs. At one move per second, how many full minutes pass before a $@n$-disc tower is finished?',
       first: { n: 10 },
       draw: r => ({ n: r.int(7, 13) }),
-      work: v => { const m = 2 ** v.n - 1; return { a: an(v.n), m, x: Math.floor(m / 60), r: m % 60 }; },
+      work: v => { const m = 2 ** v.n - 1; return { m, x: Math.floor(m / 60), r: m % 60 }; },
       hint: '<p>Find the number of moves, then divide by 60 and drop the remainder.</p>',
       explanation: S`$2^{@n} - 1 = @m$ seconds, which is $@x$ minutes and $@r$ seconds, so $\lfloor @m/60 \rfloor = @x$.`,
       slips: [[v => v.m, 'That is the number of seconds. Convert to full minutes.'], [v => v.x + 1, 'Only full minutes count, so drop the remainder instead of rounding up.']]
@@ -1925,10 +1933,10 @@
       slips: [[v => v.n ** v.m, 'This allows two inputs to share a target. Each new input has one choice fewer.'], [v => v.m * v.n, 'The choices for the inputs multiply, one factor for each input.']]
     },
     {
-      question: 'How many bijections are there from @a $@n$-element set to itself?',
+      question: 'How many bijections are there from a $@n$-element set to itself?',
       first: { n: 4 },
       draw: r => ({ n: r.int(3, 8) }),
-      work: v => ({ a: an(v.n), x: range(1, v.n).reduce((a, b) => a * b, 1) }),
+      work: v => ({ x: range(1, v.n).reduce((a, b) => a * b, 1) }),
       hint: '<p>Arrange @n targets.</p>',
       explanation: 'The count is $@n! = @x$.',
       slips: [[v => v.n ** v.n, 'That counts all functions. A bijection uses each target exactly once.'], [v => v.n, 'There are more ways than one per element. Count the choices for each input in turn and multiply.']]

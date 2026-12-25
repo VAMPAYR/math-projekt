@@ -457,7 +457,7 @@
       first: { c: 2, b: 4, a: 3 },
       draw: r => ({ c: r.int(1, 9), b: r.int(2, 7), a: r.int(2, 6) }),
       work: v => ({ p: v.a * v.b, q: v.a * v.a, x: v.c + v.a * v.b + v.a * v.a }),
-      hint: '<p>Use parentheses around -@a.</p>',
+      hint: '<p>Use parentheses around $-@a$.</p>',
       explanation: '$@c + @p + @q = @x$.',
       slips: [[v => v.c - v.p + v.q, 'The term $-@bx$ with $x = -@a$ is positive. Two negative factors give a positive product.']]
     },
@@ -1450,7 +1450,7 @@
       draw: r => ({ b: r.int(1, 9), k: r.int(2, 4), t: r.int(1, 6) }),
       work: v => ({ c: v.b + v.k * v.t, x: -v.t, r: (2 * v.b + v.k * v.t) / v.k }),
       when: v => whole(v.r),
-      hint: '<p>Split into two cases and watch the division by -@k.</p>',
+      hint: '<p>Split into two cases and watch the division by $-@k$.</p>',
       explanation: S`$@b - @kx \gt @c$ gives $x \lt @x$, and $@b - @kx \lt -@c$ gives $x \gt @r$.`,
       slips: [[v => v.r, 'That is the left endpoint of the right-hand piece. Solve the case with the positive bound.']],
       check: v => v.b - v.k * v.x === v.c
