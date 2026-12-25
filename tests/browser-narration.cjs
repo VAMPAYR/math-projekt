@@ -74,10 +74,17 @@ function standIn() {
       assert.equal(await listen.getAttribute('aria-pressed'), 'true');
       await pause(60);
       await settled();
+      /* The first card is a task. The learner has it in view, so the voice waits and says so in writing. */
+      assert.equal(await page.evaluate(() => said.length), 0, 'A task is not read aloud');
+      assert.match(await page.locator('.lr-voice-note').innerText(), /Your turn/);
+      if (shots) await page.screenshot({ path: `${shots}/listen-task.png` });
+      await page.evaluate(() => LessonRunner.goTo(2));
+      await page.waitForFunction(() => said.length > 0);
+      await settled();
+      assert.equal(await page.locator('.lr-voice-note').isVisible(), false);
       const first = await page.evaluate(() => said.map(item => item.text).join(' '));
       const title = await page.locator('.lr-title').innerText();
-      assert.ok(first.startsWith(lines([lesson]).find(line => line.lesson === lesson).text.slice(0, 30)), `The text of the card comes first: ${first}`);
-      assert.ok(!first.includes(title.split(/[.?]/)[0]), 'A title that only names the card is not read');
+      assert.ok(first.startsWith(title.replace(/[.?]$/, '').slice(0, 5)), `The derivation starts with its title: ${first}`);
       assert.doesNotMatch(first, /[\\${}<>]/, 'No formula code is read');
       assert.equal(await page.locator('[data-voice] option').first().innerText(), 'Standard voice');
       if (shots) await page.screenshot({ path: `${shots}/listen-desktop.png` });
@@ -91,7 +98,7 @@ function standIn() {
       assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('math_projekt_narration'))), { voice: 'device:two', rate: 1.25, help: false });
 
       /* The next card is read without another click, and pressing the button in the middle stops the voice. */
-      await page.evaluate(() => { said.length = 0; window.slow = true; LessonRunner.goTo(1); });
+      await page.evaluate(() => { said.length = 0; window.slow = true; LessonRunner.goTo(3); });
       await page.waitForFunction(() => said.length === 1);
       assert.equal(await page.locator('.is-read').count(), 1, 'The part that is read is marked');
       await listen.click();
@@ -99,7 +106,7 @@ function standIn() {
       assert.equal(await page.evaluate(() => said.length), 1, 'Nothing follows after the stop');
       assert.equal(await page.locator('.is-read').count(), 0);
       assert.equal(await page.locator('.lr-voice').isVisible(), false);
-      await page.evaluate(() => LessonRunner.goTo(2));
+      await page.evaluate(() => LessonRunner.goTo(11));
       await pause(80);
       assert.equal(await page.evaluate(() => said.length), 1, 'The narration stays off');
       await listen.click();
@@ -161,7 +168,7 @@ function standIn() {
       assert.match(await hear.innerText(), /Stop/);
       await hear.click();
       await pause(80);
-      assert.match(await hear.innerText(), /Hear this/);
+      assert.match(await hear.innerText(), /Hear (?:a hint|the first steps|the explanation)/);
       assert.equal(await page.evaluate(() => said.length), 1, 'A second tap stops the voice');
       const box = page.locator('.lr-hear-all input');
       const fits = await page.evaluate(() => [...document.querySelectorAll('.lr-hear, .lr-hear-all')].every(el => { const b = el.getBoundingClientRect(); return b.height >= 44 && b.left >= 0 && b.right <= innerWidth; }) && document.documentElement.scrollWidth <= innerWidth);

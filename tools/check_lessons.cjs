@@ -71,7 +71,13 @@ function checkScript(cards) {
     });
     if (counts.length > 2 && counts.reduce((sum, count) => sum + count, 0) / counts.length < 6) errors.push(`${where}: many clipped sentences; connect them`);
     if (opens && card.title && bare(own[0]) === bare(card.title)) errors.push(`${where}: starts with the title, which is a label for the eye`);
-    if (opens && /\?\s*$/.test(plain(card.question)) && !text.includes('?')) errors.push(`${where}: the card asks a question, but the script does not`);
+    if (opens && card.answer) {
+      /* The learner has the question and the task in view. The voice adds something, or stays silent. */
+      const heavy = value => bare(value).toLowerCase().split(' ').filter(word => word.length > 3);
+      const asked = new Set(heavy(`${card.question || ''} ${card.answer.prompt || ''}`));
+      if (/\?\s*$/.test(text)) errors.push(`${where}: ends with a question; the learner has it in view`);
+      own.filter(part => heavy(part).length > 3 && heavy(part).filter(word => asked.has(word)).length > 0.6 * heavy(part).length).forEach(part => errors.push(`${where}: reads the question or the task aloud in "${part}"`));
+    }
     const list = bare(text).split(' ');
     new Set(list.map((_, k) => list.slice(k, k + 5)).filter(five => five.length === 5 && five.some(word => word.length > 4)).map(five => five.join(' '))).forEach(five => phrases.set(five, [...(phrases.get(five) || []), where]));
   }

@@ -6,7 +6,8 @@
   const doc = typeof document !== 'undefined' ? document : null;
   const STORAGE_KEY = 'math_projekt_lessons';
   const COMPLETION_XP = 30;
-  const WALK_AFTER = 2;            // misses before the walkthrough is offered
+  const WALK_AFTER = 1;            // misses before the explanation is offered
+  const OPEN_AFTER = 3;            // misses before it opens by itself
   const DONE = ['right', 'missed', 'guess', 'shown', 'seen'];
   const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
   const keyOf = (moduleId, topicId) => `${moduleId}::${topicId}`;
@@ -43,6 +44,7 @@
       if (!isObject(s)) return;
       const state = { s: DONE.includes(s.s) ? s.s : 'open', t: Math.min(99, count(s.t)) };
       if (s.h === true) state.h = true;
+      if (s.k === true) state.k = true;
       if (count(s.n)) state.n = Math.min(12, count(s.n));
       if (s.a !== undefined && JSON.stringify(s.a).length < 600) state.a = s.a;
       if (isObject(s.f) && JSON.stringify(s.f).length < 2000) state.f = s.f;
@@ -178,7 +180,8 @@
     try { return check.same(write(fill), write(a.solution)) === true; } catch (error) { return false; }
   }
 
-  /* Grades one submission. Returns { correct, message, invalid, detail, told }. `told` is the spoken version of the message, when the option has one. */
+  /* Grades one submission. Returns { correct, message, named, invalid, detail, told }. `named` marks a message about this very mistake;
+     the others only say where to look again. `told` is the spoken version of the message, when the option has one. */
   function grade(card, value) {
     const a = card.answer;
     const L = library();
@@ -186,7 +189,7 @@
     if (a.kind === 'choice') {
       const option = a.options[value];
       if (!option) return { invalid: 'Pick one option first.' };
-      return { correct: option.correct === true, message: option.feedback || '', told: option.say };
+      return { correct: option.correct === true, message: option.feedback || '', named: !!option.feedback, told: option.say };
     }
     if (a.kind === 'multi') {
       const picked = Array.isArray(value) ? value : [];
@@ -195,7 +198,7 @@
       const missing = a.options.filter((o, i) => o.correct === true && !picked.includes(i));
       if (!wrong.length && !missing.length) return { correct: true, message: '' };
       const option = wrong.length ? a.options[wrong[0]] : missing[0];
-      return { correct: false, message: option.feedback || (wrong.length ? '' : 'Everything you picked holds. At least one more option holds too.'), detail: { wrong }, told: option.say };
+      return { correct: false, message: option.feedback || (wrong.length ? '' : 'Everything you picked holds. At least one more option holds too.'), named: !!option.feedback, detail: { wrong }, told: option.say };
     }
     if (a.kind === 'number') {
       const number = L.parseNumber(value);
@@ -203,14 +206,15 @@
       const accept = a.accept.map(L.parseNumber).filter(v => v !== null);
       if (accept.some(v => L.closeTo(number, v, a.tolerance))) return { correct: true, message: '' };
       const told = Object.keys(a.feedback || {}).find(k => L.closeTo(number, L.parseNumber(k), Math.min(a.tolerance || 0, 1e-6)));
-      return { correct: false, message: told ? a.feedback[told] : diagnoseNumber(number, accept, a.tolerance) || fallback || 'Write the givens beside the question and rebuild the calculation one line at a time.' };
+      const slip = told ? a.feedback[told] : diagnoseNumber(number, accept, a.tolerance);
+      return { correct: false, named: !!slip, message: slip || fallback || 'Write the givens beside the question and rebuild the calculation one line at a time.' };
     }
     if (a.kind === 'order') {
       const at = (value || []).findIndex((item, i) => item !== i);
       if (at < 0 && (value || []).length === a.items.length) return { correct: true, message: '' };
       const said = (a.feedback || {})[at];
       return {
-        correct: false, detail: { at },
+        correct: false, named: !!said, detail: { at },
         message: said || (at === 0 ? 'The first line is out of place. Which line could you write before any other?'
           : `The first ${at === 1 ? 'line is' : `${at} lines are`} in place. Position ${at + 1} needs a line that uses only what stands above it.`)
       };
@@ -224,7 +228,7 @@
       const best = [a.solution].concat(a.also || []).map(s => s.map((tile, i) => i).filter(i => fill[i] !== s[i])).sort((x, y) => x.length - y.length)[0];
       const said = best.map(i => (a.feedback || {})[`${i}:${fill[i]}`]).find(Boolean);
       const right = a.solution.length - best.length;
-      return { correct: false, detail: { wrong: best }, message: said || (right ? `${right} of ${a.solution.length} tiles fit. The marked ${best.length === 1 ? 'one does' : 'ones do'} not.` : '') || fallback || 'Read the line aloud with your tiles in place and test it on one number.' };
+      return { correct: false, named: !!said, detail: { wrong: best }, message: said || (right ? `${right} of ${a.solution.length} tiles fit. The marked ${best.length === 1 ? 'one does' : 'ones do'} not.` : '') || fallback || 'Read the line aloud with your tiles in place and test it on one number.' };
     }
     if (a.kind === 'estimate') {
       const number = Number(value);
@@ -312,7 +316,7 @@
 
     /* A finished lesson starts a new run; an unfinished one resumes at the same card. */
     const at = cards.findIndex(c => c.key === record.at);
-    const resumed = at > 0 && Object.keys(record.run).length > 0;
+    const resumed = at > 0 ? Object.keys(record.run).length > 0 : at === 0 && Object.values(record.run).some(s => s.k);
     if (resumed) index = at; else record.run = {};
     record.total = cards.length;
     cards.forEach(({ card, key }) => { if (record.run[key] && !fitsCard(card, record.run[key].a)) delete record.run[key]; });
@@ -320,12 +324,18 @@
     const stateOf = i => record.run[cards[i].key] || (record.run[cards[i].key] = { s: 'open', t: 0 });
     const scored = card => !!card.answer && card.type !== 'predict';
     const once = card => card.type === 'predict' || (card.answer && card.answer.kind === 'estimate');
+    /* With one option left, another try finds out nothing. */
+    const triesFor = card => (card.answer.kind === 'choice' ? Math.min(OPEN_AFTER, card.answer.options.length - 1) : OPEN_AFTER);
+    /* A skipped question stays open. It comes back after the last card. */
+    const passed = i => api.isDone(i) || api.stateAt(i).k === true;
+    const returned = () => passed(cards.length - 1);
+    const finished = () => (returned() ? cards.length : index) - cards.filter((c, i) => (returned() || i < index) && !api.isDone(i)).length;
     const info = i => ({ moduleId, topicId, index: i, total: cards.length, key: cards[i].key, type: cards[i].card.type, kind: cards[i].card.answer ? cards[i].card.answer.kind : null });
 
     function save() {
       if (preview) return;
       record.at = cards[index].key;
-      record.index = index;
+      record.index = clamp(finished(), 0, cards.length - 1);
       record.updatedAt = now();
       writeStore();
     }
@@ -407,7 +417,18 @@
       isDone: (i = index) => DONE.includes(api.stateAt(i).s),
       scored,
 
-      secondsLeft: () => cards.slice(index).reduce((sum, c, k) => sum + (k === 0 && api.isDone() ? 5 : library().secondsFor(c.card)), 0),
+      /* Whether every card has been passed once. What is left then are the skipped questions. */
+      get returned() { return returned(); },
+      get canSkip() { return scored(api.card) && !api.isDone() && !returned(); },
+      progress: () => finished() / cards.length,
+      secondsLeft: () => cards.reduce((sum, c, i) => sum + (i === index && api.isDone() ? 5 : !api.isDone(i) && (i >= index || api.stateAt(i).k) ? library().secondsFor(c.card) : 0), 0),
+
+      /* The card that follows, or -1 after the last one. */
+      next() {
+        if (index < cards.length - 1 && !returned()) return index + 1;
+        const open = cards.findIndex((c, i) => i !== index && !api.isDone(i));
+        return open < 0 && scored(api.card) && !api.isDone() ? index : open;
+      },
 
       submit(value, extra = {}) {
         const card = api.card;
@@ -424,7 +445,8 @@
         const reward = first && scored(card) ? firstAnswer(card, api.key, result.correct, state, extra) : { paid: 0, sounded: false };
         attempts.push({ correct: result.correct, answerText: answerText(card, value), feedback: result.correct ? '' : result.message, cardTitle: card.title || card.question || '', kind: card.answer.kind, at: now() });
         if (attempts.length > 8) attempts.shift();
-        const out = Object.assign({ tries: state.t, done: DONE.includes(state.s), canShow: state.s === 'open' && state.t >= WALK_AFTER }, result, reward);
+        const open = state.s === 'open';
+        const out = Object.assign({ tries: state.t, done: !open, canShow: open && state.t >= WALK_AFTER, explain: open && state.t >= triesFor(card) }, result, reward);
         save();
         if (!preview) listeners('attempt', Object.assign(info(index), { correct: result.correct, tries: state.t, scored: scored(card), answerText: answerText(card, value) }));
         return out;
@@ -445,12 +467,19 @@
         return api.card.hint;
       },
 
+      skip() {
+        if (!api.canSkip) return false;
+        api.state.k = true;
+        save();
+        return true;
+      },
+
       /* Cards without an answer count as read when the learner moves on. */
       settle() { const state = api.state; if (!DONE.includes(state.s)) { state.s = 'seen'; save(); } },
 
       go(i) {
         const next = clamp(i, 0, cards.length - 1);
-        if (next > index && !api.isDone()) return false;
+        if (next > index && !passed(index)) return false;
         index = next;
         hints.length = 0;
         if (api.stateAt(index).h && api.card.hint) hints.push(api.card.hint);
@@ -1074,7 +1103,7 @@
   const narrate = parts => { if (view && view.stage) call(voice(), 'show', view.stage, parts); };
   const wholeCard = () => {
     const { card, state } = view.session;
-    const parts = view.phase === 'finished' ? [] : voice().cardParts(card, { steps: Math.max(1, state.n || 0), open: (state.n || 0) > 0 || !!card.answer || DONE.includes(state.s), order: view.order });
+    const parts = view.phase === 'finished' ? [] : voice().cardParts(card, { steps: Math.max(1, state.n || 0), open: (state.n || 0) > 0 || !!card.answer || DONE.includes(state.s) });
     const said = view.sheet.hidden ? [] : view.said || [];
     return parts.concat(said);
   };
@@ -1129,6 +1158,15 @@
       void glint.offsetWidth;
       glint.classList.add('is-on');
     }
+  }
+
+  /* One line above the card. */
+  function showNote(html) {
+    view.note.remove();
+    view.note = doc.createElement('p');
+    view.note.className = 'lr-resume';
+    view.note.innerHTML = html;
+    view.wrap.before(view.note);
   }
 
   function measure() {
@@ -1323,6 +1361,7 @@
     }
     view.shown = session.index;
     view.said = null;
+    view.tip = false;
     view.control = null;
     view.pad.hidden = true;
     view.shownAt = Date.now();
@@ -1330,6 +1369,8 @@
     view.stage = buildStage(card, state);
     view.wrap.appendChild(view.stage);
     view.scroll.scrollTop = 0;
+    const again = !!state.k && session.returned && !session.isDone();
+    if (again && old) showNote('Back to a question you skipped.');
     if (card.answer) {
       const seed = `${session.moduleId}::${session.topicId}::${session.key}::${session.visit}`;
       view.order = card.answer.options ? optionOrder(card, seed) : null;
@@ -1343,7 +1384,7 @@
     }
     view.phase = restPhase(card, state);
     renderBar();
-    setProgress(session.index / session.total, !old);
+    setProgress(session.progress(), !old);
     measure();
     const over = () => view.scroll.scrollHeight - view.scroll.clientHeight > 4;
     const refit = () => { measure(); if (view.figure) call(view.figure, 'limitHeight', 0); fitFigure(); };
@@ -1376,7 +1417,7 @@
     const ahead = view.figure || view.film;
     if (ahead) { view.stage.tabIndex = -1; view.stage.setAttribute('aria-label', speech(card.title || card.question || '')); }
     (ahead ? view.stage : title).focus({ preventScroll: true });
-    announce(`Card ${session.index + 1} of ${session.total}.`);
+    announce(`Card ${session.index + 1} of ${session.total}.${again ? ' You skipped this question.' : ''}`);
     if (voice()) narrate(wholeCard());
   }
 
@@ -1393,28 +1434,36 @@
     if (!view || view.phase === 'finished') return;
     const { session, phase } = view;
     const card = session.card;
-    const last = session.index === session.total - 1;
     const label = {
       answer: card.type !== 'predict' ? 'Check' : card.then ? 'See what happens' : 'Make my guess',
-      retry: 'Try again', walk: 'Next step', steps: 'Next step', claim: 'Show the case', done: last ? 'Finish lesson' : 'Continue'
+      retry: 'Try again', walk: 'Next step', steps: 'Next step', claim: 'Show the case', done: session.next() < 0 ? 'Finish lesson' : 'Continue'
     }[phase];
     const ready = phase !== 'answer' || (view.control && view.control.ready());
-    const canShow = phase === 'retry' && session.state.t >= WALK_AFTER;
-    const help = phase === 'answer' && !session.isDone();
-    const stuck = help && card.answer.kind === 'manipulate';
-    const signature = JSON.stringify([session.index, phase, label, canShow, help]);
+    const open = (phase === 'answer' || phase === 'retry') && !session.isDone();
+    /* A figure task can be shown at once, so it needs no Skip. */
+    const figure = open && card.answer.kind === 'manipulate';
+    const canSkip = open && !figure && session.canSkip;
+    const canShow = open && !figure && session.scored(card) && (session.state.t >= WALK_AFTER || session.returned);
+    /* The hint comes first. Once it is open, its place goes to the explanation. */
+    const hint = open && phase === 'answer' && !!card.hint && !(canShow && canSkip && session.state.h);
+    const why = canShow && !(canSkip && hint);
+    const side = [
+      canSkip && '<button type="button" class="btn" data-act="skip">Skip</button>',
+      hint && `<button type="button" class="btn btn-ghost" data-act="hint" aria-expanded="${!!session.state.h}">${ICONS.hint}<span>Hint</span></button>`,
+      figure && phase === 'answer' && '<button type="button" class="btn btn-ghost" data-act="show">Show me</button>',
+      (why || (figure && phase === 'retry' && session.state.t >= WALK_AFTER)) && '<button type="button" class="btn" data-act="show"><span>Show <span class="lr-wide">me </span>why</span></button>'
+    ].filter(Boolean);
+    const signature = JSON.stringify([session.index, phase, label, side.length, side.map(html => html.length)]);
     if (view.barSignature === signature) { const go = view.bar.querySelector('.lr-go'); if (go) go.disabled = !ready; return; }
     view.barSignature = signature;
     view.barAt = root.performance.now();
     if (phase === 'confidence') { renderConfidence(); return; }
-    const hadFocus = view.bar.contains(doc.activeElement);
+    const focused = view.bar.contains(doc.activeElement) ? doc.activeElement.dataset.act || 'primary' : '';
     view.bar.innerHTML = `
       <button type="button" class="lr-icon lr-back" data-act="back" aria-label="Previous card" title="Previous card (left arrow)"${session.index === 0 ? ' disabled' : ''}>${ICONS.back}</button>
-      <span class="lr-side"${stuck && card.hint ? ' data-tight' : ''}>${help && card.hint ? `<button type="button" class="btn btn-ghost" data-act="hint" aria-expanded="${!!session.state.h}">${ICONS.hint}<span>Hint</span></button>` : ''}
-      ${stuck ? '<button type="button" class="btn btn-ghost" data-act="show">Show me</button>' : ''}
-      ${canShow ? '<button type="button" class="btn" data-act="show">Show me why</button>' : ''}</span>
+      <span class="lr-side"${hint && side.length > 1 ? ' data-tight' : ''}>${side.join('')}</span>
       <button type="button" class="btn btn-primary btn-lg lr-go" data-act="primary"${ready ? '' : ' disabled'}>${label}</button>`;
-    if (hadFocus) view.bar.querySelector('.lr-go').focus({ preventScroll: true });
+    if (focused) ([focused, 'primary', 'show'].map(act => view.bar.querySelector(`[data-act="${act}"]:not(:disabled)`)).find(Boolean) || view.bar.querySelector('.lr-back')).focus({ preventScroll: true });
     measure();
   }
 
@@ -1440,23 +1489,53 @@
   }
 
   /* ---------- Feedback sheet ---------- */
-  /* `told` is what the narration reads in place of the message: the card's own script for the explanation. */
-  function openSheet({ tone, title, message, why, xp, told }) {
+  /* `lead` stands before the message: the words about the last wrong answer. `told` is what the narration reads in place of the message:
+     the card's own script for the explanation. `aid` is what it says after a miss, and `label` names the button for it. */
+  function openSheet({ tone, title, lead, message, why, xp, told, aid, label = 'Hear the explanation' }) {
     const mark = { right: ICONS.check, retry: ICONS.retry, plain: ICONS.bulb }[tone];
     view.sheet.hidden = false;
     view.foot.dataset.tone = tone;
     view.sheet.innerHTML = `<div class="lr-sheet-in"><span class="lr-mark">${mark}</span>
-      <div class="lr-say"><h3>${title}</h3>${message ? `<div class="lr-message">${tex(paragraph(message))}</div>` : ''}
+      <div class="lr-say"><h3>${title}</h3>${[lead, message].filter(Boolean).map(html => `<div class="lr-message">${tex(paragraph(html))}</div>`).join('')}
       ${why ? `<details class="lr-why"><summary>Why</summary><div class="lr-why-body">${tex(paragraph(why))}</div></details>` : ''}</div>
       ${xp ? `<span class="lr-xp">+${xp} XP</span>` : ''}</div>`;
     const details = view.sheet.querySelector('.lr-why');
     if (details) details.addEventListener('toggle', () => { if (!view) return; recenter(measure); if (details.open) animate(details.querySelector('.lr-why-body'), { y: [-8, 0], opacity: [0, 1] }, { spring: 'glide' }); });
     measure();
     animate(view.sheet, { y: [view.sheet.offsetHeight + 24, 0] }, { spring: tone === 'right' ? 'pop' : 'settle' });
-    announce(`${title}. ${speech(message || '')}`);
-    view.said = [{ html: title, el: view.sheet.querySelector('h3') }, { html: told || message, el: view.sheet.querySelector('.lr-message') }];
-    if (tone !== 'right') { call(voice(), 'offerHelp', view.sheet.querySelector('.lr-say'), view.said.slice(1), `${view.session.moduleId}::${view.session.topicId}`); measure(); }
+    announce(`${title}. ${speech(lead || '')} ${speech(message || '')}`);
+    const lines = view.sheet.querySelectorAll('.lr-message');
+    const written = [lead && { html: lead, el: lines[0] }, { html: told || message, el: lines[lines.length - 1] }].filter(Boolean);
+    const spoken = aid ? aid.parts : written;
+    view.said = [{ html: title, el: view.sheet.querySelector('h3') }, ...written];
+    if (tone !== 'right') { call(voice(), 'offerHelp', view.sheet.querySelector('.lr-say'), spoken, { lesson: `${view.session.moduleId}::${view.session.topicId}`, label: aid ? aid.label : label }); measure(); }
     narrate(view.said);
+  }
+
+  /* The work of a number question up to its result. */
+  function firstSteps(card) {
+    const way = card.answer && card.answer.kind === 'number' && root.ProblemHelp
+      ? root.ProblemHelp.wayIn({ explanation: asList(card.reveal)[0], accept: card.answer.accept, tolerance: card.answer.tolerance }) : '';
+    return way && `It starts like this: ${way}`;
+  }
+  const aloud = steps => steps.replace(/ …$/, '.');
+
+  /* After a miss the voice adds something: what the mistake was, then the hint, or the first steps once the hint is on the page.
+     It never reads the instruction again. */
+  function aidFor(card, result) {
+    const parts = result.named ? [{ html: result.told || result.message }] : [];
+    if (card.hint && !view.tip && !view.session.state.h) return { label: 'Hear a hint', parts: parts.concat({ html: card.hint, show: () => { openHint(true); renderBar(); } }) };
+    const way = firstSteps(card);
+    if (!way) return { label: 'Hear a hint', parts };
+    const show = () => {
+      if (view.sheet.querySelector('.lr-way')) return;
+      const line = doc.createElement('div');
+      line.className = 'lr-message lr-way';
+      line.innerHTML = tex(way);
+      view.sheet.querySelector('.lr-say').insertBefore(line, view.sheet.querySelector('.lr-help'));
+      measure();
+    };
+    return { label: 'Hear the first steps', parts: parts.concat({ html: aloud(way), show }) };
   }
   function closeSheet() {
     if (view.sheet.hidden) return;
@@ -1505,6 +1584,7 @@
     } else if (phase === 'retry') {
       closeSheet();
       view.phase = 'answer';
+      if (view.tip) openHint(true); /* The sheet has shown this help. It moves into the card. */
       renderBar();
       call(view.control, 'retry');
       renderBar();
@@ -1526,8 +1606,13 @@
     if (!result.done) {
       if (!result.sounded) call(sfx, 'incorrect');
       call(control, 'miss', result);
+      if (result.explain) { showWhy(result); return; }
       view.phase = 'retry';
-      openSheet({ tone: 'retry', title: 'Not yet', message: result.message, told: result.told });
+      /* Once the hint is on the card, the next miss brings the first steps. */
+      const way = result.tries > 1 && (!card.hint || session.state.h) ? firstSteps(card) : '';
+      view.tip = !!way || (!!card.hint && result.message === card.hint);
+      if (way) openSheet({ tone: 'retry', title: 'Not yet', lead: result.named ? result.message : '', message: way, told: aloud(way), label: 'Hear the first steps' });
+      else openSheet({ tone: 'retry', title: 'Not yet', message: result.message, told: result.told, aid: aidFor(card, result) });
     } else {
       control.lock(session.state.s, value, true);
       view.phase = 'done';
@@ -1554,8 +1639,8 @@
     view.bar.querySelector('.lr-go').focus({ preventScroll: true });
   }
 
-  /* The walkthrough: answer first, then the reasons one at a time, without a success effect. */
-  function showWhy() {
+  /* The walkthrough: answer first, then the reasons one at a time, without a success effect. `miss` is the wrong answer that opened it. */
+  function showWhy(miss) {
     const { session, control } = view;
     const card = session.card;
     session.reveal();
@@ -1570,7 +1655,7 @@
     if (card.then && view.figure) call(view.figure, 'setState', card.then.set, { animate: card.then.animate || 'glide' });
     view.walk = asList(card.reveal);
     view.walked = 1;
-    openSheet({ tone: 'plain', title: 'Here is why', message: view.walk[0], told: card.sayWhy });
+    openSheet({ tone: 'plain', title: 'Here is why', lead: miss && miss.named ? miss.message : '', message: view.walk[0], told: card.sayWhy });
     view.phase = view.walk.length > 1 ? 'walk' : 'done';
     if (card.type === 'counterexample') openCase(card);
     renderBar();
@@ -1643,25 +1728,35 @@
     uncover(added);
   }
 
+  /* The hint, and after a second miss the first steps below it. */
   function openHint(quiet) {
     const box = view.stage.querySelector('.lr-hint');
     if (!box) return;
+    const { session } = view;
+    const lines = [session.hint(), session.state.t > 1 && firstSteps(session.card)].filter(Boolean);
+    if (!lines.length) return;
     box.hidden = false;
-    box.innerHTML = `${ICONS.hint}<div>${tex(paragraph(view.session.hint()))}</div>`;
+    box.innerHTML = `${ICONS.hint}<div>${lines.map(line => tex(paragraph(line))).join('')}</div>`;
     if (quiet) return;
     const button = view.bar.querySelector('[data-act="hint"]');
     if (button) button.setAttribute('aria-expanded', 'true');
     animate(box, { y: [10, 0], opacity: [0, 1] }, { spring: 'glide' });
-    announce(speech(view.session.card.hint));
-    narrate([{ html: view.session.hint(), el: box }]);
+    announce(speech(lines.join(' ')));
+    narrate([{ html: aloud(lines.join(' ')), el: box }]);
+    renderBar();
     uncover(box);
   }
 
   function advance() {
+    view.session.settle();
+    moveOn();
+  }
+  function skip() { if (view.session.skip()) moveOn(); }
+  function moveOn() {
     const { session } = view;
-    session.settle();
-    if (session.index === session.total - 1) { complete(); return; }
-    session.go(session.index + 1);
+    const to = session.next();
+    if (to < 0) { complete(); return; }
+    session.go(to);
     showCard(1);
   }
   function goBack() {
@@ -1716,6 +1811,7 @@
     const { session } = view;
     keepFigure();
     closeSheet();
+    view.note.remove();
     call(voice(), 'stop');
     const summary = session.finish();
     const old = view.stage;
@@ -1739,7 +1835,7 @@
       </dl>
       <p class="lr-fine">Guesses are not counted.${hints}</p>
       ${weak ? `<section class="lr-weak"><div><h3>One to revisit</h3><p>${/\$/.test(weakName) && weakName.length > 90 ? tex(weakName) : tex(name(weakName))}</p></div><button type="button" class="btn" data-act="revisit" data-to="${weak.index}">See it again</button></section>` : ''}
-      ${next && next.question ? `<p class="lr-carry">${tex(next.question)}${next.later ? ` <span>That question comes up in ${tex(next.later)}.</span>` : ''}</p>` : ''}`;
+      ${next && next.question ? `<p class="lr-carry">${tex(next.question)}${next.later ? ` <span class="lr-later">That question comes up in ${tex(next.later)}.</span>` : ''}</p>` : ''}`;
     old.remove();
     view.stage = el;
     view.wrap.appendChild(el);
@@ -1792,7 +1888,8 @@
     else if (name === 'back') goBack();
     else if (name === 'primary') primary();
     else if (name === 'hint') recenter(() => openHint());
-    else if (name === 'show') recenter(showWhy);
+    else if (name === 'show') recenter(() => showWhy());
+    else if (name === 'skip') skip();
     else if (name === 'restart') { session.restart(); view.note.remove(); showCard(-1); }
     else if (name === 'revisit') { const to = Number(target.dataset.to); delete view.el.dataset.view; restoreRun(to); }
     else if (name === 'next') { const n = view.nextLesson; const engine = dep.engine(); if (engine && engine.navigateTo) engine.navigateTo(n.moduleId, n.topicId); else open({ ...n, container: view.options.container }); }
@@ -1852,7 +1949,7 @@
     if (view.phase === 'answer' && view.control && view.control.focus && /^[\d.\-]$/.test(key)) { view.control.focus(); return; }
     if (tag === 'input' && t.type === 'radio' && key.startsWith('Arrow')) return;
     if (key === 'ArrowLeft') { take(goBack); return; }
-    if (key === 'ArrowRight' && view.phase === 'done' && view.session.index < view.session.total - 1) { take(advance); return; }
+    if (key === 'ArrowRight' && view.phase === 'done' && view.session.next() >= 0) { take(advance); return; }
     if (view.phase === 'answer' && view.control && view.control.key && /^[1-9a-h]$/i.test(key) && view.control.key(event)) event.preventDefault();
   }
 
@@ -1894,13 +1991,7 @@
     const spec = library().resolve(topic, mod, { widgets: root.MathWidgets });
     view.session = createSession({ moduleId, topicId, spec, emit });
     if (!dep.telemetry() || !call(dep.telemetry(), 'getSessionStats') || !dep.telemetry().getSessionStats().active) { call(dep.telemetry(), 'startSession', 'lesson'); view.timed = true; }
-    if (view.session.resumed) {
-      const note = doc.createElement('p');
-      note.className = 'lr-resume';
-      note.innerHTML = `Back at card ${view.session.index + 1}. <button type="button" class="link" data-act="restart">Start over</button>`;
-      view.wrap.before(note);
-      view.note = note;
-    }
+    if (view.session.resumed) showNote(`Back at card ${view.session.index + 1}. <button type="button" class="link" data-act="restart">Start over</button>`);
     const listen = el.querySelector('.lr-listen');
     if (listen) voice().attach({ lesson: keyOf(moduleId, topicId), button: listen, bar: el.querySelector('.lr-voice'), whole: wholeCard });
     showCard(1);

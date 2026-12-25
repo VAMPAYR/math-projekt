@@ -690,7 +690,7 @@
       {
         type: 'discover', id: 'reach',
         title: 'Stretch the fit',
-        say: S`The curve marked P is a polynomial, and everything in it comes from sine x at the single point zero. Raise the degree until the two curves agree, to within zero point one, all the way out to pi.`,
+        say: S`The curve marked P is a polynomial, and everything in it comes from sine x at the single point zero.`,
         sayWhy: S`Degree seven is enough. Each new odd power stretches the match farther out from the center.`,
         body: S`Raise the degree and watch the curve marked $P$ follow the wave. It is a polynomial built from $\sin x$ at the single point $0$. The teal bar on the axis shows how far the two curves agree to within $0.1$.`,
         figure: { widget: 'calculus.taylor', params: { fn: 'sine', n: 1, a: 0, showRadius: false }, controls: ['n'] },
@@ -707,7 +707,7 @@
       {
         type: 'check', id: 'fill-quadratic',
         title: 'Build a quadratic',
-        say: S`Try building one for a function that you know only at zero. Its value there is five, its first derivative is negative two, and its second derivative is six. Which numbers make a quadratic match all three?`,
+        say: S`Try building one for a function that you know only at zero. Its value there is five, its first derivative is negative two, and its second derivative is six.`,
         sayWhy: S`Five, negative two, and three. Differentiating x squared twice brings down a factor of two, so the six has to be divided by two.`,
         body: S`A function has $f(0) = 5$, $f'(0) = -2$, and $f''(0) = 6$.`,
         question: 'Fill in the quadratic that matches all three.',
@@ -748,7 +748,7 @@
       {
         type: 'check', id: 'cosine',
         title: 'Cosine by hand',
-        say: S`Use it on cosine. Build the polynomial of degree four at zero, and estimate the cosine of zero point five, to four decimals.`,
+        say: S`A polynomial needs only adding and multiplying, so a cosine becomes something you can work out by hand.`,
         sayWhy: S`The estimate is zero point eight seven seven six. You take one, subtract zero point one two five, and add back about zero point zero zero two six. The true cosine agrees to about four places.`,
         question: S`Use $P_4$ for $\cos x$ at $0$ to estimate $\cos 0.5$, to 4 decimals.`,
         answer: {
@@ -765,7 +765,7 @@
       {
         type: 'predict', id: 'new-center',
         title: 'Move the center',
-        say: S`You are looking at the quadratic for e to the x, built at zero. Suppose you rebuild it with its center at negative two. Where will the new one be accurate?`,
+        say: S`You are looking at the quadratic for e to the x, built at zero. Suppose you rebuild it with its center at negative two.`,
         sayWhy: S`Near the new center, because every coefficient is now read off at negative two.`,
         body: S`Here is the quadratic for $e^x$ built at $0$. Now build it at $x = -2$ instead.`,
         question: 'Where will the new quadratic be accurate?',
@@ -793,7 +793,7 @@
       {
         type: 'check', id: 'use-bound',
         title: 'Put the bound to work',
-        say: S`Take the square root of one plus x, replaced near zero by its tangent line, one plus x over two. For x at zero or above, the second derivative is at most one quarter in size. At x equal to zero point two the line gives one point one. How large can its error be, according to the bound?`,
+        say: S`Take the square root of one plus x, replaced near zero by its tangent line, one plus x over two. For x at zero or above, the second derivative is at most one quarter in size. At x equal to zero point two the line gives one point one.`,
         sayWhy: S`At most zero point zero zero five. The degree is one, so you take one quarter times zero point two squared, over two factorial. The actual error is about zero point zero zero four six, safely inside.`,
         body: S`Near $0$, $\sqrt{1+x} \approx P_1(x) = 1 + \tfrac{x}{2}$. For $x \ge 0$ the second derivative of $\sqrt{1+x}$ is at most $\tfrac14$ in size.`,
         question: S`How large can the error of $P_1(0.2) = 1.1$ be, according to the bound?`,
@@ -812,7 +812,7 @@
       {
         type: 'check', id: 'small-angle',
         title: 'The small angle',
-        say: S`Physicists often replace sine theta by theta itself, which is the tangent line at zero. At an angle of zero point five radians, the line already sits a little above the wave. By what percent does theta overshoot sine theta?`,
+        say: S`Physicists often replace sine theta by theta itself, which is the tangent line at zero. At an angle of zero point five radians, the line already sits a little above the wave.`,
         sayWhy: S`About four point three percent. The line leaves out the cubic term first, and that is about zero point zero two. Compare it with a sine of about zero point four seven nine.`,
         body: S`Physicists often replace $\sin\theta$ by $\theta$, the tangent line at $0$. Take $\theta = 0.5$ radians.`,
         figure: { widget: 'calculus.taylor', params: { fn: 'sine', n: 1, a: 0 }, controls: [], readout: false },
@@ -824,7 +824,7 @@
       {
         type: 'counterexample', id: 'flat',
         title: 'A flat point',
-        say: S`A Taylor series is a Taylor polynomial that never stops, and you might expect it to equal any function that has every derivative. Consider e to the negative one over x squared, set to zero at the origin, where every derivative turns out to be zero. What does its series at zero give at x equals one?`,
+        say: S`A Taylor series is a Taylor polynomial that never stops, and you might expect it to equal any function that has every derivative. Consider e to the negative one over x squared, set to zero at the origin, where every derivative turns out to be zero.`,
         sayWhy: S`It gives zero, although the function there is about zero point three seven. The series converges everywhere, but to the wrong function. It equals f only where the remainder shrinks to zero.`,
         claim: 'A function with every derivative is equal to its Taylor series near the center.',
         body: S`A <strong>Taylor series</strong> is a Taylor polynomial that never stops: it has a term for every power. Let $f(x) = e^{-1/x^2}$ with $f(0) = 0$. All its derivatives at $0$ are $0$.`,
@@ -853,7 +853,7 @@
       {
         type: 'check', id: 'relativity',
         title: 'Recover an old formula',
-        say: S`In relativity, a mass m moving at speed v has kinetic energy m c squared times gamma minus one. The factor gamma depends on v compared with the speed of light. Put the steps in order to find what this becomes at slow speeds.`,
+        say: S`In relativity, a mass m moving at speed v has kinetic energy m c squared times gamma minus one. The factor gamma depends on v compared with the speed of light.`,
         sayWhy: S`The first term left is one half m v squared, the kinetic energy of ordinary mechanics. The next one stays tiny until v gets close to the speed of light.`,
         body: S`An object of mass $m$ moves at speed $v$, and $c$ is the speed of light. Relativity gives its kinetic energy as $mc^2(\gamma - 1)$, with $\gamma = (1 - v^2/c^2)^{-1/2}$.`,
         question: 'Put the steps in order to find it for slow speeds.',

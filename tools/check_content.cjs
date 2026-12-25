@@ -21,7 +21,7 @@ function loadCurriculum(wanted = () => true) {
   const scripts = [...read('index.html').matchAll(/src="(js\/modules\/[^?"]+)/g)].map(match => match[1]).filter(wanted);
   for (const script of scripts) vm.runInContext(read(script), context, { filename: script });
   const load = file => { try { vm.runInContext(read(file), context, { filename: file }); } catch (error) { /* needs a browser */ } };
-  ['js/learning_paths.js', 'js/expression_check.js', 'js/lesson_library.js', 'js/problem_engine.js'].forEach(load);
+  ['js/learning_paths.js', 'js/expression_check.js', 'js/lesson_library.js', 'js/problem_help.js', 'js/problem_engine.js'].forEach(load);
   context.ProblemEngine = vm.runInContext('typeof ProblemEngine === "undefined" ? null : ProblemEngine', context);
   if (!context.ProblemEngine) throw new Error('js/problem_engine.js did not load');
   return context;

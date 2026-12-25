@@ -331,7 +331,7 @@ Every card has `type` and may have `id`, `title`, `body`, `figure`, and `more: {
 
 Two more fields serve the ear and the eye:
 
-- **`say`** is what the narration says when the card opens, and **`sayWhy`** is what it says with the explanation. Both hold plain words, at most 75 and 50. A step of a `derive` card and an answer option may have `say` too. The rules are in [the tutor guide](tutor.md#writing-a-script). Without them, the narration reads the text of the card.
+- **`say`** is what the narration says when the card opens, and **`sayWhy`** is what it says with the explanation. Both hold plain words, at most 75 and 50. A step of a `derive` card and an answer option may have `say` too. The rules are in [the tutor guide](tutor.md#writing-a-script). Without them, the narration reads the text of the card and leaves out questions, options, and figure tasks.
 - **`film: 'name'`** puts a short animation on a card that has no figure and no question. The name must be in `js/film_list.js`, which `tools/films.cjs` writes. [Lesson films](films.md) says when a card deserves one.
 
 | `type` | Purpose | Own fields |
@@ -375,9 +375,22 @@ Two more fields serve the ear and the eye:
 - **Slot markers** `{0}`, `{1}` appear once each. Write a literal exponent as `x^2`, because `x^{1}` reads as slot 1.
 - **`also`** lists other complete fillings that count. A template that is one formula also accepts tiles in another order when `ExpressionCheck.same` reads the same algebra, for example the two factors of a product.
 - The figure of a `predict` card stays locked until the learner commits, and then `then` plays the result.
-- An `estimate` and a `predict` resolve after one commitment. Every other answer allows retries; after the second miss the learner may open the walkthrough.
+- An `estimate` and a `predict` resolve after one commitment. Every other answer allows retries.
 
 `reveal` is the explanation shown after a correct answer or in the walkthrough: one string, or a list of strings that open one at a time. The first sentence appears at once and the rest sits behind "Why".
+
+### A learner who is stuck
+
+Nobody has to guess on. Each miss brings more help, and the way out is open from the start:
+
+| When | In a lesson | In practice |
+|---|---|---|
+| At any time | **Skip**. The question comes back after the last card. **Show me why** follows the first miss, and **Show me** moves the figure of a task. | **Skip**, **Hint**, and then the solution, the answer, or the next part. |
+| First miss | The words for this mistake (`feedback`), or the `hint` | The words for this mistake, or the hint |
+| Second miss | The first steps of a number question, once its hint is on the card | The hint if it is still closed, otherwise the first steps |
+| Third miss | The explanation opens | The solution opens. **Try one like it** draws new numbers. |
+
+A choice question opens its explanation as soon as one option is left. An opened explanation earns nothing and counts as a miss for the review schedule, so the question returns. `js/problem_help.js` finds the first steps: it cuts the explanation where it states the result. **Write an explanation as steps that lead to the result**, for example `$7 + 3d = 31$, so $3d = 24$ and $d = 8$ km.` An explanation that opens with the result has no first steps to show.
 
 ### Writing rules the validator enforces
 

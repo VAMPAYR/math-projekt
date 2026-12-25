@@ -13,8 +13,16 @@ const ProblemEngine = (() => {
   const game = () => (typeof GameState !== 'undefined' ? GameState : null);
   const byId = id => document.getElementById(id);
 
+  /* Wrong answers since the card was drawn, under the id of the card, or `id:part` for one of its parts. */
+  const misses = new Map();
+  const missesOf = cardId => [...misses.keys()].filter(key => key === cardId || key.startsWith(`${cardId}:`));
+  const helped = new Set(); /* Cards that showed a part of their solution. */
+
   function markCardShown(cardId) {
-    if (cardId && !viewStartMap.has(cardId)) viewStartMap.set(cardId, Date.now());
+    if (!cardId) return;
+    missesOf(cardId).forEach(key => misses.delete(key));
+    helped.delete(cardId);
+    if (!viewStartMap.has(cardId)) viewStartMap.set(cardId, Date.now());
   }
 
   function getLatencyMs(cardId) {
@@ -365,17 +373,132 @@ const ProblemEngine = (() => {
     if (!hint) return;
     hintUsedSet.add(cardId);
     hint.classList.toggle('show');
-    const card = byId(cardId);
-    const button = card && card.querySelector('.pr-hint');
-    if (button && button.setAttribute) button.setAttribute('aria-expanded', String(hint.classList.contains('show')));
+    hintSeen(cardId, hint.classList.contains('show'));
     report(cardId, { hint: hint.classList.contains('show') });
     setTimeout(() => MathEngine.renderAllMath(), 50);
+  }
+
+  function hintSeen(cardId, open) {
+    const card = byId(cardId);
+    const button = card && card.querySelector('.pr-hint');
+    if (!button || !button.setAttribute) return;
+    button.setAttribute('aria-expanded', String(!!open));
+    button.setAttribute('data-seen', 'true');
   }
 
   const checkButton = (call, { label = 'Check', extra = '' } = {}) => `<button type="button" class="btn btn-hue pr-check" onclick="${call}"${extra}>${label}</button>`;
   /* A choice card is checked by PracticeStage, which knows the picked option. */
   const choiceCheck = '<button type="button" class="btn btn-hue pr-check" data-choice="true" disabled>Check</button>';
   const actions = (...buttons) => `<div class="card-actions">${buttons.filter(Boolean).join('')}</div>`;
+
+  /* ============================================================
+     NEVER STUCK
+     Each miss brings more help: first the words for a typical mistake, then the hint, then the work up to the last step.
+     The third different wrong answer opens the solution, and a learner can open it at any time. An opened solution earns
+     nothing and counts as a miss for the review schedule, so the problem comes back.
+     ============================================================ */
+  const TRIES = 3;
+  const miss = key => { misses.set(key, (misses.get(key) || 0) + 1); return misses.get(key); };
+
+  /* `short` is the label in the bar of the stage. */
+  const solveButton = (call, label = 'Show the solution', short = 'Solution') => `<button type="button" class="btn btn-ghost pr-solve" data-short="${short}" onclick="${call}">${ICONS.book}<span>${label}</span></button>`;
+  const answerButton = call => solveButton(call, 'Show the answer', 'Answer');
+  const firstSteps = cardId => `<div class="hint-content pr-way" id="${cardId}-way"><span class="hint-icon" aria-hidden="true">${ICONS.list}</span><div id="${cardId}-way-text"></div></div>`;
+  const solutionPanel = cardId => `<div class="exercise-feedback solution-feedback" id="${cardId}-solution">
+            <span class="pr-mark" aria-hidden="true">${ICONS.book}</span>
+            <div class="pr-say"><h4>Worked solution</h4><div id="${cardId}-solution-text"></div></div>
+          </div>`;
+
+  /* The help that the card has not shown yet. open() shows it in the card, where it stays for the next try. */
+  function nextHelp(cardId, prob) {
+    const [hint, way] = [byId(`${cardId}-hint`), byId(`${cardId}-way`)];
+    const button = byId(cardId)?.querySelector('.pr-hint');
+    if (prob.hint && hint && !(button && button.dataset.seen)) return { kind: 'hint', say: prob.hint, open: () => { if (!hint.classList.contains('show')) toggleHint(cardId); } };
+    const html = way && !way.classList.contains('show') && root.ProblemHelp ? root.ProblemHelp.wayIn(prob) : '';
+    if (!html) return null;
+    return {
+      kind: 'way', say: `It starts like this: ${html.replace(/ …$/, '.')}`,
+      open() {
+        fill(`${cardId}-way-text`, `<p>It starts like this: ${html}</p>`);
+        way.classList.add('show');
+        hintUsedSet.add(cardId);
+        report(cardId, { hint: true });
+      }
+    };
+  }
+
+  /* What a miss brings: the report for the stage. A teacher's voice says the next help, and never reads the card again.
+     With "After every mistake" the help appears as the voice says it. Otherwise it appears at once, and the voice offers what comes after it. */
+  function afterMiss(cardId, prob, words, count) {
+    const voice = root.LessonNarration;
+    const aloud = !!voice && voice.helps();
+    const next = nextHelp(cardId, prob);
+    const due = next && (count > 1 || next.kind === 'hint') ? next : null;
+    const now = !!due && !aloud && !(words && count === 1);
+    if (now) due.open();
+    const spoken = aloud ? due : nextHelp(cardId, prob);
+    const parts = [...(aloud && words ? [{ html: words }] : []), ...(spoken ? [{ html: spoken.say, show: spoken.open }] : [])];
+    const visible = now || aloud ? due : null;
+    return {
+      correct: false, retry: true, hint: now,
+      say: words || (visible ? (visible.kind === 'hint' ? 'Use the hint above.' : 'The first steps are above. Finish them.') : 'One step is off. Check each step, or open the solution.'),
+      voice: parts.length ? { label: spoken && spoken.kind === 'way' ? 'Hear the first steps' : 'Hear a hint', parts } : null
+    };
+  }
+
+  /* A solution that was opened before any try is a miss for the schedule and the statistics. No sound marks it as wrong. */
+  function needHelp(cardId, { moduleId, topicId, field, index, difficulty }, scheduled = false) {
+    if (helped.has(cardId)) return;
+    helped.add(cardId);
+    if (missesOf(cardId).length) return;
+    const conf = consumeConfidence(cardId);
+    if (scheduled) recordReviewAttempt(moduleId, topicId, field, index, false, conf);
+    recordTelemetry({ moduleId, topicId, field, index, difficulty: difficulty || 'medium', correct: false, latencyMs: getLatencyMs(cardId), hintUsed: true, conf, abandoned: false });
+  }
+
+  function openSolution(cardId, html) {
+    const panel = byId(`${cardId}-solution`);
+    if (!panel) return;
+    byId(`${cardId}-incorrect`)?.classList.remove('show');
+    fill(`${cardId}-solution-text`, html);
+    panel.classList.add('show');
+    report(cardId, { shown: true, panel });
+    explainAloud(panel, html);
+    setTimeout(() => MathEngine.renderAllMath(), 50);
+  }
+
+  /* The voice explains a solution that has just opened. */
+  function explainAloud(panel, html) {
+    const say = panel.querySelector && panel.querySelector('.pr-say');
+    if (!say || !root.LessonNarration) return;
+    const old = say.querySelector('.lr-help');
+    if (old) old.remove();
+    root.LessonNarration.offerHelp(say, [{ html: String(html).replace(/<button[\s\S]*?<\/button>/g, '') }], { label: 'Hear the explanation' });
+  }
+
+  /* A learner who asked for the answer made no mistake: no sound, and the feedback says what it is. */
+  function settleMiss(cardId, asked) {
+    if (!asked) { GameState.recordWrongAnswer(); return; }
+    const panel = byId(`${cardId}-incorrect`);
+    if (!panel) return;
+    panel.classList.add('is-asked');
+    const title = panel.querySelector('h4');
+    if (title) title.textContent = 'The answer';
+    const icon = panel.querySelector('.pr-mark');
+    if (icon) icon.innerHTML = ICONS.book;
+  }
+
+  /* Writes the answer into a field that the learner left open. */
+  function give(input, part) {
+    if (!input) return;
+    if (!input.classList.contains('correct')) {
+      const list = [].concat(part.accept ?? []).filter(a => typeof a === 'number' || typeof a === 'string');
+      input.value = String(list.find(a => !/\\/.test(a)) ?? list[0] ?? '');
+      input.classList.remove('incorrect');
+      input.classList.add('given');
+    }
+    input.disabled = true;
+  }
 
   /* ---- Typed answers ---- */
   const WORDS = /[a-z]{4,}/i;
@@ -444,32 +567,32 @@ const ProblemEngine = (() => {
         <div class="phase-content">
     `;
 
-    problems.forEach((prob, idx) => {
-      const frId = `fr-${topicId}-${idx}`;
-      drawNumbers(prob, moduleId, topicId);
-      markCardShown(frId);
-      const call = `ProblemEngine.checkFreeResponse('${frId}',${idx},'${topicId}','${moduleId}')`;
-      const hint = hintBlock(frId, prob.hint, `ProblemEngine.showFRHint('${frId}')`);
-      html += `${cardOpen(frId, 'free-response-card', { field: 'freeResponse', index: idx, moduleId, topicId, difficulty: prob.difficulty, label: `Problem ${idx + 1}` })}
+    problems.forEach((prob, idx) => { html += typedCard(prob, idx, moduleId, topicId); });
+
+    html += '</div></div>';
+    return html;
+  }
+
+  function typedCard(prob, idx, moduleId, topicId) {
+    const frId = `fr-${topicId}-${idx}`;
+    drawNumbers(prob, moduleId, topicId);
+    markCardShown(frId);
+    const place = `'${frId}',${idx},'${topicId}','${moduleId}'`;
+    const call = `ProblemEngine.checkFreeResponse(${place})`;
+    const hint = hintBlock(frId, prob.hint, `ProblemEngine.showFRHint('${frId}')`);
+    return `${cardOpen(frId, 'free-response-card', { field: 'freeResponse', index: idx, moduleId, topicId, difficulty: prob.difficulty, label: `Problem ${idx + 1}` })}
           <div class="exercise-question">${prob.question}</div>
           ${prob.setup ? `<div class="problem-setup">${prob.setup}</div>` : ''}
           ${answerField({ id: frId, prob, onEnter: call })}
           ${confidence(frId)}
-          ${actions(checkButton(call), hint.button)}
+          ${actions(checkButton(call), hint.button, solveButton(`ProblemEngine.revealFRAnswer(${place})`))}
           ${hint.body}
+          ${firstSteps(frId)}
           ${feedback(`${frId}-correct`, 'right', 'Correct', `<div>${prob.explanation || 'Your answer matches.'}</div>`)}
-          ${feedback(`${frId}-incorrect`, 'retry', 'Not yet', `<div id="${frId}-incorrect-text">Check your work and try again.</div>
-            <button type="button" class="link pr-reveal" onclick="ProblemEngine.revealFRAnswer('${frId}',${idx},'${topicId}','${moduleId}')">Show the solution</button>`)}
-          <div class="exercise-feedback solution-feedback" id="${frId}-solution" style="display:none">
-            <span class="pr-mark" aria-hidden="true">${ICONS.book}</span>
-            <div class="pr-say"><h4>Worked solution</h4><div id="${frId}-solution-text"></div></div>
-          </div>
+          ${feedback(`${frId}-incorrect`, 'retry', 'Not yet', `<div id="${frId}-incorrect-text"></div>`)}
+          ${solutionPanel(frId)}
         </div>
       `;
-    });
-
-    html += '</div></div>';
-    return html;
   }
 
   function checkFreeResponse(frId, probIdx, topicId, moduleId) {
@@ -510,13 +633,15 @@ const ProblemEngine = (() => {
       report(frId, { correct: true, final: true, xp: result.xpGained, target: input, say: prob.explanation });
     } else {
       // The typed answer stays in the field, so one sign can be fixed without retyping.
-      const message = typical(prob, userAnswer) || slip(userAnswer, prob.accept, prob.type, prob.tolerance) || prob.wrongHint
-        || (prob.hint && !hintUsed ? 'Check each step once more. The hint may help.' : 'Check each step once more, then change your answer.');
+      const count = miss(frId);
+      const words = typical(prob, userAnswer) || slip(userAnswer, prob.accept, prob.type, prob.tolerance) || (count === 1 && prob.wrongHint) || '';
       input.classList.add('incorrect');
-      byId(`${frId}-incorrect`).classList.add('show');
-      fill(`${frId}-incorrect-text`, message);
       GameState.recordWrongAnswer();
-      report(frId, { correct: false, retry: true, target: input, say: message });
+      if (count >= TRIES) { revealFRAnswer(frId, probIdx, topicId, moduleId, words); return; }
+      const next = afterMiss(frId, prob, words, count);
+      byId(`${frId}-incorrect`).classList.add('show');
+      fill(`${frId}-incorrect-text`, next.say);
+      report(frId, { ...next, target: input });
     }
 
     setTimeout(() => MathEngine.renderAllMath(), 50);
@@ -597,18 +722,34 @@ const ProblemEngine = (() => {
     return /\\/.test(String(first)) ? `$${first}$` : escAttr(first);
   }
 
-  function revealFRAnswer(frId, probIdx, topicId, moduleId) {
+  /* Opens the solution of a typed problem. `words` name the mistake that led here. */
+  function revealFRAnswer(frId, probIdx, topicId, moduleId, words = '') {
     const prob = findFreeResponseProblem(topicId, probIdx, moduleId);
-    if (!prob) return;
-    const solEl = byId(`${frId}-solution`);
-    const solText = byId(`${frId}-solution-text`);
-    if (solEl && solText) {
-      fill(solText, prob.solution || `<p>The answer is <strong>${acceptedText(prob.accept)}</strong>.</p>${prob.explanation ? `<p>${prob.explanation}</p>` : ''}`);
-      solEl.style.display = '';
-      solEl.classList.add('show');
-      report(frId, { shown: true, panel: solEl });
-      setTimeout(() => MathEngine.renderAllMath(), 50);
-    }
+    const card = byId(frId);
+    const input = byId(`${frId}-input`);
+    if (!prob || !card || card.dataset.answered === 'true' || (input && input.classList.contains('correct'))) return;
+    moduleId = findTopicModule(topicId, moduleId)?.id;
+    card.dataset.answered = 'true';
+    needHelp(frId, { moduleId, topicId, field: 'freeResponse', index: probIdx, difficulty: prob.difficulty }, true);
+    if (input) { input.disabled = true; input.classList.remove('incorrect'); }
+    openSolution(frId, `${words ? `<p>${words}</p>` : ''}${prob.solution || `<p>The answer is <strong>${acceptedText(prob.accept)}</strong>.</p>${prob.explanation ? `<p>${prob.explanation}</p>` : ''}`}
+      ${prob.rule ? `<button type="button" class="btn pr-more" onclick="ProblemEngine.tryAnother('${frId}',${probIdx},'${topicId}','${moduleId}')">${ICONS.retry}<span>Try one like it</span></button>` : ''}`);
+  }
+
+  /* The same problem with new numbers, in the same place on the page. */
+  function tryAnother(frId, probIdx, topicId, moduleId) {
+    const prob = findFreeResponseProblem(topicId, probIdx, moduleId);
+    const card = byId(frId);
+    if (!prob || !prob.rule || !card) return;
+    const fresh = document.createElement('div');
+    fresh.innerHTML = typedCard(prob, probIdx, moduleId, topicId);
+    if (root.LessonNarration) root.LessonNarration.endHelp();
+    fill(card, fresh.firstElementChild.innerHTML);
+    delete card.dataset.answered;
+    hintUsedSet.delete(frId);
+    viewStartMap.set(frId, Date.now());
+    report(frId, { fresh: true });
+    setTimeout(() => MathEngine.renderAllMath(), 50);
   }
 
   function showFRHint(frId) { toggleHint(frId); }
@@ -657,7 +798,8 @@ const ProblemEngine = (() => {
               </button>`).join('')}
             </div>
           </div>
-          ${actions(`<button type="button" class="btn btn-ghost sb-reset-btn" onclick="ProblemEngine.resetStepBuilder('${sbId}', '${topicId}', ${idx}, '${moduleId}')">${ICONS.retry}<span>Start over</span></button>`)}
+          ${actions(`<button type="button" class="btn btn-ghost sb-reset-btn" onclick="ProblemEngine.resetStepBuilder('${sbId}', '${topicId}', ${idx}, '${moduleId}')">${ICONS.retry}<span>Start over</span></button>`,
+            solveButton(`ProblemEngine.giveStep('${sbId}', ${steps.length}, '${topicId}', ${idx}, '${moduleId}')`, 'Show the next step', 'Next step'))}
           ${feedback(`${sbId}-correct`, 'right', 'In order', `<div>${prob.explanation || 'Each step follows from the one before it.'}</div>`)}
         </div>
       `;
@@ -678,64 +820,84 @@ const ProblemEngine = (() => {
     const sbs = stepBuilderState[sbId];
 
     if (stepIdx === sbs.expectedNext) {
-      // Correct step
-      sbs.selected.push(stepIdx);
-      sbs.expectedNext++;
-      btn.classList.add('used');
-      btn.disabled = true;
-
-      // Move to selected area
-      const selectedArea = byId(`${sbId}-selected`);
-      const placeholder = selectedArea.querySelector('.sb-placeholder');
-      if (placeholder) placeholder.remove();
-
-      const text = btn.querySelector && btn.querySelector('.sb-step-text');
-      const stepEl = document.createElement('div');
-      stepEl.className = 'sb-placed-step';
-      stepEl.innerHTML = `<span class="sb-step-num">${sbs.selected.length}</span><span class="sb-step-text">${text ? text.innerHTML : btn.innerHTML}</span>`;
-      if (text && stepEl.dataset) stepEl.dataset.mathRendered = 'true';
-      selectedArea.appendChild(stepEl);
-
-      byId(`${sbId}-incorrect`).classList.remove('show');
-
-      // Check if complete
-      if (sbs.selected.length === totalSteps) {
-        byId(`${sbId}-correct`).classList.add('show');
-        recordTelemetry({
-          moduleId, topicId, field: 'stepBuilder', index: probIdx,
-          difficulty: 'medium', correct: true,
-          latencyMs: getLatencyMs(sbId), hintUsed: false, conf: null, abandoned: false
-        });
-        const result = GameState.recordCorrectAnswer('medium', 'stepByStep', topicId, moduleId);
-        GameState.showXPGain(result.xpGained);
-        evaluateCorrectBonus({
-          moduleId, topicId, field: 'stepBuilder',
-          difficulty: 'medium', hintUsed: false, isRecovery: false
-        });
-        const card = byId(sbId);
-        if (card) card.dataset.solved = 'true';
-        report(sbId, { correct: true, final: true, xp: result.xpGained, target: stepEl });
-      } else {
-        report(sbId, { step: true, target: stepEl, say: `Step ${sbs.selected.length} placed. ${totalSteps - sbs.selected.length} to go.` });
-      }
+      placeStep(sbId, btn, totalSteps, topicId, probIdx, moduleId);
     } else {
-      // Wrong step
-      const message = sbs.selected.length
-        ? `That step does not follow from step ${sbs.selected.length} yet. Look for the one that uses its result directly.`
-        : 'That step relies on work that is not on the page yet. Start from what the problem gives you.';
+      const place = sbs.selected.length;
+      const count = miss(`${sbId}:${place}`);
       btn.classList.add('wrong-step');
-      byId(`${sbId}-incorrect`).classList.add('show');
-      fill(`${sbId}-incorrect-text`, message);
+      setTimeout(() => btn.classList.remove('wrong-step'), 800);
       recordTelemetry({
         moduleId, topicId, field: 'stepBuilder', index: probIdx,
         difficulty: 'medium', correct: false,
         latencyMs: getLatencyMs(sbId), hintUsed: false, conf: null, abandoned: false
       });
       GameState.recordWrongAnswer();
+      if (count >= TRIES) { giveStep(sbId, totalSteps, topicId, probIdx, moduleId); return; }
+      const message = place
+        ? `That step does not follow from step ${place} yet. Look for the one that uses its result directly.`
+        : 'That step relies on work that is not on the page yet. Start from what the problem gives you.';
+      byId(`${sbId}-incorrect`).classList.add('show');
+      fill(`${sbId}-incorrect-text`, message);
       report(sbId, { correct: false, target: btn, say: message });
-      setTimeout(() => btn.classList.remove('wrong-step'), 800);
     }
 
+    setTimeout(() => MathEngine.renderAllMath(), 50);
+  }
+
+  /* Moves the step that comes next into the solution. A solution with a given step earns nothing. */
+  function placeStep(sbId, btn, totalSteps, topicId, probIdx, moduleId, given = false) {
+    const sbs = stepBuilderState[sbId];
+    sbs.selected.push(sbs.expectedNext);
+    sbs.expectedNext++;
+    btn.classList.add('used');
+    btn.disabled = true;
+
+    const selectedArea = byId(`${sbId}-selected`);
+    const placeholder = selectedArea.querySelector('.sb-placeholder');
+    if (placeholder) placeholder.remove();
+
+    const text = btn.querySelector && btn.querySelector('.sb-step-text');
+    const stepEl = document.createElement('div');
+    stepEl.className = `sb-placed-step${given ? ' given' : ''}`;
+    stepEl.innerHTML = `<span class="sb-step-num">${sbs.selected.length}</span><span class="sb-step-text">${text ? text.innerHTML : btn.innerHTML}</span>`;
+    if (text && stepEl.dataset) stepEl.dataset.mathRendered = 'true';
+    selectedArea.appendChild(stepEl);
+    byId(`${sbId}-incorrect`).classList.remove('show');
+
+    if (sbs.selected.length < totalSteps) {
+      report(sbId, { step: true, shown: given, peek: true, target: stepEl, say: `Step ${sbs.selected.length} ${given ? 'is in place now' : 'placed'}. ${totalSteps - sbs.selected.length} to go.` });
+      return;
+    }
+    byId(`${sbId}-correct`).classList.add('show');
+    const card = byId(sbId);
+    if (card) card.dataset.solved = 'true';
+    report(sbId, { correct: true, final: true, shown: given, peek: true, target: given ? null : stepEl, xp: finished(sbId, () => {
+      recordTelemetry({
+        moduleId, topicId, field: 'stepBuilder', index: probIdx,
+        difficulty: 'medium', correct: true,
+        latencyMs: getLatencyMs(sbId), hintUsed: false, conf: null, abandoned: false
+      });
+      const result = GameState.recordCorrectAnswer('medium', 'stepByStep', topicId, moduleId);
+      evaluateCorrectBonus({ moduleId, topicId, field: 'stepBuilder', difficulty: 'medium', hintUsed: false, isRecovery: false });
+      return result;
+    }) });
+  }
+
+  /* Credit for a card whose parts the learner solved without the solution. Returns the experience points. */
+  function finished(cardId, credit) {
+    if (helped.has(cardId)) return 0;
+    const { xpGained } = credit();
+    GameState.showXPGain(xpGained);
+    return xpGained;
+  }
+
+  function giveStep(sbId, totalSteps, topicId, probIdx, moduleId) {
+    const sbs = stepBuilderState[sbId];
+    const mod = findTopicModule(topicId, moduleId || sbs?.moduleId);
+    const btn = sbs && mod && [...byId(`${sbId}-available`).querySelectorAll('.sb-step-btn')].find(el => Number(el.dataset.stepIdx) === sbs.expectedNext);
+    if (!btn) return;
+    needHelp(sbId, { moduleId: mod.id, topicId, field: 'stepBuilder', index: probIdx });
+    placeStep(sbId, btn, totalSteps, topicId, probIdx, mod.id, true);
     setTimeout(() => MathEngine.renderAllMath(), 50);
   }
 
@@ -775,6 +937,7 @@ const ProblemEngine = (() => {
 
     problems.forEach((prob, idx) => {
       const mId = `match-${topicId}-${idx}`;
+      markCardShown(mId);
       // Reset state on every render so a re-opened topic can be matched again.
       matchState[mId] = { selected: null, matched: 0, topicId, moduleId };
       const shuffledRight = [...prob.pairs.map((p, i) => ({ ...p, idx: i }))];
@@ -797,6 +960,7 @@ const ProblemEngine = (() => {
             </div>
           </div>
           <div class="match-score" id="${mId}-score">0 / ${prob.pairs.length} matched</div>
+          ${actions(solveButton(`ProblemEngine.givePair('${mId}', ${prob.pairs.length}, '${topicId}', '${moduleId}')`, 'Show a pair', 'Show pair'))}
           ${feedback(`${mId}-correct`, 'right', 'All matched', `<div>${prob.explanation || 'Every pair is in place.'}</div>`)}
         </div>
       `;
@@ -820,57 +984,77 @@ const ProblemEngine = (() => {
 
     const side = btn.dataset.side;
     const pairIdx = parseInt(btn.dataset.pairIdx);
-    const hold = (el, on) => { el.classList[on ? 'add' : 'remove']('match-selected'); if (el.setAttribute) el.setAttribute('aria-pressed', String(on)); };
 
     if (!ms.selected) {
       // First selection
       ms.selected = { btn, side, pairIdx };
-      hold(btn, true);
+      holdItem(btn, true);
     } else if (ms.selected.side === side) {
       // Same side, switch selection
-      hold(ms.selected.btn, false);
+      holdItem(ms.selected.btn, false);
       ms.selected = { btn, side, pairIdx };
-      hold(btn, true);
+      holdItem(btn, true);
     } else if (ms.selected.pairIdx === pairIdx) {
-      // Correct match
-      const first = ms.selected.btn;
-      hold(first, false);
-      ms.matched++;
-      [first, btn].forEach(el => {
-        el.classList.add('matched');
-        if (typeof el.insertAdjacentHTML === 'function') el.insertAdjacentHTML('beforeend', `<span class="match-num"><span class="visually-hidden">Pair </span>${ms.matched}</span>`);
-      });
-      ms.selected = null;
-
-      byId(`${mId}-score`).textContent = `${ms.matched} / ${totalPairs} matched`;
-
-      if (ms.matched === totalPairs) {
-        byId(`${mId}-correct`).classList.add('show');
-        const result = GameState.recordCorrectAnswer('medium', 'matching', topicId, moduleId);
-        GameState.showXPGain(result.xpGained);
-        const card = byId(mId);
-        if (card) card.dataset.solved = 'true';
-        report(mId, { correct: true, final: true, xp: result.xpGained, target: btn });
-      } else {
-        report(mId, { step: true, target: btn, say: `Matched. ${totalPairs - ms.matched} to go.` });
-      }
+      joinPair(mId, ms.selected.btn, btn, totalPairs, topicId, moduleId);
     } else {
       // Wrong match. Capture the first button before clearing selection,
       // otherwise the deferred cleanup cannot find it and its tint stays.
       const firstBtn = ms.selected.btn;
-      hold(firstBtn, false);
+      holdItem(firstBtn, false);
       firstBtn.classList.add('match-wrong');
       btn.classList.add('match-wrong');
       ms.selected = null;
-      const score = byId(`${mId}-score`);
-      if (score) score.textContent = `Those two are not partners. ${ms.matched} / ${totalPairs} matched`;
-      report(mId, { correct: false, inline: true, target: btn, say: 'Those two are not partners. Try another pair.' });
       setTimeout(() => {
         firstBtn.classList.remove('match-wrong');
         btn.classList.remove('match-wrong');
       }, 900);
+      if (miss(`${mId}:${ms.matched}`) >= TRIES) { givePair(mId, totalPairs, topicId, moduleId, side === 'left' ? pairIdx : parseInt(firstBtn.dataset.pairIdx)); return; }
+      const score = byId(`${mId}-score`);
+      if (score) score.textContent = `Those two are not partners. ${ms.matched} / ${totalPairs} matched`;
+      report(mId, { correct: false, inline: true, target: btn, say: 'Those two are not partners. Try another pair.' });
     }
 
+    setTimeout(() => MathEngine.renderAllMath(), 50);
+  }
+
+  function holdItem(el, on) {
+    el.classList[on ? 'add' : 'remove']('match-selected');
+    if (el.setAttribute) el.setAttribute('aria-pressed', String(on));
+  }
+
+  function joinPair(mId, first, second, totalPairs, topicId, moduleId, given = false) {
+    const ms = matchState[mId];
+    ms.matched++;
+    ms.selected = null;
+    [first, second].forEach(el => {
+      holdItem(el, false);
+      el.classList.add('matched');
+      if (typeof el.insertAdjacentHTML === 'function') el.insertAdjacentHTML('beforeend', `<span class="match-num"><span class="visually-hidden">Pair </span>${ms.matched}</span>`);
+    });
+    byId(`${mId}-score`).textContent = `${given ? `Pair ${ms.matched} is in place now. ` : ''}${ms.matched} / ${totalPairs} matched`;
+    if (ms.matched < totalPairs) {
+      report(mId, { step: true, shown: given, peek: true, target: second, say: `${given ? 'These two belong together.' : 'Matched.'} ${totalPairs - ms.matched} to go.` });
+      return;
+    }
+    byId(`${mId}-correct`).classList.add('show');
+    const card = byId(mId);
+    if (card) card.dataset.solved = 'true';
+    report(mId, { correct: true, final: true, shown: given, peek: true, target: given ? null : second, xp: finished(mId, () => GameState.recordCorrectAnswer('medium', 'matching', topicId, moduleId)) });
+  }
+
+  /* Joins one pair for the learner: the one with the item in hand, or the first that is open. */
+  function givePair(mId, totalPairs, topicId, moduleId, wanted) {
+    const ms = matchState[mId];
+    const card = byId(mId);
+    if (!ms || !card) return;
+    const open = side => [...card.querySelectorAll(`.match-${side}-item`)].filter(el => !el.classList.contains('matched'));
+    const held = ms.selected ? ms.selected.pairIdx : wanted;
+    const left = open('left').find(el => parseInt(el.dataset.pairIdx) === held) || open('left')[0];
+    const right = left && open('right').find(el => el.dataset.pairIdx === left.dataset.pairIdx);
+    if (!right) return;
+    if (ms.selected) holdItem(ms.selected.btn, false);
+    helped.add(mId);
+    joinPair(mId, left, right, totalPairs, topicId, moduleId, true);
     setTimeout(() => MathEngine.renderAllMath(), 50);
   }
 
@@ -947,10 +1131,12 @@ const ProblemEngine = (() => {
           <div class="fb-expression">${renderFillBlankExpression(prob.expression)}</div>
           <div class="fb-input-list">${inputsHtml}</div>
           ${help ? `<div class="fr-input-help">${help}</div>` : ''}
-          ${actions(checkButton(call), hint.button)}
+          ${actions(checkButton(call), hint.button, solveButton(`ProblemEngine.revealBlanks('${fbId}',${idx},'${topicId}','${moduleId}')`))}
           ${hint.body}
+          ${firstSteps(fbId)}
           ${feedback(`${fbId}-correct`, 'right', 'Correct', `<div>${prob.explanation || 'Every blank is right.'}</div>`)}
-          ${feedback(`${fbId}-incorrect`, 'retry', 'Not yet', `<div id="${fbId}-incorrect-text">Change the marked blanks and check again.</div>`)}
+          ${feedback(`${fbId}-incorrect`, 'retry', 'Not yet', `<div id="${fbId}-incorrect-text"></div>`)}
+          ${solutionPanel(fbId)}
         </div>
       `;
     });
@@ -1012,21 +1198,37 @@ const ProblemEngine = (() => {
       });
       report(fbId, { correct: true, final: true, xp: result.xpGained, target: inputs[inputs.length - 1], say: prob.explanation });
     } else {
+      const count = miss(fbId);
+      GameState.recordWrongAnswer();
+      if (count >= TRIES) { revealBlanks(fbId, probIdx, topicId, moduleId); return; }
       const names = wrong.map(i => `Blank ${i + 1}`);
       const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} need` : `${names[0] || 'One blank'} needs`;
       const first = wrong.length === 1 ? prob.blanks[wrong[0]] : null;
       const detail = first ? slip(inputs[wrong[0]].value.trim(), first.accept, first.type, first.tolerance) : '';
       const many = prob.blanks.length > 1;
-      const tail = detail || (many ? (wrong.length < prob.blanks.length ? 'The others are right.' : '') : 'Check the step that leads here once more.');
-      const message = [many ? `${list} another look.` : '', tail].filter(Boolean).join(' ');
+      const words = [many ? `${list} another look.` : '', detail || (many && wrong.length < prob.blanks.length ? 'The others are right.' : '')].filter(Boolean).join(' ');
+      /* The explanation covers every blank, so its first steps end before the first answer. */
+      const whole = { hint: prob.hint, explanation: prob.explanation, accept: prob.blanks.flatMap(blank => blank.accept), tolerance: Math.max(0, ...prob.blanks.map(blank => blank.tolerance || 0)) };
+      const next = afterMiss(fbId, whole, words, count);
       byId(`${fbId}-incorrect`).classList.add('show');
       byId(`${fbId}-correct`).classList.remove('show');
-      fill(`${fbId}-incorrect-text`, message);
-      GameState.recordWrongAnswer();
-      report(fbId, { correct: false, retry: true, target: inputs[wrong[0]], say: message });
+      fill(`${fbId}-incorrect-text`, next.say);
+      report(fbId, { ...next, target: inputs[wrong[0]] });
     }
 
     setTimeout(() => MathEngine.renderAllMath(), 50);
+  }
+
+  function revealBlanks(fbId, probIdx, topicId, moduleId) {
+    const prob = findFillBlankProblem(topicId, probIdx, moduleId);
+    const card = byId(fbId);
+    if (!prob || !card || card.dataset.solved === 'true') return;
+    needHelp(fbId, { moduleId: findTopicModule(topicId, moduleId)?.id, topicId, field: 'fillBlanks', index: probIdx, difficulty: prob.difficulty });
+    card.dataset.solved = 'true';
+    prob.blanks.forEach((blank, i) => give(byId(`${fbId}-blank-${i}`), blank));
+    const answers = prob.blanks.map(blank => `<strong>${acceptedText(blank.accept)}</strong>`);
+    const line = answers.length === 1 ? `The answer is ${answers[0]}.` : `${answers.map((answer, i) => `Blank ${i + 1} is ${answer}.`).join(' ')}`;
+    openSolution(fbId, `<p>${line}</p>${prob.explanation ? `<p>${prob.explanation}</p>` : ''}`);
   }
 
   function findFillBlankProblem(topicId, probIdx, moduleId) {
@@ -1081,6 +1283,7 @@ const ProblemEngine = (() => {
 
       html += `
           </div>
+          ${actions(solveButton(`ProblemEngine.givePart('${mpId}',${idx},'${topicId}','${moduleId}')`, 'Show this part', 'Show part'))}
           ${feedback(`${mpId}-complete`, 'right', 'All parts done', `<div>${prob.completionMessage || 'You carried the result through every part.'}</div>`)}
         </div>
       `;
@@ -1115,49 +1318,72 @@ const ProblemEngine = (() => {
       input.classList.add('correct');
       input.classList.remove('incorrect');
       input.disabled = true;
-      if (feedbackEl) {
-        fill(feedbackEl, `<span class="mp-correct"><strong>Correct.</strong> ${part.explanation || ''}</span>`);
-        feedbackEl.classList.add('show');
-      }
-      const row = byId(`${mpId}-part-${partIdx}`);
-      if (row) {
-        row.classList.add('done');
-        const own = row.querySelector('button');
-        if (own) own.disabled = true;
-      }
-
-      // Unlock next part
-      const nextPart = byId(`${mpId}-part-${partIdx + 1}`);
-      if (nextPart) {
-        nextPart.classList.remove('locked');
-        nextPart.classList.add('active');
-        const nextInput = nextPart.querySelector('input');
-        const nextBtn = nextPart.querySelector('button');
-        if (nextInput) { nextInput.disabled = false; nextInput.focus({ preventScroll: true }); }
-        if (nextBtn) nextBtn.disabled = false;
-        report(mpId, { step: true, target: input, next: nextPart, say: `Correct. ${part.explanation || ''}` });
-      } else {
-        // All parts complete
-        byId(`${mpId}-complete`).classList.add('show');
-        const result = GameState.recordCorrectAnswer('hard', 'challenge', topicId, moduleId);
-        GameState.showXPGain(result.xpGained);
-        evaluateCorrectBonus({
-          moduleId, topicId, field: 'multiPart',
-          difficulty: prob.difficulty || 'hard', hintUsed: hintUsedSet.has(mpId), isRecovery: false
-        });
-        report(mpId, { correct: true, final: true, xp: result.xpGained, target: input, say: part.explanation });
-      }
+      closePart(mpId, probIdx, partIdx, topicId, moduleId);
     } else {
-      const message = slip(userAnswer, part.accept, part.type, part.tolerance) || part.wrongHint || 'Check this part once more, then change your answer.';
+      const count = miss(`${mpId}:${partIdx}`);
       input.classList.add('incorrect');
+      GameState.recordWrongAnswer();
+      if (count >= TRIES) { givePart(mpId, probIdx, topicId, moduleId); return; }
+      const words = slip(userAnswer, part.accept, part.type, part.tolerance) || (count === 1 && part.wrongHint) || '';
+      const way = count > 1 && root.ProblemHelp ? root.ProblemHelp.wayIn(part) : '';
+      const message = [words, way && `It starts like this: ${way}`].filter(Boolean).join(' ') || 'One step is off. Check this part once more, or let the site show it.';
       if (feedbackEl) {
         fill(feedbackEl, `<span class="mp-incorrect"><strong>Not yet.</strong> ${message}</span>`);
         feedbackEl.classList.add('show');
       }
-      GameState.recordWrongAnswer();
       report(mpId, { correct: false, inline: true, target: input, say: message });
     }
 
+    setTimeout(() => MathEngine.renderAllMath(), 50);
+  }
+
+  /* Explains a finished part, then opens the next one or ends the problem. */
+  function closePart(mpId, probIdx, partIdx, topicId, moduleId, given = false) {
+    const prob = findMultiPartProblem(topicId, probIdx, moduleId);
+    const part = prob.parts[partIdx];
+    const input = byId(`${mpId}-part-${partIdx}-input`);
+    const feedbackEl = byId(`${mpId}-part-${partIdx}-feedback`);
+    if (feedbackEl) {
+      fill(feedbackEl, given ? `<span class="mp-given"><strong>The answer is ${acceptedText(part.accept)}.</strong> ${part.explanation || ''}</span>` : `<span class="mp-correct"><strong>Correct.</strong> ${part.explanation || ''}</span>`);
+      feedbackEl.classList.add('show');
+    }
+    const row = byId(`${mpId}-part-${partIdx}`);
+    if (row) {
+      row.classList.add('done');
+      const own = row.querySelector('button');
+      if (own) own.disabled = true;
+    }
+
+    const nextPart = byId(`${mpId}-part-${partIdx + 1}`);
+    if (nextPart) {
+      nextPart.classList.remove('locked');
+      nextPart.classList.add('active');
+      const nextInput = nextPart.querySelector('input');
+      const nextBtn = nextPart.querySelector('button');
+      if (nextInput) { nextInput.disabled = false; nextInput.focus({ preventScroll: true }); }
+      if (nextBtn) nextBtn.disabled = false;
+      report(mpId, { step: true, shown: given, peek: true, target: given ? null : input, next: nextPart, say: `${given ? 'This part is solved for you.' : 'Correct.'} ${part.explanation || ''}` });
+      return;
+    }
+    byId(`${mpId}-complete`).classList.add('show');
+    const card = byId(mpId);
+    if (card) card.dataset.solved = 'true';
+    report(mpId, { correct: true, final: true, shown: given, peek: true, target: given ? null : input, say: part.explanation, xp: finished(mpId, () => {
+      const result = GameState.recordCorrectAnswer('hard', 'challenge', topicId, moduleId);
+      evaluateCorrectBonus({ moduleId, topicId, field: 'multiPart', difficulty: prob.difficulty || 'hard', hintUsed: hintUsedSet.has(mpId), isRecovery: false });
+      return result;
+    }) });
+  }
+
+  /* Solves the open part for the learner. */
+  function givePart(mpId, probIdx, topicId, moduleId) {
+    const prob = findMultiPartProblem(topicId, probIdx, moduleId);
+    const partIdx = prob ? prob.parts.findIndex((_, i) => { const input = byId(`${mpId}-part-${i}-input`); return input && !input.disabled; }) : -1;
+    if (partIdx < 0) return;
+    moduleId = findTopicModule(topicId, moduleId)?.id;
+    needHelp(mpId, { moduleId, topicId, field: 'multiPart', index: probIdx, difficulty: prob.difficulty || 'hard' });
+    give(byId(`${mpId}-part-${partIdx}-input`), prob.parts[partIdx]);
+    closePart(mpId, probIdx, partIdx, topicId, moduleId, true);
     setTimeout(() => MathEngine.renderAllMath(), 50);
   }
 
@@ -1219,7 +1445,7 @@ const ProblemEngine = (() => {
           })}
           </div>
           ${confidence(qcId)}
-          ${actions(choiceCheck, hint.button)}
+          ${actions(choiceCheck, hint.button, answerButton(`ProblemEngine.selectQC('${qcId}',-1,${idx},'${topicId}','${moduleId}')`))}
           ${hint.body}
           ${feedback(`${qcId}-correct`, 'right', 'Correct', `<div>${prob.explanation || 'That is the right relationship.'}</div>`)}
           ${feedback(`${qcId}-incorrect`, 'retry', 'Not yet', `<div id="${qcId}-incorrect-text"></div>`)}
@@ -1265,8 +1491,8 @@ const ProblemEngine = (() => {
       fill(`${qcId}-incorrect-text`, `${perChoice ? `<p>${perChoice}</p>` : ''}
         <p><strong>Answer: ${letter(correctIdx)}.</strong> ${prob.explanation || ''}</p>`);
       byId(`${qcId}-incorrect`).classList.add('show');
-      GameState.recordWrongAnswer();
-      report(qcId, { correct: false, final: true, target: byId(`${qcId}-opt-${selectedIdx}`), say: `${perChoice || ''} ${QC_CHOICES[correctIdx] || ''}` });
+      settleMiss(qcId, selectedIdx < 0);
+      report(qcId, { correct: false, final: true, asked: selectedIdx < 0, target: byId(`${qcId}-opt-${selectedIdx}`), say: `${perChoice || ''} ${QC_CHOICES[correctIdx] || ''}` });
     }
 
     setTimeout(() => MathEngine.renderAllMath(), 50);
@@ -1301,7 +1527,7 @@ const ProblemEngine = (() => {
               </button>
             `).join('')}
           </div>
-          ${actions(checkButton(`ProblemEngine.checkMultiSelect('${msId}',${idx},'${topicId}','${moduleId}')`), hint.button)}
+          ${actions(checkButton(`ProblemEngine.checkMultiSelect('${msId}',${idx},'${topicId}','${moduleId}')`), hint.button, answerButton(`ProblemEngine.checkMultiSelect('${msId}',${idx},'${topicId}','${moduleId}',true)`))}
           ${hint.body}
           ${feedback(`${msId}-correct`, 'right', 'Correct', `<div>${prob.explanation || 'You chose every correct answer and nothing else.'}</div>`)}
           ${feedback(`${msId}-incorrect`, 'retry', 'Not yet', `<div id="${msId}-incorrect-text"></div>`)}
@@ -1323,7 +1549,7 @@ const ProblemEngine = (() => {
     report(msId, { changed: true });
   }
 
-  function checkMultiSelect(msId, probIdx, topicId, moduleId) {
+  function checkMultiSelect(msId, probIdx, topicId, moduleId, asked = false) {
     const prob = findTopicProblem(topicId, 'multiSelect', probIdx, moduleId);
     if (!prob || !Array.isArray(prob.correctIndices)) return;
     moduleId = findTopicModule(topicId, moduleId)?.id;
@@ -1335,11 +1561,11 @@ const ProblemEngine = (() => {
       const btn = byId(`${msId}-opt-${i}`);
       if (btn && btn.classList.contains('ms-selected')) selected.push(i);
     });
-    if (selected.length === 0) return; /* require at least one pick */
+    if (selected.length === 0 && !asked) return; /* require at least one pick */
 
     card.dataset.answered = 'true';
     const correctSet = new Set(prob.correctIndices);
-    const isCorrect = selected.length === correctSet.size && selected.every(i => correctSet.has(i));
+    const isCorrect = !asked && selected.length === correctSet.size && selected.every(i => correctSet.has(i));
     const hintUsed = hintUsedSet.has(msId);
     const conf = consumeConfidence(msId);
     recordTelemetry({
@@ -1353,7 +1579,7 @@ const ProblemEngine = (() => {
       if (!btn) return;
       btn.classList.add('disabled');
       const picked = btn.classList.contains('ms-selected');
-      if (correctSet.has(i)) markOption(btn, picked ? 'right' : 'missed');
+      if (correctSet.has(i)) markOption(btn, picked ? 'right' : asked ? 'answer' : 'missed');
       else if (picked) markOption(btn, 'miss');
     });
 
@@ -1376,11 +1602,11 @@ const ProblemEngine = (() => {
       ].filter(Boolean).join(', and ');
       const letters = prob.correctIndices.map(letter).join(', ');
       fill(`${msId}-incorrect-text`,
-        `<p>${parts}. <strong>Correct choices: ${letters}.</strong></p>
+        `<p>${asked ? '' : `${parts}. `}<strong>Correct choices: ${letters}.</strong></p>
          <p>${prob.explanation || ''}</p>`);
       byId(`${msId}-incorrect`).classList.add('show');
-      GameState.recordWrongAnswer();
-      report(msId, { correct: false, final: true, target, say: `${parts}. Correct choices: ${letters}.` });
+      settleMiss(msId, asked);
+      report(msId, { correct: false, final: true, asked, target, say: `${asked ? '' : `${parts}. `}Correct choices: ${letters}.` });
     }
 
     setTimeout(() => MathEngine.renderAllMath(), 50);
@@ -1436,7 +1662,7 @@ const ProblemEngine = (() => {
       html += `${cardOpen(feId, 'faded-example-card', { field: 'fadedExamples', index: idx, moduleId, topicId, difficulty: prob.difficulty, label: `Example ${idx + 1}`, attrs: ` data-blanks="${blankCounter}"` })}
           <div class="exercise-question">${prob.problem}</div>
           <div class="fe-steps">${stepsHtml}</div>
-          ${actions(checkButton(`ProblemEngine.checkFaded('${feId}',${idx},'${topicId}','${moduleId}')`, { label: 'Check my steps' }))}
+          ${actions(checkButton(`ProblemEngine.checkFaded('${feId}',${idx},'${topicId}','${moduleId}')`, { label: 'Check my steps' }), solveButton(`ProblemEngine.giveBlank('${feId}',${idx},'${topicId}','${moduleId}')`, 'Show this step', 'Show step'))}
           ${feedback(`${feId}-correct`, 'right', 'Correct', `<div>${prob.completionMessage || 'Every step checks out. You rebuilt the method yourself.'}</div>`)}
           ${feedback(`${feId}-incorrect`, 'retry', 'Not yet', `<div id="${feId}-incorrect-text"></div>`)}
         </div>
@@ -1462,6 +1688,7 @@ const ProblemEngine = (() => {
     let anyWrong = false;
     let firstWrong = null;
     let firstEmpty = null;
+    let stuck = -1;
 
     blanks.forEach((step, b) => {
       const input = byId(`${feId}-blank-${b}`);
@@ -1473,9 +1700,11 @@ const ProblemEngine = (() => {
       const ok = checkAnswer(val, step.accept, step.type, step.tolerance);
       input.classList.toggle('correct', ok);
       input.classList.toggle('incorrect', !ok);
+      if (!ok && input.dataset.lastAttempt !== val) { input.dataset.lastAttempt = val; if (miss(`${feId}:${b}`) >= TRIES && stuck < 0) stuck = b; }
+      const way = !ok && misses.get(`${feId}:${b}`) > 1 && root.ProblemHelp ? root.ProblemHelp.wayIn(step) : '';
       fill(result, ok
         ? `<span class="fe-ok">Correct.</span> ${step.explanation || ''}`
-        : `<span class="fe-no">Not yet.</span> ${slip(val, step.accept, step.type, step.tolerance) || step.wrongHint || 'Rework this step from the ones above it.'}`);
+        : `<span class="fe-no">Not yet.</span> ${slip(val, step.accept, step.type, step.tolerance) || step.wrongHint || 'Rework this step from the ones above it.'}${way ? ` It starts like this: ${way}` : ''}`);
       result.classList.add('show');
       if (ok) input.disabled = true;
       else { allCorrect = false; anyWrong = true; firstWrong = firstWrong || input; }
@@ -1501,25 +1730,50 @@ const ProblemEngine = (() => {
       latencyMs: getLatencyMs(feId), hintUsed, conf, abandoned: false
     });
 
-    if (allCorrect) {
-      card.dataset.solved = 'true';
-      byId(`${feId}-correct`).classList.add('show');
-      byId(`${feId}-incorrect`).classList.remove('show');
-      const result = GameState.recordCorrectAnswer(prob.difficulty, 'completion', topicId, moduleId);
-      GameState.showXPGain(result.xpGained);
-      evaluateCorrectBonus({
-        moduleId, topicId, field: 'fadedExamples',
-        difficulty: prob.difficulty, hintUsed, isRecovery: false
-      });
-      report(feId, { correct: true, final: true, xp: result.xpGained, target: byId(`${feId}-blank-${blanks.length - 1}`), say: prob.completionMessage });
-    } else {
+    if (allCorrect) finishFaded(feId, probIdx, topicId, moduleId);
+    else {
+      GameState.recordWrongAnswer();
+      if (stuck >= 0) { giveBlank(feId, probIdx, topicId, moduleId, stuck); return; }
       const message = 'Change the marked step and check again. Each step uses the ones above it.';
       fill(`${feId}-incorrect-text`, message);
       byId(`${feId}-incorrect`).classList.add('show');
-      GameState.recordWrongAnswer();
       report(feId, { correct: false, inline: true, target: firstWrong, say: message });
     }
 
+    setTimeout(() => MathEngine.renderAllMath(), 50);
+  }
+
+  function finishFaded(feId, probIdx, topicId, moduleId, given = false) {
+    const prob = findTopicProblem(topicId, 'fadedExamples', probIdx, moduleId);
+    const last = prob.steps.filter(step => step.given === undefined).length - 1;
+    byId(feId).dataset.solved = 'true';
+    byId(`${feId}-correct`).classList.add('show');
+    byId(`${feId}-incorrect`).classList.remove('show');
+    report(feId, { correct: true, final: true, shown: given, peek: true, target: given ? null : byId(`${feId}-blank-${last}`), say: prob.completionMessage, xp: finished(feId, () => {
+      const result = GameState.recordCorrectAnswer(prob.difficulty, 'completion', topicId, moduleId);
+      evaluateCorrectBonus({ moduleId, topicId, field: 'fadedExamples', difficulty: prob.difficulty, hintUsed: hintUsedSet.has(feId), isRecovery: false });
+      return result;
+    }) });
+  }
+
+  /* Fills one step for the learner: the one that went wrong three times, or the first that is open. */
+  function giveBlank(feId, probIdx, topicId, moduleId, wanted) {
+    const prob = findTopicProblem(topicId, 'fadedExamples', probIdx, moduleId);
+    const card = byId(feId);
+    if (!prob || !card || card.dataset.solved === 'true') return;
+    moduleId = findTopicModule(topicId, moduleId)?.id;
+    const blanks = prob.steps.filter(step => step.given === undefined);
+    const open = blanks.map((_, b) => b).filter(b => { const input = byId(`${feId}-blank-${b}`); return input && !input.disabled; });
+    const b = open.includes(wanted) ? wanted : open[0];
+    if (b === undefined) return;
+    needHelp(feId, { moduleId, topicId, field: 'fadedExamples', index: probIdx, difficulty: prob.difficulty });
+    give(byId(`${feId}-blank-${b}`), blanks[b]);
+    const result = byId(`${feId}-blank-${b}-result`);
+    fill(result, `<span class="fe-given">The answer is ${acceptedText(blanks[b].accept)}.</span> ${blanks[b].explanation || ''}`);
+    result.classList.add('show');
+    byId(`${feId}-incorrect`).classList.remove('show');
+    if (open.length === 1) finishFaded(feId, probIdx, topicId, moduleId, true);
+    else report(feId, { step: true, shown: true, peek: true, next: result, say: 'This step is filled in for you.' });
     setTimeout(() => MathEngine.renderAllMath(), 50);
   }
 
@@ -1552,7 +1806,7 @@ const ProblemEngine = (() => {
           })}
           </div>
           ${confidence(ssId)}
-          ${actions(choiceCheck)}
+          ${actions(choiceCheck, answerButton(`ProblemEngine.selectStrategy('${ssId}',-1,${idx},'${topicId}','${moduleId}')`))}
           ${feedback(`${ssId}-correct`, 'right', 'Correct', `<div>${prob.explanation || 'That method fits.'}</div>`)}
           ${feedback(`${ssId}-incorrect`, 'retry', 'Another method fits better', `<div id="${ssId}-incorrect-text"></div>`)}
         </div>
@@ -1595,13 +1849,13 @@ const ProblemEngine = (() => {
     } else {
       const perChoice = prob.wrongExplanations && prob.wrongExplanations[selectedIdx];
       fill(`${ssId}-incorrect-text`,
-        `${perChoice ? `<p>${perChoice}</p>` : ''}<p><strong>Better fit: ${optionLetter(prob, correctIdx, moduleId, topicId)}.</strong> ${prob.explanation || ''}</p>`);
+        `${perChoice ? `<p>${perChoice}</p>` : ''}<p><strong>${selectedIdx < 0 ? 'Answer' : 'Better fit'}: ${optionLetter(prob, correctIdx, moduleId, topicId)}.</strong> ${prob.explanation || ''}</p>`);
       byId(`${ssId}-incorrect`).classList.add('show');
       if (game() && typeof GameState.recordConceptualFeat === 'function') {
         GameState.recordConceptualFeat('strategyStreak', 0);
       }
-      GameState.recordWrongAnswer();
-      report(ssId, { correct: false, final: true, target: byId(`${ssId}-opt-${selectedIdx}`), say: `${perChoice || ''} Better fit: ${prob.options[correctIdx]}` });
+      settleMiss(ssId, selectedIdx < 0);
+      report(ssId, { correct: false, final: true, asked: selectedIdx < 0, target: byId(`${ssId}-opt-${selectedIdx}`), say: `${perChoice || ''} Better fit: ${prob.options[correctIdx]}` });
     }
 
     setTimeout(() => MathEngine.renderAllMath(), 50);
@@ -1631,6 +1885,12 @@ const ProblemEngine = (() => {
     togglePEHint,
     revealFRAnswer,
     showFRHint,
+    tryAnother,
+    revealBlanks,
+    givePart,
+    giveBlank,
+    giveStep,
+    givePair,
     selectStep,
     resetStepBuilder,
     matchSelect,
@@ -1643,7 +1903,8 @@ const ProblemEngine = (() => {
     /* Card pieces for the views that engine.js and speed_drill.js draw. */
     ui: {
       ICONS, KINDS, QC_CHOICES, STRATEGY_ASK, letter, escAttr, math, fill, tidy, speech, optionButtons, markOption, settleOptions, cardOpen, confidence,
-      feedback, hintBlock, checkButton, choiceCheck, actions, answerField, inputHelp, inputTraits, quantities, slip, acceptedText, report
+      feedback, hintBlock, hintSeen, checkButton, choiceCheck, actions, answerField, inputHelp, inputTraits, quantities, slip, acceptedText, report,
+      TRIES, miss, afterMiss, solveButton, answerButton, firstSteps, solutionPanel, openSolution, explainAloud, needHelp, settleMiss, freshCard: markCardShown
     }
   };
 })();
@@ -1747,9 +2008,9 @@ const PracticeStage = (() => {
     if (!live()) return;
     const button = target.closest('[data-pr]');
     if (!button || !view.el.contains(button)) return;
-    /* The second half of a double click on Check would close the feedback that the first half opened.
+    /* The second half of a double click on Check would close the feedback that the first half opened, and on Hint it would open the solution.
        The time of the tap counts: a slow phone may handle the second one much later. */
-    if (button.dataset.pr === 'go') {
+    if (button.dataset.pr === 'go' || button.dataset.pr === 'help') {
       if (event.detail > 1 && event.timeStamp - view.wentAt < 500) return;
       view.wentAt = event.timeStamp;
     }
@@ -1785,7 +2046,10 @@ const PracticeStage = (() => {
        retry            the answer can be changed and checked again
        inline           the card shows its own message
        step, next       progress inside a card, and where to look next
-       shown, panel     a solution was opened
+       shown, panel     a solution was opened; with `peek`, only a part of it, and the card goes on
+       asked            the answer was shown because the learner asked for it
+       voice            { label, parts } what the voice can say after a miss
+       fresh            the card holds a new version of its problem
        repeat           the same rejected answer was checked again
      ============================================================ */
   function report(cardId, result = {}) {
@@ -1797,13 +2061,19 @@ const PracticeStage = (() => {
     const card = live() ? view.cards.find(entry => entry.id === cardId) : null;
     const single = card && view.mode === 'one' && card === current();
     if (result.say && !(single && !result.inline && !result.step)) {
-      announce(`${result.correct === true ? 'Correct. ' : result.correct === false ? 'Not yet. ' : ''}${ui.speech(result.say)}`);
+      announce(`${result.correct === true ? 'Correct. ' : result.correct === false && !result.asked ? 'Not yet. ' : ''}${ui.speech(result.say)}`);
     }
     if (!card) return;
 
     if (result.again) { requeue(card); return; }
+    if (result.fresh) {
+      card.final = card.shown = card.retry = false;
+      if (single) { closeSheet(); deck(); focusInput(card); bringIntoView(card.el.querySelector('.exercise-question')); }
+      return;
+    }
     if (result.shown && !card.final) {
       card.shown = true;
+      card.tries = Math.max(1, card.tries);
       if (!result.peek) { card.final = true; card.outcome = 'shown'; card.retry = false; closeSheet(); }
     }
     if (result.correct === true && result.final) {
@@ -1813,17 +2083,17 @@ const PracticeStage = (() => {
       card.xp += result.xp || 0;
     } else if (result.correct === false && !result.repeat) {
       card.tries += 1;
-      if (result.final) { card.final = true; card.outcome = 'missed'; }
+      if (result.final) { card.final = true; card.outcome = result.asked ? 'shown' : 'missed'; }
     }
     if (result.correct === false && result.retry) card.retry = true;
     if (result.changed && card.retry) { card.retry = false; if (single) closeSheet(); }
     if (result.step && single) closeSheet();
     if (!single) { track(); return; }
     if (result.repeat) { deck(); return; }
-    if (result.correct !== undefined && !result.inline) openSheet(card);
+    if (result.correct !== undefined && !result.inline) openSheet(card, result);
     deck();
     track();
-    const reveal = result.panel || (result.hint ? card.el.querySelector('.hint-content.show') : result.next);
+    const reveal = result.panel || (result.hint ? [...card.el.querySelectorAll('.hint-content.show')].pop() : result.next);
     if (reveal) bringIntoView(reveal);
     if (card.final) view.go.focus({ preventScroll: true });
   }
@@ -1890,15 +2160,15 @@ const PracticeStage = (() => {
       <div class="lr-deck"><div class="lr-bar">
         <button type="button" class="lr-icon" data-pr="back" aria-label="Previous problem">${ui.ICONS.back}</button>
         <div class="lr-side">
-          <button type="button" class="btn btn-ghost" data-pr="skip">Skip</button>
-          <button type="button" class="btn btn-ghost" data-pr="hint">${ui.ICONS.hint}<span>Hint</span></button>
+          <button type="button" class="btn" data-pr="skip">Skip</button>
+          <button type="button" class="btn" data-pr="help"></button>
         </div>
         <button type="button" class="btn btn-primary btn-lg lr-go" data-pr="go">Check</button>
       </div></div>`;
     el.appendChild(foot);
     Object.assign(view, {
       lead, area, done, foot, sheet: foot.querySelector('.lr-sheet'), go: foot.querySelector('.lr-go'),
-      back: foot.querySelector('[data-pr="back"]'), hint: foot.querySelector('[data-pr="hint"]'), skip: foot.querySelector('[data-pr="skip"]')
+      back: foot.querySelector('[data-pr="back"]'), help: foot.querySelector('[data-pr="help"]'), skip: foot.querySelector('[data-pr="skip"]')
     });
     const select = lead.querySelector('[data-pr-set]');
     if (select) select.addEventListener('change', () => openSet(Number(select.value)));
@@ -1975,7 +2245,7 @@ const PracticeStage = (() => {
     if (select) select.value = String(view.set);
   }
 
-  const WAITING = { stepBuilder: 'Place each step', matching: 'Match each pair' };
+  const WAITING = { stepBuilder: 'Place steps', matching: 'Match pairs' };
   const flash = card => card.field === 'flashCards';
   const flipped = card => card.el.classList.contains('flipped');
 
@@ -1987,7 +2257,7 @@ const PracticeStage = (() => {
       view.back.disabled = view.at === 0;
       view.skip.textContent = 'Again';
       view.skip.hidden = card.final || !flipped(card);
-      view.hint.hidden = true;
+      view.help.hidden = true;
       return;
     }
     const last = view.at === inSet().length - 1 && !(view.options.total > inSet().length);
@@ -1996,38 +2266,45 @@ const PracticeStage = (() => {
     view.go.disabled = !card.final && !card.retry && (!!waits || !ready(card));
     view.back.disabled = view.at === 0;
     view.skip.hidden = card.final;
-    const hint = card.el.querySelector('.pr-hint');
-    view.hint.hidden = card.final || !hint;
-    if (hint) view.hint.setAttribute('aria-expanded', hint.getAttribute('aria-expanded') || 'false');
+    const help = card.final ? null : helpOf(card);
+    view.help.hidden = !help;
+    const label = help ? help.dataset.short || help.textContent.trim() : '';
+    if (help && view.help.textContent !== label) view.help.innerHTML = `${help.querySelector('.icon').outerHTML}<span>${label}</span>`;
   }
 
+  /* One place for help: the hint until it was opened, then the solution or its next part. */
+  const helpOf = card => card.el.querySelector('.pr-hint:not([data-seen])') || card.el.querySelector('.pr-solve');
+
   /* ---- Feedback tray ---- */
-  function openSheet(card, { quiet = false } = {}) {
+  function openSheet(card, { quiet = false, voice = null, hint = false } = {}) {
     const source = card.el.querySelector('.exercise-feedback.show:not(.solution-feedback)');
     if (!source) return;
     const right = source.classList.contains('correct-feedback');
+    const asked = source.classList.contains('is-asked');
     const say = source.querySelector('.pr-say').cloneNode(true);
     say.className = 'lr-say';
     say.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-    view.sheet.innerHTML = `<div class="lr-sheet-in"><span class="lr-mark" aria-hidden="true">${right ? ui.ICONS.check : ui.ICONS.retry}</span>${say.outerHTML}${right && card.xp ? `<span class="lr-xp">+${card.xp} XP</span>` : ''}</div>`;
+    view.sheet.innerHTML = `<div class="lr-sheet-in"><span class="lr-mark" aria-hidden="true">${right ? ui.ICONS.check : asked ? ui.ICONS.book : ui.ICONS.retry}</span>${say.outerHTML}${right && card.xp ? `<span class="lr-xp">+${card.xp} XP</span>` : ''}</div>`;
     view.sheet.hidden = false;
     view.sheet.scrollTop = 0;
-    view.foot.dataset.tone = right ? 'right' : 'retry';
-    if (!right && !quiet && root.LessonNarration) root.LessonNarration.offerHelp(view.sheet.querySelector('.lr-say'), [{ html: spoken(say) }]);
+    view.foot.dataset.tone = right ? 'right' : asked ? 'plain' : 'retry';
+    /* Before the solution is known, the voice says only what the report offers. Afterwards it explains the answer. */
+    const told = voice || (card.final && { label: 'Hear the explanation', parts: [{ html: spoken(say) }] });
+    if (!right && !quiet && told && root.LessonNarration) root.LessonNarration.offerHelp(view.sheet.querySelector('.lr-say'), told.parts, { label: told.label });
     const height = view.sheet.offsetHeight;
     view.el.style.setProperty('--pr-sheet', `${height}px`);
     if (quiet) return;
     animate(view.sheet, { y: [height + 24, 0] }, { spring: right ? 'pop' : 'settle' });
     announce(ui.speech(plain(say)));
     /* The steps still to place stay where they are, under the finger. */
-    if (card.field === 'stepBuilder' && !right) return;
+    if (hint || (card.field === 'stepBuilder' && !right)) return;
     const focus = card.el.querySelector('.option-btn.incorrect, .option-btn.correct, .fr-input, .fb-input.incorrect, .fb-input') || card.el;
     bringIntoView(focus);
   }
 
   function closeSheet() {
-    if (!view || view.sheet.hidden) return;
     if (root.LessonNarration) root.LessonNarration.endHelp();
+    if (!view || view.sheet.hidden) return;
     view.sheet.hidden = true;
     view.sheet.innerHTML = '';
     delete view.foot.dataset.tone;
@@ -2115,7 +2392,7 @@ const PracticeStage = (() => {
     if (name === 'go') primary();
     else if (name === 'back' && view.at > 0) show(view.at - 1, { way: -1 });
     else if (name === 'skip') { if (flash(current())) root.MathEngine.rateCard(current().index, false); else advance(); }
-    else if (name === 'hint') { const hint = current().el.querySelector('.pr-hint'); if (hint) hint.click(); }
+    else if (name === 'help') { const help = helpOf(current()); if (help) help.click(); }
     else if (name === 'set') openSet(Number(button.dataset.to));
     else if (name === 'card') show(Number(button.dataset.to), { way: 1 });
   }
@@ -2261,7 +2538,7 @@ const PracticeStage = (() => {
       return;
     }
     if (typing || (target.matches && target.matches('select'))) return;
-    if (/^h$/i.test(key)) { if (!view.hint.hidden) take(() => act('hint')); return; }
+    if (/^h$/i.test(key)) { const hint = !card.final && card.el.querySelector('.pr-hint'); if (hint) take(() => hint.click()); return; }
     if (key === 'ArrowLeft') { if (view.at > 0) take(() => act('back')); return; }
     if (key === 'ArrowRight') { if (card.final) take(advance); return; }
     if (card.final) return;

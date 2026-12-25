@@ -1683,7 +1683,8 @@ const MathEngine = (() => {
   const ITEM_FIELD = { mcq: 'exercises', qc: 'quantComparison', strategy: 'strategySelect', free: 'freeResponse' };
 
   /* choose(i) gives the inline call for authored option i; submit is the call for a typed answer. */
-  function studyCard({ id, className = '', kind, index, moduleId, topicId, prob, label, choose, submit, sure = true, hint = null, solved = '' }) {
+  /* `solve` is the call that shows the answer. `ladder` marks a card that can be tried again, so it holds the first steps and the worked solution. */
+  function studyCard({ id, className = '', kind, index, moduleId, topicId, prob, label, choose, submit, solve, ladder = false, sure = true, hint = null, solved = '' }) {
     const ui = ProblemEngine.ui;
     if (kind === 'free' && !solved) { ProblemEngine.drawNumbers(prob, moduleId, topicId); hint = hint && prob.hint; }
     const help = ui.hintBlock(id, solved ? null : hint, `MathEngine.showHint('${id}')`);
@@ -1695,19 +1696,24 @@ const MathEngine = (() => {
         attrs: i => `id="${id}-opt-${i}" onclick="${choose(i)}"`, disabled: !!solved
       })}</div>`;
     markEngineCardShown(id);
+    ui.freshCard(id);
+    const typed = ladder && kind === 'free';
+    const answerCall = solve ? (typed ? ui.solveButton(solve) : ui.answerButton(solve)) : '';
     return `${ui.cardOpen(id, className, { field: ITEM_FIELD[kind], index, moduleId, topicId, difficulty: prob.difficulty, label, kind: ui.KINDS[ITEM_FIELD[kind]], attrs: solved ? ' data-done="true"' : '' })}
         ${ask}
         ${answer}
         ${sure && !solved ? ui.confidence(id) : ''}
-        ${solved ? '' : ui.actions(kind === 'free' ? ui.checkButton(submit) : ui.choiceCheck, help.button)}
+        ${solved ? '' : ui.actions(kind === 'free' ? ui.checkButton(submit) : ui.choiceCheck, help.button, answerCall)}
         ${help.body}
+        ${typed ? ui.firstSteps(id) : ''}
         ${ui.feedback(`${id}-correct`, 'right', solved ? 'Solved' : 'Correct', `<div id="${id}-correct-text">${solved}</div>`).replace('correct-feedback"', solved ? 'correct-feedback show"' : 'correct-feedback"')}
         ${ui.feedback(`${id}-incorrect`, 'retry', 'Not yet', `<div id="${id}-incorrect-text"></div>`)}
+        ${typed ? ui.solutionPanel(id) : ''}
       </div>`;
   }
 
-  /* Marks a finished item and explains it. Returns the words for the live region. */
-  function settleCard({ id, kind, prob, selected, correct, moduleId, topicId }) {
+  /* Marks a finished item and explains it. Returns the words for the live region. `asked` means that the learner wanted to see the answer. */
+  function settleCard({ id, kind, prob, selected, correct, moduleId, topicId, asked = false }) {
     const ui = ProblemEngine.ui;
     const answerIdx = prob.correctIndex;
     const why = kind === 'free' ? prob.explanation || prob.solution || (correct ? 'Your answer matches.' : '') : buildCorrectFeedbackHtml(prob);
@@ -1718,9 +1724,10 @@ const MathEngine = (() => {
     }
     let say = why;
     if (!correct) {
-      const slip = kind === 'free' ? ProblemEngine.typical(prob, document.getElementById(`${id}-input`)?.value) : prob.wrongExplanations?.[selected] || '';
+      const slip = asked ? '' : kind === 'free' ? ProblemEngine.typical(prob, document.getElementById(`${id}-input`)?.value) : prob.wrongExplanations?.[selected] || '';
       const answer = kind === 'free' ? ui.acceptedText(prob.accept) : kind === 'qc' ? ui.letter(answerIdx) : ProblemEngine.optionLetter(prob, answerIdx, moduleId, topicId);
-      say = `${slip ? `<p>${slip}</p>` : ''}<p><strong>${kind === 'strategy' ? 'Better fit' : 'Answer'}: ${answer}.</strong> ${why}</p>`;
+      say = `${slip ? `<p>${slip}</p>` : ''}<p><strong>${kind === 'strategy' && !asked ? 'Better fit' : 'Answer'}: ${answer}.</strong> ${why}</p>`;
+      if (asked) ui.settleMiss(id, true);
     }
     ui.fill(`${id}-${correct ? 'correct' : 'incorrect'}-text`, say);
     document.getElementById(`${id}-${correct ? 'correct' : 'incorrect'}`)?.classList.add('show');
@@ -1785,7 +1792,8 @@ const MathEngine = (() => {
     const cards = problems.map((prob, idx) => {
       prob.cardId = `dc-${challengeRevision}-${idx}`;
       return studyCard({
-        id: prob.cardId, kind: prob.kind, index: prob.index, moduleId: prob.moduleId, topicId: prob.topicId, prob, label: prob.topicTitle, sure: false, hint: prob.hint,
+        id: prob.cardId, kind: prob.kind, index: prob.index, moduleId: prob.moduleId, topicId: prob.topicId, prob, label: prob.topicTitle, sure: false, hint: prob.hint, ladder: true,
+        solve: `MathEngine.solveDaily('${prob.cardId}',${idx})`,
         choose: i => `MathEngine.checkAnswer(this, ${i}, ${prob.correctIndex}, '${prob.cardId}')`,
         submit: `MathEngine.checkDailyProblem('${prob.cardId}',${idx})`
       });
@@ -1846,13 +1854,34 @@ const MathEngine = (() => {
       finishDailyChallenge(session);
       window.PracticeStage?.report(exId, { correct: true, final: true, xp: result.xpGained, target: input, say });
     } else {
-      const say = ProblemEngine.ui.slip(userAnswer, prob.accept, prob.type, prob.tolerance) || prob.wrongHint || 'Check each step once more, then change your answer.';
+      const ui = ProblemEngine.ui;
+      const count = ui.miss(exId);
+      const words = ProblemEngine.typical(prob, userAnswer) || ui.slip(userAnswer, prob.accept, prob.type, prob.tolerance) || (count === 1 && prob.wrongHint) || '';
       input.classList.add('incorrect');
-      ProblemEngine.ui.fill(`${exId}-incorrect-text`, say);
-      document.getElementById(`${exId}-incorrect`)?.classList.add('show');
       GameState.recordWrongAnswer();
-      window.PracticeStage?.report(exId, { correct: false, retry: true, target: input, say });
+      if (count >= ui.TRIES) { solveDaily(exId, idx, words); return; }
+      const next = ui.afterMiss(exId, prob, words, count);
+      ui.fill(`${exId}-incorrect-text`, next.say);
+      document.getElementById(`${exId}-incorrect`)?.classList.add('show');
+      window.PracticeStage?.report(exId, { ...next, target: input });
     }
+    setTimeout(renderAllMath, 50);
+  }
+
+  /* Shows the answer to a daily problem. The problem then does not count as solved today. */
+  function solveDaily(exId, idx, words = '') {
+    const daily = getDailyCard(exId, idx);
+    if (!daily) return;
+    const { prob, card } = daily;
+    card.dataset.solved = 'true';
+    if (prob.kind === 'free') {
+      const input = document.getElementById(`${exId}-input`);
+      if (input) { input.disabled = true; input.classList.remove('incorrect'); }
+      ProblemEngine.ui.openSolution(exId, `${words ? `<p>${words}</p>` : ''}${prob.solution || `<p>The answer is <strong>${ProblemEngine.ui.acceptedText(prob.accept)}</strong>.</p><p>${prob.explanation || ''}</p>`}`);
+      return;
+    }
+    const say = settleCard({ id: exId, kind: prob.kind, prob, correct: false, asked: true, moduleId: prob.moduleId, topicId: prob.topicId });
+    window.PracticeStage?.report(exId, { correct: false, final: true, asked: true, say });
     setTimeout(renderAllMath, 50);
   }
 
@@ -1935,7 +1964,7 @@ const MathEngine = (() => {
     const cards = queue.map((q, i) => studyCard({
       id: `rv-${i}`, className: 'review-card', kind: q.kind, index: q.index, moduleId: q.moduleId, topicId: q.topicId, prob: q.problem, label: q.topicTitle,
       choose: n => `MathEngine.${{ mcq: 'reviewAnswerMCQ', qc: 'reviewAnswerQC', strategy: 'reviewAnswerStrategy' }[q.kind]}(${i}, ${n})`,
-      submit: `MathEngine.reviewAnswerFree(${i})`
+      submit: `MathEngine.reviewAnswerFree(${i})`, solve: `MathEngine.reviewReveal(${i})`
     })).join('');
     disposeVisualizations();
     content.innerHTML = `<div class="pr" data-hue="${hueOf(queue[0].moduleId)}">
@@ -1968,7 +1997,7 @@ const MathEngine = (() => {
     setTimeout(renderAllMath, 50);
   }
 
-  function reviewRecordAndXp(q, correct, cardId) {
+  function reviewRecordAndXp(q, correct, cardId, asked = false) {
     const conf = cardId ? consumeConfidence(cardId) : null;
     const isRecovery = window.ReviewEngine && typeof ReviewEngine.isRecoveryAttempt === 'function'
       ? ReviewEngine.isRecoveryAttempt(q.moduleId, q.topicId, q.field, q.index)
@@ -2012,23 +2041,31 @@ const MathEngine = (() => {
       if (q.kind === 'strategy' && typeof GameState.recordConceptualFeat === 'function') {
         GameState.recordConceptualFeat('strategyStreak', 0);
       }
-      GameState.recordWrongAnswer();
+      if (!asked) GameState.recordWrongAnswer();
     }
     return xp;
   }
 
-  function settleReview(i, correct, selected) {
+  function settleReview(i, correct, selected, asked = false) {
     const q = window._reviewQueue[i];
     const id = `rv-${i}`;
-    const say = settleCard({ id, kind: q.kind, prob: q.problem, selected, correct, moduleId: q.moduleId, topicId: q.topicId });
-    const xp = reviewRecordAndXp(q, correct, id);
+    const say = settleCard({ id, kind: q.kind, prob: q.problem, selected, correct, asked, moduleId: q.moduleId, topicId: q.topicId });
+    const xp = reviewRecordAndXp(q, correct, id, asked);
     finishReviewItem(i, correct);
-    window.PracticeStage?.report(id, { correct, final: true, xp, target: itemTarget(id, selected), say });
+    window.PracticeStage?.report(id, { correct, final: true, asked, xp, target: asked ? null : itemTarget(id, selected), say });
   }
 
   function reviewChoice(i, selectedIdx) {
     const q = window._reviewQueue?.[i];
     if (q && !q.done) settleReview(i, selectedIdx === q.problem.correctIndex, selectedIdx);
+  }
+  /* "Show the answer" in review: the item comes back soon, as after a miss. */
+  function reviewReveal(i) {
+    const q = window._reviewQueue?.[i];
+    if (!q || q.done) return;
+    const input = document.getElementById(`rv-${i}-input`);
+    if (input) input.disabled = true;
+    settleReview(i, false, undefined, true);
   }
   const reviewAnswerMCQ = reviewChoice;
   const reviewAnswerQC = reviewChoice;
@@ -3169,7 +3206,7 @@ const MathEngine = (() => {
           })}
           </div>
           ${ui.confidence(exId)}
-          ${ui.actions(ui.choiceCheck, hint.button, `<button type="button" class="btn btn-ghost solution-btn" aria-expanded="false" aria-controls="${exId}-solution" onclick="MathEngine.showSolution('${exId}')">${ui.ICONS.book}<span>Worked solution</span></button>`)}
+          ${ui.actions(ui.choiceCheck, hint.button, `<button type="button" class="btn btn-ghost pr-solve solution-btn" data-short="Solution" aria-expanded="false" aria-controls="${exId}-solution" onclick="MathEngine.showSolution('${exId}')">${ui.ICONS.book}<span>Worked solution</span></button>`)}
           ${hint.body}
           <div class="hint-content solution-content" id="${exId}-solution"><span class="hint-icon" aria-hidden="true">${ui.ICONS.book}</span><div>${buildSolutionHtml(ex)}</div></div>
           ${ui.feedback(`${exId}-correct`, 'right', 'Correct', `<div>${buildCorrectFeedbackHtml(ex)}</div>`)}
@@ -3215,13 +3252,25 @@ const MathEngine = (() => {
   /* ---- Show Solution Toggle ---- */
   function showSolution(exId) {
     const el = document.getElementById(`${exId}-solution`);
-    if (!el) return;
-    // An opened solution is help, so the attempt is recorded as one with a hint.
-    engineHintUsed.add(exId);
+    const card = document.getElementById(exId);
+    if (!el || !card) return;
     const open = el.classList.toggle('show');
-    document.getElementById(exId)?.querySelector('.solution-btn')?.setAttribute('aria-expanded', String(!!open));
-    if (open) window.PracticeStage?.report(exId, { shown: true, peek: true, panel: el });
+    card.querySelector('.solution-btn')?.setAttribute('aria-expanded', String(!!open));
+    if (open && card.dataset.solved !== 'true') giveChoice(exId, card);
+    if (open) window.PracticeStage?.report(exId, { shown: true, panel: el });
     setTimeout(renderAllMath, 50);
+  }
+
+  /* A solution that was opened before a choice ends the problem as a miss, without the sound of a wrong answer. */
+  function giveChoice(exId, card) {
+    const exercise = findExerciseData(exId);
+    if (!exercise) return;
+    card.dataset.solved = 'true';
+    const buttons = authoredButtons(document.getElementById(`${exId}-options`).querySelectorAll('.option-btn'));
+    ProblemEngine.ui.settleOptions(i => buttons[i], buttons.length, exercise.correctIndex, -1);
+    buttons.forEach(button => { button.disabled = true; });
+    const { moduleId, topicId, index } = card.dataset;
+    ProblemEngine.ui.needHelp(exId, { moduleId, topicId, field: 'exercises', index: Number(index), difficulty: exercise.difficulty }, true);
   }
 
   /* ============================================================
@@ -3254,9 +3303,10 @@ const MathEngine = (() => {
       || !Number.isInteger(exercise.correctIndex) || exercise.correctIndex < 0 || exercise.correctIndex >= exercise.options.length) return;
     correctIdx = exercise.correctIndex;
 
-    // Daily misses can be retried. A solved card and a standard MCQ are locked
+    // The first daily miss can be retried, and the second shows the answer. A finished card is locked
     // before scoring so repeat clicks cannot award credit twice.
-    if (!isDaily || selectedIdx === correctIdx) {
+    const open = isDaily && selectedIdx !== correctIdx && ProblemEngine.ui.miss(exId) < 2;
+    if (!open) {
       card.dataset.solved = 'true';
       buttons.forEach(b => { b.classList.add('disabled'); b.disabled = true; });
     }
@@ -3275,7 +3325,7 @@ const MathEngine = (() => {
       : false;
 
     const ui = ProblemEngine.ui;
-    if (!isDaily || isCorrect) ui.settleOptions(i => buttons[i], buttons.length, correctIdx, selectedIdx);
+    if (!open) ui.settleOptions(i => buttons[i], buttons.length, correctIdx, selectedIdx);
     if (isCorrect) {
       document.getElementById(`${exId}-incorrect`)?.classList.remove('show');
       if (isDaily) ui.fill(`${exId}-correct-text`, buildCorrectFeedbackHtml(exercise));
@@ -3290,14 +3340,14 @@ const MathEngine = (() => {
       });
       window.PracticeStage?.report(exId, { correct: true, final: true, xp: result.xpGained, target: btn, say: buildCorrectFeedbackHtml(exercise) });
     } else {
-      // A daily miss can be tried again, so its message leaves the answer out.
-      if (isDaily) ui.markOption(btn, 'miss');
-      const slip = exercise.wrongExplanations?.[selectedIdx] || exercise.incorrectExplanation || (isDaily ? 'That choice does not fit. Work the problem once more before you choose again.' : '');
-      const answer = isDaily ? '' : `<p><strong>Answer: ${ProblemEngine.optionLetter(exercise, correctIdx, moduleId, topicId)}.</strong> ${slip ? `<span class="pr-option">${exercise.options[correctIdx]}</span>` : buildCorrectFeedbackHtml(exercise)}</p>`;
+      // While the card can be tried again, its message leaves the answer out.
+      if (open) ui.markOption(btn, 'miss');
+      const slip = exercise.wrongExplanations?.[selectedIdx] || exercise.incorrectExplanation || (open ? 'That choice does not fit. Work the problem once more before you choose again.' : '');
+      const answer = open ? '' : `<p><strong>Answer: ${ProblemEngine.optionLetter(exercise, correctIdx, moduleId, topicId)}.</strong> <span class="pr-option">${exercise.options[correctIdx]}</span></p><div>${buildCorrectFeedbackHtml(exercise)}</div>`;
       ui.fill(`${exId}-incorrect-text`, `${slip ? `<p>${slip}</p>` : ''}${answer}`);
       document.getElementById(`${exId}-incorrect`).classList.add('show');
       GameState.recordWrongAnswer();
-      window.PracticeStage?.report(exId, { correct: false, final: !isDaily, retry: isDaily, target: btn, say: `${slip} ${answer}` });
+      window.PracticeStage?.report(exId, { correct: false, final: !open, retry: open, target: btn, say: `${slip} ${answer}` });
     }
 
     // Feed the spaced-repetition scheduler (topic MCQ items only, not the
@@ -3343,7 +3393,7 @@ const MathEngine = (() => {
     if (hint) {
       engineHintUsed.add(exId);
       const open = hint.classList.toggle('show');
-      document.getElementById(exId)?.querySelector('.pr-hint')?.setAttribute('aria-expanded', String(!!open));
+      ProblemEngine.ui.hintSeen(exId, open);
       window.PracticeStage?.report(exId, { hint: !!open });
       setTimeout(renderAllMath, 50);
     }
@@ -3805,24 +3855,24 @@ const MathEngine = (() => {
     if (!item) return '';
     return studyCard({
       ...item, className: 'quick-atom-card', label: item.topicTitle, hint: item.prob.hint,
-      choose: i => `MathEngine.answerQuickItem('${item.id}', ${i})`, submit: `MathEngine.answerQuickItem('${item.id}')`
+      choose: i => `MathEngine.answerQuickItem('${item.id}', ${i})`, submit: `MathEngine.answerQuickItem('${item.id}')`, solve: `MathEngine.answerQuickItem('${item.id}', -1, true)`
     });
   }
 
   /* selected is an authored option index; a typed answer is read from its field. */
-  function answerQuickItem(id, selected) {
+  function answerQuickItem(id, selected, asked = false) {
     const item = quickItem();
     if (!item || item.id !== id) return;
     const input = document.getElementById(`${id}-input`);
-    if (item.kind === 'free' && !(input && input.value.trim())) return;
+    if (item.kind === 'free' && !asked && !(input && input.value.trim())) return;
     if (engineHintUsed.has(id)) EngagementEngine.showQuickHint();
     const submit = { mcq: 'submitQuickMCQ', qc: 'submitQuickQC', strategy: 'submitQuickStrategy', free: 'submitQuickFree' }[item.kind];
-    const result = EngagementEngine[submit](item.kind === 'free' ? input.value : selected);
+    const result = EngagementEngine[submit](item.kind === 'free' && !asked ? input.value : selected, asked);
     if (!result) return;
-    if (input) { input.disabled = true; input.classList.add(result.correct ? 'correct' : 'incorrect'); }
-    const say = settleCard({ ...item, selected, correct: result.correct });
+    if (input) { input.disabled = true; if (!asked) input.classList.add(result.correct ? 'correct' : 'incorrect'); }
+    const say = settleCard({ ...item, selected, correct: result.correct, asked });
     if (result.bonus && result.bonus.bonus && result.bonus.message) GameState.showGameToast(result.bonus.message, 'bonus');
-    window.PracticeStage?.report(id, { correct: result.correct, final: true, target: itemTarget(id, selected), say });
+    window.PracticeStage?.report(id, { correct: result.correct, final: true, asked, target: asked ? null : itemTarget(id, selected), say });
   }
 
   let mapView = null;
@@ -3900,7 +3950,8 @@ const MathEngine = (() => {
         id: `sc-${idx}`, className: 'season-challenge-card', kind: item.kind, index: item.index, moduleId: item.moduleId, topicId: item.topicId, prob, label: escHtml(item.topicTitle || item.topicId),
         solved: solvedSet.has(item.itemId) ? buildCorrectFeedbackHtml(prob) : '',
         choose: i => `MathEngine.answerSeasonalItem(${idx}, ${i})`,
-        submit: `MathEngine.answerSeasonalItem(${idx}, (document.getElementById('sc-${idx}-input')||{}).value)`
+        submit: `MathEngine.answerSeasonalItem(${idx}, (document.getElementById('sc-${idx}-input')||{}).value)`,
+        solve: `MathEngine.answerSeasonalItem(${idx}, null, true)`
       });
     }).join('');
     disposeVisualizations();
@@ -3920,7 +3971,7 @@ const MathEngine = (() => {
     });
   }
 
-  function answerSeasonalItem(itemIdx, answer) {
+  function answerSeasonalItem(itemIdx, answer, asked = false) {
     if (!seasonalSession || !Array.isArray(seasonalSession.items)) return;
     const item = seasonalSession.items[itemIdx];
     if (!item || !window.EngagementEngine) return;
@@ -3931,7 +3982,10 @@ const MathEngine = (() => {
     const prob = item.problem || {};
     let isCorrect = false;
     let selected;
-    if (item.kind === 'free') {
+    if (asked) {
+      const input = document.getElementById(`${cardId}-input`);
+      if (input) input.disabled = true;
+    } else if (item.kind === 'free') {
       const val = String(answer == null ? '' : answer).trim();
       if (!val) return;
       isCorrect = ProblemEngine.checkAnswer(val, prob.accept, prob.type, prob.tolerance);
@@ -3945,7 +3999,7 @@ const MathEngine = (() => {
       if (!Number.isInteger(selected)) return;
       isCorrect = selected === prob.correctIndex;
     }
-    const say = settleCard({ id: cardId, kind: item.kind, prob, selected, correct: isCorrect, moduleId: item.moduleId, topicId: item.topicId });
+    const say = settleCard({ id: cardId, kind: item.kind, prob, selected, correct: isCorrect, asked, moduleId: item.moduleId, topicId: item.topicId });
 
     card.dataset.answered = 'true';
     const conf = consumeConfidence(cardId);
@@ -3993,12 +4047,12 @@ const MathEngine = (() => {
       if (item.kind === 'strategy' && typeof GameState.recordConceptualFeat === 'function') {
         GameState.recordConceptualFeat('strategyStreak', 0);
       }
-      GameState.recordWrongAnswer();
+      if (!asked) GameState.recordWrongAnswer();
     }
 
     const progText = document.getElementById('season-progress-text');
     if (progText && updatedProg) progText.textContent = seasonNote(updatedProg, seasonalSession.season);
-    window.PracticeStage?.report(cardId, { correct: isCorrect, final: true, xp, target: itemTarget(cardId, selected), say });
+    window.PracticeStage?.report(cardId, { correct: isCorrect, final: true, asked, xp, target: asked ? null : itemTarget(cardId, selected), say });
     setTimeout(renderAllMath, 50);
   }
 
@@ -4131,6 +4185,7 @@ const MathEngine = (() => {
     showAchievements,
     switchMode,
     checkDailyProblem,
+    solveDaily,
     showSolution,
     flipCard,
     rateCard,
@@ -4152,6 +4207,7 @@ const MathEngine = (() => {
     reviewAnswerQC,
     reviewAnswerStrategy,
     reviewAnswerFree,
+    reviewReveal,
     showLearningScience,
     showLearningPath,
     showQuickSession,

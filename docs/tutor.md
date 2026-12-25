@@ -104,7 +104,7 @@ Live voice uses the key once to request a short-lived session token from `/realt
 
 ## Lesson narration
 
-The **Listen** button in a lesson reads each card aloud and marks the part that is being read. It stays on from card to card, and it never moves to the next card by itself. The bar below the button holds the voice and the speed. It works without the tutor and without any AI service.
+The **Listen** button in a lesson explains the cards aloud and marks the part that is being read. It never reads out a question, a task, or the options, because the learner has them in view: there it adds a pointer or stays silent. It stays on from card to card, and it never moves to the next card by itself. The bar below the button holds the voice and the speed. It works without the tutor and without any AI service.
 
 | Voice | Where it comes from |
 |---|---|
@@ -116,9 +116,17 @@ Some cards show a [film](films.md). It uses the same voice and the same speed, w
 
 ### Help after a wrong answer
 
-The feedback to a wrong answer has a **Hear this** button, in lessons and in practice. It reads the feedback once, while the rest of the page stays silent. **After every mistake** starts it without a tap. The offer does not appear while Listen is on, because Listen reads the feedback anyway, and it never appears after a right answer.
+After a wrong answer the voice offers what the page does not say yet, in lessons and in practice. The label names it:
 
-The words come from the feedback of the chosen option, the `slips` of a typed problem ([changing-numbers.md](changing-numbers.md)), or the general advice. Good help names the slip and points to the next step. It leaves the answer out.
+| Button | What is heard |
+|---|---|
+| **Hear a hint** | The words for this very mistake, then the hint. The hint appears on the page as it is spoken. |
+| **Hear the first steps** | The start of the explanation, up to the result. |
+| **Hear the explanation** | The whole explanation, once the solution is open. |
+
+The button does not appear when the voice has nothing to add. **After every mistake** starts the voice without a tap. The offer does not appear while Listen is on, because Listen reads the feedback anyway, and it never appears after a right answer.
+
+The words come from the feedback of the chosen option, the `slips` of a typed problem ([changing-numbers.md](changing-numbers.md)), the hint, and the explanation. Good help names the slip and points to the next step. [Lesson cards](widget-sdk.md#a-learner-who-is-stuck) describes the help on the page.
 
 ### Writing a script
 
@@ -126,15 +134,15 @@ Text on a card is written for the eye. Read aloud, it sounds clipped and repeats
 
 | Field | Where | What it says |
 |---|---|---|
-| `say` | Every card | Everything that is heard when the card opens, up to and including the question or the task |
+| `say` | Every card | What the voice adds when the card opens. On a card that asks something, it never reads the question, the task, or the options |
 | `say` | Each step of a `derive` card | The idea of that step |
 | `sayWhy` | A card with `reveal`, or a claim that the learner breaks | The whole explanation, beginning with the result |
 | `say` | An answer option, when its feedback contains a formula | The spoken version of that feedback |
 
 A script holds plain words. It has no dollar signs, no TeX, and no markup, and the voice says exactly what is written. The rules:
 
-1. **Write for one listener who looks at the picture.** Say where to look, what to do, and why it matters. Leave labels, goals, readouts, and lists of options to the eye.
-2. **Situation first, then the question.** End with the question or the task.
+1. **Write for one listener who looks at the picture.** Say where to look, what the parts mean, and why it matters. Leave labels, goals, readouts, questions, and options to the eye.
+2. **Add something, and keep the answer to yourself.** Before a question, tell the situation, name what to compare, or remind of a fact. A sentence that only repeats the task goes out.
 3. **Say each idea once.** No sentence repeats the title, the card before, the film, or itself.
 4. **Connect the sentences.** Most have 8 to 20 words. A row of clipped sentences makes strange pauses.
 5. **Name a formula by its meaning.** "The change divided by h is the average height" helps. A list of symbols does not. Short ones are fine: "two x", "x squared". Write decimals and signs as words.
@@ -143,7 +151,7 @@ A script holds plain words. It has no dollar signs, no TeX, and no markup, and t
 8. **Keep the mathematics exact.** Conditions stay, in plain words: "if f is continuous on the whole interval".
 9. **Read the whole lesson aloud in order.** Each card must follow from the one before, and make sense to a person who hears only that card.
 
-`calculus1::integration-ftc` in `js/lessons/calculus1.js` is the model. `node tools/check_lessons.cjs <course>` refuses missing parts, repeated sentences, long formulas, clipped rows, and cards that start with their title. A card without a script is still read: its text comes first, then its question, and labels are skipped.
+`calculus1::integration-ftc` in `js/lessons/calculus1.js` is the model. `node tools/check_lessons.cjs <course>` refuses missing parts, repeated sentences, long formulas, clipped rows, cards that start with their title, and scripts that read the question or the task aloud. Without a script, the voice reads the text of the card. It leaves out the question and the options, and it stays silent on a figure task.
 
 **To record a voice for the lessons:**
 

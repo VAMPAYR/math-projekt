@@ -321,6 +321,7 @@
 .lr-goal[data-state] .lr-goal-icon { color: var(--correct); }
 .lr-hint { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--s3); margin-top: var(--s4); padding: var(--s4); border-radius: var(--r-lg); background: var(--brand-soft); line-height: var(--leading-snug); }
 .lr-hint .icon { color: var(--brand-text); }
+.lr-hint p + p { margin-top: var(--s2); }
 
 /* ---------- Deck: fixed action, keypad, and the feedback sheet ---------- */
 .lr-foot { position: relative; z-index: 2; }
@@ -386,7 +387,7 @@
 .lr-weak p { line-height: var(--leading-snug); font-weight: 600; }
 .lr-weak .btn { flex: none; }
 .lr-carry { max-width: 34em; color: var(--ink-2); line-height: var(--leading-snug); text-wrap: balance; }
-.lr-carry span { display: block; margin-top: var(--s1); font-size: var(--text-sm); }
+.lr-later { display: block; margin-top: var(--s1); font-size: var(--text-sm); }
 .lr[data-view='done'] .lr-bar { max-width: 860px; }
 .lr-exits { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3); width: 100%; }
 .lr-exits .btn { padding: 0 var(--s4); }
@@ -432,7 +433,8 @@
   .lr-goal, .lr-claim, .lr-drops, .lr-hint { padding: var(--s3) var(--s4); }
   .lr-deck { padding-block: var(--s2); padding-bottom: max(var(--s2), env(safe-area-inset-bottom)); }
   .lr-back { margin-left: calc(-1 * var(--s2)); }
-  .lr-side { flex: 1 0 auto; gap: 0; }
+  .lr-side { flex: 1 0 auto; gap: var(--s1); }
+  .lr-wide { display: none; }
   .lr-side .btn { padding: 0 var(--s3); }
   .lr-side[data-tight] [data-act='hint'] { width: var(--tap); padding: 0; }
   .lr-side[data-tight] [data-act='hint'] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -468,6 +470,10 @@
 .lr-stage[data-snug] .mf-readout { gap: 0 var(--s3); font-size: var(--text-sm); }
 
 @media (max-width: 359px) {
+  .lr-deck { padding-inline: var(--s2); }
+  .lr-bar { gap: var(--s1); }
+  .lr-side .btn { padding: 0 var(--s2); }
+  .lr-go { flex-basis: 96px; min-width: 96px; padding: 0 var(--s2); font-size: var(--text-md); }
   .lr-side [data-act='hint'] { width: var(--tap); padding: 0; }
   .lr-side [data-act='hint'] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }

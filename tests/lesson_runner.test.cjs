@@ -84,8 +84,9 @@ test('grading choices, sets, orders, gaps, estimates, and figures', () => {
 
   const order = { answer: { kind: 'order', items: ['p', 'q', 'r'], feedback: { 1: 'q uses p.' } } };
   assert.equal(grade(order, [0, 1, 2]).correct, true);
-  assert.deepEqual(plain(grade(order, [0, 2, 1])), { correct: false, detail: { at: 1 }, message: 'q uses p.' });
+  assert.deepEqual(plain(grade(order, [0, 2, 1])), { correct: false, named: true, detail: { at: 1 }, message: 'q uses p.' });
   assert.match(grade(order, [1, 0, 2]).message, /first line/);
+  assert.equal(grade(order, [1, 0, 2]).named, false, 'a place to look again is not the name of a mistake');
 
   const slots = { answer: { kind: 'slots', template: '$x^2 + {0}x + {1}$', tiles: ['6', '8', '2'], solution: ['6', '8'], feedback: { '0:8': 'Eight is the product.' } } };
   assert.equal(grade(slots, ['6', '8']).correct, true);
@@ -166,9 +167,9 @@ test('a miss is recorded once and later tries earn nothing', () => {
   session.submit(0); session.go(1); session.settle(); session.go(2);
   const first = session.submit('7');
   assert.equal(first.correct, false);
-  assert.equal(first.canShow, false);
+  assert.equal(first.canShow, true, 'the explanation is offered after the first miss');
   assert.equal(session.go(3), false, 'an open question holds the lesson');
-  assert.equal(session.submit('8').canShow, true, 'the walkthrough opens after two misses');
+  assert.equal(session.submit('8').explain, false);
   const third = session.submit('12');
   assert.equal(third.correct, true);
   assert.equal(third.paid, 0);
@@ -177,6 +178,69 @@ test('a miss is recorded once and later tries earn nothing', () => {
   assert.deepEqual(plain(env.named('review')[0][1]), { moduleId: 'm', topicId: 't', field: 'freeResponse', index: 2, correct: false });
   assert.equal(env.named('telemetry').length, 1);
   assert.equal(session.submit('12'), null, 'a solved card takes no more answers');
+});
+
+test('the explanation opens by itself after three misses, or as soon as one option is left', () => {
+  const env = load();
+  const session = start(env);
+  session.submit(0); session.go(1); session.settle(); session.go(2);
+  assert.deepEqual(['7', '8', '9'].map(value => session.submit(value).explain), [false, false, true]);
+  session.reveal(); session.go(3);
+  assert.deepEqual([1, 2].map(value => session.submit(value).explain), [false, true], 'three options leave one after two misses');
+  const twoWay = { objective: 'Decide.', cards: [{ type: 'check', id: 'two', question: 'True?', answer: { kind: 'choice', options: [{ text: 'Yes', correct: true }, { text: 'No' }] }, reveal: 'Yes.' }, card.recap] };
+  assert.equal(start(load(), { spec: twoWay }).submit(1).explain, true);
+});
+
+test('a skipped question lets the lesson go on and comes back after the last card', () => {
+  const env = load();
+  const session = start(env);
+  assert.equal(session.canSkip, false, 'a guess needs no skip');
+  assert.equal(session.skip(), false);
+  session.submit(0); session.go(session.next()); session.settle(); session.go(session.next());
+  assert.equal(session.key, 'number');
+  assert.equal(session.canSkip, true);
+  assert.equal(session.skip(), true);
+  assert.equal(session.go(session.next()), true, 'a skipped question no longer holds the lesson');
+  assert.equal(session.key, 'choice');
+  assert.equal(session.progress(), 2 / 5, 'the skipped question is not done');
+  session.submit(1); session.skip(); session.go(session.next());
+  assert.equal(session.key, 'recap');
+  assert.ok(session.next() >= 0, 'the last card does not end the lesson yet');
+  session.settle(); session.go(session.next());
+  assert.equal(session.key, 'number');
+  assert.equal(session.returned, true);
+  assert.equal(session.canSkip, false, 'the second time, the explanation stands in place of Skip');
+  assert.equal(session.progress(), 3 / 5);
+  assert.ok(session.secondsLeft() > 0);
+  assert.equal(session.submit('12').paid, 10, 'skipping costs no reward');
+  session.go(session.next());
+  assert.equal(session.key, 'choice');
+  session.reveal();
+  assert.equal(session.next(), -1);
+  assert.deepEqual(plain(session.finish().outcomes), ['first', 'shown']);
+  assert.equal(env.named('wrong').length, 1, 'only the real miss counts as one');
+});
+
+test('a skipped last question is asked once more, and skipped questions survive a reload', () => {
+  const ending = { objective: 'Multiply.', cards: [card.number, card.idea, card.choice] };
+  const env = load();
+  const session = start(env, { spec: ending });
+  session.skip(); session.go(session.next()); session.settle(); session.go(session.next());
+  assert.equal(session.key, 'choice');
+  session.skip();
+  assert.equal(session.next(), 0);
+  session.go(0);
+  const later = load({ storage: env.storage });
+  const resumed = start(later, { spec: ending });
+  assert.equal(resumed.resumed, true, 'the skipped first card is a place to come back to');
+  assert.equal(resumed.returned, true);
+  assert.deepEqual(plain(later.runner.getStatus('m', 't')), { started: true, completed: false, card: 1, total: 3, percent: 33 });
+  resumed.submit('12');
+  resumed.go(resumed.next());
+  assert.equal(resumed.key, 'choice');
+  assert.equal(resumed.next(), 2, 'the only open question stays in place');
+  resumed.submit(0);
+  assert.equal(resumed.next(), -1);
 });
 
 test('the walkthrough counts as not solved, and asking for it early makes no error sound', () => {

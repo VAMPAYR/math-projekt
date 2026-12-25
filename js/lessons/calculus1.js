@@ -893,7 +893,7 @@
       {
         type: 'discover', id: 'strips',
         title: 'Fill the area',
-        say: S`How much area lies under this curve, between one and five? Cover it with strips. Try other rules and other counts until the error almost disappears.`,
+        say: S`Strips are easy to measure, because each one is a rectangle. Look at the gaps between their tops and the curve.`,
         sayWhy: S`Thinner strips close the gap, and some rules close it much sooner than others. The area is the number that all these sums approach.`,
         body: S`Cover the region under this curve with strips. Try other rules and other counts.`,
         figure: { widget: 'calculus.riemann', params: { fn: 'climb', rule: 'left', n: 4, a: 1, b: 5 }, controls: ['rule', 'n'], readout: true },
@@ -912,7 +912,7 @@
       {
         type: 'check', id: 'left-rule',
         title: 'Too high or too low?',
-        say: S`Take a function that climbs from a to b, and let the left edge of each strip set its height. Does the sum come out too low, too high, or exact?`,
+        say: S`Picture one strip first, and compare its flat top with the curve.`,
         sayWhy: S`Too low, because the left edge of a climbing curve is the lowest point of its strip. If the curve falls, the left rule comes out too high.`,
         body: S`A function increases on $[a,b]$. You use left endpoints.`,
         question: 'What does the sum do?',
@@ -929,7 +929,7 @@
       {
         type: 'check', id: 'signed',
         title: 'Area below counts negative',
-        say: S`Area below the axis counts as negative. Drag the right end until the part below cancels the part above.`,
+        say: S`Area below the axis counts as negative.`,
         sayWhy: S`After one full wave, the two parts cancel and the integral is zero. An integral measures signed area.`,
         body: S`Drag the right end until the area below the axis cancels the area above it.`,
         figure: { widget: 'calculus.accumulator', params: { fn: 'wave', a: 0, x: 1.2 }, controls: ['x'], readout: true },
@@ -939,7 +939,7 @@
       {
         type: 'check', id: 'fastest',
         title: 'How fast does area grow?',
-        say: S`The lower graph keeps track of the area collected so far. Where does it climb fastest? Drag the end to that point.`,
+        say: S`The lower graph keeps track of the area collected so far.`,
         sayWhy: S`It climbs fastest where the curve above is tallest. The growth rate of the area is the height of the curve.`,
         body: S`The lower graph is the area so far. Drag to where it grows fastest.`,
         figure: { widget: 'calculus.accumulator', params: { fn: 'wave', a: 0, x: 0.3 }, controls: ['x'], readout: true },
@@ -969,7 +969,7 @@
       {
         type: 'check', id: 'slots',
         title: 'Evaluate at the ends',
-        say: S`Try it on two x, whose antiderivative is x squared. Which two numbers do you subtract to get the integral from one to three?`,
+        say: S`An antiderivative turns a whole area into two numbers. You only need its values at the ends.`,
         sayWhy: S`Nine minus one is eight. The region is a trapezoid, and its area confirms the answer.`,
         body: S`An antiderivative of $2x$ is $x^2$.`,
         question: S`Complete $\int_1^3 2x\,dx$.`,
@@ -989,7 +989,7 @@
       {
         type: 'counterexample', id: 'pole',
         title: 'A pole inside the interval',
-        say: S`This function is positive wherever it is defined, yet the formula gives an area of negative two. What went wrong?`,
+        say: S`This function is positive wherever it is defined, yet the formula gives an area of negative two.`,
         sayWhy: S`The function has a pole at zero, inside the interval, so the theorem does not apply. Treat the two sides as improper integrals, and both diverge.`,
         claim: S`$\int_{-1}^{1} x^{-2}\,dx = \left[-x^{-1}\right]_{-1}^{1} = -2$.`,
         body: S`The integrand $x^{-2}$ is positive everywhere it is defined.`,
@@ -1008,7 +1008,7 @@
       {
         type: 'check', id: 'substitute',
         title: 'Change the variable',
-        say: S`A change of variable can make an integral easier. Set u equal to x squared, then drag the blue point from two to four and watch the red strip.`,
+        say: S`A change of variable can make an integral easier.`,
         sayWhy: S`Every strip changes its width, its height adjusts, and its area stays the same. That is what d u equals two x d x means.`,
         body: S`In $\int_0^2 \frac{2x}{1+x^2}\,dx$, set $u = x^2$. Drag the blue point on the axis from $2$ to $4$ and watch the red strip.`,
         figure: { widget: 'calculus.substitution', params: { fn: 'square', t: 0, rescale: true }, controls: [], readout: true },
@@ -1018,7 +1018,7 @@
       {
         type: 'check', id: 'log-area',
         title: 'Finish the integral',
-        say: S`In terms of u, the function is one over one plus u, and its antiderivative is the natural log of one plus u. Fill in the value, and remember that the ends have moved too.`,
+        say: S`In terms of u, the function is one over one plus u, and its antiderivative is the natural log of one plus u.`,
         sayWhy: S`In u, the integral runs from zero to four, so its value is the natural log of five, about one point six one.`,
         body: S`With $u = x^2$, the integrand becomes $\frac{1}{1+u}$. For $u > -1$ an antiderivative is $\ln(1+u)$.`,
         question: S`Complete the value of $\int_0^2 \frac{2x}{1+x^2}\,dx$.`,
@@ -1038,7 +1038,7 @@
       {
         type: 'check', id: 'tank',
         title: 'Water through a pipe',
-        say: S`Water flows into a tank at three t squared liters per minute, so the flow keeps growing. How many liters enter during the first four minutes?`,
+        say: S`Water flows into a tank at three t squared liters per minute, so the flow keeps growing.`,
         sayWhy: S`Sixty-four liters. The integral adds up the flow, and liters per minute times minutes gives liters.`,
         body: S`Water enters a tank at $r(t) = 3t^2$ liters per minute, from $t = 0$ to $t = 4$.`,
         question: 'How many liters enter?',

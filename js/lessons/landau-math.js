@@ -810,7 +810,7 @@
       {
         type: 'discover', id: 'build',
         title: 'Build a square wave by hand',
-        say: S`The pale wave jumps between negative one and one. Each of the six bars sets the strength of one sine, from sine x up to sine six x. Drag them until the error of your sum is below zero point three.`,
+        say: S`The pale wave jumps between negative one and one. Each of the six bars sets the strength of one sine, from sine x up to sine six x.`,
         sayWhy: S`The useful bars are the odd ones, and their strengths shrink as the frequency rises. Finding them by guessing takes effort, so you want a formula that gives each one directly.`,
         body: S`The pale wave jumps between $-1$ and $1$. Drag the six bars. Each bar sets the strength of one sine, from $\sin x$ to $\sin 6x$.`,
         figure: { widget: 'field.fourier', params: { shape: 'own', own: [1, 0, 0, 0, 0, 0] }, controls: [], readout: true },
@@ -832,7 +832,7 @@
       {
         type: 'check', id: 'arch',
         title: 'Project an arch',
-        say: S`Try it on the arch x times the quantity pi minus x, from zero to pi, continued as an odd function. Its first coefficient is two over pi times the integral of the arch times sine x, from zero to pi, and that integral equals four. What is b one, to two decimals?`,
+        say: S`Try it on the arch x times the quantity pi minus x, from zero to pi, continued as an odd function. Its first coefficient is two over pi times the integral of the arch times sine x, from zero to pi, and that integral equals four.`,
         sayWhy: S`b one is eight over pi, about two point five five. The arch stands about two point four seven high in the middle, so this one sine already carries most of it.`,
         body: S`Let $f(x) = x(\pi - x)$ on $(0,\pi)$, extended as an odd function. Its first sine coefficient is $\frac{2}{\pi}\int_0^\pi f(x)\sin x\,dx$, and the integral equals $4$.`,
         question: S`What is $b_1$, to two decimals?`,
@@ -848,7 +848,7 @@
       {
         type: 'predict', id: 'gibbs',
         title: 'Add many harmonics',
-        say: S`Near each jump of the square wave, the partial sums shoot past the target. The sum is about to grow until it includes harmonics up to twenty nine. What happens to the height of that overshoot?`,
+        say: S`Near each jump of the square wave, the partial sums shoot past the target. The sum is about to grow until it includes harmonics up to twenty nine.`,
         sayWhy: S`It stays about as tall, while getting narrower and sliding toward the jump. At each fixed point away from the jumps the error still shrinks to zero. The largest error over all points does not, so the convergence is not uniform.`,
         body: S`Partial sums of the square wave overshoot just after each jump. Soon the sum includes harmonics up to $29$.`,
         question: 'What happens to the height of the overshoot?',
@@ -876,7 +876,7 @@
       {
         type: 'counterexample', id: 'jump-value',
         title: 'Ask for the value at a jump',
-        say: S`You might expect a Fourier series to equal its function at every point. Take a function that is zero from negative pi to zero, and three from zero to pi, including the value three at zero itself. What value does the series take there?`,
+        say: S`You might expect a Fourier series to equal its function at every point.`,
         sayWhy: S`The series gives one point five, although the function is three there. Equality is guaranteed where f is continuous, and changing f at a single point changes no coefficient.`,
         claim: S`A Fourier series equals its function at every point.`,
         body: S`Let $f = 0$ for $-\pi < x < 0$ and $f = 3$ for $0 \le x < \pi$, so that $f(0) = 3$.`,
@@ -894,7 +894,7 @@
       {
         type: 'discover', id: 'smooth',
         title: 'Find an easy shape',
-        say: S`Switch between the shapes and lower the highest harmonic, until you find one with an error below zero point zero two using six harmonics or fewer.`,
+        say: S`Compare where each shape jumps, where it only has a corner, and where it is smooth.`,
         sayWhy: S`The triangle wave does it. It has corners but no jumps, so its coefficients fall like one over n squared, while those of the square wave fall only like one over n. Smoother functions need fewer terms.`,
         body: S`Switch the shape and lower the highest harmonic.`,
         figure: { widget: 'field.fourier', params: { shape: 'square', n: 12 }, controls: ['shape', 'n'], readout: true },
@@ -904,7 +904,7 @@
       {
         type: 'check', id: 'decay',
         title: 'Rank the decay',
-        say: S`For a periodic signal, each integration by parts gains a factor of one over n in the coefficients. That continues until a jump in the function or a derivative leaves a boundary term. Put these three signals in order, from the slowest decay to the fastest.`,
+        say: S`For a periodic signal, each integration by parts gains a factor of one over n in the coefficients. That continues until a jump in the function or a derivative leaves a boundary term.`,
         sayWhy: S`The square wave comes first, then the triangle, then the arches, with rates of one over n, one over n squared, and one over n cubed. A jump is rougher than a corner, and a corner is rougher than a jump in the second derivative.`,
         body: S`All three signals are periodic. Each integration by parts adds a factor $1/n$, until a jump in $f$ or in a derivative leaves a boundary term.`,
         question: 'Order them from the slowest decay of coefficients to the fastest.',
@@ -925,7 +925,7 @@
       {
         type: 'check', id: 'energy',
         title: 'Where the energy sits',
-        say: S`The average of f squared measures the energy of a signal, and Parseval says it equals the averages of the squared modes added together. The unit square wave has b one equal to four over pi. Roughly what share of its energy does this first harmonic carry?`,
+        say: S`The average of f squared measures the energy of a signal, and Parseval says it equals the averages of the squared modes added together. The unit square wave has b one equal to four over pi.`,
         sayWhy: S`About eighty one percent. The first harmonic averages half of b one squared, and the whole square wave averages one. The other harmonics share the rest, and they are what sharpen the edges.`,
         body: S`The average of $f^2$ measures the energy of a signal. Parseval says it is the sum of the averages of each mode squared. For the unit square wave, $b_1 = 4/\pi$.`,
         question: 'What share of the signal energy does the first harmonic carry?',
@@ -937,7 +937,7 @@
       {
         type: 'limits', id: 'frequencies',
         title: 'Frequencies of a repeating signal',
-        say: S`A sound repeats every four milliseconds, and each of its modes must repeat in that same time. Which of these frequencies can appear in its Fourier series?`,
+        say: S`A sound repeats every four milliseconds, and each of its modes must repeat in that same time.`,
         sayWhy: S`Two hundred fifty and seven hundred fifty hertz fit, with whole cycles in each period. Symmetry narrows the list too, since an odd signal has only sines, and an even one only cosines and a constant. A longer period packs the frequencies closer, toward the Fourier transform.`,
         body: S`A sound repeats every $4$ ms. Its modes must repeat in the same time.`,
         question: 'Which frequencies can appear in its Fourier series?',

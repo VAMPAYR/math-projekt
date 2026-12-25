@@ -10,6 +10,7 @@
   --lr-pad: var(--s5);
   display: flex; flex-direction: column; min-height: calc(100dvh - var(--shell-header));
   color: var(--ink); font-family: var(--font-body); font-size: var(--text-md); line-height: var(--leading-body);
+  overflow-x: clip; /* The next problem slides in from the side. */
 }
 .pr *, .pr *::before, .pr *::after { box-sizing: border-box; }
 :root .pr :is(p, h2, h3, h4, ul, ol, dl, dd, figure) { margin: 0; }
@@ -70,7 +71,7 @@
 /* ---------- Card ---------- */
 :root .exercise-card {
   position: relative; margin: 0 0 var(--s4); padding: var(--s6); border: 0; border-radius: var(--r-xl); overflow: visible; outline: none;
-  background: var(--surface); box-shadow: inset 0 0 0 var(--line-w) var(--line); color: var(--ink); text-align: left; transform: none;
+  background: var(--surface); box-shadow: inset 0 0 0 var(--line-w) var(--line); color: var(--ink); text-align: left; overflow-wrap: break-word; transform: none;
 }
 :root .exercise-card:hover { border: 0; box-shadow: inset 0 0 0 var(--line-w) var(--line); transform: none; }
 :root .pr .exercise-card { margin-bottom: 0; }
@@ -228,18 +229,20 @@
 :root .exercise-card .card-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s5) 0 0; }
 :root .exercise-card .card-actions .btn { margin: 0; }
 .exercise-card .pr-check { min-width: 120px; }
-.exercise-card:is([data-answered='true'], [data-solved='true']):not(:has(.mp-part.active input:enabled)) :is(.card-actions .pr-check, .pr-hint, .sb-reset-btn) { display: none; }
-.exercise-card:not(.multi-part-card, .faded-example-card):has(.fr-input:disabled, .option-btn.disabled) :is(.pr-check, .pr-hint) { display: none; }
-.pr[data-mode='one'] :is(.pr-check, .pr-hint) { display: none; }
-/* The worked solution waits until there is an answer or a hint to build on. */
-.pr[data-mode='one'] .exercise-card:not([data-solved='true'], :has(.hint-content.show)) .solution-btn { display: none; }
-.pr[data-mode='one'] .exercise-card:not([data-solved='true'], :has(.hint-content.show)) .card-actions:not(:has(.sb-reset-btn)), .pr[data-mode='one'] .card-actions:not(:has(.solution-btn, .sb-reset-btn)) { display: none; }
+.exercise-card:is([data-answered='true'], [data-solved='true']) :is(.card-actions .pr-check, .pr-hint, .sb-reset-btn, .pr-solve:not(.solution-btn)) { display: none; }
+.exercise-card:not(.multi-part-card, .faded-example-card):has(.fr-input:disabled, .option-btn.disabled) :is(.pr-check, .pr-hint, .pr-solve:not(.solution-btn)) { display: none; }
+/* On the stage, the bar holds these buttons. The steps of a finished choice can still be opened in the card. */
+.pr[data-mode='one'] :is(.pr-check, .pr-hint, .pr-solve:not(.solution-btn)), .pr[data-mode='one'] .exercise-card:not([data-solved='true']) .solution-btn { display: none; }
+.pr[data-mode='one'] .exercise-card:not([data-solved='true']) .card-actions:not(:has(.sb-reset-btn)), .pr[data-mode='one'] .card-actions:not(:has(.solution-btn, .sb-reset-btn)) { display: none; }
 :root .exercise-card .hint-content { display: none; }
 :root .exercise-card .hint-content.show {
   display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--s3); margin: var(--s4) 0 0; padding: var(--s4); border: 0; border-radius: var(--r-lg);
   background: var(--brand-soft); color: var(--ink); font-size: var(--text-md); line-height: 1.45; animation: none;
 }
 .hint-icon { color: var(--brand-text); }
+:root .exercise-card .pr-way.show { background: var(--surface-sunk); }
+.pr-way .hint-icon { color: var(--hue); }
+:root .exercise-card .hint-icon .icon { margin: 0; }
 :root .exercise-card .solution-content.show { background: var(--surface-sunk); }
 .solution-content .hint-icon { color: var(--ink-2); }
 :root .exercise-card .solution-steps { display: grid; gap: var(--s2); padding-left: 1.3em; margin: 0; }
@@ -252,16 +255,19 @@
   background: var(--retry-soft); color: var(--ink); font-size: var(--text-md); line-height: 1.45; animation: none; box-shadow: none;
 }
 :root :is(.exercise-card, .pr) .exercise-feedback.correct-feedback.show { background: var(--correct-soft); }
-:root :is(.exercise-card, .pr) .exercise-feedback.solution-feedback.show { background: var(--surface-sunk); }
+:root :is(.exercise-card, .pr) .exercise-feedback:is(.solution-feedback, .is-asked).show { background: var(--surface-sunk); }
 .pr-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-md); background: var(--retry); color: var(--on-hue); }
 .correct-feedback .pr-mark { background: var(--correct); }
-.solution-feedback .pr-mark { background: var(--hue); }
+:is(.solution-feedback, .is-asked) .pr-mark { background: var(--hue); }
 .pr-say { min-width: 0; overflow-wrap: anywhere; }
 .pr-say > * + * { margin-top: var(--s2) !important; }
 :root .exercise-feedback .pr-say h4, .pr .lr-say h4 { margin: 0; color: var(--retry); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; line-height: var(--leading-snug); letter-spacing: 0; text-transform: none; }
 :root .correct-feedback .pr-say h4, .pr .lr-foot[data-tone='right'] h4 { color: var(--correct); }
-:root .solution-feedback .pr-say h4 { color: var(--ink); }
-.pr-reveal { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; }
+:root :is(.solution-feedback, .is-asked) .pr-say h4, .pr .lr-foot[data-tone='plain'] h4 { color: var(--ink); }
+:root .solution-feedback .pr-more { margin-top: var(--s4); }
+:root .exercise-card :is(.fr-input, .fb-input).given { border-style: dashed; background: var(--surface-sunk); }
+.exercise-card .sb-placed-step.given .sb-step-num { background: var(--surface); color: var(--ink-2); }
+.mp-given strong, .fe-given { color: var(--ink); font-weight: 650; }
 /* On the stage the tray carries the result, so the card shows only what belongs beside the work. */
 :root .pr[data-mode='one'] .exercise-card .exercise-feedback:not(.solution-feedback) { display: none; }
 :root .pr[data-mode='one'] .exercise-card .correct-feedback { display: none; }
@@ -273,6 +279,7 @@
 .pr .lr-say .katex-display { overflow: auto hidden; margin: var(--s2) 0; }
 .pr .lr-sheet { max-height: min(46dvh, 420px); }
 .pr .lr-go { white-space: nowrap; }
+.pr .lr-side [data-pr='help'] .icon { flex: none; }
 :root:has(.pr:is([data-mode='one'], .pr-games)) .xp-float { display: none; }
 
 /* ---------- Summary ---------- */
@@ -354,6 +361,9 @@
   :root .exercise-card .match-item { padding: var(--s2); font-size: var(--text-sm); }
   :root .exercise-card .qc-quantity { padding: var(--s3) var(--s2); }
   .pr .lr-deck { padding-inline: var(--s3); }
+  .pr .lr-side { gap: var(--s2); }
+  .pr .lr-side .btn { padding-inline: var(--s3); }
+  .pr .lr-side [data-pr='help'] .icon { display: none; }
   .pr .lr-sheet { padding-inline: var(--s4); }
   .pr .lr-say h4 { font-size: var(--text-lg); }
   .pr-done { padding: var(--s5) var(--s4) var(--s6); }
@@ -496,10 +506,10 @@
   .gm-terms { gap: var(--s2); padding: var(--s3) !important; }
 }
 @media (max-width: 359px) {
-  .pr .lr-side { gap: 0; }
+  .pr .lr-deck { padding-inline: var(--s2); }
+  .pr .lr-bar, .pr .lr-side { gap: var(--s1); }
   .pr .lr-side .btn { min-width: 44px; padding-inline: var(--s2); }
-  .pr .lr-side [data-pr='hint'] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .pr .lr-go { min-width: 104px; }
+  .pr .lr-go { min-width: 96px; padding-inline: var(--s2); font-size: var(--text-md); }
 }
 @media (max-width: 379px) {
   .dr-topics { gap: var(--s2); }

@@ -876,7 +876,7 @@
       {
         type: 'predict', id: 'flow',
         title: 'Where does the state go?',
-        say: S`A pendulum swings forward through its lowest point. Its angle q is zero and its momentum p is one point two. Where will the marked point be a moment later?`,
+        say: S`A pendulum swings forward through its lowest point. Its angle q is zero and its momentum p is one point two.`,
         sayWhy: S`The angle will be larger and the momentum slightly smaller, since the pendulum moves forward while gravity starts to pull it back. One point holds the whole state, and the motion is a path through this plane.`,
         body: S`A pendulum passes the bottom moving forward: angle $q = 0$, momentum $p = 1.2$.`,
         question: 'Where is the state a moment later?',
@@ -902,7 +902,7 @@
       {
         type: 'discover', id: 'over',
         title: 'Over the top',
-        say: S`Drag the state across the surface. Give the pendulum enough energy to go all the way around.`,
+        say: S`Height on this surface is energy. With little of it the point stays in the valley, and the pendulum only swings back and forth.`,
         sayWhy: S`The energy has to be more than two, which is twice the weight times the length in these units. Above that level the momentum never drops to zero, so the pendulum keeps going around.`,
         body: S`Drag the state on the surface. Give the pendulum enough energy to go all the way around.`,
         figure: { widget: 'lab.phase-space', controls: [], readout: true },
@@ -923,7 +923,7 @@
       {
         type: 'check', id: 'vertical',
         title: 'A falling stone',
-        say: S`Try these equations on a stone that moves straight up and down, with y pointing upward. Its Hamiltonian is p squared over two m, plus m g y. What are the rates of change of y and of p?`,
+        say: S`Try these equations on a stone that moves straight up and down, with y pointing upward. Its Hamiltonian is p squared over two m, plus m g y.`,
         sayWhy: S`The rate of y is p over m, and the rate of p is negative m g. These two first order equations replace Newton's single equation of second order.`,
         body: S`A stone moves vertically: $H = p^2/(2m) + mgy$, with $y$ upward.`,
         question: 'Fill in Hamilton\'s equations.',
@@ -951,7 +951,7 @@
       {
         type: 'counterexample', id: 'friction',
         title: 'Let friction in',
-        say: S`Does the energy along a trajectory always stay the same? Add some friction, then move time forward until the pendulum comes to rest.`,
+        say: S`Without friction, the point stays on one level curve of the energy. Compare its new path with that curve.`,
         sayWhy: S`It does not. The energy drains away, and the point spirals down to the bottom. Friction is a force outside H, and no function H of q and p produces this motion through Hamilton's equations.`,
         claim: S`Energy along a trajectory always stays the same.`,
         body: S`Add friction, then move time forward.`,
@@ -963,7 +963,7 @@
       {
         type: 'check', id: 'time-dependent',
         title: 'A shortening string',
-        say: S`While a pendulum swings, someone slowly pulls its string up through the support. There is no friction. Does H stay constant?`,
+        say: S`While a pendulum swings, someone slowly pulls its string up through the support. There is no friction.`,
         sayWhy: S`It does not stay constant. The changing length makes H depend on time, and the hand that pulls the string does work.`,
         body: S`A pendulum's string is slowly pulled up through its support while it swings. There is no friction.`,
         question: 'Is $H$ constant?',
@@ -980,7 +980,7 @@
       {
         type: 'discover', id: 'liouville',
         title: 'Keep every bit of area',
-        say: S`Instead of one pendulum, follow a whole crowd of them, which fills a patch of phase space. Set the drag so that the patch keeps its area, then let go.`,
+        say: S`Instead of one pendulum, follow a whole crowd of them, which fills a patch of phase space.`,
         sayWhy: S`Zero drag does it. The patch stretches and folds as it moves, and the constancy of its area is Liouville's theorem for Hamiltonian flows.`,
         body: S`A crowd of pendulums fills a patch of phase space. Set drag so the patch area stays the same, then let go.`,
         figure: { widget: 'mech.phase-flow', controls: ['t', 'drag', 'rewind'], readout: true },
@@ -990,7 +990,7 @@
       {
         type: 'check', id: 'area-units',
         title: 'The unit of that area',
-        say: S`An area in phase space is a position times a momentum, here meters times kilogram meters per second. Which unit does that make, and which quantity is measured in it?`,
+        say: S`An area in phase space is a position times a momentum, here meters times kilogram meters per second.`,
         sayWhy: S`It makes joule seconds, the unit of action. An angle has no unit, so an angle times its momentum gives the same. Quantum mechanics counts about one state for each area of size h, Planck's constant.`,
         body: S`An area in phase space is a position times a momentum.`,
         question: 'Fill in the gaps.',
@@ -1009,7 +1009,7 @@
       {
         type: 'predict', id: 'shrink',
         title: 'Now add drag',
-        say: S`Drag adds negative gamma p to the rate of change of p, and the area of the patch then falls as e to the negative gamma t. Gamma is zero point two five per second. What percent of the area is left after four seconds?`,
+        say: S`Drag adds negative gamma p to the rate of change of p, and the area of the patch then falls as e to the negative gamma t. Gamma is zero point two five per second.`,
         sayWhy: S`About thirty-seven percent is left, because gamma times t is one, and that leaves one over e. The rate negative gamma is the divergence of the flow, which measures how fast a patch grows or shrinks.`,
         body: S`Drag adds $-\gamma p$ to $\dot p$. The area of the patch then falls as $e^{-\gamma t}$. Here $\gamma = 0.25$ per second.`,
         question: S`What percent of the area is left after $4$ s?`,
@@ -1023,7 +1023,7 @@
       {
         type: 'check', id: 'canonical-momentum',
         title: 'A charge in a magnetic field',
-        say: S`A charge e moves in a magnetic field with vector potential A. Its Lagrangian is one half m v squared, plus e times the dot product of v and A. What is the canonical momentum, the derivative of L with respect to the velocity?`,
+        say: S`A charge e moves in a magnetic field with vector potential A. Its Lagrangian is one half m v squared, plus e times the dot product of v and A.`,
         sayWhy: S`The canonical momentum is m v plus e A, because both terms of L depend on the velocity. So it can differ from m v, and the two agree when A is zero.`,
         body: S`For a charge $e$ in a magnetic field with vector potential $\mathbf A$, the Lagrangian is $\tfrac12 mv^2 + e\,\mathbf v \cdot \mathbf A$.`,
         question: S`What is the canonical momentum $\partial L/\partial\mathbf v$, the one conjugate to the position?`,
@@ -1040,7 +1040,7 @@
       {
         type: 'check', id: 'beam',
         title: 'Squeeze a beam',
-        say: S`A waist is where a beam is narrowest, and there its patch of sideways positions and momenta is an upright ellipse. Without friction, magnetic lenses carry a particle beam from one waist to a second waist half as wide. What happens to the spread of the sideways momenta?`,
+        say: S`A waist is where a beam is narrowest, and there its patch of sideways positions and momenta is an upright ellipse. Without friction, magnetic lenses carry a particle beam from one waist to a second waist half as wide.`,
         sayWhy: S`The spread doubles. The ellipse keeps its area, which goes as width times spread, so half the width needs twice the spread. A tighter waist therefore makes the beam fan out faster. Shrinking the patch itself takes a cooling force like drag.`,
         body: S`A waist is a place where a beam is narrowest. Magnetic lenses carry a particle beam from one waist to a second waist half as wide. At a waist, the patch of sideways positions and momenta is an upright ellipse. No friction acts.`,
         question: 'What happens to the spread of the sideways momenta?',

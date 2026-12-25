@@ -271,16 +271,22 @@ test('answer lookups and solutions use the requested module when topic IDs repea
     ];
   }
   {
-    const h = harness(duplicateModules('freeResponse', { accept: 1, solution: 'Earlier answer.' }, { accept: 2, solution: 'Later answer.' }));
     const id = 'fr-same-topic-0';
-    h.mount(id, `${id}-input`, `${id}-correct`, `${id}-incorrect`, `${id}-incorrect-text`, `${id}-solution`, `${id}-solution-text`);
+    const page = () => {
+      const h = harness(duplicateModules('freeResponse', { accept: 1, solution: 'Earlier answer.' }, { accept: 2, solution: 'Later answer.' }));
+      h.mount(id, `${id}-input`, `${id}-correct`, `${id}-incorrect`, `${id}-incorrect-text`, `${id}-solution`, `${id}-solution-text`);
+      return h;
+    };
+    const h = page();
     h.nodes.get(`${id}-input`).value = '2';
     h.problemEngine.checkFreeResponse(id, 0, 'same-topic', 'later');
     assert.equal(h.attempts.correct.length, 1);
     assert.equal(h.attempts.correct[0][3], 'later');
-    h.problemEngine.revealFRAnswer(id, 0, 'same-topic', 'later');
-    assert.equal(h.nodes.get(`${id}-solution-text`).innerHTML, 'Later answer.');
     assert.equal(h.attempts.review[0].moduleId, 'later');
+    const asked = page();
+    asked.problemEngine.revealFRAnswer(id, 0, 'same-topic', 'later');
+    assert.equal(asked.nodes.get(`${id}-solution-text`).innerHTML.trim(), 'Later answer.');
+    assert.equal(asked.attempts.review[0].moduleId, 'later');
   }
   {
     const h = harness(duplicateModules('fillBlanks', { blanks: [{ accept: 1 }] }, { blanks: [{ accept: 2 }] }));

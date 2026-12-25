@@ -888,7 +888,8 @@ const EngagementEngine = (() => {
     return writeQuickHtml(renderQuickAtom());
   }
 
-  function finalizeQuickAnswer(correct, feedbackText) {
+  /* `asked` means that the learner opened the answer: the item comes back, and no sound marks it as wrong. */
+  function finalizeQuickAnswer(correct, feedbackText, asked = false) {
     if (!quickSession || !quickSession.active || !quickSession.current || quickSession.answered) {
       return null;
     }
@@ -930,7 +931,7 @@ const EngagementEngine = (() => {
           : item.kind === 'strategy' ? 'strategy'
           : 'mcq';
         gs.recordCorrectAnswer(item.difficulty, typeByKind, item.topicId, item.moduleId);
-      } else if (!correct && typeof gs.recordWrongAnswer === 'function') {
+      } else if (!correct && !asked && typeof gs.recordWrongAnswer === 'function') {
         gs.recordWrongAnswer();
       }
     }
@@ -957,47 +958,47 @@ const EngagementEngine = (() => {
     };
   }
 
-  function submitQuickMCQ(selectedIdx) {
+  function submitQuickMCQ(selectedIdx, asked) {
     if (!quickSession || !quickSession.current || quickSession.current.kind !== 'mcq') return null;
     const prob = quickSession.current.problem;
     const correct = selectedIdx === prob.correctIndex;
     const text = correct
       ? (prob.correctExplanation || prob.explanation || 'Correct.')
       : ((prob.wrongExplanations && prob.wrongExplanations[selectedIdx]) || prob.explanation || 'Review this solution.');
-    return finalizeQuickAnswer(correct, text);
+    return finalizeQuickAnswer(correct, text, asked);
   }
 
-  function submitQuickQC(selectedIdx) {
+  function submitQuickQC(selectedIdx, asked) {
     if (!quickSession || !quickSession.current || quickSession.current.kind !== 'qc') return null;
     const prob = quickSession.current.problem;
     const correct = selectedIdx === prob.correctIndex;
     const text = correct
       ? (prob.explanation || 'Correct.')
       : ((prob.wrongExplanations && prob.wrongExplanations[selectedIdx]) || prob.explanation || 'Review this comparison.');
-    return finalizeQuickAnswer(correct, text);
+    return finalizeQuickAnswer(correct, text, asked);
   }
 
-  function submitQuickStrategy(selectedIdx) {
+  function submitQuickStrategy(selectedIdx, asked) {
     if (!quickSession || !quickSession.current || quickSession.current.kind !== 'strategy') return null;
     const prob = quickSession.current.problem;
     const correct = selectedIdx === prob.correctIndex;
     const text = correct
       ? (prob.explanation || 'Correct method selected.')
       : ((prob.wrongExplanations && prob.wrongExplanations[selectedIdx]) || prob.explanation || 'Another method fits better.');
-    return finalizeQuickAnswer(correct, text);
+    return finalizeQuickAnswer(correct, text, asked);
   }
 
-  function submitQuickFree(rawValue) {
+  function submitQuickFree(rawValue, asked) {
     if (!quickSession || !quickSession.current || quickSession.current.kind !== 'free') return null;
     const value = String(rawValue == null ? '' : rawValue).trim();
-    if (!value) return null;
+    if (!value && !asked) return null;
     const prob = quickSession.current.problem;
-    const correct = checkFreeValue(value, prob);
+    const correct = !asked && checkFreeValue(value, prob);
     const ans = Array.isArray(prob.accept) ? prob.accept[0] : prob.accept;
     const text = correct
       ? (prob.explanation || 'Correct.')
       : (prob.wrongHint || `Answer: ${ans}. ${prob.explanation || ''}`);
-    return finalizeQuickAnswer(correct, text);
+    return finalizeQuickAnswer(correct, text, asked);
   }
 
   function nextQuickAtom() {

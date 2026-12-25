@@ -26,12 +26,11 @@
   /* A title such as "Water through a pipe" is a label for the eye. It is read only where the text needs it. */
   const TITLED = ['define', 'derive', 'limits', 'recap'];
   const asks = text => /\?\s*$/.test(library().plainText(text));
-  /* Options are read when they are a few plain words. Formulas are easier to compare by eye. */
-  const readable = options => options.every(option => !/[$<]/.test(option.text)) && options.reduce((sum, option) => sum + option.text.split(/\s+/).length, 0) <= 24;
 
-  /** What is read when a card opens. `steps` counts the steps in view, and `order` is the order of the options.
-      A card with a script (`say`) is read from the script. Otherwise its text is read: first the situation, then the question. */
-  function cardParts(card, { steps = 1, open = false, order } = {}) {
+  /** What is read when a card opens. `steps` counts the steps in view. A card with a script (`say`) is read from the script.
+      Without one, its text is read. The question, the options, and a task stay with the learner, who has them in view: a teacher
+      tells the situation, waits, and helps after a miss. */
+  function cardParts(card, { steps = 1, open = false } = {}) {
     const parts = [];
     const add = (html, at) => { if (html) parts.push({ html, at }); };
     const shown = () => (card.type === 'derive' ? card.steps.slice(0, steps).forEach((step, i) => parts.push(...stepParts(step, i))) : undefined);
@@ -41,9 +40,10 @@
       if (card.type === 'counterexample' && card.claim && open && !card.answer) parts.push(...breakParts(card));
       return parts;
     }
+    if (card.answer && card.answer.kind === 'manipulate') return parts;
     const text = card.type === 'counterexample' ? card.claim || card.body : card.body;
-    const late = !!card.title && !card.question && asks(card.title) && !!text && !(card.answer && card.answer.kind === 'manipulate');
-    if (card.title && !late && (TITLED.includes(card.type) || !text)) add(card.title, '.lr-title');
+    const late = !card.answer && !!card.title && !card.question && asks(card.title) && !!text;
+    if (card.title && !card.answer && !late && (TITLED.includes(card.type) || !text)) add(card.title, '.lr-title');
     if (card.type === 'define') {
       add(card.statement, '.lr-statement');
       list(card.hypotheses).forEach((html, i) => add(i ? html : `Holds when: ${html}`, `.lr-hyp li:nth-child(${i + 1})`));
@@ -60,13 +60,6 @@
       list(card.points).forEach((html, i) => add(html, `.lr-points li:nth-child(${i + 1})`));
     }
     if (late) add(card.title, '.lr-title');
-    if (card.answer) {
-      add(card.question, card.title ? '.lr-question' : '.lr-title');
-      if (card.answer.kind === 'manipulate' && !text && !card.question) add(card.answer.prompt, '.lr-goal');
-      const options = list(card.answer.options);
-      /* The letters stay silent, because the order changes from visit to visit and a recorded line has to fit every order. */
-      if (options.length && readable(options)) (order || options.map((_, i) => i)).forEach((i, k) => { if (options[i]) parts.push({ html: ended(options[i].text), at: `.lr-opt:nth-child(${k + 1})`, seen: true }); });
-    }
     return parts.filter(part => part.html);
   }
 
@@ -165,14 +158,14 @@
   }
 
   /* TutorVoice owns the loudspeaker, so a spoken tutor reply and the narration never overlap.
-     The device reads a line whose recording is missing. Options and feedback without a recording stay on the screen, because a second voice in between sounds odd.
+     The device reads a line whose recording is missing. Feedback without a recording stays on the screen, because a second voice in between sounds odd.
      A learner who asks for help aloud (`need`: 'must') always hears it. */
   const clips = (voice, lesson, need) => ({
     available: () => true,
     async speak({ text, rate, lang, signal }) {
       if (need !== 'must' && !SHARED.includes(text) && !planned(lesson, clipName(text))) return;
       const url = `${voice.path}/${SHARED.includes(text) ? 'shared' : lesson.replace('::', '/')}/${clipName(text)}.${voice.type || 'mp3'}`;
-      if (await playClip(url, rate, signal) || signal.aborted || need === 'may') return;
+      if (await playClip(url, rate, signal) || signal.aborted) return;
       if (device()) await device().speak({ text, rate, lang, signal });
     }
   });
@@ -217,7 +210,8 @@
     if (!on || !place) return;
     hush();
     const mine = turn;
-    say('');
+    const silent = !parts.some(part => part.html && words(part.html));
+    say(silent && place.stage && place.stage.querySelector('.lr-answer') ? 'Your turn. The voice helps after a mistake.' : '');
     for (const part of parts) {
       const text = part.html && words(part.html) && source(part.html);
       if (!text) continue;
@@ -225,7 +219,7 @@
       mark(el);
       if (el && el.scrollIntoView && parts.length > 1 && part !== parts[0]) el.scrollIntoView({ block: 'nearest' });
       let finished = false;
-      try { finished = await speak(text, place.lesson, part.seen ? 'may' : ''); } catch (error) { if (mine === turn) { mark(null); say(error.message); } return; }
+      try { finished = await speak(text, place.lesson, ''); } catch (error) { if (mine === turn) { mark(null); say(error.message); } return; }
       if (mine !== turn) return;
       if (!finished) break;
     }
@@ -252,24 +246,25 @@
      The card can stay silent while the help is spoken, the way a teacher steps in after a mistake.
      ============================================================ */
   const SPEAKER = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4.5 4.5 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></svg>';
-  let help = null; /* { button } while help is spoken */
+  let help = null; /* { button, label } while help is spoken */
 
   function endHelp() {
     if (!help) return;
-    const { button } = help;
+    const { button, label } = help;
     help = null;
     stop();
     button.classList.remove('is-on');
-    button.lastElementChild.textContent = 'Hear this';
+    button.lastElementChild.textContent = label;
   }
 
-  async function giveHelp(button, parts, lesson) {
+  async function giveHelp(button, parts, { lesson, label }) {
     endHelp();
     hush();
-    const mine = help = { button };
+    const mine = help = { button, label };
     button.classList.add('is-on');
     button.lastElementChild.textContent = 'Stop';
     for (const part of parts) {
+      if (part.show) part.show();
       const text = part.html && words(part.html) && source(part.html);
       if (!text) continue;
       const finished = await speak(text, lesson, 'must').catch(() => false);
@@ -279,23 +274,29 @@
     endHelp();
   }
 
-  /** Puts "Hear this" under the feedback to a wrong answer. With "After every mistake" the voice starts by itself.
+  const listening = () => on && !!place;
+  /** Whether the voice speaks by itself after a mistake. */
+  const helps = () => read().help && !listening() && available('');
+
+  /** Offers a voice under the feedback to a wrong answer. `label` says what is heard, such as "Hear a hint". A part with `show`
+      appears on the page as it is spoken. With "After every mistake" the voice starts by itself.
       While Listen is on, the whole lesson is read, so the offer is not needed. */
-  function offerHelp(host, parts, lesson = '') {
-    if (!host || (on && place) || !available(lesson) || !parts.some(part => words(part.html))) return;
+  function offerHelp(host, parts, { lesson = '', label = 'Hear the explanation' } = {}) {
+    if (!host || listening() || !available(lesson) || !parts.some(part => words(part.html))) return;
     const box = doc.createElement('div');
     box.className = 'lr-help';
-    box.innerHTML = `<button type="button" class="lr-hear">${SPEAKER}<span>Hear this</span></button>
+    box.innerHTML = `<button type="button" class="lr-hear">${SPEAKER}<span>${label}</span></button>
       <label class="lr-hear-all"><input type="checkbox"${read().help ? ' checked' : ''}><span>After every mistake</span></label>`;
     host.append(box);
     const button = box.querySelector('button');
-    button.addEventListener('click', () => (help && help.button === button ? endHelp() : giveHelp(button, parts, lesson)));
+    const start = () => giveHelp(button, parts, { lesson, label });
+    button.addEventListener('click', () => (help && help.button === button ? endHelp() : start()));
     box.querySelector('input').addEventListener('change', event => {
       set('help', event.target.checked);
-      if (event.target.checked && !help) giveHelp(button, parts, lesson);
+      if (event.target.checked && !help) start();
     });
     /* The sound for a wrong answer ends first. */
-    if (read().help) root.setTimeout(() => { if (button.isConnected && !help) giveHelp(button, parts, lesson); }, 450);
+    if (read().help) root.setTimeout(() => { if (button.isConnected && !help) start(); }, 450);
   }
 
   const say = message => { const note = place && place.bar.querySelector('.lr-voice-note'); if (note) { note.textContent = message || ''; note.hidden = !message; } };
@@ -377,5 +378,5 @@
     root.addEventListener('hashchange', endHelp);
   }
 
-  root.LessonNarration = { SHARED, cardParts, stepParts, breakParts, lessonLines, words, clipName, available, chosen, attach, detach, toggle, show, stop, lend, line, offerHelp, endHelp, rate: () => read().rate, isOn: () => on };
+  root.LessonNarration = { SHARED, cardParts, stepParts, breakParts, lessonLines, words, clipName, available, chosen, attach, detach, toggle, show, stop, lend, line, offerHelp, helps, endHelp, rate: () => read().rate, isOn: () => on };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -52,7 +52,7 @@ Rules for every item:
 
 - `difficulty` is `easy`, `medium`, or `hard`.
 - The question states one precise task with one defensible answer.
-- The explanation teaches the method.
+- The explanation teaches the method, as steps that end with the result. After a second miss the page shows the steps before the result, and after a third miss all of them.
 - Add new items at the **end** of a list. Review schedules store positions, so never insert, reorder, or remove. Repair a wrong item in place.
 
 ### Multiple choice: `exercises`

@@ -362,7 +362,7 @@ topics: [
     { difficulty: 'hard', question: 'Classify and solve: $4(x-2) = 4x + 3$.', parts: [
       { question: 'After distributing: $4x - 8 = 4x + 3$. Subtract $4x$:', accept: ['-8 = 3', '-8=3'], placeholder: 'What remains?', explanation: '$-8 = 3$ (contradiction).' },
       { question: 'How many solutions?', accept: [0, '0', 'none', 'no solution'], placeholder: 'Number', explanation: 'A false statement means no solution.' },
-      { question: 'This equation is a (identity/contradiction/conditional):', accept: ['contradiction'], placeholder: 'Type', explanation: 'A false statement like $-8 = 3$ is a contradiction.' }
+      { question: 'Which kind of equation is it: identity, contradiction, or conditional?', accept: ['contradiction'], placeholder: 'Kind of equation', explanation: 'A false statement like $-8 = 3$ is a contradiction.' }
     ], completionMessage: 'Three types: conditional (one solution), identity (all solutions), contradiction (no solution).' }
   ],
   stuckGuide: { html: `<div class="callout callout-tip"><h4> Equation-Solving Strategy</h4>

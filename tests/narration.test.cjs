@@ -7,16 +7,17 @@ const { narration, specs } = load();
 const plain = value => JSON.parse(JSON.stringify(value));
 const words = parts => plain(parts).map(part => narration.words(part.html));
 
-test('a card without a script is read for a listener: the situation, the question, and short options in words', () => {
-  const card = { type: 'check', title: 'A line', body: '<p>It has slope $m$.</p><ul><li>One</li><li>Two</li></ul>', question: 'What is $m$?', answer: { kind: 'choice', options: [{ text: 'Half' }, { text: 'None' }] } };
-  assert.deepEqual(words(narration.cardParts(card, { order: [1, 0] })), ['It has slope m. One. Two.', 'What is m?', 'None.', 'Half.'], 'The title is a label for the eye, and the letters change from visit to visit');
-  assert.deepEqual(plain(narration.cardParts(card, { order: [1, 0] })).map(part => part.at), ['.lr-body', '.lr-question', '.lr-opt:nth-child(1)', '.lr-opt:nth-child(2)']);
-  const formulas = { ...card, answer: { kind: 'choice', options: [{ text: '$\\frac{1}{2}$' }, { text: 'None' }] } };
-  assert.deepEqual(words(narration.cardParts(formulas)), ['It has slope m. One. Two.', 'What is m?'], 'Formulas are compared by eye');
-  const asks = { type: 'check', title: 'Which one is it?', body: 'Two lines cross.', answer: { kind: 'number' } };
+test('without a script the voice reads what a card tells, and leaves the question, the options, and the task to the learner', () => {
+  const card = { type: 'idea', title: 'A line', body: '<p>It has slope $m$.</p><ul><li>One</li><li>Two</li></ul>' };
+  assert.deepEqual(words(narration.cardParts(card)), ['It has slope m. One. Two.'], 'The title is a label for the eye');
+  assert.deepEqual(plain(narration.cardParts(card)).map(part => part.at), ['.lr-body']);
+  const asks = { type: 'discover', title: 'Which one is it?', body: 'Two lines cross.' };
   assert.deepEqual(words(narration.cardParts(asks)), ['Two lines cross.', 'Which one is it?'], 'The question follows its situation');
+  const question = { type: 'check', title: 'A line', body: 'It has slope $m$.', question: 'What is $m$?', answer: { kind: 'choice', options: [{ text: 'Half' }, { text: 'None' }] } };
   const drag = { type: 'discover', title: 'Fill the area', body: 'Cover the region.', answer: { kind: 'manipulate', prompt: 'Error below 0.02.' } };
-  assert.deepEqual(words(narration.cardParts(drag)), ['Cover the region.'], 'The goal line repeats the task');
+  assert.deepEqual(words(narration.cardParts(question)), ['It has slope m.'], 'The situation, without the question and the options');
+  assert.deepEqual(words(narration.cardParts({ ...question, body: '' })), []);
+  assert.deepEqual(words(narration.cardParts(drag)), [], 'The text of a figure task is the task');
 });
 
 test('a card with a script is read from the script', () => {
@@ -35,7 +36,7 @@ test('a card with a script is read from the script', () => {
 
 test('the checker refuses a script that repeats itself or reads the screen aloud', () => {
   const good = [
-    { type: 'discover', title: 'Fill the area', question: 'How much?', say: 'How much area lies under this curve? Cover it with strips until the error almost disappears.', reveal: 'x', sayWhy: 'Thinner strips close the gap, and the sums approach one number.' },
+    { type: 'discover', title: 'Fill the area', question: 'How much?', answer: { kind: 'manipulate', prompt: 'Cover the region until the error is below 0.02.' }, say: 'Each strip is a rectangle, so its area is easy to find.', reveal: 'x', sayWhy: 'Thinner strips close the gap, and the sums approach one number.' },
     { type: 'derive', title: 'Why', say: 'You can see why the rate is the height.', steps: [{ say: 'The area gains one thin sliver.' }] }
   ];
   assert.deepEqual(checkScript(good), []);
@@ -43,7 +44,8 @@ test('the checker refuses a script that repeats itself or reads the screen aloud
   const faults = (change, rest = good.slice(1)) => checkScript([{ ...good[0], ...change }, ...rest]).join('\n');
   assert.match(faults({ sayWhy: undefined }), /this part has none/);
   assert.match(faults({ say: 'Fill the area. How much is it?' }), /starts with the title/);
-  assert.match(faults({ say: 'Cover the region with strips until the error almost disappears.' }), /asks a question, but the script does not/);
+  assert.match(faults({ say: 'Each strip is a rectangle. How much area do they cover?' }), /ends with a question/);
+  assert.match(faults({ say: 'Cover the region until the error is small.' }), /reads the question or the task aloud/);
   assert.match(faults({ sayWhy: 'You can see why the rate is the height.' }), /repeats the sentence/);
   assert.match(faults({ sayWhy: 'It is a of x plus h minus a of x over h equals one over h times the rest.' }), /long formula/);
   assert.match(faults({ sayWhy: 'More strips. Less error. It converges.' }), /clipped sentences/);

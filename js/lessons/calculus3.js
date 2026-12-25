@@ -1105,7 +1105,7 @@
       {
         type: 'discover', id: 'glue-cells',
         title: 'Glue the cells',
-        say: S`Each square cell shows the work that a field does in one trip around its edge, which is called its circulation. Watch the arrows where two cells meet, and push the cells together.`,
+        say: S`The number in a cell is the work that the field does in one trip around its edge. Where two cells meet, two arrows run side by side.`,
         sayWhy: S`Only the outer rim survives, and the total stays the same. Each shared edge is walked once in each direction, so those two contributions cancel.`,
         body: S`A field does work once around the edge of each cell. That work is the cell's <strong>circulation</strong>, the number inside it. Watch the arrows on the edges that meet.`,
         figure: { widget: 'multi.green-cells', params: { apart: 1 }, controls: ['apart'], readout: true },
@@ -1122,7 +1122,7 @@
       {
         type: 'check', id: 'green-square',
         title: 'Go around a square',
-        say: S`Put the theorem to use on the field with components x squared minus y, and x plus y squared. What is its circulation counterclockwise around a square of side three?`,
+        say: S`The direct route needs four integrals, one for each side. Green's theorem needs a single one, over the inside.`,
         sayWhy: S`Eighteen. The curl is two everywhere, one minus negative one, so you only need twice the area of the square.`,
         question: S`Find $\oint (x^2 - y)\,dx + (x + y^2)\,dy$ counterclockwise around a square of side $3$.`,
         answer: {
@@ -1139,7 +1139,7 @@
       {
         type: 'discover', id: 'membrane',
         title: 'Stretch a membrane',
-        say: S`Green's theorem works in a flat region. For a surface in space, picture a membrane stretched on a fixed circular rim, with arrows showing the field's curl. Stretch it until its area is more than twice that of the flat disk, and watch the flux of the curl.`,
+        say: S`Green's theorem works in a flat region. For a surface in space, picture a membrane stretched on a fixed circular rim, with arrows showing the field's curl.`,
         sayWhy: S`The flux does not move, however far you stretch. It always equals the circulation around the rim, and the rim never changed.`,
         body: S`A membrane hangs on a fixed red rim, and the blue arrows are the field's curl. A flat disk on this rim would have area $6.16$. Pull the membrane far from flat.`,
         figure: { widget: 'lab.stokes', params: { field: 'mixed', h: 0.8 }, controls: ['h', 'ripple'], readout: true },
@@ -1157,7 +1157,7 @@
       {
         type: 'check', id: 'closed-curl',
         title: 'No rim at all',
-        say: S`Try it on a whole sphere, with a smooth field. What is the total flux of the curl going out through it?`,
+        say: S`Stokes ties the flux of the curl to a rim. Look for the rim of a whole sphere.`,
         sayWhy: S`It is zero. A closed surface has no boundary, so the line integral in the theorem has nothing to add up.`,
         question: S`What is the flux of $\nabla\times\mathbf{F}$ out of a whole sphere, if $\mathbf{F}$ is smooth?`,
         answer: {
@@ -1174,7 +1174,7 @@
       {
         type: 'discover', id: 'box',
         title: 'Cancel a source',
-        say: S`In this picture, flow comes out of sources, marked plus, and vanishes into drains, marked minus. Move and resize the box until it holds a source and a drain and the total flux is zero.`,
+        say: S`In this picture, flow comes out of sources, marked plus, and vanishes into drains, marked minus.`,
         sayWhy: S`The net outflow is what the sources inside make, minus what the drains inside swallow. A source outside adds nothing, since its flow enters the box and leaves it again.`,
         body: S`Flow comes out of the sources, marked $+$, and vanishes into the drain, marked $-$. The arrows on the box sides show what crosses them.`,
         figure: { widget: 'multi.flux-box', params: {}, controls: [], readout: true },
@@ -1184,7 +1184,7 @@
       {
         type: 'discover', id: 'gauss-surface',
         title: 'Step outside',
-        say: S`A charge sends field lines out in all directions, and a closed surface measures how many leave it, net of those coming in. Drag the charge until that flux is zero.`,
+        say: S`A charge sends field lines out in all directions, and a closed surface measures how many leave it, net of those coming in.`,
         sayWhy: S`The flux is zero once the charge is outside, for the same reason as with the box. Only whether the charge is inside matters, whatever the shape of the surface.`,
         body: S`A charge sends lines out in all directions. A closed surface counts the net number that leave.`,
         figure: { widget: 'lab.gauss', params: { set: 'one', size: 1.4, bend: 0.3 }, controls: ['bend', 'size'], readout: true },
@@ -1202,7 +1202,7 @@
       {
         type: 'check', id: 'enclosed',
         title: 'Use the inside',
-        say: S`A closed surface holds a volume of five, and the field has components two x, y, and negative z. How much flux goes out?`,
+        say: S`A closed surface holds a volume of five, and the field has components two x, y, and negative z.`,
         sayWhy: S`Ten. The divergence is two plus one minus one, which is two everywhere, so you multiply it by the volume.`,
         body: S`A closed surface encloses a volume of $5$. The field is $\mathbf{F} = \langle 2x, y, -z\rangle$.`,
         question: 'What is the outward flux?',
@@ -1220,7 +1220,7 @@
       {
         type: 'check', id: 'match',
         title: 'One pattern',
-        say: S`Stokes turns work around a rim into the flux of something, and the divergence theorem, also named for Gauss, turns surface flux into a volume integral. Which quantity does each one integrate?`,
+        say: S`Stokes turns work around a rim into the flux of something, and the divergence theorem, also named for Gauss, turns surface flux into a volume integral.`,
         sayWhy: S`The curl goes with Stokes and the divergence with Gauss. In each theorem, a derivative added over a region equals the field added over its edge.`,
         question: 'Complete the two theorems.',
         answer: {
@@ -1240,7 +1240,7 @@
       {
         type: 'counterexample', id: 'singular',
         title: 'A hidden source',
-        say: S`You might expect a field with zero divergence to have no flux through any closed surface. Take the position vector r, divided by the cube of its length. Its divergence is zero away from the origin, and on the unit sphere it points outward with size one. What is its outward flux through that sphere?`,
+        say: S`You might expect a field with zero divergence to have no flux through any closed surface. Take the position vector r, divided by the cube of its length. Its divergence is zero away from the origin, and on the unit sphere it points outward with size one.`,
         sayWhy: S`The flux is four pi, the area of the sphere times one, so the claim is false. The theorem needs continuous partial derivatives on the whole solid, and this field blows up at the center. A source sits there, like the charge you moved earlier.`,
         claim: 'A field with zero divergence has zero flux through every closed surface.',
         body: S`$\mathbf{F} = \mathbf{r}/|\mathbf{r}|^3$ has zero divergence away from the origin. On the unit sphere it points outward with size $1$.`,

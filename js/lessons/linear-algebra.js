@@ -200,7 +200,7 @@
       {
         type: 'discover', id: 'match',
         title: 'Match the dashed frame',
-        say: S`The dashed outline shows where your square has to end up. Drag the two arrow tips until it fits, and watch the grid and the letter come along.`,
+        say: S`The dashed outline shows where your square has to end up.`,
         sayWhy: S`You moved only two points, and every other point of the grid followed them into place.`,
         body: S`Drag the two arrow tips. The whole grid follows them, and so does the letter.`,
         figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1, target: true, ta: 2, tb: -1, tc: 1, td: 1, ask: true, showMatrix: false, firstName: '\\text{from }(1,0)', secondName: '\\text{from }(0,1)' }, controls: [], readout: false },
@@ -210,7 +210,7 @@
       {
         type: 'predict', id: 'lines',
         title: 'Watch the grid lines',
-        say: S`Before the grid moves, make a guess about its lines. The arrow pointing right will end up two steps right and one up. The arrow pointing up will end up one step left and one up. What becomes of lines that start out straight and evenly spaced?`,
+        say: S`Before the grid moves, make a guess about its lines. The arrow pointing right will end up two steps right and one up. The arrow pointing up will end up one step left and one up.`,
         sayWhy: S`The grid stays regular, and every small square turns into the same parallelogram. That is the behavior the word linear describes.`,
         body: S`The plain grid is about to move so that $(1,0)$ lands on $(2,1)$ and $(0,1)$ lands on $(-1,1)$.`,
         question: 'What will straight, evenly spaced grid lines become?',
@@ -236,7 +236,7 @@
       {
         type: 'check', id: 'follow',
         title: 'Follow one point',
-        say: S`Suppose a linear map sends the first basis arrow to the point one, two, and the second to the point negative one, one. Where does it send the point three, two? Give the second entry only.`,
+        say: S`Suppose a linear map sends the first basis arrow to the point one, two, and the second to the point negative one, one.`,
         sayWhy: S`It is eight. The second entries of the two images are two and one, and three times two plus two times one makes eight.`,
         question: S`A linear map has $T\mathbf e_1 = (1,2)$ and $T\mathbf e_2 = (-1,1)$. What is the second entry of $T(3,2)$?`,
         answer: {
@@ -253,7 +253,7 @@
       {
         type: 'check', id: 'quarter',
         title: 'Make a quarter turn',
-        say: S`Start again from the plain grid, and picture the whole plane making a quarter turn clockwise. Drag the two arrow tips to where e one and e two end up.`,
+        say: S`Follow one arrow at a time. A turn keeps their lengths and the right angle between them.`,
         sayWhy: S`The first arrow lands on zero, negative one, pointing down, and the second lands on one, zero, pointing right. Put these side by side as columns, and you have the matrix of the turn.`,
         body: S`Start from the plain grid. Find where $\mathbf e_1$ and $\mathbf e_2$ land when the whole plane makes a quarter turn clockwise.`,
         figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1, ask: true, showMatrix: false, firstName: 'T\\mathbf{e}_1', secondName: 'T\\mathbf{e}_2' }, controls: [], readout: false },
@@ -273,7 +273,7 @@
       {
         type: 'counterexample', id: 'shift',
         title: 'Slide the whole plane',
-        say: S`Try to break the claim that two arrows fix where every point goes. Take a shift that adds one to x, and build a matrix from where it sends the two arrows. The matrix sends the point one, one to three, one. By how much is that three too large?`,
+        say: S`Try to break the claim that two arrows fix where every point goes. Take a shift that adds one to x, and build a matrix from where it sends the two arrows. The matrix sends the point one, one to three, one.`,
         sayWhy: S`By one, since the shift sends the point one, one to two, one. The prediction fails because the shift moves the origin, which a linear map has to leave in place.`,
         claim: 'Knowing where two arrows go fixes where every point goes.',
         body: S`The shift $T(x,y) = (x+1,\ y)$ sends $(1,0)$ to $(2,0)$ and $(0,1)$ to $(1,1)$. A matrix with those columns predicts $T(1,1) = (3,1)$.`,
@@ -303,7 +303,7 @@
       {
         type: 'check', id: 'compose',
         title: 'Stretch, then turn',
-        say: S`S doubles every width, and R turns a quarter turn counterclockwise. The picture shows the plane after S alone. Turning its two arrows in your head, what are the columns of R S?`,
+        say: S`S doubles every width, and R turns a quarter turn counterclockwise. The picture shows the plane after S alone.`,
         sayWhy: S`The first column is zero, two, and the second is negative one, zero. S stretches the first arrow to length two, and the turn then points it up. The second arrow passes through S unchanged, and the turn lays it down to the left.`,
         body: S`$$S = \begin{pmatrix}2 & 0\\ 0 & 1\end{pmatrix}, \quad R = \begin{pmatrix}0 & -1\\ 1 & 0\end{pmatrix}$$ $S$ doubles widths. Then $R$ turns a quarter turn counterclockwise. The picture shows the plane after $S$ alone.`,
         question: S`Turn the two arrows in your head. What are the columns of $RS$?`,
@@ -324,7 +324,7 @@
       {
         type: 'predict', id: 'order',
         title: 'Swap the order',
-        say: S`Swap the order, so the turn R acts first and the stretch S second. The picture shows the plane already turned. Where will the image of e one be after S doubles the widths?`,
+        say: S`Swap the order, so the turn R acts first and the stretch S second. The picture shows the plane already turned.`,
         sayWhy: S`It finishes at zero, one. When the stretch came first and the turn second, the same basis arrow ended at zero, two. The second map acts on whatever the first one produced, so the order matters.`,
         body: S`Now turn first and stretch second. The picture shows the plane after the turn $R$. Next, $S$ doubles every width.`,
         question: S`Where will the image of $\mathbf e_1$ finish?`,
@@ -343,7 +343,7 @@
       {
         type: 'check', id: 'mixer',
         title: 'Size a mixing desk',
-        say: S`A mixing desk takes two microphone signals and drives three speakers. Each speaker level is a weighted sum of the two signals. What shape is the matrix that does this?`,
+        say: S`A mixing desk takes two microphone signals and drives three speakers. Each speaker level is a weighted sum of the two signals.`,
         sayWhy: S`It has three rows and two columns. There is one column for each input and one row for each output.`,
         body: S`A desk takes $2$ microphone signals and drives $3$ speakers. Each speaker level is a weighted sum of the two signals.`,
         question: 'What shape is the matrix that does this?',
@@ -360,7 +360,7 @@
       {
         type: 'limits', id: 'edges',
         title: 'Test the extremes',
-        say: S`Columns e one and e two give the identity matrix, and two zero columns send the whole plane to the origin. If the arrows lie on one line and are not both zero, the grid folds flat onto that line. A product A B exists only when A has as many columns as B has rows. How many columns does a two by three matrix times a three by four matrix have?`,
+        say: S`Columns e one and e two give the identity matrix, and two zero columns send the whole plane to the origin. If the arrows lie on one line and are not both zero, the grid folds flat onto that line. A product A B exists only when A has as many columns as B has rows.`,
         sayWhy: S`It has four columns. The product takes in four numbers and puts out two, so its shape is two by four.`,
         tests: [
           { name: 'Do nothing', result: S`Columns $\mathbf e_1, \mathbf e_2$ give the identity matrix $I$.` },
@@ -751,7 +751,7 @@
       {
         type: 'discover', id: 'double-area',
         title: 'Double the square',
-        say: S`The purple shape is what the unit square has become, and that square started with area one. Drag the arrow tips until the shape has area two, without turning it over.`,
+        say: S`The purple shape is what the unit square has become, and that square started with area one.`,
         sayWhy: S`A long rectangle and a slanted parallelogram both work, because only the area counts. The determinant is the number that records it, two in this case.`,
         body: S`The purple shape is the image of the unit square. Its area starts at $1$. Drag the arrow tips.`,
         figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1 }, controls: [] },
@@ -764,7 +764,7 @@
       {
         type: 'predict', id: 'shear',
         title: 'Push the top over',
-        say: S`This rectangle is two wide and one tall. Its top edge is about to slide two units to the right, while the bottom edge stays put. What happens to the area?`,
+        say: S`This rectangle is two wide and one tall. Its top edge is about to slide two units to the right, while the bottom edge stays put.`,
         sayWhy: S`The area stays two. This move is a shear, which slides layers past each other like cards in a deck. Every layer keeps its length, and the height is still one.`,
         body: S`This rectangle is $2$ wide and $1$ tall. The top edge is about to slide $2$ units to the right.`,
         question: 'What happens to the area?',
@@ -790,7 +790,7 @@
       {
         type: 'check', id: 'sides',
         title: 'Measure a field',
-        say: S`Two sides of a parallelogram field are the arrows five, one and two, three. Each unit is a hundred meters, and a hectare is a square a hundred meters on a side. How many hectares does the field cover?`,
+        say: S`Two sides of a parallelogram field are the arrows five, one and two, three. Each unit is a hundred meters, and a hectare is a square a hundred meters on a side.`,
         sayWhy: S`The field covers thirteen hectares. Put the two sides into the columns of a matrix, and its determinant is five times three minus two times one.`,
         body: S`Two sides of a parallelogram field are the arrows $(5,1)$ and $(2,3)$, in units of $100$ meters. A hectare is a square with sides of $100$ meters.`,
         question: 'What is the area of the field in hectares?',
@@ -808,7 +808,7 @@
       {
         type: 'check', id: 'mirror',
         title: 'Turn the letter over',
-        say: S`A map can keep every area and still turn the plane over, the way a mirror does. Make the letter F read backward, and watch the sign of the determinant as you do it.`,
+        say: S`A map can keep every area and still turn the plane over, the way a mirror does.`,
         sayWhy: S`The determinant turns negative, and that minus sign records that the plane has changed its handedness.`,
         body: S`A map can keep every area and still turn the plane over, as a mirror does. Watch the sign of the determinant.`,
         figure: { widget: 'linear.matrix-grid', params: { a: 1, b: 0, c: 0, d: 1 }, controls: [] },
@@ -821,7 +821,7 @@
       {
         type: 'discover', id: 'flat-cube',
         title: 'Flatten a cube',
-        say: S`In space, the determinant tells you how volume scales. Choose a map that squeezes this cube down to zero volume.`,
+        say: S`In space, the determinant tells you how volume scales.`,
         sayWhy: S`A projection does it, by squashing space onto a plane, where many different points land together. The determinant is then zero.`,
         body: S`In space the determinant scales volume. Choose a map that squeezes this cube to zero volume.`,
         figure: { widget: 'lab.linear-map', controls: ['preset', 't'] },
@@ -852,7 +852,7 @@
       {
         type: 'check', id: 'eliminate',
         title: 'Eliminate, then multiply',
-        say: S`Take the matrix with top row two, one and bottom row four, five, and subtract twice the first row from the second. That is a shear, so the determinant stays the same. The first nonzero entry left in each row is its pivot. Which two pivots multiply to give the determinant?`,
+        say: S`Take the matrix with top row two, one and bottom row four, five, and subtract twice the first row from the second. That is a shear, so the determinant stays the same. The first nonzero entry left in each row is its pivot.`,
         sayWhy: S`The pivots are two and three, so the determinant is six. The second row has become zero, three, which makes the matrix triangular. Two times five minus one times four gives six as well.`,
         body: S`Subtract twice row 1 of $\begin{pmatrix}2 & 1\\4 & 5\end{pmatrix}$ from row 2. That is a shear, so the determinant stays. The first nonzero entry left in each row is its pivot.`,
         question: 'Write the determinant as a product of the pivots.',
@@ -874,7 +874,7 @@
       {
         type: 'counterexample', id: 'scaling',
         title: 'Double every entry',
-        say: S`Does doubling a matrix double its determinant? This one has determinant one point five. Drag both arrow tips out to twice their length, which doubles every entry, and watch what happens.`,
+        say: S`Does doubling a matrix double its determinant? This one has determinant one point five.`,
         sayWhy: S`The determinant goes from one point five to six, four times as much, since each of the two columns doubles the area once. An n by n matrix picks up a factor of two from every column, two to the n altogether.`,
         claim: S`Doubling a matrix doubles its determinant.`,
         body: S`This matrix has determinant $1.5$. Doubling every entry doubles both columns.`,
@@ -889,7 +889,7 @@
       {
         type: 'check', id: 'photo',
         title: 'Stretch a photo',
-        say: S`An editor makes a photo one point five times as wide, then shears it, and then multiplies its height by zero point eight. A logo on the photo covered forty square centimeters. How large is the logo now?`,
+        say: S`An editor makes a photo one point five times as wide, then shears it, and then multiplies its height by zero point eight. A logo on the photo covered forty square centimeters.`,
         sayWhy: S`The logo now covers forty-eight square centimeters. The determinants multiply, with a factor of one for the shear, so the total factor is one point two.`,
         body: S`An editor multiplies a photo's width by $1.5$, then shears it, then multiplies its height by $0.8$. A logo covered $40$ cm².`,
         question: 'How large is the logo now?',
