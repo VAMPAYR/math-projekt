@@ -262,7 +262,7 @@
             1.099: S`That is $\ln 3$. Multiply by the difference, $2$ in size.`
           }
         },
-        reveal: S`$(-2)(-\ln 3) = 2.197$. With $X = 3$ and $Y = 1$ the product is the same. Any imbalance lowers $H$.`
+        reveal: S`$(-2)(-\ln 3) \approx 2.197$. With $X = 3$ and $Y = 1$ the product is the same. Any imbalance lowers $H$.`
       },
       {
         type: 'check', id: 'maxwell',

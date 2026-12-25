@@ -156,7 +156,7 @@
           { given: S`The modulus of a quotient equals the quotient of moduli: $|z|=|3+4i|/|1-i\sqrt3|$.` },
           { given: S`Numerator modulus: $|3+4i|=\sqrt{3^2+4^2}=5$.` },
           { prompt: S`Enter the denominator modulus $|1-i\sqrt3|$.`, accept: [2], tolerance: 0, placeholder: 'Number', explanation: S`$\sqrt{1^2+(-\sqrt3)^2}=\sqrt{1+3}=2$.`, wrongHint: 'Compute the square root of 1 plus 3.' },
-          { prompt: S`Enter $|z|$ as a decimal or fraction.`, accept: [2.5, '5/2'], tolerance: 1e-6, placeholder: 'e.g. 5/2', explanation: S`$|z|=5/2=2.5$.`, wrongHint: 'Divide the numerator modulus by the denominator modulus.' }
+          { prompt: S`Enter $|z|$ as a decimal or fraction.`, accept: [2.5, '5/2'], tolerance: 1e-6, placeholder: 'e.g. 3/7', explanation: S`$|z|=5/2=2.5$.`, wrongHint: 'Divide the numerator modulus by the denominator modulus.' }
         ],
         completionMessage: S`Exact result verified: $|z|=5/2$.`
       }
@@ -735,8 +735,8 @@
         steps: [
           { given: S`$g(x)=(x/\pi)^2$ is even, so all sine coefficients $b_n=0$.` },
           { given: S`$a_0=\frac1\pi\int_{-\pi}^\pi (x/\pi)^2\,dx=\frac{2}{\pi^3}\int_0^\pi x^2\,dx$.` },
-          { prompt: S`Evaluate $\frac{2}{\pi^3}\cdot\frac{\pi^3}{3}$ to enter $a_0$ as a fraction.`, accept: ['2/3'], tolerance: 1e-6, placeholder: 'e.g. 2/3', explanation: S`$a_0=2/3$.`, wrongHint: S`The $\pi^3$ factors cancel.` },
-          { prompt: S`Enter the series constant term $a_0/2$ as a fraction.`, accept: ['1/3'], tolerance: 1e-6, placeholder: 'e.g. 1/3', explanation: S`The average value of $(x/\pi)^2$ on $[-\pi,\pi]$ is $a_0/2=1/3$.`, wrongHint: S`Divide $a_0$ by 2.` }
+          { prompt: S`Evaluate $\frac{2}{\pi^3}\cdot\frac{\pi^3}{3}$ to enter $a_0$ as a fraction.`, accept: ['2/3'], tolerance: 1e-6, placeholder: 'e.g. 3/7', explanation: S`$a_0=2/3$.`, wrongHint: S`The $\pi^3$ factors cancel.` },
+          { prompt: S`Enter the series constant term $a_0/2$ as a fraction.`, accept: ['1/3'], tolerance: 1e-6, placeholder: 'e.g. 3/7', explanation: S`The average value of $(x/\pi)^2$ on $[-\pi,\pi]$ is $a_0/2=1/3$.`, wrongHint: S`Divide $a_0$ by 2.` }
         ],
         completionMessage: S`Mean value verified: $a_0/2=1/3$ matches the average of $(x/\pi)^2$.`
       }
@@ -1556,8 +1556,8 @@
         steps: [
           { given: S`First step: $\Gamma(7/2)=\frac{5}{2}\Gamma(5/2)$.` },
           { given: S`Second step: $\Gamma(5/2)=\frac{3}{2}\Gamma(3/2)=\frac{3}{2}\cdot\frac{1}{2}\Gamma(1/2)$.` },
-          { prompt: S`Enter the numerical ratio $\frac{\Gamma(5/2)}{\sqrt\pi}$.`, accept: [0.75, '3/4'], tolerance: 1e-6, placeholder: 'e.g. 3/4', explanation: S`$\frac{3}{2}\cdot\frac{1}{2}=\frac{3}{4}=0.75$.`, wrongHint: S`Multiply $3/2$ by $1/2$.` },
-          { prompt: S`Enter $\frac{\Gamma(7/2)}{\sqrt\pi}$.`, accept: [1.875, '15/8'], tolerance: 1e-6, placeholder: 'e.g. 15/8', explanation: S`$\frac{5}{2}\cdot\frac{3}{4}=\frac{15}{8}=1.875$.`, wrongHint: S`Multiply $5/2$ by $3/4$.` }
+          { prompt: S`Enter the numerical ratio $\frac{\Gamma(5/2)}{\sqrt\pi}$.`, accept: [0.75, '3/4'], tolerance: 1e-6, placeholder: 'e.g. 3/7', explanation: S`$\frac{3}{2}\cdot\frac{1}{2}=\frac{3}{4}=0.75$.`, wrongHint: S`Multiply $3/2$ by $1/2$.` },
+          { prompt: S`Enter $\frac{\Gamma(7/2)}{\sqrt\pi}$.`, accept: [1.875, '15/8'], tolerance: 1e-6, placeholder: 'e.g. 3/7', explanation: S`$\frac{5}{2}\cdot\frac{3}{4}=\frac{15}{8}=1.875$.`, wrongHint: S`Multiply $5/2$ by $3/4$.` }
         ],
         completionMessage: S`Verified: $\Gamma(7/2)=\frac{15}{8}\sqrt\pi$.`
       }
@@ -1679,7 +1679,7 @@
         steps: [
           { given: S`For Legendre polynomials, $\int_{-1}^1 P_\ell(x)P_m(x)\,dx=\frac{2}{2\ell+1}\delta_{\ell m}$.` },
           { given: S`For $\ell=2$, the denominator is $2(2)+1=5$.` },
-          { prompt: S`Enter $\int_{-1}^1 [P_2(x)]^2\,dx$ as a decimal or fraction.`, accept: [0.4, '2/5'], tolerance: 1e-6, placeholder: 'e.g. 2/5', explanation: S`$\frac{2}{2(2)+1}=\frac{2}{5}=0.4$.`, wrongHint: S`Substitute $\ell=2$ into $2/(2\ell+1)$.` },
+          { prompt: S`Enter $\int_{-1}^1 [P_2(x)]^2\,dx$ as a decimal or fraction.`, accept: [0.4, '2/5'], tolerance: 1e-6, placeholder: 'e.g. 3/7', explanation: S`$\frac{2}{2(2)+1}=\frac{2}{5}=0.4$.`, wrongHint: S`Substitute $\ell=2$ into $2/(2\ell+1)$.` },
           { prompt: S`Enter $\int_{-1}^1 P_1(x)P_2(x)\,dx$ by orthogonality.`, accept: [0], tolerance: 0, placeholder: 'Number', explanation: S`Distinct degrees ($\ell=1\ne 2$) are orthogonal, so the integral equals $0$.`, wrongHint: S`Use $\delta_{1,2}=0$.` }
         ],
         completionMessage: S`Verified: $\int_{-1}^1 P_2^2\,dx=2/5$ and $\int_{-1}^1 P_1P_2\,dx=0$.`
@@ -2039,7 +2039,7 @@
         steps: [
           { given: S`Initial kinetic energy: $K_i=\tfrac12(2)(4^2)=16\,\mathrm J$.` },
           { prompt: S`Enter the final kinetic energy $K_f$ at stopping (in joules).`, accept: [0], tolerance: 0, placeholder: 'Number', explanation: S`At rest, $K_f=0\,\mathrm J$.`, wrongHint: 'Speed is zero at the stopping point.' },
-          { prompt: S`From $W_f=-f_k d=K_f-K_i=-16$, enter $d$ in meters.`, accept: [3.2, '16/5'], tolerance: 1e-6, placeholder: 'e.g. 3.2', explanation: S`$d=16/5=3.2\,\mathrm m$.`, wrongHint: S`Divide $16$ by $5$.` }
+          { prompt: S`From $W_f=-f_k d=K_f-K_i=-16$, enter $d$ in meters.`, accept: [3.2, '16/5'], tolerance: 1e-6, placeholder: 'e.g. 7.4', explanation: S`$d=16/5=3.2\,\mathrm m$.`, wrongHint: S`Divide $16$ by $5$.` }
         ],
         completionMessage: S`Stopping distance verified: $d=3.2\,\mathrm m$.`
       }
@@ -3406,7 +3406,7 @@
         question: S`In Rutherford scattering at fixed $\kappa$ and fixed angle $\chi$, if the incident relative energy $E$ triples ($E\to 3E$), enter the ratio of the new $d\sigma/d\Omega$ to the old value.`,
         accept: ['1/9'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 1/9',
+        placeholder: 'e.g. 3/7',
         hint: S`<p>Check the power of $E$ in $\frac{\kappa^2}{16E^2\sin^4(\chi/2)}$.</p>`,
         explanation: S`$d\sigma/d\Omega\propto E^{-2}$, so tripling $E$ multiplies $d\sigma/d\Omega$ by $1/3^2=1/9$.`,
         solution: S`$(3E)^{-2}/E^{-2}=1/9$.`

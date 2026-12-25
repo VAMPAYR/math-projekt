@@ -281,7 +281,7 @@
         F('medium', S`A test statistic that is standard normal under the null hypothesis comes out as $z = -2$. Find the two-sided p-value, to 4 decimals.`,
           0.0455, 6e-5, () => 2 * tail(2), S`Double one tail of the standard normal.`, S`$2 \times 0.02275 = 0.0455$.`),
         F('hard', S`You want a $95$% margin of error of at most $0.03$ for a proportion, using the worst case $p = 0.5$. What is the smallest sample size?`,
-          1068, 1e-6, () => { let n = 1; while (1.96 * Math.sqrt(0.25 / n) > 0.03) n++; return n; }, S`Solve for $n$ and round up.`, S`$n \ge (1.96 \cdot 0.5/0.03)^2 = 1067.1$, so $1068$.`),
+          1068, 1e-6, () => { let n = 1; while (1.96 * Math.sqrt(0.25 / n) > 0.03) n++; return n; }, S`Solve for $n$ and round up.`, S`$n \ge (1.96 \cdot 0.5/0.03)^2 \approx 1067.1$, so $1068$.`),
         F('hard', S`Weights have $\mu = 70$ kg and $\sigma = 15$ kg. Find the probability that the mean of $100$ random people exceeds $73$ kg, to 4 decimals.`,
           0.0228, 6e-5, () => tail(2), S`Use the sampling distribution of the mean.`, S`The standard error is $1.5$, so $z = 2$.`),
         F('hard', S`You run $20$ independent tests of true null hypotheses at level $0.05$. Find the probability of at least one false rejection, to 4 decimals.`,

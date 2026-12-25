@@ -402,10 +402,10 @@ topics: [
   freeResponse: [
     { difficulty: 'easy', question: '$\\sum_{n=0}^{\\infty} (\\frac{1}{2})^n =$?', accept: [2, '2'], placeholder: 'Enter a number', explanation: 'Geometric: $\\frac{1}{1-1/2} = 2$.' },
     { difficulty: 'easy', question: 'Does $\\sum \\frac{1}{n}$ converge? (yes/no)', accept: ['no'], placeholder: 'yes or no', explanation: 'Harmonic series diverges ($p = 1$).' },
-    { difficulty: 'medium', question: 'For what values of $p$ does $\\sum 1/n^p$ converge?', accept: ['p \\gt 1', 'p > 1'], placeholder: 'e.g. p > 1', explanation: 'p-series: converges when $p \\gt 1$.' },
+    { difficulty: 'medium', question: 'For what values of $p$ does $\\sum 1/n^p$ converge?', accept: ['p \\gt 1', 'p > 1'], placeholder: 'e.g. p < 3', explanation: 'p-series: converges when $p \\gt 1$.' },
     { difficulty: 'medium', question: 'What is the radius of convergence of $\\sum x^n/n!$?', accept: ['infinity', 'inf', '\\infty'], placeholder: 'R = ?', explanation: 'This is $e^x$. Ratio test: $|x|/(n+1) \\to 0 \\lt 1$ for all $x$. $R = \\infty$.' },
-    { difficulty: 'hard', question: 'The Maclaurin series for $e^x$ at $x=1$ gives $e \\approx$?', accept: ['2.7', '2.718', '2.72'], placeholder: 'e.g. 2.7', explanation: '$e \\approx 2.718$.' },
-    { difficulty: 'hard', question: 'The first 3 terms of the Taylor series for $\\sin x$ around $x=0$:', accept: ['x-x^3/6+x^5/120', 'x - x^3/6 + x^5/120'], placeholder: 'e.g. x-x^3/6+x^5/120', explanation: '$\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\cdots$' },
+    { difficulty: 'hard', question: 'The Maclaurin series for $e^x$ at $x=1$ gives $e \\approx$?', accept: ['2.7', '2.718', '2.72'], placeholder: 'e.g. 7.4', explanation: '$e \\approx 2.718$.' },
+    { difficulty: 'hard', question: 'The first 3 terms of the Taylor series for $\\sin x$ around $x=0$:', accept: ['x-x^3/6+x^5/120', 'x - x^3/6 + x^5/120'], placeholder: 'e.g. 1+x/3+x^2/5', explanation: '$\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\cdots$' },
     { difficulty: 'easy', question: '$\\sum_{n=1}^{4} n =$?', accept: [10, '10'], placeholder: 'Number', explanation: '$1 + 2 + 3 + 4 = 10$.' },
     { difficulty: 'medium', question: 'Does $\\sum_{n=1}^{\\infty} \\frac{1}{n}$ converge?', accept: ['no', 'diverge', 'diverges'], placeholder: 'yes/no', explanation: 'Harmonic series diverges. $p = 1 \\leq 1$.' },
     { difficulty: 'easy', question: '$\\sum_{n=0}^{3} 2^n =$?', accept: [15, '15'], placeholder: 'Number', explanation: '$1 + 2 + 4 + 8 = 15$.' },

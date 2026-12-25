@@ -105,9 +105,9 @@ topics: [
     { difficulty: 'hard', question: 'If $x = -1$ and $y = 3$, evaluate $\\frac{x^2 - 2xy + y^2}{x + y}$:', options: ['8', '2', '4', '-8'], correctIndex: 0, hint: '<p>Notice that $x^2 - 2xy + y^2 = (x-y)^2$.</p>', correctExplanation: '$(x-y)^2 = (-1-3)^2 = (-4)^2 = 16$. $x+y = -1+3 = 2$. $\\frac{16}{2} = 8$.', wrongExplanations: { 1: 'Numerator is $(-4)^2 = 16$, not $4$. Then $16/2 = 8$.', 2: '$(-1-3)^2 = 16$, not $8$. Remember to square the $-4$.', 3: 'The numerator is positive ($(-4)^2 = 16$), and the denominator is positive ($2$). Result is $+8$.' } }
   ],
   freeResponse: [
-    { difficulty: 'easy', question: 'Simplify: $5x + 3x$', accept: ['8x'], placeholder: 'e.g. 8x', explanation: '$5x + 3x = 8x$ (combine like terms).' },
+    { difficulty: 'easy', question: 'Simplify: $5x + 3x$', accept: ['8x'], placeholder: 'e.g. 21x', explanation: '$5x + 3x = 8x$ (combine like terms).' },
     { difficulty: 'easy', question: 'Evaluate $2^4$:', accept: [16, '16'], placeholder: 'Enter a number', explanation: '$2^4 = 2 \\times 2 \\times 2 \\times 2 = 16$.' },
-    { difficulty: 'medium', question: 'Simplify: $4(2x - 3) + 5$', accept: ['8x-7', '8x - 7'], placeholder: 'e.g. 8x-7', hint: '<p>Distribute the 4, then combine constants.</p>', explanation: '$8x - 12 + 5 = 8x - 7$.' },
+    { difficulty: 'medium', question: 'Simplify: $4(2x - 3) + 5$', accept: ['8x-7', '8x - 7'], placeholder: 'e.g. 5x+9', hint: '<p>Distribute the 4, then combine constants.</p>', explanation: '$8x - 12 + 5 = 8x - 7$.' },
     { difficulty: 'hard', question: 'If $x = -2$, evaluate $x^3 - 3x^2 + 2x - 1$:', accept: [-25, '-25'], placeholder: 'Enter a number', explanation: '$(-2)^3 - 3(-2)^2 + 2(-2) - 1 = -8 - 12 - 4 - 1 = -25$.' },
     { difficulty: 'easy', question: 'Solve: $x - 7 = 3$. $x =$?', accept: [10, '10'], placeholder: 'Number', explanation: '$x = 3 + 7 = 10$.' },
     { difficulty: 'medium', question: 'Solve: $\\frac{x}{4} = 5$. $x =$?', accept: [20, '20'], placeholder: 'Number', explanation: '$x = 5 \\times 4 = 20$.' },
@@ -461,7 +461,7 @@ topics: [
     { difficulty: 'hard', question: 'Binomial theorem: $(a+b)^n = \\sum_{k=0}^n \\binom{n}{k} a^{n-k} b^k$. What exponent is on $b$?', accept: ['k', 'b^k'], placeholder: 'Exponent', explanation: 'The exponent on $b$ is $k$: $(a+b)^n = \\sum_{k=0}^n \\binom{n}{k}a^{n-k}b^k$.' },
     { difficulty: 'medium', question: '$(-x)^2 =$?', accept: ['x^2', 'x2'], placeholder: 'Expression', explanation: '$(-x)^2 = (-1)^2 x^2 = x^2$.' },
     { difficulty: 'hard', question: 'Sigma notation: $\\sum_{k=1}^{4} k^2 =$?', accept: [30, '30'], placeholder: 'Number', explanation: '$1 + 4 + 9 + 16 = 30$.' },
-    { difficulty: 'medium', question: 'Scientific notation: $0.003 = 3 \\times 10^{-3}$. What positive number belongs in the exponent after the minus sign?', accept: [3, '3'], placeholder: 'Exponent', explanation: 'Move the decimal 3 places right: $0.003 = 3 \\times 10^{-3}$.' },
+    { difficulty: 'medium', question: 'Write $0.003$ in scientific notation as $3 \\times 10^{-n}$. What is $n$?', accept: [3, '3'], placeholder: 'Exponent', explanation: 'Move the decimal point 3 places right: $0.003 = 3 \\times 10^{-3}$.' },
     { difficulty: 'hard', question: 'Determinant of $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} =$?', accept: ['ad-bc', 'ad - bc'], placeholder: 'Expression', explanation: '$\\det = ad - bc$.' }
   ],
   stepBuilder: [
@@ -592,7 +592,7 @@ topics: [
   ],
   multiPart: [
     { difficulty: 'hard', question: 'A phone plan charges 30 dollars base plus 0.10 dollars per text. Budget: 50 dollars per month.', parts: [
-      { question: 'Write the inequality (t = texts):', accept: ['30+0.1t<=50', '30+0.10t<=50'], placeholder: '30 + 0.1t <= 50', explanation: '$30 + 0.10t \\leq 50$.' },
+      { question: 'Write the inequality (t = texts):', accept: ['30+0.1t<=50', '30+0.10t<=50'], placeholder: 'e.g. 12 + 3t >= 40', explanation: '$30 + 0.10t \\leq 50$.' },
       { question: 'Max texts per month:', accept: [200, '200'], placeholder: 'Number', explanation: '$0.10t \\leq 20 \\Rightarrow t \\leq 200$.' }
     ], completionMessage: 'Budget constraints modeled as linear inequalities.' }
   ],

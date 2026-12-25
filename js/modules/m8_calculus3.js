@@ -307,10 +307,10 @@ topics: [
     }
     ],
   freeResponse: [
-    { difficulty: 'easy', question: 'If $f(x,y) = x^2 + 3y$, find $f_x$:', accept: ['2x'], placeholder: 'e.g. 2x', explanation: '$f_x = 2x$.' },
-    { difficulty: 'easy', question: 'If $f(x,y) = 5xy$, find $f_y$:', accept: ['5x'], placeholder: 'e.g. 5x', explanation: 'Treat $x$ as constant: $f_y = 5x$.' },
-    { difficulty: 'medium', question: 'If $f(x,y) = xy^2$, find $f_y$:', accept: ['2xy'], placeholder: 'e.g. 2xy', explanation: '$f_y = 2xy$.' },
-    { difficulty: 'medium', question: 'If $f(x,y) = e^{xy}$, find $f_x$:', accept: ['ye^{xy}', 'ye^(xy)', 'y*e^(xy)'], placeholder: 'e.g. ye^(xy)', explanation: 'Chain rule: $e^{xy} \\cdot y$.' },
+    { difficulty: 'easy', question: 'If $f(x,y) = x^2 + 3y$, find $f_x$:', accept: ['2x'], placeholder: 'e.g. 7y', explanation: '$f_x = 2x$.' },
+    { difficulty: 'easy', question: 'If $f(x,y) = 5xy$, find $f_y$:', accept: ['5x'], placeholder: 'e.g. 3y', explanation: 'Treat $x$ as constant: $f_y = 5x$.' },
+    { difficulty: 'medium', question: 'If $f(x,y) = xy^2$, find $f_y$:', accept: ['2xy'], placeholder: 'e.g. 4x^2y', explanation: '$f_y = 2xy$.' },
+    { difficulty: 'medium', question: 'If $f(x,y) = e^{xy}$, find $f_x$:', accept: ['ye^{xy}', 'ye^(xy)', 'y*e^(xy)'], placeholder: 'e.g. 3e^(2x)', explanation: 'Chain rule: $e^{xy} \\cdot y$.' },
     { difficulty: 'hard', question: 'Gradient of $f(x,y) = x^2 + y^2$ at $(1,1)$:', accept: ['<2,2>', '(2,2)', '2,2'], placeholder: '<a,b>', explanation: '$\\nabla f = \\langle 2x, 2y \\rangle$. At $(1,1)$: $\\langle 2, 2 \\rangle$.' },
     { difficulty: 'hard', question: 'The discriminant $D$ for $f(x,y) = x^2 - y^2$ at $(0,0)$ is:', accept: [-4, '-4'], placeholder: 'D = ?', explanation: '$f_{xx}=2, f_{yy}=-2, f_{xy}=0$. $D = (2)(-2) - 0 = -4 \\lt 0$: saddle point.' },
     { difficulty: 'easy', question: 'For a path $C$ from $(0,0)$ to $(1,1)$, $\\int_C ds$ gives the path:', accept: ['length', 'arc length'], placeholder: 'What?', explanation: '$\\int_C ds$ computes the arc length of the curve.' },
@@ -469,7 +469,7 @@ topics: [
   freeResponse: [
     { difficulty: 'easy', question: '$\\int_0^1 \\int_0^1 1\\,dy\\,dx =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Area of unit square = 1.' },
     { difficulty: 'easy', question: '$\\int_0^2 \\int_0^3 xy\\,dy\\,dx =$?', accept: [9, '9'], placeholder: 'Number', explanation: 'Inner: $\\int_0^3 xy\\,dy = x \\cdot 9/2$. Outer: $\\int_0^2 9x/2\\,dx = 9$.' },
-    { difficulty: 'medium', question: 'In polar coordinates, $dA =$? (include $r$)', accept: ['r dr dtheta', 'r*dr*dtheta', 'r dr d\\theta'], placeholder: 'e.g. r dr dtheta', explanation: '$dA = r\\,dr\\,d\\theta$.' },
+    { difficulty: 'medium', question: 'In polar coordinates, $dA =$? (include $r$)', accept: ['r dr dtheta', 'r*dr*dtheta', 'r dr d\\theta'], placeholder: 'e.g. x dx dy', explanation: '$dA = r\\,dr\\,d\\theta$.' },
     { difficulty: 'medium', question: 'Area of a disk of radius 2 using polar: $\\int_0^{2\\pi} \\int_0^2 r\\,dr\\,d\\theta =$?', accept: ['4pi', '4\\pi'], placeholder: 'Answer', explanation: '$\\int_0^2 r\\,dr = 2$. $\\int_0^{2\\pi} 2\\,d\\theta = 4\\pi$.' },
     { difficulty: 'hard', question: 'The Jacobian for spherical coordinates is $\\rho^2 \\sin$?', accept: ['phi', 'φ', '\\phi'], placeholder: 'which angle?', explanation: '$dV = \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$.' },
     { difficulty: 'hard', question: 'Volume of sphere radius $R$: $\\frac{4}{3}\\pi R^3$. For $R=3$, volume $=$?', accept: ['36pi', '36\\pi', '113.1'], placeholder: 'Volume', explanation: '$\\frac{4}{3}\\pi(27) = 36\\pi \\approx 113.1$.' },

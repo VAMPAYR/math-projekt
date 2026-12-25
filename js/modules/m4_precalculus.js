@@ -129,10 +129,10 @@ topics: [
   freeResponse: [
     { difficulty: 'easy', question: 'If $f(x) = 3x - 1$, find $f(5)$:', accept: [14, '14'], placeholder: 'Enter a number', explanation: '$f(5) = 3(5) - 1 = 14$.' },
     { difficulty: 'easy', question: 'If $f(x) = x^2 - 1$, find $f(-3)$:', accept: [8, '8'], placeholder: 'Enter a number', explanation: '$f(-3) = (-3)^2 - 1 = 9 - 1 = 8$.' },
-    { difficulty: 'medium', question: 'What is the domain of $f(x) = \\sqrt{x - 4}$? Write in interval notation:', accept: ['[4, inf)', '[4,inf)', '[4, infinity)', '[4,\u221e)'], placeholder: 'e.g. [4, inf)', explanation: '$x - 4 \\geq 0 \\Rightarrow x \\geq 4$. Domain: $[4, \\infty)$.' },
+    { difficulty: 'medium', question: 'What is the domain of $f(x) = \\sqrt{x - 4}$? Write in interval notation:', accept: ['[4, inf)', '[4,inf)', '[4, infinity)', '[4,\u221e)'], placeholder: 'e.g. (-2, 9]', explanation: '$x - 4 \\geq 0 \\Rightarrow x \\geq 4$. Domain: $[4, \\infty)$.' },
     { difficulty: 'medium', question: 'Find the domain of $f(x) = \\frac{1}{x^2 - 9}$. What two values must be excluded?', accept: ['3, -3', '-3, 3', '3,-3', '-3,3'], placeholder: 'a, b', explanation: '$x^2 - 9 = 0 \\Rightarrow x = \\pm 3$. Domain: $\\mathbb{R} \\setminus \\{-3, 3\\}$.' },
     { difficulty: 'hard', question: 'If $f(x) = x^2$ and $g(x) = 2x+1$, find $(f \\circ g)(3)$:', accept: [49], placeholder: 'Enter a number', explanation: '$g(3) = 7$. $f(7) = 49$.' },
-    { difficulty: 'hard', question: 'Find $f^{-1}(x)$ if $f(x) = 2x + 6$. Write as $f^{-1}(x) = \\ldots$:', accept: ['(x-6)/2', '(x - 6)/2', 'x/2-3', 'x/2 - 3'], placeholder: 'e.g. (x-6)/2', explanation: '$y = 2x+6$. Swap: $x = 2y+6$. Solve: $y = \\frac{x-6}{2}$.' },
+    { difficulty: 'hard', question: 'Find $f^{-1}(x)$ if $f(x) = 2x + 6$. Write as $f^{-1}(x) = \\ldots$:', accept: ['(x-6)/2', '(x - 6)/2', 'x/2-3', 'x/2 - 3'], placeholder: 'e.g. (x+1)/7', explanation: '$y = 2x+6$. Swap: $x = 2y+6$. Solve: $y = \\frac{x-6}{2}$.' },
     { difficulty: 'hard', question: 'If $f(x) = \\frac{x+1}{x-2}$, find $f(f(3))$.', accept: ['5/2', '2.5', 2.5], placeholder: 'Enter a number', hint: '<p>Compute $f(3)$ first, then apply $f$ again.</p>', explanation: '$f(3) = \\frac{3+1}{3-2} = \\frac{4}{1} = 4$. Then $f(4) = \\frac{4+1}{4-2} = \\frac{5}{2}$.' },
     { difficulty: 'medium', question: 'If $f(x) = x^2$ and $g(x) = x + 1$, then $(f \\circ g)(2) =$?', accept: [9, '9'], placeholder: 'Number', explanation: '$g(2) = 3$. $f(3) = 9$.' },
     { difficulty: 'hard', question: 'Range of $f(x) = \\sqrt{x - 1}$:', accept: ['[0,inf)', '[0, infinity)', 'y >= 0'], placeholder: 'Interval', explanation: 'Square root outputs $\\geq 0$. Range: $[0, \\infty)$.' },
@@ -421,7 +421,7 @@ topics: [
     { difficulty: 'easy', question: '$\\ln(1) =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$e^0 = 1$, so $\\ln(1) = 0$.' },
     { difficulty: 'medium', question: 'Solve: $2^x = 32$. $x =$?', accept: [5, '5'], placeholder: 'x = ?', explanation: '$32 = 2^5$, so $x = 5$.' },
     { difficulty: 'medium', question: 'Express $\\log_8(2)$ as a fraction:', accept: ['1/3'], placeholder: 'Fraction', explanation: '$8^{1/3} = 2$, so $\\log_8(2) = 1/3$.' },
-    { difficulty: 'hard', question: 'Expand: $\\log_2(8x^3)$ using log properties. What is the result?', accept: ['3+3log2(x)', '3+3log_2(x)', '3+3log2x', '3+3log_2x'], placeholder: 'e.g. 3+3log2(x)', explanation: '$\\log_2(8) + \\log_2(x^3) = 3 + 3\\log_2(x)$.' },
+    { difficulty: 'hard', question: 'Expand: $\\log_2(8x^3)$ using log properties. What is the result?', accept: ['3+3log2(x)', '3+3log_2(x)', '3+3log2x', '3+3log_2x'], placeholder: 'e.g. 1+7log2(x)', explanation: '$\\log_2(8) + \\log_2(x^3) = 3 + 3\\log_2(x)$.' },
     { difficulty: 'hard', question: 'Half-life formula: $N(t) = N_0 \\cdot (1/2)^{t/h}$. If $h = 5$ years, fraction remaining after 15 years:', accept: ['1/8', '0.125'], placeholder: 'Fraction', explanation: '$(1/2)^{15/5} = (1/2)^3 = 1/8$.' },
     { difficulty: 'medium', question: '$\\log_a(xy) =$?', accept: ['log_a(x)+log_a(y)', 'loga(x)+loga(y)'], placeholder: 'Expression', explanation: 'Product rule: $\\log_a(xy) = \\log_a x + \\log_a y$.' },
     { difficulty: 'hard', question: '$\\log_a(a^x) =$?', accept: ['x'], placeholder: 'Expression', explanation: 'Inverse property: $\\log_a(a^x) = x$.' },
@@ -440,7 +440,7 @@ topics: [
     { difficulty: 'easy', question: 'Exponential decay: base $b$ satisfies $0 < b <$ ?', accept: [1, '1'], placeholder: 'Value', explanation: '$0 < b < 1$: exponential decay.' },
     { difficulty: 'hard', question: 'Logistic growth: $P(t) = \\frac{L}{1 + Ae^{-kt}}$. $L$ represents:', accept: ['carrying capacity', 'max population'], placeholder: 'What?', explanation: '$L$: carrying capacity (upper bound on growth).' },
     { difficulty: 'easy', question: 'Decay rate 3%: multiplier is:', accept: ['0.97'], placeholder: 'Number', explanation: '$1 - 0.03 = 0.97$.' },
-    { difficulty: 'hard', question: 'Change of base: $\\log_a b = \\frac{\\ln b}{\\ln a}$. What base appears in the denominator?', accept: ['a'], placeholder: 'Base', explanation: '$\\log_a b = \\frac{\\ln b}{\\ln a}$.' },
+    { difficulty: 'hard', question: 'Change of base writes $\\log_a b$ as $\\ln b$ divided by the natural logarithm of what?', accept: ['a'], placeholder: 'Letter', explanation: '$\\log_a b = \\frac{\\ln b}{\\ln a}$.' },
     { difficulty: 'medium', question: '$\\log(x/y) = \\log x - \\log$ ?', accept: ['y', 'log y'], placeholder: 'Term', explanation: 'Quotient rule: $\\log(x/y) = \\log x - \\log y$.' },
     { difficulty: 'hard', question: 'Solve: $3^{2x} = 27$. $x =$?', accept: ['3/2', '1.5'], placeholder: 'Number', explanation: '$3^{2x} = 3^3$. $2x = 3$. $x = 3/2$.' },
     { difficulty: 'medium', question: 'Compound interest: $A = P(1 + r/n)^{nt}$. As $n \\to \\infty$:', accept: ['A = Pe^(rt)', 'continuous compounding'], placeholder: 'Limit', explanation: '$\\lim_{n \\to \\infty} P(1+r/n)^{nt} = Pe^{rt}$.' },
@@ -577,7 +577,7 @@ topics: [
   multiPart: [
     { difficulty: 'hard', question: 'Analyze $f(x) = (x-1)^2(x+2)^3$.', parts: [
       { question: 'What is the degree of this polynomial?', accept: [5, '5'], placeholder: 'Degree', explanation: 'Multiply degrees: $2 + 3 = 5$.' },
-      { question: 'What is the end behavior? (up-up, down-down, down-up, up-down)', accept: ['down-up', 'down up'], placeholder: 'e.g. down-up', explanation: 'Degree 5 (odd), positive leading coefficient: left down, right up.' },
+      { question: 'What is the end behavior? (up-up, down-down, down-up, up-down)', accept: ['down-up', 'down up'], placeholder: 'One of the four', explanation: 'Degree 5 (odd), positive leading coefficient: left down, right up.' },
       { question: 'What happens at $x = 1$? (crosses or bounces)', accept: ['bounces', 'touches', 'bounce'], placeholder: 'crosses or bounces', explanation: 'Multiplicity 2 (even): graph bounces off the x-axis.' },
       { question: 'What happens at $x = -2$? (crosses or bounces)', accept: ['crosses', 'cross'], placeholder: 'crosses or bounces', explanation: 'Multiplicity 3 (odd): graph crosses the x-axis with a flattening.' }
     ], completionMessage: 'Multiplicity determines behavior at zeros: even = bounce, odd = cross.' }

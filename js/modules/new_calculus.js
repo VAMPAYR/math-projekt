@@ -114,8 +114,8 @@
       ]),
       example('Newton step for a cubic', S`Do two Newton steps for $x^3 - x - 1 = 0$ from $x_0 = 1.5$.`, [
         step('Write the update', S`$x_{n+1} = x_n - \dfrac{x_n^3 - x_n - 1}{3x_n^2 - 1}$.`, 'The update is the zero of the tangent line at the current guess.'),
-        step('First step', S`$x_1 = 1.5 - 0.875/5.75 = 1.34783$.`, 'The tangent at 1.5 crosses the axis closer to the root.'),
-        step('Second step', S`$x_2 = 1.34783 - 0.10068/4.44991 = 1.32520$.`, 'The root is 1.32472, so the error fell from 0.023 to 0.0005.')
+        step('First step', S`$x_1 = 1.5 - 0.875/5.75 \approx 1.34783$.`, 'The tangent at 1.5 crosses the axis closer to the root.'),
+        step('Second step', S`$x_2 = 1.34783 - 0.10068/4.44991 \approx 1.32520$.`, 'The root is 1.32472, so the error fell from 0.023 to 0.0005.')
       ])
     ],
     abstraction: html(S`<p>Differentiability means $f(a + h) = f(a) + f'(a)h + o(h)$: a linear part plus a part that is small compared with $h$. That sentence survives in many dimensions, where the number $f'(a)$ becomes a matrix.</p>`),
@@ -166,7 +166,7 @@
       num('medium', S`Run one Newton step for $x^2 - 10 = 0$ from $x_0 = 3$. Give 4 decimal places.`, 3.1667, 0.00005, () => 3 - (9 - 10) / 6, S`$f(3) = -1$ and $f'(3) = 6$.`, S`$x_1 = 3 + 1/6 \approx 3.1667$.`),
       num('medium', S`Find the largest value of the bound $\tfrac{M}{2}(x-a)^2$ for the error in $e^x \approx 1 + x$ on $[0, 0.2]$, using $M = e^{0.2}$. Give 4 decimal places.`, 0.0244, 0.00005, () => Math.exp(0.2) * 0.04 / 2, S`$f'' = e^x$ is largest at the right end.`, S`$\tfrac12 e^{0.2}(0.2)^2 \approx 0.0244$. The actual error is $0.0214$, inside the bound.`),
       num('medium', S`Find the slope of $\arcsin y$ at $y = 0.6$.`, 1.25, 0.001, () => 1 / Math.sqrt(1 - 0.36), S`Use $1/\sqrt{1-y^2}$.`, S`$1/\sqrt{0.64} = 1.25$.`),
-      num('hard', S`A student estimates $\sin(31^\circ)$ as $\sin 30^\circ + (\cos 30^\circ)(1) = 1.366$. A sine cannot exceed $1$. Enter the corrected linear estimate to 4 decimal places.`, 0.5151, 0.00005, () => 0.5 + Math.cos(Math.PI / 6) * Math.PI / 180, 'The derivative formula for sine assumes radians.', S`The step must be $\pi/180$ radians: $0.5 + \tfrac{\sqrt3}{2}\cdot\tfrac{\pi}{180} \approx 0.5151$.`),
+      num('hard', S`A student estimates $\sin(31^\circ)$ as $\sin 30^\circ + (\cos 30^\circ)(1) \approx 1.366$. A sine cannot exceed $1$. Enter the corrected linear estimate to 4 decimal places.`, 0.5151, 0.00005, () => 0.5 + Math.cos(Math.PI / 6) * Math.PI / 180, 'The derivative formula for sine assumes radians.', S`The step must be $\pi/180$ radians: $0.5 + \tfrac{\sqrt3}{2}\cdot\tfrac{\pi}{180} \approx 0.5151$.`),
       num('hard', S`A clock pendulum has period $T = 2\pi\sqrt{\ell/g}$. Its length grows by $0.4\%$. By about what percent does $T$ grow?`, 0.2, 0.001, () => 0.5 * 0.4, S`Compute $dT/T$.`, S`Since $T$ is proportional to $\ell^{1/2}$, $dT/T = \tfrac12\, d\ell/\ell = 0.2\%$.`),
       num('hard', S`Money in an account doubles when $(1.06)^n = 2$. Solve $f(n) = n\ln 1.06 - \ln 2 = 0$ with one Newton step from $n_0 = 10$. Give 3 decimal places.`, 11.896, 0.0005, () => 10 - (10 * Math.log(1.06) - Math.log(2)) / Math.log(1.06), S`What does Newton do when $f$ is already a line?`, S`$f$ is linear, so one step lands on the exact root $\ln 2/\ln 1.06 \approx 11.896$.`),
       num('hard', S`For $f(x) = x^3 - 2x + 2$, start Newton's method at $x_0 = 0$. Enter $x_2$.`, 0, 0.0001, () => { const n = x => x - (x ** 3 - 2 * x + 2) / (3 * x * x - 2); return n(n(0)); }, S`Compute $x_1$ first, then apply the same rule again.`, S`$x_1 = 1$ and $x_2 = 0$. The guesses cycle forever, although the function has a real root near $-1.77$.`)
@@ -188,7 +188,7 @@
       ], 'One line and one second derivative pinned the root inside an interval of width 0.000125.'),
       multi('hard', S`Find where $\cos x = x$. Set $f(x) = \cos x - x$ and work in radians.`, [
         part(S`Enter $f'(x)$ at $x = 1$, to 4 decimal places.`, -1.8415, 0.00005, () => -Math.sin(1) - 1, S`$f'(x) = -\sin x - 1$.`),
-        part(S`Take $x_0 = 1$. Enter $x_1$ to 4 decimal places.`, 0.7504, 0.00005, () => 1 - (Math.cos(1) - 1) / (-Math.sin(1) - 1), S`$x_1 = 1 - (-0.4597)/(-1.8415) = 0.7504$.`),
+        part(S`Take $x_0 = 1$. Enter $x_1$ to 4 decimal places.`, 0.7504, 0.00005, () => 1 - (Math.cos(1) - 1) / (-Math.sin(1) - 1), S`$x_1 = 1 - (-0.4597)/(-1.8415) \approx 0.7504$.`),
         part(S`Enter $x_2$ to 4 decimal places.`, 0.7391, 0.00005, () => { const n = x => x - (Math.cos(x) - x) / (-Math.sin(x) - 1); return n(n(1)); }, S`$x_2 \approx 0.7391$.`),
         part(S`Check: enter $\cos(0.7391)$ to 3 decimal places.`, 0.739, 0.0005, () => Math.cos(0.7391), S`The output matches the input to 3 places.`)
       ], 'Two tangent lines solved an equation that algebra cannot solve exactly.')
@@ -692,7 +692,7 @@
 <p><strong>Trapezoid:</strong> join neighboring points by chords, $T_n = \tfrac{h}{2}(y_0 + 2y_1 + \cdots + 2y_{n-1} + y_n)$. It equals the average of $L_n$ and $R_n$.</p>
 <p><strong>Simpson:</strong> fit a parabola over each pair of pieces, so $n$ must be even: $S_n = \tfrac{h}{3}(y_0 + 4y_1 + 2y_2 + 4y_3 + \cdots + 4y_{n-1} + y_n)$.</p>
 <h4>A worked comparison</h4>
-<p>Take $\int_1^2 dx/x = \ln 2 = 0.693147$ with $n = 4$:</p>
+<p>Take $\int_1^2 dx/x = \ln 2 \approx 0.693147$ with $n = 4$:</p>
 <p>$$L_4 = 0.759524,\ R_4 = 0.634524,\ T_4 = 0.697024,\ M_4 = 0.691220,\ S_4 = 0.693254.$$</p>
 <p>The same five sample points (or four midpoints) give errors from $0.066$ down to $0.0001$. The difference lies in what each rule assumes about the shape between samples.</p>
 <h4>Which way is the error?</h4>
@@ -794,7 +794,7 @@
       ], 'Two weak estimates combined into a strong one.'),
       multi('hard', S`A river is $20$ m wide. Depths every $5$ m are $0, 3, 4, 2, 0$ m. The water moves at $0.8$ m/s on average.`, [
         part(S`Enter the trapezoid area in m².`, 45, 0.001, () => 2.5 * (0 + 6 + 8 + 4 + 0), S`$2.5(18) = 45$.`),
-        part(S`Enter the Simpson area in m², to 2 decimal places.`, 46.67, 0.005, () => (5 / 3) * (0 + 12 + 8 + 8 + 0), S`$\tfrac53(28) = 46.67$.`),
+        part(S`Enter the Simpson area in m², to 2 decimal places.`, 46.67, 0.005, () => (5 / 3) * (0 + 12 + 8 + 8 + 0), S`$\tfrac53(28) \approx 46.67$.`),
         part(S`Enter the discharge in m³/s from the Simpson area, to 1 decimal place.`, 37.3, 0.05, () => 0.8 * (5 / 3) * 28, S`Area times speed gives m³/s.`),
         part(S`Check: enter the left rule area. It equals $T_4$ here.`, 45, 0.001, () => 5 * (0 + 3 + 4 + 2), S`The endpoint depths are both zero, so $L_4 = R_4 = T_4$.`)
       ], 'Measurements became a flow rate, with two estimates that show the uncertainty of the method.')

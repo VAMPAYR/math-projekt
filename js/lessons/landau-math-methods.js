@@ -884,7 +884,7 @@
       {
         type: 'check', id: 'agm', confidence: true,
         title: 'A wide release',
-        body: S`At $150^\circ$, $k = \sin 75^\circ$. Start with $1$ and $\cos 75^\circ = 0.259$. Replace the pair by its average and the root of its product, again and again. Both settle near $0.567$, and $T/T_0$ is one over it.`,
+        body: S`At $150^\circ$, $k = \sin 75^\circ$. Start with $1$ and $\cos 75^\circ \approx 0.259$. Replace the pair by its average and the root of its product, again and again. Both settle near $0.567$, and $T/T_0$ is one over it.`,
         question: S`About how large is $T/T_0$?`,
         answer: {
           kind: 'estimate', min: 1, max: 3, step: 0.02, value: 1.76, tolerance: 0.08,

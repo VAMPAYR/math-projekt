@@ -98,9 +98,9 @@ topics: [
     { difficulty: 'hard', question: 'Expand: $(x+1)(x^2 - x + 1)$', options: ['$x^3 + 1$', '$x^3 - 1$', '$x^3 + 3x + 1$', '$x^3 + x^2 + x + 1$'], correctIndex: 0, hint: '<p>This is the sum of cubes factorization in reverse: $a^3 + b^3 = (a+b)(a^2 - ab + b^2)$.</p>', correctExplanation: 'Distribute: $x(x^2 - x + 1) + 1(x^2 - x + 1) = x^3 - x^2 + x + x^2 - x + 1 = x^3 + 1$. All middle terms cancel.', wrongExplanations: { 1: 'That is $a^3 - b^3 = (a-b)(a^2+ab+b^2)$. The signs are different.', 2: 'Check: $-x^2 + x^2 = 0$ and $x - x = 0$. Middle terms vanish.', 3: 'The $x^2$ terms cancel: $-x^2 + x^2 = 0$.' } }
   ],
   freeResponse: [
-    { difficulty: 'easy', question: 'Simplify: $x^4 \\cdot x^3 =$?', accept: ['x^7', 'x7'], placeholder: 'e.g. x^7', explanation: '$x^{4+3} = x^7$.' },
-    { difficulty: 'medium', question: 'Expand: $(x+5)(x-5) =$?', accept: ['x^2-25', 'x^2 - 25'], placeholder: 'e.g. x^2-25', explanation: 'Difference of squares: $x^2 - 25$.' },
-    { difficulty: 'hard', question: 'Simplify: $(3x^2)^3 =$?', accept: ['27x^6', '27x6'], placeholder: 'e.g. 27x^6', explanation: '$3^3 \\cdot (x^2)^3 = 27x^6$.' },
+    { difficulty: 'easy', question: 'Simplify: $x^4 \\cdot x^3 =$?', accept: ['x^7', 'x7'], placeholder: 'e.g. x^20', explanation: '$x^{4+3} = x^7$.' },
+    { difficulty: 'medium', question: 'Expand: $(x+5)(x-5) =$?', accept: ['x^2-25', 'x^2 - 25'], placeholder: 'e.g. x^2+6x-1', explanation: 'Difference of squares: $x^2 - 25$.' },
+    { difficulty: 'hard', question: 'Simplify: $(3x^2)^3 =$?', accept: ['27x^6', '27x6'], placeholder: 'e.g. 5x^2', explanation: '$3^3 \\cdot (x^2)^3 = 27x^6$.' },
     { difficulty: 'easy', question: 'Simplify: $(x^3)^2 =$?', accept: ['x^6', 'x6'], placeholder: 'Expression', explanation: '$(x^3)^2 = x^{3 \\cdot 2} = x^6$.' },
     { difficulty: 'medium', question: '$\\frac{x^5}{x^2} =$?', accept: ['x^3', 'x3'], placeholder: 'Expression', explanation: '$x^{5-2} = x^3$.' },
     { difficulty: 'medium', question: 'Simplify: $\\frac{x^{-2}}{x^3} =$?', accept: ['x^{-5}', '1/x^5', 'x^-5'], placeholder: 'Expression', explanation: '$x^{-2-3} = x^{-5} = 1/x^5$.' },
@@ -127,7 +127,7 @@ topics: [
     { difficulty: 'medium', question: '$16^{1/4} =$?', accept: [2, '2'], placeholder: 'Number', explanation: '$2^4 = 16$. $16^{1/4} = 2$.' },
     { difficulty: 'hard', question: 'Conjugate: the conjugate of $3 + \\sqrt{5}$ is:', accept: ['3-sqrt(5)', '3 - \\sqrt{5}'], placeholder: 'Expression', explanation: 'Conjugate surd: flip the sign of the radical.' },
     { difficulty: 'medium', question: '$(x^{1/2})^4 =$?', accept: ['x^2', 'x2'], placeholder: 'Expression', explanation: '$x^{(1/2)(4)} = x^2$.' },
-    { difficulty: 'hard', question: 'Nested radical: $\\sqrt{2 + \\sqrt{3}}$ can be denested when:', accept: ['a^2 - b = perfect square', 'specific conditions'], placeholder: 'When?', explanation: 'Some nested radicals can be written as $\\sqrt{a} + \\sqrt{b}$.' }
+    { difficulty: 'hard', question: 'Nested radical: $\\sqrt{3 + 2\\sqrt{2}} = \\sqrt{a} + \\sqrt{b}$ with whole numbers $a \\gt b$. What is $a$?', accept: [2, '2'], placeholder: 'Number', explanation: 'Square the right side: $a + b + 2\\sqrt{ab}$. So $a + b = 3$ and $ab = 2$, which gives $a = 2$ and $b = 1$.' }
   ],
   fillBlanks: [
     { difficulty: 'medium', context: 'Complete the special product formulas:', expression: '$(a+b)^2 = a^2 +$ {{0}} $ab + b^2$. $(a+b)(a-b) = a^2 -$ {{1}}', blanks: [ { accept: ['2', '2'], size: 3 }, { accept: ['b^2', 'b2'], size: 4 } ], explanation: '$(a+b)^2 = a^2 + 2ab + b^2$. $(a+b)(a-b) = a^2 - b^2$.' }
@@ -284,9 +284,9 @@ topics: [
     }
     ],
   freeResponse: [
-    { difficulty: 'easy', question: 'Factor: $x^2 - 49 =$?', accept: ['(x+7)(x-7)', '(x-7)(x+7)'], placeholder: 'e.g. (x+7)(x-7)', explanation: '$x^2 - 7^2 = (x+7)(x-7)$.' },
-    { difficulty: 'medium', question: 'Factor: $x^2 + 7x + 12 =$?', accept: ['(x+3)(x+4)', '(x+4)(x+3)'], placeholder: 'e.g. (x+3)(x+4)', hint: '<p>Find $p+q=7$ and $pq=12$.</p>', explanation: '$3+4=7$ and $3 \\times 4=12$. $(x+3)(x+4)$.' },
-    { difficulty: 'hard', question: 'What is the GCF of $12x^3y^2$ and $18x^2y^4$?', accept: ['6x^2y^2', '6x2y2'], placeholder: 'e.g. 6x^2y^2', explanation: '$\\gcd(12,18)=6$, $\\min(3,2)=2$ for $x$, $\\min(2,4)=2$ for $y$. GCF = $6x^2y^2$.' },
+    { difficulty: 'easy', question: 'Factor: $x^2 - 49 =$?', accept: ['(x+7)(x-7)', '(x-7)(x+7)'], placeholder: 'e.g. (x+1)(x-4)', explanation: '$x^2 - 7^2 = (x+7)(x-7)$.' },
+    { difficulty: 'medium', question: 'Factor: $x^2 + 7x + 12 =$?', accept: ['(x+3)(x+4)', '(x+4)(x+3)'], placeholder: 'e.g. (x+1)(x-9)', hint: '<p>Find $p+q=7$ and $pq=12$.</p>', explanation: '$3+4=7$ and $3 \\times 4=12$. $(x+3)(x+4)$.' },
+    { difficulty: 'hard', question: 'What is the GCF of $12x^3y^2$ and $18x^2y^4$?', accept: ['6x^2y^2', '6x2y2'], placeholder: 'e.g. 5x^4y', explanation: '$\\gcd(12,18)=6$, $\\min(3,2)=2$ for $x$, $\\min(2,4)=2$ for $y$. GCF = $6x^2y^2$.' },
     { difficulty: 'easy', question: 'Factor: $x^2 - 9 =$?', accept: ['(x-3)(x+3)', '(x+3)(x-3)'], placeholder: 'Factored form', explanation: 'Difference of squares: $a^2 - b^2 = (a-b)(a+b)$.' },
     { difficulty: 'medium', question: 'Factor: $x^2 + 5x + 6 =$?', accept: ['(x+2)(x+3)', '(x+3)(x+2)'], placeholder: 'Factored form', explanation: 'Find two numbers that multiply to 6 and add to 5: 2 and 3.' },
     { difficulty: 'hard', question: 'Factor completely: $x^3 - x^2 - 6x =$?', accept: ['x(x-3)(x+2)', 'x(x+2)(x-3)'], placeholder: 'Factored', explanation: '$x(x^2 - x - 6) = x(x-3)(x+2)$.' },
@@ -296,7 +296,7 @@ topics: [
     { difficulty: 'medium', question: 'Factor: $x^2 + 9x + 20 =$?', accept: ['(x+4)(x+5)', '(x+5)(x+4)'], placeholder: 'Factored', explanation: 'Two numbers that multiply to 20 and add to 9 are 4 and 5.' },
     { difficulty: 'easy', question: 'Factor out GCF: $10x + 15 =$?', accept: ['5(2x+3)', '5(2x + 3)'], placeholder: 'Factored', explanation: 'GCF = 5. $5(2x + 3)$.' },
     { difficulty: 'medium', question: 'Factor: $x^2 - x - 12 =$?', accept: ['(x-4)(x+3)', '(x+3)(x-4)'], placeholder: 'Factored', explanation: 'Numbers: $-4 \\times 3 = -12$, $-4 + 3 = -1$.' },
-    { difficulty: 'hard', question: 'Factor: $x^4 - 16 =$?', accept: ['(x^2-4)(x^2+4)', '(x-2)(x+2)(x^2+4)'], placeholder: 'Factored', explanation: 'Difference of squares twice: $(x^2-4)(x^2+4) = (x-2)(x+2)(x^2+4)$.' },
+    { difficulty: 'hard', question: 'Factor completely: $x^4 - 16 =$?', accept: ['(x-2)(x+2)(x^2+4)', '(x+2)(x-2)(x^2+4)', '(x^2+4)(x-2)(x+2)', '(x^2+4)(x+2)(x-2)'], placeholder: 'Factored', explanation: 'Difference of squares twice: $(x^2-4)(x^2+4) = (x-2)(x+2)(x^2+4)$.' },
     { difficulty: 'medium', question: 'Factor using grouping: $x^3 + 2x^2 + 3x + 6 =$?', accept: ['(x^2+3)(x+2)', '(x+2)(x^2+3)'], placeholder: 'Factored', explanation: '$x^2(x+2) + 3(x+2) = (x^2+3)(x+2)$.' },
     { difficulty: 'easy', question: 'Factor: $x^2 - 25 =$?', accept: ['(x-5)(x+5)', '(x+5)(x-5)'], placeholder: 'Factored', explanation: 'Difference of squares: $25 = 5^2$.' },
     { difficulty: 'hard', question: 'Factor: $x^3 - 27 =$?', accept: ['(x-3)(x^2+3x+9)'], placeholder: 'Factored', explanation: 'Difference of cubes: $a^3 - b^3 = (a-b)(a^2+ab+b^2)$.' },
@@ -304,8 +304,8 @@ topics: [
     { difficulty: 'hard', question: 'Factor: $x^3 + 64 =$?', accept: ['(x+4)(x^2-4x+16)'], placeholder: 'Factored', explanation: 'Sum of cubes with $b = 4$: $(x+4)(x^2-4x+16)$.' },
     { difficulty: 'easy', question: 'Perfect square trinomial: $x^2 + 10x + 25 =$?', accept: ['(x+5)^2'], placeholder: 'Factored', explanation: '$(x + 5)^2$.' },
     { difficulty: 'hard', question: 'Factor completely: $3x^3 - 12x =$?', accept: ['3x(x-2)(x+2)', '3x(x+2)(x-2)'], placeholder: 'Factored', explanation: '$3x(x^2 - 4) = 3x(x-2)(x+2)$.' },
-    { difficulty: 'easy', question: 'Perfect square: $49 = 7^2$. What base is squared?', accept: [7, '7'], placeholder: 'Number', explanation: '$7^2 = 49$.' },
-    { difficulty: 'hard', question: 'Completing the square: $x^2 + 8x + 16 = (x+4)^2$. What term is added?', accept: [16, '16'], placeholder: 'Number', explanation: '$(8/2)^2 = 16$.' },
+    { difficulty: 'easy', question: '$49$ is a perfect square. Which positive number has the square $49$?', accept: [7, '7'], placeholder: 'Number', explanation: '$7^2 = 49$.' },
+    { difficulty: 'hard', question: 'Completing the square turns $x^2 + 8x$ into $(x+4)^2$. Which number is added?', accept: [16, '16'], placeholder: 'Number', explanation: '$(8/2)^2 = 16$.' },
     { difficulty: 'easy', question: 'Zero product property: if $ab = 0$, then $a = 0$ or:', accept: ['b = 0', 'b=0'], placeholder: 'Conclusion', explanation: '$ab = 0 \\Rightarrow a = 0$ or $b = 0$.' },
     { difficulty: 'hard', question: 'Quadratic formula: two real roots when discriminant is:', accept: ['positive', '> 0'], placeholder: 'Sign', explanation: '$b^2 - 4ac > 0$: two distinct real roots.' },
     { difficulty: 'easy', question: 'Sum of cubes: $a^3 + b^3 = (a+b)(a^2 - ab + b^2)$. What final term appears in the second factor?', accept: ['b^2', 'b2'], placeholder: 'Term', explanation: '$(a+b)(a^2 - ab + b^2)$.' },
@@ -434,9 +434,9 @@ topics: [
     { difficulty: 'hard', question: 'Solve: $x^2 + 2x - 1 = 0$ (exact answer)', options: ['$x = -1 \\pm \\sqrt{2}$', '$x = 1 \\pm \\sqrt{2}$', '$x = -2 \\pm \\sqrt{2}$', '$x = \\pm \\sqrt{3}$'], correctIndex: 0, hint: '<p>Complete the square or use the quadratic formula.</p>', correctExplanation: '$x = \\frac{-2 \\pm \\sqrt{4+4}}{2} = \\frac{-2 \\pm 2\\sqrt{2}}{2} = -1 \\pm \\sqrt{2}$.', wrongExplanations: { 1: '$-b = -2$, so the "$-1$" comes from $\\frac{-2}{2} = -1$, not $+1$.', 2: '$\\frac{-2}{2} = -1$, not $-2$.', 3: '$\\Delta = 4 + 4 = 8$, and $\\sqrt{8} = 2\\sqrt{2}$. Dividing by 2 gives $\\sqrt{2}$, not $\\sqrt{3}$.' } }
   ],
   freeResponse: [
-    { difficulty: 'easy', question: 'Solve: $x^2 = 36$. Both solutions? Write as "a, b":', accept: ['6, -6', '-6, 6', '6,-6', '-6,6'], placeholder: 'e.g. 6, -6', explanation: '$x = \\pm 6$.' },
+    { difficulty: 'easy', question: 'Solve: $x^2 = 36$. Both solutions? Write as "a, b":', accept: ['6, -6', '-6, 6', '6,-6', '-6,6'], placeholder: 'e.g. 1, -4', explanation: '$x = \\pm 6$.' },
     { difficulty: 'medium', question: 'What is the discriminant of $2x^2 + 3x - 5 = 0$?', accept: [49, '49'], placeholder: 'Enter a number', explanation: '$\\Delta = 9 - 4(2)(-5) = 9 + 40 = 49$.' },
-    { difficulty: 'hard', question: 'Solve $x^2 - 4x - 5 = 0$ by factoring. Solutions? Write as "a, b":', accept: ['5, -1', '-1, 5', '5,-1', '-1,5'], placeholder: 'e.g. 5, -1', explanation: '$(x-5)(x+1) = 0$. $x = 5$ or $x = -1$.' },
+    { difficulty: 'hard', question: 'Solve $x^2 - 4x - 5 = 0$ by factoring. Solutions? Write as "a, b":', accept: ['5, -1', '-1, 5', '5,-1', '-1,5'], placeholder: 'e.g. 2, -9', explanation: '$(x-5)(x+1) = 0$. $x = 5$ or $x = -1$.' },
     { difficulty: 'easy', question: 'Solve $x^2 = 7x$. Give the nonzero solution.', accept: [7, '7'], placeholder: 'Number', explanation: '$x^2 - 7x = x(x - 7) = 0$, so $x = 0$ or $x = 7$.' },
     { difficulty: 'medium', question: 'What is the larger solution of $(x - 4)(x + 9) = 0$?', accept: [4, '4'], placeholder: 'Number', explanation: 'The factors vanish at $x = 4$ and $x = -9$.' },
     { difficulty: 'hard', question: 'Solve $\\frac{2}{x} + \\frac{3}{x+1} = 1$, then enter the sum of its real solutions.', accept: [4], placeholder: 'Sum of the solutions', hint: '<p>Record the forbidden denominator values, clear denominators, and use the quadratic formula.</p>', explanation: 'The domain excludes $x=0$ and $x=-1$. Multiplying by $x(x+1)$ gives $2(x+1)+3x=x(x+1)$, so $x^2-4x-2=0$. The quadratic formula gives $x=2\\pm\\sqrt6$. Both roots are allowed, and their sum is $4$.', solution: 'For $x\\neq0,-1$, clear denominators: $2(x+1)+3x=x(x+1)$. Rearrange to $x^2-4x-2=0$, then solve to obtain $x=2\\pm\\sqrt6$. Neither root is $0$ or $-1$, so both satisfy the original equation. Their sum is $4$.' },
@@ -552,9 +552,9 @@ topics: [
     { difficulty: 'hard', question: 'Simplify: $\\frac{x^2 - 4x + 3}{x^2 - 1}$', options: ['$\\frac{x-3}{x+1}$', '$\\frac{x-3}{x-1}$', '$\\frac{x+3}{x+1}$', '$\\frac{x-1}{x+1}$'], correctIndex: 0, hint: '<p>Factor numerator and denominator.</p>', correctExplanation: 'Numerator: $x^2-4x+3 = (x-1)(x-3)$. Denominator: $x^2-1 = (x+1)(x-1)$. Cancel $(x-1)$: $\\frac{x-3}{x+1}$ ($x \\neq 1$).', wrongExplanations: { 1: 'The remaining denominator factor is $(x+1)$, not $(x-1)$.', 2: 'The numerator factors as $(x-1)(x-3)$, not $(x-1)(x+3)$.', 3: 'Factor carefully: numerator is $(x-1)(x-3)$, not just $(x-1)$.' } }
   ],
   freeResponse: [
-    { difficulty: 'easy', question: 'Simplify: $\\frac{6x^2}{3x} =$?', accept: ['2x'], placeholder: 'e.g. 2x', explanation: '$6x^2 / 3x = 2x$.' },
+    { difficulty: 'easy', question: 'Simplify: $\\frac{6x^2}{3x} =$?', accept: ['2x'], placeholder: 'e.g. 15x', explanation: '$6x^2 / 3x = 2x$.' },
     { difficulty: 'medium', question: 'For what value of $x$ is $\\frac{x+1}{x-5}$ undefined?', accept: [5, '5'], placeholder: 'x = ?', explanation: '$x - 5 = 0 \\Rightarrow x = 5$.' },
-    { difficulty: 'medium', question: '$\\frac{2}{x} + \\frac{3}{x} =$?', accept: ['5/x'], placeholder: 'e.g. 5/x', explanation: 'Same denominator: $\\frac{5}{x}$.' },
+    { difficulty: 'medium', question: '$\\frac{2}{x} + \\frac{3}{x} =$?', accept: ['5/x'], placeholder: 'e.g. 1/x', explanation: 'Same denominator: $\\frac{5}{x}$.' },
     { difficulty: 'hard', question: 'Simplify: $\\frac{x^2 - 9}{x + 3} =$?', accept: ['x-3', 'x - 3'], placeholder: 'Simplified', explanation: '$\\frac{(x+3)(x-3)}{x+3} = x - 3$.' },
     { difficulty: 'easy', question: 'Simplify $\\frac{x - 7}{x - 7}$ for $x \\neq 7$.', accept: [1, '1'], placeholder: 'Number', explanation: 'A nonzero quantity divided by itself is 1.' },
     { difficulty: 'medium', question: 'Simplify: $\\frac{x^2 + 5x}{x + 5} =$? (for $x \\neq -5$)', accept: ['x'], placeholder: 'Expression', explanation: '$\\frac{x(x + 5)}{x + 5} = x$.' },

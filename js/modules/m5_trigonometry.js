@@ -321,15 +321,15 @@ topics: [
     ],
   freeResponse: [
     { difficulty: 'medium', question: 'A right triangle has an opposite leg of 6 cm and a hypotenuse of 10 cm for angle $\\theta$. A similar triangle has the corresponding hypotenuse 25 cm. Find the corresponding opposite leg in centimeters.', accept: [15], placeholder: 'Length in centimeters', hint: '<p>Keep the ratio of corresponding opposite side to hypotenuse the same.</p>', explanation: '$x/25=6/10$, so $x=25(6/10)=15$ cm. Both triangles have the same sine for the corresponding angle.' },
-    { difficulty: 'easy', question: '$\\sin(\\frac{\\pi}{6}) =$?', accept: ['1/2', '0.5'], placeholder: 'e.g. 1/2', explanation: '$\\sin(30°) = \\frac{1}{2}$.' },
+    { difficulty: 'easy', question: '$\\sin(\\frac{\\pi}{6}) =$?', accept: ['1/2', '0.5'], placeholder: 'e.g. 3/7', explanation: '$\\sin(30°) = \\frac{1}{2}$.' },
     { difficulty: 'easy', question: '$\\cos(0) =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Point $(1,0)$ on unit circle.' },
     { difficulty: 'easy', question: '$\\tan(\\frac{\\pi}{4}) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\sin/\\cos = 1$.' },
-    { difficulty: 'easy', question: 'Convert $45°$ to radians:', accept: ['pi/4', '\\pi/4'], placeholder: 'e.g. pi/4', explanation: '$45 \\cdot \\frac{\\pi}{180} = \\frac{\\pi}{4}$.' },
-    { difficulty: 'medium', question: 'Convert 150° to radians:', accept: ['5pi/6', '5\\pi/6'], placeholder: 'e.g. 5pi/6', explanation: '$150 \\cdot \\frac{\\pi}{180} = \\frac{5\\pi}{6}$.' },
-    { difficulty: 'medium', question: 'If $\\sin\\theta = \\frac{5}{13}$ and $\\theta$ is in Q1, find $\\cos\\theta$:', accept: ['12/13'], placeholder: 'e.g. 12/13', explanation: '$\\cos^2\\theta = 1 - 25/169 = 144/169$. $\\cos\\theta = 12/13$.' },
+    { difficulty: 'easy', question: 'Convert $45°$ to radians:', accept: ['pi/4', '\\pi/4'], placeholder: 'e.g. pi/7', explanation: '$45 \\cdot \\frac{\\pi}{180} = \\frac{\\pi}{4}$.' },
+    { difficulty: 'medium', question: 'Convert 150° to radians:', accept: ['5pi/6', '5\\pi/6'], placeholder: 'e.g. 3pi/7', explanation: '$150 \\cdot \\frac{\\pi}{180} = \\frac{5\\pi}{6}$.' },
+    { difficulty: 'medium', question: 'If $\\sin\\theta = \\frac{5}{13}$ and $\\theta$ is in Q1, find $\\cos\\theta$:', accept: ['12/13'], placeholder: 'e.g. 3/7', explanation: '$\\cos^2\\theta = 1 - 25/169 = 144/169$. $\\cos\\theta = 12/13$.' },
     { difficulty: 'medium', question: 'A circle has $r = 8$ cm and central angle $\\frac{\\pi}{4}$. Arc length?', accept: ['2pi', '2\\pi', '6.28'], placeholder: 'cm', explanation: '$s = r\\theta = 8 \\cdot \\frac{\\pi}{4} = 2\\pi \\approx 6.28$ cm.' },
     { difficulty: 'hard', question: 'Convert $\\frac{5\\pi}{4}$ to degrees:', accept: [225, '225'], placeholder: 'degrees', explanation: '$\\frac{5\\pi}{4} \\cdot \\frac{180}{\\pi} = 225°$.' },
-    { difficulty: 'hard', question: '$\\sin(\\frac{7\\pi}{6}) =$?', accept: ['-1/2', '-0.5'], placeholder: 'e.g. -1/2', explanation: 'Q3, ref angle $\\frac{\\pi}{6}$. Sin negative: $-1/2$.' },
+    { difficulty: 'hard', question: '$\\sin(\\frac{7\\pi}{6}) =$?', accept: ['-1/2', '-0.5'], placeholder: 'e.g. -3/4', explanation: 'Q3, ref angle $\\frac{\\pi}{6}$. Sin negative: $-1/2$.' },
     { difficulty: 'hard', question: 'A right triangle has hyp = 10, one angle = 30°. Find the opposite side:', accept: [5, '5'], placeholder: 'Length', explanation: '$\\sin(30°) = \\frac{\\text{opp}}{10}$. $\\text{opp} = 10 \\cdot \\frac{1}{2} = 5$.' },
     { difficulty: 'easy', question: '$\\sin(0) =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$\\sin(0) = 0$.' },
     { difficulty: 'medium', question: '$\\tan(45°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\tan(45°) = \\sin(45°)/\\cos(45°) = 1$.' },
@@ -396,7 +396,7 @@ topics: [
     ], completionMessage: 'Sinusoidal model: $h(t) = A\\sin(\\frac{2\\pi}{T}t + \\phi) + D$.' },
     { difficulty: 'hard', question: 'In triangle ABC, angle A = 30°, side a = 5.', parts: [
       { question: 'Which law do you use to find side b if angle B = 60°?', accept: ['law of sines', 'sine rule'], placeholder: 'Law name', explanation: 'Law of sines: $a/\\sin A = b/\\sin B$.' },
-      { question: 'Find $b$ (round to 1 decimal):', accept: ['8.7'], placeholder: 'Number', explanation: '$b = 5 \\sin(60°)/\\sin(30°) = 5(0.866)/0.5 = 8.66 \\approx 8.7$.' }
+      { question: 'Find $b$ (round to 1 decimal):', accept: ['8.7'], placeholder: 'Number', explanation: '$b = 5 \\sin(60°)/\\sin(30°) \\approx 5(0.866)/0.5 = 8.66 \\approx 8.7$.' }
     ], completionMessage: 'Law of sines: $a/\\sin A = b/\\sin B = c/\\sin C$.' },
     { difficulty: 'medium', question: 'Right triangle: adjacent = 4, opposite = 3.', parts: [
       { question: 'Hypotenuse:', accept: [5, '5'], placeholder: 'Number', explanation: '$\\sqrt{16 + 9} = 5$.' },
@@ -570,9 +570,9 @@ topics: [
   freeResponse: [
     { difficulty: 'easy', question: 'Simplify: $\\sin^2\\theta + \\cos^2\\theta =$?', accept: [1, '1'], placeholder: 'Enter a number', explanation: 'Fundamental Pythagorean identity.' },
     { difficulty: 'easy', question: '$\\sin(2\\theta) = 2\\sin\\theta$ {{?}} (fill the missing part)', accept: ['cos(theta)', 'costheta', 'cos\\theta'], placeholder: 'what multiplies?', explanation: '$\\sin(2\\theta) = 2\\sin\\theta\\cos\\theta$.' },
-    { difficulty: 'medium', question: '$\\sin(2 \\cdot \\frac{\\pi}{6}) = \\sin(\\frac{\\pi}{3}) =$?', accept: ['sqrt(3)/2', 'root3/2'], placeholder: 'e.g. sqrt(3)/2', explanation: '$\\sin(\\frac{\\pi}{3}) = \\frac{\\sqrt{3}}{2}$.' },
+    { difficulty: 'medium', question: '$\\sin(2 \\cdot \\frac{\\pi}{6}) = \\sin(\\frac{\\pi}{3}) =$?', accept: ['sqrt(3)/2', 'root3/2'], placeholder: 'e.g. sqrt(5)/3', explanation: '$\\sin(\\frac{\\pi}{3}) = \\frac{\\sqrt{3}}{2}$.' },
     { difficulty: 'medium', question: 'How many solutions does $\\sin\\theta = \\frac{1}{2}$ have on $[0, 2\\pi)$?', accept: [2, '2'], placeholder: 'Number', explanation: '$\\theta = \\frac{\\pi}{6}$ and $\\theta = \\frac{5\\pi}{6}$ (Q1 and Q2).' },
-    { difficulty: 'hard', question: '$\\cos(2 \\cdot 60\u00b0) = \\cos(120\u00b0) =$?', accept: ['-1/2', '-0.5'], placeholder: 'e.g. -1/2', explanation: '$2\\cos^2(60\u00b0) - 1 = 2(1/4) - 1 = -1/2$.' },
+    { difficulty: 'hard', question: '$\\cos(2 \\cdot 60\u00b0) = \\cos(120\u00b0) =$?', accept: ['-1/2', '-0.5'], placeholder: 'e.g. -3/4', explanation: '$2\\cos^2(60\u00b0) - 1 = 2(1/4) - 1 = -1/2$.' },
     { difficulty: 'hard', question: 'Solve $2\\sin^2\\theta - 1 = 0$ on $[0, 2\\pi)$. How many solutions?', accept: [4, '4'], placeholder: 'Number', explanation: '$\\sin^2\\theta = 1/2 \\Rightarrow \\sin\\theta = \\pm \\frac{\\sqrt{2}}{2}$. Four angles: $\\frac{\\pi}{4}, \\frac{3\\pi}{4}, \\frac{5\\pi}{4}, \\frac{7\\pi}{4}$.' },
     { difficulty: 'easy', question: '$\\sin^2 x + \\cos^2 x =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Pythagorean identity: always 1.' },
     { difficulty: 'medium', question: '$\\cos(2 \\cdot 0) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\cos(0) = 1$.' },
@@ -625,8 +625,8 @@ topics: [
   ],
   multiPart: [
     { difficulty: 'hard', question: 'Prove and apply the double angle identity for cosine.', parts: [
-      { question: 'Write $\\cos(2\\theta)$ in terms of $\\cos\\theta$ only:', accept: ['2cos^2(theta)-1', '2cos^2theta-1', '2cos^2\\theta - 1'], placeholder: 'e.g. 2cos^2(theta)-1', explanation: '$\\cos(2\\theta) = 2\\cos^2\\theta - 1$.' },
-      { question: 'Solve for $\\cos^2\\theta$ (power reduction formula):', accept: ['(1+cos(2theta))/2', '(1+cos2theta)/2'], placeholder: 'e.g. (1+cos(2theta))/2', explanation: '$\\cos^2\\theta = \\frac{1+\\cos(2\\theta)}{2}$.' },
+      { question: 'Write $\\cos(2\\theta)$ in terms of $\\cos\\theta$ only:', accept: ['2cos^2(theta)-1', '2cos^2theta-1', '2cos^2\\theta - 1'], placeholder: 'e.g. 3cos(theta)+2', explanation: '$\\cos(2\\theta) = 2\\cos^2\\theta - 1$.' },
+      { question: 'Solve for $\\cos^2\\theta$ (power reduction formula):', accept: ['(1+cos(2theta))/2', '(1+cos2theta)/2'], placeholder: 'e.g. (3-sin(2theta))/4', explanation: '$\\cos^2\\theta = \\frac{1+\\cos(2\\theta)}{2}$.' },
       { question: 'Evaluate $\\cos^2(\\frac{\\pi}{8})$ using this formula:', accept: ['(1+sqrt(2)/2)/2', '(2+sqrt(2))/4'], placeholder: 'Exact value', explanation: '$\\frac{1+\\cos(\\pi/4)}{2} = \\frac{1+\\sqrt{2}/2}{2} = \\frac{2+\\sqrt{2}}{4}$.' }
     ], completionMessage: 'Power reduction formulas convert $\\sin^2$ and $\\cos^2$ to expressions without squares.' }
   ],
@@ -715,8 +715,8 @@ topics: [
     problem: 'Triangle with $A = 40°$, $B = 75°$, $a = 10$. Find $b$ and $c$.',
     steps: [
       { title: 'Find angle C', content: '$C = 180° - 40° - 75° = 65°$.', why: 'Angles of a triangle sum to $180°$.' },
-      { title: 'Law of Sines for b', content: '$\\frac{b}{\\sin 75°} = \\frac{10}{\\sin 40°}$. $b = \\frac{10 \\cdot \\sin 75°}{\\sin 40°} = \\frac{10(0.9659)}{0.6428} \\approx 15.03$.', why: 'Cross-multiply the Law of Sines ratio.' },
-      { title: 'Law of Sines for c', content: '$c = \\frac{10 \\cdot \\sin 65°}{\\sin 40°} = \\frac{10(0.9063)}{0.6428} \\approx 14.10$.', why: 'Same ratio applied with angle $C$.' }
+      { title: 'Law of Sines for b', content: '$\\frac{b}{\\sin 75°} = \\frac{10}{\\sin 40°}$. $b = \\frac{10 \\cdot \\sin 75°}{\\sin 40°} \\approx \\frac{10(0.9659)}{0.6428} \\approx 15.03$.', why: 'Cross-multiply the Law of Sines ratio.' },
+      { title: 'Law of Sines for c', content: '$c = \\frac{10 \\cdot \\sin 65°}{\\sin 40°} \\approx \\frac{10(0.9063)}{0.6428} \\approx 14.10$.', why: 'Same ratio applied with angle $C$.' }
     ]
   },
   {
@@ -724,7 +724,7 @@ topics: [
     problem: 'A ship sails 12 km on bearing 040°, then 8 km on bearing 120°. Find the distance from start.',
     steps: [
       { title: 'Find the included angle', content: 'Turn from 040° to 120° = 80°. The included angle in our triangle is $180° - 80° = 100°$.', why: 'Bearings are measured from north. The exterior angle at the turn point is 80°, so the interior triangle angle is its supplement.' },
-      { title: 'Apply Law of Cosines', content: '$d^2 = 12^2 + 8^2 - 2(12)(8)\\cos 100° = 144 + 64 - 192(-0.1736) = 208 + 33.33 = 241.33$.', why: '$\\cos 100°$ is negative (obtuse angle), so the $-2ab\\cos C$ term adds to the sum.' },
+      { title: 'Apply Law of Cosines', content: '$d^2 = 12^2 + 8^2 - 2(12)(8)\\cos 100° \\approx 144 + 64 - 192(-0.1736) \\approx 208 + 33.33 = 241.33$.', why: '$\\cos 100°$ is negative (obtuse angle), so the $-2ab\\cos C$ term adds to the sum.' },
       { title: 'Result', content: '$d = \\sqrt{241.33} \\approx 15.54$ km from start.', why: 'The interior triangle angle is obtuse, so its opposite side is the longest. This calculation treats the legs as straight displacements in a plane.' }
     ]
   },
@@ -800,8 +800,8 @@ topics: [
     { difficulty: 'medium', question: 'Solve: $A = 42°$, $B = 63°$, $c = 12$. Find sides $a$ and $b$.', steps: [
       { content: '$C = 180° - 42° - 63° = 75°$.' },
       { content: 'Law of Sines: $\\frac{a}{\\sin 42°} = \\frac{12}{\\sin 75°}$.' },
-      { content: '$a = \\frac{12 \\sin 42°}{\\sin 75°} = \\frac{12(0.6691)}{0.9659} \\approx 8.31$.' },
-      { content: '$b = \\frac{12 \\sin 63°}{\\sin 75°} = \\frac{12(0.8910)}{0.9659} \\approx 11.07$.' }
+      { content: '$a = \\frac{12 \\sin 42°}{\\sin 75°} \\approx \\frac{12(0.6691)}{0.9659} \\approx 8.31$.' },
+      { content: '$b = \\frac{12 \\sin 63°}{\\sin 75°} \\approx \\frac{12(0.8910)}{0.9659} \\approx 11.07$.' }
     ], explanation: 'AAS/ASA: find the third angle, then use Law of Sines for each side.' },
     { difficulty: 'hard', question: 'A surveyor measures two sides of a plot: 150m and 200m, with included angle 110°. Find the third side.', steps: [
       { content: 'SAS: Use Law of Cosines. $c^2 = 150^2 + 200^2 - 2(150)(200)\\cos 110°$.' },

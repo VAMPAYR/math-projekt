@@ -12,15 +12,16 @@ const BANNED = /\b(delve|tapestry|paradigm|symphony|testament|furthermore|moreov
 const CLICHE = /\b(thus|hence|crucial(?:ly)?|pivotal|seamless(?:ly)?|effortless(?:ly)?|empower\w*|ensur(?:e|es|ing)|unlock(?:s|ing)|toolkit|deep dive|game.changer|cleanly|silently|genuinely|let(?:'s| us) (?:dive|explore|unpack)|dive in|buckle up|picture this|here(?:'s| is) the (?:thing|kicker|catch|twist)|at its core|in a nutshell|in today's|(?:key|main) takeaway|the bottom line is|let that sink in|it turns out|simply put|look no further|a (?:world|wealth|plethora|myriad) of|(?:is|are) not just \w[^.]{0,60}\. (?:It|They) (?:is|are))\b/i;
 const LOST_ESCAPE = /[\x00-\x08\x0b\x0c\x0e-\x1f]|(?<![\\a-zA-Z])(?:rac\{|imes\b|heta\b|ext\{|abla\b|artial\b)/;
 
-function loadCurriculum() {
+/* wanted can leave files out, so that a tool for one course does not depend on a file that someone else is writing. */
+function loadCurriculum(wanted = () => true) {
   const context = { console, setTimeout: () => 0 };
   context.window = context;
   context.document = { addEventListener() {}, querySelectorAll: () => [], getElementById: () => null };
   vm.createContext(context);
-  const scripts = [...read('index.html').matchAll(/src="(js\/modules\/[^?"]+)/g)].map(match => match[1]);
+  const scripts = [...read('index.html').matchAll(/src="(js\/modules\/[^?"]+)/g)].map(match => match[1]).filter(wanted);
   for (const script of scripts) vm.runInContext(read(script), context, { filename: script });
   const load = file => { try { vm.runInContext(read(file), context, { filename: file }); } catch (error) { /* needs a browser */ } };
-  ['js/learning_paths.js', 'js/expression_check.js', 'js/problem_engine.js'].forEach(load);
+  ['js/learning_paths.js', 'js/expression_check.js', 'js/lesson_library.js', 'js/problem_engine.js'].forEach(load);
   context.ProblemEngine = vm.runInContext('typeof ProblemEngine === "undefined" ? null : ProblemEngine', context);
   if (!context.ProblemEngine) throw new Error('js/problem_engine.js did not load');
   return context;
@@ -105,6 +106,10 @@ function walkNotation(value, where, errors) {
   }
 }
 
+/* "e.g. 8x" in an answer field shows the form of an answer, so it must not be the answer. */
+const bare = text => String(text).replace(/\s+/g, '').toLowerCase();
+const showsAnswer = item => !!item.placeholder && Array.isArray(item.accept) && item.accept.some(a => bare(a) === bare(String(item.placeholder).replace(/^e\.?g\.?,?\s*/i, '')));
+
 function checkNumeric(item, where, engine, errors, requireVerify) {
   if (!Array.isArray(item.accept) || !item.accept.length) { errors.push(`${where}: accept needs at least one answer`); return; }
   const numeric = item.accept.find(a => typeof a === 'number');
@@ -116,6 +121,7 @@ function checkNumeric(item, where, engine, errors, requireVerify) {
     else if (!item.accept.some(a => typeof a === 'number' && Math.abs(a - value) <= allowed)) errors.push(`${where}: accept ${JSON.stringify(item.accept)} but verify gives ${value} (tolerance ${item.tolerance || 0})`);
   }
   if (engine && !engine.checkAnswer(String(item.accept[0]), item.accept, 'freeResponse', item.tolerance)) errors.push(`${where}: the answer checker rejects ${item.accept[0]}`);
+  if (showsAnswer(item)) errors.push(`${where}: the example in the answer field, ${item.placeholder}, is the answer`);
 }
 
 function checkChoice(item, where, errors) {
@@ -174,7 +180,7 @@ function checkModule(context, moduleId, katex) {
   return { errors, counts };
 }
 
-module.exports = { loadCurriculum, katexRenderer, checkModule, checkText, walkText, checkNotation, walkNotation, mathTex, BANNED, CLICHE };
+module.exports = { loadCurriculum, katexRenderer, checkModule, checkText, walkText, checkNotation, walkNotation, mathTex, BANNED, CLICHE, showsAnswer };
 
 if (require.main === module) {
   const context = loadCurriculum();

@@ -104,7 +104,7 @@
         question: S`A normalized state is $|\psi\rangle=(3|0\rangle+4i|1\rangle)/5$ in an orthonormal basis. Enter the probability of outcome $1$ as a decimal.`,
         accept: [0.64, '16/25'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.64',
+        placeholder: 'e.g. 0.37',
         hint: S`<p>Compute the squared modulus of the complex coefficient $4i/5$.</p>`,
         explanation: S`$|4i/5|^2=16/25=0.64$. The imaginary unit contributes magnitude $1$, leaving a positive real probability.`,
         solution: S`$P(1)=|4i/5|^2=16/25=0.64$.`
@@ -135,8 +135,8 @@
         problem: S`Normalize $|\psi\rangle=A(|0\rangle+2i|1\rangle+2|2\rangle)$ with $A>0$ in an orthonormal basis and find $P(1)$.`,
         steps: [
           { given: S`Sum the squared moduli of the unnormalized components: $|1|^2+|2i|^2+|2|^2=1+4+4=9$.` },
-          { prompt: S`Enter the positive normalization constant $A$.`, accept: [0.3333, '1/3'], tolerance: 1e-3, placeholder: 'e.g. 1/3', explanation: S`$A^2\cdot 9=1\implies A=1/3$.`, wrongHint: S`Solve $9A^2=1$ for $A>0$.` },
-          { prompt: S`Enter the probability $P(1)=|2iA|^2$.`, accept: [0.4444, '4/9'], tolerance: 1e-3, placeholder: 'e.g. 4/9', explanation: S`$|2i/3|^2=4/9\approx 0.4444$.`, wrongHint: S`Multiply $A$ by $|2i|=2$ and square.` }
+          { prompt: S`Enter the positive normalization constant $A$.`, accept: [0.3333, '1/3'], tolerance: 1e-3, placeholder: 'e.g. 3/7', explanation: S`$A^2\cdot 9=1\implies A=1/3$.`, wrongHint: S`Solve $9A^2=1$ for $A>0$.` },
+          { prompt: S`Enter the probability $P(1)=|2iA|^2$.`, accept: [0.4444, '4/9'], tolerance: 1e-3, placeholder: 'e.g. 3/7', explanation: S`$|2i/3|^2=4/9\approx 0.4444$.`, wrongHint: S`Multiply $A$ by $|2i|=2$ and square.` }
         ],
         completionMessage: S`Normalized: $A=1/3$ and $P(1)=4/9$.`
       }
@@ -231,9 +231,9 @@
         problem: S`An observable takes values $0$, $2$, and $4$ with probabilities $1/2$, $1/4$, and $1/4$. Find its mean and variance.`,
         steps: [
           { given: S`Confirm normalization: $1/2+1/4+1/4=1$.` },
-          { prompt: S`Enter the expectation value $\langle A\rangle$.`, accept: [1.5, '3/2'], tolerance: 1e-6, placeholder: 'e.g. 1.5', explanation: S`$\langle A\rangle=0(1/2)+2(1/4)+4(1/4)=1.5$.`, wrongHint: 'Weight each outcome by its probability and sum.' },
+          { prompt: S`Enter the expectation value $\langle A\rangle$.`, accept: [1.5, '3/2'], tolerance: 1e-6, placeholder: 'e.g. 7.4', explanation: S`$\langle A\rangle=0(1/2)+2(1/4)+4(1/4)=1.5$.`, wrongHint: 'Weight each outcome by its probability and sum.' },
           { given: S`Compute the second moment: $\langle A^2\rangle=0^2(1/2)+2^2(1/4)+4^2(1/4)=0+1+4=5$.` },
-          { prompt: S`Enter the variance $(\Delta A)^2=\langle A^2\rangle-\langle A\rangle^2$.`, accept: [2.75, '11/4'], tolerance: 1e-6, placeholder: 'e.g. 2.75', explanation: S`$5-(1.5)^2=5-2.25=2.75$.`, wrongHint: S`Subtract $1.5^2$ from $5$.` }
+          { prompt: S`Enter the variance $(\Delta A)^2=\langle A^2\rangle-\langle A\rangle^2$.`, accept: [2.75, '11/4'], tolerance: 1e-6, placeholder: 'e.g. 6.38', explanation: S`$5-(1.5)^2=5-2.25=2.75$.`, wrongHint: S`Subtract $1.5^2$ from $5$.` }
         ],
         completionMessage: S`Complete: $\langle A\rangle=1.5$ and $(\Delta A)^2=2.75$.`
       }
@@ -329,7 +329,7 @@
         steps: [
           { given: S`The relative factor is $e^{-i(E_1-E_0)t/\hbar}=e^{-i\omega t}$.` },
           { prompt: S`Enter the angular frequency $\omega=|E_1-E_0|/\hbar$.`, accept: [4], tolerance: 0, placeholder: 'Number', explanation: S`$\omega=(6-2)/1=4$.`, wrongHint: S`Subtract $E_0$ from $E_1$ and divide by $\hbar=1$.` },
-          { prompt: S`The full period is $T=2\pi/\omega=c\pi$. Enter $c$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$T=2\pi/4=\pi/2$, so $c=1/2$.`, wrongHint: S`Divide $2$ by $\omega=4$.` }
+          { prompt: S`The full period is $T=2\pi/\omega=c\pi$. Enter $c$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$T=2\pi/4=\pi/2$, so $c=1/2$.`, wrongHint: S`Divide $2$ by $\omega=4$.` }
         ],
         completionMessage: S`Verified: $\omega=4$ and $T=\pi/2$.`
       }
@@ -426,7 +426,7 @@
           { given: S`Check boundary conditions: $\sin(0)=0$ and $\sin(2\pi)=0$.` },
           { given: S`Evaluate the integral: $\int_0^2 \sin^2(\pi x)\,dx=L/2=1\,\mathrm{nm}$.` },
           { prompt: S`Enter the positive normalization constant $A$ in $\mathrm{nm}^{-1/2}$.`, accept: [1], tolerance: 0, placeholder: 'Number', explanation: S`$A^2\cdot 1=1\implies A=1\,\mathrm{nm}^{-1/2}$.`, wrongHint: S`Use $A=\sqrt{2/L}$ with $L=2$.` },
-          { prompt: S`Enter the probability $P(0< x<1\,\mathrm{nm})$ of finding the particle in the left half.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$|\psi_2(x)|^2$ is symmetric around $x=1\,\mathrm{nm}$, so half the total probability lies in $(0,1)$.`, wrongHint: S`Integrate $\sin^2(\pi x)$ from $0$ to $1$.` }
+          { prompt: S`Enter the probability $P(0< x<1\,\mathrm{nm})$ of finding the particle in the left half.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$|\psi_2(x)|^2$ is symmetric around $x=1\,\mathrm{nm}$, so half the total probability lies in $(0,1)$.`, wrongHint: S`Integrate $\sin^2(\pi x)$ from $0$ to $1$.` }
         ],
         completionMessage: S`Verified: $A=1\,\mathrm{nm}^{-1/2}$ and $P(0< x<1)=1/2$.`
       }
@@ -490,7 +490,7 @@
         question: S`Start in $|+z\rangle$, measure $S_x$, then measure $S_z$. Enter the joint probability of obtaining $+x$ followed by $-z$.`,
         accept: [0.25, '1/4'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.25',
+        placeholder: 'e.g. 0.37',
         hint: S`<p>Multiply $P(+x|+z)$ by the conditional probability $P(-z|+x)$.</p>`,
         explanation: S`$P(+x|+z)=1/2$ and $P(-z|+x)=1/2$, so the joint probability is $(1/2)(1/2)=1/4=0.25$.`,
         solution: S`$P(+x,-z)=|\langle +x|+z\rangle|^2|\langle -z|+x\rangle|^2=1/4$.`
@@ -521,9 +521,9 @@
         problem: S`For $|\psi\rangle=(3|+z\rangle+4|-z\rangle)/5$, find $P(+z)$ and the dimensionless expectation $\langle S_z\rangle/\hbar$.`,
         steps: [
           { given: S`Check normalization: $(3^2+4^2)/25=25/25=1$.` },
-          { prompt: S`Enter $P(+z)=|\langle +z|\psi\rangle|^2$.`, accept: [0.36, '9/25'], tolerance: 1e-6, placeholder: 'e.g. 0.36', explanation: S`$(3/5)^2=9/25=0.36$.`, wrongHint: S`Square $3/5$.` },
+          { prompt: S`Enter $P(+z)=|\langle +z|\psi\rangle|^2$.`, accept: [0.36, '9/25'], tolerance: 1e-6, placeholder: 'e.g. 0.37', explanation: S`$(3/5)^2=9/25=0.36$.`, wrongHint: S`Square $3/5$.` },
           { given: S`Therefore $P(-z)=1-0.36=0.64$.` },
-          { prompt: S`Enter $\langle S_z\rangle/\hbar=\frac12[P(+z)-P(-z)]$.`, accept: [-0.14, '-7/50'], tolerance: 1e-6, placeholder: 'e.g. -0.14', explanation: S`$\frac12(0.36-0.64)=-0.14$.`, wrongHint: S`Compute $(0.36-0.64)/2$.` }
+          { prompt: S`Enter $\langle S_z\rangle/\hbar=\frac12[P(+z)-P(-z)]$.`, accept: [-0.14, '-7/50'], tolerance: 1e-6, placeholder: 'e.g. -0.37', explanation: S`$\frac12(0.36-0.64)=-0.14$.`, wrongHint: S`Compute $(0.36-0.64)/2$.` }
         ],
         completionMessage: S`Verified: $P(+z)=0.36$ and $\langle S_z\rangle/\hbar=-0.14$.`
       }
@@ -683,7 +683,7 @@
         question: S`A system has one ground microstate at energy $0$ and two degenerate excited microstates at energy $\epsilon$. If $e^{-\beta\epsilon}=1/2$, enter the ground-state probability.`,
         accept: [0.5, '1/2'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.5',
+        placeholder: 'e.g. 0.7',
         hint: S`<p>Compute $Z=1+2e^{-\beta\epsilon}$ and divide the ground weight by $Z$.</p>`,
         explanation: S`$Z=1+2(1/2)=2$, so $p_0=1/2=0.5$.`,
         solution: S`$p_0=1/(1+2\cdot 0.5)=0.5$.`
@@ -715,7 +715,7 @@
         steps: [
           { given: S`Sum over all four microstates: $Z=1\cdot e^0+3\cdot q=1+3q$.` },
           { prompt: S`Enter the numerical value of $Z$.`, accept: [2], tolerance: 0, placeholder: 'Number', explanation: S`$Z=1+3(1/3)=2$.`, wrongHint: S`Evaluate $1+3(1/3)$.` },
-          { prompt: S`Enter the total excited probability $P(E_1)=3q/Z$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$P(E_1)=1/2=0.5$.`, wrongHint: S`Divide $3(1/3)=1$ by $Z=2$.` }
+          { prompt: S`Enter the total excited probability $P(E_1)=3q/Z$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$P(E_1)=1/2=0.5$.`, wrongHint: S`Divide $3(1/3)=1$ by $Z=2$.` }
         ],
         completionMessage: S`Verified: $Z=2$ and $P(E_1)=1/2$.`
       }
@@ -810,8 +810,8 @@
         problem: S`An independent single-particle mode has $e^{\beta(\epsilon-\mu)}=4$. Compute both $\bar n_F$ and $\bar n_B$.`,
         steps: [
           { given: S`Since $e^{\beta(\epsilon-\mu)}=4>1$, both the Fermi and noncondensed Bose formulas are valid.` },
-          { prompt: S`Enter the fermionic mean occupation $\bar n_F=1/(4+1)$.`, accept: [0.2, '1/5'], tolerance: 1e-6, placeholder: 'e.g. 0.2', explanation: S`$\bar n_F=1/5=0.2$.`, wrongHint: S`Evaluate $1/(4+1)$.` },
-          { prompt: S`Enter the bosonic mean occupation $\bar n_B=1/(4-1)$.`, accept: [0.3333, '1/3'], tolerance: 1e-3, placeholder: 'e.g. 1/3', explanation: S`$\bar n_B=1/3\approx 0.3333$.`, wrongHint: S`Evaluate $1/(4-1)$.` }
+          { prompt: S`Enter the fermionic mean occupation $\bar n_F=1/(4+1)$.`, accept: [0.2, '1/5'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$\bar n_F=1/5=0.2$.`, wrongHint: S`Evaluate $1/(4+1)$.` },
+          { prompt: S`Enter the bosonic mean occupation $\bar n_B=1/(4-1)$.`, accept: [0.3333, '1/3'], tolerance: 1e-3, placeholder: 'e.g. 3/7', explanation: S`$\bar n_B=1/3\approx 0.3333$.`, wrongHint: S`Evaluate $1/(4-1)$.` }
         ],
         completionMessage: S`Verified: $\bar n_F=0.2 < 0.25 < \bar n_B=1/3$.`
       }
@@ -906,7 +906,7 @@
         problem: S`A quantum oscillator sits in thermal equilibrium with $\beta\hbar\omega=\ln 3$. Find $\langle n\rangle$ and $U/(\hbar\omega)$.`,
         steps: [
           { given: S`Compute $e^{\beta\hbar\omega}=3$.` },
-          { prompt: S`Enter the mean excitation number $\langle n\rangle=1/(e^{\beta\hbar\omega}-1)$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$1/(3-1)=1/2=0.5$.`, wrongHint: S`Evaluate $1/(3-1)$.` },
+          { prompt: S`Enter the mean excitation number $\langle n\rangle=1/(e^{\beta\hbar\omega}-1)$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$1/(3-1)=1/2=0.5$.`, wrongHint: S`Evaluate $1/(3-1)$.` },
           { prompt: S`Enter the dimensionless mean energy $U/(\hbar\omega)=\langle n\rangle+1/2$.`, accept: [1], tolerance: 0, placeholder: 'Number', explanation: S`$0.5+0.5=1$.`, wrongHint: S`Add the zero-point energy $1/2$ to $\langle n\rangle$.` }
         ],
         completionMessage: S`Verified: $\langle n\rangle=0.5$ and $U=\hbar\omega$.`
@@ -971,7 +971,7 @@
         question: S`Enter the difference in purity $\operatorname{Tr}(\rho_{\mathrm{pure}}^2)-\operatorname{Tr}(\rho_{\mathrm{mix}}^2)$ between the pure state $|+x\rangle\langle +x|$ and the equal incoherent mixture $I/2$.`,
         accept: [0.5, '1/2'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.5',
+        placeholder: 'e.g. 0.7',
         hint: S`<p>Evaluate purity of a pure state and purity of $\operatorname{diag}(1/2,1/2)$.</p>`,
         explanation: S`$\operatorname{Tr}(\rho_{\mathrm{pure}}^2)=1$ and $\operatorname{Tr}((I/2)^2)=1/4+1/4=1/2$, so their difference is $0.5$.`,
         solution: S`$1-0.5=0.5$.`
@@ -1002,8 +1002,8 @@
         problem: S`A qubit has density matrix $\rho=\operatorname{diag}(0.8,0.2)$ in the $z$ basis. Compute its purity $\operatorname{Tr}(\rho^2)$ and $\langle\sigma_z\rangle=\operatorname{Tr}(\rho\sigma_z)$.`,
         steps: [
           { given: S`With $\sigma_z=\operatorname{diag}(1,-1)$, multiply diagonal entries elementwise.` },
-          { prompt: S`Enter the purity $\operatorname{Tr}(\rho^2)=0.8^2+0.2^2$.`, accept: [0.68, '17/25'], tolerance: 1e-6, placeholder: 'e.g. 0.68', explanation: S`$0.64+0.04=0.68<1$, confirming a mixed state.`, wrongHint: S`Add $0.64$ and $0.04$.` },
-          { prompt: S`Enter $\langle\sigma_z\rangle=0.8(1)+0.2(-1)$.`, accept: [0.6, '3/5'], tolerance: 1e-6, placeholder: 'e.g. 0.6', explanation: S`$0.8-0.2=0.6$.`, wrongHint: S`Subtract $0.2$ from $0.8$.` }
+          { prompt: S`Enter the purity $\operatorname{Tr}(\rho^2)=0.8^2+0.2^2$.`, accept: [0.68, '17/25'], tolerance: 1e-6, placeholder: 'e.g. 0.37', explanation: S`$0.64+0.04=0.68<1$, confirming a mixed state.`, wrongHint: S`Add $0.64$ and $0.04$.` },
+          { prompt: S`Enter $\langle\sigma_z\rangle=0.8(1)+0.2(-1)$.`, accept: [0.6, '3/5'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$0.8-0.2=0.6$.`, wrongHint: S`Subtract $0.2$ from $0.8$.` }
         ],
         completionMessage: S`Verified: purity is $0.68$ and $\langle\sigma_z\rangle=0.6$.`
       }
@@ -1067,7 +1067,7 @@
         question: S`A single fermionic mode has $\beta(\epsilon-\mu)=-\ln 4$. Enter its mean occupation $\langle n\rangle$ as a decimal.`,
         accept: [0.8, '4/5'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.8',
+        placeholder: 'e.g. 0.7',
         hint: S`<p>Compute $e^{\beta(\epsilon-\mu)}=e^{-\ln 4}=1/4$ and substitute into $1/[e^{\beta(\epsilon-\mu)}+1]$.</p>`,
         explanation: S`$\langle n\rangle=1/(1/4+1)=4/5=0.8$. Because $\mu>\epsilon$, occupancy exceeds $1/2$.`,
         solution: S`$\langle n\rangle=4/5=0.8$.`
@@ -1098,8 +1098,8 @@
         problem: S`A single fermionic mode at $\beta=4\,\mathrm{eV}^{-1}$ has mean occupancy $\langle n\rangle=0.25$. Find $\operatorname{Var}(n)$ and $\partial_\mu\langle n\rangle$.`,
         steps: [
           { given: S`Since $n\in\{0,1\}$, we have $n^2=n$, so $\operatorname{Var}(n)=\langle n\rangle(1-\langle n\rangle)$.` },
-          { prompt: S`Enter $\operatorname{Var}(n)=0.25(0.75)$.`, accept: [0.1875, '3/16'], tolerance: 1e-6, placeholder: 'e.g. 0.1875', explanation: S`$0.25\times 0.75=3/16=0.1875$.`, wrongHint: S`Multiply $1/4$ by $3/4$.` },
-          { prompt: S`Enter $\partial_\mu\langle n\rangle=\beta\operatorname{Var}(n)$ in $\mathrm{eV}^{-1}$.`, accept: [0.75, '3/4'], tolerance: 1e-6, placeholder: 'e.g. 0.75', explanation: S`$4\times 0.1875=0.75\,\mathrm{eV}^{-1}$.`, wrongHint: S`Multiply $\operatorname{Var}(n)$ by $\beta=4$.` }
+          { prompt: S`Enter $\operatorname{Var}(n)=0.25(0.75)$.`, accept: [0.1875, '3/16'], tolerance: 1e-6, placeholder: 'e.g. 0.0142', explanation: S`$0.25\times 0.75=3/16=0.1875$.`, wrongHint: S`Multiply $1/4$ by $3/4$.` },
+          { prompt: S`Enter $\partial_\mu\langle n\rangle=\beta\operatorname{Var}(n)$ in $\mathrm{eV}^{-1}$.`, accept: [0.75, '3/4'], tolerance: 1e-6, placeholder: 'e.g. 0.37', explanation: S`$4\times 0.1875=0.75\,\mathrm{eV}^{-1}$.`, wrongHint: S`Multiply $\operatorname{Var}(n)$ by $\beta=4$.` }
         ],
         completionMessage: S`Verified: $\operatorname{Var}(n)=0.1875$ and $\partial_\mu\langle n\rangle=0.75\,\mathrm{eV}^{-1}$.`
       }
@@ -1263,7 +1263,7 @@
         question: S`Let $H_0=\operatorname{diag}(1,6)$ and $V=\begin{pmatrix}0&2\\2&3\end{pmatrix}$ in energy units. Enter the second-order energy coefficient $E_0^{(2)}$ for the lower level ($E_0^{(0)}=1$).`,
         accept: [-0.8, '-4/5'],
         tolerance: 1e-6,
-        placeholder: 'e.g. -0.8',
+        placeholder: 'e.g. -0.7',
         hint: S`<p>Evaluate $|V_{10}|^2/(E_0^{(0)}-E_1^{(0)})$.</p>`,
         explanation: S`$E_0^{(2)}=2^2/(1-6)=4/(-5)=-0.8$.`,
         solution: S`$E_0^{(2)}=-4/5=-0.8$.`
@@ -1295,7 +1295,7 @@
         steps: [
           { given: S`The lower unperturbed state is $(1,0)^T$ with $E_0^{(0)}=0$, coupled to $(0,1)^T$ with $E_1^{(0)}=5$.` },
           { prompt: S`Enter the first-order coefficient $E_0^{(1)}=\langle 0|V|0\rangle$.`, accept: [3], tolerance: 0, placeholder: 'Number', explanation: S`$V_{00}=3$.`, wrongHint: S`Read the upper-left entry of $V$.` },
-          { prompt: S`Enter the second-order coefficient $E_0^{(2)}=|V_{10}|^2/(E_0^{(0)}-E_1^{(0)})$.`, accept: [-0.8, '-4/5'], tolerance: 1e-6, placeholder: 'e.g. -0.8', explanation: S`$2^2/(0-5)=-4/5=-0.8$.`, wrongHint: S`Divide $2^2$ by $(0-5)$.` }
+          { prompt: S`Enter the second-order coefficient $E_0^{(2)}=|V_{10}|^2/(E_0^{(0)}-E_1^{(0)})$.`, accept: [-0.8, '-4/5'], tolerance: 1e-6, placeholder: 'e.g. -0.7', explanation: S`$2^2/(0-5)=-4/5=-0.8$.`, wrongHint: S`Divide $2^2$ by $(0-5)$.` }
         ],
         completionMessage: S`Verified: $E_0(\lambda)=3\lambda-0.8\lambda^2+O(\lambda^3)$.`
       }
@@ -1583,7 +1583,7 @@
         steps: [
           { given: S`Square the amplitude: $d\sigma/d\Omega=b^2\cos^2\theta=4\cos^2\theta\,\mathrm{nm}^2/\mathrm{sr}$.` },
           { prompt: S`Enter $d\sigma/d\Omega$ at $\theta=0$ in $\mathrm{nm}^2/\mathrm{sr}$.`, accept: [4], tolerance: 0, placeholder: 'Number', explanation: S`$4\cos^2(0)=4\,\mathrm{nm}^2/\mathrm{sr}$.`, wrongHint: S`Substitute $\theta=0$ into $4\cos^2\theta$.` },
-          { prompt: S`Enter $c$ in $\sigma=c\pi=4\pi b^2/3\,\mathrm{nm}^2$.`, accept: [5.3333, '16/3'], tolerance: 1e-3, placeholder: 'e.g. 16/3', explanation: S`$4(2^2)/3=16/3\approx 5.3333$.`, wrongHint: S`Compute $4b^2/3$ with $b=2$.` }
+          { prompt: S`Enter $c$ in $\sigma=c\pi=4\pi b^2/3\,\mathrm{nm}^2$.`, accept: [5.3333, '16/3'], tolerance: 1e-3, placeholder: 'e.g. 3/7', explanation: S`$4(2^2)/3=16/3\approx 5.3333$.`, wrongHint: S`Compute $4b^2/3$ with $b=2$.` }
         ],
         completionMessage: S`Verified: forward peak is $4\,\mathrm{nm}^2/\mathrm{sr}$ and $\sigma=(16/3)\pi\,\mathrm{nm}^2$.`
       }
@@ -1743,7 +1743,7 @@
         question: S`With $a=4$, $T_c=10$, and $T=8$ in consistent units ($h=0$), enter the stable-branch susceptibility $\chi=[2a(T_c-T)]^{-1}$ as a decimal.`,
         accept: [0.0625, '1/16'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.0625',
+        placeholder: 'e.g. 0.0142',
         hint: S`<p>Evaluate $1/[2a(T_c-T)]$ with $T_c-T=2$.</p>`,
         explanation: S`$\chi=1/[2(4)(2)]=1/16=0.0625$.`,
         solution: S`$\chi=1/16=0.0625$.`
@@ -1839,7 +1839,7 @@
         question: S`On a simple cubic lattice ($z=6$) with $J=2\,\mathrm{meV}$ and $k_BT=16\,\mathrm{meV}$, enter the zero-field mean-field susceptibility $\chi=1/(k_BT-zJ)$ in $\mathrm{meV}^{-1}$.`,
         accept: [0.25, '1/4'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.25',
+        placeholder: 'e.g. 0.37',
         hint: S`<p>Compute $zJ=12\,\mathrm{meV}$ and evaluate $1/(k_BT-zJ)$.</p>`,
         explanation: S`$\chi=1/(16-12)=1/4=0.25\,\mathrm{meV}^{-1}$.`,
         solution: S`$\chi=0.25\,\mathrm{meV}^{-1}$.`
@@ -1871,7 +1871,7 @@
         steps: [
           { given: S`Linearizing $m=\tanh(\beta zJm)$ at $m=0$ sets $\beta_c zJ=1$.` },
           { prompt: S`Enter the critical energy scale $k_BT_c=zJ$ in meV.`, accept: [6], tolerance: 0, placeholder: 'Number', explanation: S`$k_BT_c=6(1)=6\,\mathrm{meV}$.`, wrongHint: S`Multiply $z=6$ by $J=1$.` },
-          { prompt: S`Enter $\chi=1/(k_BT-zJ)$ at $k_BT=10\,\mathrm{meV}$ in $\mathrm{meV}^{-1}$.`, accept: [0.25, '1/4'], tolerance: 1e-6, placeholder: 'e.g. 0.25', explanation: S`$1/(10-6)=0.25\,\mathrm{meV}^{-1}$.`, wrongHint: S`Compute $1/(10-6)$.` }
+          { prompt: S`Enter $\chi=1/(k_BT-zJ)$ at $k_BT=10\,\mathrm{meV}$ in $\mathrm{meV}^{-1}$.`, accept: [0.25, '1/4'], tolerance: 1e-6, placeholder: 'e.g. 0.37', explanation: S`$1/(10-6)=0.25\,\mathrm{meV}^{-1}$.`, wrongHint: S`Compute $1/(10-6)$.` }
         ],
         completionMessage: S`Verified: $k_BT_c=6\,\mathrm{meV}$ and $\chi=0.25\,\mathrm{meV}^{-1}$.`
       }
@@ -1970,7 +1970,7 @@
         problem: S`For $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ (eigenvalues $3,1$ with $|\pm\rangle=(1,\pm 1)^T/\sqrt2$) and $|\psi\rangle=(1,0)^T$, find $P(3)$ and $(\Delta A)^2$.`,
         steps: [
           { given: S`Project onto $|+\rangle$: $\langle +|\psi\rangle=1/\sqrt2$.` },
-          { prompt: S`Enter the probability $P(3)$ of measuring eigenvalue $3$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$|\langle +|\psi\rangle|^2=1/2=0.5$.`, wrongHint: S`Square $1/\sqrt2$.` },
+          { prompt: S`Enter the probability $P(3)$ of measuring eigenvalue $3$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$|\langle +|\psi\rangle|^2=1/2=0.5$.`, wrongHint: S`Square $1/\sqrt2$.` },
           { given: S`Mean is $\langle A\rangle=2$ and $(A^2)_{11}=2^2+1^2=5$.` },
           { prompt: S`Enter the variance $(\Delta A)^2=(A^2)_{11}-\langle A\rangle^2$.`, accept: [1], tolerance: 0, placeholder: 'Number', explanation: S`$5-4=1$.`, wrongHint: S`Subtract $2^2$ from $5$.` }
         ],
@@ -2036,7 +2036,7 @@
         question: S`Using $E_n=-13.6\,Z^2/n^2\,\mathrm{eV}$ for a $\mathrm{He}^+$ ion ($Z=2$) in the same reduced-mass approximation, enter the energy $E_2$ in eV.`,
         accept: [-13.6],
         tolerance: 1e-4,
-        placeholder: 'e.g. -13.6',
+        placeholder: 'e.g. -7.4',
         hint: S`<p>Substitute $Z=2$ and $n=2$ into $-13.6\,Z^2/n^2$.</p>`,
         explanation: S`$E_2=-13.6(2^2/2^2)=-13.6\,\mathrm{eV}$, matching the hydrogen $n=1$ level.`,
         solution: S`$E_2=-13.6\,\mathrm{eV}$.`
@@ -2067,8 +2067,8 @@
         problem: S`Using $E_n=-13.6/n^2\,\mathrm{eV}$ for hydrogen, find $E_3$ and the emitted photon energy in the $3\to 1$ transition.`,
         steps: [
           { given: S`The ground-state energy is $E_1=-13.6\,\mathrm{eV}$.` },
-          { prompt: S`Enter $E_3$ in eV (to two decimal places).`, accept: [-1.51, -1.5111], tolerance: 0.02, placeholder: 'e.g. -1.51', explanation: S`$E_3=-13.6/9\approx -1.511\,\mathrm{eV}$.`, wrongHint: S`Divide $-13.6$ by $3^2=9$.` },
-          { prompt: S`Enter the emitted photon energy $E_3-E_1$ in eV.`, accept: [12.09, 12.0889], tolerance: 0.02, placeholder: 'e.g. 12.09', explanation: S`$-1.511-(-13.6)\approx 12.089\,\mathrm{eV}$.`, wrongHint: S`Subtract $E_1=-13.6$ from $E_3$.` }
+          { prompt: S`Enter $E_3$ in eV (to two decimal places).`, accept: [-1.51, -1.5111], tolerance: 0.02, placeholder: 'e.g. -6.38', explanation: S`$E_3=-13.6/9\approx -1.511\,\mathrm{eV}$.`, wrongHint: S`Divide $-13.6$ by $3^2=9$.` },
+          { prompt: S`Enter the emitted photon energy $E_3-E_1$ in eV.`, accept: [12.09, 12.0889], tolerance: 0.02, placeholder: 'e.g. 8.35', explanation: S`$-1.511-(-13.6)\approx 12.089\,\mathrm{eV}$.`, wrongHint: S`Subtract $E_1=-13.6$ from $E_3$.` }
         ],
         completionMessage: S`Verified: $E_3\approx -1.51\,\mathrm{eV}$ and photon energy is $\approx 12.09\,\mathrm{eV}$.`
       }
@@ -2132,7 +2132,7 @@
         question: S`For the Gaussian oscillator trial energy $E(a)=(a+1/a)/4$ ($\hbar=m=\omega=1$), enter the upper bound obtained at $a=4$.`,
         accept: [1.0625, '17/16'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 1.0625',
+        placeholder: 'e.g. 1.385',
         hint: S`<p>Substitute $a=4$ into $(a+1/a)/4$.</p>`,
         explanation: S`$E(4)=(4+0.25)/4=17/16=1.0625\ge 0.5$.`,
         solution: S`$E(4)=1.0625$.`
@@ -2163,7 +2163,7 @@
         problem: S`For $H=(p^2+x^2)/2$ ($\hbar=m=\omega=1$), a shifted Gaussian gives $E(d)=0.5+d^2/2$. Find $E(2)$ and the optimal shift $d^*$.`,
         steps: [
           { given: S`The kinetic term stays $1/2$ while the shift adds $d^2/2$ to $\langle x^2\rangle/2$.` },
-          { prompt: S`Enter the upper bound $E(2)$ at $d=2$.`, accept: [2.5, '5/2'], tolerance: 1e-6, placeholder: 'e.g. 2.5', explanation: S`$E(2)=0.5+4/2=2.5$.`, wrongHint: S`Substitute $d=2$ into $0.5+d^2/2$.` },
+          { prompt: S`Enter the upper bound $E(2)$ at $d=2$.`, accept: [2.5, '5/2'], tolerance: 1e-6, placeholder: 'e.g. 7.4', explanation: S`$E(2)=0.5+4/2=2.5$.`, wrongHint: S`Substitute $d=2$ into $0.5+d^2/2$.` },
           { prompt: S`Enter the real shift $d^*$ that minimizes $E(d)$.`, accept: [0], tolerance: 0, placeholder: 'Number', explanation: S`$d^2/2\ge 0$ attains its unique minimum at $d^*=0$, giving $E(0)=0.5$.`, wrongHint: S`Minimize $d^2/2$ over real $d$.` }
         ],
         completionMessage: S`Verified: $E(2)=2.5$ and optimal shift is $d^*=0$.`
@@ -2666,7 +2666,7 @@
         steps: [
           { given: S`Compute $\sigma=F/A$ in pascals, remembering $1\,\mathrm{MPa}=10^6\,\mathrm{Pa}$.` },
           { prompt: S`Enter the normal stress $\sigma$ in MPa.`, accept: [20], tolerance: 0, placeholder: 'Number', explanation: S`$2000/10^{-4}=2\times 10^7\,\mathrm{Pa}=20\,\mathrm{MPa}$.`, wrongHint: S`Divide $2000$ by $10^{-4}$ and divide by $10^6$.` },
-          { prompt: S`Enter the extension $\Delta L=(\sigma/E)L$ in mm.`, accept: [0.4, '2/5'], tolerance: 1e-6, placeholder: 'e.g. 0.4', explanation: S`$\epsilon=2\times 10^7/10^{11}=2\times 10^{-4}$, so $\Delta L=4\times 10^{-4}\,\mathrm{m}=0.4\,\mathrm{mm}$.`, wrongHint: S`Multiply strain by $2000\,\mathrm{mm}$.` }
+          { prompt: S`Enter the extension $\Delta L=(\sigma/E)L$ in mm.`, accept: [0.4, '2/5'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$\epsilon=2\times 10^7/10^{11}=2\times 10^{-4}$, so $\Delta L=4\times 10^{-4}\,\mathrm{m}=0.4\,\mathrm{mm}$.`, wrongHint: S`Multiply strain by $2000\,\mathrm{mm}$.` }
         ],
         completionMessage: S`Verified: $\sigma=20\,\mathrm{MPa}$ and $\Delta L=0.4\,\mathrm{mm}$.`
       }
@@ -2800,7 +2800,7 @@
         steps: [
           { given: S`The Fourier amplitude obeys $A(t)=A(0)e^{-Dk^2 t}=A(0)e^{-t/\tau}$.` },
           { prompt: S`Enter the decay rate $\gamma=Dk^2$ in $\mathrm{s}^{-1}$.`, accept: [8], tolerance: 0, placeholder: 'Number', explanation: S`$0.5(4^2)=0.5(16)=8\,\mathrm{s}^{-1}$.`, wrongHint: S`Square $k=4$ before multiplying by $0.5$.` },
-          { prompt: S`Enter the characteristic decay time $\tau=1/\gamma$ in seconds.`, accept: [0.125, '1/8'], tolerance: 1e-6, placeholder: 'e.g. 0.125', explanation: S`$\tau=1/8=0.125\,\mathrm{s}$.`, wrongHint: S`Take the reciprocal of $8$.` }
+          { prompt: S`Enter the characteristic decay time $\tau=1/\gamma$ in seconds.`, accept: [0.125, '1/8'], tolerance: 1e-6, placeholder: 'e.g. 0.274', explanation: S`$\tau=1/8=0.125\,\mathrm{s}$.`, wrongHint: S`Take the reciprocal of $8$.` }
         ],
         completionMessage: S`Verified: $\gamma=8\,\mathrm{s}^{-1}$ and $\tau=0.125\,\mathrm{s}$.`
       }
@@ -3201,7 +3201,7 @@
         problem: S`A homogeneous deviation starts at $g(0)=10$ and relaxes with $\tau=5\,\mathrm{s}$. Find $e^{-t/\tau}$ and $g(t)$ at $t=5\ln 2\,\mathrm{s}$.`,
         steps: [
           { given: S`Substitute $t=5\ln 2$ and $\tau=5$ into $g(t)=10e^{-t/\tau}$.` },
-          { prompt: S`Enter the decay factor $e^{-t/\tau}$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$e^{-(5\ln 2)/5}=e^{-\ln 2}=1/2=0.5$.`, wrongHint: S`Simplify $e^{-\ln 2}$.` },
+          { prompt: S`Enter the decay factor $e^{-t/\tau}$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$e^{-(5\ln 2)/5}=e^{-\ln 2}=1/2=0.5$.`, wrongHint: S`Simplify $e^{-\ln 2}$.` },
           { prompt: S`Enter the remaining deviation $g(t)$.`, accept: [5], tolerance: 0, placeholder: 'Number', explanation: S`$10(0.5)=5$.`, wrongHint: S`Multiply $g(0)=10$ by $0.5$.` }
         ],
         completionMessage: S`Verified: decay factor is $0.5$ and $g(5\ln 2)=5$.`
@@ -3304,7 +3304,7 @@
         question: S`In steady laminar Poiseuille pipe flow, the centerline speed is $v_{\max}=0.8\,\mathrm{m/s}$. Enter the cross-section average speed $v_{\mathrm{avg}}$ in $\mathrm{m/s}$.`,
         accept: [0.4, '2/5'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.4',
+        placeholder: 'e.g. 0.7',
         hint: S`<p>Use $v_{\mathrm{avg}}=v_{\max}/2$ for a parabolic pipe profile.</p>`,
         explanation: S`$v_{\mathrm{avg}}=0.8/2=0.4\,\mathrm{m/s}$.`,
         solution: S`$v_{\mathrm{avg}}=0.4\,\mathrm{m/s}$.`
@@ -3470,7 +3470,7 @@
         steps: [
           { given: S`Note $(-3)^2=9$, which gives positive conductivity despite negative charge.` },
           { prompt: S`Enter the DC conductivity $\sigma=nq^2\tau/m$.`, accept: [6], tolerance: 0, placeholder: 'Number', explanation: S`$2(9)(2)/6=36/6=6$.`, wrongHint: S`Evaluate $2\times 9\times 2/6$.` },
-          { prompt: S`Enter the startup fraction $1-e^{-1}$ (to three decimal places).`, accept: [0.632, 0.6321], tolerance: 0.005, placeholder: 'e.g. 0.632', explanation: S`$1-e^{-1}\approx 1-0.3679=0.6321$.`, wrongHint: S`Compute $1-0.3679$.` }
+          { prompt: S`Enter the startup fraction $1-e^{-1}$ (to three decimal places).`, accept: [0.632, 0.6321], tolerance: 0.005, placeholder: 'e.g. 0.274', explanation: S`$1-e^{-1}\approx 1-0.3679=0.6321$.`, wrongHint: S`Compute $1-0.3679$.` }
         ],
         completionMessage: S`Verified: $\sigma=6$ and $v(\tau)/v(\infty)\approx 0.632$.`
       }
@@ -3790,7 +3790,7 @@
         question: S`A gas has mean free path $\ell=0.05\,\mathrm{mm}$ and macroscopic gradient length $L=2\,\mathrm{mm}$. Enter the dimensionless Knudsen number $\mathrm{Kn}=\ell/L$.`,
         accept: [0.025, '1/40'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.025',
+        placeholder: 'e.g. 0.274',
         hint: S`<p>Divide $\ell$ by $L$ in matching length units.</p>`,
         explanation: S`$\mathrm{Kn}=0.05/2=0.025\ll 1$, supporting a local continuum model.`,
         solution: S`$\mathrm{Kn}=0.025$.`
@@ -4022,7 +4022,7 @@
         question: S`For an ideal noncondensed bosonic mode with $e^{\beta(\epsilon-\mu)}=5$, enter its mean occupation $\bar n_B$ as a decimal.`,
         accept: [0.25, '1/4'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.25',
+        placeholder: 'e.g. 0.37',
         hint: S`<p>Use $\bar n_B=1/[e^{\beta(\epsilon-\mu)}-1]$.</p>`,
         explanation: S`$\bar n_B=1/(5-1)=1/4=0.25$.`,
         solution: S`$\bar n_B=0.25$.`
@@ -4053,7 +4053,7 @@
         problem: S`For a mode with $e^{\beta(\epsilon-\mu)}=1/4$, evaluate the valid fermionic occupation $\bar n_F$ and the naive classical factor $e^{-\beta(\epsilon-\mu)}$.`,
         steps: [
           { given: S`Check $\epsilon<\mu$ since $x=e^{\beta(\epsilon-\mu)}=1/4<1$ (noncondensed $\bar n_B$ is invalid here).` },
-          { prompt: S`Enter the exact fermionic occupation $\bar n_F=1/(1/4+1)$.`, accept: [0.8, '4/5'], tolerance: 1e-6, placeholder: 'e.g. 0.8', explanation: S`$1/(5/4)=4/5=0.8$.`, wrongHint: S`Simplify $1/(1.25)$.` },
+          { prompt: S`Enter the exact fermionic occupation $\bar n_F=1/(1/4+1)$.`, accept: [0.8, '4/5'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$1/(5/4)=4/5=0.8$.`, wrongHint: S`Simplify $1/(1.25)$.` },
           { prompt: S`Enter the naive classical value $e^{-\beta(\epsilon-\mu)}=1/x$.`, accept: [4], tolerance: 0, placeholder: 'Number', explanation: S`$1/(1/4)=4>1$, clearly violating the Pauli limit $\bar n_F\le 1$.`, wrongHint: S`Take the reciprocal of $1/4$.` }
         ],
         completionMessage: S`Verified: $\bar n_F=0.8$ stays valid while naive classical $4$ fails completely.`

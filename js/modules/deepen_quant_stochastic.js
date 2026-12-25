@@ -395,7 +395,7 @@
             { title: 'Rate the count', content: S`One draw has variance $p(1-p)$. Relative to $p^2$ this is $e^{10} - 1 \approx 22{,}025$.`, why: 'The relative variance per draw fixes how many draws you need.' },
             { title: 'Change the density', content: S`Draw from $h(x) = 0.1e^{-0.1x}$. The weight is $\frac{e^{-x}}{0.1e^{-0.1x}} = 10e^{-0.9x}$, counted only when $x > 10$.`, why: S`Now a share $e^{-1} \approx 37\%$ of the draws hits the event.` },
             { title: 'Rate the new method', content: S`The second moment is $\int_{10}^{\infty} 10e^{-1.9x}\,dx = \frac{10}{1.9}e^{-19}$. Dividing by $p^2 = e^{-20}$ gives $5.26 \times e \approx 14.3$. Subtract $1$ to get a relative variance of $13.3$.`, why: 'Variance is the second moment minus the squared mean.' },
-            { title: 'Compare', content: S`$\frac{22{,}025}{13.3} \approx 1655$. The new method needs about $1655$ times fewer draws for the same precision.`, why: 'Nearly all of the ordinary draws taught us nothing about the event.' }
+            { title: 'Compare', content: S`$\frac{22{,}025}{13.3} \approx 1656$. The new method needs about $1650$ times fewer draws for the same precision.`, why: 'Nearly all of the ordinary draws taught us nothing about the event.' }
           ]
         }
       ],
@@ -582,7 +582,7 @@
         fr('medium', S`A bond costs USD $0.95$ and pays $1$ in both states. A share costs USD $10$ and pays $12$ in the up state and $9$ in the down state. What is the state price $\psi_u$ of the up state? Give three decimals.`, 0.483, 0.0006,
           () => solve(u => 12 * u + 9 * (0.95 - u) - 10, 0, 0.95), S`Write one pricing equation for each asset: $\psi_u + \psi_d = 0.95$ and $12\psi_u + 9\psi_d = 10$.`, S`Subtract nine times the first equation from the second: $3\psi_u = 1.45$, so $\psi_u \approx 0.483$ and $\psi_d \approx 0.467$.`),
         fr('medium', S`A bond costs USD $0.95$ and pays $1$ in both states. A share costs USD $10$ and pays $12$ in the up state and $9$ in the down state. A claim pays USD $30$ in the down state and nothing in the up state. What is its price in USD?`, 14, 0.01,
-          () => { const shares = (0 - 30) / (12 - 9), bonds = 0 - 12 * shares; return shares * 10 + bonds * 0.95; }, S`Multiply the payoff by $\psi_d$, or build the claim from shares and bonds.`, S`$30\psi_d = 30(0.4667) = 14$. The replicating portfolio is short $10$ shares and holds $120$ bonds: $-100 + 114 = 14$.`)
+          () => { const shares = (0 - 30) / (12 - 9), bonds = 0 - 12 * shares; return shares * 10 + bonds * 0.95; }, S`Multiply the payoff by $\psi_d$, or build the claim from shares and bonds.`, S`$30\psi_d = 30(0.4667) \approx 14$. The replicating portfolio is short $10$ shares and holds $120$ bonds: $-100 + 114 = 14$.`)
       ],
       multiPart: [
         {

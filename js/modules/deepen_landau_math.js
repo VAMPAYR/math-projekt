@@ -488,7 +488,7 @@
           S`Integrate the source against the Green function, or solve directly.`, S`$u = x(1-x)/2$, so $u(0.25) = 0.09375$.`),
         F('medium', S`Solve $u_t = u_{xx}$ on $(0,\pi)$ with zero ends and $u(x,0) = \sin x + \sin 3x$. Enter $u(\pi/2, 0.5)$ to 3 decimals.`, 0.595, 0.0006,
           () => { const n = 60, dx = Math.PI / n, steps = 800, dt = 0.5 / steps; let u = Array.from({ length: n + 1 }, (_, i) => Math.sin(i * dx) + Math.sin(3 * i * dx)); for (let s = 0; s < steps; s++) { const v = u.slice(); for (let i = 1; i < n; i++) v[i] = u[i] + dt / (dx * dx) * (u[i + 1] - 2 * u[i] + u[i - 1]); u = v; } return u[n / 2]; },
-          S`Each sine decays at its own rate, $n^2$.`, S`$e^{-0.5}\cdot 1 + e^{-4.5}\cdot(-1) \approx 0.6065 - 0.0111 = 0.595$.`),
+          S`Each sine decays at its own rate, $n^2$.`, S`$e^{-0.5}\cdot 1 + e^{-4.5}\cdot(-1) \approx 0.6065 - 0.0111 \approx 0.595$.`),
         F('hard', S`On the whole line with $\kappa = 1$, a unit heat pulse starts at $x = 0$. Enter the temperature at $x = 0$ when $t = 0.25$, to 3 decimals.`, 0.564, 0.0006,
           () => simpson(k => Math.exp(-0.25 * k * k), -20, 20, 2000) / (2 * Math.PI),
           S`Use the heat kernel $e^{-x^2/4t}/\sqrt{4\pi t}$.`, S`At the origin it equals $1/\sqrt{4\pi\cdot 0.25} = 1/\sqrt\pi \approx 0.564$.`),

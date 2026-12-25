@@ -227,7 +227,7 @@
           [null, 'This inverts the ratio: it is volume over surface that doubles.', 'Area and volume scale by different powers, so their ratio cannot stay fixed.', 'This applies the area factor to the ratio and forgets that volume grows too.']),
         M('medium', S`Support for a proposal rises from $20$ percent to $30$ percent of voters. Which description is correct?`,
           ['A rise of 10 percent and of 50 percentage points', 'A rise of 10 percentage points, which is a 50 percent relative increase', 'A rise of 10 percentage points, which is a 10 percent relative increase', 'A rise of 50 percentage points'], 1, 'One measure subtracts the rates. The other compares that difference with the starting rate.',
-          S`The difference is $30 - 20 = 10$ points, and $10/20 = 50$ percent of the starting level.`,
+          S`The difference is $30 - 20 = 10$ points, and $10/20 = 0.5$, which is $50$ percent of the starting level.`,
           ['This exchanges the two measures.', null, 'This reuses the point difference as a relative change and ignores the base of 20.', 'The rates differ by 10 points. The figure 50 is the relative change.']),
         M('hard', S`Mix $1$ liter of a $10$ percent solution with $3$ liters of a $50$ percent solution, with volumes adding. What is the concentration of the mixture?`,
           [S`$30$ percent`, S`$20$ percent`, S`$60$ percent`, S`$40$ percent`], 3, 'Track the amount of dissolved component, then divide by the total volume.',

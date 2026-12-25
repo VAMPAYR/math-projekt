@@ -347,7 +347,7 @@
             10: 'That is the share of the calm fund.'
           }
         },
-        reveal: S`$\frac{225}{25 + 225} = 90$%. A list of amounts can look balanced while one position decides nearly everything.`
+        reveal: S`$\frac{225}{25 + 225} = 0.9$, or $90$%. A list of amounts can look balanced while one position decides nearly everything.`
       },
       {
         type: 'recap', id: 'keep',

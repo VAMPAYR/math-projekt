@@ -331,7 +331,7 @@ register('power-effect-size', {
           50: S`The formula has a factor $2$ in front of the square.`
         }
       },
-      reveal: S`$2 \times \left(\frac{2.802}{0.4}\right)^2 = 98.1$, so plan $99$ per group, plus spares for dropouts.`
+      reveal: S`$2 \times \left(\frac{2.802}{0.4}\right)^2 \approx 98.1$, so plan $99$ per group, plus spares for dropouts.`
     },
     {
       type: 'discover', id: 'coin',
@@ -358,7 +358,7 @@ register('power-effect-size', {
           0.3: 'That is the true effect. The threshold depends on the study size.'
         }
       },
-      reveal: S`$1.96 \times 0.316 = 0.62$, more than twice the true $0.3$. So every significant positive estimate from this study overstates the effect. Weak studies that reach significance tend to exaggerate.`
+      reveal: S`$1.96 \times 0.316 \approx 0.62$, more than twice the true $0.3$. So every significant positive estimate from this study overstates the effect. Weak studies that reach significance tend to exaggerate.`
     },
     {
       type: 'counterexample', id: 'important',

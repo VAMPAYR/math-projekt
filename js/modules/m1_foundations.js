@@ -289,7 +289,7 @@ topics: [
   freeResponse: [
     { difficulty: 'easy', question: 'What is the additive inverse of $-7$?', accept: [7, '7'], placeholder: 'Enter a number', hint: '<p>The additive inverse of $a$ is $-a$, the number that gives 0 when added to $a$.</p>', explanation: '$-7 + 7 = 0$, so the additive inverse of $-7$ is $7$.', solution: '$-(-7) = 7$. Verify: $-7 + 7 = 0$. ' },
     { difficulty: 'easy', question: 'What is the multiplicative identity?', accept: [1, '1'], placeholder: 'Enter a number', explanation: '$a \\cdot 1 = a$ for all $a$.' },
-    { difficulty: 'medium', question: 'Simplify using the distributive property: $5(x + 3) - 2x$', accept: ['3x+15', '3x + 15'], placeholder: 'e.g. 3x+15', inputHelp: 'Write as ax+b', hint: '<p>Distribute: $5 \\cdot x + 5 \\cdot 3 = 5x + 15$. Then subtract $2x$.</p>', explanation: '$5x + 15 - 2x = 3x + 15$.', solution: '$5(x+3) - 2x = 5x + 15 - 2x = 3x + 15$' },
+    { difficulty: 'medium', question: 'Simplify using the distributive property: $5(x + 3) - 2x$', accept: ['3x+15', '3x + 15'], placeholder: 'e.g. 4x+7', inputHelp: 'Write as ax+b', hint: '<p>Distribute: $5 \\cdot x + 5 \\cdot 3 = 5x + 15$. Then subtract $2x$.</p>', explanation: '$5x + 15 - 2x = 3x + 15$.', solution: '$5(x+3) - 2x = 5x + 15 - 2x = 3x + 15$' },
     { difficulty: 'medium', question: 'Is $\\sqrt{9}$ rational or irrational? Type "rational" or "irrational".', accept: ['rational'], placeholder: 'rational or irrational', explanation: '$\\sqrt{9} = 3$, which is an integer and therefore rational.' },
     { difficulty: 'hard', question: 'The multiplicative inverse of $\\frac{3}{5}$ is $\\frac{a}{b}$. What is $a + b$?', accept: [8], placeholder: 'Enter a number', hint: '<p>The multiplicative inverse of $\\frac{p}{q}$ is $\\frac{q}{p}$.</p>', explanation: 'Inverse of $\\frac{3}{5}$ is $\\frac{5}{3}$. So $a + b = 5 + 3 = 8$.', solution: '$\\frac{3}{5} \\cdot \\frac{5}{3} = 1$. Answer: $5 + 3 = 8$.' },
     { difficulty: 'hard', question: 'If $a \\cdot b = 0$, and $a \\neq 0$, what is $b$?', accept: [0, '0'], placeholder: 'Enter a number', explanation: 'By the zero product property, if $ab = 0$ and $a \\neq 0$, then $b = 0$.' },
@@ -341,10 +341,10 @@ topics: [
   ],
   multiPart: [
     { difficulty: 'hard', question: 'Prove that the sum of two rational numbers is rational.', parts: [
-      { question: 'Let $r_1 = \\frac{a}{b}$ and $r_2 = \\frac{c}{d}$ where $a,b,c,d \\in \\mathbb{Z}$ and $b,d \\neq 0$. What is $r_1 + r_2$ as a single fraction?', accept: ['(ad+bc)/bd', 'ad+bc/bd', '(ad+bc)/(bd)'], placeholder: '(ad+bc)/bd', explanation: '$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}$.' },
+      { question: 'Let $r_1 = \\frac{a}{b}$ and $r_2 = \\frac{c}{d}$ where $a,b,c,d \\in \\mathbb{Z}$ and $b,d \\neq 0$. What is $r_1 + r_2$ as a single fraction?', accept: ['(ad+bc)/bd', 'ad+bc/bd', '(ad+bc)/(bd)'], placeholder: 'e.g. (x+3y)/2z', explanation: '$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}$.' },
       { question: 'Is the numerator $ad + bc$ an integer? (yes/no)', accept: ['yes'], placeholder: 'yes or no', explanation: 'Products and sums of integers are integers.' },
       { question: 'Is the denominator $bd$ a nonzero integer? (yes/no)', accept: ['yes'], placeholder: 'yes or no', explanation: '$b \\neq 0$ and $d \\neq 0$ implies $bd \\neq 0$.' },
-      { question: 'Therefore $r_1 + r_2$ is in which number set? (Type the symbol letter)', accept: ['Q', 'ℚ'], placeholder: 'Q', explanation: 'The sum is a ratio of integers with nonzero denominator, so it is in $\\mathbb{Q}$.' }
+      { question: 'Therefore $r_1 + r_2$ is in which number set? (Type the symbol letter)', accept: ['Q', 'ℚ'], placeholder: 'One letter', explanation: 'The sum is a ratio of integers with nonzero denominator, so it is in $\\mathbb{Q}$.' }
     ], completionMessage: 'The steps form a complete closure proof for rational addition.' }
   ],
   stuckGuide: { html: `<div class="callout callout-tip"><h4>Number Systems Strategy</h4>
@@ -595,7 +595,7 @@ topics: [
   ],
   freeResponse: [
     { difficulty: 'easy', question: 'If $P$ is TRUE, what is $\\neg P$?', accept: ['false', 'f', 'FALSE'], placeholder: 'true or false', explanation: 'Negation flips the truth value.' },
-    { difficulty: 'medium', question: 'Rewrite $P \\to Q$ using only $\\neg$ and $\\vee$:', accept: ['~p v q', '~pvq', 'not p or q', '¬p∨q', '\\neg P \\vee Q', 'negpvq'], placeholder: 'e.g. ~p v q', hint: '<p>$P \\to Q \\equiv \\neg P \\vee Q$.</p>', explanation: '$P \\to Q \\equiv \\neg P \\vee Q$: a conditional is a disjunction in disguise.' },
+    { difficulty: 'medium', question: 'Rewrite $P \\to Q$ using only $\\neg$ and $\\vee$:', accept: ['~p v q', '~pvq', 'not p or q', '¬p∨q', '\\neg P \\vee Q', 'negpvq'], placeholder: 'e.g. ~r v s', hint: '<p>$P \\to Q \\equiv \\neg P \\vee Q$.</p>', explanation: '$P \\to Q \\equiv \\neg P \\vee Q$: a conditional is a disjunction in disguise.' },
     { difficulty: 'hard', question: 'How many rows does a truth table with 4 variables have?', accept: [16], placeholder: 'Enter a number', explanation: '$2^4 = 16$. Each variable has 2 possible values.' },
     { difficulty: 'easy', question: 'If $p$ is true and $q$ is false, then $p \\land q$ is:', accept: ['false', 'F'], placeholder: 'true/false', explanation: 'AND requires both to be true. One false makes the conjunction false.' },
     { difficulty: 'medium', question: 'The contrapositive of "if $p$ then $q$" is:', accept: ['if not q then not p', 'if ~q then ~p'], placeholder: 'Statement', explanation: 'Contrapositive: $\\neg q \\to \\neg p$. Logically equivalent to $p \\to q$.' },
@@ -781,8 +781,8 @@ topics: [
     { difficulty: 'hard', question: 'A claim says $P(n)$ holds for every integer. You verify it for $n=1$ and $n=2$. What follows?', options: ['The claim is proved for every integer.', 'The two checked cases hold; the remaining cases are not established.', 'The claim is disproved.', 'Mathematical induction follows automatically.'], correctIndex: 1, hint: '<p>Does the stated domain contain integers beyond the two checked?</p>', correctExplanation: 'The verification establishes those two cases. It does not establish the claim for all integers.', wrongExplanations: { 0: 'Two cases do not exhaust the integers.', 2: 'A counterexample would have to make the claim false.', 3: 'Induction requires a base case and a justified inductive step.' } }
   ],
   freeResponse: [
-    { difficulty: 'medium', question: 'Prove: If $n$ is even, then $n + 2$ is even. What is $n + 2$ in terms of $k$ (where $n = 2k$)?', accept: ['2k+2', '2(k+1)', '2k + 2'], placeholder: 'e.g. 2k+2', explanation: '$n = 2k \\Rightarrow n + 2 = 2k + 2 = 2(k + 1)$, which is even.' },
-    { difficulty: 'hard', question: 'To prove $\\sqrt{3}$ is irrational by contradiction, you assume $\\sqrt{3} = p/q$ in lowest terms. What equation do you get after squaring?', accept: ['3q^2=p^2', 'p^2=3q^2', '3q2=p2'], placeholder: 'e.g. 3q^2=p^2', explanation: '$\\sqrt{3} = p/q \\Rightarrow 3 = p^2/q^2 \\Rightarrow p^2 = 3q^2$.' }
+    { difficulty: 'medium', question: 'Prove: If $n$ is even, then $n + 2$ is even. What is $n + 2$ in terms of $k$ (where $n = 2k$)?', accept: ['2k+2', '2(k+1)', '2k + 2'], placeholder: 'e.g. 5k+1', explanation: '$n = 2k \\Rightarrow n + 2 = 2k + 2 = 2(k + 1)$, which is even.' },
+    { difficulty: 'hard', question: 'To prove $\\sqrt{3}$ is irrational by contradiction, you assume $\\sqrt{3} = p/q$ in lowest terms. What equation do you get after squaring?', accept: ['3q^2=p^2', 'p^2=3q^2', '3q2=p2'], placeholder: 'e.g. 5a^2=b^2', explanation: '$\\sqrt{3} = p/q \\Rightarrow 3 = p^2/q^2 \\Rightarrow p^2 = 3q^2$.' }
   ],
   stepBuilder: [
     { difficulty: 'medium', question: 'Construct a direct proof: "The product of two odd integers is odd."', steps: [

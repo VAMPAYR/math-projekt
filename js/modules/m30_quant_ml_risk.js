@@ -122,7 +122,7 @@
             },
             {
               title: 'Evaluate log-growth at f = 0.20 and predict f = 0.40',
-              content: S`At $f = 0.20$, $g(0.20) = 0.6\ln(1.2) + 0.4\ln(0.8) \approx 0.10939 - 0.08926 = +0.02014$ per trial.`,
+              content: S`At $f = 0.20$, $g(0.20) = 0.6\ln(1.2) + 0.4\ln(0.8) \approx 0.10939 - 0.08926 \approx +0.0201$ per trial.`,
               predict: S`Without computing yet, will exact $g(0.40)$ at $f = 2f^*$ be strongly positive, near zero (slightly negative), or equal to $2g(0.20)$?`
             },
             {
@@ -1043,10 +1043,10 @@
           question: S`A researcher evaluates $M = 10$ independent strategies with zero true edge, each at single-test false-positive rate $\alpha = 0.10$. Compute the probability of observing at least one false positive (round to 3 decimal places).`,
           accept: [0.651],
           tolerance: 0.002,
-          placeholder: 'e.g. 0.651',
+          placeholder: 'e.g. 0.274',
           hint: S`<p>Compute $1 - (1 - 0.10)^{10} = 1 - 0.9^{10}$.</p>`,
           explanation: S`$0.9^{10} \approx 0.3487$, so the probability of at least one false positive is $1 - 0.3487 \approx 0.651$.`,
-          solution: S`$1 - 0.9^{10} = 1 - 0.348678 = 0.651322 \approx 0.651$.`
+          solution: S`$1 - 0.9^{10} \approx 1 - 0.348678 = 0.651322 \approx 0.651$.`
         },
         {
           difficulty: 'easy',
@@ -1328,7 +1328,7 @@
           question: S`Two independent positions each lose $100$ with probability $0.04$ and $0$ with probability $0.96$. Compute $\mathrm{CVaR}_{0.95}(L_A + L_B)$ for the combined portfolio (round to 1 decimal place).`,
           accept: [103.2],
           tolerance: 0.05,
-          placeholder: 'e.g. 103.2',
+          placeholder: 'e.g. 57.4',
           hint: S`<p>The worst $5\%$ tail contains $0.0016$ mass at loss $200$ and $0.0484$ mass at loss $100$. Divide the weighted sum by $0.05$.</p>`,
           explanation: S`$\frac{0.0016(200) + 0.0484(100)}{0.05} = \frac{0.32 + 4.84}{0.05} = \frac{5.16}{0.05} = 103.2$.`,
           solution: S`$\mathrm{CVaR}_{0.95}(L_{A+B}) = \frac{0.32 + 4.84}{0.05} = 103.2$.`

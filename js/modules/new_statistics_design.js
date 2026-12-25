@@ -241,12 +241,12 @@
       { title: 'Plan a study', problem: S`A test score has $\sigma = 10$. A gain of $4$ points would justify a new program. How many students per group give power $0.8$ at $\alpha = 0.05$, two-sided?`, steps: [
         { title: 'Effect size', content: S`$d = \frac{4}{10} = 0.4$.`, why: 'The smallest gain that matters sets d.' },
         { title: 'Add the two normal points', content: S`$1.960 + 0.842 = 2.802$.`, why: S`The first point is for the level, the second for power $0.8$.` },
-        { title: 'Compute', content: S`$2 \times (2.802 / 0.4)^2 = 98.1$, so take $99$ per group.`, why: 'Round up to keep at least the planned power.' },
-        { title: 'Check', content: S`The mean of $Z$ is $0.4\sqrt{99/2} = 2.814$, and $\Phi(2.814 - 1.960) = \Phi(0.854) \approx 0.80$.`, why: 'Returning to the power formula confirms the count.' }
+        { title: 'Compute', content: S`$2 \times (2.802 / 0.4)^2 \approx 98.1$, so take $99$ per group.`, why: 'Round up to keep at least the planned power.' },
+        { title: 'Check', content: S`The mean of $Z$ is $0.4\sqrt{99/2} \approx 2.814$, and $\Phi(2.814 - 1.960) = \Phi(0.854) \approx 0.80$.`, why: 'Returning to the power formula confirms the count.' }
       ] },
       { title: 'How much a weak study overstates', problem: S`The true effect is $d = 0.3$, with $20$ values per group and $\alpha = 0.05$. What estimate is needed for a significant result?`, steps: [
-        { title: 'Standard error of the estimate', content: S`With known $\sigma$, the estimate of $d$ has standard error $\sqrt{2/20} = 0.316$.`, why: 'It is the standard error of the difference divided by sigma.' },
-        { title: 'Threshold', content: S`Significance needs $|\hat d| > 1.96 \times 0.316 = 0.620$.`, why: 'The statistic must pass the critical value.' },
+        { title: 'Standard error of the estimate', content: S`With known $\sigma$, the estimate of $d$ has standard error $\sqrt{2/20} \approx 0.316$.`, why: 'It is the standard error of the difference divided by sigma.' },
+        { title: 'Threshold', content: S`Significance needs $|\hat d| > 1.96 \times 0.316 \approx 0.620$.`, why: 'The statistic must pass the critical value.' },
         { title: 'Compare', content: S`$0.620$ is more than twice the true $0.3$.`, why: 'Every positive significant estimate lies above the threshold.' }
       ] }
     ],

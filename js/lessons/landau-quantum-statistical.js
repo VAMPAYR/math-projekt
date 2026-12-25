@@ -471,7 +471,7 @@
             { text: S`$400$ million times a second`, feedback: S`That is $\Delta E/\hbar$, in radians per second. One turn has $2\pi$ radians.` }
           ]
         },
-        reveal: S`$2.64\times10^{-7}/4.14\times10^{-15} \approx 6.4\times10^7$ per second. An MRI scanner with this field listens near $64$ MHz.`
+        reveal: S`$\frac{2.64\times10^{-7}}{4.14\times10^{-15}} \approx 6.4\times10^7$ per second. An MRI scanner with this field listens near $64$ MHz.`
       },
       {
         type: 'recap', id: 'keep',
@@ -717,7 +717,7 @@
         body: S`Gate $1$ points up and passes half of the atoms. Drag the arrow of gate $3$. The chance to pass all counts every atom, also those that gate $1$ stops.`,
         figure: { widget: 'quantum.spin-gates', params: { a1: 0, a2: 90, a3: 180, middle: false }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { state: 'passed', near: 0.375, tolerance: 0.004 }, prompt: S`Let gate $3$ pass three quarters of the atoms that leave gate $1$.`, solution: { a3: 60 } },
-        reveal: S`At $60^\circ$ the chance is $\cos^2 30^\circ = \tfrac34$. Of all atoms, $\tfrac12\cdot\tfrac34 = 37.5$ percent get through.`
+        reveal: S`At $60^\circ$ the chance is $\cos^2 30^\circ = \tfrac34$. Of all atoms, $\tfrac12\cdot\tfrac34 = \tfrac38$ get through, which is $37.5$ percent.`
       },
       {
         type: 'limits', id: 'half-angle',

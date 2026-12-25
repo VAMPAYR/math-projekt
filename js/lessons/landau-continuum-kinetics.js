@@ -326,7 +326,7 @@
             98000: S`That is the value in pascals. Convert it to kilopascals.`
           }
         },
-        reveal: S`With $v = 0$ the equation leaves $\Delta p = \rho g\,\Delta h = 1000 \times 9.8 \times 10 = 98$ kPa, about one atmosphere. That is the hydrostatic law.`
+        reveal: S`With $v = 0$ the equation leaves $\Delta p = \rho g\,\Delta h = 1000 \times 9.8 \times 10 = 98{,}000$ Pa. That is $98$ kPa, about one atmosphere. That is the hydrostatic law.`
       },
       {
         type: 'check', id: 'pitot',
@@ -470,7 +470,7 @@
             3.6: S`That is $E(1-\nu)$. Divide by $(1+\nu)(1-2\nu) = 0.28$.`
           }
         },
-        reveal: S`$6 \times 0.6 / (1.4 \times 0.2) = 12.9$ MPa, more than twice $E$.`,
+        reveal: S`$6 \times 0.6 / (1.4 \times 0.2) \approx 12.9$ MPa, more than twice $E$.`,
         drops: S`$\sigma = E\epsilon$ needs free sides, so that the only stress is along the axis. As $\nu$ nears $0.5$ the confined plug hardly compresses at all.`
       },
       {
@@ -1185,7 +1185,7 @@
         body: S`A tube's radius shrinks by $20\%$. Pressure drop, length, and viscosity stay fixed, and the flow stays laminar.`,
         question: 'What percent of the old flow remains?',
         answer: { kind: 'estimate', min: 0, max: 100, step: 1, value: 41, tolerance: 3, unit: '%', verify: () => 100 * 0.8 ** 4 },
-        reveal: S`$0.8^4 = 0.41$. A fifth off the radius removes more than half of the flow.`
+        reveal: S`$0.8^4 \\approx 0.41$. A fifth off the radius removes more than half of the flow.`
       },
       {
         type: 'define', id: 'poiseuille',

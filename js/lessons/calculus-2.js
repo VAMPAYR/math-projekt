@@ -760,7 +760,7 @@
           }
         },
         hint: S`$P_4(x) = 1 - \tfrac{x^2}{2} + \tfrac{x^4}{24}$.`,
-        reveal: S`$1 - 0.125 + 0.002604 = 0.8776$. The true value is $0.87758$.`
+        reveal: S`$1 - 0.125 + 0.002604 \\approx 0.8776$. The true value is $0.87758$.`
       },
       {
         type: 'predict', id: 'new-center',
@@ -819,7 +819,7 @@
         question: S`By what percent does $\theta$ overshoot $\sin\theta$?`,
         answer: { kind: 'estimate', min: 0, max: 10, step: 0.1, value: 4.3, tolerance: 0.8, unit: '%', verify: () => 100 * (0.5 - Math.sin(0.5)) / Math.sin(0.5) },
         hint: S`The next term is $-\theta^3/6$. Compare it with $\sin\theta$.`,
-        reveal: S`The first omitted term is $\tfrac{0.125}{6} = 0.0208$. Divided by $\sin 0.5 = 0.479$, that is about $4.3\%$.`
+        reveal: S`The first omitted term is $\tfrac{0.125}{6} \approx 0.0208$. Divided by $\sin 0.5 \approx 0.479$, that is about $4.3\%$.`
       },
       {
         type: 'counterexample', id: 'flat',

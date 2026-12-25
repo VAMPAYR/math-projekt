@@ -207,7 +207,7 @@ const topics = [
       steps: [
         { title: 'Estimate', content: '$\\hat{p}=220/400=0.55$.', why: 'The sample proportion estimates the population proportion.' },
         { title: 'Standard error', content: '$SE=\\sqrt{\\frac{0.55(0.45)}{400}}\\approx0.0249$.', why: 'Proportions use $\\sqrt{\\hat{p}(1-\\hat{p})/n}$.' },
-        { title: 'Margin of error', content: 'For about 95%, use $1.96SE\\approx1.96(0.0249)=0.049$.', why: '1.96 is the standard normal cutoff for a central 95% interval.' },
+        { title: 'Margin of error', content: 'For about 95%, use $1.96SE\\approx1.96(0.0249)\\approx0.049$.', why: '1.96 is the standard normal cutoff for a central 95% interval.' },
         { title: 'Interval', content: '$0.55\\pm0.049$, or about $(0.501,0.599)$.', why: 'The interval reports plausible population proportions.' }
       ]
     },

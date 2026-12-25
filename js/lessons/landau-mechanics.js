@@ -74,7 +74,7 @@
           }
         },
         hint: 'The block rests, so friction cancels the downhill part of the weight.',
-        reveal: S`$f = mg\sin 20^\circ = 39.24 \times 0.342 = 13.4$ N. The limit is $\mu_s mg\cos 20^\circ = 18.4$ N, so the block does rest.`
+        reveal: S`$f = mg\sin 20^\circ = 39.24 \times 0.342 \approx 13.4$ N. The limit is $\mu_s mg\cos 20^\circ = 18.4$ N, so the block does rest.`
       },
       {
         type: 'discover', id: 'assist',
@@ -1179,7 +1179,7 @@
         figure: { widget: 'mech.coupled-modes', params: { a: 20, b: 0, k: 0.5, ahead: false }, controls: [], readout: false, locked: true },
         then: { set: { t: 20.2 }, animate: 'glide' },
         answer: { kind: 'estimate', min: 0, max: 40, step: 1, value: 20, tolerance: 2, unit: 's', verify: () => Math.PI / (Math.sqrt(9.81 + 2 * 0.5) - Math.sqrt(9.81)) },
-        reveal: S`$\omega_- = \sqrt{9.81 + 1} = 3.288$ and $\omega_+ = 3.132$ rad/s, so $t \approx 20$ s. With $k = 2$ N/m it took $5.4$ s. A weaker spring brings the frequencies closer, and the wait grows.`
+        reveal: S`$\omega_- = \sqrt{9.81 + 1} \approx 3.288$ and $\omega_+ = 3.132$ rad/s, so $t \approx 20$ s. With $k = 2$ N/m it took $5.4$ s. A weaker spring brings the frequencies closer, and the wait grows.`
       },
       {
         type: 'limits', id: 'no-spring',

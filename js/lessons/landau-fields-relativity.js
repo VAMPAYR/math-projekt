@@ -189,7 +189,7 @@
             { text: 'Toward the positive charge', feedback: 'A positive test charge is pushed away from positive charge and pulled toward negative charge.' }
           ]
         },
-        reveal: S`Each charge gives $8.99 \times 2 / 1^2 = 18$ V/m, both to the right. The field is $36$ V/m while the potential is exactly zero.`
+        reveal: S`Each charge gives $8.99 \times 2 / 1^2 \approx 18$ V/m, both to the right. The field is $36$ V/m while the potential is exactly zero.`
       },
       {
         type: 'idea', id: 'superpose',
@@ -218,7 +218,7 @@
           }
         },
         hint: S`Each term is $kq/r$ with its sign.`,
-        reveal: S`$V = 8.99\,(3/2 - 1/1) = 4.5$ V. No angles are needed, because potential is a number at each place.`
+        reveal: S`$V = 8.99\,(3/2 - 1/1) \approx 4.5$ V. No angles are needed, because potential is a number at each place.`
       },
       {
         type: 'predict', id: 'dent',
@@ -738,7 +738,7 @@
             '0': S`The components are stretched unequally, which tilts the arrow.`
           }
         },
-        reveal: S`$\mathbf D$ points at $\arctan(1/2) = 26.6^\circ$, which is $18.4^\circ$ from $\mathbf E$.`,
+        reveal: S`$\mathbf D$ points at $\arctan(1/2) \approx 26.6^\circ$, which is $18.4^\circ$ from $\mathbf E$.`,
         drops: 'The claim needs isotropy. Linearity alone gives a tensor relation.'
       },
       {

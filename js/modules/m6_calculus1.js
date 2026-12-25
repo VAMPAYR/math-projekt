@@ -257,12 +257,12 @@ ${secantFigure}
     }
     ],
   freeResponse: [
-    { difficulty: 'easy', question: '$\\frac{d}{dx}[x^5] =$?', accept: ['5x^4', '5x4'], placeholder: 'e.g. 5x^4', explanation: 'Power rule: $5x^4$.' },
+    { difficulty: 'easy', question: '$\\frac{d}{dx}[x^5] =$?', accept: ['5x^4', '5x4'], placeholder: 'e.g. 2x^7', explanation: 'Power rule: $5x^4$.' },
     { difficulty: 'easy', question: '$\\frac{d}{dx}[7] =$?', accept: [0, '0'], placeholder: 'Enter a number', explanation: 'Derivative of a constant is 0.' },
-    { difficulty: 'medium', question: '$\\frac{d}{dx}[3x^2 + 2x - 7] =$?', accept: ['6x+2', '6x + 2'], placeholder: 'e.g. 6x+2', explanation: '$6x + 2$.' },
+    { difficulty: 'medium', question: '$\\frac{d}{dx}[3x^2 + 2x - 7] =$?', accept: ['6x+2', '6x + 2'], placeholder: 'e.g. 4x-3', explanation: '$6x + 2$.' },
     { difficulty: 'medium', question: 'The tangent line to $y = x^2$ at $x = 3$ has slope:', accept: [6, '6'], placeholder: 'Slope', explanation: '$y\' = 2x$. At $x = 3$: slope $= 6$.' },
-    { difficulty: 'hard', question: '$\\frac{d}{dx}[e^{3x}] =$?', accept: ['3e^(3x)', '3e^{3x}', '3e^3x'], placeholder: 'e.g. 3e^(3x)', explanation: 'Chain rule: $e^{3x} \\cdot 3 = 3e^{3x}$.' },
-    { difficulty: 'hard', question: '$\\frac{d}{dx}[\\ln(x^2+1)] =$?', accept: ['2x/(x^2+1)', '2x/(x^2 + 1)'], placeholder: 'e.g. 2x/(x^2+1)', explanation: 'Chain rule: $\\frac{1}{x^2+1} \\cdot 2x$.' },
+    { difficulty: 'hard', question: '$\\frac{d}{dx}[e^{3x}] =$?', accept: ['3e^(3x)', '3e^{3x}', '3e^3x'], placeholder: 'e.g. 7e^(2x)', explanation: 'Chain rule: $e^{3x} \\cdot 3 = 3e^{3x}$.' },
+    { difficulty: 'hard', question: '$\\frac{d}{dx}[\\ln(x^2+1)] =$?', accept: ['2x/(x^2+1)', '2x/(x^2 + 1)'], placeholder: 'e.g. 3/(x^4+2)', explanation: 'Chain rule: $\\frac{1}{x^2+1} \\cdot 2x$.' },
     { difficulty: 'easy', question: 'If $f(x) = 4x^3$, find $f\'(2)$.', accept: [48], placeholder: 'Number', explanation: '$f\'(x) = 12x^2$, so $f\'(2) = 48$.' },
     { difficulty: 'medium', question: 'If $f(x) = (2x + 1)^3$, find $f\'(1)$.', accept: [54], placeholder: 'Number', explanation: 'Chain rule: $3(2x + 1)^2 \\cdot 2 = 6 \\cdot 9 = 54$.' },
     { difficulty: 'medium', question: 'If $f(x) = x^2 e^x$, find $f\'(1)$ to 2 decimals.', accept: [8.15], tolerance: 0.006, placeholder: 'Number', explanation: 'Product rule: $(2x + x^2)e^x$, which is $3e \\approx 8.15$ at $x = 1$.' },
@@ -586,12 +586,12 @@ ${secantFigure}
     { difficulty: 'hard', question: 'If $F\'(x) = f(x)$ and $\\int_1^3 f(x)\\,dx = 10$, what is $F(3) - F(1)$?', options: ['$10$', '$-10$', '$f(3) - f(1)$', 'Cannot determine'], correctIndex: 0, hint: '<p>This is the FTC directly.</p>', correctExplanation: 'FTC: $\\int_1^3 f(x)\\,dx = F(3) - F(1) = 10$.', wrongExplanations: { 1: 'The FTC says the integral EQUALS $F(b) - F(a)$, with the same sign.', 2: '$f(3) - f(1)$ would involve the integrand values, not the antiderivative.', 3: 'The FTC gives the exact answer: $F(3) - F(1) = 10$.' } }
   ],
   freeResponse: [
-    { difficulty: 'easy', question: '$\\int x^3\\,dx =$? (include +C)', accept: ['x^4/4+C', 'x^4/4 + C'], placeholder: 'e.g. x^4/4+C', explanation: '$\\frac{x^4}{4} + C$.' },
-    { difficulty: 'easy', question: '$\\int 5\\,dx =$?', accept: ['5x+C', '5x + C'], placeholder: 'e.g. 5x+C', explanation: '$5x + C$.' },
+    { difficulty: 'easy', question: '$\\int x^3\\,dx =$? (include +C)', accept: ['x^4/4+C', 'x^4/4 + C'], placeholder: 'e.g. x^7/7+C', explanation: '$\\frac{x^4}{4} + C$.' },
+    { difficulty: 'easy', question: '$\\int 5\\,dx =$?', accept: ['5x+C', '5x + C'], placeholder: 'e.g. x^2+C', explanation: '$5x + C$.' },
     { difficulty: 'medium', question: '$\\int_0^2 x^2\\,dx =$?', accept: ['8/3'], placeholder: 'Fraction', explanation: '$[x^3/3]_0^2 = 8/3$.' },
-    { difficulty: 'medium', question: '$\\int e^x\\,dx =$?', accept: ['e^x+C', 'e^x + C'], placeholder: 'e.g. e^x+C', explanation: '$e^x + C$.' },
+    { difficulty: 'medium', question: '$\\int e^x\\,dx =$?', accept: ['e^x+C', 'e^x + C'], placeholder: 'e.g. ln(x)+C', explanation: '$e^x + C$.' },
     { difficulty: 'hard', question: '$\\int_0^{\\pi/6} \\cos x\\,dx =$?', accept: ['1/2', 0.5], placeholder: 'Number', explanation: '$[\\sin x]_0^{\\pi/6} = \\frac{1}{2}$.' },
-    { difficulty: 'hard', question: '$\\int (3x^2 + 2x)\\,dx =$?', accept: ['x^3+x^2+C', 'x^3 + x^2 + C'], placeholder: 'e.g. x^3+x^2+C', explanation: '$x^3 + x^2 + C$.' },
+    { difficulty: 'hard', question: '$\\int (3x^2 + 2x)\\,dx =$?', accept: ['x^3+x^2+C', 'x^3 + x^2 + C'], placeholder: 'e.g. x^5-4x+C', explanation: '$x^3 + x^2 + C$.' },
     { difficulty: 'easy', question: 'Area under $f(x) = 4$ from $x = 0$ to $x = 5$ is:', accept: [20, '20'], placeholder: 'Number', explanation: 'Rectangle: $4 \\times 5 = 20$.' },
     { difficulty: 'medium', question: '$\\int_0^3 (6 - 2x)\\,dx =$?', accept: [9, '9'], placeholder: 'Number', explanation: '$[6x - x^2]_0^3 = 18 - 9 = 9$.' }
   ],
@@ -612,8 +612,8 @@ ${secantFigure}
   multiPart: [
     { difficulty: 'hard', question: 'A car has velocity $v(t) = 3t^2$ m/s.', parts: [
       { question: 'Displacement from $t=0$ to $t=3$:', accept: [27, '27'], placeholder: 'meters', explanation: '$\\int_0^3 3t^2\\,dt = [t^3]_0^3 = 27$.' },
-      { question: 'Acceleration $a(t) = v\'(t) =$:', accept: ['6t'], placeholder: 'e.g. 6t', explanation: '$v\'(t) = 6t$.' },
-      { question: 'Position $s(t)$ if $s(0)=5$:', accept: ['t^3+5', 't^3 + 5'], placeholder: 'e.g. t^3+5', explanation: '$s(t) = t^3 + C$. $s(0)=5 \\Rightarrow C=5$.' }
+      { question: 'Acceleration $a(t) = v\'(t) =$:', accept: ['6t'], placeholder: 'e.g. 4t+1', explanation: '$v\'(t) = 6t$.' },
+      { question: 'Position $s(t)$ if $s(0)=5$:', accept: ['t^3+5', 't^3 + 5'], placeholder: 'e.g. 2t^4+1', explanation: '$s(t) = t^3 + C$. $s(0)=5 \\Rightarrow C=5$.' }
     ], completionMessage: 'FTC connects derivatives (rates) and integrals (accumulation): $s\' = v$, $v\' = a$.' }
   ],
   matching: [
