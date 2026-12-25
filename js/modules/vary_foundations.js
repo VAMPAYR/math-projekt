@@ -24,6 +24,32 @@
   const shuffle = r => { const f = [1, 2, 3, 4, 5]; for (let i = 4; i > 0; i--) { const j = r.int(0, i); [f[i], f[j]] = [f[j], f[i]]; } return f; };
   const table = f => ({ a: f[0], b: f[1], c: f[2], d: f[3], e: f[4] });
 
+  /* Some different whole numbers in a random order. */
+  const some = (r, n, low, high) => { const out = []; while (out.length < n) { const k = r.int(low, high); if (!out.includes(k)) out.push(k); } return out; };
+  const inOrder = items => [...items].sort((a, b) => a - b).join(', ');
+  const both = (s, t) => s.split(', ').filter(x => t.split(', ').includes(x));
+
+  /* Truth tables for p and q. The rows run TT, TF, FT, FF, and a column such as TFTT lists the values from top to bottom. */
+  const ROWS = [[true, true], [true, false], [false, true], [false, false]];
+  const column = f => ROWS.map(([p, q]) => (f(p, q) ? 'T' : 'F')).join('');
+  const opposite = c => c.split('').map(x => (x === 'T' ? 'F' : 'T')).join('');
+  const typedColumn = c => [c, c.split('').join(',')];
+  const STATEMENTS = [
+    [S`p \land \neg q`, (p, q) => p && !q, 'It is true only when $p$ is true and $q$ is false.'],
+    [S`\neg p \land q`, (p, q) => !p && q, 'It is true only when $p$ is false and $q$ is true.'],
+    [S`\neg p \lor q`, (p, q) => !p || q, 'It is false only when $p$ is true and $q$ is false.'],
+    [S`p \lor \neg q`, (p, q) => p || !q, 'It is false only when $p$ is false and $q$ is true.'],
+    [S`\neg(p \land q)`, (p, q) => !(p && q), 'It is false only when both are true.'],
+    [S`\neg(p \lor q)`, (p, q) => !(p || q), 'It is true only when both are false.'],
+    [S`p \to q`, (p, q) => !p || q, 'It is false only when $p$ is true and $q$ is false.'],
+    [S`q \to p`, (p, q) => !q || p, 'It is false only when $q$ is true and $p$ is false.']
+  ];
+  const FIRST = [[S`p \to q`, (p, q) => !p || q], [S`p \lor q`, (p, q) => p || q], [S`p \land q`, (p, q) => p && q], [S`q \to p`, (p, q) => !q || p]];
+  const SECOND = [[S`\neg p`, p => !p], [S`\neg q`, (p, q) => !q], ['p', p => p], ['q', (p, q) => q]];
+  const JOIN = [[S`\land`, (a, b) => a && b, 'Both parts must be true.'], [S`\lor`, (a, b) => a || b, 'At least one part must be true.'], [S`\to`, (a, b) => !a || b, 'It is false only when the first part is true and the second part is false.']];
+  /* In how many of the four rows two statements joined this way are true. */
+  const PAIRS = [[S`\land`, 1], [S`\lor`, 3], [S`\to`, 3], [S`\iff`, 2]];
+
   numbers['foundations::set-theory'] = [
     {
       question: S`If $A = \{@s\}$, what is $|A|$?`,
@@ -52,32 +78,87 @@
       slips: [[v => 2 * v.n, 'Each of the $@n$ elements is in or out, and these choices multiply. Use a power of $2$.'], [v => v.x - 1, 'The empty set is a subset too, so it belongs in the count.']]
     },
     {
-      question: S`$@a \div @b =$?`,
-      first: { b: 4, x: 3 },
-      draw: r => ({ b: r.int(3, 12), x: r.int(3, 12) }),
-      work: v => ({ a: v.b * v.x }),
-      explanation: S`$@a \div @b = @x$.`,
-      slips: [[v => v.a - v.b, 'You subtracted $@b$ once. Division asks how many groups of $@b$ fit into $@a$.']]
+      question: S`$A = \{@s\}$ and $B = \{@t\}$. Which two numbers lie in $A \cap B$, the part that both sets share?`,
+      first: { s: '2, 5, 8, 11', t: '1, 5, 9, 11' },
+      draw: r => { const n = some(r, 6, 1, 20); return { s: inOrder(n.slice(0, 4)), t: inOrder([n[0], n[1], n[4], n[5]]) }; },
+      work: v => { const [a, b] = both(v.s, v.t); return { a, b }; },
+      accept: v => [`${v.a}, ${v.b}`, `${v.b}, ${v.a}`, `{${v.a},${v.b}}`, `{${v.b},${v.a}}`, `${v.a} and ${v.b}`, `${v.b} and ${v.a}`],
+      explanation: S`Compare the two lists. Only @a and @b stand in both of them, so $A \cap B = \{@a, @b\}$.`,
+      check: v => both(v.s, v.t).length === 2,
+      slips: [
+        [v => v.a, 'One more number stands in both lists.'],
+        [v => v.b, 'One more number stands in both lists. Go through them from the start.']
+      ]
     },
     {
-      question: 'What is the GCF of @a and @b?',
-      first: { g: 12, p: 2, q: 3 },
-      draw: r => ({ g: r.int(3, 15), ...coprimePair(r, 2, 7) }),
-      work: v => ({ a: v.g * v.p, b: v.g * v.q, s: factored(v.g * v.p), t: factored(v.g * v.q), u: isPrime(v.g) ? `${v.g}` : `${factored(v.g)} = ${v.g}`, x: v.g }),
-      explanation: '$@a = @s$, $@b = @t$. GCF $= @u$.',
-      check: v => v.a % v.x === 0 && v.b % v.x === 0 && gcd(v.a, v.b) === v.x,
-      slips: [[v => lcm(v.a, v.b), 'That is the least common multiple. The greatest common factor must divide both $@a$ and $@b$.'], [v => (exponents(v.g).length > 1 || exponents(v.g)[0][1] > 1 ? v.g / exponents(v.g)[0][0] : 1), 'That number divides both, but a larger one does too. Take every shared prime at its lower power.']]
+      question: S`$U = \{1, 2, 3, \ldots, @n\}$, and $A$ contains all multiples of @k in $U$. How many numbers of $U$ do not lie in $A$?`,
+      first: { n: 40, k: 6 },
+      draw: r => ({ n: r.int(20, 99), k: r.int(3, 12) }),
+      work: v => { const m = Math.floor(v.n / v.k); return { m, p: v.k * m, x: v.n - m }; },
+      when: v => v.m >= 2,
+      explanation: S`$A$ contains @m multiples, because the last one is $@k \cdot @m = @p$. So $@n - @m = @x$ numbers are left.`,
+      slips: [
+        [v => v.m, 'That is the number of multiples. The question asks for all the others.'],
+        [v => v.n - v.k, S`Take away the number of multiples of @k. You took away @k itself.`]
+      ]
     },
     {
-      question: S`Between which two consecutive integers does $\sqrt{@n}$ lie?`,
-      first: { k: 7, d: 1 },
-      draw: r => ({ k: r.int(3, 12), d: r.int(1, 20) }),
-      work: v => ({ n: v.k * v.k + v.d, p: v.k * v.k, m: v.k + 1, q: (v.k + 1) ** 2, x: v.k }),
-      when: v => v.d <= 2 * v.k,
-      accept: v => [`${v.k} and ${v.m}`, `${v.k},${v.m}`],
-      explanation: S`$@k^2 = @p < @n < @q = @m^2$. So $@k < \sqrt{@n} < @m$.`,
-      check: v => Math.sqrt(v.n) > v.k && Math.sqrt(v.n) < v.m,
-      slips: [[v => `${v.k - 1} and ${v.k}`, 'Square the larger of your two numbers. It stays below $@n$, so the root lies higher.'], [v => `${v.m} and ${v.m + 1}`, 'Square the smaller of your two numbers. It already passes $@n$.']]
+      question: S`$|A| = @a$, $|B| = @b$, and $|A \cup B| = @u$. What is $|A \cap B|$?`,
+      first: { a: 14, b: 11, x: 6 },
+      draw: r => ({ a: r.int(8, 30), b: r.int(8, 30), x: r.int(2, 12) }),
+      work: v => ({ u: v.a + v.b - v.x, s: v.a + v.b }),
+      when: v => v.x < v.a && v.x < v.b,
+      explanation: S`The sum $@a + @b = @s$ counts the shared elements twice, and the union counts them once. So $@s - @u = @x$ elements are shared.`,
+      slips: [
+        [v => v.u - v.a, 'That is the number of elements that lie only in $B$.'],
+        [v => v.s, 'Compare this sum with the size of the union. What is counted twice?']
+      ]
+    },
+    {
+      question: 'How many subsets with exactly two elements does a set with @n elements have?',
+      first: { n: 7 },
+      draw: r => ({ n: r.int(4, 25) }),
+      work: v => ({ m: v.n - 1, p: v.n * (v.n - 1), x: v.n * (v.n - 1) / 2 }),
+      explanation: S`There are @n choices for the first element and @m for the second. Each pair is counted twice this way, so the number is $\frac{@n \cdot @m}{2} = @x$.`,
+      slips: [
+        [v => v.p, 'You counted each pair twice. The order inside a set does not matter.'],
+        [v => 2 ** v.n, 'That is the number of all subsets.']
+      ]
+    },
+    {
+      question: S`$A = \{@s\}$ and $B = \{@t\}$. How many elements does $A \cup B$ have?`,
+      first: { s: '2, 5, 7, 11', t: '5, 7, 9' },
+      draw: r => { const c = r.int(1, 3), a = r.int(1, 4), b = r.int(1, 4), n = some(r, a + b + c, 1, 25); return { s: inOrder(n.slice(0, a + c)), t: inOrder([...n.slice(0, c), ...n.slice(a + c)]) }; },
+      work: v => { const i = v.s.split(', ').length, j = v.t.split(', ').length, c = both(v.s, v.t).length; return { i, j, k: i + j, c, x: i + j - c }; },
+      when: v => v.i >= 3 && v.j >= 3 && v.c >= 2,
+      explanation: S`The lists have $@i + @j = @k$ entries together, and @c numbers stand in both. So the union has $@k - @c = @x$ elements.`,
+      slips: [
+        [v => v.k, 'You counted the shared numbers twice.'],
+        [v => v.c, 'That is the number of shared elements. The union contains everything from both sets.']
+      ]
+    },
+    {
+      question: S`The sets $\{@a, @b, @c\}$ and $\{@c, @a, x\}$ are equal. What is $x$?`,
+      first: { a: 8, b: 3, c: 5 },
+      draw: r => { const [a, b, c] = some(r, 3, 1, 40); return { a, b, c }; },
+      explanation: 'Equal sets contain the same elements in any order. The second set still lacks @b, so $x = @b$.',
+      accept: v => [String(v.b)],
+      check: v => new Set([v.a, v.b, v.c]).size === 3,
+      slips: [
+        [v => v.a, 'This number already stands in the second set. Which one is missing there?'],
+        [v => v.c, 'This number already stands in the second set. The order does not matter, so look for the missing one.']
+      ]
+    },
+    {
+      question: 'A set has @n elements, and one of them is the number @a. How many of its subsets contain @a?',
+      first: { n: 6, a: 17 },
+      draw: r => ({ n: r.int(4, 11), a: r.int(2, 60) }),
+      work: v => ({ m: v.n - 1, x: 2 ** (v.n - 1) }),
+      explanation: S`The number @a is fixed. Each of the other @m elements is in or out, and these choices multiply: $2^{@m} = @x$.`,
+      slips: [
+        [v => 2 ** v.n, 'That is the number of all subsets. Half of them do not contain this number.'],
+        [v => 2 * v.m, 'The choices for the other elements multiply. You added them.']
+      ]
     },
     {
       question: S`Cartesian product: $|\{@s\} \times \{@t\}| =$?`,
@@ -86,6 +167,181 @@
       work: v => ({ s: list(1, v.m).replace(/ /g, ''), t: 'abcdefg'.slice(0, v.n).split('').join(','), x: v.m * v.n }),
       explanation: S`$|A \times B| = |A| \cdot |B| = @m \times @n = @x$.`,
       slips: [[v => v.m + v.n, 'You added the sizes. Each element of the first set pairs with every element of the second.']]
+    },
+    {
+      question: S`$|A| = @a$, $|B| = @b$, and $|A \cap B| = @c$. How many elements lie in exactly one of the two sets?`,
+      first: { a: 12, b: 9, c: 4 },
+      draw: r => ({ a: r.int(6, 30), b: r.int(6, 30), c: r.int(2, 12) }),
+      work: v => ({ i: v.a - v.c, j: v.b - v.c, x: v.a + v.b - 2 * v.c }),
+      when: v => v.c < v.a && v.c < v.b && v.i > 1 && v.j > 1,
+      explanation: S`$@a - @c = @i$ elements lie only in $A$, and $@b - @c = @j$ lie only in $B$. Together these are $@i + @j = @x$ elements.`,
+      slips: [
+        [v => v.a + v.b - v.c, 'That is the whole union. Its shared elements lie in both sets, so take them away as well.'],
+        [v => v.a + v.b, 'This sum counts the shared elements twice, and they should not count at all.']
+      ]
+    },
+    {
+      question: 'Of @n students, @a play an instrument, @b play a sport, and @c do neither. How many students do both?',
+      first: { i: 9, j: 14, c: 5, x: 6 },
+      draw: r => ({ i: r.int(4, 20), j: r.int(4, 20), c: r.int(2, 12), x: r.int(3, 15) }),
+      work: v => ({ a: v.i + v.x, b: v.j + v.x, m: v.i + v.j + v.x, n: v.i + v.j + v.x + v.c, s: v.i + v.j + 2 * v.x }),
+      when: v => v.a !== v.b,
+      explanation: S`$@n - @c = @m$ students do at least one of the two. The sum $@a + @b = @s$ counts those who do both twice. So $@s - @m = @x$ students do both.`,
+      slips: [
+        [v => v.m, 'That is the number of students who do at least one of the two.'],
+        [v => Math.abs(v.s - v.n), 'First take away the students who do neither. They belong to no set.']
+      ]
+    },
+    {
+      question: S`A set $U$ has @n elements. Inside it, $A \cup B$ has @u elements. How many elements lie in $A^c \cap B^c$, that is, outside of $A$ and outside of $B$?`,
+      first: { n: 50, u: 32 },
+      draw: r => ({ n: r.int(20, 90), u: r.int(8, 80) }),
+      work: v => ({ x: v.n - v.u }),
+      when: v => v.x >= 3 && v.x !== v.u,
+      explanation: S`An element outside of both sets is exactly an element outside of the union. So there are $@n - @u = @x$.`,
+      slips: [
+        [v => v.u, 'These elements lie in at least one of the sets.'],
+        [v => v.n, 'That is the whole set. Take away everything that lies in one of the two sets.']
+      ]
+    },
+    {
+      question: 'A proper subset of a set leaves out at least one of its elements. How many proper subsets does a set with @n elements have?',
+      first: { n: 4 },
+      draw: r => ({ n: r.int(3, 11) }),
+      work: v => ({ p: 2 ** v.n, x: 2 ** v.n - 1 }),
+      explanation: S`There are $2^{@n} = @p$ subsets. Only the whole set leaves out nothing, so $@p - 1 = @x$ are proper subsets.`,
+      slips: [
+        [v => v.p, 'One of these subsets is the whole set. It leaves out nothing.'],
+        [v => v.p - 2, 'The empty set leaves out everything, so it is a proper subset as well.']
+      ]
+    },
+    {
+      question: 'How many of the numbers from 1 to @n are multiples of @a or of @b? Numbers that are multiples of both count, too.',
+      first: { n: 60, a: 4, b: 6 },
+      draw: r => ({ n: r.int(30, 150), a: r.int(3, 9), b: r.int(4, 12) }),
+      work: v => { const l = lcm(v.a, v.b), i = Math.floor(v.n / v.a), j = Math.floor(v.n / v.b), k = Math.floor(v.n / l); return { l, i, j, k, x: i + j - k }; },
+      when: v => v.a < v.b && v.b % v.a !== 0 && v.k >= 2,
+      explanation: S`There are @i multiples of @a and @j multiples of @b. The @k multiples of @l are in both groups, so they count twice. The number is $@i + @j - @k = @x$.`,
+      slips: [
+        [v => v.i + v.j, 'Multiples of both numbers are in both groups. You counted them twice.'],
+        [v => v.k, 'That is the number of multiples of both. The question asks for multiples of at least one.']
+      ]
+    },
+    {
+      question: S`$A$ contains the integers from $@a$ to $@b$, and $B$ contains the integers from $@c$ to $@d$. How many integers lie in $A \cap B$?`,
+      first: { a: -4, b: 12, c: 5, d: 20 },
+      draw: r => ({ a: r.int(-9, 6), c: r.int(2, 20), b: r.int(6, 40), d: r.int(20, 60) }),
+      work: v => ({ x: v.b - v.c + 1, y: v.d - v.a + 1 }),
+      when: v => v.a < v.c && v.b < v.d && v.x >= 3 && v.a !== 0,
+      explanation: S`The integers from @c to @b lie in both sets. Count both ends: $@b - @c + 1 = @x$.`,
+      slips: [
+        [v => v.b - v.c, 'Count the first number as well.'],
+        [v => v.y, 'That is the number of integers in the union.']
+      ]
+    },
+    {
+      question: 'You add @m new elements to a set. How many times as many subsets does it have now?',
+      first: { m: 3 },
+      draw: r => ({ m: r.int(2, 10) }),
+      work: v => ({ x: 2 ** v.m }),
+      explanation: S`Every new element can be in or out, so it doubles the number of subsets. With @m new elements the factor is $2^{@m} = @x$.`,
+      slips: [
+        [v => 2 * v.m, 'Every new element doubles the number again. The factors multiply.'],
+        [v => v.m, 'Every new element doubles the number of subsets.']
+      ]
+    },
+    {
+      question: 'A set has exactly @p subsets. How many elements does it have?',
+      first: { x: 6 },
+      draw: r => ({ x: r.int(3, 13) }),
+      work: v => ({ p: 2 ** v.x }),
+      explanation: S`A set with $n$ elements has $2^n$ subsets. Since $2^{@x} = @p$, the set has @x elements.`,
+      check: v => 2 ** v.x === v.p,
+      slips: [
+        [v => v.p / 2, 'You halved once. Halve again and again until 1 is left, and count the steps.'],
+        [v => v.x + 1, 'Count the doublings, starting from 1. The empty set alone has one subset.']
+      ]
+    },
+    {
+      question: 'Every student of a class takes art, music, or theater. @a students take art, @b take music, and @c take theater. @k students take exactly two of these courses, and @t take all three. How many students are in the class?',
+      first: { i: 6, j: 5, l: 4, d: 2, e: 3, f: 1, t: 2 },
+      draw: r => ({ i: r.int(3, 10), j: r.int(3, 10), l: r.int(3, 10), d: r.int(1, 5), e: r.int(1, 5), f: r.int(1, 5), t: r.int(2, 5) }),
+      work: v => { const a = v.i + v.d + v.e + v.t, b = v.j + v.d + v.f + v.t, c = v.l + v.e + v.f + v.t, k = v.d + v.e + v.f; return { a, b, c, k, s: a + b + c, x: v.i + v.j + v.l + k + v.t }; },
+      explanation: S`The sum is $@a + @b + @c = @s$. It counts @k students once too often and @t students twice too often. So the class has $@s - @k - 2 \cdot @t = @x$ students.`,
+      slips: [
+        [v => v.s, 'This sum counts some students two or three times.'],
+        [v => v.s - v.k - v.t, 'A student with all three courses is counted three times. Take away two of these.']
+      ]
+    },
+    {
+      question: S`$A \times B$ contains all pairs with a first entry from $A$ and a second entry from $B$. It has @p pairs, and $A$ has @a elements. How many elements does $B$ have?`,
+      first: { a: 6, x: 9 },
+      draw: r => ({ a: r.int(3, 15), x: r.int(3, 15) }),
+      work: v => ({ p: v.a * v.x }),
+      when: v => v.a !== v.x,
+      explanation: S`Every element of $A$ forms a pair with every element of $B$, so $@p = @a \cdot |B|$. This gives $|B| = \frac{@p}{@a} = @x$.`,
+      slips: [
+        [v => v.p - v.a, 'The number of pairs is a product. Divide by the size of $A$.'],
+        [v => v.p * v.a, 'The number of pairs is already the product of both sizes. Divide.']
+      ]
+    },
+    {
+      question: S`$|A| = @a$ and $|B| = @b$. What is the smallest number of elements that $A \cup B$ can have?`,
+      first: { a: 8, b: 13 },
+      draw: r => ({ a: r.int(3, 30), b: r.int(3, 30) }),
+      work: v => ({ x: Math.max(v.a, v.b), m: Math.min(v.a, v.b) }),
+      when: v => v.a !== v.b,
+      explanation: S`The union contains the larger set, so it has at least @x elements. It has exactly @x when the set with @m elements lies inside the other one.`,
+      check: v => v.x >= v.a && v.x >= v.b && (v.x === v.a || v.x === v.b),
+      slips: [
+        [v => v.a + v.b, 'That is the largest possible number, when the sets share nothing.'],
+        [v => v.m, 'The union also contains every element of the larger set.']
+      ]
+    },
+    {
+      question: S`$A \setminus B$ contains the elements of $A$ that do not lie in $B$. How many elements does $A \setminus B$ have for $A = \{1, 2, \ldots, @a\}$ and $B = \{@c, @e, \ldots, @d\}$?`,
+      first: { a: 15, c: 7, d: 24 },
+      draw: r => ({ a: r.int(8, 40), c: r.int(3, 25), d: r.int(15, 70) }),
+      work: v => ({ e: v.c + 1, x: v.c - 1, y: v.a - v.c + 1 }),
+      when: v => v.c + 2 < v.a && v.a + 2 < v.d,
+      explanation: S`The numbers from @c to @a also lie in $B$. The numbers below @c remain, and there are $@c - 1 = @x$ of them.`,
+      slips: [
+        [v => v.y, 'That is the number of elements that both sets share.'],
+        [v => v.c, S`The number @c lies in $B$, so it drops out.`]
+      ]
+    },
+    {
+      question: S`A set $X$ contains all numbers from 1 to @k, and every element of $X$ lies in $\{1, 2, \ldots, @n\}$. How many such sets $X$ are there?`,
+      first: { k: 3, d: 5 },
+      draw: r => ({ k: r.int(2, 6), d: r.int(3, 9) }),
+      work: v => ({ n: v.k + v.d, x: 2 ** v.d }),
+      explanation: S`The numbers from 1 to @k are fixed. Each of the other $@n - @k = @d$ numbers is in or out, so there are $2^{@d} = @x$ sets.`,
+      slips: [
+        [v => 2 ** v.n, 'The first numbers are fixed. Only the others are free.'],
+        [v => v.d, 'Each free number is in or out, and these choices multiply.']
+      ]
+    },
+    {
+      question: S`$A$ has @n elements. How many pairs $(a, b)$ in $A \times A$ have two different entries?`,
+      first: { n: 6 },
+      draw: r => ({ n: r.int(4, 25) }),
+      work: v => ({ m: v.n - 1, q: v.n * v.n, x: v.n * (v.n - 1) }),
+      explanation: S`There are @n choices for the first entry and @m for the second one: $@n \cdot @m = @x$.`,
+      slips: [
+        [v => v.q, 'That is the number of all pairs. Some of them have two equal entries.'],
+        [v => v.x / 2, S`The pairs $(1, 2)$ and $(2, 1)$ are different, so both count.`]
+      ]
+    },
+    {
+      question: 'How many subsets of a set with @n elements have at least two elements?',
+      first: { n: 5 },
+      draw: r => ({ n: r.int(3, 11) }),
+      work: v => ({ p: 2 ** v.n, x: 2 ** v.n - v.n - 1 }),
+      explanation: S`There are $2^{@n} = @p$ subsets. One of them is empty, and @n have exactly one element. So $@p - 1 - @n = @x$ are left.`,
+      slips: [
+        [v => v.p - 1, 'The subsets with exactly one element do not count either.'],
+        [v => v.p - v.n, 'The empty set has fewer than two elements as well.']
+      ]
     },
     {
       question: 'In a group of $@n$ students, $@a$ speak Spanish and $@b$ speak French. You do not know how many speak both. What is the smallest possible number who speak both?',
@@ -160,12 +416,16 @@
       slips: [[v => -v.a, 'Absolute value is a distance from zero, so it is never negative.']]
     },
     {
-      question: 'Absolute value: $|-@a| =$?',
-      first: { a: 7 },
-      draw: r => ({ a: r.int(3, 60) }),
-      work: v => ({ x: v.a }),
-      explanation: '$|-@a| = @x$. Absolute value removes the sign.',
-      slips: [[v => -v.a, 'The bars ask how far the number lies from zero, and a distance has no minus sign.']]
+      question: S`How far apart are $@a$ and $@b$ on the number line?`,
+      first: { a: -8, b: 5 },
+      draw: r => ({ a: r.int(-30, -2), b: r.int(2, 30) }),
+      work: v => ({ x: v.b - v.a, i: -v.a }),
+      when: v => v.a + v.b !== 0,
+      explanation: S`It is @i steps from $@a$ to 0 and @b steps from 0 to $@b$. The distance is $@i + @b = @x$.`,
+      slips: [
+        [v => Math.abs(v.a + v.b), 'The two numbers lie on different sides of 0. Add their distances from 0.'],
+        [v => -v.x, 'The size is right. A distance is never negative.']
+      ]
     },
     {
       question: S`On the integers, define a new operation by $a \star b = a + b - @c$. Which number $e$ is its identity, so that $a \star e = a$ for every $a$?`,
@@ -175,6 +435,45 @@
       explanation: 'You need $a + e - @c = a$, so $e = @x$. An identity depends on the operation: ordinary addition has identity $0$.',
       check: v => [3, 8].every(a => a + v.x - v.c === a),
       slips: [[v => 0, 'Zero is the identity of ordinary addition. This operation also subtracts $@c$, and $e$ must make up for that.'], [v => -v.c, 'Check the sign: $a + e - @c$ must equal $a$.']]
+    },
+    {
+      question: S`$@a \cdot @b = @a \cdot 100 - d$. What is $d$?`,
+      first: { a: 7, c: 4 },
+      draw: r => ({ a: r.int(3, 15), c: r.int(2, 9) }),
+      work: v => ({ b: 100 - v.c, x: v.a * v.c }),
+      hint: S`<p>Write the second factor as 100 minus a small number.</p>`,
+      explanation: S`$@b = 100 - @c$, and the distributive property gives $@a \cdot @b = @a \cdot 100 - @a \cdot @c$. So $d = @a \cdot @c = @x$.`,
+      slips: [
+        [v => v.c, S`Each of the @a groups is too large by this number. Multiply it by @a.`],
+        [v => v.a * v.b, 'That is the value of the product itself. The question asks for the part that is taken away.']
+      ]
+    },
+    {
+      question: S`Find a good order and work it out without a calculator: $@p \cdot @n \cdot @q$`,
+      first: { p: 4, n: 17, q: 25 },
+      draw: r => { const [p, q] = r.pick([[4, 25], [2, 50], [5, 20], [8, 125], [25, 4], [50, 2]]); return { p, n: r.int(11, 49), q }; },
+      work: v => ({ h: v.p * v.q, x: v.p * v.n * v.q }),
+      when: v => v.n % 10 !== 0,
+      explanation: S`$@p \cdot @q = @h$, and then $@h \cdot @n = @x$.`,
+      slips: [
+        [v => v.n * (v.p + v.q), 'You added two of the factors. All three are multiplied.'],
+        [v => v.x / 10, 'Count the zeros again.']
+      ]
+    },
+    {
+      question: S`Write $0.\overline{@d}$ as a fraction in lowest terms. The line means that both digits repeat without end.`,
+      first: { k: 12 },
+      draw: r => ({ k: r.int(4, 32) }),
+      work: (v, w) => ({ d: 3 * v.k, f: w.frac(3 * v.k, 99) }),
+      when: v => v.k % 11 !== 0,
+      accept: (v, w) => [w.slash(v.d, 99)],
+      hint: S`<p>Compare the number with 100 times the number.</p>`,
+      explanation: S`Call the number $x$. In $100x - x$ the repeating digits cancel, so $99x = @d$. This gives $x = \frac{@d}{99} = @f$.`,
+      check: v => Math.abs(v.d / 99 - Number(`0.${String(v.d).repeat(6)}`)) < 1e-9,
+      slips: [
+        [(v, w) => w.slash(v.d, 100), 'That decimal ends after two digits. Here the digits go on without end.'],
+        [(v, w) => w.slash(v.d, 90), 'Two digits repeat, so the number moves by two places. Compare it with 100 times the number.']
+      ]
     },
     {
       question: 'LCM of @a and @b:',
@@ -195,6 +494,55 @@
       slips: [[v => -v.x, 'Check the sign. Two negative factors give a positive product.'], [v => -v.a - v.b, 'Brackets side by side mean a product, so multiply the two numbers.']]
     },
     {
+      question: S`How many integers $n$ satisfy $-@a \le n \lt @b$?`,
+      first: { a: 4, b: 7 },
+      draw: r => ({ a: r.int(2, 20), b: r.int(3, 25) }),
+      work: v => ({ c: v.b - 1, x: v.a + v.b }),
+      when: v => v.a !== v.b,
+      explanation: S`There are @a negative integers, the zero, and @c positive ones. Together these are $@a + 1 + @c = @x$.`,
+      slips: [
+        [v => v.x + 1, S`The number @b itself does not satisfy the condition.`],
+        [v => v.x - 1, 'Zero is an integer as well.']
+      ]
+    },
+    {
+      question: S`$\lfloor x \rfloor$ is the greatest integer that is not larger than $x$. What is $\lfloor -@d \rfloor$?`,
+      first: { n: 3, k: 7 },
+      draw: r => ({ n: r.int(1, 30), k: r.int(1, 9) }),
+      work: (v, w) => ({ d: w.round(v.n + v.k / 10, 1), m: v.n + 1, x: -v.n - 1 }),
+      explanation: S`$-@d$ lies between $-@m$ and $-@n$. The integer $-@n$ is larger than $-@d$, so the answer is $-@m$.`,
+      check: v => Math.floor(-v.d) === v.x,
+      slips: [
+        [v => -v.n, 'This integer is larger than the number, because it lies to its right.'],
+        [v => v.n, 'The number is negative, so the integer to its left is negative as well.']
+      ]
+    },
+    {
+      question: S`What is the greatest integer below $\sqrt{@n}$?`,
+      first: { x: 7, d: 6 },
+      draw: r => ({ x: r.int(4, 20), d: r.int(1, 38) }),
+      work: v => ({ n: v.x * v.x + v.d, p: v.x * v.x, m: v.x + 1, q: (v.x + 1) ** 2 }),
+      when: v => v.d <= 2 * v.x,
+      explanation: S`$@x^2 = @p$ is smaller than @n, and $@m^2 = @q$ is larger. So the root lies between @x and @m.`,
+      check: v => v.x < Math.sqrt(v.n) && v.x + 1 > Math.sqrt(v.n),
+      slips: [
+        [v => v.m, S`Square this number. The result is larger than @n.`],
+        [v => Math.floor(v.n / 2), 'You halved the number. Look for a number that gives it when you multiply it by itself.']
+      ]
+    },
+    {
+      question: S`On the integers, define a new operation by $a \star b = a + b - @k$. Which number $x$ gives $@a \star x = @k$?`,
+      first: { k: 6, a: 4 },
+      draw: r => ({ k: r.int(2, 12), a: r.int(1, 20) }),
+      work: v => ({ x: 2 * v.k - v.a, s: 2 * v.k }),
+      when: v => v.a !== v.k && v.x !== 0 && v.a !== v.s,
+      explanation: S`The rule gives $@a + x - @k = @k$. So $x = @k + @k - @a = @x$.`,
+      slips: [
+        [v => v.k - v.a, S`That works for ordinary addition. The new operation also takes away @k.`],
+        [v => v.k, S`Try it: $@a \star @k$ gives @a.`]
+      ]
+    },
+    {
       question: S`Floor function: $\lfloor @d \rfloor =$?`,
       first: { n: 3, t: 7 },
       draw: r => ({ n: r.int(2, 19), t: r.int(1, 9) }),
@@ -203,17 +551,72 @@
       slips: [[v => v.n + 1, 'The floor never goes above the number. It moves down to the nearest integer.']]
     },
     {
-      question: '$|-@a| =$?',
-      first: { a: 12 },
-      draw: r => ({ a: r.int(10, 99) }),
-      work: v => ({ x: v.a }),
-      explanation: '$|-@a| = @x$.',
-      slips: [[v => -v.a, 'The result of an absolute value cannot be below zero.']]
+      question: S`A number times its reciprocal is 1. What is the reciprocal of $@d$?`,
+      first: { d: 0.25 },
+      draw: r => ({ d: r.pick([0.5, 0.2, 0.25, 0.1, 0.125, 0.05, 0.04, 0.02, 0.01, 0.4, 0.8, 1.25, 2.5]) }),
+      work: (v, w) => ({ x: w.round(1 / v.d, 2) }),
+      hint: S`<p>Which number times this one gives 1?</p>`,
+      explanation: S`$@d \cdot @x = 1$, so the reciprocal of $@d$ is $@x$.`,
+      check: v => Math.abs(v.d * v.x - 1) < 1e-9,
+      slips: [
+        [v => -v.d, 'That is the opposite. The sum of a number and its opposite is 0.'],
+        [(v, w) => w.round(1 - v.d, 3), 'These two numbers add to 1. The product must be 1.']
+      ]
+    },
+    {
+      question: S`A clock with 12 hours shows @h o'clock. Which hour does it show @n hours later?`,
+      first: { h: 9, n: 40 },
+      draw: r => ({ h: r.int(1, 11), n: r.int(20, 100) }),
+      work: v => { const s = v.h + v.n, x = (s - 1) % 12 + 1; return { s, x, q: (s - x) / 12 }; },
+      when: v => v.q >= 2 && v.n % 12 !== 0,
+      hint: S`<p>After 12 hours the clock shows the same hour again.</p>`,
+      explanation: S`$@h + @n = @s$. Take away @q full rounds of 12 hours: $@s - @q \cdot 12 = @x$.`,
+      slips: [
+        [v => v.n % 12, S`That is what remains after full rounds. Count it from @h.`],
+        [v => v.s, 'The clock starts again after 12. Take away the full rounds.']
+      ]
+    },
+    {
+      question: S`Write $\frac{@p}{@q}$ as a decimal.`,
+      first: { p: 3, q: 8 },
+      draw: r => ({ p: r.int(1, 39), q: r.pick([4, 5, 8, 20, 25, 40, 50]) }),
+      work: v => ({ x: v.p / v.q }),
+      when: v => gcd(v.p, v.q) === 1 && v.p < 2 * v.q && v.p > 1,
+      explanation: S`$\frac{@p}{@q} = @p \div @q = @x$.`,
+      slips: [
+        [(v, w) => w.round(v.q / v.p, 3), 'You divided the lower number by the upper one.'],
+        [v => Number(`${v.p}.${v.q}`), 'The bar stands for a division. Divide the upper number by the lower one.']
+      ]
+    },
+    {
+      question: S`The number $@b_2$ is written in base 2. Which number is it in base 10?`,
+      first: { x: 21 },
+      draw: r => ({ x: r.int(9, 100) }),
+      work: v => { const b = v.x.toString(2), parts = b.split('').map((d, i) => (d === '1' ? 2 ** (b.length - 1 - i) : 0)).filter(Boolean); return { b, s: parts.join(' + '), n: parts.length }; },
+      when: v => v.n >= 2,
+      hint: S`<p>From the right, the places are worth 1, 2, 4, 8, 16, and so on.</p>`,
+      explanation: S`From the right, the places are worth 1, 2, 4, 8, 16, and so on. The ones stand for $@s = @x$.`,
+      slips: [
+        [v => v.n, 'You counted the ones. Each one has the value of its place.'],
+        [v => parseInt(v.b.split('').reverse().join(''), 2), 'You read the number from the wrong end. The place with the value 1 is at the right end.']
+      ]
+    },
+    {
+      question: S`Which number lies halfway between $@a$ and $@b$ on the number line?`,
+      first: { a: -4, b: 10 },
+      draw: r => ({ a: r.int(-30, -2), b: r.int(2, 40) }),
+      work: v => ({ s: v.a + v.b, x: (v.a + v.b) / 2, d: (v.b - v.a) / 2 }),
+      when: v => whole(v.x) && v.x !== 0,
+      explanation: S`Halfway is half of the sum: $\frac{@a + @b}{2} = \frac{@s}{2} = @x$. It lies @d steps from each of the two numbers.`,
+      slips: [
+        [v => v.d, S`That is the distance from each number to the middle. Start at $@a$ and go that far to the right.`],
+        [v => v.s, 'Halve this sum.']
+      ]
     },
     {
       question: S`Euler's totient: $\phi(@n) =$? (count integers $1 \leq k \leq @n$ coprime to @n)`,
       first: { n: 12 },
-      draw: r => ({ n: r.pick([8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 22, 24, 30]) }),
+      draw: r => ({ n: r.pick([9, 12, 14, 15, 16, 20, 21, 22, 25, 26, 27, 28]) }),
       work: v => { const found = range(1, v.n).filter(k => gcd(k, v.n) === 1); return { s: found.join(', '), x: found.length }; },
       explanation: S`Coprime to @n: @s. $\phi(@n) = @x$.`,
       check: v => Math.round(exponents(v.n).reduce((t, [p]) => t * (1 - 1 / p), v.n)) === v.x,
@@ -228,6 +631,40 @@
       explanation: '$@n = @q(@m) + @x$. Remainder is $@x$.',
       check: v => v.n % v.m === v.x,
       slips: [[v => v.q, 'That is the quotient. The question asks for what is left over.']]
+    },
+    {
+      question: S`What is the smallest positive integer $n$ for which $\sqrt{@a \cdot n}$ is an integer?`,
+      first: { x: 3, m: 4 },
+      draw: r => ({ x: r.pick([2, 3, 5, 6, 7, 10, 11, 13, 14, 15]), m: r.int(2, 6) }),
+      work: v => ({ s: v.m * v.m, a: v.x * v.m * v.m, r: v.x * v.m }),
+      explanation: S`$@a = @s \cdot @x$, and @s is a square number already. The factor @x needs a second @x: $\sqrt{@a \cdot @x} = @m \cdot @x = @r$. So $n = @x$.`,
+      check: v => whole(Math.sqrt(v.a * v.x)) && range(1, v.x - 1).every(n => !whole(Math.sqrt(v.a * n))),
+      slips: [
+        [v => v.a, S`This works, because $\sqrt{@a \cdot @a} = @a$. A smaller number works as well.`],
+        [v => v.r, 'That is the value of the root. The question asks for $n$.']
+      ]
+    },
+    {
+      question: S`The number $i$ has the square $i^2 = -1$. What is $i^{@n}$?`,
+      first: { n: 7 },
+      draw: r => ({ n: r.int(5, 60) }),
+      work: v => { const k = v.n % 4; return { k, x: ['1', 'i', '-1', '-i'][k], y: ['-1', '-i', '1', 'i'][k], z: ['fourth', 'first', 'second', 'third'][k] }; },
+      accept: v => [v.x],
+      explanation: S`The powers repeat in the order $i$, $-1$, $-i$, $1$. Dividing @n by 4 leaves the remainder @k, so this is the @z number in the list: $i^{@n} = @x$.`,
+      check: v => { let a = 1, b = 0; for (let j = 0; j < v.n; j++) [a, b] = [-b, a]; return v.x === (b ? (b < 0 ? '-i' : 'i') : String(a)); },
+      slips: [[v => v.y, S`The sign is wrong. Divide @n by 4 and look at the remainder.`]]
+    },
+    {
+      question: 'What is the smallest positive integer that leaves the remainder @a when you divide it by @p, and the remainder @b when you divide it by @q?',
+      first: { p: 5, q: 7, a: 3, b: 4 },
+      draw: r => { const [p, q] = r.pick([[3, 5], [4, 5], [3, 7], [5, 7], [4, 7], [5, 8], [4, 9], [7, 8], [5, 9]]); return { p, q, a: r.int(1, p - 1), b: r.int(1, q - 1) }; },
+      work: v => { let x = v.b; while (x % v.p !== v.a) x += v.q; const l = []; for (let n = v.b; n <= x; n += v.q) l.push(n); return { x, l: l.join(', '), k: (x - v.a) / v.p, y: v.p + v.a }; },
+      when: v => v.a !== v.b && v.x > v.q + v.b && v.x !== v.y,
+      explanation: S`These numbers leave the remainder @b for @q: @l. Only the last one also leaves the remainder @a for @p, because $@p \cdot @k + @a = @x$.`,
+      slips: [
+        [v => v.y, S`Divide this number by @q and look at the remainder.`],
+        [v => v.q + v.b, S`Divide this number by @p and look at the remainder.`]
+      ]
     },
     {
       question: 'Write $@n$ as a product of primes. What is the exponent of $3$?',
@@ -411,24 +848,91 @@
       slips: [[v => v.a ** 2 + v.b ** 2 - v.p, 'You squared each term in the bracket. Add inside the bracket first, then square.'], [v => (v.q - v.c) * v.d, 'You subtracted before you multiplied. The product comes first.']]
     },
     {
-      question: S`If $A = \{@s\}$ and $B = \{@t\}$, what is $A \cap B$?`,
-      first: { l: 1, m: 3, o: 1 },
-      draw: r => ({ l: r.int(1, 9), m: r.int(3, 4), o: r.int(1, 2) }),
-      work: v => ({ s: range(v.l, v.l + v.m - 1).join(','), t: range(v.l + v.o, v.l + v.o + v.m - 1).join(','), i: range(v.l + v.o, v.l + v.m - 1).join(', '), x: v.l + v.o }),
-      when: v => v.m - v.o >= 2,
-      accept: v => [`{${v.i.replace(/ /g, '')}}`, `{${v.i}}`],
-      explanation: S`$A \cap B = \{@i\}$. Elements in both sets.`,
-      check: v => v.i.split(', ').every(n => v.s.split(',').includes(n) && v.t.split(',').includes(n)) && v.i.split(', ').length === v.m - v.o,
-      slips: [[v => `{${range(v.l, v.l + v.o + v.m - 1).join(',')}}`, 'That is the union. The intersection keeps only the elements that are in both sets.']]
+      question: S`$\frac{@a}{@b} + \frac{@c}{@d} =$?`,
+      first: { a: 1, b: 4, c: 2, d: 3 },
+      draw: r => ({ a: r.int(1, 7), b: r.int(2, 9), c: r.int(1, 7), d: r.int(2, 9) }),
+      work: (v, w) => { const m = lcm(v.b, v.d), i = v.a * m / v.b, j = v.c * m / v.d, n = i + j; return { m, i, j, n, e: gcd(n, m) > 1 ? ` = ${w.frac(n, m)}` : '' }; },
+      when: v => v.a < v.b && v.c < v.d && v.b !== v.d && gcd(v.a, v.b) === 1 && gcd(v.c, v.d) === 1 && !whole(v.n / v.m),
+      accept: (v, w) => [w.slash(v.n, v.m)],
+      explanation: S`Both denominators divide @m: $\frac{@i}{@m} + \frac{@j}{@m} = \frac{@n}{@m}@e$.`,
+      slips: [
+        [(v, w) => w.slash(v.a + v.c, v.b + v.d), 'You added the denominators. Bring both fractions to the same denominator first.'],
+        [(v, w) => w.slash(v.a + v.c, v.m), 'When the denominator grows, the numerator must grow by the same factor.']
+      ]
     },
     {
-      question: S`If $|A| = @a$ and $|B| = @b$ and $|A \cap B| = @c$, then $|A \cup B| =$?`,
-      first: { a: 5, b: 3, c: 2 },
-      draw: r => ({ a: r.int(4, 12), b: r.int(3, 10), c: r.int(1, 5) }),
-      work: v => ({ x: v.a + v.b - v.c }),
-      when: v => v.c < v.a && v.c < v.b,
-      explanation: S`$|A \cup B| = |A| + |B| - |A \cap B| = @a + @b - @c = @x$.`,
-      slips: [[v => v.a + v.b, 'You counted the shared elements twice. Take the overlap off once.'], [v => v.a + v.b + v.c, 'The overlap is already inside both sizes. Subtract it.']]
+      question: S`Write the mixed number $@w\frac{@a}{@b}$ as a single fraction.`,
+      first: { w: 3, a: 2, b: 5 },
+      draw: r => ({ w: r.int(2, 8), a: r.int(1, 7), b: r.int(3, 9) }),
+      work: v => ({ m: v.w * v.b, n: v.w * v.b + v.a }),
+      when: v => v.a < v.b && gcd(v.a, v.b) === 1 && !(v.n === 50 && v.b === 9),
+      accept: v => [`${v.n}/${v.b}`],
+      explanation: S`The @w wholes are $\frac{@m}{@b}$, because each one has @b parts. With the other @a that is $\frac{@m}{@b} + \frac{@a}{@b} = \frac{@n}{@b}$.`,
+      slips: [
+        [v => `${v.w + v.a}/${v.b}`, S`One whole has @b parts of this size. Change the wholes into parts first.`],
+        [v => `${v.w * v.a}/${v.b}`, 'The fraction is added to the wholes. You multiplied.']
+      ]
+    },
+    {
+      question: S`$@a - @b \div @c \cdot @d =$?`,
+      first: { a: 50, c: 4, q: 6, d: 3 },
+      draw: r => ({ a: r.int(30, 99), c: r.int(2, 6), q: r.int(2, 9), d: r.int(2, 6) }),
+      work: v => ({ b: v.c * v.q, p: v.q * v.d, x: v.a - v.q * v.d }),
+      when: v => v.x > 0 && v.a > v.b && v.c !== v.d,
+      explanation: S`From left to right, $@b \div @c = @q$ and $@q \cdot @d = @p$. The subtraction comes last: $@a - @p = @x$.`,
+      slips: [
+        [(v, w) => w.round(v.a - v.b / (v.c * v.d), 3), 'Division and multiplication have the same rank. Work from left to right.'],
+        [(v, w) => w.round((v.a - v.b) / v.c * v.d, 3), 'Division and multiplication come before the subtraction.']
+      ]
+    },
+    {
+      question: '@n students travel in vans with @s seats each. How many vans do they need?',
+      first: { n: 75, s: 9 },
+      draw: r => ({ n: r.int(30, 200), s: r.int(6, 15) }),
+      work: v => { const k = Math.floor(v.n / v.s); return { k, p: k * v.s, r: v.n % v.s, x: k + 1 }; },
+      when: v => v.r >= 2 && v.k >= 2,
+      explanation: S`@k full vans carry $@k \cdot @s = @p$ students. The other @r students need one more van, so the number is $@k + 1 = @x$.`,
+      slips: [
+        [v => v.k, 'Some students are left over. They need a van as well.'],
+        [(v, w) => w.round(v.n / v.s, 2), 'Nobody can order a part of a van. Think about the students who are left over.']
+      ]
+    },
+    {
+      question: 'The average of four numbers is @m. Three of them are @a, @b, and @c. What is the fourth one?',
+      first: { m: 15, a: 12, b: 9, c: 20 },
+      draw: r => ({ m: r.int(10, 40), a: r.int(5, 50), b: r.int(5, 50), c: r.int(5, 50) }),
+      work: v => ({ s: 4 * v.m, t: v.a + v.b + v.c, x: 4 * v.m - v.a - v.b - v.c }),
+      when: v => v.x >= 3 && v.x <= 60 && v.x !== v.m && new Set([v.a, v.b, v.c, v.x]).size === 4,
+      explanation: S`All four numbers add to $4 \cdot @m = @s$. The three known ones add to @t, so the fourth is $@s - @t = @x$.`,
+      slips: [
+        [(v, w) => w.round(v.t / 3, 2), 'That is the average of the three known numbers.'],
+        [v => v.m, 'The fourth number equals the average only when the other three have the same average.']
+      ]
+    },
+    {
+      question: S`$@a \cdot @b =$?`,
+      first: { p: 6, q: 7 },
+      draw: r => ({ p: r.int(2, 9), q: r.int(2, 12) }),
+      work: (v, w) => ({ a: v.p / 10, b: v.q / 100, r: v.p * v.q, x: w.round(v.p * v.q / 1000, 3) }),
+      when: v => v.q !== 10,
+      explanation: S`$@p \cdot @q = @r$. The two factors have three decimal places together, so the result is $@x$.`,
+      check: v => Math.abs(v.a * v.b - v.x) < 1e-9,
+      slips: [
+        [(v, w) => w.round(v.r / 100, 3), 'Count the decimal places of both factors together.'],
+        [(v, w) => w.round(v.r / 10000, 5), 'You moved the decimal point one place too far.']
+      ]
+    },
+    {
+      question: S`You spend $\frac{1}{@a}$ of your money on a book. Then you spend $\frac{1}{@b}$ of the rest on lunch. Now you have @l dollars. How many dollars did you have at first?`,
+      first: { a: 3, b: 4, u: 5 },
+      draw: r => ({ a: r.int(3, 6), b: r.int(3, 6), u: r.int(1, 8) }),
+      work: v => ({ c: v.a - 1, d: v.b - 1, l: (v.a - 1) * (v.b - 1) * v.u, m: (v.a - 1) * v.b * v.u, x: v.a * v.b * v.u }),
+      when: v => v.a !== v.b && v.l >= 6,
+      explanation: S`Lunch left $\frac{@d}{@b}$ of the rest, so before lunch you had $@l \cdot \frac{@b}{@d} = @m$ dollars. The book left $\frac{@c}{@a}$ of all your money, so at first you had $@m \cdot \frac{@a}{@c} = @x$ dollars.`,
+      slips: [
+        [v => v.m, 'That is the money before lunch. Go back one more step to the book.'],
+        [(v, w) => w.round(v.l / (1 - 1 / v.a - 1 / v.b), 2), 'The second fraction belongs to the rest, which is less than all your money.']
+      ]
     },
     {
       question: S`A $@l$-liter quantity is divided into portions of $\frac@p@q$ liter. How many portions are there?`,
@@ -517,7 +1021,7 @@
       first: { a: 2, b: 3, p: 10, q: 30 },
       draw: r => ({ a: r.int(2, 6), b: r.int(2, 8), p: 5 * r.int(1, 8), q: 5 * r.int(3, 14) }),
       work: (v, w) => ({ c: w.round(v.a * v.p / 100, 2), d: w.round(v.b * v.q / 100, 2), f: w.round((v.a * v.p + v.b * v.q) / 100, 2), t: v.a + v.b, m: (v.p + v.q) / 2, x: (v.a * v.p + v.b * v.q) / (v.a + v.b) }),
-      when: v => v.a !== v.b && v.q - v.p >= 10 && whole(v.x),
+      when: v => v.a !== v.b && v.q - v.p >= 10 && whole(v.x) && v.f !== 1,
       hint: '<p>Track liters of fruit and liters of liquid separately.</p>',
       explanation: S`Fruit is $@c + @d = @f$ liters in $@t$ liters, which is $@x\%$. Averaging $@p$ and $@q$ gives $@m$ and ignores the unequal amounts.`,
       check: v => Math.abs(v.x * (v.a + v.b) - v.a * v.p - v.b * v.q) < 1e-9,
@@ -793,6 +1297,160 @@
       work: v => ({ x: 2 ** v.n }),
       explanation: '$2^@n = @x$. Each variable has $2$ possible values.',
       slips: [[v => 2 * v.n, 'Each new variable doubles the rows. It does not add two rows.'], [v => v.n ** 2, 'The base is the number of truth values, and the exponent is the number of variables.']]
+    },
+    {
+      question: S`The rows of a truth table are TT, TF, FT, and FF, with $p$ first and $q$ second. Which column belongs to $@f$? Type its four letters from top to bottom.`,
+      first: { i: 0 },
+      draw: r => ({ i: r.int(0, 7) }),
+      work: v => { const [f, g, t] = STATEMENTS[v.i]; return { f, t, x: column(g), y: column((p, q) => g(q, p)), z: opposite(column(g)) }; },
+      accept: v => typedColumn(v.x),
+      explanation: S`@t Going through the rows gives the column @x.`,
+      check: v => v.x.length === 4,
+      slips: [
+        [v => v.z, 'That is the column of the negation. Swap T and F.'],
+        [v => v.y, 'You swapped the roles of $p$ and $q$. In the second row $p$ is true and $q$ is false.']
+      ]
+    },
+    {
+      question: S`A truth table for $p$, $q$, and $r$ has 8 rows. In how many of them is $(p @i q) @j r$ true?`,
+      first: { a: 1, b: 0 },
+      draw: r => ({ a: r.int(0, 2), b: r.int(0, 2) }),
+      work: v => { const n = PAIRS[v.a][1], x = [n, 4 + n, 8 - n][v.b]; return { i: PAIRS[v.a][0], j: PAIRS[v.b][0], n, x, y: 8 - x, t: [S`Both parts must be true. The bracket is true in $${n}$ of the 4 rows for $p$ and $q$, and $r$ must be true as well. So the number is $${n} \cdot 1 = ${x}$.`, S`When $r$ is true, all 4 rows for $p$ and $q$ work. When $r$ is false, only the rows with a true bracket work. So the number is $4 + ${n} = ${x}$.`, S`It is false only when the bracket is true and $r$ is false. That happens in $${n}$ of the rows, so the number is $8 - ${n} = ${x}$.`][v.b] }; },
+      explanation: '@t',
+      slips: [
+        [v => v.y, 'That is the number of rows in which it is false.'],
+        [v => 2 * v.n, 'That is the number of rows with a true bracket. Now look at $r$ as well.']
+      ]
+    },
+    {
+      question: 'A truth table has @r rows, one for every combination of true and false. How many variables does it have?',
+      first: { x: 5 },
+      draw: r => ({ x: r.int(3, 12) }),
+      work: v => ({ r: 2 ** v.x }),
+      explanation: S`With $n$ variables there are $2^n$ rows. Since $2^{@x} = @r$, there are @x variables.`,
+      check: v => 2 ** v.x === v.r,
+      slips: [
+        [v => v.r / 2, 'You halved once. Halve again and again until 1 is left, and count the steps.'],
+        [v => v.x + 1, 'Count the doublings, starting from 1.']
+      ]
+    },
+    {
+      question: S`Let $n = @n$. How many of these three statements are true? (1) $n$ is even and larger than @a. (2) $n$ is a multiple of 3 or of 5. (3) If $n$ is odd, then $n$ is smaller than @b.`,
+      first: { n: 12, a: 15, b: 20 },
+      draw: r => ({ n: r.int(4, 50), a: r.int(5, 40), b: r.int(5, 45) }),
+      work: v => { const even = v.n % 2 === 0, i = even && v.n > v.a, j = v.n % 3 === 0 || v.n % 5 === 0, k = even || v.n < v.b, x = [i, j, k].filter(Boolean).length; return { i: i ? 'true' : 'false', j: j ? 'true' : 'false', k: even ? 'true, because its first part is false' : k ? 'true, because both of its parts are true' : 'false, because its first part is true and its second part is false', x, y: k ? x - 1 : x + 1, z: i ? x - 1 : x + 1 }; },
+      when: v => v.n !== v.a && v.n !== v.b,
+      explanation: S`Statement (1) is @i. Statement (2) is @j. Statement (3) is @k. So the number is @x.`,
+      check: v => v.x >= 0 && v.x <= 3,
+      slips: [
+        [v => v.y, 'Test the third statement again. It is false only when its first part is true and its second part is false.'],
+        [v => v.z, 'Test the first statement again. It needs both conditions.']
+      ]
+    },
+    {
+      question: S`Write the negation of $x @o @n$ with one of the signs <, >, <=, and >=.`,
+      first: { s: 0, n: 5 },
+      draw: r => ({ s: r.int(0, 3), n: r.int(-9, 30) }),
+      work: v => ({ o: [S`\gt`, S`\lt`, S`\ge`, S`\le`][v.s], c: ['<=', '>=', '<', '>'][v.s], d: ['<', '>', '<=', '>='][v.s], t: [S`\le`, S`\ge`, S`\lt`, S`\gt`][v.s], w: v.s < 2 ? 'does not satisfy it, so it belongs to the negation' : 'satisfies it, so it does not belong to the negation' }),
+      when: v => v.n !== 0,
+      accept: v => { const sign = { '<=': ['<=', '≤', S`\le`, S`\leq`], '>=': ['>=', '≥', S`\ge`, S`\geq`], '<': ['<', S`\lt`], '>': ['>', S`\gt`] }, turned = { '<=': '>=', '>=': '<=', '<': '>', '>': '<' }; return [...sign[v.c].map(c => `x${c}${c.startsWith('\\') ? ' ' : ''}${v.n}`), ...sign[turned[v.c]].filter(c => !c.startsWith('\\')).map(c => `${v.n}${c}x`)]; },
+      explanation: S`The negation is true exactly when the condition is false. The number $@n$ @w. This gives $x @t @n$.`,
+      check: v => { const f = { '<=': (a, b) => a <= b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '>': (a, b) => a > b }, first = ['>', '<', '>=', '<='][v.s]; return [v.n - 1, v.n, v.n + 1].every(x => f[first](x, v.n) !== f[v.c](x, v.n)); },
+      slips: [[v => `x${v.d}${v.n}`, 'Test the number in the condition itself. Exactly one of the two statements must be true for it.']]
+    },
+    {
+      question: S`Let $p$ say that a number is even, and let $q$ say that it is larger than @k. How many of the numbers from 1 to @n satisfy $\neg(p \lor q)$?`,
+      first: { n: 30, k: 11 },
+      draw: r => ({ n: r.int(20, 60), k: r.int(6, 40) }),
+      work: v => { const all = range(1, v.n), x = all.filter(n => n % 2 === 1 && n <= v.k).length; return { x, y: v.n - x, z: all.filter(n => n % 2 === 1 || n <= v.k).length }; },
+      when: v => v.k + 5 <= v.n,
+      explanation: S`Both parts must be false: $\neg p \land \neg q$. The number is odd, and it is at most @k. There are @x such numbers.`,
+      check: v => v.x === Math.ceil(v.k / 2),
+      slips: [
+        [v => v.y, S`These numbers satisfy $p \lor q$. The negation belongs to all the others.`],
+        [v => v.z, S`For these numbers at least one part is false. Here both parts must be false.`]
+      ]
+    },
+    {
+      question: S`The statement $p_1 \lor p_2 \lor \ldots \lor p_{@n}$ joins @n variables. In how many rows of its truth table is it true?`,
+      first: { n: 5 },
+      draw: r => ({ n: r.int(4, 11) }),
+      work: v => ({ r: 2 ** v.n, x: 2 ** v.n - 1 }),
+      explanation: S`The table has $2^{@n} = @r$ rows. The statement is false only in the one row where all variables are false. So it is true in $@r - 1 = @x$ rows.`,
+      slips: [
+        [v => v.r, 'There is one row in which all variables are false.'],
+        [v => 1, S`That is the number for a chain of $\land$. With $\lor$, one true variable is enough.`]
+      ]
+    },
+    {
+      question: 'On an island, knights always tell the truth, and liars always lie. @n islanders stand in a row. The first one says "Exactly one of us is a liar", the second one says "Exactly two of us are liars", and so on. The last one says "All @n of us are liars". How many liars stand in the row?',
+      first: { n: 10 },
+      draw: r => ({ n: r.int(5, 60) }),
+      work: v => ({ x: v.n - 1 }),
+      explanation: S`The statements contradict each other, so at most one is true. If none were true, all @n would be liars, and the last statement would be true after all. So exactly one is true, and $@n - 1 = @x$ islanders are liars.`,
+      slips: [
+        [v => v.n, 'Then the last statement would be true, and a liar never says something true.'],
+        [v => 1, 'Then all the others would be knights, and their statements would have to be true together.']
+      ]
+    },
+    {
+      question: S`A truth table has @n variables, and $p$ and $q$ are two of them. In how many of its rows is $p \to q$ false?`,
+      first: { n: 5 },
+      draw: r => ({ n: r.int(4, 11) }),
+      work: v => ({ m: v.n - 2, x: 2 ** (v.n - 2) }),
+      explanation: S`$p \to q$ is false only when $p$ is true and $q$ is false. The other $@n - 2 = @m$ variables are free, so there are $2^{@m} = @x$ rows.`,
+      slips: [
+        [v => 1, 'That is right for a table with only $p$ and $q$. Here the other variables are free.'],
+        [v => 3 * v.x, 'That is the number of rows in which it is true.']
+      ]
+    },
+    {
+      question: S`A truth table for $p$, $q$, $r$, and $s$ has 16 rows. In how many of them is $(p @i q) \land (r @j s)$ true?`,
+      first: { a: 1, b: 2 },
+      draw: r => ({ a: r.int(0, 3), b: r.int(0, 3) }),
+      work: v => { const m = PAIRS[v.a][1], n = PAIRS[v.b][1]; return { i: PAIRS[v.a][0], j: PAIRS[v.b][0], m, n, x: m * n }; },
+      explanation: S`The first bracket is true in @m of the 4 rows for $p$ and $q$. The second one is true in @n of the 4 rows for $r$ and $s$. Every such pair of rows works: $@m \cdot @n = @x$.`,
+      slips: [
+        [v => v.m + v.n, 'Every good row of the first bracket goes with every good row of the second one. Multiply.'],
+        [v => 16 - v.x, 'That is the number of rows in which it is false.']
+      ]
+    },
+    {
+      question: S`The rows of a truth table are TT, TF, FT, and FF, with $p$ first and $q$ second. Which column belongs to $(@f) @o @g$? Type its four letters from top to bottom.`,
+      first: { i: 0, j: 1, k: 0 },
+      draw: r => ({ i: r.int(0, 3), j: r.int(0, 3), k: r.int(0, 2) }),
+      work: v => { const [f, a] = FIRST[v.i], [g, b] = SECOND[v.j], [o, c, t] = JOIN[v.k]; const x = column((p, q) => c(a(p, q), b(p, q))); return { f, g, o, t, x, a: column(a), b: column(b), z: opposite(x) }; },
+      when: v => v.x !== v.a && v.x !== v.b && v.x !== 'TTFF',
+      accept: v => typedColumn(v.x),
+      explanation: S`The bracket has the column @a, and $@g$ has the column @b. @t Row by row this gives @x.`,
+      check: v => v.x.length === 4,
+      slips: [
+        [v => v.a, 'That is the column of the bracket alone. Join it with the second part.'],
+        [v => v.z, 'That is the column of the negation. Swap T and F.']
+      ]
+    },
+    {
+      question: 'Each card on a table has a letter on one side and a number on the other. You see @a vowels, @b consonants, @c even numbers, and @d odd numbers. A rule says: If a card has a vowel, then its number is even. How many cards must you turn over to test the rule for all cards?',
+      first: { a: 3, b: 4, c: 6, d: 2 },
+      draw: r => ({ a: r.int(2, 12), b: r.int(2, 12), c: r.int(2, 12), d: r.int(2, 12) }),
+      work: v => ({ x: v.a + v.d }),
+      when: v => new Set([v.a, v.b, v.c, v.d]).size === 4,
+      explanation: S`Only a vowel together with an odd number breaks the rule. So turn over the cards that show a vowel and the cards that show an odd number: $@a + @d = @x$.`,
+      slips: [
+        [v => v.a, 'An odd number can have a vowel on its other side. Turn those cards over as well.'],
+        [v => v.a + v.c, 'An even number never breaks the rule, whatever is on its other side.']
+      ]
+    },
+    {
+      question: 'Two wires lead to a lamp. The first wire has @a switches, and the second one has @b. A wire works only when all of its switches are on, and the lamp needs at least one working wire. In how many settings of all @n switches is the lamp on?',
+      first: { a: 2, b: 3 },
+      draw: r => ({ a: r.int(2, 7), b: r.int(2, 7) }),
+      work: v => ({ n: v.a + v.b, i: 2 ** v.b, j: 2 ** v.a, x: 2 ** v.a + 2 ** v.b - 1 }),
+      explanation: S`When the first wire works, the other @b switches are free: $2^{@b} = @i$ settings. When the second wire works, the first @a switches are free: $2^{@a} = @j$ settings. The setting with all switches on is in both counts, so there are $@i + @j - 1 = @x$.`,
+      slips: [
+        [v => v.i + v.j, 'You counted the setting with all switches on twice.'],
+        [v => 3, 'When one wire works, the switches of the other wire are free. Count all of their settings.']
+      ]
     },
     {
       question: S`A circuit lamp is on when $@e$ is true, where $\oplus$ is exclusive or. In how many of the $@m$ input rows is the lamp on?`,
