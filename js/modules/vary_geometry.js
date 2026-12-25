@@ -936,49 +936,62 @@
       slips: [[v => v.x / 2, 'The full circle has area pi times the radius squared. Compare the sector with all of it.']]
     },
     {
-      question: 'Perimeter of a square with side @s:',
-      first: { s: 7 },
-      draw: r => ({ s: r.int(3, 30) }),
-      work: v => ({ x: 4 * v.s }),
-      explanation: S`$4 \times @s = @x$.`,
-      slips: [[v => v.s * v.s, 'That is the area. The perimeter adds the four sides.']]
+      question: S`A round table has a circumference of $@c\pi$ cm. What is its radius, in cm?`,
+      first: { x: 45 },
+      draw: r => ({ x: r.int(12, 95) }),
+      work: v => ({ c: 2 * v.x }),
+      explanation: S`The circumference is $\pi$ times the diameter, so the diameter is @c cm. The radius is half of it: $\frac{@c}{2} = @x$ cm.`,
+      slips: [
+        [v => v.c, 'That is the diameter. The radius is half as long.'],
+        [v => 2 * v.c, 'You doubled the diameter. The radius is half of it.']
+      ]
     },
     {
-      question: 'Area of equilateral triangle with side @s:',
-      first: { s: 6 },
-      draw: r => ({ s: 2 * r.int(2, 12) }),
-      work: (v, w) => ({ x: v.s * v.s / 4, y: w.round(v.s * v.s / 4 * Math.sqrt(3), 2) }),
-      accept: (v, w) => root3(w, v.x),
-      explanation: S`$A = \frac{\sqrt{3}}{4} \cdot @s^2 = @x\sqrt{3}$.`,
-      check: v => Math.abs(v.s * (v.s * Math.sqrt(3) / 2) / 2 - v.x * Math.sqrt(3)) < 1e-9,
-      slips: [[v => v.s * v.s / 2, 'You used a side as the height. The height of an equilateral triangle is shorter than its side.']]
+      question: S`The points A, B, and C lie on a circle with the center O, and C lies on the longer arc between A and B. Angle AOB measures $@a^\circ$. How large is angle ACB, in degrees?`,
+      first: { x: 52 },
+      draw: r => ({ x: r.int(15, 85) }),
+      work: v => ({ a: 2 * v.x }),
+      explanation: S`Both angles stand over the same arc from A to B. The angle on the circle is half of the angle at the center: $\frac{@a}{2} = @x$ degrees.`,
+      slips: [
+        [v => v.a, 'C lies on the circle, so the angle there is smaller than the angle at the center.'],
+        [v => 180 - v.x, 'That is the angle at a point on the shorter arc.']
+      ]
     },
     {
-      question: 'Area of regular hexagon with side @s:',
-      first: { s: 4 },
-      draw: r => ({ s: 2 * r.int(1, 10) }),
-      work: (v, w) => ({ t: v.s * v.s, x: 3 * v.s * v.s / 2, y: w.round(3 * v.s * v.s / 2 * Math.sqrt(3), 2) }),
-      accept: (v, w) => root3(w, v.x),
-      explanation: S`$A = \frac{3\sqrt{3}}{2}s^2 = \frac{3\sqrt{3}}{2}(@t) = @x\sqrt{3}$.`,
-      check: v => Math.abs(6 * Math.sqrt(3) / 4 * v.s * v.s - v.x * Math.sqrt(3)) < 1e-9,
-      slips: [[v => `${v.t / 4}sqrt(3)`, 'That is one of the small equilateral triangles. The hexagon holds six of them.']]
+      question: 'A point P lies @c cm from the center of a circle with a radius of @p cm. A line through P touches the circle at T. How far is it from P to T, in cm?',
+      first: { p: 5, q: 12, c: 13 },
+      draw: r => { const t = triple(r, 65); return r.sign() > 0 ? t : { p: t.q, q: t.p, c: t.c }; },
+      work: v => ({ s: v.c * v.c - v.p * v.p, x: v.q }),
+      explanation: S`The center, T, and P form a right triangle with the right angle at T. So $PT = \sqrt{@c^2 - @p^2} = \sqrt{@s} = @x$ cm.`,
+      slips: [
+        [v => v.c - v.p, 'That is the shortest way from P to the circle. The way to T is longer.'],
+        [v => Math.hypot(v.c, v.p), 'You added the squares. The line from P to the center is the hypotenuse, so subtract.']
+      ]
     },
     {
-      question: 'Area of rectangle with length @l and width @b:',
-      first: { l: 8, b: 3 },
-      draw: r => ({ l: r.int(5, 20), b: r.int(3, 12) }),
-      work: v => ({ x: v.l * v.b }),
-      when: v => v.l > v.b,
-      explanation: S`$A = l \times w = @l \times @b = @x$.`,
-      slips: [[v => 2 * (v.l + v.b), 'That is the perimeter. The area multiplies length by width.']]
+      question: 'A flat metal ring has an outer radius of @a cm and an inner radius of @b cm. What is its area, in square centimeters? Give the answer with π.',
+      first: { a: 9, b: 7 },
+      draw: r => ({ a: r.int(4, 15), b: r.int(2, 12) }),
+      work: v => ({ s: v.a * v.a, t: v.b * v.b, x: v.a * v.a - v.b * v.b }),
+      when: v => v.a > v.b,
+      accept: (v, w) => pi(w, v.x),
+      explanation: S`The ring is the large circle without the small one: $@s\pi - @t\pi = @x\pi$ square centimeters.`,
+      check: v => v.s - v.t === v.x,
+      slips: [
+        [(v, w) => `${w.lead((v.a - v.b) ** 2)}pi`, 'Square each radius first, and then subtract. You squared the difference.'],
+        [v => `${v.s + v.t}pi`, 'The ring has a hole. Subtract its area.']
+      ]
     },
     {
-      question: 'Volume of rectangular prism with $l=@l, w=@b, h=@h$:',
-      first: { l: 3, b: 4, h: 5 },
-      draw: r => ({ l: r.int(2, 10), b: r.int(2, 10), h: r.int(2, 12) }),
-      work: v => ({ x: v.l * v.b * v.h }),
-      explanation: S`$V = lwh = @l \times @b \times @h = @x$.`,
-      slips: [[v => v.l + v.b + v.h, 'You added the three lengths. Volume multiplies them.']]
+      question: 'A circle has a radius of @c cm. One of its chords lies @p cm away from the center. How long is this chord, in cm?',
+      first: { p: 3, q: 4, c: 5 },
+      draw: r => { const t = triple(r, 50); return r.sign() > 0 ? t : { p: t.q, q: t.p, c: t.c }; },
+      work: v => ({ s: v.c * v.c - v.p * v.p, x: 2 * v.q }),
+      explanation: S`Half of the chord, the distance, and the radius form a right triangle. Half of the chord is $\sqrt{@c^2 - @p^2} = \sqrt{@s} = @q$ cm, so the chord is $2 \cdot @q = @x$ cm long.`,
+      slips: [
+        [v => v.q, 'That is half of the chord.'],
+        [v => 2 * v.c, 'That is the diameter. Only a chord through the center is that long.']
+      ]
     },
     {
       question: 'Circumference of circle with diameter @d:',
@@ -991,36 +1004,40 @@
       slips: [[v => `${2 * v.d}pi`, 'You doubled the diameter. The diameter already equals two radii.']]
     },
     {
-      question: 'Volume of sphere with radius @r:',
-      first: { r: 3 },
-      draw: r => ({ r: r.int(2, 12) }),
-      work: (v, w) => ({ t: v.r ** 3, f: w.frac(4 * v.r ** 3, 3) }),
-      when: v => v.r !== 3,
-      accept: (v, w) => pi(w, 4 * v.t, 3),
-      explanation: S`$V = \frac{4}{3}\pi r^3 = \frac{4}{3}\pi(@t) = @f\pi$.`,
-      check: v => Math.abs(Number(pi({ gcd: (a, b) => { while (b) [a, b] = [b, a % b]; return a; }, round: x => x }, 4 * v.t, 3)[2]) - 4 / 3 * Math.PI * v.r ** 3) < 1e-6,
-      slips: [[v => `${4 * v.r * v.r}pi`, 'That is the surface area. The volume uses the radius cubed and the factor four thirds.']]
+      question: 'Two chords AB and CD of a circle cross at P. AP = @a cm, PB = @b cm, and CP = @c cm. How long is PD, in cm?',
+      first: { a: 6, b: 8, c: 4 },
+      draw: r => ({ a: r.int(2, 15), b: r.int(2, 15), c: r.int(2, 15) }),
+      work: v => ({ p: v.a * v.b, x: v.a * v.b / v.c }),
+      when: v => whole(v.x) && v.x >= 2 && v.x <= 40 && new Set([v.a, v.b, v.c, v.x]).size === 4 && v.a + v.b > v.c,
+      explanation: S`$AP \cdot PB = CP \cdot PD$ gives $@p = @c \cdot PD$. So $PD = \frac{@p}{@c} = @x$ cm.`,
+      slips: [
+        [v => v.a + v.b - v.c, 'The products of the two parts are equal. You used their sums.'],
+        [v => v.a * v.c / v.b, 'Multiply the two parts of the same chord first.']
+      ]
     },
     {
-      question: 'Surface area of sphere with radius @r:',
-      first: { r: 4 },
-      draw: r => ({ r: r.int(2, 15) }),
-      work: v => ({ s: v.r * v.r, x: 4 * v.r * v.r }),
-      accept: (v, w) => pi(w, v.x),
-      explanation: S`$SA = 4\pi r^2 = 4\pi(@s) = @x\pi$.`,
-      check: v => v.x === 4 * v.r ** 2,
-      slips: [[v => `${v.s}pi`, 'That is one flat circle of this radius. The surface of a sphere equals four of them.']]
+      question: 'From a point P outside a circle, one line touches the circle at T. Another line crosses it at A and then at B. PA = @a cm and AB = @b cm. How long is PT, in cm?',
+      first: { k: 1, m: 2, n: 3 },
+      draw: r => ({ k: r.int(1, 5), m: r.int(1, 4), n: r.int(2, 6) }),
+      work: v => ({ a: v.k * v.m * v.m, c: v.k * v.n * v.n, b: v.k * (v.n * v.n - v.m * v.m), p: (v.k * v.m * v.n) ** 2, x: v.k * v.m * v.n }),
+      when: v => v.m < v.n && v.a >= 2 && v.c <= 80,
+      explanation: S`$PB = @a + @b = @c$ cm. Then $PT^2 = PA \cdot PB = @a \cdot @c = @p$, so $PT = \sqrt{@p} = @x$ cm.`,
+      slips: [
+        [v => Math.sqrt(v.a * v.b), 'The second factor is PB, the whole way from P to B.'],
+        [v => v.p, 'That is the square of PT. Take the square root.']
+      ]
     },
     {
-      question: S`Volume of cone: $V = \frac{1}{3}\pi r^2 h$. If $r = @r, h = @h$:`,
-      first: { r: 3, h: 4 },
-      draw: r => ({ r: r.int(2, 9), h: r.int(3, 12) }),
-      work: v => ({ s: v.r * v.r, x: v.r * v.r * v.h / 3 }),
-      when: v => whole(v.x),
-      accept: (v, w) => pi(w, v.x),
-      explanation: S`$\frac{1}{3}\pi(@s)(@h) = @x\pi$.`,
-      check: v => v.x * 3 === v.r ** 2 * v.h,
-      slips: [[v => `${v.s * v.h}pi`, 'That is the volume of the cylinder around the cone. The cone holds one third.']]
+      question: 'The corners A, B, C, and D of a quadrilateral lie on a circle, in this order. Angle A is @k times as large as angle C. How large is angle A, in degrees?',
+      first: { k: 3 },
+      draw: r => ({ k: r.pick([2, 3, 4, 5, 8, 9, 11, 14, 17]) }),
+      work: v => ({ m: v.k + 1, c: 180 / (v.k + 1), x: 180 * v.k / (v.k + 1) }),
+      hint: S`<p>Opposite angles of a quadrilateral on a circle add to 180°.</p>`,
+      explanation: S`Angles A and C lie opposite each other and add to $180^\circ$. These are $@k + 1 = @m$ equal parts of $\frac{180}{@m} = @c$ degrees. Angle A has $@k \cdot @c = @x$ degrees.`,
+      slips: [
+        [v => v.c, 'That is angle C, the smaller one.'],
+        [v => 180 / v.k, 'Angle C is a part as well. Both angles together have one part more.']
+      ]
     },
     {
       question: 'Area of circle with radius @r:',
@@ -1033,14 +1050,16 @@
       slips: [[v => `${2 * v.r}pi`, 'That is the circumference. The area squares the radius.']]
     },
     {
-      question: 'Surface area of a cylinder: $2\\pi r^2 + 2\\pi rh$. If $r=@r, h=@h$:',
-      first: { r: 3, h: 5 },
-      draw: r => ({ r: r.int(2, 9), h: r.int(3, 12) }),
-      work: v => ({ s: v.r * v.r, t: v.r * v.h, a: 2 * v.r * v.r, b: 2 * v.r * v.h, x: 2 * v.r * (v.r + v.h) }),
-      accept: (v, w) => pi(w, v.x),
-      explanation: S`$2\pi(@s) + 2\pi(@t) = @a\pi + @b\pi = @x\pi$.`,
-      check: v => v.x === 2 * v.r * v.r + 2 * v.r * v.h,
-      slips: [[v => `${v.s + v.b}pi`, 'You counted one circular end. A closed cylinder has a top and a bottom.']]
+      question: S`Two lines from a point P touch a circle with the center O at the points A and B. Angle APB measures $@a^\circ$. How large is angle OAB, in degrees?`,
+      first: { x: 28 },
+      draw: r => ({ x: r.int(10, 80) }),
+      work: v => ({ a: 2 * v.x, o: 180 - 2 * v.x }),
+      when: v => v.x !== 45 && v.x !== 60,
+      explanation: S`The quadrilateral OAPB has right angles at A and B, so angle AOB has $180 - @a = @o$ degrees. The triangle OAB has two equal sides, so angle OAB has $\frac{180 - @o}{2} = @x$ degrees.`,
+      slips: [
+        [v => v.o, 'That is angle AOB at the center. The other two angles of the triangle OAB are equal.'],
+        [v => 90 - v.x, 'That is angle PAB. Angle OAB is the rest of the right angle at A.']
+      ]
     },
     {
       question: S`Sector area: $A = \frac{1}{2}r^2\theta$ (radians). If $r = @r, \theta = \pi/@n$:`,
@@ -1054,6 +1073,85 @@
       slips: [[(v, w) => pi(w, v.s, v.n)[1], 'The formula begins with one half. Apply it to the product.']]
     },
     {
+      question: 'A round pizza has a diameter of @d cm and is cut into @n equal slices. How long is the curved edge of one slice, in cm? Give the answer with π.',
+      first: { n: 8, k: 4 },
+      draw: r => ({ n: r.pick([4, 5, 6, 8, 10, 12]), k: r.int(2, 9) }),
+      work: v => ({ d: v.n * v.k }),
+      when: v => v.d >= 20 && v.d <= 50,
+      accept: (v, w) => pi(w, v.k),
+      explanation: S`The whole edge is $@d\pi$ cm long. One slice has $\frac{@d\pi}{@n} = @k\pi$ cm of it.`,
+      check: v => v.d / v.n === v.k,
+      slips: [
+        [v => `${v.d}pi`, 'That is the edge of the whole pizza.'],
+        [v => `${v.k === 2 ? '' : v.k / 2}pi`, 'You used the radius. The circumference is π times the diameter.']
+      ]
+    },
+    {
+      question: S`Two points divide a circle into two arcs. The shorter one has an angle of $@a^\circ$ at the center. How large is the angle of the longer one, in degrees?`,
+      first: { a: 130 },
+      draw: r => ({ a: r.int(20, 170) }),
+      work: v => ({ x: 360 - v.a }),
+      explanation: S`A full circle has $360^\circ$, so the longer arc has $360 - @a = @x$ degrees.`,
+      slips: [[v => 180 - v.a, S`That completes a half circle. Both arcs together have $360^\circ$.`]]
+    },
+    {
+      question: 'AB is a diameter of a circle, and C is another point on the circle. AC = @p cm and BC = @q cm. How long is the radius, in cm?',
+      first: { p: 6, q: 8, c: 10 },
+      draw: r => triple(r, 60),
+      work: v => ({ s: v.p * v.p + v.q * v.q, x: v.c / 2 }),
+      explanation: S`Angle ACB is a right angle, because AB is a diameter. So $AB = \sqrt{@p^2 + @q^2} = \sqrt{@s} = @c$ cm, and the radius is $\frac{@c}{2} = @x$ cm.`,
+      slips: [
+        [v => v.c, 'That is the diameter. Halve it.'],
+        [v => (v.p + v.q) / 2, 'You added the two chords. Use the Pythagorean theorem in the triangle ABC.']
+      ]
+    },
+    {
+      question: 'You make the radius of a circle @k times as long. How many times as large does its area become?',
+      first: { k: 3 },
+      draw: r => ({ k: r.pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 1.5, 2.5]) }),
+      work: v => ({ x: v.k * v.k }),
+      explanation: S`The area is $\pi \cdot r \cdot r$, and both radii grow by the factor @k. So the area grows by the factor $@k \cdot @k = @x$.`,
+      slips: [
+        [v => v.k, 'That is the factor for the circumference. The area contains the radius twice.'],
+        [v => 2 * v.k, 'You doubled the factor. Multiply it by itself.']
+      ]
+    },
+    {
+      question: S`A circle has a radius of @r cm. The two radii to the ends of a chord form an angle of $90^\circ$. The chord cuts a small piece off the circle. What is the area of this piece, in square centimeters? Round to one decimal.`,
+      first: { r: 6 },
+      draw: r => ({ r: r.int(3, 12) }),
+      work: (v, w) => ({ q: w.round(v.r * v.r * Math.PI / 4, 2), t: v.r * v.r / 2, x: w.round(v.r * v.r * (Math.PI / 4 - 0.5), 1) }),
+      explanation: S`The sector is a quarter of the circle: $\frac{\pi \cdot @r^2}{4} \approx @q$. The right triangle in it has the area $\frac{@r \cdot @r}{2} = @t$. So the piece has $@q - @t \approx @x$ square centimeters.`,
+      slips: [
+        [v => v.q, 'That is the whole sector. Take the triangle away.'],
+        [v => v.t, 'That is the triangle. The piece lies between the chord and the arc.']
+      ]
+    },
+    {
+      question: S`A line touches a circle with the center O at the point T. P is another point on the line, and angle TOP measures $@a^\circ$. How large is angle OPT, in degrees?`,
+      first: { a: 35 },
+      draw: r => ({ a: r.int(10, 80) }),
+      work: v => ({ x: 90 - v.a }),
+      when: v => v.a !== 45,
+      explanation: S`The triangle OTP has a right angle at T. Its other two angles add to $90^\circ$, so angle OPT has $90 - @a = @x$ degrees.`,
+      slips: [
+        [v => 180 - v.a, 'Take away the right angle at T as well.'],
+        [v => v.a, S`That is angle TOP. It adds to $90^\circ$ with angle OPT.`]
+      ]
+    },
+    {
+      question: 'Two lines from a point P cross a circle. The first one meets it at A and then at B, with PA = @a cm and PB = @b cm. The second one meets it at C and then at D, with PC = @c cm. How long is CD, in cm?',
+      first: { a: 4, b: 15, c: 5 },
+      draw: r => ({ a: r.int(2, 12), b: r.int(5, 30), c: r.int(2, 12) }),
+      work: v => ({ p: v.a * v.b, d: v.a * v.b / v.c, x: v.a * v.b / v.c - v.c }),
+      when: v => v.a < v.b && v.a !== v.c && whole(v.d) && v.x >= 2 && v.d <= 40,
+      explanation: S`$PC \cdot PD = PA \cdot PB = @a \cdot @b = @p$, so $PD = \frac{@p}{@c} = @d$ cm. Then $CD = @d - @c = @x$ cm.`,
+      slips: [
+        [v => v.d, 'That is PD, measured from P. Take PC away.'],
+        [v => v.b - v.a, 'That is AB. The two chords can have different lengths.']
+      ]
+    },
+    {
       question: 'Diameter of a circle with radius @r:',
       first: { r: 5 },
       draw: r => ({ r: r.int(3, 40) }),
@@ -1062,14 +1160,64 @@
       slips: [[v => v.r / 2, 'You halved the radius. The diameter is made of two radii.']]
     },
     {
-      question: S`Volume of sphere: $V = \frac{4}{3}\pi r^3$. For $r = @r$:`,
-      first: { r: 3 },
-      draw: r => ({ r: r.int(2, 12) }),
-      work: (v, w) => ({ t: v.r ** 3, f: w.frac(4 * v.r ** 3, 3) }),
-      accept: (v, w) => pi(w, 4 * v.t, 3),
-      explanation: S`$\frac{4}{3}\pi(@t) = @f\pi$.`,
-      check: v => v.t === v.r * v.r * v.r,
-      slips: [[(v, w) => pi(w, 4 * v.r * v.r, 3)[1], 'You squared the radius. The volume formula cubes it.']]
+      question: 'All four corners of a square lie on a circle with a radius of @r cm. What is the area of the square, in square centimeters?',
+      first: { r: 5 },
+      draw: r => ({ r: r.int(3, 20) }),
+      work: v => ({ d: 2 * v.r, q: 4 * v.r * v.r, x: 2 * v.r * v.r }),
+      explanation: S`The diagonal of the square is a diameter, so it is $2 \cdot @r = @d$ cm long. With the side $s$, the Pythagorean theorem gives $s^2 + s^2 = @d^2 = @q$. The area is $s^2 = \frac{@q}{2} = @x$ square centimeters.`,
+      slips: [
+        [v => v.q, 'That is the square around the circle. The square inside has the diameter as its diagonal.'],
+        [v => v.r * v.r, 'You used the radius as the side. The side is longer than the radius.']
+      ]
+    },
+    {
+      question: 'A pendulum is @l cm long and swings through an angle of @t radians. How long is the path of its tip, in cm?',
+      first: { l: 80, t: 0.6 },
+      draw: r => ({ l: 10 * r.int(2, 15), t: r.int(2, 14) / 10 }),
+      work: (v, w) => ({ x: w.round(v.l * v.t, 2) }),
+      when: v => v.t !== 1,
+      explanation: S`The path is an arc with a radius of @l cm. Its length is $r\theta = @l \cdot @t = @x$ cm.`,
+      slips: [
+        [v => v.l * v.l * v.t / 2, 'That is the area of the sector. The path is a length.'],
+        [v => v.l * v.t * Math.PI / 180, 'The angle is already in radians. You changed it as if it were in degrees.']
+      ]
+    },
+    {
+      question: 'Two wheels with radii of @a cm and @b cm stand on a flat floor and touch each other. How far apart are the two points where they touch the floor, in cm?',
+      first: { k: 1, m: 2, n: 3 },
+      draw: r => ({ k: r.int(1, 6), m: r.int(1, 4), n: r.int(2, 5) }),
+      work: v => { const a = v.k * v.m * v.m, b = v.k * v.n * v.n; return { a, b, s: a + b, d: b - a, p: 4 * a * b, x: 2 * v.k * v.m * v.n }; },
+      when: v => v.m < v.n && v.a >= 3 && v.b <= 60,
+      explanation: S`The centers are $@a + @b = @s$ cm apart, and one lies $@b - @a = @d$ cm higher than the other. So the distance along the floor is $\sqrt{@s^2 - @d^2} = \sqrt{@p} = @x$ cm.`,
+      slips: [
+        [v => v.s, 'That is the distance between the centers. The line between them is slanted.'],
+        [v => Math.hypot(v.s, v.d), 'The line between the centers is the hypotenuse. Subtract the squares.']
+      ]
+    },
+    {
+      question: S`A circle has an area of $@s\pi$ square centimeters. How long is its circumference, in cm? Give the answer with π.`,
+      first: { r: 6 },
+      draw: r => ({ r: r.int(3, 20) }),
+      work: v => ({ s: v.r * v.r, x: 2 * v.r }),
+      accept: (v, w) => pi(w, v.x),
+      explanation: S`$\pi r^2 = @s\pi$ gives $r = \sqrt{@s} = @r$ cm. The circumference is $2\pi \cdot @r = @x\pi$ cm.`,
+      check: v => v.x === 2 * Math.sqrt(v.s),
+      slips: [
+        [v => `${v.r}pi`, 'The circumference is two times π times the radius.'],
+        [v => `${2 * v.s}pi`, 'The area contains the square of the radius. Take the square root first.']
+      ]
+    },
+    {
+      question: S`Two chords AB and CD of a circle cross at P. The arc between A and C has $@a^\circ$, and the arc between B and D has $@b^\circ$. How large is angle APC, in degrees?`,
+      first: { a: 70, b: 40 },
+      draw: r => ({ a: r.int(20, 150), b: r.int(20, 150) }),
+      work: v => ({ s: v.a + v.b, x: (v.a + v.b) / 2 }),
+      when: v => v.a !== v.b && whole(v.x) && v.s <= 300,
+      explanation: S`Angle ADC has half of the arc between A and C, and angle BAD has half of the arc between B and D. Angle APC is an outer angle of the triangle APD, so it is their sum: $\frac{@a + @b}{2} = @x$ degrees.`,
+      slips: [
+        [v => v.s, 'Each arc counts with half of its degrees.'],
+        [v => Math.abs(v.a - v.b) / 2, 'That rule belongs to two lines that meet outside the circle.']
+      ]
     },
     {
       question: S`A wheel has radius $@r$ m. How many turns does it make over $@d$ km without slipping? Round to the nearest whole turn.`,
