@@ -81,6 +81,19 @@
       slips: [[v => v.k * v.k + v.b, 'You squared first. The inner function $g$ acts before $f$.']]
     },
     {
+      question: S`A function $f$ has an inverse, and $f(@a) = @b$. What is $f^{-1}(@b)$?`,
+      first: { a: 4, b: 11 },
+      draw: r => ({ a: r.int(-9, 15), b: r.int(-9, 30) }),
+      work: v => ({ x: v.a }),
+      when: v => v.a !== v.b && v.a * v.b !== 0,
+      explanation: S`$f$ takes @a to @b. The inverse goes back from @b to @a, so $f^{-1}(@b) = @a$.`,
+      check: v => v.x === v.a,
+      slips: [
+        [v => 1 / v.b, S`The raised $-1$ names the inverse function. It does not mean one divided by $f$.`],
+        [v => v.b, S`That is the input of the inverse here. Ask which number $f$ turned into @b.`]
+      ]
+    },
+    {
       question: S`Domain of $f(x) = \frac{1}{x - @a}$:`,
       first: { a: 3 },
       draw: r => ({ a: r.int(1, 30) }),
@@ -98,13 +111,40 @@
       slips: [[v => v.a * (v.k + v.b), 'Multiply $@a$ by $@k$ only. Then add $@b$.']]
     },
     {
-      question: S`Horizontal asymptote of $\frac{@ax^2 + @b}{x^2 - @c}$:`,
-      first: { a: 3, b: 1, c: 5 },
-      draw: r => ({ a: r.int(2, 12), b: r.int(1, 9), c: r.int(2, 8) }),
-      accept: v => [`y=${v.a}`, `y = ${v.a}`, String(v.a)],
-      explanation: 'Same degree: ratio of leading coefficients: $@a/1 = @a$.',
-      slips: [[() => 'y=0', 'The line $y = 0$ belongs to a smaller degree on top. Here both degrees match, so compare the leading coefficients.']],
-      check: v => Math.abs((v.a * 1e12 + v.b) / (1e12 - v.c) - v.a) < 1e-6
+      question: S`The domain of $f(x) = \sqrt{@a - @bx}$ is $x \le$ which number?`,
+      first: { a: 15, b: 4 },
+      draw: r => ({ a: r.int(3, 30), b: r.int(2, 9) }),
+      work: (v, w) => ({ f: w.frac(v.a, v.b), x: v.a / v.b }),
+      accept: (v, w) => (String(v.x).length <= 6 ? [w.slash(v.a, v.b), String(v.x)] : [w.slash(v.a, v.b)]),
+      explanation: S`$@a - @bx \ge 0$ means $@bx \le @a$, so $x \le @f$.`,
+      check: v => Math.abs(v.a - v.b * v.x) < 1e-9,
+      slips: [
+        [v => v.b / v.a, 'You turned the fraction over. Divide both sides by the number in front of $x$.'],
+        [v => v.a - v.b, S`The two numbers do not subtract. Solve $@a - @bx \ge 0$ for $x$.`]
+      ]
+    },
+    {
+      question: S`The function $f(x) = @mx @s$ has the domain $@p \le x \le @q$. What is the greatest value in its range?`,
+      first: { m: -3, b: 10, p: -2, q: 4 },
+      draw: r => ({ m: r.sign() * r.int(2, 6), b: r.sign() * r.int(1, 15), p: r.int(-6, 0), q: r.int(1, 8) }),
+      work: (v, w) => { const e = v.m > 0 ? v.q : v.p; return { s: w.plus(v.b), e, d: v.m > 0 ? 'rises' : 'falls', n: v.m > 0 ? 'right' : 'left', l: e < 0 ? `(${e})` : String(e), x: v.m * e + v.b, y: v.m * (v.m > 0 ? v.p : v.q) + v.b }; },
+      explanation: S`The line @d, so the greatest value comes from the @n end: $f(@e) = @m \cdot @l @s = @x$.`,
+      slips: [
+        [v => v.y, 'That is the least value. Look at the sign of the slope and take the other end.'],
+        [v => v.q, S`That is the greatest input. The range holds the outputs, so put the right input into $f$.`]
+      ]
+    },
+    {
+      question: S`$f(x) = @ax @s$. What is $f^{-1}(@c)$?`,
+      first: { a: 4, b: -7, x: 5 },
+      draw: r => ({ a: r.int(2, 9), b: r.sign() * r.int(1, 15), x: r.int(-6, 12) }),
+      work: (v, w) => ({ s: w.plus(v.b), c: v.a * v.x + v.b, d: v.a * v.x }),
+      when: v => v.x !== 0 && v.c !== v.x,
+      explanation: S`Solve $@ax @s = @c$. This gives $@ax = @d$ and $x = @x$, so $f^{-1}(@c) = @x$.`,
+      slips: [
+        [v => v.a * v.c + v.b, S`That is $f(@c)$. The inverse asks which input gives the output @c.`],
+        [v => (v.c + v.b) / v.a, 'Undo the added number with the opposite operation before you divide.']
+      ]
     },
     {
       question: S`Piecewise function: if $f(x) = x^2$ for $x < 0$ and $f(x) = x$ for $x \geq 0$, then $f(-@k) =$?`,
@@ -123,22 +163,41 @@
       slips: [[v => -v.k, 'An absolute value is a distance from 0, so it is never negative.']]
     },
     {
-      question: '$f(x) = x^2 - @n$. Zeros:',
-      first: { k: 2 },
-      draw: r => ({ k: r.int(2, 15) }),
-      work: v => ({ n: v.k * v.k }),
-      accept: v => [`${v.k}, -${v.k}`, `-${v.k}, ${v.k}`],
-      explanation: S`$x^2 = @n$. $x = \pm @k$.`,
-      slips: [[v => `${v.n}, -${v.n}`, 'A zero solves $x^2 = @n$. Take the square root of both sides.']],
-      check: v => v.k ** 2 - v.n === 0
+      question: S`What is the smallest whole number in the domain of $f(x) = \frac{@a}{\sqrt{x - @b}}$?`,
+      first: { a: 3, b: 7 },
+      draw: r => ({ a: r.int(1, 12), b: r.int(2, 40) }),
+      work: v => ({ x: v.b + 1 }),
+      hint: S`<p>The root stands in the denominator, so it may not be 0.</p>`,
+      explanation: S`The number under the root must be positive, because a denominator of 0 is not allowed. So $x \gt @b$, and the smallest whole number is $@b + 1 = @x$.`,
+      slips: [
+        [v => v.b, S`At $x = @b$ the denominator is 0.`],
+        [v => 0, S`At $x = 0$ the number under the root is negative.`]
+      ]
     },
     {
-      question: S`Composition: $(f \circ g)(x) = f(g(x))$. If $f(x) = x^2, g(x) = x+@b$: $(f \circ g)(@k) =$?`,
-      first: { b: 1, k: 2 },
-      draw: r => ({ b: r.int(2, 9), k: r.int(1, 9) }),
-      work: v => ({ g: v.k + v.b, x: (v.k + v.b) ** 2 }),
-      explanation: '$g(@k) = @g$. $f(@g) = @g^2 = @x$.',
-      slips: [[v => v.k * v.k + v.b, 'That is $g(f(@k))$. Work from the inside, so $g$ comes first.']]
+      question: S`$f(x) = @ax @s$ and $g(x) = x^2$. What is $g(f(@c)) - f(g(@c))$?`,
+      first: { a: 2, b: 1, c: 3 },
+      draw: r => ({ a: r.int(2, 5), b: r.sign() * r.int(1, 6), c: r.int(2, 5) }),
+      work: (v, w) => { const p = v.a * v.c + v.b, q = v.c * v.c, t = v.a * q + v.b; return { s: w.plus(v.b), p, q, u: p * p, t, m: w.plus(-t), x: p * p - t }; },
+      when: v => v.p > 0 && v.x !== 0,
+      explanation: S`$f(@c) = @p$, so $g(f(@c)) = @p^2 = @u$. $g(@c) = @q$, so $f(g(@c)) = @a \cdot @q @s = @t$. The difference is $@u @m = @x$.`,
+      slips: [
+        [v => 0, 'The order matters: squaring first and squaring last give different numbers.'],
+        [v => -v.x, 'You subtracted in the other order.']
+      ]
+    },
+    {
+      question: S`$f(x) = x^2 - @sx$ gives the same output for $x = @p$ and for one other input. Which input is that?`,
+      first: { p: 3, x: 7 },
+      draw: r => ({ p: r.int(-5, 9), x: r.int(-5, 14) }),
+      work: (v, w) => ({ s: v.p + v.x, h: (v.p + v.x) / 2, l: w.plus(-v.p) }),
+      when: v => v.p !== v.x && v.p !== 0 && v.x !== 0 && v.s >= 2,
+      explanation: S`The parabola is symmetric about $x = @h$, half of @s. The two inputs add to @s, so the other one is $@s @l = @x$.`,
+      check: v => v.x * v.x - v.s * v.x === v.p * v.p - v.s * v.p,
+      slips: [
+        [v => -v.p, S`That works for $x^2$ alone. The term $-@sx$ moves the axis of the parabola.`],
+        [v => v.h, 'That is the axis of the parabola. The two inputs lie at equal distances from it.']
+      ]
     },
     {
       question: '$f(x) = @ax - @b$. $f^{-1}(x) =$?',
@@ -150,22 +209,112 @@
       check: v => [2, 9].every(x => Math.abs(v.a * ((x + v.b) / v.a) - v.b - x) < 1e-9)
     },
     {
-      question: 'Transformations: $f(x-@h) + @k$ shifts right @h and up:',
-      first: { h: 3, k: 2 },
-      draw: r => ({ h: r.int(2, 9), k: r.int(2, 12) }),
-      work: v => ({ x: v.k }),
-      when: v => v.h !== v.k,
-      explanation: '$f(x-h)+k$ moves right $h$ and up $k$, so here $k = @x$.',
-      slips: [[v => v.h, 'The number inside the brackets moves the graph sideways. Look at the number added outside.']]
+      question: S`$f(x) = @ax + @b$ for $x \lt @c$, and $f(x) = x^2 - @d$ for $x \ge @c$. What is $f(@c)$?`,
+      first: { a: 2, b: 5, c: 3, d: 4 },
+      draw: r => ({ a: r.int(2, 6), b: r.int(1, 9), c: r.int(2, 9), d: r.int(1, 12) }),
+      work: v => ({ q: v.c * v.c, x: v.c * v.c - v.d, y: v.a * v.c + v.b }),
+      when: v => v.x !== v.y,
+      explanation: S`The second rule holds for $x \ge @c$, and that includes @c itself. So $f(@c) = @c^2 - @d = @x$.`,
+      slips: [
+        [v => v.y, S`The first rule stops just before @c. The sign $\ge$ shows which rule includes the point.`],
+        [v => v.x + v.y, 'Only one rule applies to each input.']
+      ]
     },
     {
-      question: 'Parametric equations: $x = t^@m, y = t^@n$ eliminates to:',
-      first: { m: 2, n: 3 },
-      draw: r => { const [m, n] = r.pick([[2, 3], [2, 5], [3, 4], [3, 5], [2, 7], [3, 7], [4, 5], [5, 7]]); return { m, n }; },
-      accept: v => [`y^${v.m} = x^${v.n}`, `x^${v.n} = y^${v.m}`],
-      explanation: S`Raise each equation to a power: $y^@m = (t^@n)^@m$ and $x^@n = (t^@m)^@n$. Both are the same power of $t$, so $y^@m = x^@n$.`,
-      slips: [[v => `y^${v.n} = x^${v.m}`, 'Test your equation with $t = 2$. Choose the powers so that both sides have the same power of $t$.']],
-      check: v => [2, 3].every(t => (t ** v.n) ** v.m === (t ** v.m) ** v.n)
+      question: S`A function has the values $f(1) = @a$, $f(2) = @b$, $f(3) = @c$, $f(4) = @d$, and $f(5) = @e$. What is $f(f(@n))$?`,
+      first: { a: 3, b: 5, c: 2, d: 1, e: 4, n: 2 },
+      draw: r => ({ a: r.int(1, 5), b: r.int(1, 5), c: r.int(1, 5), d: r.int(1, 5), e: r.int(1, 5), n: r.int(1, 5) }),
+      work: v => { const f = [0, v.a, v.b, v.c, v.d, v.e]; return { m: f[v.n], x: f[f[v.n]] }; },
+      when: v => v.m !== v.x && v.m !== v.n,
+      explanation: S`$f(@n) = @m$, so $f(f(@n)) = f(@m) = @x$.`,
+      check: v => [0, v.a, v.b, v.c, v.d, v.e][v.m] === v.x,
+      slips: [
+        [v => v.m, S`That is $f(@n)$. Put it into $f$ once more.`],
+        [v => v.m * v.m, 'Two uses of a function do not square the value. Look up the first result in the list.']
+      ]
+    },
+    {
+      question: S`A tank holds @V liters and loses @r liters per minute, so $V(t) = @V - @rt$. What is the greatest $t$ in the domain of this model, in minutes?`,
+      first: { r: 15, x: 24 },
+      draw: r => ({ r: 5 * r.int(1, 12), x: r.int(6, 60) }),
+      work: v => ({ V: v.r * v.x }),
+      explanation: S`The volume cannot be negative. The tank is empty when $@V - @rt = 0$, and that is at $t = \frac{@V}{@r} = @x$ minutes.`,
+      slips: [
+        [v => v.V, 'That is the volume at the start. Ask how long the water lasts.'],
+        [v => v.V - v.r, 'That is the volume after one minute.']
+      ]
+    },
+    {
+      question: S`$g(x) = x + @a$, and $f(g(x)) = @bx + @c$. What is $f(@d)$?`,
+      first: { a: 2, b: 3, c: 10, y: 5 },
+      draw: r => ({ a: r.int(1, 9), b: r.int(2, 6), c: r.int(1, 20), y: r.int(1, 9) }),
+      work: v => ({ d: v.y + v.a, x: v.b * v.y + v.c }),
+      explanation: S`$g(x) = @d$ when $x = @d - @a = @y$. So $f(@d) = f(g(@y)) = @b \cdot @y + @c = @x$.`,
+      slips: [
+        [v => v.b * v.d + v.c, S`That is $f(g(@d))$. First find the $x$ for which $g(x) = @d$.`],
+        [v => v.b * (v.d + v.a) + v.c, S`You added @a. Go backward through $g$, so subtract it.`]
+      ]
+    },
+    {
+      question: S`$f$ is an odd function with $f(@a) = @b$ and $f(@c) = @d$. What is $f(-@a) + f(@c)$?`,
+      first: { a: 2, b: 7, c: 5, d: 12 },
+      draw: r => ({ a: r.int(1, 9), b: r.int(2, 20), c: r.int(1, 9), d: r.int(2, 30) }),
+      work: v => ({ x: v.d - v.b }),
+      when: v => v.a !== v.c && v.b !== v.d,
+      explanation: S`$f(-@a) = -f(@a) = -@b$, so the sum is $-@b + @d = @x$.`,
+      slips: [
+        [v => v.b + v.d, S`That would be right for an even function. An odd function changes the sign: $f(-@a) = -f(@a)$.`],
+        [v => v.b - v.d, S`Only $f(-@a)$ changes its sign. The other value stays as it is.`]
+      ]
+    },
+    {
+      question: S`How many whole numbers are in the domain of $f(x) = \sqrt{@a - x} + \sqrt{x - @b}$?`,
+      first: { b: 3, n: 8 },
+      draw: r => ({ b: r.int(1, 20), n: r.int(3, 25) }),
+      work: v => ({ a: v.b + v.n, x: v.n + 1 }),
+      explanation: S`The roots need $x \le @a$ and $x \ge @b$. The whole numbers from @b to @a fit, and there are $@a - @b + 1 = @x$ of them.`,
+      slips: [
+        [v => v.n, 'Both ends belong to the domain, because the root of 0 exists. Count them too.'],
+        [v => v.n - 1, 'You left out both ends. The root of 0 exists, so they belong to the domain.']
+      ]
+    },
+    {
+      question: S`$f(x) = \sqrt{x + @a}$ and $g(x) = x - @b$. The domain of $f(g(x))$ is $x \ge$ which number?`,
+      first: { a: 3, b: 10 },
+      draw: r => ({ a: r.int(1, 12), b: r.int(2, 30) }),
+      work: (v, w) => ({ s: w.plus(v.a - v.b), x: v.b - v.a }),
+      when: v => v.x !== 0,
+      explanation: S`$f(g(x)) = \sqrt{(x - @b) + @a} = \sqrt{x @s}$. The number under the root must not be negative, so $x \ge @b - @a$, which is @x.`,
+      check: v => v.x - v.b + v.a === 0,
+      slips: [
+        [v => -v.a, S`That is the domain of $f$ alone. Here the input first passes through $g$.`],
+        [v => v.b + v.a, S`You added the two numbers. Solve $x - @b + @a \ge 0$.`]
+      ]
+    },
+    {
+      question: S`$f(x) = x^2 - @a$ has the domain $x \ge 0$. What is $f^{-1}(@b)$?`,
+      first: { a: 5, x: 4 },
+      draw: r => ({ a: r.int(1, 30), x: r.int(2, 14) }),
+      work: v => ({ b: v.x * v.x - v.a, q: v.x * v.x }),
+      when: v => v.b > 0 && v.b !== v.x,
+      hint: S`<p>The restriction $x \ge 0$ decides the sign of the root.</p>`,
+      explanation: S`Solve $x^2 - @a = @b$. This gives $x^2 = @q$, and with $x \ge 0$ the answer is $x = @x$.`,
+      slips: [
+        [v => v.b * v.b - v.a, S`That is $f(@b)$. The inverse asks which input gives @b.`],
+        [v => v.q, 'That is the square of the answer. Take the square root.']
+      ]
+    },
+    {
+      question: S`A shop can lower a price $x$ in two ways: $f(x) = @mx$ takes off @p%, and $g(x) = x - @c$ takes off @c dollars. By how many dollars is $f(g(x))$ larger than $g(f(x))$?`,
+      first: { p: 20, c: 15 },
+      draw: r => ({ p: 5 * r.int(2, 10), c: 5 * r.int(1, 12) }),
+      work: (v, w) => { const m = w.round(1 - v.p / 100, 2); return { m, d: w.round(m * v.c, 2), x: w.round(v.c - m * v.c, 2) }; },
+      when: v => v.x !== 1 && v.d !== 1,
+      explanation: S`$f(g(x)) = @m(x - @c) = @mx - @d$, and $g(f(x)) = @mx - @c$. The difference is $@c - @d = @x$ dollars, whatever the price is.`,
+      slips: [
+        [v => 0, 'The order matters. In one case the percentage also shrinks the discount in dollars.'],
+        [v => v.d, S`That is what is left of the @c dollars. The question asks for the difference of the two prices.`]
+      ]
     },
     {
       question: 'A taxi fare is $F(d) = @f + @rd$ for $d$ km, and the distance after $t$ minutes is $d(t) = @st$. Find $t$ when the fare reaches @n.',
@@ -486,6 +635,30 @@
       check: v => Math.abs(0.5 ** (v.t / v.h) - 1 / v.d) < 1e-12
     },
     {
+      question: S`$\log_b x = @a$ and $\log_b y = @c$. What is $\log_b(xy)$?`,
+      first: { a: 2.5, c: 1.3 },
+      draw: r => ({ a: r.int(5, 49) / 10, c: r.int(5, 49) / 10 }),
+      work: (v, w) => ({ x: w.round(v.a + v.c, 1) }),
+      when: v => v.a !== v.c,
+      explanation: S`$\log_b(xy) = \log_b x + \log_b y = @a + @c = @x$.`,
+      slips: [
+        [v => v.a * v.c, 'You multiplied the logarithms. A product inside becomes a sum outside.'],
+        [v => v.a - v.c, 'A difference belongs to a quotient. A product becomes a sum.']
+      ]
+    },
+    {
+      question: S`$\log_b x = @a$ and $\log_b y = @c$. What is $\log_b \frac{x^@n}{y}$?`,
+      first: { a: 4, c: 5, n: 3 },
+      draw: r => ({ a: r.int(2, 9), c: r.int(1, 12), n: r.int(2, 5) }),
+      work: v => ({ p: v.n * v.a, x: v.n * v.a - v.c }),
+      when: v => v.x !== 0,
+      explanation: S`$\log_b \frac{x^@n}{y} = @n\log_b x - \log_b y = @n \cdot @a - @c = @x$.`,
+      slips: [
+        [v => v.a ** v.n - v.c, S`The exponent moves in front of the logarithm as a factor. Multiply by @n.`],
+        [v => v.p + v.c, 'Dividing inside the logarithm means subtracting outside.']
+      ]
+    },
+    {
       question: S`$\log_{10}(@n) =$?`,
       first: { x: 2 },
       draw: r => ({ x: r.int(2, 7) }),
@@ -505,6 +678,31 @@
       check: v => Math.abs(v.p * Math.exp(v.r * v.t) - v.x) <= 0.005001
     },
     {
+      question: S`How many digits does the number $2^{@n}$ have? Use $\log_{10} 2 \approx 0.301$.`,
+      first: { n: 50 },
+      draw: r => ({ n: r.int(15, 300) }),
+      work: (v, w) => { const e = v.n * 0.301; return { e: w.round(e, 2), l: Math.floor(e), x: Math.floor(e) + 1 }; },
+      when: v => v.e - v.l > 0.03 && v.e - v.l < 0.97,
+      hint: S`<p>Find the power of 10 that equals the number.</p>`,
+      explanation: S`$@n \cdot 0.301 \approx @e$, so $2^{@n} \approx 10^{@e}$. A number between $10^{@l}$ and $10^{@x}$ has $@l + 1 = @x$ digits.`,
+      slips: [
+        [v => v.l, S`$10^2 = 100$ already has 3 digits. A power of ten has one digit more than its exponent.`],
+        [v => v.n, 'That would be the number of digits in base 2, less one. Change to powers of ten.']
+      ]
+    },
+    {
+      question: 'A bank pays @p% interest per year and adds it @n times a year in equal parts. By which factor does the money grow each time?',
+      first: { p: 6, n: 12 },
+      draw: r => ({ p: r.int(2, 12), n: r.pick([2, 4, 12]) }),
+      work: (v, w) => ({ q: w.round(v.p / v.n, 4), x: w.round(1 + v.p / v.n / 100, 6) }),
+      when: v => String(v.x).length <= 6 && v.x !== 1.01,
+      explanation: S`Each time the bank adds $\frac{@p}{@n} = @q$ percent. The factor is $1 + \frac{@q}{100} = @x$.`,
+      slips: [
+        [v => 1 + v.p / 100, S`That is the factor for the whole rate at once. Divide the rate by @n.`],
+        [v => v.p / v.n / 100, 'That is the part that is added. The money itself stays, so add 1.']
+      ]
+    },
+    {
       question: S`$\log_@b(@n) =$?`,
       first: { b: 4, x: 3 },
       draw: r => ({ b: r.int(2, 6), x: r.int(3, 6) }),
@@ -522,6 +720,19 @@
       slips: [[v => v.k, 'The logarithm returns the whole exponent, with its sign.']]
     },
     {
+      question: S`$\log_@b @n$ lies between two whole numbers that follow each other. What is the smaller one?`,
+      first: { b: 2, x: 6, k: 26 },
+      draw: r => { const b = r.pick([2, 3, 5]); const x = r.int(2, b === 2 ? 9 : b === 3 ? 6 : 4); return { b, x, k: r.int(1, b ** (x + 1) - b ** x - 1) }; },
+      work: v => ({ n: v.b ** v.x + v.k, l: v.b ** v.x, h: v.b ** (v.x + 1), y: v.x + 1 }),
+      when: v => v.n - v.l > 1 && v.h - v.n > 1,
+      explanation: S`$@b^{@x} = @l$ and $@b^{@y} = @h$. The number @n lies between them, so its logarithm lies between @x and @y.`,
+      check: v => v.b ** v.x < v.n && v.n < v.b ** (v.x + 1),
+      slips: [
+        [v => v.y, S`$@b^{@y}$ is already larger than @n. The question asks for the smaller whole number.`],
+        [v => Math.floor(v.n / v.b), S`You divided. The logarithm asks for the exponent of @b that gives @n.`]
+      ]
+    },
+    {
       question: 'Solve: $@b^{x+@c} = @n$. $x =$?',
       first: { b: 2, c: 1, x: 3 },
       draw: r => ({ b: r.int(2, 5), c: r.int(1, 4), x: r.int(1, 6) }),
@@ -531,6 +742,18 @@
       slips: [[v => v.k, 'That is the whole exponent $x + @c$. One subtraction is left.']]
     },
     {
+      question: S`$e^{\ln @a + \ln @b} =$?`,
+      first: { a: 4, b: 9 },
+      draw: r => ({ a: r.int(2, 15), b: r.int(2, 15) }),
+      work: v => ({ x: v.a * v.b }),
+      when: v => v.a !== v.b && v.x !== v.a + v.b,
+      explanation: S`$\ln @a + \ln @b = \ln(@a \cdot @b) = \ln @x$, and $e^{\ln @x} = @x$.`,
+      slips: [
+        [v => v.a + v.b, 'The sum of two logarithms is the logarithm of the product.'],
+        [v => Math.log(v.a * v.b), 'That is the exponent. The question asks for the whole power.']
+      ]
+    },
+    {
       question: S`Solve: $\log_x(@n) = @k$. $x =$?`,
       first: { k: 3, x: 4 },
       draw: r => ({ k: r.int(2, 4), x: r.int(2, 12) }),
@@ -538,6 +761,17 @@
       when: v => v.n <= 1728 && v.n / v.k !== v.x,
       explanation: '$x^@k = @n$. $x = @x$.',
       slips: [[(v, w) => w.round(v.n / v.k, 4), 'The base $x$ is raised to the power $@k$. Take a root instead of dividing.']]
+    },
+    {
+      question: 'A machine loses @p% of its value each year. It costs @V dollars now. What is it worth after 2 years, in dollars?',
+      first: { p: 20, k: 45 },
+      draw: r => ({ p: 10 * r.int(1, 5), k: r.int(8, 90) }),
+      work: (v, w) => { const m = w.round(1 - v.p / 100, 1); const V = 100 * v.k; return { m, V, y: w.round(V * m, 2), x: w.round(V * m * m, 2) }; },
+      explanation: S`Each year leaves the factor $1 - \frac{@p}{100} = @m$. After 2 years the value is $@V \cdot @m^2 = @x$ dollars.`,
+      slips: [
+        [v => v.V * (1 - 2 * v.p / 100), 'In the second year the loss is counted from the smaller value. Use the factor twice.'],
+        [v => v.y, 'That is the value after one year.']
+      ]
     },
     {
       question: 'Half-life of @mg substance: after @k half-lives, remaining:',
@@ -550,12 +784,60 @@
       slips: [[(v, w) => w.round(v.m / (2 * v.k), 2), 'Each half-life halves the amount that is left. Halve once for each of the @k steps.']]
     },
     {
+      question: 'A population grows from @a to @b in @n years and is multiplied by the same factor each year. What is the yearly factor?',
+      first: { a: 400, x: 1.5, n: 2 },
+      draw: r => { const n = r.int(2, 4); return { a: 100 * r.int(2, 16), n, x: r.pick(n === 2 ? [1.2, 1.3, 1.4, 1.5, 1.6, 2, 3, 4] : n === 3 ? [1.5, 2, 3, 4] : [2, 3]) }; },
+      work: (v, w) => ({ b: w.round(v.a * v.x ** v.n, 3), f: w.round(v.x ** v.n, 4) }),
+      when: v => Number.isInteger(v.b),
+      explanation: S`The total factor is $\frac{@b}{@a} = @f$. A factor $q$ with $q^@n = @f$ is $q = @x$.`,
+      check: v => Math.abs(v.a * v.x ** v.n - v.b) < 1e-6,
+      slips: [
+        [v => v.f, S`That is the factor for all @n years together.`],
+        [v => v.f / v.n, S`Equal factors multiply. Look for the number whose power with exponent @n is @f.`]
+      ]
+    },
+    {
+      question: S`The number of users of an app follows $N(t) = \frac{@L}{1 + @a \cdot 2^{-t}}$, with $t$ in months. How many users are there at the start?`,
+      first: { a: 9, x: 200 },
+      draw: r => ({ a: r.int(3, 24), x: 50 * r.int(2, 20) }),
+      work: v => ({ L: v.x * (1 + v.a), m: 1 + v.a }),
+      hint: S`<p>Put $t = 0$ into the formula.</p>`,
+      explanation: S`At $t = 0$ the power $2^0$ equals 1. So $N(0) = \frac{@L}{1 + @a} = @x$.`,
+      slips: [
+        [v => v.L, 'That is the limit after a very long time. At the start the denominator is larger than 1.'],
+        [v => v.L / v.a, S`The denominator is $1 + @a$, so do not lose the 1.`]
+      ]
+    },
+    {
       question: S`Decay rate @p%: multiplier is:`,
       first: { p: 3 },
       draw: r => ({ p: r.int(2, 45) }),
       work: (v, w) => ({ d: w.round(v.p / 100, 2), x: w.round(1 - v.p / 100, 2) }),
       explanation: '$1 - @d = @x$.',
       slips: [[(v, w) => w.round(1 + v.p / 100, 2), 'A multiplier above 1 means growth. A decay takes the rate away from 1.']]
+    },
+    {
+      question: S`$\log_{10} @p \approx @a$ and $\log_{10} @q \approx @b$. What is $\log_@p @q$, to two decimals?`,
+      first: { p: 2, q: 7 },
+      draw: r => ({ p: r.pick([2, 3, 5, 6, 7]), q: r.pick([3, 5, 7, 11, 12, 13, 20, 30, 50]) }),
+      work: (v, w) => { const a = w.round(Math.log10(v.p), 3), b = w.round(Math.log10(v.q), 3); return { a, b, x: w.round(b / a, 2) }; },
+      when: v => v.q > v.p,
+      explanation: S`$\log_@p @q = \frac{\log_{10} @q}{\log_{10} @p} \approx \frac{@b}{@a} \approx @x$.`,
+      slips: [
+        [v => v.a / v.b, S`You turned the fraction over. The logarithm of the base goes below the bar.`],
+        [v => v.b - v.a, S`The difference is $\log_{10}$ of the quotient. A change of base divides.`]
+      ]
+    },
+    {
+      question: S`Solve: $\log_@b x - \log_@b @c = @d$. $x =$?`,
+      first: { b: 2, c: 5, d: 3 },
+      draw: r => { const b = r.pick([2, 3, 5, 10]); return { b, c: r.int(2, 12), d: r.int(2, b === 2 ? 5 : b === 3 ? 4 : 3) }; },
+      work: v => ({ p: v.b ** v.d, x: v.c * v.b ** v.d }),
+      explanation: S`$\log_@b \frac{x}{@c} = @d$ means $\frac{x}{@c} = @b^@d = @p$. So $x = @c \cdot @p = @x$.`,
+      slips: [
+        [v => v.p + v.c, 'Dividing inside the logarithm is undone by multiplying.'],
+        [v => v.c * v.b * v.d, S`$@b^@d$ is a power, so multiply @b by itself.`]
+      ]
     },
     {
       question: 'Solve: $@b^{@mx} = @n$. $x =$?',
@@ -567,6 +849,32 @@
       explanation: S`$@b^{@mx} = @b^@k$. $@mx = @k$. $x = @f$.`,
       slips: [[v => v.k, 'That is the value of the whole exponent $@mx$. Divide it by $@m$.']],
       check: v => Math.abs(v.b ** (v.m * v.x) - v.n) < 1e-6
+    },
+    {
+      question: S`A value grows by the factor $e^{@rt}$ in $t$ years. After how many years has it doubled? Use $\ln 2 \approx 0.693$ and round to one decimal.`,
+      first: { r: 0.05 },
+      draw: r => ({ r: r.int(4, 60) / 200 }),
+      work: (v, w) => ({ x: w.round(0.693 / v.r, 1) }),
+      hint: S`<p>The value has doubled when the factor equals 2.</p>`,
+      explanation: S`$e^{@rt} = 2$ means $@rt = \ln 2$. So $t \approx \frac{0.693}{@r} \approx @x$ years.`,
+      slips: [
+        [v => 2 / v.r, 'You divided 2 by the rate. Take the natural logarithm of 2 first.'],
+        [v => 0.693 * v.r, 'You multiplied. Divide by the rate to free the time.']
+      ]
+    },
+    {
+      question: S`$2^{2x} - @s \cdot 2^x + @p = 0$ has two solutions. What is the larger one?`,
+      first: { m: 1, x: 4 },
+      draw: r => ({ m: r.int(1, 5), x: r.int(2, 7) }),
+      work: v => ({ a: 2 ** v.m, b: 2 ** v.x, s: 2 ** v.m + 2 ** v.x, p: 2 ** (v.m + v.x) }),
+      when: v => v.x > v.m,
+      hint: S`<p>Write $u = 2^x$, so that $2^{2x} = u^2$.</p>`,
+      explanation: S`With $u = 2^x$ the equation reads $u^2 - @su + @p = 0$, or $(u - @a)(u - @b) = 0$. The larger value is $2^x = @b$, so $x = @x$.`,
+      check: v => (2 ** v.x) ** 2 - v.s * 2 ** v.x + v.p === 0,
+      slips: [
+        [v => v.b, S`That is the value of $2^x$. The question asks for $x$.`],
+        [v => v.m, 'That is the smaller solution.']
+      ]
     },
     {
       question: 'A culture of @n cells doubles every @d hours. How many hours until it holds @t cells?',
@@ -637,22 +945,27 @@
       check: v => Math.abs((v.x * 1e12 + v.b) / (1e12 - v.c) - v.x) < 1e-6
     },
     {
-      question: 'If $f(x) = x^2 - @bx$, then $f(@k) =$?',
-      first: { b: 3, k: 5 },
-      draw: r => ({ b: r.int(2, 9), k: r.int(2, 12) }),
-      work: v => ({ s: v.k * v.k, p: v.b * v.k, x: v.k * v.k - v.b * v.k }),
-      when: v => v.k > v.b,
-      explanation: '$f(@k) = @s - @p = @x$.',
-      slips: [[v => v.s - v.b, 'The second term is $@b$ times the input. Multiply before you subtract.']]
+      question: S`At how many of its zeros does the graph of $f(x) = (x @p)^@i (x @q)^@j (x @s)^@k$ cross the $x$-axis?`,
+      first: { a: 2, b: -1, c: -5, i: 2, j: 3, k: 5 },
+      draw: r => ({ a: r.sign() * r.int(1, 9), b: r.sign() * r.int(1, 9), c: r.sign() * r.int(1, 9), i: r.int(2, 6), j: r.int(2, 6), k: r.int(2, 6) }),
+      work: (v, w) => { const odd = [v.i, v.j, v.k].filter(n => n % 2); return { p: w.plus(v.a), q: w.plus(v.b), s: w.plus(v.c), x: odd.length, n: [v.i, v.j, v.k].map(n => (n % 2 ? 'odd' : 'even')).join(', ') }; },
+      when: v => new Set([v.a, v.b, v.c]).size === 3,
+      explanation: S`The graph crosses the axis at a zero with an odd exponent and only touches it at a zero with an even one. The exponents are @n, so the graph crosses @x times.`,
+      check: v => [v.i, v.j, v.k].filter(n => n % 2 === 1).length === v.x,
+      slips: [[v => 3 - v.x, 'You counted the zeros at which the graph only touches the axis.']]
     },
     {
-      question: S`Domain of $f(x) = \sqrt{x - @a}$: $x \geq$ ?`,
-      first: { a: 4 },
-      draw: r => ({ a: r.int(1, 40) }),
-      work: v => ({ x: v.a }),
-      explanation: S`Radicand must be $\geq 0$. $x - @a \geq 0 \Rightarrow x \geq @x$.`,
-      slips: [[v => -v.a, 'Add $@a$ to both sides of $x - @a \\geq 0$. Check the sign.']],
-      check: v => v.x - v.a === 0
+      question: S`At which $x$ does $f(x) = \frac{(x - @a)(x + @b)}{(x - @a)(x - @c)}$ have a vertical asymptote?`,
+      first: { a: 2, b: 3, c: 7 },
+      draw: r => ({ a: r.int(1, 12), b: r.int(1, 12), c: r.int(1, 15) }),
+      work: v => ({ x: v.c }),
+      when: v => v.a !== v.c,
+      explanation: S`The factor $x - @a$ cancels, so $x = @a$ is only a hole. The factor $x - @c$ stays in the denominator, so the asymptote is at $x = @c$.`,
+      check: v => v.x === v.c && v.x !== v.a,
+      slips: [
+        [v => v.a, 'At that place the factor cancels, and the graph has a hole.'],
+        [v => -v.b, 'That is a zero of the numerator, so the graph crosses the axis there.']
+      ]
     },
     {
       question: S`Find the $y$-intercept value of $f(x) = \frac{@ax - @b}{x + @c}$.`,
@@ -723,6 +1036,31 @@
       check: v => Math.abs((v.a * v.x ** 2 - v.b * v.x + v.c) / (v.a * v.x ** 2 + v.e * v.x) - 1) < 1e-9
     },
     {
+      question: S`A polynomial of degree 3 has the leading coefficient 1 and the zeros $@a$, $@b$, and $@c$. At which $y$ does its graph cross the $y$-axis?`,
+      first: { a: -2, b: 3, c: 4 },
+      draw: r => ({ a: r.sign() * r.int(1, 7), b: r.sign() * r.int(1, 7), c: r.int(2, 9) }),
+      work: (v, w) => ({ p: w.plus(-v.a), q: w.plus(-v.b), s: w.plus(-v.c), l: [v.a, v.b, v.c].map(n => (n > 0 ? `(${-n})` : String(-n))).join(S` \cdot `), x: -v.a * v.b * v.c }),
+      when: v => new Set([v.a, v.b, v.c]).size === 3,
+      hint: S`<p>Write the polynomial as a product, and put in $x = 0$.</p>`,
+      explanation: S`$p(x) = (x @p)(x @q)(x @s)$. At $x = 0$ the value is $@l = @x$.`,
+      slips: [
+        [v => -v.x, 'Check the sign. Each zero enters its factor with the opposite sign.'],
+        [v => v.a + v.b + v.c, 'You added the zeros. At $x = 0$ the three factors multiply.']
+      ]
+    },
+    {
+      question: S`For large $x$, the graph of $f(x) = \frac{x^2 + @bx + @c}{x - @a}$ comes close to the line $y = x + k$. What is $k$?`,
+      first: { a: 2, b: 3, c: 7 },
+      draw: r => ({ a: r.int(2, 9), b: r.int(2, 12), c: r.int(1, 20) }),
+      work: v => ({ x: v.a + v.b, d: v.c + v.a * (v.a + v.b) }),
+      explanation: S`Division gives $f(x) = x + @x + \frac{@d}{x - @a}$, because $@a + @b = @x$. The fraction goes to 0 for large $x$, so $k = @x$.`,
+      check: v => [3.5, 20.25].every(x => Math.abs((x * x + v.b * x + v.c) / (x - v.a) - (x + v.x + v.d / (x - v.a))) < 1e-9),
+      slips: [
+        [v => v.b, S`Dividing by $x - @a$ also moves a part of $x^2$ into the next term.`],
+        [v => v.b - v.a, S`Check the sign: $x \cdot (x - @a)$ takes away $-@ax$, so the next coefficient grows.`]
+      ]
+    },
+    {
       question: 'What is the leading coefficient of $-@ax^@n + @bx^2 - @c$?',
       first: { a: 2, n: 5, b: 3, c: 1 },
       draw: r => ({ a: r.int(2, 12), n: r.int(3, 8), b: r.int(2, 9), c: r.int(1, 9) }),
@@ -772,6 +1110,18 @@
       explanation: S`By the fundamental theorem of algebra, a polynomial of degree $n \geq 1$ has exactly $n$ complex roots, counted with multiplicity. For degree @n that is @x.`,
       slips: [[v => v.n - 1, 'The theorem counts one root for each degree, with repeated roots counted again.']],
       check: v => v.x === v.n
+    },
+    {
+      question: S`For how many integers $x$ does the graph of $f(x) = (x @p)(x - @b)$ lie below the $x$-axis?`,
+      first: { a: -2, b: 6 },
+      draw: r => ({ a: r.int(-9, 5), b: r.int(3, 15) }),
+      work: (v, w) => ({ p: w.plus(-v.a), l: v.a + 1, h: v.b - 1, m: v.a + 1 < 0 ? `+ ${-v.a - 1}` : `- ${v.a + 1}`, x: v.b - v.a - 1 }),
+      when: v => v.a !== 0 && v.l !== 0 && v.x >= 2,
+      explanation: S`The parabola opens upward and has the zeros $@a$ and $@b$. It lies below the axis for the integers from $@l$ to $@h$, and there are $@h @m + 1 = @x$ of them.`,
+      slips: [
+        [v => v.b - v.a, 'You counted one end too many. At a zero the graph lies on the axis.'],
+        [v => v.b - v.a + 1, 'At the two zeros the graph lies on the axis, so leave them out.']
+      ]
     },
     {
       question: 'A polynomial with real coefficients has the zero $@a + @bi$. Which other number must be a zero?',
