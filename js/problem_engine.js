@@ -180,38 +180,69 @@ const ProblemEngine = (() => {
 
   /* ============================================================
      CHANGING NUMBERS
-     js/modules/vary_*.js lists rows of numbers for a problem, with @a, @b in its texts. Each time a page draws the
-     problem, another row takes its place, so a remembered answer does not help. The rows are fixed: a test checks
-     every answer, and a voice can be recorded for each one. docs/changing-numbers.md explains the form.
+     js/modules/vary_*.js holds a rule for each problem: what to draw at random, and what follows from it. Each time a
+     page draws the problem, the rule gives new numbers, so a remembered answer does not help. The rule draws the answer
+     or computes it from clean numbers, so no ugly fractions appear. docs/changing-numbers.md explains the form, and
+     tools/check_numbers.cjs tries every rule hundreds of times.
      ============================================================ */
-  const varied = new WeakMap();
-  const withRow = (text, row) => String(text).replace(/@([a-zA-Z])/g, (mark, name) => (name in row ? row[name] : mark));
-  const numbersOf = row => Object.fromEntries(Object.entries(row).map(([name, value]) => [name, Number(value)]));
+  const shown = value => (typeof value === 'number' ? String(Number(value.toPrecision(12))) : String(value));
+  const withNumbers = (text, v) => String(text).replace(/@([a-zA-Z])/g, (mark, name) => (name in v ? shown(v[name]) : mark));
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 
-  function drawNumbers(prob, moduleId, topicId) {
-    if (!prob) return prob;
-    let state = varied.get(prob);
-    if (!state) {
-      const list = (root.MathNumbers || {})[`${moduleId}::${topicId}`] || [];
-      state = { from: list.find(entry => withRow(entry.question, entry.rows[0]) === prob.question), at: -1 };
-      varied.set(prob, state);
+  /* What a rule may draw. */
+  const dice = next => ({
+    int: (low, high) => low + Math.floor(next() * (high - low + 1)),
+    pick: list => list[Math.floor(next() * list.length)],
+    sign: () => (next() < 0.5 ? -1 : 1)
+  });
+
+  /* How a rule writes a number that may be negative, 1, or a fraction. */
+  const write = {
+    gcd,
+    plus: n => (n < 0 ? `- ${shown(-n)}` : `+ ${shown(n)}`),
+    lead: n => (n === 1 ? '' : n === -1 ? '-' : shown(n)),
+    frac(p, q) {
+      const by = gcd(p, q) * Math.sign(q);
+      return q / by === 1 ? shown(p / by) : `${p / by < 0 ? '-' : ''}\\frac{${Math.abs(p / by)}}{${q / by}}`;
+    },
+    slash(p, q) { const by = gcd(p, q) * Math.sign(q); return q / by === 1 ? shown(p / by) : `${p / by}/${q / by}`; },
+    round: (n, places = 0) => Number(shown(Math.round(Number(shown(n * 10 ** places))) / 10 ** places))
+  };
+
+  const complete = (rule, v) => (rule.work ? { ...v, ...rule.work(v, write) } : v);
+  function rollNumbers(rule, seed) {
+    const roll = dice(root.LessonLibrary.random(seed));
+    for (let i = 0; i < 1000; i++) {
+      const v = complete(rule, rule.draw(roll));
+      if (!rule.when || rule.when(v)) return v;
     }
-    const { from, at } = state;
-    if (!from) return prob;
-    const others = from.rows.map((_, i) => i).filter(i => i !== at);
-    state.at = others[Math.floor(Math.random() * others.length)];
-    const row = from.rows[state.at];
-    const values = numbersOf(row);
-    ['question', 'hint', 'explanation'].forEach(field => { if (from[field]) prob[field] = withRow(from[field], row); });
-    prob.accept = [values.x];
-    prob.slips = (from.slips || []).map(([value, text]) => [value(values), withRow(text, row)]);
+    return complete(rule, rule.first);
+  }
+
+  function drawNumbers(prob, moduleId, topicId, seed) {
+    if (!prob) return prob;
+    if (prob.rule === undefined) prob.rule = ((root.MathNumbers || {})[`${moduleId}::${topicId}`] || []).find(rule => withNumbers(rule.question, complete(rule, rule.first)) === prob.question) || null;
+    const { rule } = prob;
+    if (!rule || !root.LessonLibrary) return prob;
+    const answers = v => (rule.accept ? rule.accept(v, write) : [...new Set([v.x, Number(shown(v.x))])]);
+    /* "e.g. 8x" in the answer field shows a form, so the answer must differ from it. */
+    const bare = text => String(text).replace(/\s+/g, '').toLowerCase();
+    const example = bare(String(prob.placeholder || '').replace(/^e\.?g\.?,?\s*/i, ''));
+    /* The numbers of the last visit do not come back at once. */
+    const stale = v => withNumbers(rule.question, v) === prob.question || (example && answers(v).some(a => bare(a) === example));
+    let v = null;
+    for (let i = 0; i < 20 && (!v || stale(v)); i++) v = rollNumbers(rule, `${seed || root.LessonLibrary.newVisit()}:${i}`);
+    ['question', 'setup', 'hint', 'explanation', 'solution'].forEach(field => { if (rule[field]) prob[field] = withNumbers(rule[field], v); });
+    prob.accept = answers(v);
+    prob.slips = (rule.slips || []).map(([wrong, text]) => [wrong(v, write), withNumbers(text, v)]);
     return prob;
   }
 
-  /* What a teacher says to a typical wrong answer: slips = [[wrong value, words], ...]. Rounded answers count too. */
+  /* What a teacher says to a typical wrong answer: slips = [[wrong answer, words], ...]. Rounded numbers count too. */
   function typical(prob, typed) {
-    const value = prob && prob.slips ? parseNumericAnswer(typed) : null;
-    const found = value === null ? null : prob.slips.find(([wrong]) => Math.abs(value - wrong) <= 0.006 * Math.max(1, Math.abs(wrong)));
+    if (!prob || !prob.slips) return '';
+    const value = parseNumericAnswer(typed);
+    const found = prob.slips.find(([wrong]) => (typeof wrong === 'number' ? value !== null && Math.abs(value - wrong) <= 0.006 * Math.max(1, Math.abs(wrong)) : checkAnswer(typed, [wrong])));
     return found ? found[1] : '';
   }
 
@@ -1591,7 +1622,7 @@ const ProblemEngine = (() => {
     resetStepBuilder,
     matchSelect,
     checkAnswer,
-    drawNumbers,
+    drawNumbers, rollNumbers, withNumbers, completeRule: complete, write,
     typical,
     drawOptions,
     optionOrder,

@@ -89,11 +89,16 @@
   const ABOUT_OTHERS = /^\W*(?:both|neither|none|all of|any of)(?:\s+\S+){0,3}$|\bof the above\b/i;
   const NAMES_LETTER = /\boptions? [a-f]\b|\b(?:[Bb]oth|[Nn]either|[Ee]ither) \(?[A-F]\)? (?:and|n?or) \(?[A-F]\b/;
   const newVisit = () => Math.random().toString(36).slice(2, 10);
-  function displayOrder(count, seed, options) {
-    const order = Array.from({ length: count }, (_, i) => i);
+  /* A pseudorandom generator (xorshift). Each call gives a number from 0 up to 1, and the same seed always gives the same row. */
+  function random(seed) {
     let state = hash(String(seed)) || 1;
     const next = () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
     next();
+    return next;
+  }
+  function displayOrder(count, seed, options) {
+    const order = Array.from({ length: count }, (_, i) => i);
+    const next = random(seed);
     const raw = options && options.map(o => String(isObject(o) ? o.text : o));
     const texts = raw && raw.map(plainText);
     if (texts) {
@@ -1246,7 +1251,7 @@
 
   const api = {
     register, load, authored, get, resolve, validate, compile, TYPES: Object.keys(TYPES), KINDS: Object.keys(KINDS), LIMITS,
-    keys: () => [...specs.keys()], parseNumber, closeTo, displayOrder, newVisit, wordCount, plainText, textProblems, secondsFor, hash
+    keys: () => [...specs.keys()], parseNumber, closeTo, displayOrder, newVisit, random, wordCount, plainText, textProblems, secondsFor, hash
   };
   root.LessonLibrary = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,32 +1,66 @@
 # Changing numbers
 
-A learner who sees a problem twice may remember its answer. A problem with several rows of numbers shows another row on each visit, so the learner has to work it out again.
+A learner who sees a problem twice may remember its answer. So a problem can have a rule that gives it new numbers each time a page draws it. The rule draws a few numbers at random and computes the rest from them, so the learner has to work it out again.
 
-The rows are written by hand and checked by a test. Free random numbers would give ugly fractions, wrong explanations, and lines that no recorded voice could read.
+The generator is seeded: the same seed always gives the same problem. That lets a tool try every rule hundreds of times and report a fault that anyone can repeat.
 
-## Where the rows live
+## Where the rules live
 
-One file per course: `js/modules/vary_<course>.js`, with a script tag in `index.html` after the `deepen_*.js` files. The problems themselves stay unchanged in their own files. A file fills `window.MathNumbers['course-id::topic-id']` with a list of entries.
+One file per course: `js/modules/vary_<course>.js`, with a script tag in `index.html` after the `deepen_*.js` files. The problems themselves stay unchanged in their own files. A file fills `window.MathNumbers['course-id::topic-id']` with a list of rules, one for each problem.
 
-## One entry
+## One rule
 
 ```js
 {
   question: 'Solve: $@ax + @b = @c$. $x =$?',
-  rows: [{ a: 2, b: 1, c: 15, d: 14, x: 7 }, { a: 3, b: 2, c: 17, d: 15, x: 5 }, { a: 4, b: 3, c: 27, d: 24, x: 6 }],
-  check: v => v.a * v.x + v.b === v.c && v.d === v.a * v.x,
+  first: { a: 2, b: 1, x: 7 },
+  draw: r => ({ a: r.int(2, 9), b: r.int(1, 12), x: r.int(2, 12) }),
+  work: v => ({ d: v.a * v.x, c: v.a * v.x + v.b }),
   explanation: '$@ax = @d$, so $x = @x$.',
-  slips: [[v => (v.c + v.b) / v.a, 'Undo “plus $@b$” by subtracting $@b$ from both sides.']]
+  slips: [
+    [v => (v.c + v.b) / v.a, 'Undo “plus $@b$” by subtracting $@b$ from both sides.'],
+    [v => v.d, 'You have $@ax = @d$. Divide both sides by $@a$ to finish.']
+  ]
 }
 ```
 
+Draw the answer first and compute the question from it. Here `x` is drawn and `c` follows, so the answer is always a whole number.
+
 | Field | Rule |
 | --- | --- |
-| `question` | The text of the problem, with `@` and one letter in place of each number. The first row must give the written problem exactly. |
-| `rows` | At least three rows. `x` is the answer, and each row has a different one. Write a number as a string when its zeros matter: `'0.10'`. |
-| `check` | Returns true when the numbers of a row fit together. Test the equation itself, so a typing mistake cannot pass. |
-| `explanation`, `hint` | Optional texts with the same marks. A text without an entry here stays as it is, so it must hold for every row. |
-| `slips` | Typical wrong answers. Each one has a function for the wrong value and what a teacher would say to it. |
+| `question` | The text of the problem, with `@` and one letter in place of each number. `@ax` is the number `a` followed by an x. |
+| `first` | The drawn numbers that give the written problem exactly, with the same answer. |
+| `draw` | Returns the numbers that are drawn: `r.int(2, 9)` is a whole number from 2 to 9, `r.pick([10, 15, 20])` takes one from a list, and `r.sign()` is 1 or -1. |
+| `work` | Returns the numbers that follow from the drawn ones. |
+| `when` | Optional. Returns false for numbers that do not suit the problem, and the rule draws again. |
+| `x` | The answer, drawn or computed. |
+| `accept` | Only for answers that are not one plain number: `v => ['x^' + (v.a + v.b)]`, or `(v, w) => [w.slash(v.p, v.q)]` for a fraction. List the forms that a learner may type, the usual one first. |
+| `hint`, `setup`, `explanation`, `solution` | The same texts with marks. Each of these texts that contains a number needs its own version here. |
+| `slips` | Typical wrong answers. Each one has a function for the wrong answer and what a teacher would say to it. |
+| `check` | Only when no equation of the explanation leads to the answer. `v => ...` tests the answer in another way and returns true. For an expression, compare both forms at two values: `v => [2, 5].every(x => v.a * (x + v.b) === v.a * x + v.c)`. |
+| `falseLine: true` | Only when a text shows a false equation on purpose, such as “$6 = 5$, so there is no solution”. |
+
+`work`, `accept`, and the functions of `slips` get a second argument with helpers that write a number properly:
+
+| Helper | Gives |
+| --- | --- |
+| `w.plus(-3)` | `- 3`, and `w.plus(3)` gives `+ 3`. The mark then stands alone: `$x @s$`. |
+| `w.lead(1)` | An empty text, so that `1x` becomes `x`. `w.lead(-1)` gives `-`. |
+| `w.frac(6, 4)` | `\frac{3}{2}`, reduced, with the sign in front. `w.slash(6, 4)` gives `3/2` for an answer. |
+| `w.round(2.675, 2)` | `2.68`. Use it after every calculation with decimals. |
+| `w.gcd(12, 18)` | `6` |
+
+## What makes a good rule
+
+- The problem keeps its difficulty. An easy problem has small numbers in every draw, and a price stays a price that someone would pay.
+- Every sentence is true for every draw. If a slip says “the last score has to lift the average”, `when` must make sure of it.
+- The answer can be typed: a whole number, a short decimal, or a fraction. A rounded value stands after `\approx`, never after `=`.
+- The numbers vary enough. Six different versions are the minimum, and fifty or more are better.
+- No draw gives a coefficient of 1 or 0, two signs in a row, or “1 hours”.
+
+- The question does not show the answer. “$49 = 7^2$. What base is squared?” gives it away.
+
+Leave a problem as it is when its point depends on its numbers, such as “How many solutions does this equation have?”.
 
 ## What a teacher says
 
@@ -34,8 +68,14 @@ One file per course: `js/modules/vary_<course>.js`, with a script tag in `index.
 - Use one or two short sentences that also work for the ear. The learner can have them read aloud.
 - Pick slips that learners make: a sign, a skipped step, an answer to another question.
 
-## Limits
+## Checks
 
-Only typed answers (`freeResponse`) change their numbers so far. Leave a problem out when its point depends on the numbers, such as “How many solutions does this equation have?”.
+```
+node tools/check_numbers.cjs geometry                every topic of a course
+node tools/check_numbers.cjs geometry circles        one topic, with the problems that keep their numbers
+node tools/check_numbers.cjs geometry circles show   the same, with two samples of each rule
+```
 
-`node --test tests/changing_numbers.test.cjs` checks every row, every text, and every slip.
+The tool draws each rule 200 times with fixed seeds, so a fault comes back in the next run. It recalculates every equation in the texts (`tools/tex_value.cjs`), types the answer into the checker of the site, and looks for signs, words, and numbers that no author would write. It cannot judge whether a sentence is true or helpful, so read the samples yourself. `tests/changing_numbers.test.cjs` runs the same checks.
+
+Only typed answers (`freeResponse`) change their numbers so far. A recorded voice cannot cover numbers that are drawn at random, so the voice of the device reads the help for these problems.

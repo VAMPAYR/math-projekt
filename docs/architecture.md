@@ -21,7 +21,7 @@ Math Projekt is a static site. The browser loads plain scripts from `index.html`
 3. `js/ui/` : `brand.js`, `iso_art.js`
 4. `js/widgets/*.js` (2D) and `js/labs/*.js` (3D scene definitions; Three.js itself stays unloaded)
 5. Practice, review, and engagement systems
-6. `js/modules/*.js`, then learning paths, guides, walkthroughs, glossary. `m_python.js` comes before `new_python_*.js`, which write their text with its `PyText`. `vary_*.js` lists numbers that change from visit to visit ([changing-numbers.md](changing-numbers.md))
+6. `js/modules/*.js`, then learning paths, guides, walkthroughs, glossary. `m_python.js` comes before `new_python_*.js`, which write their text with its `PyText`. `vary_*.js` holds the rules that draw new numbers for a problem on each visit ([changing-numbers.md](changing-numbers.md))
 7. `js/lesson_library.js`, `js/lesson_runner.js`
 8. `js/tutor/*.js`
 9. Lesson narration and films: `js/narration_voices.js`, `js/narration.js`, `js/film_list.js`, `js/film_player.js`
