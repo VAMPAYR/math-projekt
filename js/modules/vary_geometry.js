@@ -74,13 +74,13 @@
       slips: [[v => v.a, 'Opposite angles are equal. Neighboring angles add to $180°$.']]
     },
     {
-      question: 'If an angle is $@a°$, its supplement is:',
-      first: { a: 40 },
-      draw: r => ({ a: r.int(20, 160) }),
-      work: v => ({ x: 180 - v.a }),
-      when: v => v.a !== 90,
-      explanation: '$180 - @a = @x$.',
-      slips: [[v => Math.abs(90 - v.a), 'You compared the angle with $90°$. A supplement completes a straight angle of $180°$.']]
+      question: 'Point B lies on a line between A and C. The distance from A to B is @a cm, and the distance from A to C is @c cm. How far is it from B to C, in cm?',
+      first: { a: 7, x: 11 },
+      draw: r => ({ a: r.int(3, 30), x: r.int(3, 30) }),
+      work: v => ({ c: v.a + v.x }),
+      when: v => v.a !== v.x,
+      explanation: S`B splits the segment AC into two parts, so $BC = @c - @a = @x$ cm.`,
+      slips: [[v => v.a + v.c, 'You added the two lengths. AC already contains AB, so subtract.']]
     },
     {
       question: 'Two complementary angles differ by $@d°$. Find the larger:',
@@ -100,12 +100,58 @@
       slips: [[v => v.t, 'That is the value of $x$. Put it back into $@ax$ to get the angle.']]
     },
     {
+      question: S`A line crosses two parallel lines. Two alternate interior angles measure $(@ax + @b)^\circ$ and $(@cx + @d)^\circ$. What is $x$?`,
+      first: { a: 5, c: 3, b: 10, x: 12 },
+      draw: r => ({ a: r.int(3, 9), c: r.int(2, 6), b: r.int(1, 20), x: r.int(4, 20) }),
+      work: v => ({ k: v.a - v.c, t: (v.a - v.c) * v.x, d: v.b + (v.a - v.c) * v.x, g: v.a * v.x + v.b }),
+      when: v => v.k >= 2 && v.g >= 20 && v.g <= 160,
+      explanation: S`The two angles are equal: $@ax + @b = @cx + @d$. This gives $@kx = @t$ and $x = @x$.`,
+      slips: [
+        [v => (180 - v.b - v.d) / (v.a + v.c), S`Alternate interior angles are equal. You let them add to $180^\circ$.`],
+        [v => v.g, S`That is the size of each angle. The question asks for $x$.`]
+      ]
+    },
+    {
+      question: S`A robot walks along the edge of a regular polygon. At every corner it turns by $@t^\circ$. How many sides does the polygon have?`,
+      first: { x: 9 },
+      draw: r => ({ x: r.pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]) }),
+      work: v => ({ t: 360 / v.x }),
+      explanation: S`On one full round the robot turns by $360^\circ$ in total. So the number of corners is $\frac{360}{@t} = @x$, and there are as many sides.`,
+      slips: [
+        [v => 180 / v.t, S`The turns of a full round add to $360^\circ$.`],
+        [v => 360 / (180 - v.t), 'You used the angle inside the polygon. The robot turns by the angle outside.']
+      ]
+    },
+    {
       question: S`Number of diagonals in a convex $n$-gon: $\frac{n(n-3)}{2}$. For $n = @n$:`,
       first: { n: 6 },
       draw: r => ({ n: r.int(5, 16) }),
       work: v => ({ m: v.n - 3, p: v.n * (v.n - 3), x: v.n * (v.n - 3) / 2 }),
       explanation: S`$@n(@n-3)/2 = @n \times @m/2 = @x$.`,
       slips: [[v => v.p, 'You have $@p$ before the last step. Each diagonal is counted from both of its ends, so divide by $2$.']]
+    },
+    {
+      question: S`Each interior angle of a regular polygon measures $@a^\circ$. How many sides does it have?`,
+      first: { x: 10 },
+      draw: r => ({ x: r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]) }),
+      work: v => ({ t: 360 / v.x, a: 180 - 360 / v.x }),
+      explanation: S`Each exterior angle measures $180 - @a = @t$ degrees. All exterior angles add to $360^\circ$, so there are $\frac{360}{@t} = @x$ sides.`,
+      slips: [
+        [v => 360 / v.a, 'You divided by the interior angle. The exterior angles add to a full turn.'],
+        [v => v.t, S`That is the exterior angle. Divide $360^\circ$ by it.`]
+      ]
+    },
+    {
+      question: S`Three angles side by side form a straight line. Two of them measure $@a^\circ$ and $@b^\circ$. How large is the third, in degrees?`,
+      first: { a: 48, b: 75 },
+      draw: r => ({ a: r.int(15, 100), b: r.int(15, 100) }),
+      work: v => ({ x: 180 - v.a - v.b }),
+      when: v => v.x >= 12 && v.a !== v.b,
+      explanation: S`A straight line has $180^\circ$, so the third angle is $180 - @a - @b = @x$ degrees.`,
+      slips: [
+        [v => 360 - v.a - v.b, S`That is for a full turn. A straight line has $180^\circ$.`],
+        [v => v.a + v.b, 'That is the sum of the two known angles. Take it from the straight line.']
+      ]
     },
     {
       question: S`Interior angle of a regular $n$-gon: $\frac{(n-2) \times 180}{n}$. For $n = @n$:`,
@@ -119,12 +165,163 @@
       ]
     },
     {
+      question: S`A line crosses two parallel lines and forms eight angles. Four of them measure $@a^\circ$. How large is each of the other four, in degrees?`,
+      first: { a: 68 },
+      draw: r => ({ a: r.int(15, 165) }),
+      work: v => ({ x: 180 - v.a }),
+      when: v => v.a !== 90 && v.a !== 45 && v.a !== 135,
+      explanation: S`Angles next to each other form a straight line, so the others measure $180 - @a = @x$ degrees.`,
+      slips: [
+        [v => Math.abs(90 - v.a), S`Two neighbors form a straight line, so they add to $180^\circ$.`],
+        [v => (360 - v.a) / 3, 'The angles come in only two sizes. Neighbors form a straight line.']
+      ]
+    },
+    {
+      question: S`Four rays start at the same point and form four angles around it. Three of the angles measure $@a^\circ$, $@b^\circ$, and $@c^\circ$. How large is the fourth, in degrees?`,
+      first: { a: 85, b: 110, c: 70 },
+      draw: r => ({ a: r.int(30, 130), b: r.int(30, 130), c: r.int(30, 130) }),
+      work: v => ({ s: v.a + v.b + v.c, x: 360 - v.a - v.b - v.c }),
+      when: v => v.x >= 20 && v.x <= 170,
+      explanation: S`The three angles add to $@a + @b + @c = @s$. A full turn has $360^\circ$, so $360 - @s = @x$ degrees are left.`,
+      slips: [[v => v.s, 'That is the sum of the three known angles. Take it from a full turn.']]
+    },
+    {
+      question: S`A line crosses two parallel lines. The two angles between the parallels on the same side of the line measure $(@ax)^\circ$ and $(@bx + @c)^\circ$. What is $x$?`,
+      first: { a: 4, b: 3, x: 22 },
+      draw: r => ({ a: r.int(2, 6), b: r.int(2, 6), x: r.int(8, 30) }),
+      work: v => ({ s: v.a + v.b, c: 180 - (v.a + v.b) * v.x, d: (v.a + v.b) * v.x }),
+      when: v => v.c >= 5 && v.a !== v.b,
+      hint: S`<p>The two angles on the same side add to 180°.</p>`,
+      explanation: S`These two angles add to $180^\circ$: $@ax + @bx + @c = 180$. This gives $@sx = @d$ and $x = @x$.`,
+      slips: [
+        [v => v.d, S`Divide by @s to finish.`],
+        [v => 180 / v.s, S`Subtract the @c from $180$ before you divide.`]
+      ]
+    },
+    {
+      question: S`Angle AOC measures $@a^\circ$, and the ray OB lies inside it. Angle AOB is @k times as large as angle BOC. How large is angle AOB, in degrees?`,
+      first: { p: 24, k: 3 },
+      draw: r => ({ p: r.int(8, 40), k: r.int(2, 5) }),
+      work: v => ({ m: v.k + 1, a: v.p * (v.k + 1), x: v.p * v.k }),
+      when: v => v.a <= 170,
+      explanation: S`The whole angle consists of $@k + 1 = @m$ equal parts of $\frac{@a}{@m} = @p$ degrees. Angle AOB has @k of them: $@k \cdot @p = @x$ degrees.`,
+      slips: [
+        [v => v.p, 'That is the smaller angle, BOC.'],
+        [v => v.a / v.k, S`The whole angle has @m parts, because BOC is one part as well.`]
+      ]
+    },
+    {
+      question: 'M is the midpoint of the segment AB, and N is the midpoint of the segment MB. The distance from N to B is @a cm. How long is AB, in cm?',
+      first: { a: 6 },
+      draw: r => ({ a: r.int(2, 30) }),
+      work: v => ({ m: 2 * v.a, x: 4 * v.a }),
+      explanation: S`$MB = 2 \cdot @a = @m$ cm, because N halves it. Then $AB = 2 \cdot @m = @x$ cm.`,
+      slips: [
+        [v => v.m, 'That is MB. AB is twice as long.'],
+        [v => 3 * v.a, 'That is the distance from A to N. The segment AB reaches to B.']
+      ]
+    },
+    {
       question: 'Interior angle sum: $(n-2) \\times 180$. For @w ($n=@n$):',
       first: { n: 5 },
       draw: r => ({ n: r.int(5, 12) }),
       work: v => ({ w: names[v.n], x: (v.n - 2) * 180 }),
       explanation: '$(@n-2)(180) = @x°$.',
       slips: [[v => v.n * 180, 'You multiplied $180$ by $@n$. Subtract $2$ from the number of sides first.']]
+    },
+    {
+      question: 'You mark @n points, and no three of them lie on one line. How many different lines pass through two of the points?',
+      first: { n: 7 },
+      draw: r => ({ n: r.int(4, 25) }),
+      work: v => ({ m: v.n - 1, p: v.n * (v.n - 1), x: v.n * (v.n - 1) / 2 }),
+      explanation: S`Each of the @n points is joined to @m others. That counts every line twice, so there are $\frac{@n \cdot @m}{2} = @x$ lines.`,
+      slips: [
+        [v => v.p, 'You counted every line twice, once from each of its two points.'],
+        [v => v.n, 'Every pair of points gives a line. Neighboring points are only some of the pairs.']
+      ]
+    },
+    {
+      question: 'What is the greatest number of regions into which @n straight lines can cut a plane?',
+      first: { n: 5 },
+      draw: r => ({ n: r.int(3, 15) }),
+      work: v => ({ s: v.n * (v.n + 1) / 2, m: v.n + 1, x: 1 + v.n * (v.n + 1) / 2 }),
+      explanation: S`The first line adds 1 region, the second adds 2, and so on, if every line crosses all earlier ones. The plane starts as 1 region, so there are $1 + \frac{@n \cdot @m}{2} = @x$.`,
+      slips: [
+        [v => 2 * v.n, 'That is right when all lines pass through one point. More crossing points give more regions.'],
+        [v => 2 ** v.n, 'A new line cannot cut every region. It adds one region more than the number of lines it crosses.']
+      ]
+    },
+    {
+      question: S`Two supplementary angles are in the ratio $@p:@q$. How large is the smaller one, in degrees?`,
+      first: { p: 2, q: 3 },
+      draw: r => ({ p: r.int(1, 7), q: r.int(2, 11) }),
+      work: v => ({ s: v.p + v.q, u: 180 / (v.p + v.q), x: 180 * v.p / (v.p + v.q) }),
+      when: v => v.p < v.q && whole(v.u) && (v.p === 1 || v.q % v.p !== 0),
+      explanation: S`Supplementary angles add to $180^\circ$. One part is $\frac{180}{@p + @q} = @u$ degrees, so the smaller angle has $@p \cdot @u = @x$ degrees.`,
+      slips: [
+        [v => 90 * v.p / v.s, S`Supplementary angles add to $180^\circ$. Complementary ones add to $90^\circ$.`],
+        [v => v.q * v.u, 'That is the larger angle.']
+      ]
+    },
+    {
+      question: 'Through how many degrees does the hour hand of a clock turn in @h hours and @m minutes?',
+      first: { h: 3, m: 20 },
+      draw: r => ({ h: r.int(2, 11), m: 10 * r.int(1, 5) }),
+      work: v => ({ a: 30 * v.h, b: v.m / 2, x: 30 * v.h + v.m / 2 }),
+      hint: S`<p>The hour hand needs 12 hours for a full turn.</p>`,
+      explanation: S`The hour hand turns by $\frac{360}{12} = 30$ degrees per hour and by half a degree per minute. In total that is $@h \cdot 30 + \frac{@m}{2} = @x$ degrees.`,
+      slips: [
+        [v => v.a, 'You left out the minutes. The hour hand moves all the time.'],
+        [v => 6 * v.m, 'That is the turn of the minute hand in the extra minutes.']
+      ]
+    },
+    {
+      question: S`The supplement of an angle is what it lacks to $180^\circ$, and its complement is what it lacks to $90^\circ$. The supplement of one angle is @k times as large as its complement. How large is that angle, in degrees?`,
+      first: { k: 4 },
+      draw: r => ({ k: r.pick([3, 4, 5, 6, 7, 10, 11, 13, 16, 19]) }),
+      work: v => ({ p: 90 * v.k, m: v.k - 1, d: 90 * v.k - 180, x: (90 * v.k - 180) / (v.k - 1) }),
+      explanation: S`$180 - x = @k(90 - x)$ gives $180 - x = @p - @kx$. So $@mx = @d$, and $x = \frac{@d}{@m} = @x$ degrees.`,
+      slips: [
+        [v => 90 - v.x, 'That is the complement of the angle.'],
+        [v => 180 - v.x, 'That is the supplement of the angle.']
+      ]
+    },
+    {
+      question: S`The interior angles of a polygon add to $@s^\circ$. How many sides does it have?`,
+      first: { x: 9 },
+      draw: r => ({ x: r.int(5, 30) }),
+      work: v => ({ t: v.x - 2, s: 180 * (v.x - 2) }),
+      hint: S`<p>A polygon with $n$ sides splits into $n - 2$ triangles.</p>`,
+      explanation: S`Each triangle adds $180^\circ$, and $\frac{@s}{180} = @t$ triangles fit. The number of sides is two larger: $@t + 2 = @x$.`,
+      slips: [
+        [v => v.t, 'That is the number of triangles. A polygon has two more sides than triangles.'],
+        [v => v.s / 360, S`The exterior angles add to $360^\circ$. The interior angles come from triangles of $180^\circ$.`]
+      ]
+    },
+    {
+      question: S`Four angles of a pentagon measure $@a^\circ$, $@b^\circ$, $@c^\circ$, and $@d^\circ$. How large is the fifth, in degrees?`,
+      first: { a: 100, b: 120, c: 95, d: 115 },
+      draw: r => ({ a: 5 * r.int(15, 29), b: 5 * r.int(15, 29), c: 5 * r.int(15, 29), d: 5 * r.int(15, 29) }),
+      work: v => ({ s: v.a + v.b + v.c + v.d, x: 540 - v.a - v.b - v.c - v.d }),
+      when: v => v.x >= 50 && v.x <= 160,
+      explanation: S`The angles of a pentagon add to $3 \cdot 180 = 540$ degrees. The four known ones add to @s, so the fifth has $540 - @s = @x$ degrees.`,
+      slips: [
+        [v => 720 - v.s, 'You used the sum for a hexagon. A pentagon splits into three triangles.'],
+        [v => v.s / 4, 'That is the average of the four angles. Use the sum of all five.']
+      ]
+    },
+    {
+      question: 'A convex polygon has @d diagonals. How many sides does it have?',
+      first: { x: 9 },
+      draw: r => ({ x: r.int(5, 25) }),
+      work: v => ({ m: v.x - 3, d: v.x * (v.x - 3) / 2, t: v.x * (v.x - 3) }),
+      hint: S`<p>Set $\frac{n(n - 3)}{2}$ equal to the number of diagonals.</p>`,
+      explanation: S`$\frac{n(n - 3)}{2} = @d$ means $n(n - 3) = @t$. The numbers $@x$ and $@m$ differ by 3 and multiply to @t, so $n = @x$.`,
+      check: v => v.x * (v.x - 3) / 2 === v.d,
+      slips: [
+        [v => v.m, S`That is $n - 3$, the number of diagonals from one corner.`],
+        [v => Math.sqrt(2 * v.d), S`The two factors are different: $n$ and $n - 3$.`]
+      ]
     },
     {
       question: S`What is the smaller angle, in degrees, between the hands of a clock at $@h{:}@m$?`,
@@ -235,6 +432,251 @@
       work: v => ({ h: 2 * v.x }),
       explanation: 'Short side $=$ hypotenuse $/ 2$, and $@h / 2 = @x$.',
       slips: [[v => 2 * v.h, 'You doubled the hypotenuse. The short side is the smallest side, so divide by $2$.']]
+    },
+    {
+      question: S`The two equal sides of an isosceles triangle meet at an angle of $@a^\circ$. How large is each of the other two angles, in degrees?`,
+      first: { x: 70 },
+      draw: r => ({ x: r.int(15, 85) }),
+      work: v => ({ a: 180 - 2 * v.x, r: 2 * v.x }),
+      when: v => v.x !== 60,
+      explanation: S`The other two angles are equal and add to $180 - @a = @r$ degrees. Each of them has $\frac{@r}{2} = @x$ degrees.`,
+      slips: [
+        [v => v.r, 'That is the sum of both angles. Halve it.'],
+        [v => v.a, 'The equal angles lie opposite the equal sides. The given angle lies between those sides.']
+      ]
+    },
+    {
+      question: 'A ladder of @c m leans against a vertical wall. Its foot stands @p m from the wall on level ground. How high does it reach, in meters?',
+      first: { p: 3, q: 4, c: 5 },
+      draw: r => { const t = triple(r, 26); return r.sign() > 0 ? t : { p: t.q, q: t.p, c: t.c }; },
+      work: v => ({ s: v.c * v.c - v.p * v.p, x: v.q }),
+      explanation: S`$h^2 = @c^2 - @p^2 = @s$, so $h = \sqrt{@s} = @x$ m.`,
+      slips: [
+        [v => Math.hypot(v.c, v.p), 'You added the squares. The ladder is the hypotenuse, so subtract.'],
+        [v => v.c - v.p, 'Subtract the squares of the lengths, and then take the square root.']
+      ]
+    },
+    {
+      question: 'A triangle has sides of @a cm, @b cm, and @c cm. In a similar triangle the shortest side is @s cm long. How long is its longest side, in cm?',
+      first: { a: 4, b: 6, c: 9, k: 3 },
+      draw: r => ({ a: r.int(3, 8), b: r.int(5, 12), c: r.int(7, 15), k: r.int(2, 6) }),
+      work: v => ({ s: v.a * v.k, x: v.c * v.k }),
+      when: v => v.a < v.b && v.b < v.c && v.c < v.a + v.b,
+      explanation: S`The factor is $\frac{@s}{@a} = @k$. Every side grows by it, so the longest side is $@k \cdot @c = @x$ cm.`,
+      slips: [
+        [v => v.c + v.s - v.a, 'Similar figures multiply every length by the same factor. You added the same number.'],
+        [v => v.b * v.k, 'That is the middle side. The question asks for the longest one.']
+      ]
+    },
+    {
+      question: S`Triangles ABC and DEF are congruent, with the corners in this order. $AB = @ax - @b$ and $DE = @cx + @d$. How long is AB?`,
+      first: { a: 5, c: 2, b: 4, y: 6 },
+      draw: r => ({ a: r.int(3, 9), c: r.int(2, 6), b: r.int(1, 12), y: r.int(2, 12) }),
+      work: v => ({ k: v.a - v.c, d: (v.a - v.c) * v.y - v.b, t: (v.a - v.c) * v.y, x: v.a * v.y - v.b }),
+      when: v => v.k >= 2 && v.d >= 1 && v.x > 0,
+      explanation: S`Congruent triangles match corner by corner, so $AB = DE$: $@ax - @b = @cx + @d$. This gives $@kx = @t$ and $x = @y$. The side is $@a \cdot @y - @b = @x$.`,
+      slips: [
+        [v => v.y, S`That is $x$. Put it into the expression for AB.`],
+        [v => v.a * v.y, S`Subtract the @b as well.`]
+      ]
+    },
+    {
+      question: 'A median joins a corner of a triangle to the middle of the opposite side. One median is @m cm long. How far is the centroid, the point where all medians meet, from the corner, in cm?',
+      first: { x: 10 },
+      draw: r => ({ x: 2 * r.int(2, 30) }),
+      work: v => ({ m: 1.5 * v.x, t: v.x / 2 }),
+      hint: S`<p>The centroid divides each median in the ratio 2 to 1.</p>`,
+      explanation: S`The centroid lies two thirds of the way from the corner: $\frac{2}{3} \cdot @m = @x$ cm.`,
+      slips: [
+        [v => v.t, 'That is the distance from the centroid to the side. The part at the corner is twice as long.'],
+        [v => v.m / 2, 'The centroid is not in the middle of the median. It is closer to the side.']
+      ]
+    },
+    {
+      question: 'An isosceles triangle has a perimeter of @P cm. Its base, the side that differs from the other two, is @b cm long. How long is each of the equal sides, in cm?',
+      first: { b: 8, x: 13 },
+      draw: r => ({ b: r.int(3, 24), x: r.int(4, 30) }),
+      work: v => ({ P: v.b + 2 * v.x, r: 2 * v.x }),
+      when: v => v.b < 2 * v.x && v.b !== v.x,
+      explanation: S`Without the base, $@P - @b = @r$ cm are left for two equal sides. Each has $\frac{@r}{2} = @x$ cm.`,
+      slips: [
+        [v => v.r, 'That is the length of both equal sides together.'],
+        [v => v.P / 2 - v.b, 'Subtract the base first, and halve what is left.']
+      ]
+    },
+    {
+      question: 'Two sides of an isosceles triangle measure @a cm and @b cm. What is its perimeter, in cm?',
+      first: { a: 4, b: 9 },
+      draw: r => ({ a: r.int(2, 12), b: r.int(5, 30) }),
+      work: v => ({ d: 2 * v.a, x: v.a + 2 * v.b }),
+      when: v => v.b >= 2 * v.a,
+      explanation: S`Sides of @a, @a, and @b cm do not form a triangle, because $@a + @a = @d$ is not larger than @b. So the third side is @b cm, and the perimeter is $@a + @b + @b = @x$ cm.`,
+      slips: [
+        [v => 2 * v.a + v.b, S`Two sides of @a cm are too short to meet above a side of @b cm.`],
+        [v => v.a + v.b, 'A triangle has three sides. One of the two lengths occurs twice.']
+      ]
+    },
+    {
+      question: S`One side of a triangle is extended. The exterior angle there measures $@e^\circ$. One of the two inside angles that are not next to it measures $@a^\circ$. How large is the other one, in degrees?`,
+      first: { a: 45, x: 70 },
+      draw: r => ({ a: r.int(20, 90), x: r.int(20, 90) }),
+      work: v => ({ e: v.a + v.x, n: 180 - v.a - v.x }),
+      when: v => v.e <= 160 && v.a !== v.x,
+      explanation: S`The angle next to the exterior angle has $180 - @e = @n$ degrees. So the last angle has $180 - @n - @a = @x$ degrees, and that is also $@e - @a$.`,
+      slips: [
+        [v => v.n, 'That is the angle next to the exterior angle.'],
+        [v => v.e + v.a, 'The exterior angle is the sum of both angles. Subtract the known one.']
+      ]
+    },
+    {
+      question: 'In triangle ABC, AB = @b cm, AC = @c cm, and BC = @a cm. The line that halves the angle at A meets BC at D. How long is BD, in cm?',
+      first: { p: 2, q: 3, k: 5, m: 3 },
+      draw: r => { const [p, q] = r.pick([[2, 3], [3, 4], [3, 5], [4, 5], [2, 5], [5, 6], [3, 2], [4, 3], [5, 3], [5, 4]]); return { p, q, k: r.int(2, 5), m: r.int(2, 5) }; },
+      work: v => ({ b: v.p * v.k, c: v.q * v.k, a: (v.p + v.q) * v.m, s: v.p + v.q, x: v.p * v.m }),
+      when: v => v.a < v.b + v.c && v.a > Math.abs(v.b - v.c),
+      explanation: S`BD and DC have the ratio $@b:@c$, or $@p:@q$ in lowest terms. So BD is $\frac{@p}{@s}$ of BC: $\frac{@p}{@s} \cdot @a = @x$ cm.`,
+      check: v => v.b * (v.a - v.x) === v.c * v.x,
+      slips: [
+        [v => v.q * v.m, 'That is DC. The part next to AB belongs to AB in the ratio.'],
+        [v => v.a / 2, 'The line halves the angle at A. It halves BC only when AB and AC are equal.']
+      ]
+    },
+    {
+      question: 'In triangle ABC, D is the midpoint of AB, and E is the midpoint of AC. The segment DE is @a cm long. How long is BC, in cm?',
+      first: { a: 7 },
+      draw: r => ({ a: r.int(3, 45) }),
+      work: v => ({ x: 2 * v.a }),
+      explanation: S`Triangle ADE is similar to ABC with the factor $\frac{1}{2}$. So BC is twice as long as DE: $2 \cdot @a = @x$ cm.`,
+      slips: [[v => v.a / 2, 'You halved the length. The segment between the midpoints is the shorter one.']]
+    },
+    {
+      question: 'A right triangle has legs of @p cm and @q cm. How long is the altitude to its hypotenuse, in cm? Give a fraction or a decimal.',
+      first: { p: 3, q: 4, c: 5 },
+      draw: r => triple(r, 50),
+      work: (v, w) => ({ n: v.p * v.q, f: w.frac(v.p * v.q, v.c), x: v.p * v.q / v.c }),
+      accept: (v, w) => [w.slash(v.p * v.q, v.c), String(w.round(v.x, 2))],
+      explanation: S`The hypotenuse is $\sqrt{@p^2 + @q^2} = @c$. Twice the area is $@p \cdot @q = @c \cdot h$, so $h = @f$ cm.`,
+      check: v => Math.abs(v.x * v.c - v.n) < 1e-9,
+      slips: [
+        [v => v.n / 2, 'That is the area of the triangle.'],
+        [v => v.c / 2, 'That is half of the hypotenuse. The altitude follows from the area.']
+      ]
+    },
+    {
+      question: 'The diagonal of a square is @d cm long. What is the area of the square, in square centimeters?',
+      first: { d: 10 },
+      draw: r => ({ d: r.int(4, 40) }),
+      work: v => ({ q: v.d * v.d, x: v.d * v.d / 2 }),
+      explanation: S`For the side $s$ the Pythagorean theorem gives $s^2 + s^2 = @d^2 = @q$. The area is $s^2 = \frac{@q}{2} = @x$ square centimeters.`,
+      slips: [
+        [v => v.q, S`That is twice the area, because $s^2 + s^2$ equals the square of the diagonal.`],
+        [v => v.d * v.d / 4, 'Halve the square of the diagonal. You divided by 4.']
+      ]
+    },
+    {
+      question: 'An equilateral triangle has sides of @s cm. How high is it, in cm? Round to two decimals.',
+      first: { s: 6 },
+      draw: r => ({ s: r.int(3, 30) }),
+      work: (v, w) => ({ h: v.s / 2, d: w.round(v.s * v.s * 0.75, 2), x: w.round(v.s * Math.sqrt(3) / 2, 2) }),
+      explanation: S`The height, half of the base, and one side form a right triangle: $h^2 = @s^2 - @h^2 = @d$. So $h = \sqrt{@d} \approx @x$ cm.`,
+      slips: [
+        [v => v.s * Math.sqrt(3), 'You used the whole base. The height cuts it in half.'],
+        [v => v.s * Math.sqrt(5) / 2, 'You added the squares. The side of the triangle is the hypotenuse here.']
+      ]
+    },
+    {
+      question: S`A ramp is @c m long and rises at an angle of $30^\circ$ to the ground. How high is its upper end, in meters?`,
+      first: { c: 14 },
+      draw: r => ({ c: r.int(3, 60) }),
+      work: v => ({ x: v.c / 2 }),
+      hint: S`<p>The side opposite 30° is half of the hypotenuse.</p>`,
+      explanation: S`The height lies opposite the $30^\circ$ angle, and the ramp is the hypotenuse. In this triangle the height is $\frac{@c}{2} = @x$ m.`,
+      slips: [
+        [v => v.c * Math.sqrt(3) / 2, 'That is the length along the ground.'],
+        [v => 2 * v.c, 'The ramp is the longest side, so the height is shorter.']
+      ]
+    },
+    {
+      question: 'In triangle ABC, a line parallel to BC meets AB at D and AC at E. AD = @p cm, DB = @q cm, and AE = @s cm. How long is EC, in cm?',
+      first: { a: 2, b: 3, k: 3, m: 4 },
+      draw: r => ({ a: r.int(1, 6), b: r.int(1, 6), k: r.int(2, 5), m: r.int(2, 6) }),
+      work: v => ({ p: v.a * v.k, q: v.b * v.k, s: v.a * v.m, x: v.b * v.m }),
+      when: v => v.a !== v.b && v.k !== v.m,
+      explanation: S`$\frac{EC}{AE} = \frac{DB}{AD}$, so $EC = @s \cdot \frac{@q}{@p} = @x$ cm.`,
+      slips: [
+        [v => v.s * v.p / v.q, 'You turned the ratio over. Compare the lower part with the upper part on both sides.'],
+        [v => v.s + v.q - v.p, 'The two sides are divided in the same ratio. The differences are not equal.']
+      ]
+    },
+    {
+      question: S`The angles of a triangle are in the ratio $@p:@q:@s$. How large is the largest one, in degrees?`,
+      first: { p: 2, q: 3, s: 4 },
+      draw: r => ({ p: r.int(1, 5), q: r.int(2, 7), s: r.int(3, 11) }),
+      work: v => ({ n: v.p + v.q + v.s, u: 180 / (v.p + v.q + v.s), x: 180 * v.s / (v.p + v.q + v.s) }),
+      when: v => v.p < v.q && v.q < v.s && whole(v.u) && v.u > 1,
+      explanation: S`The angles add to $180^\circ$, and there are $@p + @q + @s = @n$ equal parts. One part is $\frac{180}{@n} = @u$ degrees, so the largest angle has $@s \cdot @u = @x$ degrees.`,
+      slips: [
+        [v => v.u, 'That is one part. The largest angle has several parts.'],
+        [v => 360 * v.s / v.n, S`The angles of a triangle add to $180^\circ$.`]
+      ]
+    },
+    {
+      question: S`The two shorter sides of a triangle are @a cm and @b cm. All its angles are smaller than $90^\circ$. What is the greatest whole number of centimeters that the longest side $c$ can have?`,
+      first: { a: 7, b: 8 },
+      draw: r => ({ a: r.int(4, 20), b: r.int(4, 20) }),
+      work: (v, w) => { const s = v.a * v.a + v.b * v.b; return { s, d: w.round(Math.sqrt(s), 2), x: Math.floor(Math.sqrt(s)) }; },
+      when: v => v.a < v.b && !whole(Math.sqrt(v.s)) && v.x >= v.b,
+      hint: S`<p>At a right angle, $c^2$ equals $a^2 + b^2$.</p>`,
+      explanation: S`The largest angle is smaller than $90^\circ$ only if $c^2 \lt @a^2 + @b^2 = @s$. Since $\sqrt{@s} \approx @d$, the greatest whole number is @x.`,
+      check: v => v.x * v.x < v.s && (v.x + 1) ** 2 > v.s,
+      slips: [
+        [v => v.a + v.b - 1, S`That side fits a triangle, but its largest angle is wider than $90^\circ$.`],
+        [v => v.x + 1, S`Its square is already larger than @s, so the largest angle is wider than $90^\circ$.`]
+      ]
+    },
+    {
+      question: 'The two legs of a right triangle are @p cm and @q cm long. What is its perimeter, in cm?',
+      first: { p: 8, q: 15, c: 17 },
+      draw: r => triple(r, 60),
+      work: v => ({ s: v.p * v.p + v.q * v.q, x: v.p + v.q + v.c }),
+      explanation: S`The hypotenuse is $\sqrt{@p^2 + @q^2} = \sqrt{@s} = @c$ cm. The perimeter is $@p + @q + @c = @x$ cm.`,
+      slips: [
+        [v => v.p + v.q, 'You left out the hypotenuse.'],
+        [v => v.p * v.q / 2, 'That is the area. The perimeter is the sum of the sides.']
+      ]
+    },
+    {
+      question: 'Two ships leave a harbor at the same time. One sails north at @p km per hour, and the other sails east at @q km per hour. How far apart are they after @t hours, in km?',
+      first: { p: 9, q: 12, c: 15, t: 2 },
+      draw: r => { const [a, b, c] = r.pick(triples); const k = r.int(1, Math.floor(40 / c)); return r.sign() > 0 ? { p: a * k, q: b * k, c: c * k, t: r.int(2, 6) } : { p: b * k, q: a * k, c: c * k, t: r.int(2, 6) }; },
+      work: v => ({ a: v.p * v.t, b: v.q * v.t, x: v.c * v.t }),
+      explanation: S`After @t hours the ships are @a km north and @b km east of the harbor. The distance is $\sqrt{@a^2 + @b^2} = @x$ km.`,
+      slips: [
+        [v => (v.p + v.q) * v.t, 'You added the two paths. The straight line between the ships is shorter.'],
+        [v => v.c, S`That is the distance after one hour.`]
+      ]
+    },
+    {
+      question: 'Two triangles are similar. Each side of the larger one is @k times as long as in the smaller one. The smaller one has an area of @a square centimeters. What is the area of the larger one, in square centimeters?',
+      first: { k: 3, a: 14 },
+      draw: r => ({ k: r.pick([2, 3, 4, 5, 6, 1.5, 2.5]), a: 4 * r.int(2, 15) }),
+      work: v => ({ q: v.k * v.k, x: v.k * v.k * v.a }),
+      explanation: S`The base and the height both grow by the factor @k. So the area grows by $@k \cdot @k = @q$, and $@q \cdot @a = @x$ square centimeters.`,
+      slips: [
+        [v => v.k * v.a, 'You used the factor once. The base and the height both grow.'],
+        [v => v.a + v.q, 'The area is multiplied by the factor.']
+      ]
+    },
+    {
+      question: 'A triangle has an area of @K square centimeters and a base of @b cm. How high is it, in cm?',
+      first: { b: 8, x: 9 },
+      draw: r => ({ b: r.int(3, 24), x: r.int(3, 24) }),
+      work: v => ({ K: v.b * v.x / 2, d: v.b * v.x }),
+      explanation: S`$@K = \frac{1}{2} \cdot @b \cdot h$ gives $@bh = @d$, so $h = \frac{@d}{@b} = @x$ cm.`,
+      slips: [
+        [v => v.K / v.b, S`You forgot the factor $\frac{1}{2}$ of a triangle. Double the area first.`],
+        [v => v.K * 2, 'That is base times height. Divide by the base.']
+      ]
     },
     {
       question: S`A $@a$ m stick casts a $@b$ m shadow. At the same time a tree casts a $@t$ m shadow on level ground. How tall is the tree in meters?`,
