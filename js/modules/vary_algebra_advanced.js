@@ -1034,6 +1034,18 @@
       ]
     },
     {
+      question: S`When the magnitude of an earthquake is 1 higher, its energy is $10^{1.5}$ times as large. One earthquake has $10^{@e}$ times the energy of another. By how much do their magnitudes differ?`,
+      first: { x: 4 },
+      draw: r => ({ x: r.int(2, 8) }),
+      work: v => ({ e: 1.5 * v.x }),
+      hint: S`<p>Each step of 1 adds 1.5 to the exponent.</p>`,
+      explanation: S`A difference of $d$ multiplies the energy by $(10^{1.5})^d = 10^{1.5d}$. So $1.5d = @e$, and $d = @e \div 1.5 = @x$.`,
+      slips: [
+        [v => v.e, 'That is the exponent. Each step of 1 in the magnitude adds 1.5 to it.'],
+        [(v, w) => w.round(1.5 * v.e, 2), 'Divide the exponent by 1.5. You multiplied.']
+      ]
+    },
+    {
       question: S`Doubling time: time for exponential to double. If $r = @r\%$, rule of 70 gives:`,
       first: { r: 7 },
       draw: r => ({ r: r.pick([2, 2.5, 4, 5, 7, 10, 14]) }),
