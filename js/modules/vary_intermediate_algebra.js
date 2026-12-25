@@ -18,6 +18,8 @@
   const FRACTIONAL = [[8, 2, 3, 2], [27, 3, 3, 2], [64, 4, 3, 2], [125, 5, 3, 2], [216, 6, 3, 2], [16, 2, 4, 3], [81, 3, 4, 3], [32, 2, 5, 3], [32, 2, 5, 2], [243, 3, 5, 2], [4, 2, 2, 3], [9, 3, 2, 3], [16, 4, 2, 3], [25, 5, 2, 3]];
   const fractional = i => { const [n, r, q, p] = FRACTIONAL[i]; return { n, r, q, p, v: r ** p, x: r ** p }; };
 
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+
   numbers['intermediate-algebra::polynomials-exponents'] = [
     {
       question: S`Simplify: $x^@a \cdot x^@b =$?`,
@@ -221,13 +223,16 @@
       check: v => near(1 / Math.sqrt(v.a), Math.sqrt(v.a) / v.a)
     },
     {
-      question: S`$\sqrt{@n} =$?`,
-      first: { x: 12 },
-      draw: r => ({ x: r.int(6, 20) }),
-      work: v => ({ n: v.x * v.x }),
-      explanation: '$@x^2 = @n$.',
-      check: v => v.x * v.x === v.n,
-      slips: [[v => v.n / 2, 'You halved $@n$. A square root asks for the number whose square is $@n$.']]
+      question: S`Simplify $(@ax^2 @p @q) - (@dx^2 @s @t)$. What is the coefficient of $x$?`,
+      first: { a: 3, b: 5, c: -2, d: 1, e: -4, f: 7 },
+      draw: r => ({ a: r.int(3, 9), b: r.sign() * r.int(2, 9), c: r.sign() * r.int(1, 9), d: r.int(1, 8), e: r.sign() * r.int(2, 9), f: r.sign() * r.int(1, 9) }),
+      work: (v, w) => ({ d: w.lead(v.d), p: `${w.plus(v.b)}x`, q: w.plus(v.c), s: `${w.plus(v.e)}x`, t: w.plus(v.f), g: v.e < 0 ? `(${v.e})` : String(v.e), x: v.b - v.e }),
+      when: v => v.x !== 0 && Math.abs(v.x) !== 1,
+      explanation: S`Subtract the coefficients of $x$: $@b - @g = @x$.`,
+      slips: [
+        [v => v.b + v.e, 'The minus sign in front of the bracket also changes the sign of this term.'],
+        [v => v.c - v.f, 'Those are the numbers without $x$. Look at the terms with $x$.']
+      ]
     },
     {
       question: S`$\sqrt[3]{-@n} =$?`,
@@ -248,12 +253,16 @@
       slips: [[v => v.b ** (v.m * v.n), 'You multiplied the exponents. A product of powers with one base adds them.']]
     },
     {
-      question: S`$a^{m/n} = (\sqrt[n]{a})^m$. So $@n^{@p/@q} =$?`,
-      first: { i: 0 },
-      draw: r => ({ i: r.int(0, FRACTIONAL.length - 1) }),
-      work: v => fractional(v.i),
-      explanation: S`$\sqrt[@q]{@n} = @r$. $@r^@p = @v$.`,
-      slips: [[v => v.r, 'That is the root alone. Raise it to the power $@p$.']]
+      question: S`Expand $(@ax @p)(@cx @q)$. What is the coefficient of $x$?`,
+      first: { a: 2, b: 3, c: 4, d: -5 },
+      draw: r => ({ a: r.int(2, 6), b: r.sign() * r.int(1, 8), c: r.int(2, 6), d: r.sign() * r.int(1, 8) }),
+      work: (v, w) => ({ p: w.plus(v.b), q: w.plus(v.d), i: v.a * v.d, j: w.plus(v.b * v.c), x: v.a * v.d + v.b * v.c }),
+      when: v => v.x !== 0,
+      explanation: S`The two products with $x$ are $@ax$ times $@d$ and $@b$ times $@cx$. The coefficient is $@i @j = @x$.`,
+      slips: [
+        [v => v.i, 'That is only one of the two products with $x$. The other one comes from the first number and the second $x$.'],
+        [v => v.b + v.d, 'The numbers in front of $x$ count as well. Multiply before you add.']
+      ]
     },
     {
       question: '$@n^{1/@q} =$?',
@@ -273,23 +282,16 @@
       check: v => near((v.a + Math.sqrt(v.b)) * (v.a - Math.sqrt(v.b)), v.a * v.a - v.b)
     },
     {
-      question: '$(x^{1/2})^@A =$?',
-      first: { k: 2 },
-      draw: r => ({ k: r.int(2, 9) }),
-      work: v => ({ a: 2 * v.k, A: tex(2 * v.k) }),
-      accept: v => power(v.k),
-      explanation: '$x^{(1/2)(@a)} = x^@k$.',
-      slips: [[v => `x^${v.a}`, 'The exponent $1/2$ still counts. Multiply it by $@a$.']],
-      check: v => near(Math.sqrt(3) ** v.a, 3 ** v.k)
-    },
-    {
-      question: S`A sheet of film is $2^{-@a}$ mm thick. You fold it in half @n times, so each fold doubles the thickness. How thick is the stack, in mm?`,
-      first: { a: 4, n: 10 },
-      draw: r => ({ a: r.int(3, 6), k: r.int(3, 8) }),
-      work: v => ('k' in v ? { n: v.a + v.k, x: 2 ** v.k } : { k: v.n - v.a, x: 2 ** (v.n - v.a) }),
-      hint: '<p>The @n doublings multiply the thickness by $2^{@n}$. Add the exponents.</p>',
-      explanation: S`$2^{-@a} \cdot 2^{@n} = 2^{@k} = @x$ mm. Doubling is repeated multiplication, so the fold count goes into the exponent.`,
-      slips: [[v => 2 ** v.n, 'That is the factor from the folds. Multiply it by the thickness of one sheet, $2^{-@a}$ mm.']]
+      question: S`$(x + @a)^2 - (x - @a)^2 = kx$ for every $x$. What is $k$?`,
+      first: { a: 3 },
+      draw: r => ({ a: r.int(2, 25) }),
+      work: v => ({ d: 2 * v.a, x: 4 * v.a }),
+      explanation: S`The squares have the middle terms $@dx$ and $-@dx$, and everything else cancels. So $k = @d + @d = @x$.`,
+      check: v => [1, 4].every(x => (x + v.a) ** 2 - (x - v.a) ** 2 === v.x * x),
+      slips: [
+        [v => v.d, 'That is the middle term of one square. The second square adds the same amount again.'],
+        [v => 0, S`The two squares differ in their middle terms. Expand both of them.`]
+      ]
     },
     {
       question: S`Nested radical: $\sqrt{@s + 2\sqrt{@p}} = \sqrt{a} + \sqrt{b}$ with whole numbers $a \gt b$. What is $a$?`,
@@ -302,6 +304,15 @@
         [v => v.b, 'That is the smaller number. The question asks for the larger one.'],
         [v => v.s, 'That is the sum of the two numbers. Their product must also equal $@p$.']
       ]
+    },
+    {
+      question: S`A sheet of film is $2^{-@a}$ mm thick. You fold it in half @n times, so each fold doubles the thickness. How thick is the stack, in mm?`,
+      first: { a: 4, n: 10 },
+      draw: r => ({ a: r.int(3, 6), k: r.int(3, 8) }),
+      work: v => ('k' in v ? { n: v.a + v.k, x: 2 ** v.k } : { k: v.n - v.a, x: 2 ** (v.n - v.a) }),
+      hint: '<p>The @n doublings multiply the thickness by $2^{@n}$. Add the exponents.</p>',
+      explanation: S`$2^{-@a} \cdot 2^{@n} = 2^{@k} = @x$ mm. Doubling is repeated multiplication, so the fold count goes into the exponent.`,
+      slips: [[v => 2 ** v.n, 'That is the factor from the folds. Multiply it by the thickness of one sheet, $2^{-@a}$ mm.']]
     }
   ];
 
@@ -630,7 +641,20 @@
       slips: [[v => `${v.g}x^${Math.max(v.m, v.k)}y^${Math.max(v.n, v.l)}`, 'You took the larger exponents. A common factor can use only the smaller exponent of each letter.']],
       check: v => v.a % v.g === 0 && v.b % v.g === 0
     },
-    squares(3, -1, 'Difference of squares: $a^2 - b^2 = (a-b)(a+b)$.'),
+    {
+      question: S`Factor: $@sx^2 - @t$`,
+      first: { a: 2, b: 5 },
+      draw: r => ({ a: r.int(2, 6), b: r.int(1, 12) }),
+      work: v => ({ s: v.a * v.a, t: v.b * v.b }),
+      when: v => gcd(v.a, v.b) === 1,
+      accept: v => [`(${v.a}x-${v.b})(${v.a}x+${v.b})`],
+      explanation: S`$@sx^2 = (@ax)^2$ and $@t = @b^2$. A difference of two squares gives $(@ax - @b)(@ax + @b)$.`,
+      check: v => [2, 5].every(x => (v.a * x - v.b) * (v.a * x + v.b) === v.s * x * x - v.t),
+      slips: [
+        [v => `(${v.a}x-${v.b})(${v.a}x-${v.b})`, 'The two middle terms must cancel. One bracket needs a plus sign.'],
+        [v => `(${v.s}x-${v.b})(x+${v.b})`, S`Multiply out and look at the middle term. Both brackets start with the same term.`]
+      ]
+    },
     trinomial({ p: 2, q: 3 }, { explanation: 'Find two numbers that multiply to @t and add to @s: @p and @q.' }),
     {
       question: 'Factor completely: $x^3 @mx^2 - @tx =$?',
@@ -655,8 +679,29 @@
       slips: [[v => `${v.g}`, 'The number is only part of it. Each term also holds a power of $x$.']],
       check: v => at(x => v.g * x * (v.i * x * x + v.j * x - v.k) === v.a * x ** 3 + v.b * x * x - v.c * x)
     },
-    squares(9, -1, 'Difference of squares with $@s = @a^2$: $(x-@a)(x+@a)$.'),
-    trinomial({ p: 4, q: 5 }, { explanation: 'Two numbers that multiply to @t and add to @s are @p and @q.' }),
+    {
+      question: S`Factor: $x(x @p) @m(x @p)$`,
+      first: { a: 3, b: 5 },
+      draw: r => ({ a: r.sign() * r.int(2, 8), b: r.sign() * r.int(2, 8) }),
+      work: (v, w) => ({ p: w.plus(v.a), m: w.plus(v.b), k: w.plus(v.b) }),
+      when: v => Math.abs(v.a) !== Math.abs(v.b),
+      accept: v => { const f = n => `(x${n < 0 ? '-' : '+'}${Math.abs(n)})`; return [f(v.a) + f(v.b), f(v.b) + f(v.a)]; },
+      explanation: S`The bracket $(x @p)$ is a common factor. Take it out, and $x @k$ is left: $(x @p)(x @k)$.`,
+      check: v => [2, 5].every(x => x * (x + v.a) + v.b * (x + v.a) === (x + v.a) * (x + v.b)),
+      slips: [[v => { const f = n => `(x${n < 0 ? '-' : '+'}${Math.abs(n)})`; return `${f(v.a)}(x${-v.b < 0 ? '-' : '+'}${Math.abs(v.b)})`; }, 'The number in front of the second bracket keeps its sign.']]
+    },
+    {
+      question: S`$x + @p$ is a factor of $x^2 + @bx + k$. What is $k$?`,
+      first: { p: 4, q: 9 },
+      draw: r => ({ p: r.int(2, 9), q: r.int(2, 12) }),
+      work: v => ({ b: v.p + v.q, x: v.p * v.q }),
+      when: v => v.p !== v.q,
+      explanation: S`The other factor is $x + @q$, because $@p + @q = @b$. So $k = @p \cdot @q = @x$.`,
+      slips: [
+        [v => v.q, 'That is the number in the other bracket. Multiply both numbers.'],
+        [v => v.p * v.b, 'The two numbers in the brackets add to the middle coefficient. Find the second one first.']
+      ]
+    },
     {
       question: 'Factor out GCF: $@ax + @b =$?',
       first: { g: 5, c: 2, d: 3 },
@@ -703,7 +748,17 @@
       slips: [[v => `(x^2+${v.a})(x+${v.b})`, 'The two numbers changed places. The bracket that both groups share is $x+@a$.']],
       check: v => at(x => (x * x + v.b) * (x + v.a) === x ** 3 + v.a * x * x + v.b * x + v.c)
     },
-    squares(5, -1, 'Difference of squares: $@s = @a^2$.'),
+    {
+      question: S`Factor: $x^2 @mxy @ky^2$`,
+      first: { p: 2, q: 5 },
+      draw: r => ({ p: r.sign() * r.int(2, 9), q: r.sign() * r.int(2, 9) }),
+      work: (v, w) => { const s = v.p + v.q; return { s, t: v.p * v.q, m: `${s < 0 ? '-' : '+'} ${w.lead(Math.abs(s))}`, k: w.plus(v.p * v.q), i: w.plus(v.p), j: w.plus(v.q) }; },
+      when: v => v.p < v.q && v.s !== 0,
+      accept: v => { const f = n => `(x${n < 0 ? '-' : '+'}${Math.abs(n)}y)`; return [f(v.p) + f(v.q), f(v.q) + f(v.p)]; },
+      explanation: S`The numbers $@p$ and $@q$ have the product $@t$ and the sum $@s$. The result is $(x @iy)(x @jy)$.`,
+      check: v => [[2, 3], [5, 1]].every(([x, y]) => (x + v.p * y) * (x + v.q * y) === x * x + v.s * x * y + v.t * y * y),
+      slips: [[v => { const f = n => `(x${n < 0 ? '-' : '+'}${Math.abs(n)}y)`; return f(-v.p) + f(-v.q); }, S`The product fits, and the sum has the wrong sign. Swap both signs.`]]
+    },
     cubes(3, -1, 'Difference of cubes: $a^3 - b^3 = (a-b)(a^2+ab+b^2)$.'),
     {
       question: 'Factor: $@ax^2 + @bx + @c =$?',
@@ -738,13 +793,15 @@
       check: v => at(x => v.k * x * (x - v.a) * (x + v.a) === v.k * x ** 3 - v.c * x)
     },
     {
-      question: '$@s$ is a perfect square. Which positive number has the square $@s$?',
-      first: { x: 7 },
-      draw: r => ({ x: r.int(4, 20) }),
-      work: v => ({ s: v.x * v.x }),
-      explanation: '$@x^2 = @s$.',
-      slips: [[v => v.s / 2, 'You halved $@s$. Look for the number that gives $@s$ when you multiply it by itself.']],
-      check: v => v.x * v.x === v.s
+      question: S`For which positive number $k$ is $x^2 + kx + @s$ the square of a bracket?`,
+      first: { a: 7 },
+      draw: r => ({ a: r.int(3, 15) }),
+      work: v => ({ s: v.a * v.a, x: 2 * v.a }),
+      explanation: S`$@s = @a^2$, so the bracket is $(x + @a)$. Its square has the middle term $2 \cdot @a \cdot x$, so $k = 2 \cdot @a = @x$.`,
+      slips: [
+        [v => v.a, 'That is the number in the bracket. The middle term contains it twice.'],
+        [v => v.s / 2, S`You halved @s. Take its square root to find the number in the bracket.`]
+      ]
     },
     {
       question: 'Completing the square turns $x^2 + @bx$ into $(x+@a)^2$. Which number is added?',
@@ -755,17 +812,74 @@
       slips: [[v => v.a, 'That is the number inside the bracket. The number you add is its square.']]
     },
     {
-      question: 'Leading coefficient of $-@ax^@n + @bx^2 + @c$:',
-      first: { a: 5, n: 3, b: 2, c: 1 },
-      draw: r => ({ a: r.int(2, 9), n: r.int(3, 6), b: r.int(2, 9), c: r.int(1, 9) }),
-      work: v => ({ x: -v.a }),
-      when: v => v.a !== v.n && v.a !== v.b,
-      explanation: 'Leading term: $-@ax^@n$. LC: $@x$.',
+      question: S`Factor out the greatest common factor: $@ax^2y + @bxy^2$`,
+      first: { g: 4, p: 2, q: 3 },
+      draw: r => ({ g: r.int(2, 9), p: r.int(1, 6), q: r.int(1, 6) }),
+      work: (v, w) => ({ a: v.g * v.p, b: v.g * v.q, i: w.lead(v.p), j: w.lead(v.q) }),
+      when: v => v.p !== v.q && gcd(v.p, v.q) === 1 && v.g !== 7,
+      accept: v => { const n = k => (k === 1 ? '' : k); return [`${v.g}xy(${n(v.p)}x+${n(v.q)}y)`]; },
+      explanation: S`Both terms contain @g, $x$, and $y$. Taking out $@gxy$ leaves $@ix$ and $@jy$, so the result is $@gxy(@ix + @jy)$.`,
+      check: v => [[2, 3], [5, 1]].every(([x, y]) => v.g * x * y * (v.p * x + v.q * y) === v.a * x * x * y + v.b * x * y * y),
+      slips: [[v => `${v.g}(${v.p === 1 ? '' : v.p}x^2y+${v.q === 1 ? '' : v.q}xy^2)`, 'Both terms still share letters. Take out one $x$ and one $y$ as well.']]
+    },
+    {
+      question: S`Factor: $(x @p)^2 - @s$`,
+      first: { a: 1, b: 5 },
+      draw: r => ({ a: r.sign() * r.int(1, 7), b: r.int(2, 9) }),
+      work: (v, w) => ({ p: w.plus(v.a), s: v.b * v.b, i: w.plus(v.a - v.b), j: w.plus(v.a + v.b) }),
+      when: v => Math.abs(v.a) !== v.b,
+      accept: v => { const f = n => `(x${n < 0 ? '-' : '+'}${Math.abs(n)})`; return [f(v.a - v.b) + f(v.a + v.b), f(v.a + v.b) + f(v.a - v.b)]; },
+      explanation: S`$@s = @b^2$, so this is a difference of two squares: $(x @p - @b)(x @p + @b)$. Put the numbers together to get $(x @i)(x @j)$.`,
+      check: v => [2, 5].every(x => (x + v.a) ** 2 - v.s === (x + v.a - v.b) * (x + v.a + v.b)),
+      slips: [[v => `(x-${v.b})(x+${v.b})`, 'You left out the number inside the bracket. The first square belongs to the whole bracket.']]
+    },
+    {
+      question: S`$@cx^3 + @d = (@px + @q)(@sx^2 + bx + @t)$ for every $x$. What is $b$?`,
+      first: { p: 2, q: 3 },
+      draw: r => ({ p: r.int(2, 5), q: r.int(1, 6) }),
+      work: v => ({ c: v.p ** 3, d: v.q ** 3, s: v.p * v.p, t: v.q * v.q, x: -v.p * v.q, k: v.p * v.q }),
+      when: v => gcd(v.p, v.q) === 1,
+      hint: S`<p>Multiply out. The two terms with $x^2$ must cancel.</p>`,
+      explanation: S`The terms with $x^2$ are $@px \cdot bx$ and $@q \cdot @sx^2$. They cancel only if $b = -@q \cdot @p = @x$.`,
+      check: v => [1, 2, 3].every(x => v.c * x ** 3 + v.d === (v.p * x + v.q) * (v.s * x * x + v.x * x + v.t)),
       slips: [
-        [v => v.n, 'That is the degree. The coefficient is the number in front of the highest power.'],
-        [v => v.a, 'The sign belongs to the coefficient.']
-      ],
-      check: v => v.x === -v.a
+        [v => v.k, 'With a positive number the terms with $x^2$ add. They have to cancel.'],
+        [v => -2 * v.k, 'That is the middle term of a square of a bracket. Here the product counts once.']
+      ]
+    },
+    {
+      question: S`A rectangle has the area $@ax^2 + @bx + @c$, and one side is $@px + @q$. What is the other side?`,
+      first: { p: 2, q: 5, s: 3, t: 2 },
+      draw: r => ({ p: r.int(2, 4), q: r.int(1, 7), s: r.int(2, 5), t: r.int(1, 7) }),
+      work: v => ({ a: v.p * v.s, b: v.p * v.t + v.q * v.s, c: v.q * v.t, i: v.p * v.t, j: v.q * v.s }),
+      when: v => gcd(v.p, v.q) === 1 && gcd(v.s, v.t) === 1 && !(v.p === v.s && v.q === v.t) && !(v.s === 5 && v.t === 9),
+      accept: v => [`${v.s}x+${v.t}`],
+      explanation: S`The first terms give $@px \cdot @sx = @ax^2$, and the last terms give $@q \cdot @t = @c$. The middle terms fit as well: $@i + @j = @b$. The other side is $@sx + @t$.`,
+      check: v => [2, 5].every(x => (v.p * x + v.q) * (v.s * x + v.t) === v.a * x * x + v.b * x + v.c),
+      slips: [[v => `${v.a - v.p}x+${v.c - v.q}`, 'You subtracted the side. An area is a product, so divide.']]
+    },
+    {
+      question: S`Work out $@a \cdot @b + @a \cdot @c$ by factoring.`,
+      first: { a: 37, b: 64 },
+      draw: r => ({ a: r.int(12, 98), b: r.int(11, 89) }),
+      work: v => ({ c: 100 - v.b, x: 100 * v.a }),
+      when: v => v.b !== 50 && v.b % 10 !== 0 && v.a % 10 !== 0,
+      explanation: S`Take out the common factor: $@a \cdot (@b + @c) = @a \cdot 100 = @x$.`,
+      slips: [
+        [v => v.a * v.a * 100, 'The common factor stands in front of the bracket only once.'],
+        [v => 2 * v.a * 100, 'Taking out the common factor does not double it.']
+      ]
+    },
+    {
+      question: S`Factor completely: $@kx^2 @m @n$`,
+      first: { k: 3, p: 2, q: 4 },
+      draw: r => ({ k: r.int(2, 6), p: r.sign() * r.int(1, 7), q: r.sign() * r.int(1, 7) }),
+      work: (v, w) => { const s = v.k * (v.p + v.q), t = v.k * v.p * v.q; return { s, t, m: `${s < 0 ? '-' : '+'} ${Math.abs(s)}x`, n: w.plus(t), e: `${v.p + v.q < 0 ? '-' : '+'} ${w.lead(Math.abs(v.p + v.q))}x`, f: w.plus(v.p * v.q), i: w.plus(v.p), j: w.plus(v.q) }; },
+      when: v => v.p < v.q && v.s !== 0,
+      accept: v => { const f = n => `(x${n < 0 ? '-' : '+'}${Math.abs(n)})`; return [`${v.k}${f(v.p)}${f(v.q)}`, `${v.k}${f(v.q)}${f(v.p)}`]; },
+      explanation: S`Take out @k first: $@k(x^2 @e @f)$. The bracket factors as well, so the result is $@k(x @i)(x @j)$.`,
+      check: v => [2, 5].every(x => v.k * (x + v.p) * (x + v.q) === v.k * x * x + v.s * x + v.t),
+      slips: [[v => { const f = n => `(x${n < 0 ? '-' : '+'}${Math.abs(n)})`; return f(v.p) + f(v.q); }, 'The common factor is missing. It still belongs in front of the brackets.']]
     },
     {
       question: 'GCF of $@ax^@m$ and $@bx^@n$:',
@@ -925,15 +1039,17 @@
       check: v => v.x === -v.b
     },
     {
-      question: S`Solve: $\frac{1}{x} + \frac{1}{x+1} = \frac{@a}{@b}$. Multiply all by $@bx(x+1)$:`,
-      first: { a: 3, b: 2 },
-      draw: r => ({ a: r.int(2, 9), b: r.int(2, 7) }),
-      work: (v, w) => ({ m: mid(v.a - 2 * v.b, w), d: 2 * v.b, h: w.gcd(v.a, v.b) }),
-      when: v => v.h === 1 && v.a !== 2 * v.b,
-      accept: v => [`${v.b}(x+1)+${v.b}x=${v.a}x(x+1)`],
-      explanation: 'Clear denominators: $@bx + @b + @bx = @ax^2 + @ax$. $@ax^2 @mx - @b = 0$.',
-      slips: [[v => `${v.b}(x+1)+${v.b}x=${v.a}`, 'The right side needs the factor $x(x+1)$ too. Multiply every term by the same expression.']],
-      check: v => at(x => v.b * (x + 1) + v.b * x - v.a * x * (x + 1) === -(v.a * x * x + (v.a - 2 * v.b) * x - v.b))
+      question: 'Two pumps fill a pool together in @t hours. Alone, the slower pump needs @d hours more than the faster one. How many hours does the faster pump need alone?',
+      first: { m: 1, n: 2, k: 2 },
+      draw: r => { const [m, n] = r.pick([[1, 2], [1, 3], [1, 4], [2, 3], [1, 5], [3, 4], [2, 5]]); return { m, n, k: r.int(1, 4) }; },
+      work: (v, w) => { const s = v.m + v.n, x = v.k * v.m * s, y = v.k * v.n * s, t = v.k * v.m * v.n, d = y - x; return { x, y, t, d, e: d - 2 * t, p: t * d, c: t * d / x, l: d === 2 * t ? '' : `${d - 2 * t < 0 ? '-' : '+'} ${w.lead(Math.abs(d - 2 * t))}x ` }; },
+      when: v => v.t >= 2 && v.y <= 60,
+      explanation: S`If the faster pump needs $x$ hours, then $\frac{1}{x} + \frac{1}{x + @d} = \frac{1}{@t}$. Multiply by all three denominators and order the terms: $x^2 @l- @p = 0$, or $(x - @x)(x + @c) = 0$. A time is positive, so it is @x hours.`,
+      check: v => Math.abs(1 / v.x + 1 / (v.x + v.d) - 1 / v.t) < 1e-9 && v.c - v.x === v.e,
+      slips: [
+        [v => v.y, 'That is the slower pump.'],
+        [v => 2 * v.t, 'That is right for two equal pumps. These two need different times.']
+      ]
     },
     {
       question: 'What is the product of the solutions of $@ax^2 + @bx - @c = 0$?',
