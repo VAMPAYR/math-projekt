@@ -10,7 +10,7 @@
   window.DeepenContent.addTopic('python', {
     id: 'recursion-stack',
     title: 'Recursion and the Call Stack',
-    description: 'Solve a problem by trusting the solution of a smaller one, and see where the waiting calls live.',
+    description: 'Define functions recursively using a base case and inductive step, and trace active frames on the call stack.',
     intuitionLab: false,
     foundationRefs: [
       { moduleId: 'foundations', topicId: 'induction-recursion', note: 'A recursive function is right for the same reason that a proof by induction works.' },
@@ -20,21 +20,21 @@
       { term: 'Frame', definition: 'The private names of one call.' },
       { term: 'Contract', definition: 'What a function needs and what it gives, without a word about how.' }
     ],
-    hook: T`<div class="callout callout-puzzle"><h4>Puzzle: A Function That Uses Itself</h4>«««
+    hook: T`<div class="callout callout-puzzle"><h4>Example: A Self-Referential Function</h4>«««
 def total(items):
     if not items:
         return 0
     return items[0] + total(items[1:])
 
 print(total([4, 1, 7]))
-»»»<p>The definition of «total» mentions «total». That sounds like a circle, and yet it prints «12». What saves it from going round forever?</p></div>`,
-    whyExists: { html: T`<p>Some data contains smaller data of its own kind: a folder contains folders, a formula contains formulas, a family tree contains family trees. A plain loop has trouble with this, because it does not know how deep the nesting goes. Recursion follows the shape of the data, and often the program is as short as the definition.</p>` },
+»»»<p>The function «total» calls «total» inside its own body, yet «total([4, 1, 7])» terminates and prints «12». Identify the mechanism that ends the sequence of calls.</p></div>`,
+    whyExists: { html: T`<p>Hierarchical structures such as directories, arithmetic expressions, and trees contain substructures of the same type at arbitrary nesting depth. A fixed number of nested loops cannot traverse arbitrary depth, whereas a recursive function mirrors the inductive definition of the structure directly.</p>` },
     concept: { html: T`
-      <h4>Two questions</h4>
-      <p>A recursive function answers two questions. What is the answer for the smallest case? And how does the answer for a smaller case give the answer for this one? The first is the <strong>base case</strong>. The second is the <strong>step</strong>.</p>
-      <p>For the sum of a list: the empty list has sum «0». Any other list has a first item and a rest, and its sum is the first item plus the sum of the rest. The rest is shorter, so after finitely many steps the list is empty. That is what saves the puzzle from its circle.</p>
+      <h4>Base case and recursive step</h4>
+      <p>Every recursive definition consists of two parts: the <strong>base case</strong> gives the result directly for the smallest input, and the <strong>recursive step</strong> constructs the result for a larger input from the result for a smaller input.</p>
+      <p>For the sum of a list: the empty list has sum «0». Any other list has a first item and a rest, and its sum is the first item plus the sum of the rest. The rest is shorter, so after finitely many steps the list is empty. Therefore the call chain terminates for every finite list.</p>
       <h4>Trust the contract</h4>
-      <p>Beginners try to follow all the calls in their head. Do not. When you write the step, assume that the call on the smaller problem keeps its contract: "«total» returns the sum of any shorter list". Then check one level only. If the base case is right, and the step is right whenever the smaller call is right, then every case is right. This is induction, and it is the reason why recursion can be trusted.</p>
+      <p>Do not trace every nested call manually. Instead, verify a recursive function using its contract: assume that «total» returns the correct sum for every shorter list, and verify one level of the step. If the base case is correct and the step holds whenever the recursive call satisfies its contract, then the function is correct for all finite inputs by mathematical induction.</p>
       <h4>Where the calls wait</h4>
       <p>The call «total([4, 1, 7])» cannot finish until «total([1, 7])» has returned. So its frame stays and waits, with its own «items». The next call waits too. The waiting frames form the <strong>call stack</strong>: the newest call is on top, and it finishes first.</p>«««
 def countdown(n):
@@ -47,8 +47,8 @@ def countdown(n):
 countdown(3)
 »»»<p>It prints «in 3», «in 2», «in 1», and then «out 1», «out 2», «out 3». The lines before the inner call run on the way down. The lines after it run on the way back, in the opposite order. Each frame remembers where it stopped and which «n» it had.</p>
       <p>Frames need memory, so Python stops with a «RecursionError» when about a thousand calls wait. A missing base case runs into this wall at once. For a long flat list a loop is the better tool.</p>
-      <h4>Where recursion shines</h4>
-      <p>Take a list that may contain lists, to any depth. How many numbers does it hold in all?</p>«««
+      <h4>Traversing nested lists</h4>
+      <p>Consider a list that may contain nested lists to arbitrary depth, and compute the total count of numbers it contains.</p>«««
 def count(item):
     if not isinstance(item, list):
         return 1
@@ -57,7 +57,7 @@ def count(item):
 print(count([1, [2, 3], [[4], 5]]))
 »»»<p>A number counts as one. A list counts as much as its parts together. The two lines follow the two kinds of data, and the depth never appears.</p>
       <h4>One problem, two smaller ones</h4>
-      <p>The Tower of Hanoi moves $n$ discs from one peg to another, one at a time, with never a larger disc on a smaller one. To move $n$ discs, first move the upper $n - 1$ out of the way, then move the largest, then move the $n - 1$ back on top. So the number of moves satisfies $M(0) = 0$ and $M(n) = 2M(n - 1) + 1$. This gives $M(n) = 2^n - 1$. The program has the same three steps, and nobody has to plan a single move.</p>
+      <p>The Tower of Hanoi moves $n$ discs from one peg to another, one at a time, with never a larger disc on a smaller one. To move $n$ discs, first move the upper $n - 1$ out of the way, then move the largest, then move the $n - 1$ back on top. So the number of moves satisfies $M(0) = 0$ and $M(n) = 2M(n - 1) + 1$. This gives $M(n) = 2^n - 1$. The recursive function implements these three steps directly, generating the complete move sequence from the recurrence.</p>
       <h4>Doing the same work twice</h4>
       <p>«fib(n) = fib(n - 1) + fib(n - 2)» also makes two smaller calls, but here they overlap. «fib(5)» asks for «fib(3)» twice and for «fib(2)» three times. The number of calls grows like $1.6^n$. The cure is to remember each result the first time. This is called <strong>memoization</strong>, and it brings the number of calls down to about $2n$.</p>` },
     definition: { html: T`<p>A function is defined recursively if its body calls it on a smaller problem. "Smaller" is measured by a whole number that is never negative and falls with every such call, such as the length of a list. Each chain of calls then reaches a base case, which is answered without a further call.</p>` },
@@ -77,7 +77,7 @@ print(count([1, [2, 3], [[4], 5]]))
         { title: 'Count as a check', content: T`Three letters give $3 \cdot 2 \cdot 1 \cdot 1 = 6$ arrangements.`, why: T`The number satisfies $A(n) = n \cdot A(n-1)$ with $A(0) = 1$, which is $n!$.` }
       ]
     }],
-    stuckGuide: { html: T`<div class="callout callout-tip"><h4>If you are stuck</h4><ol><li>Write the contract in one sentence.</li><li>Answer the smallest input by hand.</li><li>Write: "Suppose I already had the answer for the smaller input." Which small piece of work remains?</li><li>Name the number that shrinks.</li><li>Test the smallest case, then the next one.</li></ol></div>` },
+    stuckGuide: { html: T`<div class="callout callout-tip"><h4>If you are stuck</h4><ol><li>Write the contract in one sentence.</li><li>Answer the smallest input by hand.</li><li>Assume the recursive call returns the correct answer for the smaller input, and write the remaining step needed to produce the full answer.</li><li>Name the number that shrinks.</li><li>Test the smallest case, then the next one.</li></ol></div>` },
     selfStudyGuide: {
       title: 'Study Notes',
       cards: [
@@ -95,7 +95,7 @@ print(count([1, [2, 3], [[4], 5]]))
         { title: 'The moves of Hanoi', content: T`From $M(n) = 2M(n-1) + 1$ we get $M(n) + 1 = 2(M(n-1) + 1)$. So $M(n) + 1$ doubles each time and starts at $1$. That gives $M(n) = 2^n - 1$. No method is faster: before the largest disc can move, all others must stand on the third peg, and afterwards they must move again.` }
       ]
     },
-    cliffhanger: { question: 'The plain fib(30) needs millions of calls, and the version with a memory needs about sixty. How do you see such a difference before you run a program?', targetModuleId: 'python', targetTopicId: 'counting-cost', label: 'Continue to Counting the Cost' },
+    cliffhanger: { question: 'How can the asymptotic step count of a program be analyzed from its code before execution?', targetModuleId: 'python', targetTopicId: 'counting-cost', label: 'Continue to Counting the Cost' },
 
     codeTasks: {
       explain: {
@@ -109,7 +109,7 @@ print(count([1, [2, 3], [[4], 5]]))
           explanation: 'The loop handles one level, and the recursion handles the depth. An item that is no list is the base case.' },
         { title: 'All subsets', prompt: T`Return a list of all subsets of «items», each as a list that keeps the order of the items. The order of the subsets does not matter.`,
           starter: 'def subsets(items):\n    return []\n', tests: 'subsets([]) == [[]]\nsorted(subsets([1, 2])) == [[], [1], [1, 2], [2]]\nlen(subsets([1, 2, 3, 4, 5])) == 32\nsorted(subsets(["a"])) == [[], ["a"]]',
-          hint: 'Each subset either contains the first item or does not. What are the subsets of the rest?', solution: 'def subsets(items):\n    if not items:\n        return [[]]\n    first = items[0]\n    rest = subsets(items[1:])\n    return rest + [[first] + s for s in rest]\n',
+          hint: 'Partition the subsets into those that omit the first item and those that include it; both groups are formed from the subsets of items[1:].', solution: 'def subsets(items):\n    if not items:\n        return [[]]\n    first = items[0]\n    rest = subsets(items[1:])\n    return rest + [[first] + s for s in rest]\n',
           explanation: T`The subsets of the rest appear twice, once without and once with the first item. So their number doubles with each item: $2^n$.` },
         { title: 'Improve: remember results', prompt: T`This function counts the ways to climb «n» stairs with steps of one or two. Give it a memory so that «ways(90)» finishes.`,
           starter: 'def ways(n):\n    if n <= 1:\n        return 1\n    return ways(n - 1) + ways(n - 2)\n', tests: 'ways(1) == 1\nways(4) == 5\nways(10) == 89\nways(90) == 4660046610375530309',
@@ -215,7 +215,7 @@ print(f(9, 12))
         { prompt: T`What is $W(3)$?`, accept: [3], explanation: T`$W(2) = 2$, so $W(3) = 2 + 1 = 3$.`, wrongHint: T`Work out $W(2)$ first.` },
         { prompt: T`What is $W(5)$?`, accept: [8], explanation: T`$W(4) = 3 + 2 = 5$, and $W(5) = 5 + 3 = 8$.`, wrongHint: T`You need $W(4)$ and $W(3)$.` }
       ],
-      completionMessage: 'You worked upwards and used each result twice. That is what a memory does for the recursion.'
+      completionMessage: 'Computing values bottom-up reuses each subproblem result without recomputing it, achieving the same effect as memoization.'
     }],
     stepBuilder: [{
       difficulty: 'medium', question: T`Order what happens for «total([5])» in the puzzle.`,
@@ -256,10 +256,10 @@ print(f(9, 12))
       { term: 'Half-open range', definition: T`«range(a, b)» has «b - a» numbers.` }
     ],
     hook: T`<div class="callout callout-puzzle"><h4>Puzzle: The Faster Computer Loses</h4><p>A fast computer does a billion steps each second and runs a program that takes $n^2$ steps. An old one does a million steps each second and runs a program that takes $20n$ steps. Both process $n = 1\,000\,000$ items. Which one finishes first, and by how much?</p></div>`,
-    whyExists: { html: T`<p>A program that works on ten items can be useless on a million. Buying a faster computer shifts the problem a little. Choosing another method can remove it. To choose, you must estimate the work before you write the program, and you need no stopwatch for that.</p>` },
+    whyExists: { html: T`<p>An algorithm that finishes quickly on ten items can become impractical on a million. Faster hardware improves runtime by a constant factor, whereas an algorithm with a lower asymptotic growth rate scales to large inputs. Counting elementary operations from the code estimates growth rate before running the program.</p>` },
     concept: { html: T`
-      <h4>Count steps, not seconds</h4>
-      <p>Seconds depend on the computer, on its other tasks, and on the version of Python. The number of steps depends only on the method and the input. So we count steps, and we ask one question above all: how does the count grow with the size $n$ of the input?</p>
+      <h4>Counting elementary steps</h4>
+      <p>Wall-clock time depends on the hardware, system load, and Python version, whereas the count of elementary steps depends only on the algorithm and the input. Complexity analysis measures how this step count grows as a function of the input size $n$.</p>
       <h4>The puzzle, solved</h4>
       <p>The fast computer needs $\frac{10^{12}}{10^9} = 1000$ seconds, about seventeen minutes. The old one needs $\frac{2 \cdot 10^7}{10^6} = 20$ seconds. Growth beats speed as soon as the input is large enough.</p>
       <h4>Reading the growth off a program</h4>
@@ -271,13 +271,13 @@ def has_pair(items, target):
             if items[i] + items[j] == target:
                 return True
     return False
-»»»<p>If no pair fits, the inner comparison runs $(n-1) + (n-2) + \cdots + 0 = \frac{n(n-1)}{2}$ times. For large $n$ this is close to $\frac{n^2}{2}$. When $n$ doubles, the work grows by a factor of four. That factor is the essence. The one half, and the exact time of one comparison, change nothing about it.</p>
+»»»<p>If no pair fits, the inner comparison runs $(n-1) + (n-2) + \cdots + 0 = \frac{n(n-1)}{2}$ times. For large $n$ this is close to $\frac{n^2}{2}$. When $n$ doubles, the work grows by a factor of four. This quadratic scaling determines the growth class; the constant factor $\frac{1}{2}$ and the cost of one comparison do not affect it.</p>
       <h4>Big O</h4>
       <p>We write $O(n^2)$ and say "of order n squared". It means: from some size on, the count stays below a fixed multiple of $n^2$. Constants and smaller terms drop out. $3n^2 + 100n$ and $\frac{n(n-1)}{2}$ are both $O(n^2)$.</p>
       <p>Five kinds of growth cover most programs. For $n = 1\,000\,000$:</p>
       <ul><li>$O(1)$, a dictionary lookup on average: about $1$ step</li><li>$O(\log n)$, halving: about $20$</li><li>$O(n)$, one pass: $1\,000\,000$</li><li>$O(n \log n)$, sorting: about $20\,000\,000$</li><li>$O(n^2)$, all pairs: $1\,000\,000\,000\,000$</li></ul>
       <p>Beyond these lies $2^n$. It passes a billion at $n = 30$ and is out of reach at $n = 100$ for any computer that we can build.</p>
-      <h4>The power of halving</h4>
+      <h4>Binary search</h4>
       <p>In a sorted list you can find an item by looking at the middle. If it is too small, the wanted item lies to the right, and otherwise to the left. One look removes half of the list. A million items need at most $20$ looks, and a billion need $30$.</p>«««
 def find(items, wanted):
     lo = 0
@@ -328,7 +328,7 @@ def find(items, wanted):
         { title: 'Why merging reaches it', content: T`Split the list in halves, sort each, and merge them in $n$ steps. Then $S(n) = 2S\left(\frac{n}{2}\right) + n$. The halving has $\log_2 n$ levels, and all merges of one level together take $n$ steps, so $S(n) = n \log_2 n$ for powers of two, not counting the smallest pieces.` }
       ]
     },
-    cliffhanger: { question: T`You want to count the calls of any function without changing its code. Can a program wrap a function in another one?`, targetModuleId: 'python', targetTopicId: 'closures', label: 'Continue to Functions as Values and Closures' },
+    cliffhanger: { question: T`How can a program pass functions as values and wrap an existing function to modify or instrument its behavior without editing its body?`, targetModuleId: 'python', targetTopicId: 'closures', label: 'Continue to Functions as Values and Closures' },
 
     codeTasks: {
       explain: {
@@ -353,7 +353,7 @@ def find(items, wanted):
 
     exercises: [
       { difficulty: 'easy', question: T`A program takes $n^2$ steps. By which factor does the work grow when $n$ grows from $100$ to $300$?`, options: [T`$3$`, T`$9$`, T`$6$`, T`$200$`], correctIndex: 1, hint: T`<p>Compare $300^2$ with $100^2$.</p>`, correctExplanation: T`$\left(\frac{300}{100}\right)^2 = 9$.`,
-        wrongExplanations: { 0: T`This would hold for a program with $n$ steps.`, 2: T`Doubling the factor is no squaring.`, 3: 'This is the difference of the sizes, and no factor.' } },
+        wrongExplanations: { 0: T`This would hold for a program with $n$ steps.`, 2: T`Multiplying the factor by $2$ gives $6$, whereas squaring the scale factor $3$ gives $9$.`, 3: 'This is the difference of the sizes, and no factor.' } },
       { difficulty: 'easy', question: T`Which term decides the growth of $5n^2 + 1000n + 7$ for large $n$?`, options: [T`$1000n$, because $1000$ is the largest coefficient`, T`$7$, because it is always there`, T`$5n^2$`, 'All three equally'], correctIndex: 2, hint: T`<p>Try $n = 10\,000$.</p>`, correctExplanation: T`At $n = 10\,000$ the terms are $500\,000\,000$, $10\,000\,000$, and $7$.`,
         wrongExplanations: { 0: T`It leads only up to $n = 200$.`, 1: 'A constant does not grow.', 3: T`The ratio of the first two terms is $\frac{n}{200}$, which grows without limit.` } },
       { difficulty: 'medium', question: T`What is the order of growth?«««
@@ -441,7 +441,7 @@ print(count)
   window.DeepenContent.addTopic('python', {
     id: 'closures',
     title: 'Functions as Values and Closures',
-    description: 'Pass functions around, build them on the fly, and let them remember.',
+    description: 'Treat functions as first-class objects, capture enclosing bindings in closures, and wrap behavior with decorators.',
     intuitionLab: false,
     foundationRefs: [
       { moduleId: 'python', topicId: 'functions-frames', note: T`«def» binds a name to a function object. The scope rule says where names are found.` },
@@ -451,7 +451,7 @@ print(count)
       { term: 'Scope rule', definition: 'A name is looked up in the frame, then in the enclosing functions, then in the program, then among the built-in names.' },
       { term: 'Pure function', definition: 'A function whose result depends only on its arguments and that changes nothing else.' }
     ],
-    hook: T`<div class="callout callout-puzzle"><h4>Puzzle: A Counter Without a Global</h4>«««
+    hook: T`<div class="callout callout-puzzle"><h4>Example: Persistent State Without a Global Variable</h4>«««
 def make_counter():
     count = 0
     def step():
@@ -464,7 +464,7 @@ tick = make_counter()
 tick()
 tick()
 print(tick())
-»»»<p>It prints «3». Yet «count» was a name in the frame of «make_counter», and that call ended long ago. Where does the number live?</p></div>`,
+»»»<p>This program prints «3» even though «count» was a local variable inside «make_counter», which has already returned. Explain where the binding for «count» is stored between calls to «tick».</p></div>`,
     whyExists: { html: T`<p>Much code repeats a pattern with one changing part: sort by this, keep those that, do it and measure the time. If the changing part can be a function, you write the pattern once. This works because in Python a function is an object like any other.</p>` },
     concept: { html: T`
       <h4>A function is an object</h4>
@@ -488,10 +488,10 @@ def multiplier(k):
 double = multiplier(2)
 triple = multiplier(3)
 print(double(10), triple(10))
-»»»<p>This prints «20 30». Two calls of «multiplier» made two frames, each with its own «k», and each inner function keeps its own. Usually a frame disappears after the call. Here an object still needs one of its names, so that name survives. This answers the puzzle: «count» lives on, reachable only through «tick».</p>
+»»»<p>This prints «20 30». Two calls of «multiplier» made two frames, each with its own «k», and each inner function keeps its own. Usually a frame disappears after the call. Here an object still needs one of its names, so that name survives. In the opening example, «count» remains allocated in the closure cell referenced by «tick».</p>
       <h4>Changing a remembered name</h4>
       <p>An assignment makes a name local. To rebind a name of the enclosing function instead, say so with «nonlocal». Reading needs no such line.</p>
-      <h4>The link leads to the name, not to its old value</h4>
+      <h4>Late binding of enclosed names</h4>
       <p>The closure looks up the name when it runs. This surprises people who build functions in a loop:</p>«««
 fs = []
 for i in range(3):
@@ -516,13 +516,13 @@ add(3, 4)
 print(add.calls)
 »»»<p>The line «@counted» is short for «add = counted(add)». Nothing in «add» had to change. The same pattern adds a memory, a time measurement, or a check of the arguments to any function. Python ships a memory of this kind: «functools.cache».</p>
       <h4>Building with functions</h4>
-      <p>Functions that take or return functions are called <strong>higher-order</strong>. Mathematics is full of them. A derivative turns a function into a function. So does composition: «compose(f, g)» gives the function that sends «x» to «f(g(x))». Once you can hold a function in your hand, you can write such ideas down directly.</p>` },
+      <p>Functions that accept or return functions are called <strong>higher-order functions</strong>. Standard mathematical operators have this form: differentiation maps a function to its derivative, and composition «compose(f, g)» maps two functions to the function sending «x» to «f(g(x))». Treating functions as first-class values lets Python represent these operators directly.</p>` },
     definition: { html: T`<p>A closure is a function object together with links to those names of the enclosing calls that its body uses. When the function runs, it finds these names through the links, with the objects they point to at that time.</p>` },
     formalDefinitions: [
       { term: 'Higher-order function', symbol: T`«sorted(items, key=f)»`, definition: 'A function that takes a function as an argument or returns one.' },
       { term: 'Closure', symbol: 'function + remembered names', definition: 'A function object that keeps links to names of the call in which it was built.' },
       { term: 'Decorator', symbol: T`«@d» means «f = d(f)»`, definition: 'A function that takes a function and returns a replacement for it.' },
-      { term: 'Late binding', symbol: T`«lambda: i»`, definition: 'A remembered name is looked up when the function runs, and not when it is built.' }
+      { term: 'Late binding', symbol: T`«lambda: i»`, definition: 'An enclosed variable is resolved at call time using its current binding in the enclosing scope.' }
     ],
     examples: [{
       title: 'A memory for any function',
@@ -558,7 +558,7 @@ def wrapper(x):
         { title: 'Why late binding is the consistent choice', content: T`Outside names of a function are always looked up when it runs. That allows two functions to call each other, although one is defined first. The loop example follows from the same rule: «i» is one name for all rounds.` }
       ]
     },
-    cliffhanger: { question: T`A closure remembers names between calls. Can a function also stop in the middle, remember its place, and go on later?`, targetModuleId: 'python', targetTopicId: 'iterators-generators', label: 'Continue to Iterators and Generators' },
+    cliffhanger: { question: T`How do generators suspend execution and resume from the same frame on the next call?`, targetModuleId: 'python', targetTopicId: 'iterators-generators', label: 'Continue to Iterators and Generators' },
 
     codeTasks: {
       explain: {
@@ -596,7 +596,7 @@ print(add5(1))
 »»»`, options: [T`«101»`, T`«6»`, T`«105»`, T`It stops with a «NameError».`], correctIndex: 1, hint: T`<p>Which «n» does the inner function find first?</p>`, correctExplanation: T`The enclosing call has its own «n», which is «5». The «n» of the program is another name.`,
         wrongExplanations: { 0: 'The enclosing function comes before the program in the scope rule.', 2: T`Nothing adds both numbers.`, 3: T`The name survives the end of «make», because the function object needs it.` } },
       { difficulty: 'medium', question: T`Why does this counter need «nonlocal count»?`, options: [T`Because «count += 1» assigns, and an assigned name would be local`, T`Because «count» is a number`, 'Because the function has no parameters', T`Because «count» would otherwise be copied`], correctIndex: 0, hint: '<p>What does an assignment in a body do to a name?</p>', correctExplanation: T`Without the line, «count» is a local name that is read before it points anywhere.`,
-        wrongExplanations: { 1: 'The type does not matter. What matters is that the name is rebound.', 2: 'Parameters have nothing to do with it.', 3: 'Nothing is copied. The question is which name the assignment moves.' } },
+        wrongExplanations: { 1: 'The value type has no effect on scope resolution; nonlocal is required because the assignment rebinds the enclosing name.', 2: 'Parameters have nothing to do with it.', 3: 'Python does not copy the variable; without nonlocal, the assignment binds a new local variable instead of updating the enclosing one.' } },
       { difficulty: 'hard', question: T`What does this program print?«««
 def loud(f):
     def wrapper(x):
@@ -708,13 +708,13 @@ b = account(50)
         { question: T`What does «a(-70)» return then?`, accept: [50], verify: () => 100 + 20 - 70, placeholder: 'Number', explanation: T`$120 - 70 = 50$.` },
         { question: T`How many names «balance» exist now?`, accept: [2], verify: () => new Set(['a', 'b']).size, placeholder: 'Number', explanation: 'One for each outer call, and each is reachable only through its own function.' }
       ],
-      completionMessage: 'Two closures, two private names. Nobody else can change a balance.'
+      completionMessage: 'Each call to account creates a separate closure with its own private balance binding that external code cannot rebind directly.'
     }],
     strategySelect: [
       { difficulty: 'medium', scenario: 'You want to measure the running time of ten existing functions.', options: ['Copy the time measurement into each of the ten', 'Write one decorator that measures, and put it above each function', 'Run the program ten times'], correctIndex: 1,
         explanation: 'The pattern is written once, and the ten bodies stay as they are.', wrongExplanations: { 0: 'Ten copies must be kept in step, and each can contain a different mistake.', 2: 'That measures the whole program, and not the single functions.' } },
       { difficulty: 'medium', scenario: T`You have to sort a list of pairs «(name, age)» by age.`, options: [T`«sorted(people, key=lambda p: p[1])»`, T`«sorted(people)»`, 'Write a new sorting method for pairs'], correctIndex: 0,
-        explanation: 'The key tells the sort what to compare.', wrongExplanations: { 1: 'Pairs are compared by their first part, so this sorts by name.', 2: 'The method stays the same. Only the thing that is compared changes.' } }
+        explanation: 'Passing a key function lets sorted compute the comparison value for each element without rewriting the sorting algorithm.', wrongExplanations: { 1: 'Pairs are compared by their first part, so this sorts by name.', 2: 'The method stays the same. Only the thing that is compared changes.' } }
     ],
     fadedExamples: [{
       difficulty: 'medium', problem: T`Predict «add(1)(2)» for «def add(a): return lambda b: 10 * a + b».`,

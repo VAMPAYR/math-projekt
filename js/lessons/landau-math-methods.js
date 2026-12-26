@@ -92,9 +92,9 @@
       {
         type: 'check', id: 'critical',
         title: 'Where angles break',
-        body: S`$z^2$ is analytic everywhere, yet one point spoils its right angle. Drag $z$ to it.`,
+        body: S`The map $z^2$ is analytic everywhere, yet angles fail to be preserved at one point. Drag $z$ to that point.`,
         figure: { widget: 'field.conformal', params: { map: 'square', x: 1.1, y: 0.5 }, controls: [] },
-        answer: { kind: 'manipulate', goal: { named: 'lost' }, prompt: 'Destroy the right angle.' },
+        answer: { kind: 'manipulate', goal: { named: 'lost' }, prompt: S`Move $z$ to the point where the right angle fails.` },
         hint: S`A tiny step gets multiplied by $f'(z)$. Which value of $f'$ leaves nothing to turn?`,
         reveal: S`At $z = 0$, $f' = 0$. The linear part vanishes and the $z^2$ term takes over: it doubles the angle between rays. Angles are kept only where $f' \ne 0$.`
       },
@@ -402,7 +402,7 @@
             { text: S`It settles at $1$`, feedback: S`$1$ is the starting value, the limit of $sF$ for large $s$. It belongs to early times.` }
           ]
         },
-        reveal: S`The swing never dies, so no limit exists. The value $0$ is its average.`,
+        reveal: S`The oscillation never decays, so $\lim_{t \to \infty} f(t)$ does not exist. The value $0$ is its long-time average.`,
         drops: S`All poles of $sF(s)$ must lie strictly left of the vertical axis.`
       },
       {
@@ -502,7 +502,7 @@
           feedback: { 1: S`Subtract the exponents: $(\lambda + 1) - \lambda = 1$, so the ratio is $e^1$.` }
         },
         reveal: S`The ratio stays $e$ for every $\lambda$. A small relative error in an exponent can still be a large factor outside it.`,
-        drops: S`The exponent must be known with an error that tends to $0$, not merely a ratio tending to $1$.`
+        drops: S`Exponentiating requires the difference $f - g$ to tend to $0$; a ratio $f/g \to 1$ leaves the factor $e^{f - g}$ unconstrained.`
       },
       {
         type: 'check', id: 'best-cut',
@@ -934,7 +934,7 @@
         figure: { widget: 'field.hypergeometric', params: { a: 1, b: 1, c: 1, z: 0.5, n: 6 }, controls: [] },
         answer: { kind: 'manipulate', goal: { named: 'worse' }, prompt: 'Find a $z$ where more terms spoil the sum.' },
         hint: S`Each term is $z$ times the one before. When do the terms grow? Then add enough of them to see it.`,
-        reveal: S`Once $|z| > 1$, every term is larger than the one before, and the sums run away. At $z = 2$ the function is $-1$, yet the series reads $1 + 2 + 4 + 8 + \cdots$ There you need analytic continuation, with a stated branch where one exists.`,
+        reveal: S`For $|z| > 1$, the terms grow in magnitude and the partial sums diverge. At $z = 2$ the function equals $-1$, while the series $1 + 2 + 4 + 8 + \cdots$ diverges. Outside the disk of convergence, analytic continuation with a stated branch is required.`,
         drops: S`$|z| < 1$, unless the series stops after finitely many terms.`
       },
       {

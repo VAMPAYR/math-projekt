@@ -239,7 +239,7 @@
       cut2: { default: 1, min: 1, max: 6, step: 1, discrete: true, label: 'Cut each bottom piece into' },
       add: { default: false, label: 'Show the sum' }
     },
-    view: { x: [0, 1.13], y: [0, 10] }, height: 330,
+    view: { x: [0, 1.13], y: [0, 10] }, height: 260,
     derive(s) {
       const parts1 = s.d1 * s.cut1;
       const parts2 = s.d2 * s.cut2;
@@ -270,7 +270,7 @@
       const place = i => {
         const n = count();
         const gap = 10 / n;
-        return { y: 10 - gap * (i + 0.5), h: Math.min(3, gap * 0.62) };
+        return { y: 10 - gap * (i + 0.5), h: Math.min(2.3, gap * 0.52) };
       };
       const BARS = [
         { n: 'n1', d: 'd1', cut: 'cut1', value: 'value1', parts: 'parts1', hue: 'cobalt', word: 'Top' },
@@ -530,7 +530,7 @@
 
       /* Percent of a base: one bar, percents above, values below */
       const MID = 4.9;
-      const TALL = 3;
+      const TALL = 2.05;
       fig.rect(s => [X(s, 0), MID - TALL / 2], s => X(s, 1) - X(s, 0), TALL, { hue: 'cobalt', fill: 'soft', stroke: 'none', layer: 'fill', show: of });
       fig.rect(s => [X(s, 0), MID - TALL / 2], s => X(s, s.p / 100) - X(s, 0), TALL, { hue: 'cobalt', fill: 'solid', stroke: 'ink', width: 2.25, show: of, key: true });
       fig.rect(s => [X(s, 0), MID - TALL / 2], s => X(s, 1) - X(s, 0), TALL, { fill: 'none', stroke: 'ink', width: 2.5, show: of });

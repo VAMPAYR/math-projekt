@@ -72,7 +72,7 @@
   enrich('mathematical-meaning', 'operations-and-quantities', {
     forceAppend: true,
     hook: {
-      html: S`<div class="callout callout-puzzle"><h4>Puzzle: Two Stories for One Quotient</h4><p>Both expressions evaluate to $4$: sharing $12$ liters equally among $3$ containers gives $4$ liters per container, while filling $3$-liter jugs from $12$ liters gives $4$ jugs. The arithmetic is identical, yet the output units answer different questions.</p></div>`
+      html: S`<div class="callout callout-puzzle"><h4>Example: Two Interpretations of One Quotient</h4><p>Both problems evaluate to $4$: dividing $12$ liters equally among $3$ containers gives $4$ liters per container, while dividing $12$ liters into $3$-liter jugs gives $4$ jugs. The numerical quotient is the same, and the units specify which quantity $4$ measures.</p></div>`
     },
     definition: {
       html: S`<p><strong>Quantity-Consistent Operation:</strong> A binary operation applied to dimensioned quantities preserves valid units: addition and subtraction require identical dimensions, multiplication multiplies units, and division forms a ratio or rate. Division $a/b$ is defined only when $b \neq 0$, because $0q = a$ has either zero solutions ($a \neq 0$) or infinitely many solutions ($a = 0$).</p>`
@@ -90,14 +90,14 @@
       }
     ],
     stuckGuide: {
-      html: S`<div class="callout callout-tip"><h4>Unit-First Check</h4><p>Write the unit beside every number before choosing an operation. If your proposed sum adds meters to seconds, stop and look for a rate or conversion factor.</p></div><div class="callout callout-warning"><h4>Order Trap</h4><p>Real multiplication commutes ($ab = ba$), yet sequential operations such as scaling and adding, function composition, or matrix multiplication depend on order.</p></div>`
+      html: S`<div class="callout callout-tip"><h4>Unit-First Check</h4><p>Write the unit beside every number before choosing an operation. If your proposed sum adds meters to seconds, stop and look for a rate or conversion factor.</p></div><div class="callout callout-warning"><h4>Check Operation Order</h4><p>Real multiplication is commutative ($ab = ba$), whereas combined operations such as scaling followed by addition, function composition, and matrix multiplication generally depend on order.</p></div>`
     },
     selfStudyGuide: {
       title: 'Reading Operations Through Units',
-      intro: 'Treat every arithmetic symbol as a relationship among quantities rather than a bare button press.',
+      intro: 'Treat each arithmetic symbol as a relation between quantities.',
       cards: [
         { title: 'Core Task', content: S`Identify what each quantity measures, state its unit, and predict the unit of the required answer before computing.` },
-        { title: 'Method', content: S`Match the story to the operation: combine like totals with addition, measure gaps with subtraction, scale or accumulate constant rates with multiplication, and split or measure equal chunks with division.` },
+        { title: 'Method', content: S`Match the problem structure to the operation: combine like quantities with addition, find differences with subtraction, scale or accumulate constant rates with multiplication, and partition or measure equal units with division.` },
         { title: 'Contrasting Case', content: S`Compare $15\text{ km/h} \times 2\text{ h} = 30\text{ km}$ with $15\text{ km} + 2\text{ h}$. The first cancels hours; the second has no meaning without a model.` },
         { title: 'When This Method Fails', content: S`Multiplying a rate by duration fails when the rate changes over time. In that case, split the interval into constant pieces or integrate the rate function.` }
       ]
@@ -200,7 +200,7 @@
     stepBuilder: [
       {
         difficulty: 'easy',
-        question: S`A hose delivers $45$ liters uniformly in $9$ minutes. Build the reasoning chain to find the volume delivered in $4$ minutes.`,
+        question: S`A hose delivers $45$ liters uniformly in $9$ minutes. Order the steps to find the volume delivered in $4$ minutes.`,
         steps: [
           { content: S`Identify the known ratio: $45\text{ L}$ corresponds to $9\text{ min}$.` },
           { content: S`Divide to find the unit rate: $45\text{ L} / 9\text{ min} = 5\text{ L/min}$.` },
@@ -220,7 +220,7 @@
   enrich('mathematical-meaning', 'equality-inverses', {
     forceAppend: true,
     hook: {
-      html: S`<div class="callout callout-puzzle"><h4>Puzzle: The Vanishing Solution</h4><p>Divide both sides of $x^2 = 5x$ by $x$ and you obtain $x = 5$. Yet substituting $x = 0$ gives $0 = 0$, a completely valid solution that vanished during the division. Every algebraic step must be checked for lost or added information.</p></div>`
+      html: S`<div class="callout callout-puzzle"><h4>Example: A Lost Solution</h4><p>Dividing both sides of $x^2 = 5x$ by $x$ produces $x = 5$, which omits the valid solution $x = 0$ because division by $x$ assumes $x \neq 0$. Each algebraic transformation must be checked for excluded cases and extraneous candidates.</p></div>`
     },
     definition: {
       html: S`<p><strong>Reversible Transformation (Injection):</strong> Applying a defined function $f$ to $a = b$ always yields $f(a) = f(b)$. The reverse implication $f(a) = f(b) \implies a = b$ holds exactly when $f$ is one-to-one (injective) on the permitted domain. Non-injective steps can create extraneous roots, while dividing by a variable risks deleting the zero case.</p>`
@@ -260,7 +260,7 @@
       ]
     },
     cliffhanger: {
-      question: 'When a rule fails to be one-to-one, how do tables, graphs, and domains clarify which relationship you actually have?',
+      question: 'When a rule is not one-to-one, how do tables, graphs, and domain restrictions specify the relation?',
       targetModuleId: 'mathematical-meaning',
       targetTopicId: 'functions-and-representations',
       label: 'Continue to Functions, Inputs, and Representations'
@@ -350,7 +350,7 @@
         difficulty: 'medium',
         question: S`Build the complete solution to $(x - 2)^2 = 9$ without losing a root.`,
         steps: [
-          { content: S`Note that squaring is two-to-one on $\mathbb{R}$, so both positive and negative roots are permitted.` },
+          { content: S`Squaring is two-to-one on $\mathbb{R}$, so both positive and negative square roots satisfy the equation.` },
           { content: S`Take square roots with both signs: $x - 2 = 3$ or $x - 2 = -3$.` },
           { content: S`Add $2$ to both sides of each branch to get $x = 5$ or $x = -1$.` },
           { content: S`Verify both candidates in the original equation: $3^2 = 9$ and $(-3)^2 = 9$.` }
@@ -368,7 +368,7 @@
   enrich('mathematical-meaning', 'functions-and-representations', {
     forceAppend: true,
     hook: {
-      html: S`<div class="callout callout-puzzle"><h4>Puzzle: Two Formulas, One Table</h4><p>Suppose measurements give $(0, 1)$ and $(1, 3)$. The line $f(x) = 1 + 2x$ matches both points, yet $g(x) = 1 + 2x + x(x - 1)$ matches them identically while predicting $g(2) = 7$ instead of $f(2) = 5$. Data points constrain a model; they rarely determine it uniquely.</p></div>`
+      html: S`<div class="callout callout-puzzle"><h4>Example: Two Formulas Matching One Table</h4><p>Both the linear function $f(x) = 1 + 2x$ and the quadratic function $g(x) = 1 + 2x + x(x - 1)$ pass through $(0, 1)$ and $(1, 3)$, while at $x = 2$ they give $f(2) = 5$ and $g(2) = 7$. A finite set of data points constrains a function without determining it uniquely.</p></div>`
     },
     definition: {
       html: S`<p><strong>Function and Domain:</strong> A function $f: D \to Y$ assigns exactly one output $f(x) \in Y$ to each permitted input $x \in D$. Changing the domain changes the function, and distinct formulas can agree on any finite table while diverging outside it.</p>`
@@ -516,7 +516,7 @@
   enrich('mathematical-meaning', 'rates-ratios-and-scaling', {
     forceAppend: true,
     hook: {
-      html: S`<div class="callout callout-puzzle"><h4>Puzzle: The Asymmetric Round Trip</h4><p>Raise a price by $20\%$ and lower the new price by $20\%$. Intuitively the changes seem to cancel, yet $100 \times 1.20 \times 0.80 = 96$ dollars. The second percent acts on a larger baseline than the first, so the loss exceeds the gain.</p></div>`
+      html: S`<div class="callout callout-puzzle"><h4>Example: Successive Percent Changes</h4><p>Increasing a $100$-dollar price by $20\%$ and then decreasing the new price by $20\%$ gives $100 \times 1.20 \times 0.80 = 96$ dollars. Because the second $20\%$ applies to the increased base of $120$ dollars, the two percentage changes do not cancel.</p></div>`
     },
     definition: {
       html: S`<p><strong>Proportionality and Dimensional Scaling:</strong> A relation is proportional when $y = kx$ ($k$ constant, $y(0) = 0$). Adding a nonzero offset $b$ produces an affine relation $y = b + kx$ with constant rate $k$ that does not scale inputs and outputs by the same factor. Under uniform spatial scaling by factor $s > 0$, lengths scale by $s$, areas by $s^2$, and volumes by $s^3$.</p>`
@@ -659,7 +659,7 @@
   enrich('mathematical-meaning', 'structures-and-transformations', {
     forceAppend: true,
     hook: {
-      html: S`<div class="callout callout-puzzle"><h4>Puzzle: Putting On Socks and Shoes</h4><p>Arithmetic teaches $ab = ba$, yet everyday actions rarely commute. Doubling $3$ and adding $1$ yields $7$; adding $1$ and doubling yields $8$. Whenever symbols represent transformations, test order before rearranging.</p></div>`
+      html: S`<div class="callout callout-puzzle"><h4>Example: Order Dependence in Operations</h4><p>Real multiplication satisfies $ab = ba$, whereas composed operations generally depend on order. Doubling $3$ and adding $1$ gives $7$, while adding $1$ to $3$ and doubling gives $8$, so operation order must be verified before rearranging expressions.</p></div>`
     },
     definition: {
       html: S`<p><strong>Structure, Composition, and Symmetry:</strong> A mathematical structure consists of objects together with operations obeying explicit axioms. Composition $(f \circ g)(x) = f(g(x))$ applies $g$ first and $f$ second; it need not commute. A transformation is a symmetry of an object when it maps the object onto itself while preserving the stated property.</p>`
@@ -802,7 +802,7 @@
   enrich('mathematical-meaning', 'models-evidence-and-limits', {
     forceAppend: true,
     hook: {
-      html: S`<div class="callout callout-puzzle"><h4>Puzzle: Four Primes Do Not Make a Theorem</h4><p>Test $p(n) = n^2 + n + 41$ for $n = 0, 1, 2, 3$: you get $41, 43, 47, 53$, all prime. Yet at $n = 40$, $p(40) = 40^2 + 40 + 41 = 41(40 + 1) = 41^2$, which is composite. A single valid counterexample overturns a universal claim immediately.</p></div>`
+      html: S`<div class="callout callout-puzzle"><h4>Example: Finite Checks and a Counterexample</h4><p>The polynomial $p(n) = n^2 + n + 41$ produces prime values $41, 43, 47, 53$ for $n = 0, 1, 2, 3$. At $n = 40$, however, $p(40) = 40^2 + 40 + 41 = 41(40 + 1) = 41^2$, which is composite. One counterexample disproves a universal statement.</p></div>`
     },
     definition: {
       html: S`<p><strong>Evidence, Counterexample, and Rate Distinction:</strong> A universal statement holds across its entire domain; one permitted counterexample refutes it, while finite matching examples only suggest a hypothesis. Over an interval $[a, b]$ with $b \neq a$, the average rate of change $(s(b) - s(a))/(b - a)$ differs from the instantaneous rate $s'(t)$ whenever the rate varies.</p>`
@@ -842,7 +842,7 @@
       ]
     },
     cliffhanger: {
-      question: 'You have named quantities in words and units. How does one letter stand for a quantity you do not know yet?',
+      question: 'How do algebraic variables represent unknown quantities while keeping units and operations consistent?',
       targetModuleId: 'beginning-algebra',
       targetTopicId: 'variables-expressions',
       label: 'Continue to Variables and Expressions'

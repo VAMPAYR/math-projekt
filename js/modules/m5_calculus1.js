@@ -43,22 +43,22 @@
       {
         id: 'limits-continuity',
         title: 'Limits and Continuity',
-        description: 'The rigorous foundation of calculus. When can we trust that nearby inputs give nearby outputs?',
+        description: 'Limits, one-sided limits, continuity, and asymptotic behavior of real functions.',
         prereqRecap: [
           { term: 'Function', definition: 'A rule $f$ assigning each input $x$ exactly one output $f(x)$. Example: $f(x) = x^2$.' },
           { term: 'Substitution', definition: 'To evaluate $f(3)$, replace $x$ with 3: $f(3) = 9$.' },
-          { term: 'Infinity', definition: '$\\infty$ is not a number. It means "growing without bound." $x \\to \\infty$ means $x$ increases past every finite value.' }
+          { term: 'Infinity', definition: 'The symbol $\\infty$ denotes unbounded growth. Writing $x \\to \\infty$ means that $x$ eventually exceeds every finite real number.' }
         ],
         whyExists: { html: `
-          <p><strong>Why do limits exist?</strong> The derivative asks: what is the slope of a curve at a single point? The average slope $\\frac{\\Delta y}{\\Delta x}$ is defined when $\\Delta x\\ne0$. The derivative is the limit of those quotients as $\\Delta x$ approaches zero; the limit may or may not exist.</p>
-          <p><strong>Why the epsilon-delta definition?</strong> "Approaches" is vague. Cauchy and Weierstrass made it precise: for every tolerance $\\epsilon \\gt 0$ (no matter how small), there exists a distance $\\delta \\gt 0$ such that if $0 \\lt |x - a| \\lt \\delta$, then $|f(x) - L| \\lt \\epsilon$. This eliminates all ambiguity. It says: "you name the accuracy, I guarantee it by staying close enough."</p>
-          <p><strong>Practical application:</strong> Limits are the foundation of all of calculus. Every derivative, every integral, every series convergence test rests on limits. Engineers use limits to model instantaneous velocity (speedometers), instantaneous rates of chemical reactions, and the behavior of signals at boundary frequencies.</p>
-          ${WHY('Why does the limit not care about the value AT the point?', '<p>Consider a function with a hole: $f(x) = \\frac{x^2 - 4}{x - 2}$ is undefined at $x = 2$. But for all $x \\neq 2$, $f(x) = x + 2$, so $\\lim_{x \\to 2} f(x) = 4$. The limit describes behavior <strong>near</strong> a point, not <strong>at</strong> it. This separation is essential because the derivative formula $\\frac{f(a+h)-f(a)}{h}$ is undefined at $h = 0$, yet we need its limit as $h \\to 0$.</p>')}
+          <p><strong>Role of limits.</strong> The average slope $\\frac{\\Delta y}{\\Delta x}$ of a curve is defined only when $\\Delta x \\ne 0$. Defining the slope at a single point requires taking the limit of these difference quotients as $\\Delta x$ approaches zero, when that limit exists.</p>
+          <p><strong>The epsilon-delta definition.</strong> Cauchy and Weierstrass replaced informal talk of "approaching" with an inequality condition: for every $\\epsilon \\gt 0$, there exists $\\delta \\gt 0$ such that $0 \\lt |x - a| \\lt \\delta$ implies $|f(x) - L| \\lt \\epsilon$. Any desired output tolerance $\\epsilon$ can be met by keeping $x$ within distance $\\delta$ of $a$.</p>
+          <p><strong>Applications.</strong> Derivatives, definite integrals, and convergence tests for infinite series are all defined using limits. In science and engineering, limits define instantaneous velocity, reaction rates, and signal behavior near boundary frequencies.</p>
+          ${WHY('Behavior near a point vs. at the point', '<p>The function $f(x) = \\frac{x^2 - 4}{x - 2}$ is undefined at $x = 2$. For every $x \\neq 2$, algebraic simplification gives $f(x) = x + 2$, so $\\lim_{x \\to 2} f(x) = 4$. Because the definition requires $0 \\lt |x - a| \\lt \\delta$, a limit depends solely on values of $f(x)$ near $a$. This property allows derivatives to be defined as the limit of $\\frac{f(a+h)-f(a)}{h}$ as $h \\to 0$ even though the quotient is undefined at $h = 0$.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: The Teleporting Function</h4>
-          <p>Consider: $f(x) = \\begin{cases} x^2 & x \\neq 2 \\\\ 10 & x = 2 \\end{cases}$</p>
-          <p>As $x \\to 2$, $f(x) \\to 4$. But $f(2) = 10$. The function "teleports" to 10 at $x = 2$. The limit exists ($L = 4$), but the function is <strong>not continuous</strong> at $x = 2$ because $\\lim_{x \\to 2} f(x) \\neq f(2)$.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Removable Discontinuity</h4>
+          <p>Consider the piecewise function $f(x) = \\begin{cases} x^2 & x \\neq 2 \\\\ 10 & x = 2 \\end{cases}$.</p>
+          <p>As $x \\to 2$, the values $f(x)$ approach $4$, while the value at the point is $f(2) = 10$. The limit exists and equals $4$, yet $f$ is discontinuous at $x = 2$ because $\\lim_{x \\to 2} f(x) \\neq f(2)$.</p></div>` },
         formalDefinitions: [
       { term: 'Limit (Epsilon-Delta)', symbol: '$\\lim_{x \\to a} f(x) = L$', definition: 'For every $\\epsilon > 0$, there exists $\\delta > 0$ such that $0 < |x - a| < \\delta \\implies |f(x) - L| < \\epsilon$. The function value approaches $L$ as $x$ approaches $a$.' },
       { term: 'Continuity at a Point', symbol: '', definition: '$f$ is continuous at $a$ if: (1) $f(a)$ exists, (2) $\\lim_{x\\to a} f(x)$ exists, and (3) $\\lim_{x\\to a} f(x) = f(a)$. All three conditions must hold.' },
@@ -69,21 +69,21 @@
       { latex: 'y = \\frac{\\sin(x)}{x}' }
     ],
     background: {
-      title: 'Why Limits? The Foundation of Calculus',
-      content: '<p>Calculus was invented in the 1600s by <strong>Newton</strong> and <strong>Leibniz</strong> independently. Both needed to solve the same problem: how to compute instantaneous rates of change (derivatives) and accumulated quantities (integrals).</p><p>The concept of a <strong>limit</strong> was not rigorously defined until the 1800s, by <strong>Cauchy</strong> and <strong>Weierstrass</strong>. Before that, Newton used "fluxions" and Leibniz used "infinitesimals," both of which were logically shaky.</p><p>The epsilon-delta definition ($\\forall \\epsilon > 0, \\exists \\delta > 0$) was Weierstrass\'s contribution. It replaced vague notions of "approaching" with a precise logical statement. This is how every calculus theorem is proven today.</p><p><strong>Why limits matter in practice:</strong> The speed of a car at an instant is the limit of average speeds over shorter and shorter intervals. The area under a curve is the limit of sums of thinner and thinner rectangles. Without limits, these concepts have no rigorous meaning.</p>'
+      title: 'Historical Development of Limits',
+      content: '<p>Newton and Leibniz developed calculus independently in the seventeenth century to compute instantaneous rates of change (derivatives) and accumulated quantities (integrals).</p><p>Early arguments relied on Newton\'s fluxions and Leibniz\'s infinitesimals, which lacked formal definitions. In the nineteenth century, Cauchy and Weierstrass formalized calculus through the limit concept and the epsilon-delta definition ($\\forall \\epsilon \\gt 0, \\exists \\delta \\gt 0$), replacing informal geometric reasoning with explicit inequality statements.</p><p><strong>Physical interpretation:</strong> Instantaneous speed is the limit of average speeds over shrinking time intervals, and the area under a curve is the limit of Riemann sums using narrower subintervals.</p>'
     },
     mathGrammar: [
-      { question: 'What does $\\lim_{x \\to a} f(x) = L$ mean in plain language?', answer: 'As $x$ gets closer and closer to $a$ (from both sides), $f(x)$ gets closer and closer to $L$. You never actually plug in $x = a$; you approach it. The limit describes where the values are heading. The value at $a$ itself plays no part.' },
-      { question: 'Why can\'t I just plug in the value?', answer: 'Direct substitution works when $f$ is continuous at $a$, because $\\lim_{x \\to a} f(x) = f(a)$. For $\\frac{x^2 - 1}{x - 1}$ at $x = 1$, substitution gives $\\frac{0}{0}$, which is undefined. The limit still exists ($= 2$) because factoring and canceling gives $\\frac{(x+1)(x-1)}{x-1} = x + 1 \\to 2$.' },
-      { question: 'What is $\\frac{0}{0}$? Is it 0 or undefined?', answer: '$\\frac{0}{0}$ is called an "indeterminate form." It does not have a single fixed value. Depending on HOW both numerator and denominator approach zero, the limit could be any number, infinity, or nothing. You must simplify further to find the actual answer.' }
+      { question: 'What does $\\lim_{x \\to a} f(x) = L$ mean in plain language?', answer: 'As $x$ approaches $a$ from both sides while staying different from $a$, the outputs $f(x)$ approach $L$. Evaluating the limit does not require substituting $x = a$, and the value $f(a)$ has no effect on the limit.' },
+      { question: 'When does direct substitution fail?', answer: 'Direct substitution works when $f$ is continuous at $a$, because $\\lim_{x \\to a} f(x) = f(a)$. For $\\frac{x^2 - 1}{x - 1}$ at $x = 1$, substitution yields the undefined expression $\\frac{0}{0}$. Factoring and canceling for $x \\neq 1$ gives $\\frac{(x+1)(x-1)}{x-1} = x + 1$, so the limit equals $2$.' },
+      { question: 'What is $\\frac{0}{0}$? Is it 0 or undefined?', answer: 'The expression $\\frac{0}{0}$ is an indeterminate form, meaning the limit cannot be determined from the form alone. Depending on the rates at which the numerator and denominator approach zero, the limit may be any finite number, infinite, or nonexistent. Algebraic rewriting or L\'H\u00f4pital\'s rule is required to evaluate it.' }
     ],
     concept: { html: `
           <div class="callout callout-key"><h4>Intuitive Definition of a Limit</h4>
-          <p>We write $\\lim_{x \\to a} f(x) = L$ and say "the limit of $f(x)$ as $x$ approaches $a$ equals $L$" if we can make $f(x)$ as close to $L$ as we wish by restricting $x$ sufficiently close to $a$ (but $x \\neq a$). The value $f(a)$ is irrelevant; limits describe behavior <em>near</em> a point, not <em>at</em> that point.</p></div>
+          <p>We write $\\lim_{x \\to a} f(x) = L$, read as "the limit of $f(x)$ as $x$ approaches $a$ equals $L$," if $f(x)$ can be made arbitrarily close to $L$ by taking $x$ sufficiently close to $a$ with $x \\neq a$. The limit depends on values of $f$ in a punctured neighborhood of $a$, independent of $f(a)$.</p></div>
 
           <div class="callout callout-key"><h4>Precise (Epsilon-Delta) Definition</h4>
           <p>$\\lim_{x \\to a} f(x) = L$ means: for every $\\varepsilon \\gt 0$, there exists $\\delta \\gt 0$ such that $0 < |x - a| < \\delta \\Rightarrow |f(x) - L| < \\varepsilon$.</p>
-          <p>Translation: no matter how tight a tolerance ($\\varepsilon$) you demand around $L$, there exists a sufficiently small neighborhood ($\\delta$) around $a$ that guarantees $f(x)$ stays within that tolerance. This is the rigorous foundation upon which all of calculus rests.</p></div>
+          <p>For any positive tolerance $\\varepsilon$ around $L$, there exists a positive radius $\\delta$ around $a$ such that every $x$ satisfying $0 < |x - a| < \\delta$ maps within distance $\\varepsilon$ of $L$.</p></div>
 
           <div class="callout callout-key"><h4>Limit Laws (Algebraic Rules)</h4>
           <p>If $\\lim_{x\\to a} f(x) = L$ and $\\lim_{x\\to a} g(x) = M$, then:</p>
@@ -116,10 +116,10 @@
 
           <p><strong>Types of discontinuity:</strong></p>
           <ul>
-            <li><strong>Removable:</strong> Limit exists but doesn't equal $f(a)$ (a "hole"). Can be "fixed" by redefining $f(a) = \\lim f(x)$.</li>
+            <li><strong>Removable:</strong> The limit exists, while $f(a)$ is either undefined or differs from the limit. Redefining $f(a) = \\lim_{x\\to a} f(x)$ makes the function continuous at $a$.</li>
             <li><strong>Jump:</strong> Left and right limits exist but differ: $\\lim_{x\\to a^-} f(x) \\neq \\lim_{x\\to a^+} f(x)$. Common in piecewise functions.</li>
             <li><strong>Infinite:</strong> Function approaches $\\pm\\infty$ (vertical asymptote). Example: $\\frac{1}{x}$ at $x = 0$.</li>
-            <li><strong>Oscillatory:</strong> $\\sin(1/x)$ as $x \\to 0$ oscillates infinitely fast; limit DNE.</li>
+            <li><strong>Oscillatory:</strong> $\\sin(1/x)$ as $x \\to 0$ oscillates between $-1$ and $1$ infinitely often, so the limit does not exist.</li>
           </ul>
 
           <div class="callout callout-key"><h4>Important Theorems</h4>
@@ -172,15 +172,15 @@
         flashCards: [
       { type: 'define', front: 'What is a limit?', back: 'lim f(x) as x approaches a = L means f(x) gets close to L near a. The value f(a) does not matter.' },
       { type: 'why', front: 'Why do limits exist in calculus?', back: 'Difference quotients use nonzero increments. A derivative is their limit as the increment approaches zero, when that limit exists.' },
-      { type: 'define', front: 'What is continuity?', back: 'f continuous at a means: f(a) exists, limit exists, and they are equal. You can draw the graph without lifting your pen.' },
-      { type: 'why', front: 'Why does the limit ignore the value AT the point?', back: '$f(x) = (x^2-4)/(x-2)$ is undefined at $x=2$, but near $x=2$, f(x) is near 4. Limits describe nearby behavior.' }
+      { type: 'define', front: 'What is continuity?', back: 'A function $f$ is continuous at $a$ when $f(a)$ is defined, $\\lim_{x \\to a} f(x)$ exists, and $\\lim_{x \\to a} f(x) = f(a)$.' },
+      { type: 'why', front: 'Why does $\\lim_{x \\to a} f(x)$ not depend on $f(a)$?', back: 'The function $f(x) = \\frac{x^2-4}{x-2}$ is undefined at $x=2$, yet its values approach $4$ for $x$ near $2$. The definition of a limit inspects only $x \\neq a$.' }
     ],
     exercises: [{
           difficulty: 'easy',
           question: '$\\lim_{x \\to 3} (2x + 1) = $?',
           options: ['$5$', '$7$', '$6$', '$\\infty$'],
           correctIndex: 1,
-          hint: '<p>For polynomials, just substitute the value.</p>',
+          hint: '<p>Polynomials are continuous, so evaluate by direct substitution.</p>',
           correctExplanation: 'Direct substitution: $2(3) + 1 = 7$.',
           wrongExplanations: { 0: '$2(3) = 6$, then $+1 = 7$.', 2: '$2(3) = 6$, but you forgot the $+1$.', 3: 'Polynomials have finite limits at finite points.' }
         },{
@@ -305,26 +305,26 @@
       {
         id: 'derivatives',
         title: 'Derivatives',
-        description: 'The instantaneous rate of change. How fast is a quantity changing at this exact moment?',
+        description: 'Instantaneous rates of change, tangent slopes, differentiation rules, and implicit differentiation.',
         prereqRecap: [
           { term: 'Limit', definition: '$\\lim_{x \\to a} f(x) = L$ means $f(x)$ gets arbitrarily close to $L$ as $x$ approaches $a$.' },
           { term: 'Slope', definition: 'Rise over run: $m = \\frac{y_2 - y_1}{x_2 - x_1}$. For a line, slope is constant.' },
-          { term: 'Tangent Line', definition: 'The line that just touches a curve at one point, matching the curve\'s direction there.' }
+          { term: 'Tangent Line', definition: 'The line through $(a, f(a))$ whose slope equals the derivative $f\'(a)$.' }
         ],
         whyExists: { html: `
-          <p><strong>Why do derivatives exist?</strong> Speed is distance divided by time. But that gives <strong>average</strong> speed. What if you want speed at one exact instant? You cannot divide zero distance by zero time. The derivative solves this: $f'(a) = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$. It takes the average rate over a shrinking interval and finds what it approaches.</p>
-          <p><strong>Why is the derivative defined as a limit?</strong> Because instantaneous rate of change cannot be computed by division alone; it is the <strong>limit</strong> of average rates as the interval collapses to zero width. This is the precise meaning of "instantaneous."</p>
-          <p><strong>Practical application:</strong> Velocity ($v = dx/dt$), acceleration ($a = dv/dt$), marginal cost in economics ($dC/dq$), rate of drug absorption in pharmacology ($dC/dt$), and current in electrical circuits ($I = dQ/dt$) are all derivatives.</p>
-          ${WHY('Why does the power rule $d/dx[x^n] = nx^{n-1}$ work?', '<p>Expand $(x+h)^n$ using the binomial theorem: $(x+h)^n = x^n + nx^{n-1}h + \\binom{n}{2}x^{n-2}h^2 + \\cdots$. Subtract $x^n$ and divide by $h$: $\\frac{(x+h)^n - x^n}{h} = nx^{n-1} + \\text{terms with } h$. As $h \\to 0$, all terms with $h$ vanish, leaving $nx^{n-1}$. For a positive integer exponent, the binomial theorem (a consequence of the distributive axiom) is the mechanism.</p>')}
-          ${WHY('Why does the chain rule work?', '<p>If $y = f(g(x))$, imagine a sequence of gears. $x$ turns the inner gear $g$, which turns the outer gear $f$. The total rate of turning is the product: $\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}$ where $u = g(x)$. Each gear multiplies the rate. When both functions are differentiable, the change in $g$ is $g^{\\prime}(x)h+o(h)$, and the change in $f$ is its derivative at $g(x)$ times that input change plus a smaller error. Dividing by nonzero $h$ and taking the limit gives the product. This argument also covers cases where $g(x+h)=g(x)$ for some increments, without dividing by that zero change.</p>')}
+          <p><strong>Instantaneous rate of change.</strong> Dividing distance by elapsed time yields an average speed over an interval. Computing speed at a single instant requires taking the limit of average rates over shrinking intervals: $f'(a) = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$.</p>
+          <p><strong>Limit definition.</strong> Direct division at zero elapsed time gives the indeterminate form $\\frac{0}{0}$. Defining the derivative as the limit of difference quotients as $h \\to 0$ gives an exact value for the instantaneous rate whenever the limit exists.</p>
+          <p><strong>Applications.</strong> Velocity ($v = \\frac{dx}{dt}$), acceleration ($a = \\frac{dv}{dt}$), marginal cost in economics ($\\frac{dC}{dq}$), drug absorption rate in pharmacology ($\\frac{dC}{dt}$), and electric current ($I = \\frac{dQ}{dt}$) are all defined as derivatives.</p>
+          ${WHY('Derivation of the power rule', '<p>For a positive integer $n$, expand $(x+h)^n$ by the binomial theorem: $(x+h)^n = x^n + nx^{n-1}h + \\binom{n}{2}x^{n-2}h^2 + \\cdots + h^n$. Subtracting $x^n$ and dividing by $h \\neq 0$ gives $\\frac{(x+h)^n - x^n}{h} = nx^{n-1} + \\binom{n}{2}x^{n-2}h + \\cdots + h^{n-1}$. Letting $h \\to 0$ removes every term containing $h$, leaving $nx^{n-1}$.</p>')}
+          ${WHY('Derivation of the chain rule', '<p>Let $y = f(g(x))$ and $u = g(x)$, where $g$ is differentiable at $x$ and $f$ is differentiable at $g(x)$. For a small increment $h$, the change in the inner function is $g(x+h) - g(x) = g^{\\prime}(x)h + o(h)$. Applying differentiability of $f$ at $g(x)$ expresses $f(g(x+h)) - f(g(x))$ as $f^{\\prime}(g(x))(g(x+h) - g(x))$ plus a smaller error term. Dividing by $h \\neq 0$ and letting $h \\to 0$ yields $\\frac{dy}{dx} = f^{\\prime}(g(x))g^{\\prime}(x) = \\frac{dy}{du} \\cdot \\frac{du}{dx}$. This proof remains valid even when $g(x+h) = g(x)$ for arbitrarily small $h$, because it avoids dividing by $g(x+h) - g(x)$.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: The Slope at a Point</h4>
-          <p>A straight line has a constant slope. But what is the "slope" of $f(x) = x^2$ at $x = 3$? The curve is bending; there is no single slope.</p>
-          <p>Solution: draw the <strong>tangent line</strong> (the line that just touches the curve at that point). Its slope IS the derivative: $f'(3) = 6$.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Tangent Slope of a Parabola</h4>
+          <p>A line has the same slope at every point, whereas the steepness of $f(x) = x^2$ varies with $x$.</p>
+          <p>At $x = 3$, the <strong>tangent line</strong> gives the local linear approximation to the curve, and its slope equals the derivative $f'(3) = 6$.</p></div>` },
         formalDefinitions: [
       { term: 'Derivative', symbol: "$f'(a) = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$", definition: 'The instantaneous rate of change of $f$ at $x = a$. Geometrically: the slope of the tangent line to the graph at $(a, f(a))$.' },
-      { term: 'Differentiable', symbol: '', definition: '$f$ is differentiable at $a$ if $f\\prime(a)$ exists. Differentiability implies continuity, but continuity does NOT imply differentiability (e.g., $|x|$ at $x=0$).' },
+      { term: 'Differentiable', symbol: '', definition: '$f$ is differentiable at $a$ if $f\\prime(a)$ exists. Differentiability at $a$ implies continuity at $a$; the converse fails, as shown by $f(x) = |x|$ at $x = 0$.' },
       { term: 'Chain Rule', symbol: '$(f \\circ g)\\prime(x) = f\\prime(g(x)) \\cdot g\\prime(x)$', definition: 'The derivative of a composition. Outer derivative evaluated at the inner function, multiplied by the inner derivative.' }
     ],
     graphExplorer: [
@@ -332,13 +332,13 @@
       { latex: "g(x) = f'(x)" }
     ],
     background: {
-      title: 'Why Derivatives? Instantaneous Change',
-      content: '<p>The derivative answers: "How fast is this quantity changing <em>right now</em>?" Average speed is $\\frac{\\Delta\\text{distance}}{\\Delta\\text{time}}$. Instantaneous speed is the limit as $\\Delta t \\to 0$.</p><p>Leibniz wrote it as $\\frac{dy}{dx}$, suggesting an infinitely small ratio. Newton wrote it as $\\dot{y}$ (a dot above the variable). Both notations are still used: Leibniz notation in most math and physics, Newton\'s in mechanics.</p><p><strong>Why the chain rule works:</strong> If $y$ depends on $u$ which depends on $x$, then a small change in $x$ causes a small change in $u$, which causes a small change in $y$. The chain rule $\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}$ captures this cascading effect. Leibniz notation makes this look like fraction cancellation, which is intentional.</p>'
+      title: 'Notation and Interpretation of Derivatives',
+      content: '<p>The derivative measures the instantaneous rate of change of a quantity. Average speed is $\\frac{\\Delta\\text{distance}}{\\Delta\\text{time}}$, and instantaneous speed is the limit of this ratio as $\\Delta t \\to 0$.</p><p>Leibniz introduced the notation $\\frac{dy}{dx}$ to evoke a ratio of differentials, while Newton wrote $\\dot{y}$ for time derivatives. Both notations remain standard across mathematics, physics, and mechanics.</p><p><strong>Composition and the chain rule:</strong> When $y$ depends on $u$ and $u$ depends on $x$, a small change in $x$ changes $u$, which in turn changes $y$. The chain rule $\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}$ expresses the composite rate as the product of the two rates.</p>'
     },
     mathGrammar: [
-      { question: 'What does $\\frac{d}{dx}$ mean?', answer: 'Read it as "the derivative with respect to $x$ of..." It is an operator: you apply it to a function. $\\frac{d}{dx}[x^2] = 2x$. It asks: "How fast does this function change as $x$ changes?"' },
+      { question: 'What does $\\frac{d}{dx}$ mean?', answer: 'Read $\\frac{d}{dx}$ as "the derivative with respect to $x$ of." It acts as an operator on a function, as in $\\frac{d}{dx}[x^2] = 2x$, returning the rate of change of the function with respect to $x$.' },
       { question: 'Why is the power rule $\\frac{d}{dx}[x^n] = nx^{n-1}$?', answer: 'For a positive integer $n$, start from the definition: $\\frac{(x+h)^n - x^n}{h}$ with $h\\ne 0$ as $h \\to 0$. Expanding $(x+h)^n$ using the binomial theorem, the first term after $x^n$ is $nx^{n-1}h$. Dividing by $h$ gives $nx^{n-1}$ plus terms that vanish as $h \\to 0$. The reason you multiply by $n$ comes from the binomial theorem, which counts how many ways the product can change.' },
-      { question: 'Why do we multiply by the exponent AND reduce it by one?', answer: 'For a positive integer exponent, it tells you how many copies of $x$ are multiplied together. The derivative counts how much the product changes when $x$ changes. Each of the $n$ copies contributes to the change, giving factor $n$. One copy gets "used up" by differentiation, dropping the power to $n-1$.' },
+      { question: 'How does the power rule produce the factor $n$ and the exponent $n - 1$?', answer: 'For a positive integer $n$, $x^n$ is a product of $n$ factors of $x$. Applying the product rule differentiates one factor at a time while leaving the other $n-1$ factors intact. Each of the $n$ terms equals $x^{n-1}$, so their sum is $nx^{n-1}$.' },
       { question: 'When do I use the chain rule?', answer: 'Whenever you have a function inside another function. $\\sin(x^2)$ is $\\sin(\\text{something})$ where the something is $x^2$. The chain rule says: differentiate the outer ($\\cos(x^2)$), then multiply by the derivative of the inner ($2x$). Result: $2x\\cos(x^2)$.' }
     ],
     concept: { html: `
@@ -350,7 +350,7 @@ ${derivativeFigure}
 
           <div class="callout callout-key"><h4>The Derivative: From Secant to Tangent</h4>
           <p>The <strong>average rate of change</strong> of $f$ over $[a, a+h]$ is the slope of the <strong>secant line</strong>: $\\frac{f(a+h) - f(a)}{h}$.</p>
-          <p>As $h \\to 0$, the secant line rotates toward the <strong>tangent line</strong>. The limit of the secant slopes IS the derivative:</p>
+          <p>As $h \\to 0$, the secant line approaches the <strong>tangent line</strong>, and the limit of the secant slopes defines the derivative:</p>
           <div class="math-block">$$f'(a) = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$$</div>
           <p>This limit, when it exists, gives the <strong>instantaneous rate of change</strong> of $f$ at $x = a$.</p></div>
 
@@ -369,25 +369,25 @@ ${derivativeFigure}
             <li><strong>Sum/Difference:</strong> $[f \\pm g]' = f' \\pm g'$</li>
             <li><strong>Product Rule:</strong> $[fg]' = f'g + fg'$ (Leibniz rule). Mnemonic: "first times derivative of second plus second times derivative of first."</li>
             <li><strong>Quotient Rule:</strong> $\\left[\\frac{f}{g}\\right]' = \\frac{f'g - fg'}{g^2}$. Mnemonic: "lo dee-hi minus hi dee-lo over lo-lo."</li>
-            <li><strong>Chain Rule:</strong> $\\frac{d}{dx}[f(g(x))] = f'(g(x)) \\cdot g'(x)$. The most important rule: the derivative of a composition is the outer derivative evaluated at the inner function, times the inner derivative.</li>
+            <li><strong>Chain Rule:</strong> $\\frac{d}{dx}[f(g(x))] = f'(g(x)) \\cdot g'(x)$. The derivative of a composition equals the outer derivative evaluated at the inner function multiplied by the inner derivative.</li>
           </ul></div>
 
           <div class="callout callout-key"><h4>Derivatives of Transcendental Functions</h4>
           <ul>
-            <li>$\\frac{d}{dx}[\\sin x] = \\cos x$, \\ $\\frac{d}{dx}[\\cos x] = -\\sin x$</li>
-            <li>$\\frac{d}{dx}[\\tan x] = \\sec^2 x$, \\ $\\frac{d}{dx}[\\sec x] = \\sec x \\tan x$</li>
-            <li>$\\frac{d}{dx}[\\cot x] = -\\csc^2 x$, \\ $\\frac{d}{dx}[\\csc x] = -\\csc x \\cot x$</li>
+            <li>$\\frac{d}{dx}[\\sin x] = \\cos x$, $\\frac{d}{dx}[\\cos x] = -\\sin x$</li>
+            <li>$\\frac{d}{dx}[\\tan x] = \\sec^2 x$, $\\frac{d}{dx}[\\sec x] = \\sec x \\tan x$</li>
+            <li>$\\frac{d}{dx}[\\cot x] = -\\csc^2 x$, $\\frac{d}{dx}[\\csc x] = -\\csc x \\cot x$</li>
             <li>$\\frac{d}{dx}[e^x] = e^x$ ($e^x$ is its own derivative; this property defines $e$)</li>
             <li>$\\frac{d}{dx}[a^x] = a^x \\ln a$ (general exponential)</li>
-            <li>$\\frac{d}{dx}[\\ln x] = \\frac{1}{x}$, \\ $\\frac{d}{dx}[\\log_a x] = \\frac{1}{x \\ln a}$</li>
-            <li>$\\frac{d}{dx}[\\sin^{-1} x] = \\frac{1}{\\sqrt{1-x^2}}$, \\ $\\frac{d}{dx}[\\tan^{-1} x] = \\frac{1}{1+x^2}$</li>
+            <li>$\\frac{d}{dx}[\\ln x] = \\frac{1}{x}$, $\\frac{d}{dx}[\\log_a x] = \\frac{1}{x \\ln a}$</li>
+            <li>$\\frac{d}{dx}[\\sin^{-1} x] = \\frac{1}{\\sqrt{1-x^2}}$, $\\frac{d}{dx}[\\tan^{-1} x] = \\frac{1}{1+x^2}$</li>
           </ul></div>
 
           <div class="callout callout-key"><h4>Higher-Order Derivatives</h4>
           <p>The second derivative $f''(x)$ is the derivative of $f'(x)$. It measures <strong>concavity</strong>:</p>
           <ul>
-            <li>$f''(x) \\gt 0$: concave up (graph curves upward like a bowl)</li>
-            <li>$f''(x) \\lt 0$: concave down (graph curves downward like a cap)</li>
+            <li>$f''(x) \\gt 0$: concave up ($f'$ is increasing)</li>
+            <li>$f''(x) \\lt 0$: concave down ($f'$ is decreasing)</li>
             <li>$f''(x) = 0$ (with sign change): <strong>inflection point</strong> (concavity reversal)</li>
           </ul>
           <p>Physical interpretation: if $s(t)$ = position, then $s'(t)$ = velocity, $s''(t)$ = acceleration.</p></div>
@@ -543,7 +543,7 @@ ${derivativeFigure}
           render: (containerId) => {
             Viz.derivativeVisualizer(containerId, x => x*x, x => 2*x, {
               xMin: -4, xMax: 4, yMin: -2, yMax: 10,
-              title: 'f(x) = x\u00b2 \u2014 Move cursor to see tangent line',
+              title: 'f(x) = x\u00b2: Move cursor to see tangent line',
               width: 600, height: 380
             });
           }
@@ -564,29 +564,29 @@ ${derivativeFigure}
           { term: 'Continuous', definition: 'No jumps, holes, or breaks. $\\lim_{x \\to a} f(x) = f(a)$.' }
         ],
         whyExists: { html: `
-          <p><strong>Why use derivatives for optimization?</strong> At a maximum or minimum, the function momentarily stops increasing or decreasing. That means the rate of change is zero: $f'(c) = 0$. This is Fermat's theorem: if $f$ has a local extremum at $c$ and $f'(c)$ exists, then $f'(c) = 0$. Finding where $f' = 0$ locates all potential extrema.</p>
-          <p><strong>Why does the second derivative test work?</strong> $f''(c) \\gt 0$ means $f'$ is increasing at $c$. Since $f'(c) = 0$ and $f'$ is increasing, $f'$ goes from negative to positive, which means $f$ goes from decreasing to increasing: a local minimum. The reverse holds for $f''(c) \\lt 0$.</p>
-          <p><strong>Practical application:</strong> Maximizing profit, minimizing material costs, optimizing drug dosage timing, designing minimal-surface-area containers, finding the fastest route (Snell's law derives from optimization), and training neural networks (gradient descent finds the loss function minimum).</p>
-          ${WHY('Why do related rates work?', '<p>If multiple quantities are connected by an equation and all change over time, differentiating the equation with respect to $t$ (using the chain rule) relates their rates of change. For example, if $x^2 + y^2 = r^2$ describes a constraint, then $2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 0$ connects the rates. The chain rule is the bridge from static equations to dynamic relationships.</p>')}
+          <p><strong>Optimization and critical points.</strong> By Fermat's theorem, if $f$ has a local extremum at an interior point $c$ and $f'(c)$ exists, then $f'(c) = 0$. Solving $f'(x) = 0$ and checking where $f'$ is undefined identifies all interior candidates for local extrema.</p>
+          <p><strong>Basis of the second derivative test.</strong> When $f'(c) = 0$ and $f''(c) \\gt 0$, the derivative $f'$ increases through zero from negative to positive, so $f$ changes from decreasing to increasing and has a local minimum at $c$. When $f'(c) = 0$ and $f''(c) \\lt 0$, $f'$ changes from positive to negative, giving a local maximum.</p>
+          <p><strong>Applications.</strong> Derivative-based optimization solves problems in economics (maximizing profit and minimizing cost), geometry and engineering (minimizing container surface area and deriving Snell's law), pharmacology (dosing schedules), and machine learning (minimizing loss functions by gradient descent).</p>
+          ${WHY('Related rates via the chain rule', '<p>When several time-dependent quantities satisfy an equation, differentiating both sides with respect to $t$ via the chain rule produces an equation linking their rates of change. For example, differentiating $x^2 + y^2 = r^2$ (with constant $r$) with respect to $t$ gives $2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 0$, directly relating $\\frac{dx}{dt}$ and $\\frac{dy}{dt}$.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: The Optimal Box</h4>
-          <p>You have a 20 cm by 20 cm sheet of cardboard. Cut squares from each corner, fold up the sides to make a box. What size squares maximize the volume?</p>
-          <p>If the cut square has side $x$: volume $V(x) = x(20-2x)^2$. Find $V'(x) = 0$, verify it is a maximum. Calculus gives the exact optimal cut: $x = \\frac{10}{3}$ cm.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Maximizing Box Volume</h4>
+          <p>Cutting equal squares of side $x$ from the four corners of a 20 cm by 20 cm cardboard sheet and folding up the sides forms an open box with volume $V(x) = x(20 - 2x)^2$ for $0 \\lt x \\lt 10$.</p>
+          <p>Setting $V'(x) = 0$ and verifying the maximum gives the optimal cut size $x = \\frac{10}{3}$ cm.</p></div>` },
         concept: { html: `
           <div class="callout callout-key"><h4>Finding Max/Min Values</h4>
           <ol>
             <li><strong>Find critical points:</strong> Solve $f'(x) = 0$ and find where $f'$ is undefined.</li>
             <li><strong>First Derivative Test:</strong> If $f$ is continuous at the critical point $c$ and $f'$ changes from $+$ to $-$ at $c$, then $f(c)$ is a local maximum. If $-$ to $+$, local minimum.</li>
             <li><strong>Second Derivative Test:</strong> If $f'(c) = 0$ and $f''(c) \\lt 0$, local max. If $f''(c) \\gt 0$, local min.</li>
-            <li><strong>Absolute extrema on $[a,b]$:</strong> If $f$ is continuous on $[a,b]$, evaluate $f$ at all critical points AND at the endpoints $a$ and $b$. The largest value is the absolute max; the smallest is the absolute min.</li>
+            <li><strong>Absolute extrema on $[a,b]$:</strong> If $f$ is continuous on $[a,b]$, evaluate $f$ at all critical points in $(a,b)$ and at both endpoints $a$ and $b$. The largest value is the absolute maximum, and the smallest is the absolute minimum.</li>
           </ol></div>
-          <div class="callout callout-key"><h4>What Derivatives Tell Us</h4>
+          <div class="callout callout-key"><h4>Sign of the First and Second Derivatives</h4>
           <ul>
             <li>$f' > 0$ on an interval: function is increasing on that interval</li>
             <li>$f' < 0$ on an interval: function is decreasing on that interval</li>
-            <li>$f'' > 0$: concave up (bowl shape ∪)</li>
-            <li>$f'' < 0$: concave down (dome shape ∩)</li>
+            <li>$f'' > 0$: concave up ($f'$ is increasing)</li>
+            <li>$f'' < 0$: concave down ($f'$ is decreasing)</li>
             <li>$f'' = 0$ (with sign change): inflection point</li>
           </ul></div>` },
         definition: { html: `
@@ -600,7 +600,7 @@ ${derivativeFigure}
             { title: 'Set up variables', content: 'Let $x$ = width (perpendicular to river), $y$ = length (along river). Constraint: $2x + y = 200$, so $y = 200 - 2x$.', why: 'Three sides of fencing: two widths and one length.' },
             { title: 'Write the objective function', content: '$A(x) = x \\cdot y = x(200 - 2x) = 200x - 2x^2$', why: 'Area = length times width. Substitute the constraint to get a function of one variable.' },
             { title: 'Differentiate and find critical points', content: '$A\'(x) = 200 - 4x = 0 \\Rightarrow x = 50$', why: 'Setting the derivative to zero finds where the rate of change of area is zero: a potential maximum or minimum.' },
-            { title: 'Verify maximum', content: '$A\'\'(x) = -4 \\lt 0$, so $x = 50$ gives a maximum. $y = 200 - 2(50) = 100$. Area = $50 \\times 100 = 5000$ m².', why: 'Negative second derivative confirms upward-facing tangent, indicating a local (and absolute) maximum.' }
+            { title: 'Verify maximum', content: '$A\'\'(x) = -4 \\lt 0$, so $x = 50$ gives a maximum. $y = 200 - 2(50) = 100$. Area = $50 \\times 100 = 5000$ m².', why: 'Negative second derivative confirms concavity downward, so $x = 50$ gives a local (and on $(0, 100)$, global) maximum.' }
           ]
         }],
         exercises: [{
@@ -656,7 +656,7 @@ ${derivativeFigure}
     { difficulty: 'hard', question: 'What is the largest value of $f(x) = 3\\sin x + 4\\cos x$?', accept: [5], placeholder: 'Number', hint: '<p>Write the sum as one sine wave with a shift.</p>', explanation: 'Take the angle $\\varphi$ with $\\cos\\varphi = \\frac{3}{5}$ and $\\sin\\varphi = \\frac{4}{5}$, where $5 = \\sqrt{3^2 + 4^2}$. Then $f(x) = 5\\sin(x + \\varphi)$. A sine is at most $1$, so the largest value is $5$.' },
     { difficulty: 'easy', question: 'A ball has height $h(t) = 20t - 5t^2$ meters after $t$ seconds. After how many seconds is it highest?', accept: [2], placeholder: 'Number', hint: '<p>The height stops rising when the velocity is zero.</p>', explanation: '$h\'(t) = 20 - 10t$. This is $0$ when $t = \\frac{20}{10} = 2$.' },
     { difficulty: 'hard', question: 'What is the x-coordinate of the point on the graph of $y = \\sqrt{x}$ that is closest to the point $(4, 0)$?', accept: ['7/2', '3.5'], placeholder: 'e.g. 7/4', hint: '<p>Minimize the square of the distance.</p>', explanation: 'The squared distance is $D(x) = (x - 4)^2 + x$. Its derivative $2(x - 4) + 1$ is $0$ at $x = \\frac{7}{2}$.' },
-    { difficulty: 'easy', question: '$f$ is differentiable and has a local maximum at $x = 3$, with $f(3) = 7$. The tangent line at that point is $y =$ which number?', accept: [7], placeholder: 'Number', hint: '<p>What is the slope at a smooth local maximum?</p>', explanation: 'At a smooth local maximum $f\'(3) = 0$, so the tangent line is horizontal: $y = 7$.' },
+    { difficulty: 'easy', question: '$f$ is differentiable and has a local maximum at $x = 3$, with $f(3) = 7$. The tangent line at that point is $y =$ which number?', accept: [7], placeholder: 'Number', hint: '<p>At a smooth local maximum, the derivative equals zero.</p>', explanation: 'At a smooth local maximum $f\'(3) = 0$, so the tangent line is horizontal: $y = 7$.' },
     { difficulty: 'hard', question: 'At which $x$ does $f(x) = xe^{-x/4}$ have its maximum?', accept: [4], placeholder: 'Number', hint: '<p>Use the product rule and factor out the exponential.</p>', explanation: '$f\'(x) = e^{-x/4}\\left(1 - \\frac{x}{4}\\right)$. The factor in parentheses is $0$ at $x = 4$, and $f\'$ changes from positive to negative there.' },
     { difficulty: 'medium', question: 'A function has $f\'(x) = (x + 1)(x - 3)$. How long is the interval on which $f$ decreases?', accept: [4], placeholder: 'Number', hint: '<p>A function decreases where its derivative is negative.</p>', explanation: 'The product is negative between the roots $-1$ and $3$. The length is $3 - (-1) = 4$.' },
     { difficulty: 'hard', question: '$f$ is continuous on $[2, 6]$ with $f(2) = 3$, and $f\'(x) \\le 4$ for every $x$ in $(2, 6)$. What is the largest value $f(6)$ can have?', accept: [19], placeholder: 'Number', explanation: 'The Mean Value Theorem gives $f(6) - f(2) = f\'(c) \\cdot 4 \\le 16$, so $f(6) \\le 19$. The line $f(x) = 4x - 5$ reaches it.' },

@@ -33,14 +33,14 @@
       { term: 'p-value', definition: 'The probability, computed assuming the null hypothesis, of a result at least as extreme as the one observed.' },
       { term: 'Type I error', definition: 'Rejecting a null hypothesis that is true. It is also called a false alarm.' }
     ],
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Six Ovens, Fifteen Tests</h4><p>A bakery weighs loaves from six ovens that are in fact identical. A worker compares every pair of ovens with a t-test at the $5\%$ level. That makes $15$ tests. The worker then reports that oven $2$ differs from oven $5$. Why should you doubt the report?</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Multiple Pairwise Tests</h4><p>A bakery weighs loaves from six identical ovens and compares all $15$ pairs with two-sample t-tests at the $5\%$ significance level. One comparison reports a significant difference between oven $2$ and oven $5$. Explain why this result does not establish a real difference between the ovens.</p></div>`,
     whyExists: { html: S`<p>Studies often compare more than two groups: several doses or page layouts, for example. Testing every pair gives many chances for a false alarm. <strong>Analysis of variance</strong>, shortened to ANOVA, asks one question first: could all the group means be equal?</p>` },
     concept: { html: S`
       <h4>Many tests, many false alarms</h4>
       <p>One test at level $0.05$ raises a false alarm with probability $0.05$ when its null hypothesis is true. Run several such tests and the chance of at least one false alarm grows. For $10$ independent tests of true nulls it is $1 - 0.95^{10} \approx 0.40$. Tests between pairs of groups share data, so they are not independent and the exact figure differs. It is still far above $0.05$.</p>
       <h4>Two kinds of variation</h4>
       <p>Three watering schedules are tried on bean plants, three plants each. The heights in centimeters are $12, 14, 16$ for the first schedule, $17, 18, 19$ for the second, and $13, 16, 19$ for the third. The group means are $14$, $18$, and $16$. The <strong>grand mean</strong>, the mean of all nine heights, is $16$.</p>
-      <p>Plants under one schedule still differ. That is variation <strong>within</strong> groups. The group means also differ from each other. That is variation <strong>between</strong> groups. Even with identical schedules, the means would differ a little by chance. The question is whether they differ more than the scatter inside the groups can explain.</p>
+      <p>Differences among plants under the same schedule represent variation <strong>within</strong> groups, and differences among the group means represent variation <strong>between</strong> groups. Even under identical schedules, sample means differ by chance; ANOVA tests whether the variation between group means exceeds what within-group scatter explains.</p>
       <h4>Sums of squares</h4>
       <p>The between sum of squares takes each group mean, subtracts the grand mean, squares, and multiplies by the group size:</p>
       <p>$$SSB = 3(14-16)^2 + 3(18-16)^2 + 3(16-16)^2 = 24.$$</p>
@@ -90,7 +90,7 @@
         { title: 'Why Bonferroni works', content: S`The probability that at least one of several events occurs is at most the sum of their probabilities. With $m$ tests at level $\frac{\alpha}{m}$, the sum is at most $\alpha$. No independence is needed.` }
       ]
     },
-    cliffhanger: { question: 'The F test leans on normal populations and equal spreads. Can the data themselves tell you how much a statistic varies?', targetModuleId: 'statistics-2', targetTopicId: 'bootstrap-permutation', label: 'Continue to Resampling' },
+    cliffhanger: { question: 'How can resampling estimate the sampling variability of a statistic without assuming normal populations or equal variances?', targetModuleId: 'statistics-2', targetTopicId: 'bootstrap-permutation', label: 'Continue to Resampling' },
 
     exercises: [
       { difficulty: 'easy', question: S`Five groups really have equal means. A student runs all $10$ pairwise t-tests at level $0.05$. What is the main danger?`,
@@ -104,7 +104,7 @@
       { difficulty: 'medium', question: S`An ANOVA on four groups gives $p = 0.01$. Which conclusion is justified?`,
         options: ['At least two of the population means differ.', 'All four population means differ from each other.', 'The group with the largest mean differs from every other group.', 'The null hypothesis has probability 1%.'], correctIndex: 0,
         hint: '<p>State the null hypothesis, then deny it.</p>', correctExplanation: 'The denial of "all four are equal" is "some two differ".',
-        wrongExplanations: { 1: 'One unusual group is enough to produce a large F.', 2: 'The F test compares no particular pair.', 3: 'The p-value is computed by assuming the null. It is not the probability of the null.' } },
+        wrongExplanations: { 1: 'One unusual group is enough to produce a large F.', 2: 'The F test compares no particular pair.', 3: 'The p-value is computed assuming the null hypothesis holds, so it measures data extremeness under the null instead of the probability of the null.' } },
       { difficulty: 'medium', question: 'Which study breaks the independence assumption of one-way ANOVA?',
         options: ['Thirty people are randomly split into three groups of ten.', 'Three random samples of pupils come from three separate towns.', 'Three machines each produce a random batch, and one part is measured once.', 'The same ten people are each measured under all three conditions.'], correctIndex: 3,
         hint: '<p>In which study do the groups share something?</p>', correctExplanation: 'Values from one person are linked. That design needs a repeated-measures or blocked analysis.',
@@ -226,11 +226,11 @@
       { term: 'Standard error', definition: 'The standard deviation of that sampling distribution, or an estimate of it.' },
       { term: 'Median', definition: 'The middle value of a sorted list, or the mean of the two middle values.' }
     ],
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: A Median Without a Formula</h4><p>Twelve deliveries took various times, and their median was $31$ minutes. How far might that median be from the median of all deliveries? You have no simple formula for its standard error, and you cannot collect new data. What can the twelve values tell you?</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Standard Error of a Sample Median</h4><p>Twelve delivery times have a sample median of $31$ minutes. No simple closed-form formula gives the standard error of a sample median, and no additional deliveries can be sampled. Determine how to estimate the uncertainty of this median from the twelve observed values alone.</p></div>`,
     whyExists: { html: S`<p>Textbook formulas cover the mean and a few other statistics, often under assumptions about the population. A computer can instead repeat a sampling step thousands of times. <strong>Resampling</strong> methods build the reference distribution from the data you have.</p>` },
     concept: { html: S`
       <h4>The missing samples</h4>
-      <p>The standard error of a statistic describes how it would vary over many new samples from the population. You have only one sample. The <strong>bootstrap</strong> treats that sample as a stand-in for the population. It draws new samples from it and watches the statistic move.</p>
+      <p>The standard error of a statistic measures its variability across repeated samples from the population. When only one sample is available, the <strong>bootstrap</strong> uses the observed sample as an empirical stand-in for the population, draws repeated resamples from it, and measures how the statistic varies across those resamples.</p>
       <h4>Resampling with replacement</h4>
       <p>From a sample of size $n$, draw $n$ values one at a time, returning each value before the next draw. The result is a <strong>resample</strong>. Some original values appear twice or more, and others are missing. Compute the statistic on the resample. Repeat this $B$ times, often a few thousand.</p>
       <p>The standard deviation of the $B$ results is the <strong>bootstrap standard error</strong>. The middle $95\%$ of the results, from the 2.5th to the 97.5th percentile, is the <strong>percentile interval</strong>. More resamples make the computer's answer steadier. They add no information about the population. An unusual sample gives an unusual bootstrap distribution, even when $B$ is very large.</p>
@@ -279,7 +279,7 @@
         { title: 'What a permutation test rejects', content: 'The null says the labels do not matter at all. A difference in spread can also break that null. With unequal spreads and unequal group sizes, a small p-value for a difference of means need not show that the population means differ.' }
       ]
     },
-    cliffhanger: { question: 'Two groups differ. What if a second variable explains part of the difference?', targetModuleId: 'statistics-2', targetTopicId: 'multiple-regression', label: 'Continue to Multiple Regression' },
+    cliffhanger: { question: 'How can a regression model adjust the comparison between groups when a second explanatory variable differs across them?', targetModuleId: 'statistics-2', targetTopicId: 'multiple-regression', label: 'Continue to Multiple Regression' },
 
     exercises: [
       { difficulty: 'easy', question: 'How is one bootstrap resample of a sample of 20 values built?',
@@ -288,7 +288,7 @@
         wrongExplanations: { 1: 'New data would be ideal, but the bootstrap has only the sample.', 2: 'Reordering leaves every statistic such as the mean unchanged.', 3: 'A smaller sample would show the spread of the wrong sample size.' } },
       { difficulty: 'easy', question: 'Raising the number of resamples from 1000 to 100000 mainly does what?',
         options: ['Adds information about the population', 'Makes the bootstrap results less affected by random simulation noise', 'Removes bias in the original sample', 'Halves the standard error of the statistic'], correctIndex: 1,
-        hint: '<p>Which randomness comes from the computer?</p>', correctExplanation: 'More resamples settle the simulation. The data stay the same.',
+        hint: '<p>Which randomness comes from the computer?</p>', correctExplanation: 'Increasing the number of resamples reduces Monte Carlo simulation error while leaving the original sample unchanged.',
         wrongExplanations: { 0: 'No new observation is collected.', 2: 'A biased sample stays biased in every resample.', 3: 'The standard error depends on the data and the sample size.' } },
       { difficulty: 'medium', question: 'In a permutation test of two groups, what does each shuffle assume?',
         options: ['The group means are equal in the sample.', 'The values follow a normal distribution.', 'Under the null, the group label of a value could have been any of them.', 'The two groups have different sizes.'], correctIndex: 2,
@@ -297,7 +297,7 @@
       { difficulty: 'medium', question: S`A test with $m = 999$ random shuffles finds no shuffle as extreme as the data. What should be reported?`,
         options: [S`$p = 0$`, S`$p = 0.001$`, S`$p = 1$`, S`$p = 0.05$`], correctIndex: 1,
         hint: '<p>The observed labeling counts too.</p>', correctExplanation: S`$\dfrac{0 + 1}{999 + 1} = 0.001$.`,
-        wrongExplanations: { 0: 'The observed labeling itself is at least as extreme, so p cannot be zero.', 2: 'This would mean every shuffle was as extreme.', 3: 'The level is chosen in advance. It is not the p-value.' } },
+        wrongExplanations: { 0: 'The observed labeling itself is at least as extreme, so p cannot be zero.', 2: 'This would mean every shuffle was as extreme.', 3: 'The significance level is fixed before analysis, whereas the p-value is computed from the observed data and shuffles.' } },
       { difficulty: 'medium', question: 'Ten people are each measured before and after training. Which reshuffling fits this design?',
         options: ['Shuffle all 20 values between the two times', 'Swap before and after within each person, at random', 'Shuffle the names of the people', 'Draw 20 values with replacement'], correctIndex: 1,
         hint: '<p>What did the design keep together?</p>', correctExplanation: 'Each person stays a pair, and only the order of the two labels is in question.',

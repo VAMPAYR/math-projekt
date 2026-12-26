@@ -215,7 +215,7 @@
         body: S`The <strong>base rate</strong> is the share of all people who have the condition. Keep the same test, change the base rate, and watch who fills the positive group.`,
         figure: { widget: 'prob.bayes-grid', params: { base: 0.01, sens: 0.9, spec: 0.95, stage: 2 }, controls: ['base'] },
         answer: { kind: 'manipulate', goal: { named: 'even-chance' }, prompt: 'Raise the base rate until at least half of the positives have the condition.' },
-        reveal: S`The test did not change, yet the meaning of its result did. Somewhere just above $5\%$, true positives catch up with false alarms.`
+        reveal: S`With the same test accuracy, raising the base rate changes the posterior probability. Above about $5\%$, true positives outnumber false positives.`
       },
       {
         type: 'idea', id: 'shrink',
@@ -494,7 +494,7 @@
       {
         type: 'check', id: 'many-nulls',
         title: 'Count the false alarms',
-        body: S`A screening lab tests $300$ compounds that truly do nothing, each at level $0.05$.`,
+        body: S`A screening lab tests $300$ compounds with no effect, each at significance level $0.05$.`,
         question: 'About how many will be flagged anyway?',
         answer: { kind: 'estimate', min: 0, max: 60, step: 1, value: 15, tolerance: 2, verify: () => 300 * 0.05 },
         reveal: S`$300 \cdot 0.05 = 15$ expected false alarms. A lone "significant" result from a large search needs confirmation.`
@@ -1068,7 +1068,7 @@
         type: 'counterexample', id: 'curve',
         title: 'Zero covariance, total link',
         claim: S`Zero covariance means the variables are independent.`,
-        body: S`Let $Y = X^2$, where $X$ is $-2$, $-1$, $1$, or $2$ with equal chance. The cloud in the figure has the same habit: it follows a curve.`,
+        body: S`Let $Y = X^2$, where $X$ takes the values $-2$, $-1$, $1$, and $2$ with equal probability. The scatter plot shows the same pattern: the points lie along a curve.`,
         figure: { widget: 'prob.correlation', params: { shape: 'curve', r: 0 }, controls: [], readout: false },
         question: S`What is $\operatorname{Cov}(X, Y) = E[XY] - E[X]\,E[Y]$?`,
         answer: {
@@ -1081,7 +1081,7 @@
         },
         hint: S`Here $XY = X^3$.`,
         reveal: S`$E[X] = 0$ and $E[XY] = E[X^3] = 0$, so the covariance is $0$.`,
-        drops: S`Knowing $X$ fixes $Y$ completely, so the two are as dependent as can be. Covariance only sees straight line trends.`
+        drops: S`Because $X$ determines $Y$ exactly, the variables are completely dependent. Covariance measures only linear association.`
       },
       {
         type: 'check', id: 'average-noise',
@@ -1164,7 +1164,7 @@
             { text: 'Each runner is timed in both shoe types', correct: true, feedback: S`Both times come from one runner, so take the difference for each.` },
             { text: 'Twins are split between two diets', correct: true, feedback: S`Each twin has a natural partner, which removes family differences.` },
             { text: 'Two unrelated classes take one test', feedback: S`No student in one class has a partner in the other. Compare two independent groups.` },
-            { text: 'Random buyers from two shops are compared', feedback: S`The buyers are not matched. This is a two-sample comparison.` }
+            { text: 'Random buyers from two shops are compared', feedback: S`Random buyers from different shops form independent groups, so this requires a two-sample comparison.` }
           ]
         },
         hint: 'Ask whether each value in one set has a specific partner.',
@@ -1231,7 +1231,7 @@
           { name: 'Convenience sample', result: 'No formula repairs a biased design.' }
         ],
         figure: { widget: 'prob.t-compare', params: { shift: 10, sd: 8, n: 20 }, controls: ['n'], readout: false },
-        answer: { kind: 'manipulate', goal: { named: 'heavy-tails' }, prompt: S`Shrink both groups until the $t$ curve is clearly wider than the dashed normal curve.` },
+        answer: { kind: 'manipulate', goal: { named: 'heavy-tails' }, prompt: S`Reduce both sample sizes until the $t$ curve has visibly heavier tails than the dashed normal curve.` },
         reveal: S`With three or fewer values in each group, the $t$ curve has at most $4$ degrees of freedom. Its critical value climbs to $2.8$ and beyond, so a gap must be larger to count.`
       },
       {
@@ -1358,7 +1358,7 @@
             { text: 'The correlation must be a calculation error', feedback: S`The association is real. Its cause is what the number cannot tell you.` }
           ]
         },
-        reveal: S`Temperature is a hidden common cause.`,
+        reveal: S`Temperature is an unobserved common cause affecting both variables.`,
         drops: S`Only a design with random assignment, or strong outside evidence, supports a causal reading.`
       },
       {

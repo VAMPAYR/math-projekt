@@ -391,7 +391,7 @@
       check: v => v.x * v.x + v.d * v.d === v.a * v.a * v.b * v.b,
       slips: [
         [v => v.k - Math.abs(v.d), 'Subtract the squares first and take the square root at the end.'],
-        [v => v.k, 'The product of the lengths is the answer only for perpendicular vectors. Here the dot product is not 0.']
+        [v => v.k, 'The product of the lengths applies when the vectors are perpendicular, whereas here the dot product is nonzero.']
       ]
     },
     {
@@ -809,7 +809,7 @@
       explanation: S`$\nabla f = \langle yz, xz, xy \rangle = \langle @g \rangle$. Its length is $\sqrt{@e + @f + @h} = @x$.`,
       check: v => Math.abs(Math.hypot(v.b * v.c, v.a * v.c, v.a * v.b) - v.x) < 1e-9,
       slips: [
-        [v => v.y, 'A length is not the sum of the components. Square them, add, and take the square root.'],
+        [v => v.y, 'Find the length by squaring each component, adding the squares, and taking the square root.'],
         [v => v.z, 'That is the value of f at the point. Take the length of the gradient.']
       ]
     },
@@ -995,7 +995,7 @@
       explanation: S`The partial derivative in $R_1$ is $\frac{R_2^2}{(R_1 + R_2)^2} = \frac{@m}{@o} = \frac{4}{9}$. The one in $R_2$ is $\frac{R_1^2}{(R_1 + R_2)^2} = \frac{@n}{@o} = \frac{1}{9}$. The bound is $\frac{4}{9} \cdot @a + \frac{1}{9} \cdot @b = @x$ ohms.`,
       check: v => Math.abs((4 * v.a + v.b) / 9 - v.x) < 1e-9,
       slips: [
-        [(v, w) => w.round(v.a + v.b, 3), 'The two errors do not simply add. Weight each one by its partial derivative.'],
+        [(v, w) => w.round(v.a + v.b, 3), 'Weight each resistance error by the magnitude of its partial derivative before adding.'],
         [(v, w) => w.round((v.a + 4 * v.b) / 9, 4), 'The partial derivative in one resistance has the other resistance squared on top.']
       ]
     }
@@ -1063,7 +1063,7 @@
       check: v => v.x === v.a * v.w - v.l * v.b,
       slips: [
         [v => v.w * v.a + v.l * v.b, 'A shrinking width has a negative rate.'],
-        [v => -v.a * v.b, 'The rates are not multiplied with each other. Each rate is multiplied by the other side length.']
+        [v => -v.a * v.b, 'By the product rule, multiply each side length by the rate of change of the other side and add.']
       ]
     },
     {
@@ -1232,7 +1232,7 @@
       check: v => Math.abs(1 / v.d - 1 / ((v.m + 1) * (v.n + 1))) < 1e-12,
       slips: [
         [(v, w) => w.slash(1, v.m * v.n), 'Integrating a power raises the exponent by one before you divide.'],
-        [(v, w) => w.slash(v.i + v.j, v.d), 'The two separate integrals multiply each other. They do not add.']
+        [(v, w) => w.slash(v.i + v.j, v.d), 'Multiply the values of the two separate integrals.']
       ]
     },
     {
@@ -1415,7 +1415,7 @@
       explanation: S`The volume under the hemisphere is $\frac{2}{3}\pi \cdot @a^3$, and the disk has area $\pi \cdot @a^2$. Their quotient is $\frac{2 \cdot @a}{3} = @F$.`,
       check: v => Math.abs((2 * Math.PI * v.a ** 3 / 3) / (Math.PI * v.a * v.a) - 2 * v.a / 3) < 1e-9,
       slips: [
-        [(v, w) => w.slash(v.a, 2), 'The average is not half of the largest height. Divide the volume by the area of the disk.'],
+        [(v, w) => w.slash(v.a, 2), 'Divide the volume under the hemisphere by the area of its circular base to get the average height.'],
         [v => v.a, 'That is the largest height, at the center. The average is smaller.']
       ]
     },
@@ -1545,7 +1545,7 @@
       work: v => ({ p: v.a * v.a, q: v.b * v.b, x: Math.hypot(v.a, v.b) }),
       explanation: S`$\sqrt{@p + @q} = @x$.`,
       slips: [
-        [v => v.a + v.b, 'Speed is the length of the velocity vector. The components do not simply add.'],
+        [v => v.a + v.b, 'Speed is the length of the velocity vector, found by taking the square root of the sum of the squared components.'],
         [v => v.p + v.q, 'That is the square of the speed. Take the square root.']
       ]
     },
@@ -1594,7 +1594,7 @@
       explanation: S`$\vec v = \langle @e, @f \rangle$, which is $\langle @i, @j \rangle$ at $t = @s$. The speed is $\sqrt{@k} \approx @x$.`,
       check: v => Math.abs(Math.hypot(2 * v.a * v.s, 3 * v.b * v.s * v.s) - v.x) < 0.0006,
       slips: [
-        [v => v.i + v.j, 'The speed is the length of the velocity, not the sum of its components.'],
+        [v => v.i + v.j, 'The speed is the length of the velocity vector: square each component, add, and take the square root.'],
         [(v, w) => w.round(Math.hypot(v.a * v.s ** 2, v.b * v.s ** 3), 3), 'That is the distance from the origin. Differentiate the position first.']
       ]
     },
@@ -1975,7 +1975,7 @@
       check: v => Math.abs(Math.hypot(v.k * v.q, v.k * v.p, 1) - v.x) < 1e-9,
       slips: [
         [v => v.s, 'That is the square of the length. Take the square root.'],
-        [v => Math.abs(v.m) + Math.abs(v.n) + 1, 'A length is not the sum of the sizes of the components.']
+        [v => Math.abs(v.m) + Math.abs(v.n) + 1, 'Find the length by squaring each component, adding the squares, and taking the square root.']
       ]
     },
     {
@@ -1986,7 +1986,7 @@
       explanation: S`The slope does not matter: the flux times the shadow area is $@c \cdot @s = @x$ W.`,
       slips: [
         [v => v.x / 2, 'A sloped roof catches as much of a vertical flux as the floor below it.'],
-        [v => 2 * v.x, 'The roof is larger than the floor, but it is tilted to the flux. Project it onto the floor.']
+        [v => 2 * v.x, 'Because the roof is tilted relative to the vertical flux, multiply the flux by its horizontal projection onto the floor.']
       ]
     }
   ];
@@ -1997,7 +1997,7 @@
       first: { k: 1, x: 7 },
       draw: r => ({ k: r.int(1, 5), x: r.int(2, 40) }),
       work: (v, w) => ({ c: w.lead(v.k), m: 2 * v.k * v.x, t: 2 * v.k }),
-      hint: S`<p>What does Green’s theorem say about this field?</p>`,
+      hint: S`<p>Apply Green’s theorem to convert the circulation to an area integral.</p>`,
       explanation: S`$Q_x-P_y=@t$, so the circulation is @t times the area. The area is $\frac{@m}{@t} = @x$.`,
       slips: [
         [v => v.m, 'The curl of this field is not 1. Divide the circulation by it.'],
@@ -2026,7 +2026,7 @@
       explanation: S`The integrand $Q_x - P_y$ is $@q - @p = @d$. So the value is $@e \cdot @s = @x$.`,
       slips: [
         [v => -v.x, 'You subtracted in the wrong order. Start with the derivative of the coefficient of dy in x.'],
-        [v => (v.p + v.q) * v.s, 'Green’s theorem subtracts the two derivatives. It does not add them.']
+        [v => (v.p + v.q) * v.s, 'Green’s theorem takes the difference of the two partial derivatives.']
       ]
     },
     {
@@ -2086,7 +2086,7 @@
       explanation: S`The shell has zero total outflow, so the outer flux equals the inner flux, which is @x.`,
       check: v => v.x === v.a,
       slips: [
-        [v => 0, 'The net flux out of the shell is zero. That makes the two sphere fluxes related, not zero.'],
+        [v => 0, 'The net flux out of the shell is zero, so the outward flux through the outer sphere equals the outward flux through the inner sphere.'],
         [v => -v.a, 'Both fluxes are measured outward from the center, so they have the same sign.']
       ]
     },

@@ -545,12 +545,14 @@ const GameState = (() => {
       state.modeStats.speedDrill.bestWpm = wpm;
     }
 
-    let xp = correct * XP_REWARDS.drillProblem;
+    // Per-question drill XP is already awarded in recordCorrectAnswer(..., 'drill').
+    // Award only round-completion bonuses here to avoid double counting.
+    let xp = 0;
     if (correct === total && total >= 5) xp += XP_REWARDS.drillPerfectRound;
     if (timeSeconds < 60 && correct >= 10) xp += XP_REWARDS.drillBonusSpeed;
     if (correct === total && total > 0) state.hadPerfectDrill = true;
     if (window.SFX) SFX.drillEnd();
-    addXP(xp, 'speedDrill');
+    if (xp > 0) addXP(xp, 'speedDrill');
     save();
     return { wpm, xp };
   }

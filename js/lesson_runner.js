@@ -6,8 +6,9 @@
   const doc = typeof document !== 'undefined' ? document : null;
   const STORAGE_KEY = 'math_projekt_lessons';
   const COMPLETION_XP = 30;
-  const WALK_AFTER = 1;            // misses before the explanation is offered
+  const WALK_AFTER = 0;            // misses before the explanation is offered
   const OPEN_AFTER = 3;            // misses before it opens by itself
+  const SAY_DELAY = 450;           // wait for the answer sound to finish before Listen reads the sheet
   const DONE = ['right', 'missed', 'guess', 'shown', 'seen'];
   const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
   const keyOf = (moduleId, topicId) => `${moduleId}::${topicId}`;
@@ -304,8 +305,8 @@
     const now = options.now || Date.now;
     const store = readStore();
     const id = keyOf(moduleId, topicId);
-    let record = store.lessons[id] || (store.lessons[id] = blankRecord());
-    let preview = false;
+    let preview = !!options.deferSave;
+    let record = preview ? JSON.parse(JSON.stringify(store.lessons[id] || blankRecord())) : (store.lessons[id] || (store.lessons[id] = blankRecord()));
     const cards = keyed(spec.cards);
     const attempts = [];
     const hints = [];
@@ -394,7 +395,7 @@
             if (bonus && bonus.xpBonus) paid += bonus.xpBonus;
           }
         }
-      } else if (!correct && isNew && game && !extra.asked) { call(game, 'recordWrongAnswer'); sounded = true; }
+      } else if (!correct && isNew && game && !extra.asked && card.answer.kind !== 'estimate') { call(game, 'recordWrongAnswer'); sounded = true; }
       if (isNew) record.first[key] = correct ? 1 : 0;
       record.xp += paid;
       earned += paid;
@@ -500,7 +501,22 @@
         return to;
       },
 
-      restart() { record.run = {}; visit = library().newVisit(); index = 0; attempts.length = 0; hints.length = 0; earned = 0; save(); listeners('card', info(0)); },
+      restart() {
+        if (preview) {
+          const live = readStore();
+          record = live.lessons[id] || (live.lessons[id] = blankRecord());
+          record.total = cards.length;
+          preview = false;
+        }
+        record.run = {};
+        visit = library().newVisit();
+        index = 0;
+        attempts.length = 0;
+        hints.length = 0;
+        earned = 0;
+        save();
+        listeners('card', info(0));
+      },
 
       summary() {
         const questions = cards.map((c, i) => ({ card: c.card, index: i, state: api.stateAt(i) })).filter(q => scored(q.card));
@@ -538,7 +554,7 @@
         return summary;
       }
     };
-    save();
+    if (!options.deferSave) save();
     return api;
   }
 
@@ -1509,7 +1525,12 @@
     const spoken = aid ? aid.parts : written;
     view.said = [{ html: title, el: view.sheet.querySelector('h3') }, ...written];
     if (tone !== 'right') { call(voice(), 'offerHelp', view.sheet.querySelector('.lr-say'), spoken, { lesson: `${view.session.moduleId}::${view.session.topicId}`, label: aid ? aid.label : label }); measure(); }
-    narrate(view.said);
+    clearTimeout(view.sayTimer);
+    if (voice() && call(voice(), 'isOn')) {
+      const owner = view;
+      const said = view.said;
+      view.sayTimer = setTimeout(() => { if (view === owner && !view.sheet.hidden && view.said === said) narrate(said); }, SAY_DELAY);
+    } else narrate(view.said);
   }
 
   /* The work of a number question up to its result. */
@@ -1538,6 +1559,7 @@
     return { label: 'Hear the first steps', parts: parts.concat({ html: aloud(way), show }) };
   }
   function closeSheet() {
+    if (view && view.sayTimer) { clearTimeout(view.sayTimer); view.sayTimer = 0; }
     if (view.sheet.hidden) return;
     call(voice(), 'endHelp');
     view.sheet.hidden = true;
@@ -1953,6 +1975,16 @@
     if (view.phase === 'answer' && view.control && view.control.key && /^[1-9a-h]$/i.test(key) && view.control.key(event)) event.preventDefault();
   }
 
+  /* Finds a deep-link target card by exact id first, then by first matching card type. */
+  function findCardIndex(spec, target) {
+    if (!spec || !Array.isArray(spec.cards) || typeof target !== 'string') return -1;
+    const wanted = target.trim();
+    if (!wanted) return -1;
+    const byId = spec.cards.findIndex(card => card && card.id === wanted);
+    if (byId >= 0) return byId;
+    return spec.cards.findIndex(card => card && card.type === wanted);
+  }
+
   /* ============================================================
      PART 2. Open and close
      ============================================================ */
@@ -1989,9 +2021,12 @@
     await Promise.race([library().load(moduleId), new Promise(resolve => setTimeout(resolve, 4000))]);
     if (mine !== ticket || !view || view.el !== el) return false;
     const spec = library().resolve(topic, mod, { widgets: root.MathWidgets });
-    view.session = createSession({ moduleId, topicId, spec, emit });
+    const target = findCardIndex(spec, options.card);
+    view.session = createSession({ moduleId, topicId, spec, emit, deferSave: target >= 0 });
+    if (target >= 0) view.session.jump(target);
     if (!dep.telemetry() || !call(dep.telemetry(), 'getSessionStats') || !dep.telemetry().getSessionStats().active) { call(dep.telemetry(), 'startSession', 'lesson'); view.timed = true; }
-    if (view.session.resumed) showNote(`Back at card ${view.session.index + 1}. <button type="button" class="link" data-act="restart">Start over</button>`);
+    if (target >= 0) showNote('Opened this card from a link. <button type="button" class="link" data-act="restart">Start from card 1</button>');
+    else if (target < 0 && view.session.resumed) showNote(`Back at card ${view.session.index + 1}. <button type="button" class="link" data-act="restart">Start over</button>`);
     const listen = el.querySelector('.lr-listen');
     if (listen) voice().attach({ lesson: keyOf(moduleId, topicId), button: listen, bar: el.querySelector('.lr-voice'), whole: wholeCard });
     showCard(1);
@@ -2002,10 +2037,11 @@
   function close(options = {}) {
     ticket++;
     if (!view) return;
+    if (view.sayTimer) { clearTimeout(view.sayTimer); view.sayTimer = 0; }
     call(voice(), 'detach');
     keepFigure();
     call(view.friend, 'destroy');
-    if (view.session && view.phase !== 'finished') writeStore();
+    if (view.session && !view.session.preview && view.phase !== 'finished') writeStore();
     if (view.timed) call(dep.telemetry(), 'endSession', view.phase === 'finished' ? 'completed' : 'left');
     doc.removeEventListener('keydown', onKey);
     root.removeEventListener('resize', resized);
@@ -2055,6 +2091,6 @@
     open, close, getContext, getStatus, on, exportData, importData, cardCount, goTo,
     isOpen: () => !!view,
     reload: () => { cache = null; },
-    core: { grade, diagnoseNumber, goalMet, goalState, cardKey, createSession, normalizeStore, fitsParam, answerText, tex, splitReveal, trayOrder, keyed, optionOrder }
+    core: { grade, diagnoseNumber, goalMet, goalState, cardKey, findCardIndex, createSession, normalizeStore, fitsParam, answerText, tex, splitReveal, trayOrder, keyed, optionOrder }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

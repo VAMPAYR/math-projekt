@@ -38,7 +38,7 @@ function loadEngine(overrides = {}) {
   // its public API unchanged while the tests exercise the actual handlers.
   const source = fs.readFileSync(path.join(__dirname, '../js/engine.js'), 'utf8').replace(
     /    init,\r?\n    navigateTo,/,
-    '    __test: { collectModules, renderSidebar, renderFoundationRefs, renderWelcome, buildProgressExport, applyProgressImport, loadProgress, adoptStorage, isTopicComplete, setCurrent(moduleId, topicId) { currentModule = moduleId; currentTopic = topicId; } },\n    init,\n    navigateTo,'
+    '    __test: { collectModules, renderSidebar, renderFoundationRefs, renderWelcome, buildProgressExport, applyProgressImport, loadProgress, adoptStorage, isTopicComplete, openRoute, renderExercises, settleCard, setCurrent(moduleId, topicId) { currentModule = moduleId; currentTopic = topicId; } },\n    init,\n    navigateTo,'
   );
   vm.runInContext(source, context);
   return { engine: vm.runInContext('MathEngine', context), element, figures, context, makeElement };
@@ -232,7 +232,10 @@ test('REGRESSION: daily multiple-choice scoring uses problem scope, permits a re
   engine.checkAnswer(makeElement(), 1, 1, problem.cardId);
   engine.checkAnswer(buttons[0], 0, 1, problem.cardId);
   assert.equal(calls.wrong, 1);
+  assert.equal(buttons[0].disabled, true, 'the missed option is disabled on retry');
   assert.equal(buttons[1].disabled, false);
+  engine.checkAnswer(buttons[0], 0, 1, problem.cardId);
+  assert.equal(calls.wrong, 1, 're-clicking the missed option does not score a second miss');
   engine.checkAnswer(buttons[1], 1, 1, problem.cardId);
   engine.checkAnswer(buttons[1], 1, 1, problem.cardId);
   assert.deepEqual(calls.correct, [['easy', 'mcq', 'same-topic', problem.moduleId]]);
@@ -624,4 +627,233 @@ test('level and achievement notices wait for the learner to leave the lesson, th
   engine.setChrome('full');
   settle();
   assert.equal(shown.length, 2, 'a notice shows once');
+});
+
+test('openRoute forwards optional 4th segment to LessonRunner.open card and scrolls reference sections', () => {
+  const opened = [];
+  const scrolled = [];
+  const timers = [];
+  const runner = { isOpen: () => false, open(opts) { opened.push(opts); return true; }, close() {}, getStatus: () => ({ started: false, completed: false, card: 0, total: 0, percent: 0 }) };
+  const modules = [{ id: 'm1', title: 'Course', order: 1, topics: [{ id: 't1', title: 'One', exercises: [] }] }];
+  const game = {
+    getTopicMastery: () => ({ score: 0 }),
+    getStreakDays: () => 0,
+    getXP: () => 0,
+    getLevel: () => 1,
+    getLevelTitle: () => 'Learner',
+    getXPForNextLevel: () => 100,
+    getXPProgress: () => 0,
+    getState: () => ({}),
+    isDailyChallengeComplete: () => false
+  };
+  const { engine, element, context } = loadEngine({
+    window: { MATH_MODULES: modules, LessonRunner: runner, location: { hash: '' }, history: { state: null, pushState() {}, replaceState() {} } },
+    LessonRunner: runner,
+    GameState: game,
+    setTimeout: fn => { timers.push(fn); }
+  });
+  element('lesson-method').scrollIntoView = () => scrolled.push('lesson-method');
+  context.window.scrollTo = () => {};
+  context.scrollTo = () => {};
+  engine.__test.collectModules();
+
+  engine.__test.openRoute('/learn/m1/t1/derive-step');
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].card, 'derive-step');
+
+  engine.__test.openRoute('/reference/m1/t1/lesson-method');
+  timers.splice(0).forEach(fn => fn());
+  assert.deepEqual(scrolled, ['lesson-method']);
+});
+
+test('settleCard appends ProblemHelp.lessonLinks only on a final miss', () => {
+  const linksHtml = '<p class="help-links"><a class="link help-link" href="#/learn/first/same-topic">Open the lesson</a></p>';
+  const { engine, element, context } = scoringEngine('mcq');
+  context.ProblemHelp = { lessonLinks: () => linksHtml, lessonHref: (m, t) => `#/learn/${m}/${t}` };
+  context.window.ProblemHelp = context.ProblemHelp;
+  const prob = { question: '1+2?', options: ['2', '3'], correctIndex: 1, explanation: 'Sum is 3.' };
+  element('sc-miss-options').querySelectorAll = () => [];
+  const missed = engine.__test.settleCard({ id: 'sc-miss', kind: 'mcq', prob, selected: 0, correct: false, moduleId: 'first', topicId: 'same-topic' });
+  assert.match(missed, /help-links/);
+  element('sc-hit-options').querySelectorAll = () => [];
+  const right = engine.__test.settleCard({ id: 'sc-hit', kind: 'mcq', prob, selected: 1, correct: true, moduleId: 'first', topicId: 'same-topic' });
+  assert.doesNotMatch(right, /help-links/);
+});
+
+test('renderExercises uses .pr-say inside worked solution so real explainAloud offers voice', () => {
+  const offered = [];
+  const { engine, element, context } = scoringEngine('mcq');
+  context.LessonNarration = { offerHelp(host, parts, opts) { offered.push({ host, parts, opts }); } };
+  context.window.LessonNarration = context.LessonNarration;
+  const html = engine.__test.renderExercises([{ question: 'Q', options: ['a', 'b'], correctIndex: 1, explanation: 'Because.' }], 'first', 'same-topic');
+  assert.match(html, /id="ex-same-topic-0-solution"><span class="hint-icon"[^>]*><svg[\s\S]*?<\/svg><\/span><div class="pr-say">/);
+  const say = { innerHTML: '<p>Because.</p>', querySelector: () => null };
+  const sol = element('ex-same-topic-0-solution');
+  sol.classList.toggle = () => true;
+  sol.querySelector = sel => (sel === 'div' || sel === '.pr-say' ? say : null);
+  const card = element('ex-same-topic-0');
+  card.dataset.moduleId = 'first';
+  card.dataset.topicId = 'same-topic';
+  card.dataset.index = '0';
+  element('ex-same-topic-0-options').querySelectorAll = () => [];
+  engine.showSolution('ex-same-topic-0');
+  assert.equal(offered.length, 1);
+  assert.equal(offered[0].opts.lesson, 'first::same-topic');
+});
+
+test('showSolution offers explainAloud and inserts ProblemHelp.lessonLinks once', () => {
+  const aloudCalls = [];
+  const linksHtml = '<p class="help-links"><a class="link help-link" href="#/learn/first/same-topic">Open the lesson</a></p>';
+  const body = { innerHTML: '<p>Steps</p>', querySelector: () => null, insertAdjacentHTML(_pos, html) { this.innerHTML += html; } };
+  const { engine, element, context } = scoringEngine('mcq');
+  context.ProblemHelp = { lessonLinks: () => linksHtml, lessonHref: (m, t) => `#/learn/${m}/${t}` };
+  context.window.ProblemHelp = context.ProblemHelp;
+  const pe = vm.runInContext('ProblemEngine', context);
+  const origExplain = pe.ui.explainAloud;
+  pe.ui.explainAloud = (_el, html) => { aloudCalls.push(html); };
+  engine.__test.setCurrent('first', 'same-topic');
+  const exId = 'ex-same-topic-0';
+  const card = element(exId);
+  card.dataset.moduleId = 'first';
+  card.dataset.topicId = 'same-topic';
+  card.dataset.index = '0';
+  const sol = element(`${exId}-solution`);
+  sol.classList.toggle = () => true;
+  sol.querySelector = sel => (sel === 'div' ? body : null);
+  element(`${exId}-options`).querySelectorAll = () => [];
+  engine.showSolution(exId);
+  assert.equal(aloudCalls.length, 1);
+  assert.match(body.innerHTML, /help-links/);
+  pe.ui.explainAloud = origExplain;
+});
+
+test('answerSeasonalItem records hintUsed honestly when the hint was opened', () => {
+  const telemetry = [];
+  const bonusCalls = [];
+  const modules = [{ id: 'm1', title: 'M1', order: 1, topics: [{ id: 't1', title: 'T1', exercises: [{ question: 'Q', options: ['a', 'b'], correctIndex: 1, difficulty: 'hard', hint: 'Try b.' }] }] }];
+  const engagement = {
+    getCurrentSeason: () => ({ id: 'S1', theme: 'Foundations', endsAt: Date.now() + 10000 }),
+    buildSeasonalChallenge: () => [{ itemId: 'm1::t1::exercises::0', moduleId: 'm1', topicId: 't1', topicTitle: 'T1', field: 'exercises', index: 0, kind: 'mcq', problem: modules[0].topics[0].exercises[0] }],
+    getSeasonProgress: () => ({ solvedIds: [], solvedCount: 0, target: 6, completed: false }),
+    recordSeasonItem: () => ({ solvedIds: ['m1::t1::exercises::0'], solvedCount: 1, target: 6, completed: false }),
+    evaluateBonus: p => { bonusCalls.push(p); return { bonus: false, xpBonus: 0, message: null }; }
+  };
+  const game = {
+    recordCorrectAnswer: () => ({ xpGained: 25 }),
+    recordWrongAnswer() {},
+    showXPGain() {}, showGameToast() {},
+    getTopicMastery: () => ({ score: 0 }),
+    isDailyChallengeComplete: () => false
+  };
+  const { engine, element, context } = loadEngine({
+    window: { MATH_MODULES: modules, EngagementEngine: engagement, TelemetryAdaptive: { recordAttempt: p => telemetry.push(p) } },
+    EngagementEngine: engagement,
+    TelemetryAdaptive: { recordAttempt: p => telemetry.push(p) },
+    GameState: game
+  });
+  context.document.querySelectorAll = () => [];
+  engine.__test.collectModules();
+  engine.showSeasonalChallenge();
+  element('sc-0-hint').classList.toggle = () => true;
+  engine.showHint('sc-0');
+  engine.answerSeasonalItem(0, 1);
+  assert.equal(telemetry.length, 1);
+  assert.equal(telemetry[0].hintUsed, true);
+  assert.equal(bonusCalls.length, 1);
+  assert.equal(bonusCalls[0].hintUsed, true);
+});
+
+test('window resize debounces Viz.redrawAll()', () => {
+  let resizeHandler = null;
+  const timers = [];
+  const game = {
+    init() {}, load() {}, onLevelUp() {}, onAchievement() {}, recordStreak() {}, updateStreak() {},
+    getState: () => ({}), getTopicMastery: () => ({ score: 0 }),
+    getStreakDays: () => 0, getXP: () => 0, getLevel: () => 1,
+    getLevelTitle: () => 'Learner', getXPForNextLevel: () => 100,
+    getXPProgress: () => 0, getAccuracy: () => 0, getAchievements: () => ({}),
+    isDailyChallengeComplete: () => false
+  };
+  const { engine, figures, context } = loadEngine({
+    localStorage: { getItem: () => null, setItem() {} },
+    window: {
+      innerWidth: 1280,
+      location: { hash: '' },
+      history: { state: null, pushState() {}, replaceState() {} },
+      addEventListener(type, fn) { if (type === 'resize') resizeHandler = fn; }
+    },
+    GameState: game,
+    setTimeout: fn => { timers.push(fn); return timers.length; },
+    clearTimeout() {}
+  });
+  engine.init();
+  assert.equal(typeof resizeHandler, 'function');
+  resizeHandler();
+  assert.equal(figures.redraws, 0, 'redraw is debounced');
+  timers.pop()();
+  assert.equal(figures.redraws, 1, 'redraw runs after debounce');
+});
+
+test('REGRESSION: Daily varied freeResponse First steps uses the drawn problem numbers', () => {
+  const original = {
+    question: 'Solve x + 4 = 10.',
+    accept: [6],
+    solution: 'x = 10 - 4 = 6',
+    difficulty: 'easy'
+  };
+  const rule = {
+    question: 'Solve x + @a = @s.',
+    solution: 'x = @s - @a = @x',
+    first: { a: 4, x: 6, s: 10 },
+    draw: () => ({ a: 7, x: 8 }),
+    work: v => ({ s: v.a + v.x })
+  };
+  const modules = [{ id: 'm1', title: 'M1', order: 1, topics: [{ id: 't1', title: 'T1', freeResponse: [original] }] }];
+  const telemetry = [];
+  const game = {
+    isDailyChallengeComplete: () => false,
+    recordCorrectAnswer: () => ({ xpGained: 20 }),
+    recordWrongAnswer() {},
+    recordDailyChallenge: () => ({ completed: false, xpGained: 0 }),
+    showXPGain() {}, showGameToast() {},
+    getTopicMastery: () => ({ score: 0 })
+  };
+  const library = {
+    random: () => () => 0.5,
+    newVisit: () => 'v1',
+    displayOrder: n => [...Array(n).keys()]
+  };
+  const help = {
+    wayIn: prob => prob.solution,
+    lessonHref: (m, t) => `#/learn/${m}/${t}`,
+    lessonLinks: () => ''
+  };
+  const { engine, element, context } = loadEngine({
+    window: {
+      MATH_MODULES: modules,
+      MathNumbers: { 'm1::t1': [rule] },
+      LessonLibrary: library,
+      ProblemHelp: help,
+      TelemetryAdaptive: { recordAttempt: p => telemetry.push(p) }
+    },
+    MathNumbers: { 'm1::t1': [rule] },
+    LessonLibrary: library,
+    ProblemHelp: help,
+    TelemetryAdaptive: { recordAttempt: p => telemetry.push(p) },
+    GameState: game
+  });
+  engine.__test.collectModules();
+  engine.showDailyChallenge();
+  const prob = context.window._dailyProblems[0];
+  assert.equal(prob.question, 'Solve x + 7 = 15.');
+  assert.equal(original.question, 'Solve x + 4 = 10.', 'source problem stays untouched');
+  const html = element('content-inner').innerHTML;
+  assert.match(html, new RegExp(`MathEngine\\.showStudyWay\\('${prob.cardId}'\\)`));
+  assert.doesNotMatch(html, /ProblemEngine\.ui\.showWay\(/);
+  assert.equal(engine.showStudyWay(prob.cardId), true);
+  assert.match(element(`${prob.cardId}-way-text`).innerHTML, /x = 15 - 7 = 8/);
+  assert.doesNotMatch(element(`${prob.cardId}-way-text`).innerHTML, /10 - 4/);
+  engine.solveDaily(prob.cardId, 0);
+  assert.equal(telemetry.length, 1);
+  assert.equal(telemetry[0].hintUsed, true);
 });

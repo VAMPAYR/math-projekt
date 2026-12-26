@@ -7,9 +7,10 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-const BANNED = /\b(delve|tapestry|paradigm|symphony|testament|furthermore|moreover|consequently|subsequently|nevertheless|nonetheless|thereby|whereby|wherein|underpin\w*|underscor\w*|bolster\w*|cornerstone|bedrock|holistic|synergy|multifaceted|intricate|meticulous|groundbreaking|innovative|transformative|cutting-edge|unprecedented|profound|compelling|captivating|undeniably|fundamentally|essentially|ultimately|arguably|potentially|utiliz\w*|leverag(?:es|ing)|foster\w*|facilitat\w*|streamlin\w*)\b|\u2014|it is important to note|it is worth noting/i;
+const EM_DASH = /\u2014|\\u2014|&mdash;|&#8212;|&#x2014;/i;
+const BANNED = /\b(delv(?:e|es|ed|ing)|tapestr(?:y|ies)|paradigms?|symphon(?:y|ies)|testaments?|nuanc(?:e|es|ed)|facets?|journeys?|furthermore|moreover|consequently|subsequently|nevertheless|nonetheless|thereby|whereby|wherein|underpin\w*|underscor\w*|bolster\w*|cornerstone|bedrock|holistic|synergy|multifaceted|intricate|meticulous|groundbreaking|innovative|transformative|cutting-edge|unprecedented|profound|compelling|captivating|undeniably|fundamentally|essentially|ultimately|interestingly|crucial(?:ly)?|effortless(?:ly)?|seamless(?:ly)?|empower\w*|pivotal|arguably|potentially|utiliz\w*|leverag(?:es|ing)|foster\w*|facilitat\w*|streamlin(?:ed|ing)|deep\s+dive|dive\s+in(?:to)?|master(?:ing)?\s+the\s+art\s+of|game.changer|let(?:'s| us)\s+(?:dive|explore|unpack)|not\s+merely|not\s+only\b[^.!?\n]{0,160}\bbut(?:\s+also)?)\b|(?<!\bloss[\s-]+)\blandscapes?\b|\u2014|\\u2014|&mdash;|&#8212;|&#x2014;|it(?:'s| is) important to note|it(?:'s| is) worth noting|(?:it\s+)?serves?\s+to\s+highlight/i;
 /* Worn-out phrases of machine-made prose. Say the plain thing instead: so, gives, means that, use. */
-const CLICHE = /\b(thus|hence|crucial(?:ly)?|pivotal|seamless(?:ly)?|effortless(?:ly)?|empower\w*|ensur(?:e|es|ing)|unlock(?:s|ing)|toolkit|deep dive|game.changer|cleanly|silently|genuinely|let(?:'s| us) (?:dive|explore|unpack)|dive in|buckle up|picture this|here(?:'s| is) the (?:thing|kicker|catch|twist)|at its core|in a nutshell|in today's|(?:key|main) takeaway|the bottom line is|let that sink in|it turns out|simply put|look no further|a (?:world|wealth|plethora|myriad) of|(?:is|are) not just \w[^.]{0,60}\. (?:It|They) (?:is|are))\b/i;
+const CLICHE = /\b(thus|hence|ensur(?:e|es|ing)|unlock(?:s|ing)?|toolkit|cleanly|silently|genuinely|buckle up|picture this|here(?:'s| is) the (?:thing|kicker|catch|twist)|at its core|in a nutshell|in today's|(?:key|main) takeaway|the bottom line is|let that sink in|it turns out|simply put|look no further|a (?:world|wealth|plethora|myriad) of|embark(?:s|ed|ing)?\s+on|ever-evolving|beacon\s+of|realm\s+of|pav(?:e|es|ed|ing)\s+the\s+way|bridg(?:e|es|ed|ing)\s+the\s+gap|unleash\w*|needless\s+to\s+say|at\s+the\s+end\s+of\s+the\s+day|not\s+just\b[^.!?\n]{0,120}\bbut\s+also|not\s+simply\b[^.!?\n]{0,120}\bbut|(?:is|are) not just \w[^.]{0,60}\. (?:It|They) (?:is|are))\b/i;
 const LOST_ESCAPE = /[\x00-\x08\x0b\x0c\x0e-\x1f]|(?<![\\a-zA-Z])(?:rac\{|imes\b|heta\b|ext\{|abla\b|artial\b)/;
 
 /* wanted can leave files out, so that a tool for one course does not depend on a file that someone else is writing. */
@@ -18,7 +19,7 @@ function loadCurriculum(wanted = () => true) {
   context.window = context;
   context.document = { addEventListener() {}, querySelectorAll: () => [], getElementById: () => null };
   vm.createContext(context);
-  const scripts = [...read('index.html').matchAll(/src="(js\/modules\/[^?"]+)/g)].map(match => match[1]).filter(wanted);
+  const scripts = [...read('index.html').matchAll(/src="((?:js\/modules\/[^?"]+|js\/self_study_guides\.js|js\/university_walkthroughs\.js))/g)].map(match => match[1]).filter(wanted);
   for (const script of scripts) vm.runInContext(read(script), context, { filename: script });
   const load = file => { try { vm.runInContext(read(file), context, { filename: file }); } catch (error) { /* needs a browser */ } };
   ['js/learning_paths.js', 'js/expression_check.js', 'js/lesson_library.js', 'js/problem_help.js', 'js/problem_engine.js'].forEach(load);
@@ -69,12 +70,23 @@ function checkNotation(text, where, errors) {
 
 const normalizeTex = tex => tex.replace(/&lt;/g, '\\lt ').replace(/&gt;/g, '\\gt ').replace(/&amp;/g, '&').trim();
 
+const stripProse = text => text.replace(/<svg[\s\S]*?<\/svg>|<code\b[^>]*>[\s\S]*?<\/code>|\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$|<[^>]+>/g, ' ');
+
+function checkHygiene(text, where, errors) {
+  if (typeof text !== 'string') return;
+  if (LOST_ESCAPE.test(text)) errors.push(`${where}: a TeX command lost its backslash; use String.raw`);
+  const dash = text.match(EM_DASH);
+  if (dash) errors.push(`${where}: em dash "${dash[0]}" is not allowed; use a colon, semicolon, or separate sentence`);
+  const banned = stripProse(text).replace(new RegExp(EM_DASH.source, 'gi'), ' ').match(BANNED);
+  if (banned) errors.push(`${where}: wording "${banned[0]}" is on the avoid list`);
+}
+
 function checkText(text, where, katex, errors) {
   if (typeof text !== 'string') { errors.push(`${where}: expected text`); return; }
-  if (LOST_ESCAPE.test(text)) errors.push(`${where}: a TeX command lost its backslash; use String.raw`);
+  checkHygiene(text, where, errors);
   const prose = text.replace(/\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$/g, ' ');
-  const banned = prose.match(BANNED) || prose.match(CLICHE);
-  if (banned) errors.push(`${where}: wording "${banned[0]}" is on the avoid list`);
+  const cliche = stripProse(text).match(CLICHE);
+  if (cliche) errors.push(`${where}: wording "${cliche[0]}" is on the avoid list`);
   if (prose.replace(/\\\$/g, '').includes('$')) errors.push(`${where}: unbalanced $ delimiter`);
   if (/\\(?:frac|sqrt|int|sum|vec|mathbf|mathrm|omega|theta|pi|partial|nabla|text)\b/.test(prose)) errors.push(`${where}: TeX outside $...$`);
   for (const match of text.matchAll(/\$\$([\s\S]*?)\$\$|\$((?:\\\$|[^$])+?)\$/g)) {
@@ -95,6 +107,23 @@ function walkText(value, where, katex, errors) {
     for (const key of Object.keys(value)) {
       if (['accept', 'difficulty', 'type', 'placeholder', 'symbol', 'targetModuleId', 'targetTopicId'].includes(key)) continue;
       walkText(value[key], `${where}.${key}`, katex, errors);
+    }
+  }
+}
+
+const HYGIENE_SKIP = new Set([
+  'accept', 'difficulty', 'type', 'placeholder', 'symbol', 'targetModuleId', 'targetTopicId',
+  'id', 'moduleId', 'topicId', 'graphExplorer', 'starter', 'tests', 'code', 'expectedOutput',
+  'verify', 'intuitionLab', 'widget', 'film'
+]);
+function walkHygiene(value, where, errors, skipKeys = HYGIENE_SKIP) {
+  if (typeof value === 'string') checkHygiene(value, where, errors);
+  else if (Array.isArray(value)) value.forEach((item, i) => walkHygiene(item, `${where}[${i}]`, errors, skipKeys));
+  else if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) {
+      if (skipKeys.has(key)) continue;
+      if (key === 'solution' && where.includes('.codeTasks')) continue;
+      walkHygiene(value[key], `${where}.${key}`, errors, skipKeys);
     }
   }
 }
@@ -136,14 +165,21 @@ function checkChoice(item, where, errors) {
   });
 }
 
-/* Items added by deepen_*.js are held to the full standard; earlier items get the text checks. */
+const PRACTICE_FIELDS = ['exercises', 'freeResponse', 'multiPart', 'strategySelect', 'fadedExamples', 'multiSelect', 'quantComparison', 'flashCards', 'verificationHabits', 'counterexamples'];
+const PRACTICE_SET = new Set(PRACTICE_FIELDS);
+
+/* Items added by deepen_*.js are held to the full standard; all modules and topics get universal hygiene checks. */
 function checkModule(context, moduleId, katex) {
   const errors = [];
   const engine = context.ProblemEngine;
   const mod = context.MATH_MODULES.find(m => m.id === moduleId);
   if (!mod) return { errors: [`Unknown module ${moduleId}`], counts: {} };
+  if (typeof mod.title === 'string') checkHygiene(mod.title, `${moduleId}.title`, errors);
+  if (typeof mod.description === 'string') checkHygiene(mod.description, `${moduleId}.description`, errors);
   const deepened = new Set((context.DeepenContent ? context.DeepenContent.applied() : []).filter(key => key.startsWith(`${moduleId}::`)));
   const taught = new Set(context.DeepenContent && context.DeepenContent.taught ? context.DeepenContent.taught() : []);
+  const extGuides = context.MATH_SELF_STUDY_GUIDES || {};
+  const extWalks = context.MATH_UNIVERSITY_WALKTHROUGHS || {};
   const counts = {};
   for (const topic of mod.topics) {
     const base = `${moduleId}::${topic.id}`;
@@ -160,12 +196,26 @@ function checkModule(context, moduleId, katex) {
     }
     const concept = topic.concept && typeof topic.concept === 'object' ? topic.concept.html : topic.concept;
     walkNotation(topic, base, errors);
+    for (const key of Object.keys(topic)) {
+      if (HYGIENE_SKIP.has(key)) continue;
+      if (key === 'concept' && taught.has(base)) continue;
+      if (strict && PRACTICE_SET.has(key)) continue;
+      walkHygiene(topic[key], `${base}.${key}`, errors);
+    }
+    if (!topic.selfStudyGuide) {
+      const guide = extGuides[`${moduleId}:${topic.id}`] || extGuides[topic.id];
+      if (guide) walkHygiene(guide, `${base}.selfStudyGuide`, errors);
+    }
+    if (!topic.universityWalkthrough) {
+      const walkthrough = extWalks[`${moduleId}:${topic.id}`] || extWalks[topic.id];
+      if (walkthrough) walkHygiene(walkthrough, `${base}.universityWalkthrough`, errors);
+    }
     if (taught.has(base)) {
       checkText(concept, `${base} concept`, katex, errors);
       const words = concept.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
       if (words < 330) errors.push(`${base}: concept has ${words} words, needs 330`);
     }
-    for (const field of ['exercises', 'freeResponse', 'multiPart', 'strategySelect', 'fadedExamples', 'multiSelect', 'quantComparison', 'flashCards', 'verificationHabits', 'counterexamples']) {
+    for (const field of PRACTICE_FIELDS) {
       (topic[field] || []).forEach((item, i) => {
         const where = `${base} ${field}[${i}]`;
         if (strict) walkText(item, where, katex, errors);
@@ -183,7 +233,7 @@ function checkModule(context, moduleId, katex) {
   return { errors, counts };
 }
 
-module.exports = { loadCurriculum, katexRenderer, checkModule, checkText, walkText, checkNotation, walkNotation, mathTex, BANNED, CLICHE, showsAnswer };
+module.exports = { loadCurriculum, katexRenderer, checkModule, checkText, walkText, checkHygiene, walkHygiene, checkNotation, walkNotation, mathTex, BANNED, CLICHE, EM_DASH, LOST_ESCAPE, showsAnswer };
 
 if (require.main === module) {
   const context = loadCurriculum();

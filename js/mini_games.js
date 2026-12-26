@@ -4,21 +4,49 @@
    Patterns: find the rule behind a growing figure.
    Words to symbols: write a phrase as an expression.
    One game shows at a time. Nothing is timed.
+   Every game offers Strategy -> Hint -> First steps -> Solution,
+   Skip without repeating the same problem, and links to its lesson.
    ============================================================ */
 const MiniGames = (() => {
   'use strict';
   const ui = () => ProblemEngine.ui;
   const byId = id => document.getElementById(id);
-  const pickFrom = list => list[Math.floor(Math.random() * list.length)];
   const esc = text => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   let serial = 0;
   const newId = prefix => `${prefix}-${Date.now()}-${serial++}`;
+  const lastIndex = { balance: -1, pattern: -1, expression: -1 };
+
+  function pickIndex(list, key) {
+    if (list.length <= 1) return 0;
+    const prev = lastIndex[key];
+    let idx = Math.floor(Math.random() * list.length);
+    if (idx === prev) idx = (idx + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+    lastIndex[key] = idx;
+    return idx;
+  }
+
+  function helpLinks(moduleId, topicId, card) {
+    const helper = typeof window !== 'undefined' && window.ProblemHelp;
+    if (!helper || typeof helper.lessonLinks !== 'function' || !moduleId || !topicId) return '';
+    return helper.lessonLinks(moduleId, topicId, card ? { card, section: 'lesson-method' } : { section: 'lesson-method' });
+  }
+
+  function parseNumeric(raw) {
+    const cleaned = String(raw == null ? '' : raw).trim().replace(/\u2212/g, '-').replace(/\s+/g, '');
+    if (!cleaned) return NaN;
+    if (/^[+-]?\d+(?:\.\d+)?\/[+-]?\d+(?:\.\d+)?$/.test(cleaned)) {
+      const [num, den] = cleaned.split('/').map(Number);
+      return den !== 0 && Number.isFinite(num) && Number.isFinite(den) ? num / den : NaN;
+    }
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : NaN;
+  }
 
   /* ---------- Shared grading ---------- */
   function finishCard(card, input) {
     card.dataset.solved = 'true';
-    input.disabled = true;
-    card.querySelectorAll('.game-submit').forEach(button => { button.disabled = true; });
+    if (input) input.disabled = true;
+    card.querySelectorAll('.game-submit, .gm-help-btn, .gm-solve-btn, .gm-key').forEach(button => { button.disabled = true; });
   }
 
   function numericAttempt(card, input, answer) {
@@ -37,22 +65,94 @@ const MiniGames = (() => {
     if (result && typeof GameState.showXPGain === 'function') GameState.showXPGain(result.xpGained);
   }
 
-  /* One message box per game: an icon, a word, and the reason. */
-  function tell(gameId, correct, html) {
+  function announce(text) {
+    if (typeof window !== 'undefined' && window.PracticeStage && typeof window.PracticeStage.announce === 'function') {
+      window.PracticeStage.announce(ui().speech(text));
+    }
+  }
+
+  /* One message box per game: an icon, a heading, the reason, and lesson links. */
+  function tell(gameId, state, html, links = '') {
     const feedback = byId(`${gameId}-feedback`);
-    feedback.className = `gm-feedback ${correct ? 'is-right' : 'is-retry'}`;
-    ui().fill(feedback, `<span class="pr-mark" aria-hidden="true">${correct ? ui().ICONS.check : ui().ICONS.retry}</span><div class="pr-say"><strong>${correct ? 'Correct' : 'Not yet'}</strong><p>${html}</p></div>`);
+    if (!feedback) return;
+    const tone = state === true ? 'is-right' : state === 'asked' ? 'is-asked' : 'is-retry';
+    const heading = state === true ? 'Correct' : state === 'asked' ? 'The answer' : 'Not yet';
+    const mark = state === true ? ui().ICONS.check : state === 'asked' ? ui().ICONS.book : ui().ICONS.retry;
+    feedback.className = `gm-feedback ${tone}`;
+    ui().fill(feedback, `<span class="pr-mark" aria-hidden="true">${mark}</span><div class="pr-say"><strong>${heading}</strong><p>${html}</p>${links}</div>`);
     const input = byId(`${gameId}-input`);
-    if (input.classList) { input.classList.toggle('correct', correct); input.classList.toggle('incorrect', !correct); }
-    ui().report(gameId, { correct, target: input, say: html });
-    if (!correct) return;
+    if (input && input.classList) {
+      input.classList.toggle('correct', state === true);
+      input.classList.toggle('incorrect', state === false);
+      input.classList.toggle('given', state === 'asked');
+    }
+    if (state !== 'asked') ui().report(gameId, { correct: state === true, target: input, say: html });
+    else announce(`${heading}. ${html}`);
+    if (state !== true && state !== 'asked') return;
     const next = byId(`${gameId}-next`);
     if (next) { next.hidden = false; next.focus({ preventScroll: true }); }
   }
 
-  function shell({ gameId, name, ask, data = '', figure, label, prefix = '', inputMode, onCheck, extra = '', after = '', hint = '' }) {
+  const HELP_STAGES = [
+    ['strategy', 'Strategy'],
+    ['hint', 'Hint'],
+    ['firstSteps', 'First steps'],
+    ['solution', 'Show the solution']
+  ];
+
+  function helpPanels(gameId, { strategy = '', hintBody = '', firstSteps = '', links = '' }) {
     return `
-      <div class="gm-card" id="${gameId}" data-game="${name}"${data}>
+        <div class="gm-help-panel gm-strategy" id="${gameId}-strategy" style="display:none"><p><strong>Strategy:</strong> ${strategy}</p>${links}</div>
+        <div class="gm-hint" id="${gameId}-picture" style="display:none">${hintBody}</div>
+        <div class="gm-help-panel gm-first-steps" id="${gameId}-first-steps" style="display:none"><p><strong>First steps:</strong> ${firstSteps}</p></div>`;
+  }
+
+  function advanceHelp(gameId) {
+    const card = byId(gameId);
+    if (!card || card.dataset.solved === 'true') return;
+    const stage = Number(card.dataset.helpStage || '0');
+    const name = card.dataset.game;
+    const panels = [`${gameId}-strategy`, `${gameId}-picture`, `${gameId}-first-steps`];
+    if (stage < panels.length) {
+      const panel = byId(panels[stage]);
+      if (panel) panel.style.display = 'block';
+      const nextStage = stage + 1;
+      card.dataset.helpStage = String(nextStage);
+      const btn = byId(`${gameId}-help-btn`);
+      if (btn) {
+        if (nextStage >= panels.length) {
+          const solveBtn = card.querySelector ? card.querySelector('.gm-solve-btn') : null;
+          if (solveBtn && typeof solveBtn.focus === 'function') solveBtn.focus({ preventScroll: true });
+          btn.hidden = true;
+          if (btn.style) btn.style.display = 'none';
+        } else {
+          const label = HELP_STAGES[nextStage] ? HELP_STAGES[nextStage][1] : 'Show the solution';
+          const span = btn.querySelector ? btn.querySelector('span') : null;
+          if (span) span.textContent = label;
+        }
+        btn.setAttribute && btn.setAttribute('aria-expanded', 'true');
+      }
+      if (typeof MathEngine !== 'undefined' && typeof MathEngine.renderAllMath === 'function') MathEngine.renderAllMath();
+      ui().tidy(card);
+      if (panel && panel.textContent) announce(panel.textContent);
+      return;
+    }
+    revealSolution(name, gameId);
+  }
+
+  function revealSolution(name, gameId) {
+    if (name === 'balance') revealBalance(gameId);
+    else if (name === 'pattern') revealPattern(gameId);
+    else if (name === 'expression') revealExpression(gameId);
+  }
+
+  function shell({ gameId, name, ask, data = '', figure, label, prefix = '', inputMode, onCheck, extra = '', after = '', hint = '', help = null }) {
+    const helpControls = help
+      ? `<button type="button" class="btn btn-ghost gm-help-btn" id="${gameId}-help-btn" aria-expanded="false" aria-controls="${gameId}-strategy ${gameId}-picture ${gameId}-first-steps" onclick="MiniGames.advanceHelp('${gameId}')">${ui().ICONS.hint}<span>Strategy</span></button>
+         <button type="button" class="btn btn-ghost gm-solve-btn" onclick="MiniGames.revealSolution('${name}','${gameId}')">${ui().ICONS.book}<span>Show the solution</span></button>`
+      : '';
+    return `
+      <div class="gm-card" id="${gameId}" data-game="${name}" data-help-stage="0"${data}>
         <h3 class="gm-ask">${ask}</h3>
         ${figure}
         ${extra}
@@ -65,8 +165,9 @@ const MiniGames = (() => {
           </div>
         </div>
         <div class="gm-feedback" id="${gameId}-feedback"></div>
+        ${help ? helpPanels(gameId, help) : ''}
         ${after}
-        <div class="gm-foot">${hint}<button type="button" class="btn btn-ghost gm-swap" onclick="MiniGames.open('${name}')">New problem</button></div>
+        <div class="gm-foot">${helpControls}${hint}<button type="button" class="btn btn-ghost gm-swap" onclick="MiniGames.open('${name}')">Skip</button></div>
       </div>`;
   }
 
@@ -75,14 +176,38 @@ const MiniGames = (() => {
      Each equation is ax + b = c. Long tiles are x, small tiles are 1,
      and an outlined tile is a missing 1 (that is, -1).
      ============================================================ */
+  const BALANCE_TOPIC = { moduleId: 'beginning-algebra', topicId: 'linear-equations-one-var', card: 'same-both' };
+  const BALANCE_STRATEGY = 'Apply the same operation to both sides to keep the equation true. Undo addition or subtraction before undoing multiplication or division, then substitute your answer back into the original equation.';
   const EQUATIONS = [[3, 2, 14], [2, -5, 9], [4, -3, 13], [7, 1, 22], [6, -8, 10], [5, 4, 19], [2, 7, 17], [3, -6, 12]];
 
   const sideText = (a, b) => `${a === 1 ? '' : a}x${b ? ` ${b < 0 ? '-' : '+'} ${Math.abs(b)}` : ''}`;
   const equationText = ({ a, b, c }) => `${sideText(a, b)} = ${c}`;
 
   function balanceSteps(a, b, c) {
-    const move = b > 0 ? `Subtract ${b} from both sides` : `Add ${-b} to both sides`;
-    return [`${move}: $${a}x = ${c - b}$`, `Divide both sides by ${a}: $x = ${(c - b) / a}$`];
+    const steps = [];
+    if (b !== 0) {
+      const move = b > 0 ? `Subtract ${b} from both sides` : `Add ${-b} to both sides`;
+      steps.push(`${move}: $${a === 1 ? '' : a}x = ${c - b}$`);
+    }
+    if (a !== 1) steps.push(`Divide both sides by ${a}: $x = ${(c - b) / a}$`);
+    return steps.length ? steps : [`$x = ${c}$`];
+  }
+
+  function balanceHintText(a, b) {
+    if (b > 0) return `The left side adds ${b} to $${a === 1 ? '' : a}x$. Remove ${b} unit ${b === 1 ? 'tile' : 'tiles'} from both sides first.`;
+    if (b < 0) return `The left side is missing ${-b} unit ${-b === 1 ? 'tile' : 'tiles'}. Add ${-b} to both sides first.`;
+    if (a > 1) return `Only ${a} equal $x$ tiles remain on the left. Divide both sides by ${a}.`;
+    return 'The single $x$ tile is already isolated on the left.';
+  }
+
+  function balanceFirstStep(a, b, c) {
+    if (b !== 0) {
+      const move = b > 0 ? `Subtract ${b} from both sides` : `Add ${-b} to both sides`;
+      if (a === 1) return `${move} to leave $x$ alone on the left.`;
+      return `${move}: $${a}x = ${c - b}$. Now isolate $x$.`;
+    }
+    if (a > 1) return `Divide both sides by ${a}: $x = \\frac{${c}}{${a}}$. Simplify the fraction.`;
+    return 'Read the value directly from the right pan.';
   }
 
   function balanceFigure({ a, b, c, tilt = 0, value = null }) {
@@ -106,11 +231,14 @@ const MiniGames = (() => {
   }
 
   function equationBalance() {
-    const [a, b, c] = pickFrom(EQUATIONS);
+    const idx = pickIndex(EQUATIONS, 'balance');
+    const [a, b, c] = EQUATIONS[idx];
     const gameId = newId('eqbal');
     const answer = (c - b) / a;
+    const links = helpLinks(BALANCE_TOPIC.moduleId, BALANCE_TOPIC.topicId, BALANCE_TOPIC.card);
     return shell({
-      gameId, name: 'balance', data: ` data-a="${a}" data-b="${b}" data-c="${c}"`,
+      gameId, name: 'balance',
+      data: ` data-a="${a}" data-b="${b}" data-c="${c}" data-answer="${answer}" data-module="${BALANCE_TOPIC.moduleId}" data-topic="${BALANCE_TOPIC.topicId}"`,
       ask: 'What is one <i>x</i> worth?',
       figure: `<div class="gm-figure" id="${gameId}-figure">${balanceFigure({ a, b, c })}</div>
         <p class="gm-equation" id="${gameId}-equation">$${equationText({ a, b, c })}$</p>`,
@@ -121,12 +249,19 @@ const MiniGames = (() => {
         </div>`,
       label: 'Value of x', prefix: '<i>x</i> =', inputMode: 'text',
       onCheck: `MiniGames.checkBalance('${gameId}',${answer})`,
-      after: `<div class="gm-steps" id="${gameId}-steps" style="display:none"><p>One way to get there:</p><ol>${balanceSteps(a, b, c).map(step => `<li>${step}</li>`).join('')}</ol></div>`
+      help: {
+        strategy: BALANCE_STRATEGY,
+        hintBody: `<p id="${gameId}-hint-text">${balanceHintText(a, b)}</p>`,
+        firstSteps: `<span id="${gameId}-first-steps-text">${balanceFirstStep(a, b, c)}</span>`,
+        links
+      },
+      after: `<div class="gm-steps" id="${gameId}-steps" style="display:none"><p>One way to get there:</p><ol id="${gameId}-steps-list">${balanceSteps(a, b, c).map(step => `<li>${step}</li>`).join('')}</ol></div>`
     });
   }
 
   function drawBalance(gameId, state) {
-    byId(`${gameId}-figure`).innerHTML = balanceFigure(state);
+    const figure = byId(`${gameId}-figure`);
+    if (figure) figure.innerHTML = balanceFigure(state);
     ui().fill(`${gameId}-equation`, `$${equationText(state)}$`);
   }
 
@@ -146,14 +281,34 @@ const MiniGames = (() => {
     }
     Object.assign(card.dataset, { a: state.a, b: state.b, c: state.c });
     drawBalance(gameId, state);
+    const hintText = byId(`${gameId}-hint-text`);
+    if (hintText) ui().fill(hintText, balanceHintText(state.a, state.b));
+    const firstText = byId(`${gameId}-first-steps-text`);
+    if (firstText) ui().fill(firstText, balanceFirstStep(state.a, state.b, state.c));
+    const stepsList = byId(`${gameId}-steps-list`);
+    if (stepsList) ui().fill(stepsList, balanceSteps(state.a, state.b, state.c).map(s => `<li>${s}</li>`).join(''));
     // A message about the old equation would be wrong now.
     const feedback = byId(`${gameId}-feedback`);
-    feedback.className = 'gm-feedback';
-    feedback.innerHTML = '';
+    if (feedback) { feedback.className = 'gm-feedback'; feedback.innerHTML = ''; }
     const share = byId(`${gameId}-share`);
     if (share) share.disabled = state.b !== 0 || state.a === 1;
-    if (window.PracticeStage) PracticeStage.announce(equationText(state));
-    if (window.MotionKit) MotionKit.animate(byId(`${gameId}-figure`), { y: [step ? -5 : 5, 0] }, { spring: 'pop' });
+    announce(equationText(state));
+    if (window.MotionKit && byId(`${gameId}-figure`)) MotionKit.animate(byId(`${gameId}-figure`), { y: [step ? -5 : 5, 0] }, { spring: 'pop' });
+  }
+
+  function revealBalance(gameId) {
+    const card = byId(gameId);
+    const input = byId(`${gameId}-input`);
+    const steps = byId(`${gameId}-steps`);
+    if (!card || card.dataset.solved === 'true') return;
+    const [a, b, c] = [card.dataset.a, card.dataset.b, card.dataset.c].map(Number);
+    const answer = Number.isFinite(Number(card.dataset.answer)) ? Number(card.dataset.answer) : (c - b) / a;
+    finishCard(card, input);
+    if (Number.isFinite(a) && byId(`${gameId}-figure`)) drawBalance(gameId, { a, b, c, value: answer });
+    if (steps) steps.style.display = 'block';
+    const links = helpLinks(BALANCE_TOPIC.moduleId, BALANCE_TOPIC.topicId, BALANCE_TOPIC.card);
+    tell(gameId, 'asked', `$x = ${answer}$. With this value, both sides equal $${c}$.`, links);
+    if (typeof MathEngine !== 'undefined' && typeof MathEngine.renderAllMath === 'function') MathEngine.renderAllMath();
   }
 
   function checkBalance(gameId, answer) {
@@ -165,21 +320,22 @@ const MiniGames = (() => {
     if (correct === null) return;
     const [a, b, c] = [card.dataset.a, card.dataset.b, card.dataset.c].map(Number);
     const drawn = Number.isFinite(a) && !!byId(`${gameId}-figure`);
+    const links = helpLinks(BALANCE_TOPIC.moduleId, BALANCE_TOPIC.topicId, BALANCE_TOPIC.card);
 
     if (correct) {
       finishCard(card, input);
       if (drawn) drawBalance(gameId, { a, b, c, value: answer });
       steps.style.display = 'block';
-      tell(gameId, true, drawn ? `With $x = ${answer}$, both sides are worth ${c}. The beam stays level.` : 'Both sides are equal.');
+      tell(gameId, true, drawn ? `With $x = ${answer}$, both sides are worth ${c}. The beam stays level.` : 'Both sides are equal.', links);
     } else {
-      const value = Number(input.value);
+      const value = parseNumeric(input.value);
       const left = a * value + b;
       let message = 'Undo what is done to $x$: first the loose tiles, then the number of $x$ tiles.';
       if (drawn && Number.isFinite(value) && left !== c) {
         drawBalance(gameId, { a, b, c, tilt: left > c ? -1 : 1 });
-        message = `With $x = ${value}$, the left side is worth ${Number(left.toFixed(4))} and the right side is worth ${c}. Try a ${left > c ? 'smaller' : 'larger'} value, or clear the loose tiles first.`;
+        message = `With $x = ${esc(String(input.value).trim())}$, the left side is worth ${Number(left.toFixed(4))} and the right side is worth ${c}. Try a ${left > c ? 'smaller' : 'larger'} value, or clear the loose tiles first.`;
       }
-      tell(gameId, false, message);
+      tell(gameId, false, message, links);
     }
     record(correct);
   }
@@ -187,17 +343,75 @@ const MiniGames = (() => {
   /* ============================================================
      PATTERNS
      draw(n) gives the figure for the nth term: rows and columns of
-     squares, a staircase, or a cube. Terms start at n = from.
+     squares, a staircase, or a cube. Terms start at n = 1.
      ============================================================ */
+  const PATTERN_STRATEGY = 'Compute the first differences between consecutive terms. If they are constant, add that difference. If they change steadily, check the differences of those differences. If the ratios between consecutive terms are constant, multiply by that ratio. Otherwise compare each term with the two before it or with powers of its position $n$.';
+
   const PATTERNS = [
-    { seq: [2, 4, 6, 8], next: 10, rule: 'Add 2 each time. The terms are the even numbers, $2n$.', draw: n => ({ rows: 2, cols: n }) },
-    { seq: [1, 3, 9, 27], next: 81, rule: 'Multiply by 3 each time. The terms are the powers $3^0, 3^1, 3^2, 3^3, 3^4$.', draw: n => ({ rows: 3 ** Math.floor((n - 1) / 2), cols: 3 ** Math.ceil((n - 1) / 2) }) },
-    { seq: [1, 1, 2, 3, 5], next: 8, rule: 'Each number is the sum of the two before it: $3 + 5 = 8$. This is the Fibonacci sequence.', draw: n => ({ rows: [1, 1, 2, 3, 5, 8][n - 1], cols: 1 }) },
-    { seq: [1, 4, 9, 16], next: 25, rule: 'The terms are square numbers: $1^2, 2^2, 3^2, 4^2, 5^2$.', draw: n => ({ rows: n, cols: n }) },
-    { seq: [2, 6, 12, 20], next: 30, rule: 'Each figure is $n$ rows of $n + 1$ squares, so the terms are $n(n + 1)$: $5 \\times 6 = 30$.', draw: n => ({ rows: n, cols: n + 1 }) },
-    { seq: [3, 6, 12, 24], next: 48, rule: 'Multiply by 2 each time, starting at 3.', draw: n => ({ rows: 2 ** Math.floor(n / 2), cols: 3 * 2 ** Math.floor((n - 1) / 2) }) },
-    { seq: [1, 8, 27, 64], next: 125, rule: 'The terms are cubes: $1^3, 2^3, 3^3, 4^3, 5^3$.', draw: n => ({ cube: n }) },
-    { seq: [1, 3, 6, 10], next: 15, rule: 'Add 2, then 3, then 4, then 5. These are the triangular numbers, $\\frac{n(n+1)}{2}$.', draw: n => ({ stairs: n }) }
+    {
+      seq: [2, 4, 6, 8], next: 10,
+      rule: 'Add 2 each time. The terms are the even numbers, $2n$.',
+      hint: 'Subtract each term from the next and compare the differences.',
+      firstSteps: 'The differences are $+2, +2, +2$. The sequence is arithmetic, so compute $8 + 2$.',
+      topic: { moduleId: 'calculus2', topicId: 'sequences', card: 'two-families' },
+      draw: n => ({ rows: 2, cols: n })
+    },
+    {
+      seq: [1, 3, 9, 27], next: 81,
+      rule: 'Multiply by 3 each time. The terms are the powers $3^0, 3^1, 3^2, 3^3, 3^4$.',
+      hint: 'Divide each term by the term directly before it.',
+      firstSteps: 'The ratios are $3/1 = 3$, $9/3 = 3$, $27/9 = 3$. The sequence is geometric, so compute $27 \\times 3$.',
+      topic: { moduleId: 'precalculus', topicId: 'sequences-series-sums', card: 'two-kinds' },
+      draw: n => ({ rows: 3 ** Math.floor((n - 1) / 2), cols: 3 ** Math.ceil((n - 1) / 2) })
+    },
+    {
+      seq: [1, 1, 2, 3, 5], next: 8,
+      rule: 'Each number is the sum of the two before it: $3 + 5 = 8$. This is the Fibonacci sequence.',
+      hint: 'Compare each term with the sum of the two terms directly before it.',
+      firstSteps: 'Check earlier terms: $1 + 1 = 2$, $1 + 2 = 3$, $2 + 3 = 5$. Next, compute $3 + 5$.',
+      topic: { moduleId: 'foundations', topicId: 'induction-recursion', card: 'two-back' },
+      draw: n => ({ rows: [1, 1, 2, 3, 5, 8][n - 1], cols: 1 })
+    },
+    {
+      seq: [1, 4, 9, 16], next: 25,
+      rule: 'The terms are square numbers: $1^2, 2^2, 3^2, 4^2, 5^2$.',
+      hint: 'Count the rows and columns in each figure.',
+      firstSteps: 'The differences are $+3, +5, +7$ (increasing by $2$ each time). Each figure is an $n \\times n$ square; for $n = 5$, compute $5^2$ or $16 + 9$.',
+      topic: { moduleId: 'precalculus', topicId: 'sequences-series-sums', card: 'odd-bars' },
+      draw: n => ({ rows: n, cols: n })
+    },
+    {
+      seq: [2, 6, 12, 20], next: 30,
+      rule: 'Each figure is $n$ rows of $n + 1$ squares, so the terms are $n(n + 1)$: $5 \\times 6 = 30$.',
+      hint: 'Compare the number of rows and columns in the $n$th rectangle.',
+      firstSteps: 'The differences are $+4, +6, +8$ (increasing by $2$ each time). Figure $n$ has $n$ rows and $n + 1$ columns; for $n = 5$, compute $5 \\times 6$ or $20 + 10$.',
+      topic: { moduleId: 'precalculus', topicId: 'sequences-series-sums', card: 'pairing' },
+      draw: n => ({ rows: n, cols: n + 1 })
+    },
+    {
+      seq: [3, 6, 12, 24], next: 48,
+      rule: 'Multiply by 2 each time, starting at 3.',
+      hint: 'Test both differences and ratios between consecutive terms.',
+      firstSteps: 'Differences grow ($+3, +6, +12$), while ratios are constant: $6/3 = 2$, $12/6 = 2$, $24/12 = 2$. Compute $24 \\times 2$.',
+      topic: { moduleId: 'calculus2', topicId: 'sequences', card: 'two-families' },
+      draw: n => ({ rows: 2 ** Math.floor(n / 2), cols: 3 * 2 ** Math.floor((n - 1) / 2) })
+    },
+    {
+      seq: [1, 8, 27, 64], next: 125,
+      rule: 'The terms are cubes: $1^3, 2^3, 3^3, 4^3, 5^3$.',
+      hint: 'Measure the edge length of each cube and relate it to the total count of unit cubes.',
+      firstSteps: 'The $n$th figure is an $n \\times n \\times n$ cube, so term $n$ equals $n^3$. For $n = 5$, compute $5^3$.',
+      topic: { moduleId: 'precalculus', topicId: 'sequences-series-sums', card: 'two-kinds' },
+      draw: n => ({ cube: n })
+    },
+    {
+      seq: [1, 3, 6, 10], next: 15,
+      rule: 'Add 2, then 3, then 4, then 5. These are the triangular numbers, $\\frac{n(n+1)}{2}$.',
+      hint: 'List the differences between consecutive terms and notice how each difference changes.',
+      firstSteps: 'The differences are $+2, +3, +4$. The next difference is $+5$, so compute $10 + 5$.',
+      topic: { moduleId: 'precalculus', topicId: 'sequences-series-sums', card: 'pairing' },
+      draw: n => ({ stairs: n })
+    }
   ];
 
   const BOX = 88;
@@ -229,18 +443,35 @@ const MiniGames = (() => {
     return Math.min(15, BOX / Math.max(...sizes));
   }
 
+  function showPatternMystery(gameId, pattern) {
+    const mystery = byId(`${gameId}-mystery`);
+    if (pattern && mystery) {
+      mystery.innerHTML = termFigure(pattern.draw(pattern.seq.length + 1), patternScale(pattern));
+      const count = byId(`${gameId}-count`);
+      if (count) count.textContent = String(pattern.next);
+      if (window.MotionKit) MotionKit.animate(mystery, { scale: [0.6, 1], opacity: [0, 1] }, { spring: 'pop' });
+    }
+  }
+
   function patternGame() {
-    const at = Math.floor(Math.random() * PATTERNS.length);
+    const at = pickIndex(PATTERNS, 'pattern');
     const pattern = PATTERNS[at];
     const gameId = newId('pat');
     const scale = patternScale(pattern);
+    const links = helpLinks(pattern.topic.moduleId, pattern.topic.topicId, pattern.topic.card);
     // The rule holds LaTeX backslashes, so it travels in a data attribute instead of an inline call.
     return shell({
       gameId, name: 'pattern', data: ` data-pattern="${at}" data-seq="${pattern.seq.join(',')}" data-rule="${esc(pattern.rule)}"`,
       ask: 'How many pieces come next?',
       figure: `<ol class="gm-terms" id="${gameId}-terms">${pattern.seq.map((value, i) => `<li><span class="gm-term">${termFigure(pattern.draw(i + 1), scale)}</span><b>${value}</b></li>`).join('')}
           <li class="gm-mystery"><span class="gm-term" id="${gameId}-mystery"></span><b id="${gameId}-count"><span aria-hidden="true">?</span><span class="visually-hidden">next term, unknown</span></b></li></ol>`,
-      label: 'Next number', inputMode: 'numeric', onCheck: `MiniGames.checkPattern('${gameId}',${pattern.next})`
+      label: 'Next number', inputMode: 'numeric', onCheck: `MiniGames.checkPattern('${gameId}',${pattern.next})`,
+      help: {
+        strategy: PATTERN_STRATEGY,
+        hintBody: `<p>${pattern.hint}</p>`,
+        firstSteps: pattern.firstSteps,
+        links
+      }
     });
   }
 
@@ -255,25 +486,34 @@ const MiniGames = (() => {
     return `Look at the steps from one term to the next: ${list}. How does that list go on?`;
   }
 
+  function revealPattern(gameId) {
+    const card = byId(gameId);
+    const input = byId(`${gameId}-input`);
+    if (!card || card.dataset.solved === 'true') return;
+    const pattern = PATTERNS[card.dataset.pattern];
+    finishCard(card, input);
+    showPatternMystery(gameId, pattern);
+    const links = pattern ? helpLinks(pattern.topic.moduleId, pattern.topic.topicId, pattern.topic.card) : '';
+    const rule = card.dataset.rule || (pattern && pattern.rule) || '';
+    tell(gameId, 'asked', `${pattern ? `The next term is $${pattern.next}$. ` : ''}${rule}`, links);
+    if (typeof MathEngine !== 'undefined' && typeof MathEngine.renderAllMath === 'function') MathEngine.renderAllMath();
+  }
+
   function checkPattern(gameId, answer) {
     const card = byId(gameId);
     const input = byId(`${gameId}-input`);
     if (!card || !input || !byId(`${gameId}-feedback`)) return;
     const correct = numericAttempt(card, input, answer);
     if (correct === null) return;
+    const pattern = PATTERNS[card.dataset.pattern];
+    const links = pattern ? helpLinks(pattern.topic.moduleId, pattern.topic.topicId, pattern.topic.card) : '';
     if (correct) {
       finishCard(card, input);
-      const pattern = PATTERNS[card.dataset.pattern];
-      const mystery = byId(`${gameId}-mystery`);
-      if (pattern && mystery) {
-        mystery.innerHTML = termFigure(pattern.draw(pattern.seq.length + 1), patternScale(pattern));
-        byId(`${gameId}-count`).textContent = String(pattern.next);
-        if (window.MotionKit) MotionKit.animate(mystery, { scale: [0.6, 1], opacity: [0, 1] }, { spring: 'pop' });
-      }
-      tell(gameId, true, card.dataset.rule || '');
+      showPatternMystery(gameId, pattern);
+      tell(gameId, true, card.dataset.rule || '', links);
     } else {
       const seq = String(card.dataset.seq || '').split(',').filter(Boolean).map(Number);
-      tell(gameId, false, seq.length ? patternSlip(seq, Number(input.value)) : 'Compare each term with the one before it.');
+      tell(gameId, false, seq.length ? patternSlip(seq, Number(input.value)) : 'Compare each term with the one before it.', links);
     }
     record(correct);
   }
@@ -282,37 +522,75 @@ const MiniGames = (() => {
      WORDS TO SYMBOLS
      Tiles type into the field. The picture is the hint.
      ============================================================ */
+  const EXPRESSION_STRATEGY = 'Name the unknown with its letter. Translate each phrase into an operation: more than adds, minus subtracts, triple multiplies by 3, half divides by 2, and squared raises to the power 2. Substitute a simple test number into both the phrase and your expression to verify they match.';
+
   const bar = (x, w, kind, text = '') => `<rect class="${kind}" x="${x}" y="30" width="${w}" height="40" rx="6"/>${text ? `<text x="${x + w / 2}" y="56">${text}</text>` : ''}`;
   const picture = (says, body, h = 100) => `<svg class="gm-picture" viewBox="0 0 300 ${h}" role="img" aria-label="${says}">${body}</svg>`;
   const PHRASES = [
-    { prompt: '5 more than a number $x$', answer: 'x+5', display: '$x + 5$', keys: 'x5+-*/', hint: '“More than” joins two amounts.',
-      picture: picture('A bar of length x with 5 unit tiles after it.', bar(60, 80, 'gm-x', 'x') + [0, 1, 2, 3, 4].map(i => bar(146 + i * 20, 17, 'gm-one')).join('')) },
-    { prompt: 'triple a number $n$', answer: '3n', display: '$3n$', keys: 'n3+-*/', hint: '“Triple” means three equal copies.',
-      picture: picture('Three bars of length n in a row.', [0, 1, 2].map(i => bar(36 + i * 78, 74, 'gm-x', 'n')).join('')) },
-    { prompt: 'a number $x$ squared, minus 4', answer: 'x^2-4', display: '$x^2 - 4$', keys: 'x24^+-', hint: '“Squared” is the area of a square with side $x$.',
-      picture: picture('A square with side x and four unit tiles missing from one corner.', '<path class="gm-x" d="M100 12h100v72h-28v28H100z"/><rect class="gm-gap" x="172" y="84" width="13" height="13" rx="3"/><rect class="gm-gap" x="187" y="84" width="13" height="13" rx="3"/><rect class="gm-gap" x="172" y="99" width="13" height="13" rx="3"/><rect class="gm-gap" x="187" y="99" width="13" height="13" rx="3"/><text x="150" y="134">x</text><text x="86" y="68">x</text>', 142) },
-    { prompt: 'half of a number $y$', answer: 'y/2', display: '$\\frac{y}{2}$', keys: 'y2+-*/', hint: '“Half” splits the amount into two equal parts.',
-      picture: picture('A bar of length y split into two equal parts, with one part shaded.', `${bar(70, 78, 'gm-x')}${bar(152, 78, 'gm-gap')}<path class="gm-brace" d="M70 80v8h160v-8"/><text x="150" y="110">y</text>`, 118) },
-    { prompt: 'the sum of two consecutive whole numbers, starting at $n$', answer: 'n+(n+1)', display: '$n + (n + 1) = 2n + 1$', keys: 'n12+()', hint: 'The number after $n$ is one larger than $n$.',
-      picture: picture('A bar of length n beside a second bar of length n with one unit tile.', bar(34, 90, 'gm-x', 'n') + bar(150, 90, 'gm-x', 'n') + bar(244, 17, 'gm-one')) },
-    { prompt: 'the area of a rectangle with length $l$ and width $w$', answer: 'l*w', display: '$l \\times w$', keys: 'lw2+*^', hint: 'Area counts rows times columns.',
-      picture: picture('A rectangle with sides l and w.', '<rect class="gm-x" x="70" y="12" width="160" height="80" rx="6"/><text x="150" y="114">l</text><text x="56" y="58">w</text>', 122) }
+    {
+      prompt: '5 more than a number $x$', answer: 'x+5', display: '$x + 5$', keys: 'x5+-*/',
+      hint: '“More than” joins two amounts.',
+      firstSteps: 'Start with the unknown $x$. Add the extra $5$ units to it.',
+      topic: { moduleId: 'beginning-algebra', topicId: 'variables-expressions', card: 'order-rule' },
+      picture: picture('A bar of length x with 5 unit tiles after it.', bar(60, 80, 'gm-x', 'x') + [0, 1, 2, 3, 4].map(i => bar(146 + i * 20, 17, 'gm-one')).join(''))
+    },
+    {
+      prompt: 'triple a number $n$', answer: '3n', display: '$3n$', keys: 'n3+-*/',
+      hint: '“Triple” means three equal copies.',
+      firstSteps: 'Start with $n$. Three equal copies means multiplying $n$ by $3$.',
+      topic: { moduleId: 'beginning-algebra', topicId: 'variables-expressions', card: 'order-rule' },
+      picture: picture('Three bars of length n in a row.', [0, 1, 2].map(i => bar(36 + i * 78, 74, 'gm-x', 'n')).join(''))
+    },
+    {
+      prompt: 'a number $x$ squared, minus 4', answer: 'x^2-4', display: '$x^2 - 4$', keys: 'x24^+-',
+      hint: '“Squared” is the area of a square with side $x$.',
+      firstSteps: 'Write “a number $x$ squared” first using exponent $2$, then subtract $4$.',
+      topic: { moduleId: 'beginning-algebra', topicId: 'variables-expressions', card: 'order-rule' },
+      picture: picture('A square with side x and four unit tiles missing from one corner.', '<path class="gm-x" d="M100 12h100v72h-28v28H100z"/><rect class="gm-gap" x="172" y="84" width="13" height="13" rx="3"/><rect class="gm-gap" x="187" y="84" width="13" height="13" rx="3"/><rect class="gm-gap" x="172" y="99" width="13" height="13" rx="3"/><rect class="gm-gap" x="187" y="99" width="13" height="13" rx="3"/><text x="150" y="134">x</text><text x="86" y="68">x</text>', 142)
+    },
+    {
+      prompt: 'half of a number $y$', answer: 'y/2', display: '$\\frac{y}{2}$', keys: 'y2+-*/',
+      hint: '“Half” splits the amount into two equal parts.',
+      firstSteps: 'Start with $y$. Splitting into two equal parts means dividing by $2$.',
+      topic: { moduleId: 'beginning-algebra', topicId: 'variables-expressions', card: 'order-rule' },
+      picture: picture('A bar of length y split into two equal parts, with one part shaded.', `${bar(70, 78, 'gm-x')}${bar(152, 78, 'gm-gap')}<path class="gm-brace" d="M70 80v8h160v-8"/><text x="150" y="110">y</text>`, 118)
+    },
+    {
+      prompt: 'the sum of two consecutive whole numbers, starting at $n$', answer: 'n+(n+1)', display: '$n + (n + 1) = 2n + 1$', keys: 'n12+()',
+      hint: 'The number after $n$ is one larger than $n$.',
+      firstSteps: 'Write the first number as $n$ and the next whole number as $n + 1$. Then add those two expressions.',
+      topic: { moduleId: 'beginning-algebra', topicId: 'variables-expressions', card: 'like-terms' },
+      picture: picture('A bar of length n beside a second bar of length n with one unit tile.', bar(34, 90, 'gm-x', 'n') + bar(150, 90, 'gm-x', 'n') + bar(244, 17, 'gm-one'))
+    },
+    {
+      prompt: 'the area of a rectangle with length $l$ and width $w$', answer: 'l*w', display: '$l \\times w$', keys: 'lw2+*^',
+      hint: 'Area counts rows times columns.',
+      firstSteps: 'Rectangle area multiplies length by width. Combine the two letters $l$ and $w$ with multiplication.',
+      topic: { moduleId: 'geometry', topicId: 'area-volume', card: '' },
+      picture: picture('A rectangle with sides l and w.', '<rect class="gm-x" x="70" y="12" width="160" height="80" rx="6"/><text x="150" y="114">l</text><text x="56" y="58">w</text>', 122)
+    }
   ];
   const KEY_NAMES = { '+': 'plus', '-': 'minus', '*': 'times', '/': 'divided by', '^': 'to the power', '(': 'open bracket', ')': 'close bracket' };
   const KEY_FACES = { '-': '−', '*': '×', '/': '÷' };
 
   function expressionBuilder() {
-    const phrase = pickFrom(PHRASES);
+    const idx = pickIndex(PHRASES, 'expression');
+    const phrase = PHRASES[idx];
     const gameId = newId('expr');
+    const links = helpLinks(phrase.topic.moduleId, phrase.topic.topicId, phrase.topic.card);
     return shell({
-      gameId, name: 'expression', data: ` data-answer="${esc(phrase.answer)}"`,
+      gameId, name: 'expression', data: ` data-answer="${esc(phrase.answer)}" data-phrase="${idx}"`,
       ask: `Write this in symbols: ${phrase.prompt}`, figure: '',
       extra: `<div class="gm-keys" role="group" aria-label="Symbols">${[...phrase.keys].map(key => `<button type="button" class="btn gm-key" aria-label="${KEY_NAMES[key] || key}" onclick="MiniGames.typeKey('${gameId}','${key}')">${/[a-z]/.test(key) ? `<i>${key}</i>` : KEY_FACES[key] || key}</button>`).join('')}
           <button type="button" class="btn gm-key" aria-label="Erase the last symbol" onclick="MiniGames.typeKey('${gameId}','')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v12H9l-5-6zM12.5 9.5l4 5M16.5 9.5l-4 5"/></svg></button></div>`,
       label: 'Your expression', onCheck: `MiniGames.checkExpression('${gameId}')`,
-      hint: `<button type="button" class="btn btn-ghost" onclick="MiniGames.showPicture('${gameId}')">${ui().ICONS.hint}<span>Draw it</span></button>`,
-      after: `<div class="gm-hint" id="${gameId}-picture" style="display:none">${phrase.picture}<p>${phrase.hint}</p></div>
-        <div class="gm-reveal" id="${gameId}-hint" style="display:none"><p>One correct form: ${phrase.display}. Any equal expression counts.</p></div>`
+      help: {
+        strategy: EXPRESSION_STRATEGY,
+        hintBody: `${phrase.picture}<p>${phrase.hint}</p>`,
+        firstSteps: phrase.firstSteps,
+        links
+      },
+      after: `<div class="gm-reveal" id="${gameId}-hint" style="display:none"><p>One correct form: ${phrase.display}. Any equal expression counts.</p></div>`
     });
   }
 
@@ -326,7 +604,10 @@ const MiniGames = (() => {
 
   function showPicture(gameId) {
     const hint = byId(`${gameId}-picture`);
-    if (hint) hint.style.display = hint.style.display === 'none' ? 'block' : 'none';
+    if (!hint) return;
+    const open = hint.style.display === 'none';
+    hint.style.display = open ? 'block' : 'none';
+    if (open && window.MotionKit) MotionKit.animate(hint, { opacity: [0, 1] }, { duration: 160 });
   }
 
   /* Normalize an expression string to something safely evaluable:
@@ -398,6 +679,19 @@ const MiniGames = (() => {
     return `Test it with ${vars.map((v, i) => `$${v} = ${values[i]}$`).join(' and ')}. The words give ${Number(target.toFixed(4))}, and your expression gives ${Number(typed.toFixed(4))}.`;
   }
 
+  function revealExpression(gameId) {
+    const card = byId(gameId);
+    const input = byId(`${gameId}-input`);
+    const reveal = byId(`${gameId}-hint`);
+    if (!card || card.dataset.solved === 'true') return;
+    const phrase = PHRASES[card.dataset.phrase];
+    finishCard(card, input);
+    const links = phrase ? helpLinks(phrase.topic.moduleId, phrase.topic.topicId, phrase.topic.card) : '';
+    const answerDisplay = phrase ? phrase.display : esc(card.dataset.answer || '');
+    tell(gameId, 'asked', `One correct form is ${answerDisplay}. Any equivalent expression counts.`, links);
+    if (typeof MathEngine !== 'undefined' && typeof MathEngine.renderAllMath === 'function') MathEngine.renderAllMath();
+  }
+
   function checkExpression(gameId) {
     const card = byId(gameId);
     const input = byId(`${gameId}-input`);
@@ -405,9 +699,11 @@ const MiniGames = (() => {
     if (!card || !input || !byId(`${gameId}-feedback`)) return;
     if (card.dataset.solved === 'true' || !String(input.value).trim()) return;
 
+    const phrase = PHRASES[card.dataset.phrase];
+    const links = phrase ? helpLinks(phrase.topic.moduleId, phrase.topic.topicId, phrase.topic.card) : '';
     const userNorm = normalizeExpression(input.value);
     const answerNorm = normalizeExpression(card.dataset.answer);
-    if (!userNorm) { tell(gameId, false, 'Use numbers, letters, and the symbols + - * / ^ ( ) only.'); return; }
+    if (!userNorm) { tell(gameId, false, 'Use numbers, letters, and the symbols + - * / ^ ( ) only.', links); return; }
     // The same rejected expression is not a new attempt.
     if (card.dataset.lastAttempt === userNorm) return;
     card.dataset.lastAttempt = userNorm;
@@ -416,12 +712,17 @@ const MiniGames = (() => {
     if (correct) {
       finishCard(card, input);
       if (reveal) reveal.style.display = 'block';
-      tell(gameId, true, 'Your expression has the same value as the phrase for every number.');
+      tell(gameId, true, 'Your expression has the same value as the phrase for every number.', links);
     } else {
       const attempts = (parseInt(card.dataset.attempts || '0', 10) + 1);
       card.dataset.attempts = String(attempts);
-      tell(gameId, false, answerNorm ? expressionSlip(userNorm, answerNorm) : 'Read the words once more.');
-      if (attempts >= 3 && reveal) reveal.style.display = 'block';
+      tell(gameId, false, answerNorm ? expressionSlip(userNorm, answerNorm) : 'Read the words once more.', links);
+      if (attempts >= 3) {
+        finishCard(card, input);
+        if (reveal) reveal.style.display = 'block';
+        const next = byId(`${gameId}-next`);
+        if (next) next.hidden = false;
+      }
     }
     record(correct);
   }
@@ -464,16 +765,23 @@ const MiniGames = (() => {
     equationBalance,
     balanceMove,
     checkBalance,
+    revealBalance,
     patternGame,
     checkPattern,
+    revealPattern,
     expressionBuilder,
     typeKey,
     showPicture,
     checkExpression,
+    revealExpression,
+    advanceHelp,
+    revealSolution,
     renderGameSection,
     open,
     EQUATIONS,
     PATTERNS,
+    PHRASES,
+    BALANCE_TOPIC,
     termFigure
   };
 })();

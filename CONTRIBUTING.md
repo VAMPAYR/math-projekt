@@ -1,6 +1,6 @@
 # Contributing to Math Projekt
 
-Contributions that strengthen mathematical accuracy, feedback, accessibility, and reliability are welcome. This page covers setup, the pull request workflow, and the formats of practice items. Three documents go further:
+Contributions that improve mathematical accuracy, feedback, accessibility, or reliability are welcome. This guide covers local setup, the pull request workflow, and practice item formats. Additional references:
 
 - [Contributor blueprint](docs/contributor-blueprint.md): the project map and step-by-step recipes for a topic, a course, a figure, a 3D lab, a card lesson, or a tutor provider.
 - [Starter templates](templates/README.md): a complete working example of each.
@@ -16,12 +16,12 @@ npm start
 
 The site opens at `http://localhost:8777`. You need Node.js. The site and its automated checks need no `npm install`. Install the development packages only for browser checks or for rebuilding `vendor/`.
 
-## Good contributions
+## Useful contributions
 
-- Corrected mathematics, clearer explanations, and better hints
-- New practice items, topics, card lessons, figures, and 3D labs
-- Fixes for keyboard use, labels, contrast, focus, and small screens
-- Bug fixes with steps that reproduce the problem
+- Mathematical corrections, clearer explanations, and improved hints
+- New practice items, topics, card lessons, 2D figures, and 3D labs
+- Accessibility fixes for keyboard navigation, labels, contrast, focus order, and narrow screens
+- Bug fixes with reproduction steps
 
 Small fixes can go straight to a pull request. Open an issue before you start a new course, a new library, or a change to a shared contract such as the widget SDK.
 
@@ -42,7 +42,7 @@ GitHub Actions runs the same command on every push and pull request. [The bluepr
 
 ## Practice item formats
 
-All examples use `String.raw` through a short name, so TeX keeps its backslashes:
+All examples alias `String.raw` to `S` so TeX backslashes are preserved verbatim:
 
 ```js
 const S = String.raw;
@@ -52,7 +52,7 @@ Rules for every item:
 
 - `difficulty` is `easy`, `medium`, or `hard`.
 - The question states one precise task with one defensible answer.
-- The explanation teaches the method, as steps that end with the result. After a second miss the page shows the steps before the result, and after a third miss all of them.
+- Write the explanation as ordered steps ending with the final result. After a second incorrect attempt, the interface shows the initial steps; after a third incorrect attempt, it shows the full solution.
 - Add new items at the **end** of a list. Review schedules store positions, so never insert, reorder, or remove. Repair a wrong item in place.
 
 ### Multiple choice: `exercises`
@@ -73,7 +73,7 @@ Rules for every item:
 }
 ```
 
-`correctIndex` starts at zero. Offer at least three options. Each wrong option comes from a real slip, and its explanation names that slip. A hint guides the method and does not give the answer.
+`correctIndex` is zero-based. Provide at least three options. Base each wrong option on a common mistake and explain that mistake in `wrongExplanations`. Hints should guide the method without stating the answer.
 
 ### Typed answers: `freeResponse`
 
@@ -89,10 +89,10 @@ Rules for every item:
 }
 ```
 
-- `verify` computes the answer from the givens. Use another route than the explanation. New topics need it on every numeric answer.
+- `verify` computes the answer from the given values using a calculation path independent of the explanation. Every numeric answer in a new topic requires `verify`.
 - Equivalent numbers match by value: `accept: [0.25]` also accepts `1/4`, `25/100`, and `2.5e-1`.
-- For words or symbols, list the variants: `accept: ['diagonalization', 'diagonal argument']`.
-- Answers are exact apart from rounding in the computer. Add `tolerance`, an absolute error in the units of the answer, only when the question asks for an approximation. State the allowed error in the question.
+- For words or symbols, list the accepted variants: `accept: ['diagonalization', 'diagonal argument']`.
+- Answers are checked for exact equivalence up to floating-point rounding. Add `tolerance`, an absolute error in the units of the answer, only when the question asks for an approximation, and state the allowed error in the question.
 - `solution` is optional and shows a longer method.
 
 The same rules hold for `accept`, `verify`, and `tolerance` on the parts of `multiPart`, the blanks of `fillBlanks`, and the steps of `fadedExamples`.
@@ -203,16 +203,16 @@ Credit requires exactly the listed options.
 ### Notation
 
 - Write TeX in `String.raw` strings, inside `$...$` or `$$...$$`.
-- Put every formula between dollar signs, also a short one: `$\sqrt{3}/2$`, never `sqrt(3)/2`.
-- `a/b` and `\frac{a}{b}` both appear as a stacked fraction. Write `\frac` where a slash has two readings, as in `\ln 4/3`. The checker reports those. Exponents, indices, and units keep the slash, and `{/}` keeps one anywhere.
+- Enclose every formula in dollar signs, including short expressions: `$\sqrt{3}/2$` rather than `sqrt(3)/2`.
+- Both `a/b` and `\frac{a}{b}` render as stacked fractions. Use `\frac` whenever a slash is ambiguous, as in `\ln 4/3`; the content checker flags ambiguous slashes. Exponents, indices, and units keep the inline slash, and `{/}` forces an inline slash anywhere.
 - Put spaces around `<` and `>` in formulas, because `a<b` can open an HTML tag.
 - Write money as `\$5` or `5 USD`.
 - Close every HTML tag.
-- Include all data that a question needs. Practice does not show the lesson beside it.
+- Include all required data in each question, because practice mode displays items independently of the lesson.
 
 ## Originality and privacy
 
-Write every explanation, problem, and figure yourself. Do not copy or closely paraphrase a book, a course, or a test. Do not commit reference books, local paths, personal data, or keys. [The full rules](docs/contributor-blueprint.md#originality-and-privacy) are short.
+Write every explanation, problem, and figure from scratch without copying or closely paraphrasing textbooks, courses, or tests. Do not commit reference books, local paths, personal data, keys, recorded voice clips, sound files, or rendered films. See [the originality and privacy rules](docs/contributor-blueprint.md#originality-and-privacy).
 
 ## License of contributions
 
@@ -236,7 +236,7 @@ A useful report names the course, topic, and study mode, and gives:
 ## Checklist
 
 - [ ] `node tools/validate.cjs` passes, or the pull request names each failure that was there before.
-- [ ] Every new number was worked by a second route.
+- [ ] Every new numeric answer was verified by an independent calculation.
 - [ ] The changed pages work with the keyboard and on a phone, in light and dark.
 - [ ] Module ids, topic ids, storage keys, and the order of existing practice items are unchanged.
 - [ ] Text, problems, and figures are original, and you agree to the license of contributions.

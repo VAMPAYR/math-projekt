@@ -10,7 +10,7 @@
     id: 'geometry',
     order: 3,
     title: 'Geometry',
-    description: 'Points, lines, angles, triangles, circles, and area. The visual side of mathematics. Requires: arithmetic.',
+    description: 'Points, lines, angles, triangles, circles, area, volume, and coordinate geometry. Prerequisite: arithmetic.',
     topics: [
 
     /* ============ TOPIC 1: Points, Lines, and Angles ============ */
@@ -23,14 +23,14 @@
         { term: 'Measurement', definition: 'Assigning a number to a physical quantity (length, angle).' }
       ],
       whyExists: { html: `
-        <p><strong>Why study geometry?</strong> Geometry grew from the practical need to measure land, build structures, and describe space. A geometric statement turns a shape into precise claims about distance, angle, area, and position.</p>
-        <p><strong>Why start with points, lines, and angles?</strong> Classical Euclidean geometry begins from undefined terms and postulates. Every later result depends on those starting assumptions. This makes geometry a direct introduction to axiomatic reasoning.</p>
-        <p><strong>Practical application:</strong> Architecture, engineering drawings, surveying, computer graphics, robotics path planning, and GPS triangulation all depend on geometric principles.</p>
-        ${WHY('What are Euclid\'s five postulates?', '<p>1. A line segment can be drawn between any two points. 2. A line segment can be extended infinitely. 3. A circle can be drawn with any center and radius. 4. All right angles are equal. 5. (Parallel Postulate) Through a point not on a line, exactly one parallel line exists. The fifth postulate is special: denying it produces non-Euclidean geometry (used in Einstein\'s General Relativity).</p>')}
+        <p><strong>Scope of geometry:</strong> Geometry developed from the measurement of land, structures, and space. Geometric statements express properties of figures in terms of distance, angle, area, and position.</p>
+        <p><strong>Role of points, lines, and angles:</strong> Classical Euclidean geometry starts from undefined terms and postulates. Every theorem follows logically from those initial assumptions, providing a direct introduction to axiomatic reasoning.</p>
+        <p><strong>Applications:</strong> Architecture, engineering drawings, surveying, computer graphics, robotics path planning, and GPS triangulation rely on geometric relationships.</p>
+        ${WHY('Euclid\'s five postulates', '<p>1. A line segment can be drawn between any two points. 2. A line segment can be extended indefinitely. 3. A circle can be drawn with any center and radius. 4. All right angles are equal. 5. (Parallel Postulate) Through a point not on a given line, there is exactly one line parallel to the given line. Replacing the fifth postulate yields non-Euclidean geometry, which appears in general relativity.</p>')}
       ` },
       hook: { html: `
-        <div class="callout callout-puzzle"><h4> Puzzle: The Angles in a Triangle</h4>
-        <p>Draw any triangle. Measure all three angles. Add them up. The sum is $180^\\circ$ in Euclidean geometry. Tear the three corners off a paper triangle and arrange them along a straight line. They fit because a straight line measures $180^\\circ$.</p></div>` },
+        <div class="callout callout-puzzle"><h4>Angle Sum of a Triangle</h4>
+        <p>Measuring and summing the three interior angles of any Euclidean triangle yields $180^\\circ$. If the three corners of a paper triangle are cut off and placed side by side along a line, they form a straight angle of $180^\\circ$.</p></div>` },
       formalDefinitions: [
       { term: 'Point', symbol: '', definition: 'A location in space with no dimension (no length, width, or height). Represented by a dot and named with a capital letter.' },
       { term: 'Line', symbol: '$\\overleftrightarrow{AB}$', definition: 'A straight path extending infinitely in both directions. Defined by any two distinct points. Has one dimension (length only).' },
@@ -39,13 +39,13 @@
       { term: 'Perpendicular Lines', symbol: '$\\ell_1 \\perp \\ell_2$', definition: 'Lines that intersect at a $90^\\circ$ angle. When both slopes are finite, $m_1 \\cdot m_2 = -1$. A horizontal line and a vertical line are also perpendicular.' }
     ],
     background: {
-      title: 'Why Geometry? Measuring Space',
-      content: '<p>The word <strong>geometry</strong> comes from Greek roots associated with earth and measurement. The subject formalizes practical measurement into definitions, diagrams, and proofs.</p><p>Classical Euclidean geometry organized spatial reasoning through axioms, definitions, and theorems. That structure still matters because it shows how a small set of assumptions can generate many reliable conclusions.</p><p><strong>Why angles are measured in degrees:</strong> A full rotation is divided into $360^\\circ$. This convention is useful because 360 has many divisors, so common fractions of a turn have whole-number degree measures.</p>'
+      title: 'Origins of Geometry and Angle Measurement',
+      content: '<p>The word <strong>geometry</strong> comes from Greek roots associated with earth and measurement. The subject formalizes practical measurement into definitions, diagrams, and proofs.</p><p>Classical Euclidean geometry organized spatial reasoning through axioms, definitions, and theorems. That structure still matters because it shows how a small set of assumptions can generate many reliable conclusions.</p><p><strong>Degree measure:</strong> A full rotation is divided into $360^\\circ$. This convention is useful because 360 has many divisors, so common fractions of a turn have whole-number degree measures.</p>'
     },
     mathGrammar: [
       { question: 'Why do angles in a Euclidean triangle add to $180^\\circ$?', answer: 'Draw a line through one vertex parallel to the opposite side. Alternate interior angles reproduce the other two vertex angles beside the angle at that vertex. The three angles form a straight angle, so their sum is $180^\\circ$. The parallel-line assumption matters; triangles drawn with geodesics on a sphere need not have this sum.' },
       { question: 'What does "perpendicular" mean and when does $m_1 \\cdot m_2 = -1$ apply?', answer: 'Perpendicular means "at right angles" ($90^\\circ$). A direction with rise 2 and run 1 rotates to a direction with rise 1 and run -2, which has slope $-\\frac{1}{2}$. The product is $-1$ when both slopes are finite. A horizontal and a vertical line are perpendicular, but the vertical slope is undefined, so there is no slope product to compute.' },
-      { question: 'Why is area measured in "square units"?', answer: 'Area measures how many unit squares fit inside a shape. A rectangle $3 \\times 4$ contains $12$ squares of size $1 \\times 1$. The word "square" in "square meters" refers to these unit squares, not to the shape being measured.' }
+      { question: 'Why is area measured in "square units"?', answer: 'Area measures how many unit squares cover a region. A $3 \\times 4$ rectangle contains $12$ unit squares of size $1 \\times 1$. The term "square" in "square meters" names the $1 \\text{ m} \\times 1 \\text{ m}$ unit used for measurement, regardless of the shape of the region.' }
     ],
     concept: { html: `
 
@@ -81,7 +81,7 @@
         <p><strong>Point:</strong> A location with no size. Represented by a dot, labeled with a capital letter ($A$, $B$, $C$).</p>
         <p><strong>Line:</strong> A straight path extending infinitely in both directions. Determined by any two distinct points.</p>
         <p><strong>Plane:</strong> A flat surface extending infinitely in all directions. Determined by three non-collinear points.</p>
-        ${WHY('Why are these "undefined"?', '<p>Every definition uses simpler terms. Eventually you reach terms so basic they cannot be defined using anything simpler. These are <strong>primitive notions</strong>. We accept them intuitively and build everything else on top of them.</p>')}</div>
+        ${WHY('Undefined terms as primitive notions', '<p>Each formal definition relies on previously defined terms. To avoid circularity, an axiomatic system begins with <strong>primitive notions</strong> that are left undefined and characterized by postulates. All subsequent geometric terms are defined from them.</p>')}</div>
 
         <div class="callout callout-key"><h4>Angles</h4>
         <p>An <strong>angle</strong> is formed by two rays sharing a common endpoint (vertex).</p>
@@ -97,14 +97,14 @@
         <ul>
           <li><strong>Complementary:</strong> Two angles summing to $90°$.</li>
           <li><strong>Supplementary:</strong> Two angles summing to $180°$.</li>
-          <li><strong>Vertical Angles:</strong> When two lines cross, opposite angles are equal. WHY: each pair sums to $180°$ with the same adjacent angle, so they must be equal.</li>
+          <li><strong>Vertical Angles:</strong> When two lines intersect, opposite angles are equal because each forms a $180°$ linear pair with the same adjacent angle.</li>
           <li><strong>Corresponding Angles:</strong> When a transversal crosses parallel lines, corresponding angles are equal. This is a <em>consequence</em> of the Parallel Postulate.</li>
         </ul></div>
 
         <div class="callout callout-key"><h4>Parallel and Perpendicular Lines</h4>
         <p><strong>Parallel lines</strong> ($\\ell_1 \\parallel \\ell_2$) are distinct coplanar lines that never intersect. Nonvertical parallel lines have the same slope. Distinct vertical lines are parallel even though neither has a finite slope.</p>
         <p><strong>Perpendicular lines</strong> ($\\ell_1 \\perp \\ell_2$) intersect at $90°$. When both slopes are finite, they are negative reciprocals: $m_1 \\cdot m_2 = -1$. A horizontal line and a vertical line form the separate zero-slope and undefined-slope case.</p>
-        ${WHY('Why negative reciprocals?', '<p>A $90°$ rotation sends a direction vector $(b,a)$ to $(-a,b)$. If $a$ and $b$ are both nonzero, the original slope is $\\frac{a}{b}$ and the rotated slope is $-\\frac{b}{a}$. Their product is $-1$. When either component is zero, the rotation exchanges a horizontal direction and a vertical direction.</p>')}</div>
+        ${WHY('Negative reciprocal slopes', '<p>A $90°$ rotation sends a direction vector $(b,a)$ to $(-a,b)$. If $a$ and $b$ are both nonzero, the original slope is $\\frac{a}{b}$ and the rotated slope is $-\\frac{b}{a}$. Their product is $-1$. When either component is zero, the rotation exchanges a horizontal direction and a vertical direction.</p>')}</div>
 
         <div class="callout callout-tip"><h4>Read the givens before the picture</h4>
         <p>A drawing suggests a relationship; the stated measurements and marks establish it. Apply alternate-interior or corresponding-angle rules only after the problem gives parallel lines, or after you prove parallelism. Equal-looking lengths and angles do not establish congruence.</p>
@@ -198,10 +198,10 @@
       }
     ],
     fillBlanks: [
-      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'Two angles that add up to 90 degrees are called {{0}} angles.', blanks: [ { accept: ['complementary'], size: 16 } ], explanation: 'Think: they COMPLETE a right angle.' },
+      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'Two angles that add up to 90 degrees are called {{0}} angles.', blanks: [ { accept: ['complementary'], size: 16 } ], explanation: 'Complementary angles sum to $90°$, forming a right angle.' },
       { difficulty: 'easy', context: 'Recall the relationship:', expression: 'Two angles that add up to 180 degrees are called {{0}} angles.', blanks: [ { accept: ['supplementary'], size: 16 } ], explanation: 'Their measures add to 180 degrees, whether or not the angles are adjacent.' },
       { difficulty: 'easy', context: 'Recall the relationship:', expression: 'When two lines intersect, the opposite angles are called {{0}} angles and they are always equal.', blanks: [ { accept: ['vertical'], size: 16 } ], explanation: 'They share a vertex but no sides.' },
-      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The sum of the interior angles in a Euclidean triangle is {{0}} degrees.', blanks: [ { accept: ['180'], size: 16 } ], explanation: 'Tear the three corners: they form a straight line.' },
+      { difficulty: 'easy', context: 'Recall the relationship:', expression: 'The sum of the interior angles in a Euclidean triangle is {{0}} degrees.', blanks: [ { accept: ['180'], size: 16 } ], explanation: 'The three interior angles of a Euclidean triangle sum to a straight angle ($180°$).' },
     { difficulty: 'easy', context: 'Angle relationships:', expression: 'Two angles that add to $90°$ are called {{0}}.', blanks: [ { accept: ['complementary'], size: 14 } ], explanation: 'Complementary angles sum to $90°$.' },
       { difficulty: 'easy', context: 'Supplementary angles:', expression: 'Two angles are supplementary if they add up to {{0}}$°$.', blanks: [ { accept: ['180'], size: 4 } ], explanation: 'Supplementary: sum = $180°$.' },
     { difficulty: 'easy', context: 'Complementary angles:', expression: 'Two angles are complementary if they add up to {{0}}$°$.', blanks: [ { accept: ['90'], size: 4 } ], explanation: 'Complementary: sum = $90°$.' }
@@ -264,20 +264,20 @@
     {
       id: 'triangles',
       title: 'Triangles: Properties, Congruence, & Similarity',
-      description: 'The most fundamental polygon. Congruence, similarity, and the Pythagorean theorem.',
+      description: 'Triangle classification, congruence, similarity, and the Pythagorean theorem.',
       prereqRecap: [
         { term: 'Angle Sum', definition: 'The three interior angles of a triangle sum to $180°$.' },
         { term: 'Polygon', definition: 'A closed figure made of straight line segments. A triangle is a 3-sided polygon.' }
       ],
       whyExists: { html: `
-        <p><strong>Why are triangles so important?</strong> Every simple polygon can be decomposed into triangles (triangulation). Three valid side lengths determine a triangle's shape up to reflection. A framework made of rigid bars with movable joints can therefore hold its shape through triangular supports. A four-bar square can change its angles while retaining its side lengths.</p>
-        <p><strong>Why the Pythagorean Theorem?</strong> In a right triangle with legs $a$, $b$ and hypotenuse $c$: $a^2 + b^2 = c^2$. This relationship is a <em>consequence</em> of Euclidean geometry's axioms. It fails in non-Euclidean geometry (curved surfaces). It is the foundation of the distance formula, trigonometry, and vector magnitude.</p>
-        <p><strong>Practical application:</strong> Surveying, construction, navigation (GPS uses trilateration), screen resolution (pixel distance), and every physics problem involving right-angle components.</p>
-        ${WHY('Why does the triangle angle sum equal $180°$?', '<p>Draw line $\\ell$ through one vertex, parallel to the opposite side. The angles formed at the vertex include the triangle\'s top angle plus two alternate interior angles (from the parallel line). These alternate interior angles equal the triangle\'s base angles (by the Parallel Postulate). The three angles together form a straight line ($180°$). Therefore the triangle\'s angles sum to $180°$.</p>')}
+        <p><strong>Role of triangles:</strong> Every simple polygon can be partitioned into triangles (triangulation). Three side lengths satisfying the triangle inequality determine a triangle up to congruence. For this reason, a framework of rigid bars with pin joints remains fixed when braced with triangles, whereas a four-bar square can deform without changing its side lengths.</p>
+        <p><strong>The Pythagorean theorem:</strong> In a Euclidean right triangle with legs $a$ and $b$ and hypotenuse $c$, $a^2 + b^2 = c^2$. This identity follows from the axioms of Euclidean geometry and fails on curved surfaces in non-Euclidean geometry. It underlies the coordinate distance formula, right-triangle trigonometry, and vector magnitude.</p>
+        <p><strong>Applications:</strong> Surveying, structural engineering, GPS trilateration, display diagonals, and vector decomposition in physics all rely on triangle relationships.</p>
+        ${WHY('Proof that triangle angles sum to $180°$', '<p>Draw a line $\\ell$ through one vertex parallel to the opposite side. The angles at that vertex consist of the interior vertex angle and two alternate interior angles formed with the parallel line. By the Parallel Postulate, those two alternate interior angles equal the two base angles of the triangle. Because the three angles at the vertex form a straight angle, the interior angles of the triangle sum to $180°$.</p>')}
       ` },
       hook: { html: `
-        <div class="callout callout-puzzle"><h4> Puzzle: The Pythagorean Proof</h4>
-        <p>Draw a right triangle with legs $3$ and $4$. Build a square on each side. The squares have areas $9$, $16$, and $25$. Notice: $9 + 16 = 25$. The area of the square on the hypotenuse equals the sum of the areas on the legs. This works for ANY right triangle.</p></div>` },
+        <div class="callout callout-puzzle"><h4>Area Interpretation of the Pythagorean Theorem</h4>
+        <p>Constructing a square on each side of a right triangle with legs $3$ and $4$ and hypotenuse $5$ yields squares of areas $9$, $16$, and $25$, which satisfy $9 + 16 = 25$. In every Euclidean right triangle, the area of the square on the hypotenuse equals the sum of the areas of the squares on the two legs.</p></div>` },
       formalDefinitions: [
       { term: 'Triangle', symbol: '$\\triangle ABC$', definition: 'A polygon with three sides and three angles. The sum of interior angles is always $180^\\circ$.' },
       { term: 'Pythagorean Theorem', symbol: '$a^2 + b^2 = c^2$', definition: 'In a right triangle, the square of the hypotenuse equals the sum of the squares of the legs. Only holds for right triangles.' },
@@ -314,7 +314,7 @@
 
         <div class="callout callout-key"><h4>The Pythagorean Theorem</h4>
         <p>In a right triangle: $a^2 + b^2 = c^2$ where $c$ is the hypotenuse (longest side, opposite the right angle).</p>
-        <p><strong>Converse:</strong> If $a^2 + b^2 = c^2$, then the triangle IS a right triangle.</p>
+        <p><strong>Converse:</strong> If a triangle with sides $a$, $b$, and $c$ satisfies $a^2 + b^2 = c^2$, then the angle opposite side $c$ is a right angle.</p>
         ${WHY('Proof by area rearrangement', '<p>Arrange four copies of the right triangle (legs $a$, $b$, hypotenuse $c$) inside a large square of side $a + b$. The uncovered area in the center is $c^2$. Rearrange the same four triangles differently: the uncovered area becomes $a^2 + b^2$. Since the total area of the large square is the same both ways: $c^2 = a^2 + b^2$.</p>')}</div>
 
         <div class="callout callout-key"><h4>Triangle Congruence (When Triangles are Identical)</h4>
@@ -326,10 +326,10 @@
           <li><strong>AAS:</strong> Two angles and a non-included side.</li>
         </ul>
         <p><strong>Not a general congruence rule:</strong> SSA can produce zero, one, or two triangles. A right-triangle exception is <strong>HL</strong>: a known right angle, equal hypotenuses, and one pair of equal legs establish congruence.</p>
-        ${WHY('Why does SSS work but SSA does not?', '<p>Three positive side lengths satisfying the triangle inequality determine one triangle up to rotation, translation, and reflection. With SSA, a circle centered at the end of the known side can meet the remaining ray twice, once, or not at all. One intersection can occur for a right triangle or for other length conditions. That possible ambiguity prevents SSA from serving as a general congruence test.</p>')}</div>
+        ${WHY('SSS congruence versus SSA ambiguity', '<p>Three positive side lengths satisfying the triangle inequality determine one triangle up to rotation, translation, and reflection. With SSA, a circle centered at the end of the known side can meet the remaining ray twice, once, or not at all. One intersection can occur for a right triangle or for other length conditions. That possible ambiguity prevents SSA from serving as a general congruence test.</p>')}</div>
 
         <div class="callout callout-key"><h4>Triangle Similarity (Same Shape, Different Size)</h4>
-        <p>Two triangles are similar ($\\triangle ABC \\sim \\triangle DEF$) if corresponding angles are equal AND corresponding sides are proportional: $\\frac{a}{d} = \\frac{b}{e} = \\frac{c}{f}$.</p>
+        <p>Two triangles are similar ($\\triangle ABC \\sim \\triangle DEF$) when corresponding angles are equal and corresponding sides are proportional: $\\frac{a}{d} = \\frac{b}{e} = \\frac{c}{f}$.</p>
         <ul>
           <li><strong>AA:</strong> Two equal angles guarantee similarity (the third angle is forced by the $180°$ sum).</li>
           <li><strong>SAS~:</strong> Two sides proportional with equal included angle.</li>
@@ -390,14 +390,14 @@
       flashCards: [
       { type: 'why', front: 'Why is the Pythagorean theorem true?', back: 'Arrange 4 copies of a right triangle in a square of side a+b. Inner square has area $c^2$. Algebra gives $a^2 + b^2 = c^2$.' },
       { type: 'how', front: 'How to use the Pythagorean theorem?', back: 'For right triangle: $a^2 + b^2 = c^2$. Substitute known sides, solve for unknown. Example: $3^2 + 4^2 = 25$, $c = 5$.' },
-      { type: 'define', front: 'What makes triangles similar?', back: 'Same shape, possibly different size. All angles equal AND sides proportional. Scale one up or down to get the other.' },
+      { type: 'define', front: 'What makes triangles similar?', back: 'Similar triangles have the same shape, equal corresponding angles, and proportional corresponding sides; one triangle is a uniform scaling of the other.' },
       { type: 'why', front: 'Why SSS, SAS, ASA congruence?', back: 'These are the minimum info to uniquely determine a triangle. Three sides, or two sides + included angle, etc. fix it completely.' }
     ],
     exercises: [
         { difficulty: 'easy', question: 'A right triangle has legs $5$ and $12$. Its hypotenuse is:', options: ['$17$', '$13$', '$\\sqrt{119}$', '$7$'], correctIndex: 1, hint: '<p>$a^2 + b^2 = c^2$.</p>', correctExplanation: '$5^2 + 12^2 = 25 + 144 = 169 = 13^2$. This is a Pythagorean triple: $(5, 12, 13)$.', wrongExplanations: { 0: '$5 + 12 = 17$. You add the sides, not the squares.', 2: '$\\sqrt{25 + 144} = \\sqrt{169} = 13$, not $\\sqrt{119}$.', 3: '$12 - 5 = 7$. The hypotenuse is longer than both legs.' } },
-        { difficulty: 'easy', question: 'If two triangles have two pairs of equal angles, they are:', options: ['Congruent', 'Similar', 'Right triangles', 'Isosceles'], correctIndex: 1, hint: '<p>AA criterion.</p>', correctExplanation: 'Two equal angles guarantee the third is also equal (angle sum = $180°$). Same angles = same shape = similar.', wrongExplanations: { 0: 'Congruent requires same size too, not just same shape.', 2: 'Nothing requires a $90°$ angle.', 3: 'Isosceles means two equal sides in one triangle, unrelated to comparing two triangles.' } },
+        { difficulty: 'easy', question: 'If two triangles have two pairs of equal angles, they are:', options: ['Congruent', 'Similar', 'Right triangles', 'Isosceles'], correctIndex: 1, hint: '<p>AA criterion.</p>', correctExplanation: 'Two equal angles guarantee the third is also equal (angle sum = $180°$). Same angles = same shape = similar.', wrongExplanations: { 0: 'Congruence requires equal corresponding side lengths in addition to equal corresponding angles.', 2: 'Nothing requires a $90°$ angle.', 3: 'Isosceles means two equal sides in one triangle, unrelated to comparing two triangles.' } },
         { difficulty: 'medium', question: 'Is a triangle with sides $7$, $24$, $25$ a right triangle?', options: ['Yes: $7^2 + 24^2 = 25^2$', 'No: $7 + 24 \\neq 25^2$', 'Yes: $7 + 24 = 31$', 'Cannot determine'], correctIndex: 0, hint: '<p>Check if $a^2 + b^2 = c^2$.</p>', correctExplanation: '$49 + 576 = 625 = 25^2$. The Pythagorean theorem\'s converse: if $a^2 + b^2 = c^2$, the triangle is right.', wrongExplanations: { 1: 'Check squares: $7^2 + 24^2 = 49 + 576 = 625 = 25^2$.', 2: 'Adding sides checks the triangle inequality, not the right-angle test.', 3: 'The Pythagorean converse gives a definitive answer.' } },
-        { difficulty: 'hard', question: 'Two similar triangles have a scale factor of $2:5$. If the smaller triangle has area $12$ cm², the larger has area:', options: ['$30$ cm²', '$75$ cm²', '$60$ cm²', '$48$ cm²'], correctIndex: 1, hint: '<p>Areas scale as the SQUARE of the linear scale factor.</p>', correctExplanation: 'Area ratio = $(2/5)^2 = 4/25$. So $12/A = 4/25 \\Rightarrow A = 75$ cm². Areas scale as the square of the linear ratio because area is a two-dimensional measurement.', wrongExplanations: { 0: '$12 \\times 5/2 = 30$ uses the linear ratio, not the squared ratio.', 2: '$12 \\times 5 = 60$ multiplies by 5, but area scales as $5^2/2^2 = 25/4$.', 3: '$12 \\times 4 = 48$ uses the wrong scale factor.' } }
+        { difficulty: 'hard', question: 'Two similar triangles have a scale factor of $2:5$. If the smaller triangle has area $12$ cm², the larger has area:', options: ['$30$ cm²', '$75$ cm²', '$60$ cm²', '$48$ cm²'], correctIndex: 1, hint: '<p>Areas scale as the square of the linear scale factor.</p>', correctExplanation: 'Area ratio = $(2/5)^2 = 4/25$. So $12/A = 4/25 \\Rightarrow A = 75$ cm². Areas scale as the square of the linear ratio because area is a two-dimensional measurement.', wrongExplanations: { 0: '$12 \\times 5/2 = 30$ uses the linear ratio, not the squared ratio.', 2: '$12 \\times 5 = 60$ multiplies by 5, but area scales as $5^2/2^2 = 25/4$.', 3: '$12 \\times 4 = 48$ uses the wrong scale factor.' } }
       ,
 
     {
@@ -477,23 +477,23 @@
         ], explanation: 'AA similarity: two equal angles guarantee all three match. Corresponding sides scale proportionally.' }
       ],
 
-      stuckGuide: { html: `<div class="callout callout-tip"><h4> Triangle Strategy</h4><ol><li><strong>Right triangle?</strong> Use Pythagorean theorem.</li><li><strong>Congruence?</strong> Check SSS, SAS, ASA, or AAS.</li><li><strong>Similarity?</strong> Check AA (two equal angles) or proportional sides.</li><li><strong>Area?</strong> $A = \\frac{1}{2}bh$ or Heron's formula.</li></ol></div>` }
+      stuckGuide: { html: `<div class="callout callout-tip"><h4>Triangle Problem Method</h4><ol><li><strong>Right triangles:</strong> Apply the Pythagorean theorem $a^2 + b^2 = c^2$.</li><li><strong>Congruence:</strong> Verify SSS, SAS, ASA, AAS, or HL for right triangles.</li><li><strong>Similarity:</strong> Verify AA (two pairs of equal angles), SAS~, or SSS~.</li><li><strong>Area:</strong> Use $A = \\frac{1}{2}bh$ with perpendicular height $h$, or Heron's formula when all three side lengths are known.</li></ol></div>` }
     },
 
     /* ============ TOPIC 3: Circles ============ */
     {
       id: 'circles',
       title: 'Circles: Properties, Arcs, and Sectors',
-      description: 'The perfect shape. Circumference, area, arcs, sectors, and inscribed angles.',
+      description: 'Circle properties, circumference, area, arcs, sectors, and inscribed angles.',
       prereqRecap: [
         { term: 'Radius', definition: 'Distance from center to any point on the circle.' },
         { term: 'Pi ($\\pi$)', definition: 'The ratio of circumference to diameter: $\\pi = C/d \\approx 3.14159$. An irrational, transcendental number.' }
       ],
       whyExists: { html: `
-        <p><strong>Why is $\\pi$ what it is?</strong> Take ANY circle. Divide its circumference by its diameter. You always get $\\pi \\approx 3.14159$. This is a geometric constant: it does not depend on the circle\'s size. $\\pi$ encodes the relationship between straight-line distance (diameter) and curved distance (circumference).</p>
-        <p><strong>Why is the area $\\pi r^2$?</strong> Imagine cutting a circle into many thin wedges and rearranging them into an approximate rectangle. The rectangle\'s width is $\\pi r$ (half the circumference) and height is $r$. Area = $\\pi r \\times r = \\pi r^2$. As the number of wedges approaches infinity, this becomes exact.</p>
-        <p><strong>Practical application:</strong> Wheels, gears, pipes, lenses, satellite orbits, clock design, percentage pie charts, and the design of any round object.</p>
-        ${WHY('Why is $\\pi$ irrational?', '<p>$\\pi$ cannot be expressed as a fraction $p/q$. Its decimal expansion never terminates or repeats. It is also <strong>transcendental</strong>: it is not a root of any polynomial with integer coefficients. This is why squaring the circle with only compass and straightedge is impossible.</p>')}
+        <p><strong>The constant $\\pi$:</strong> For every Euclidean circle, the ratio of circumference to diameter equals the constant $\\pi \\approx 3.14159$, independent of the circle\'s radius. This constant relates linear diameter to circular circumference.</p>
+        <p><strong>Derivation of circle area:</strong> Partitioning a disk of radius $r$ into $n$ congruent sectors and arranging them alternately forms a figure approaching a rectangle of width $\\pi r$ (half the circumference) and height $r$. Taking the limit as $n \\to \\infty$ yields the exact area $A = (\\pi r)(r) = \\pi r^2$.</p>
+        <p><strong>Applications:</strong> Circular geometry governs wheels, gears, cylindrical pipes, optical lenses, circular orbits, and sector diagrams.</p>
+        ${WHY('Irrationality and transcendence of $\\pi$', '<p>The constant $\\pi$ is irrational: it cannot be written as a quotient of integers $p/q$, and its decimal expansion neither terminates nor repeats. It is also <strong>transcendental</strong>, meaning no nonzero polynomial with integer coefficients has $\\pi$ as a root. Because straightedge-and-compass constructions yield only algebraic lengths, squaring the circle with those tools is impossible.</p>')}
       ` },
       hook: { html: `
         <div class="callout callout-puzzle"><h4> Puzzle: The Bicycle Odometer</h4>
@@ -535,7 +535,7 @@
           <li><strong>Arc Length:</strong> $s = r\\theta$ (where $\\theta$ is in radians)</li>
           <li><strong>Sector Area:</strong> $A = \\frac{1}{2}r^2\\theta$ (where $\\theta$ is in radians)</li>
         </ul>
-        ${WHY('Why $s = r\\theta$?', '<p>A full circle has arc length $2\\pi r$ and angle $2\\pi$ radians. The fraction of the circle swept by angle $\\theta$ is $\\theta / (2\\pi)$. Arc length = fraction times circumference = $\\frac{\\theta}{2\\pi} \\cdot 2\\pi r = r\\theta$. This formula is <em>the reason</em> radians are used in mathematics: it makes the relationship between angle and arc length maximally simple.</p>')}</div>
+        ${WHY('Derivation of $s = r\\theta$', '<p>A full circle has circumference $2\\pi r$ and central angle $2\\pi$ radians. An angle of $\\theta$ radians sweeps the fraction $\\theta / (2\\pi)$ of the circle, giving arc length $s = \\frac{\\theta}{2\\pi} \\cdot 2\\pi r = r\\theta$. Radian measure removes conversion constants from both arc-length and sector-area formulas.</p>')}</div>
 
         <div class="callout callout-key"><h4>Circle Equation (Coordinate Geometry)</h4>
         <p><strong>Standard form:</strong> $(x - h)^2 + (y - k)^2 = r^2$ with center $(h, k)$ and radius $r$.</p>
@@ -544,14 +544,14 @@
         <div class="callout callout-key"><h4>Inscribed Angle Theorem</h4>
         <p>An <strong>inscribed angle</strong> has its vertex on the circle and sides along two chords. Its measure is half the measure of its intercepted arc, which is the arc between the chord endpoints that does not contain the vertex.</p>
         <p>If that arc has central-angle measure $\\theta$, the inscribed angle measures $\\theta/2$. Use the reflex central angle when the intercepted arc is the major arc. An inscribed angle subtending a diameter is $90°$ because its intercepted semicircle measures $180°$.</p>
-        ${WHY('Why half?', '<p>Join the center to the three points defining the inscribed angle. The pairs of radii form isosceles triangles. First place the center on one side of the angle: the exterior-angle theorem makes the intercepted central angle twice the angle at the circle. Split a general inscribed angle into two such cases, then add or subtract their measures according to the center\'s position. The same factor of two remains.</p>')}</div>
+        ${WHY('Proof of the inscribed angle theorem', '<p>Join the center to the three points defining the inscribed angle. The pairs of radii form isosceles triangles. First place the center on one side of the angle: the exterior-angle theorem makes the intercepted central angle twice the angle at the circle. Split a general inscribed angle into two such cases, then add or subtract their measures according to the center\'s position. The same factor of two remains.</p>')}</div>
 
         <div class="callout callout-tip"><h4>Choose the correct region and unit</h4>
         <p>A sector includes the center and is bounded by two radii. A circular segment is bounded by a chord and an arc. For a minor central angle between $0°$ and $180°$, the segment area equals the sector area minus the triangle formed by the two radii and the chord.</p>
         <p>For angles in degrees, use the fraction of a full turn directly: $s=\\frac{\\theta}{360°}(2\\pi r)$ and $A=\\frac{\\theta}{360°}(\\pi r^2)$. For radians, use $s=r\\theta$ and $A=\\frac12 r^2\\theta$. Mixing the degree number with the radian formulas multiplies the result by $180/\\pi$.</p>
         <p>A tangent line touches a circle at one point and is perpendicular to the radius there. A chord joins two points on the circle; the diameter is the longest chord. These statements distinguish a straight crossing distance from a distance measured along the circumference.</p></div>
       ` },
-      definition: { html: `<p><strong>Circle:</strong> The set of all points at distance $r$ from a fixed center point.</p><p><strong>Arc:</strong> A portion of the circle's circumference. <strong>Sector:</strong> The \"pie slice\" region bounded by two radii and an arc.</p>` },
+      definition: { html: `<p><strong>Circle:</strong> The set of all points at distance $r$ from a fixed center point.</p><p><strong>Arc:</strong> A portion of the circle's circumference. <strong>Sector:</strong> The region bounded by two radii and their intercepted arc.</p>` },
       examples: [{
         title: 'Arc Length and Sector Area',
         problem: 'A circle has radius $10$ cm. Find the arc length and sector area for a central angle of $72°$.',
@@ -581,7 +581,7 @@
         ]
       }],
       flashCards: [
-      { type: 'define', front: 'What is $\\pi$?', back: 'Circumference/diameter for ANY circle. Always 3.14159... Irrational and universal to all circles.' },
+      { type: 'define', front: 'What is $\\pi$?', back: 'The ratio of circumference to diameter for any Euclidean circle, approximately $3.14159$. It is an irrational constant independent of the circle\'s size.' },
       { type: 'why', front: 'Why is circle area $\\pi r^2$?', back: 'Slice into thin wedges, rearrange into parallelogram. Base $= \\pi r$, height $= r$. Area $= \\pi r \\cdot r$.' },
       { type: 'how', front: 'How to find arc length?', back: 'Use $\\frac{\\text{angle}}{360} \\cdot 2\\pi r$ for degrees, or $\\text{angle} \\cdot r$ for radians. Fraction of the full circumference.' }
     ],
@@ -691,13 +691,13 @@
         { term: 'Dimension', definition: 'Length is 1D, area is 2D, volume is 3D. Units: cm, cm², cm³.' }
       ],
       whyExists: { html: `
-        <p><strong>Why do area formulas look the way they do?</strong> Area measures a region in unit squares, including fractional squares at its boundary. A rectangle has area $wh$. Two congruent copies of any triangle form a parallelogram with the same base and perpendicular height, so the triangle has area $\\frac12 bh$. Rearranging increasingly thin circle sectors gives the limiting area $\\pi r^2$.</p>
-        <p><strong>Why do cones and pyramids have volume $\\frac13 Bh$?</strong> Join the center of a cube of side $s$ to its six faces. This forms six congruent pyramids, each with base area $s^2$, height $s/2$, and volume $s^3/6=\\frac13(s^2)(s/2)$. This example explains the factor in one case. In a general pyramid or cone, a cross-section at height $z$ above the base scales in length by $1-z/h$, so its area is $B(1-z/h)^2$. Adding these layers gives $\\int_0^h B(1-z/h)^2\\,dz=Bh/3$. The integral formalizes the limiting sum of thin layers.</p>
-        <p><strong>Practical application:</strong> Architects compute room volumes for HVAC, painters compute wall areas, manufacturers compute material needs for packaging, and civil engineers calculate excavation volumes.</p>
+        <p><strong>Origin of area formulas:</strong> Area measures a region in unit squares, including fractional squares along its boundary. A rectangle of width $w$ and height $h$ has area $wh$. Two congruent copies of a triangle form a parallelogram with the same base $b$ and perpendicular height $h$, giving triangle area $\\frac12 bh$. Rearranging increasingly thin sectors of a disk of radius $r$ gives the limiting area $\\pi r^2$.</p>
+        <p><strong>The factor $\\frac13$ in pyramids and cones:</strong> Connecting the center of a cube of side $s$ to its six faces forms six congruent square pyramids, each with base area $B = s^2$, height $h = s/2$, and volume $s^3/6 = \\frac13 Bh$. In any pyramid or cone with base area $B$ and height $h$, the cross-section at height $z$ above the base scales linearly by $1 - z/h$, so its area is $B(1 - z/h)^2$. Integrating these cross-sections gives $\\int_0^h B(1 - z/h)^2\\,dz = \\frac13 Bh$.</p>
+        <p><strong>Applications:</strong> Volume and surface-area calculations determine building HVAC loads, paint coverage, packaging material requirements, and civil-engineering excavation quantities.</p>
       ` },
       hook: { html: `
-        <div class="callout callout-puzzle"><h4> Puzzle: Paint for a Room</h4>
-        <p>A room is $5$ m by $4$ m by $3$ m tall. You need to paint all four walls, not the floor or ceiling. Total wall area = $2(5 \\times 3) + 2(4 \\times 3) = 30 + 24 = 54$ m². If one liter covers $10$ m², you need $5.4$ liters. Geometry solves real problems.</p></div>` },
+        <div class="callout callout-puzzle"><h4>Wall Surface Area Example</h4>
+        <p>A rectangular room measures $5$ m by $4$ m with ceiling height $3$ m. Painting only the four vertical walls requires computing the lateral surface area: $2(5 \\times 3) + 2(4 \\times 3) = 30 + 24 = 54$ m². At a coverage rate of $10$ m² per liter, the walls require $5.4$ liters of paint.</p></div>` },
       concept: { html: `
         <div class="math-diagram">
         <svg viewBox="0 0 600 235" width="600" height="235" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="geometry-height-title geometry-height-desc" xmlns="http://www.w3.org/2000/svg">
@@ -724,7 +724,7 @@
         <ul>
           <li><strong>Rectangle:</strong> $A = lw$</li>
           <li><strong>Triangle:</strong> $A = \\frac{1}{2}bh$, where $h$ is perpendicular to the selected base (two congruent copies form a parallelogram)</li>
-          <li><strong>Parallelogram:</strong> $A = bh$ (WHY: shear a rectangle; area preserved)</li>
+          <li><strong>Parallelogram:</strong> $A = bh$ (shearing a rectangle preserves its base, height, and area)</li>
           <li><strong>Trapezoid:</strong> $A = \\frac{1}{2}(b_1 + b_2)h$ (average of parallel sides times height)</li>
           <li><strong>Circle:</strong> $A = \\pi r^2$</li>
         </ul></div>
@@ -732,8 +732,8 @@
         <div class="callout callout-key"><h4>3D Volume Formulas</h4>
         <ul>
           <li><strong>Rectangular Prism (Box):</strong> $V = lwh$</li>
-          <li><strong>Cylinder:</strong> $V = \\pi r^2 h$ (WHY: stack circles of area $\\pi r^2$ for height $h$)</li>
-          <li><strong>Cone:</strong> $V = \\frac{1}{3}\\pi r^2 h$ (WHY: $\\frac{1}{3}$ of a cylinder with same base and height)</li>
+          <li><strong>Cylinder:</strong> $V = \\pi r^2 h$ (cross-sectional disk area $\\pi r^2$ multiplied by height $h$)</li>
+          <li><strong>Cone:</strong> $V = \\frac{1}{3}\\pi r^2 h$ (one third of a cylinder with the same base and height)</li>
           <li><strong>Sphere:</strong> $V = \\frac{4}{3}\\pi r^3$ (derived by Archimedes using the method of exhaustion)</li>
           <li><strong>Pyramid:</strong> $V = \\frac{1}{3}Bh$ where $B$ is the base area</li>
         </ul></div>
@@ -745,12 +745,12 @@
           <li><strong>Closed right circular cone:</strong> $SA = \\pi r^2 + \\pi r\\ell$, where $\\ell = \\sqrt{r^2 + h^2}$ is the slant height</li>
         </ul></div>
 
-        <div class="callout callout-tip"><h4>Model the material or space you actually need</h4>
+        <div class="callout callout-tip"><h4>Select the required geometric measurement</h4>
         <p>Area measures a region; perimeter measures its boundary. A fence needs length, a floor covering needs area, and a filled tank needs volume. Convert all lengths to a common unit before multiplying. Since $1$ m is $100$ cm, $1$ m² is $10{,}000$ cm² and $1$ m³ is $1{,}000{,}000$ cm³.</p>
         <p>Surface-area formulas count specific faces. An open-top cylinder has one base, so its area is $\\pi r^2+2\\pi rh$. A cone without its base has lateral area $\\pi r\\ell$. Volume uses perpendicular height $h$, while cone surface area uses slant height $\\ell$. The right circular cone formulas above assume its apex lies directly above the center of the base.</p>
         <p>Decompose a composite region into nonoverlapping pieces, then add their areas. Subtract holes only when they lie within the larger region. If similar solids scale by a factor $k$, every length multiplies by $k$, each surface area by $k^2$, and volume by $k^3$. A larger container therefore does not need material in the same ratio as its capacity.</p>
-        <p><strong>Why the exponents change:</strong> For a rectangular box, $V=lwh$. Scaling all three lengths by $k$ gives $(kl)(kw)(kh)=k^3lwh$: the factor appears once for each independent length. A face area has two length factors, so it scales by $k^2$. The factor $k$ compares lengths in the same units and is dimensionless; area and volume keep square and cubic units.</p>
-        <p>These powers require uniform scaling. If only a box's height doubles while its base stays fixed, its volume doubles, not multiplies by eight. Identify which dimensions actually change before applying a scale law.</p></div>
+        <p><strong>Scaling exponents:</strong> For a rectangular box with $V=lwh$, scaling all three dimensions by $k$ yields $(kl)(kw)(kh)=k^3lwh$ because the factor $k$ multiplies each of the three lengths. A face area contains two length factors and scales by $k^2$. The scale factor $k$ is a dimensionless ratio of lengths in the same units, whereas area and volume retain square and cubic units.</p>
+        <p>The $k^2$ and $k^3$ laws require uniform scaling of every dimension. If only the height of a box doubles while its base remains fixed, the volume doubles rather than increasing by a factor of $8$. Verify which dimensions change before applying a scaling law.</p></div>
       ` },
       definition: { html: `<p><strong>Area:</strong> The measure of a 2D region in square units. <strong>Volume:</strong> The measure of a 3D region in cubic units.</p>` },
       examples: [{
@@ -843,7 +843,7 @@
     { difficulty: 'medium', context: 'Circumference:', expression: '$C = 2\\pi$ {{0}}', blanks: [ { accept: ['r', 'R'], size: 3 } ], explanation: '$C = 2\\pi r$.' }
     ],
       freeResponse: [
-        { difficulty: 'medium', question: 'A rectangle measures 3 m by 5 m. Its 3 m side is tripled while the other side is unchanged. What is the new area in square meters?', accept: [45], placeholder: 'Area in square meters', hint: '<p>Change only the stated dimension, then multiply the two lengths.</p>', explanation: 'The new dimensions are 9 m by 5 m, so the area is $9(5)=45$ m². The original 15 m² was multiplied by 3, not by $3^2$, because only one dimension changed.' },
+        { difficulty: 'medium', question: 'A rectangle measures 3 m by 5 m. Its 3 m side is tripled while the other side is unchanged. What is the new area in square meters?', accept: [45], placeholder: 'Area in square meters', hint: '<p>Change only the stated dimension, then multiply the two lengths.</p>', explanation: 'The new dimensions are 9 m by 5 m, so the area is $9(5)=45$ m². Because only one dimension was tripled, the original area of 15 m² increased by a factor of 3 rather than $3^2$.' },
         { difficulty: 'easy', question: 'Area of a triangle with base $10$ and height $6$:', accept: [30, '30'], placeholder: 'Area', explanation: '$A = \\frac{1}{2}(10)(6) = 30$ square units.' },
         { difficulty: 'easy', question: 'Volume of a cube with side length $4$:', accept: [64, '64'], placeholder: 'Cubic units', explanation: '$V = 4^3 = 64$ cubic units.' },
         { difficulty: 'medium', question: 'A cone has radius $3$ and height $12$. Volume (use $\\pi$):', accept: ['36π', '36pi', '113.1'], placeholder: 'use π', explanation: '$V = \\frac{1}{3}\\pi(9)(12) = 36\\pi \\approx 113.1$.' },
@@ -874,7 +874,7 @@
         ], completionMessage: 'Cylinder: $V = \\pi r^2 h$, $SA = 2\\pi r^2 + 2\\pi rh$.' }
       ],
 
-      stuckGuide: { html: `<div class="callout callout-tip"><h4> Area/Volume Strategy</h4><ol><li>Identify the shape (2D or 3D).</li><li>Select the correct formula.</li><li>Identify the measurements: radius? base? height? slant height?</li><li>Substitute and compute. Include units (cm², cm³).</li></ol></div>` }
+      stuckGuide: { html: `<div class="callout callout-tip"><h4> Area/Volume Strategy</h4><ol><li>Identify the shape (2D or 3D).</li><li>Select the correct formula.</li><li>Identify the given measurements, distinguishing radius, base, perpendicular height, and slant height.</li><li>Substitute and compute. Include units (cm², cm³).</li></ol></div>` }
     },
 
     /* ============ TOPIC 5: Coordinate Geometry ============ */
@@ -887,13 +887,13 @@
         { term: 'Linear Equation', definition: '$y = mx + b$ where $m$ is slope and $b$ is y-intercept.' }
       ],
       whyExists: { html: `
-        <p><strong>Why coordinate geometry?</strong> Coordinate geometry places a grid on the plane. This merges algebra and geometry: a geometric shape becomes an equation, and an equation becomes a shape. A circle is $x^2 + y^2 = r^2$. A line is $y = mx + b$.</p>
-        <p><strong>Why the distance formula?</strong> The distance between $(x_1, y_1)$ and $(x_2, y_2)$ is $d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$. This IS the Pythagorean theorem: the horizontal distance $|x_2 - x_1|$ and vertical distance $|y_2 - y_1|$ are the legs of a right triangle, and $d$ is the hypotenuse.</p>
-        <p><strong>Practical application:</strong> GPS uses coordinates. Computer screens are coordinate grids. Every graph, chart, and data visualization depends on the same idea: locate points with ordered numerical positions.</p>
+        <p><strong>Coordinate geometry:</strong> Assigning perpendicular axes to the plane represents each point by an ordered pair $(x, y)$, linking algebraic equations with geometric figures. Under this correspondence, a circle centered at the origin with radius $r$ satisfies $x^2 + y^2 = r^2$, and a nonvertical line satisfies $y = mx + b$.</p>
+        <p><strong>The distance formula:</strong> The distance between $(x_1, y_1)$ and $(x_2, y_2)$ is $d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$. This formula is an application of the Pythagorean theorem to the right triangle whose legs have lengths $|x_2 - x_1|$ and $|y_2 - y_1|$ and whose hypotenuse has length $d$.</p>
+        <p><strong>Applications:</strong> GPS positioning, pixel grids on displays, computer-aided design, and data plots all locate objects using ordered numerical coordinates.</p>
       ` },
       hook: { html: `
-        <div class="callout callout-puzzle"><h4> Puzzle: The Shortest Path</h4>
-        <p>Two cities are at coordinates $(2, 3)$ and $(10, 9)$. The straight-line distance (\"as the crow flies\") is $\\sqrt{(10-2)^2 + (9-3)^2} = \\sqrt{64 + 36} = \\sqrt{100} = 10$ units. The Pythagorean theorem gives exact distances on any grid.</p></div>` },
+        <div class="callout callout-puzzle"><h4>Straight-Line Distance on a Coordinate Grid</h4>
+        <p>For two points at coordinates $(2, 3)$ and $(10, 9)$ on a uniform grid, the straight-line distance is $\\sqrt{(10-2)^2 + (9-3)^2} = \\sqrt{64 + 36} = \\sqrt{100} = 10$ units, obtained directly from the Pythagorean theorem.</p></div>` },
       concept: { html: `
         <div class="math-diagram">
         <svg viewBox="0 0 340 280" width="340" height="280" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="geometry-coordinate-title geometry-coordinate-desc" xmlns="http://www.w3.org/2000/svg">
@@ -933,11 +933,11 @@
 
         <div class="callout callout-key"><h4>Midpoint Formula</h4>
         <p>$$M = \\left(\\frac{x_1 + x_2}{2},\\ \\frac{y_1 + y_2}{2}\\right)$$</p>
-        <p><strong>WHY:</strong> The midpoint is the average of each coordinate. Averaging two positions gives the point exactly halfway between them.</p></div>
+        <p><strong>Justification:</strong> Each coordinate of the midpoint is the arithmetic mean of the corresponding endpoint coordinates, locating the point equidistant from both endpoints along the segment.</p></div>
 
         <div class="callout callout-key"><h4>Slope</h4>
         <p>$$m = \\frac{y_2 - y_1}{x_2 - x_1} = \\frac{\\text{rise}}{\\text{run}}$$</p>
-        <p><strong>WHY:</strong> Slope measures how steep a line is. It answers: for each unit you move right, how many units do you move up (or down)?</p>
+        <p><strong>Interpretation:</strong> Slope measures the constant rate of change of $y$ with respect to $x$, giving the vertical change per unit increase in $x$.</p>
         <ul>
           <li>$m \\gt 0$: line goes uphill (left to right)</li>
           <li>$m \\lt 0$: line goes downhill</li>
@@ -951,7 +951,7 @@
           <li><strong>Point-slope:</strong> $y - y_1 = m(x - x_1)$ (slope $m$ through $(x_1, y_1)$)</li>
           <li><strong>Standard form:</strong> $Ax + By = C$</li>
         </ul>
-        ${WHY('When to use which form?', '<p>Use slope-intercept form when the slope and y-intercept are known. Use point-slope form when a point and a finite slope are known. Standard form includes vertical lines: $x=3$ is a line, but cannot be written as $y=mx+b$ with a finite slope. In $Ax+By=C$, at least one of $A$ and $B$ must be nonzero.</p>')}</div>
+        ${WHY('Choosing a line equation form', '<p>Use slope-intercept form when the slope and y-intercept are known. Use point-slope form when a point and a finite slope are known. Standard form includes vertical lines: $x=3$ is a line, but cannot be written as $y=mx+b$ with a finite slope. In $Ax+By=C$, at least one of $A$ and $B$ must be nonzero.</p>')}</div>
 
         <div class="callout callout-tip"><h4>What coordinates assume</h4>
         <p>The Euclidean distance formula assumes perpendicular axes whose coordinate units represent the same physical length. If a map uses $2$ km per x-unit and $5$ km per y-unit, first convert the two coordinate differences to kilometers. A graph of time against temperature has a useful slope, but a diagonal length on that graph is not a physical distance.</p>
@@ -1016,13 +1016,13 @@
     ],
     flashCards: [
       { type: 'why', front: 'Why use coordinates for geometry?', back: 'Descartes merged algebra and geometry. Coordinates turn shapes into equations. You can prove geometric theorems using algebra, and visualize algebraic equations as shapes.' },
-      { type: 'how', front: 'How does the distance formula work?', back: 'It IS the Pythagorean theorem. Distance between $(x_1,y_1)$ and $(x_2,y_2)$: $d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$. The horizontal and vertical differences are the legs.' },
+      { type: 'how', front: 'How does the distance formula work?', back: 'The distance formula applies the Pythagorean theorem to the coordinate differences: $d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$, with horizontal leg $|x_2-x_1|$ and vertical leg $|y_2-y_1|$.' },
       { type: 'define', front: 'What is the midpoint formula?', back: 'Average the coordinates: M = ((x1+x2)/2, (y1+y2)/2). The midpoint is equidistant from both endpoints.' }
     ],
     exercises: [
         { difficulty: 'easy', question: 'The distance between $(0,0)$ and $(3,4)$ is:', options: ['$5$', '$7$', '$\\sqrt{7}$', '$25$'], correctIndex: 0, hint: '<p>$d = \\sqrt{3^2 + 4^2}$.</p>', correctExplanation: '$\\sqrt{9 + 16} = \\sqrt{25} = 5$. The classic $3$-$4$-$5$ Pythagorean triple.', wrongExplanations: { 1: '$3 + 4 = 7$. Distance uses squares, not plain addition.', 2: '$\\sqrt{7}$ would come from $\\sqrt{3+4}$, but the formula squares first.', 3: '$25 = 5^2$. You forgot to take the square root.' } },
         { difficulty: 'easy', question: 'The midpoint of $(2, 8)$ and $(6, 4)$ is:', options: ['$(4, 6)$', '$(8, 12)$', '$(4, 12)$', '$(2, 2)$'], correctIndex: 0, hint: '<p>Average each coordinate.</p>', correctExplanation: '$((2+6)/2, (8+4)/2) = (4, 6)$.', wrongExplanations: { 1: '$(2+6, 8+4) = (8, 12)$. You added instead of averaging.', 2: 'Mixed addition and averaging.', 3: '$(6-2)/2 = 2$ is the half-difference, not the midpoint x-coordinate.' } },
-        { difficulty: 'medium', question: 'The slope of a line perpendicular to $y = \\frac{3}{4}x + 1$ is:', options: ['$\\frac{3}{4}$', '$-\\frac{3}{4}$', '$-\\frac{4}{3}$', '$\\frac{4}{3}$'], correctIndex: 2, hint: '<p>Perpendicular slopes: $m_1 \\cdot m_2 = -1$.</p>', correctExplanation: 'Original slope = $3/4$. Perpendicular: $-1/(3/4) = -4/3$. Product: $(3/4)(-4/3) = -1$ .', wrongExplanations: { 0: 'Same slope means parallel, not perpendicular.', 1: 'Negating the slope gives $-3/4$, but perpendicular requires the negative RECIPROCAL.', 3: '$4/3$ is the reciprocal but positive. Must also negate.' } }
+        { difficulty: 'medium', question: 'The slope of a line perpendicular to $y = \\frac{3}{4}x + 1$ is:', options: ['$\\frac{3}{4}$', '$-\\frac{3}{4}$', '$-\\frac{4}{3}$', '$\\frac{4}{3}$'], correctIndex: 2, hint: '<p>Perpendicular slopes: $m_1 \\cdot m_2 = -1$.</p>', correctExplanation: 'Original slope = $3/4$. Perpendicular: $-1/(3/4) = -4/3$. Product: $(3/4)(-4/3) = -1$ .', wrongExplanations: { 0: 'Same slope means parallel, not perpendicular.', 1: 'Negating the slope gives $-3/4$, whereas a perpendicular line requires the negative reciprocal, $-4/3$.', 3: '$4/3$ is the reciprocal but positive. Must also negate.' } }
       ],
       freeResponse: [
         { difficulty: 'easy', question: 'Slope of the line through $(1, 2)$ and $(5, 10)$:', accept: [2, '2'], placeholder: 'm = ?', explanation: '$m = (10-2)/(5-1) = 8/4 = 2$.' },
@@ -1043,7 +1043,7 @@
         ], explanation: 'Perpendicular lines have slopes that are negative reciprocals. Use point-slope form with the given point.' }
       ],
 
-      stuckGuide: { html: `<div class="callout callout-tip"><h4> Coordinate Geometry Strategy</h4><ol><li><strong>Two points?</strong> Use distance, midpoint, or slope formulas.</li><li><strong>Need equation?</strong> Find slope first, then use point-slope form.</li><li><strong>Parallel?</strong> Same slope. <strong>Perpendicular?</strong> Negative reciprocal slopes.</li></ol></div>` }
+      stuckGuide: { html: `<div class="callout callout-tip"><h4>Coordinate Geometry Method</h4><ol><li><strong>Given two points:</strong> Compute length with the distance formula, center with the midpoint formula, or steepness with the slope formula.</li><li><strong>Finding a line equation:</strong> Determine the slope first, then substitute a known point into point-slope form $y - y_1 = m(x - x_1)$.</li><li><strong>Parallel and perpendicular lines:</strong> Nonvertical parallel lines have equal slopes, and perpendicular lines with finite slopes have negative reciprocal slopes ($m_1 m_2 = -1$).</li></ol></div>` }
     }
 
     ]

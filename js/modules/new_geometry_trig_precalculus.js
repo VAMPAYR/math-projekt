@@ -72,13 +72,13 @@
       R('Linear pair', 'Two adjacent angles whose outer sides form a line. Their measures add to $180^\\circ$.'),
       R('Congruent triangles', 'Triangles whose corresponding sides and angles all match.')
     ],
-    hook: html(S`<div class="callout callout-puzzle"><h4>Puzzle: How much does a picture prove?</h4><p>A drawing shows a triangle whose two base angles look equal. You measure them: $64^\circ$ and $64^\circ$. Does that settle it for every triangle with two equal sides? A protractor checks one drawing. A proof checks all of them at once.</p></div>`),
+    hook: html(S`<div class="callout callout-puzzle"><h4>Measurement and proof</h4><p>Measuring the base angles of one drawn isosceles triangle gives $64^\circ$ and $64^\circ$, which verifies only that single figure. A geometric proof uses stated hypotheses and logical deductions to establish that the base angles are congruent in every isosceles triangle.</p></div>`),
     whyExists: html(S`<p><strong>Purpose.</strong> A figure shows one case, drawn with limited accuracy. A proof starts from stated facts and reaches a conclusion that holds for every figure satisfying those facts.</p><p>The habit matters well beyond geometry: say what you assume, give a reason for each step, and notice when a step needs something you were never told.</p>`),
     concept: html(S`
 <h4>Givens, goal, and reasons</h4>
 <p>A proof has three ingredients. The <strong>givens</strong> are the facts you may assume. The <strong>goal</strong> is the statement to reach. Each line between them pairs a <strong>statement</strong> with a <strong>reason</strong>: a given, a definition, a postulate (an accepted starting rule), or a theorem proved earlier. If you cannot name the reason, you have a guess, and the guess needs more work.</p>
 <h4>What a diagram may tell you</h4>
-<p>You may usually read from a figure which points lie on which lines, the order of points on a line, and which side of a line a point sits on. You may not read lengths, angle sizes, right angles, parallel lines, or midpoints. Those need a given or a proof. Tick marks and arrows on a figure record givens. A side that merely looks equal records nothing.</p>
+<p>You may usually read from a figure which points lie on which lines, the order of points on a line, and which side of a line a point sits on. You may not read lengths, angle sizes, right angles, parallel lines, or midpoints. Those need a given or a proof. Tick marks and arrows on a figure record givens; unmarked sides that appear equal carry no geometric assumption.</p>
 <h4>Parallel lines and a transversal</h4>
 <p>A <strong>transversal</strong> is a line that crosses two other lines at two different points. If the two lines are parallel, then corresponding angles are congruent, alternate interior angles are congruent, and same-side interior angles add to $180^\circ$. For example, if one alternate interior angle measures $72^\circ$, its partner measures $72^\circ$ and the angle beside the partner measures $180^\circ - 72^\circ = 108^\circ$.</p>
 <h4>The converse runs the other way</h4>
@@ -112,7 +112,7 @@
     background: { title: 'Axioms and their consequences', content: S`<p>Every chain of reasons has to start somewhere, so geometry accepts a few statements without proof. Changing the parallel postulate produces other consistent geometries. On a sphere, triangle angle sums exceed $180^\circ$. This is why the theorems above name the Euclidean plane.</p>` },
     stuckGuide: html(S`<ol><li>Mark every given on the figure and write the goal underneath.</li><li>Work backward: what would be enough to conclude the goal?</li><li>Look for shared sides, vertical angles, and parallel lines.</li><li>If no useful triangles exist, add a segment or a parallel line and justify that it exists.</li></ol>`),
     selfStudyGuide: guide('Writing a proof you can defend', 'Read your proof as a doubtful classmate would.',
-      'Separate what is given, what is to be shown, and what the drawing merely suggests.',
+      'Distinguish stated givens and the conclusion to be proved from visual appearance in the diagram.',
       'Plan backward from the goal, then write forward with one reason per line.',
       'Slide the top vertex of an isosceles triangle far away or close to the base. The proof still holds, although the picture changes a lot.',
       'A proof that uses a fact read from the drawing, such as a right angle, only covers figures where that fact happens to be true.'),
@@ -157,11 +157,11 @@
     ],
     exercises: [
       C('easy', 'Which fact may you take from an unmarked diagram?', 'Point B lies between A and C on the drawn line', [['The two angles that look equal are congruent', 'Angle size cannot be read from appearance. It needs a given or a proof.'], ['The segment that looks level is parallel to the base', 'Parallelism needs a given or a converse theorem, not a visual impression.'], ['The marked point is the midpoint because it looks central', 'A midpoint is a length claim, and lengths are not read from drawings.']], 0, 'Incidence and order on drawn lines are what a figure conventionally records.', 'Think about what survives a slightly inaccurate drawing.'),
-      C('easy', 'Which set of matching parts does NOT prove two triangles congruent in general?', 'Two sides and a non-included angle', [['Three sides', 'SSS is a congruence test.'], ['Two sides and the included angle', 'SAS is a congruence test because the included angle fixes the third side.'], ['Two angles and a non-included side', 'AAS works because the third angle is then determined, which gives ASA.']], 2, 'SSA can produce two different triangles.', 'One pattern lets the third side swing.'),
+      C('easy', 'Which set of matching parts does not prove two triangles congruent in general?', 'Two sides and a non-included angle', [['Three sides', 'SSS is a congruence test.'], ['Two sides and the included angle', 'SAS is a congruence test because the included angle fixes the third side.'], ['Two angles and a non-included side', 'AAS works because the third angle is then determined, which gives ASA.']], 2, 'SSA can produce two different triangles.', 'One pattern lets the third side swing.'),
       C('medium', S`A transversal crosses two lines and makes two alternate interior angles of $65^\circ$ each. Which reason proves that the lines are parallel?`, 'The converse of the alternate interior angle theorem', [['The alternate interior angle theorem', 'That theorem assumes the lines are already parallel, so it would make the argument circular.'], ['CPCTC', 'CPCTC concerns congruent triangles, and none have been established.'], ['The vertical angle theorem', 'Vertical angles sit at one crossing and say nothing about a second line.']], 1, 'You start from angles and end with parallel lines, so you need the converse.', 'Which direction does the arrow run?'),
       C('medium', S`Given $AB = CD$ and $AB \parallel CD$, with $AD$ and $BC$ crossing at $E$. Which test proves triangles $ABE$ and $DCE$ congruent?`, 'ASA, using alternate interior angles at both ends of the equal sides', [['SSS', 'Only one pair of sides is known. The segments to E are not given equal.'], ['SAS, using the vertical angles', 'The vertical angle at E is not between known sides, because AE and DE are unknown.'], ['AAA', 'AAA proves similarity and leaves the size free.']], 3, S`Parallel lines give $\angle BAE \cong \angle CDE$ and $\angle ABE \cong \angle DCE$, and the included sides are equal.`, 'The known side is AB and CD. Find the angles at its two ends.'),
       C('medium', 'A proof says: "The triangles are congruent by CPCTC." What is wrong?', 'CPCTC draws conclusions from a congruence and cannot establish one', [['CPCTC only applies to right triangles', 'It applies to every pair of congruent triangles.'], ['CPCTC only gives angles, never sides', 'It gives both corresponding sides and corresponding angles.'], ['Nothing is wrong', 'The reasoning is circular: the parts are matched only after congruence is proved.']], 2, 'First use a congruence test, then CPCTC.', 'Read what the letters stand for.'),
-      C('hard', 'Which statement has a FALSE converse?', 'If two angles are vertical angles, then they are congruent', [['If two sides of a triangle are congruent, then the angles opposite them are congruent', 'Its converse is the converse isosceles theorem, which is true.'], ['If parallel lines are cut by a transversal, then corresponding angles are congruent', 'Its converse is true and is how parallel lines are proved.'], [S`If a triangle is right with hypotenuse $c$, then $a^2 + b^2 = c^2$`, 'The converse of the Pythagorean theorem is true.']], 0, 'Congruent angles need not be vertical: two corners of a square are congruent and far apart.', 'Swap the two halves of each sentence and test it.')
+      C('hard', 'Which statement has a false converse?', 'If two angles are vertical angles, then they are congruent', [['If two sides of a triangle are congruent, then the angles opposite them are congruent', 'Its converse is the converse isosceles theorem, which is true.'], ['If parallel lines are cut by a transversal, then corresponding angles are congruent', 'Its converse is true and is how parallel lines are proved.'], [S`If a triangle is right with hypotenuse $c$, then $a^2 + b^2 = c^2$`, 'The converse of the Pythagorean theorem is true.']], 0, 'Congruent angles need not be vertical: two corners of a square are congruent and far apart.', 'Swap the two halves of each sentence and test it.')
     ],
     multiPart: [
       MP('medium', S`In triangle $ABC$, $AB = AC$, angle $A = 44^\circ$, and side $BC$ is extended past $C$ to $D$.`, [
@@ -212,8 +212,8 @@
       R('Triangle angle sum', 'In the Euclidean plane, the three interior angles add to $180^\\circ$.'),
       R('Alternate interior angles', 'Congruent when the crossed lines are parallel.')
     ],
-    hook: html(S`<div class="callout callout-puzzle"><h4>Puzzle: The sliding shelf</h4><p>Four sticks are pinned at the corners, with opposite sticks equal in length. You push one corner. The shape leans, yet opposite sticks stay parallel. Why must they?</p></div>`),
-    whyExists: html(S`<p><strong>Purpose.</strong> A name such as "rectangle" or "rhombus" is a package of guaranteed facts. Tests tell you when you have earned the package, so you can use every property inside it.</p>`),
+    hook: html(S`<div class="callout callout-puzzle"><h4>Opposite sides and parallelism</h4><p>Four rigid bars are pinned at their endpoints with opposite bars equal in length. When the frame leans, opposite bars remain parallel because congruent opposite sides force the quadrilateral to be a parallelogram at every angle of lean.</p></div>`),
+    whyExists: html(S`<p><strong>Purpose.</strong> Classifying a quadrilateral as a parallelogram, rectangle, rhombus, or square establishes a fixed set of geometric properties. Sufficient conditions verify that a figure belongs to a class so those properties may be applied directly.</p>`),
     concept: html(S`
 <h4>A family, arranged by inclusion</h4>
 <p>A <strong>parallelogram</strong> has both pairs of opposite sides parallel. A <strong>rectangle</strong> is a parallelogram with a right angle. A <strong>rhombus</strong> is a parallelogram with four congruent sides. A <strong>square</strong> is both. So every square is a rectangle and a rhombus, and anything proved for parallelograms holds for all three.</p>
@@ -257,7 +257,7 @@
     universityWalkthrough: walk('Turning numbers', 'Why the exterior angles add to one full turn.', [
       ['Core Argument', S`Walk the boundary of a polygon. At each vertex you turn by the exterior angle. You return facing the start direction after one net revolution, so the signed turns add to $360^\circ$.`],
       ['Worked Transfer Chain', S`Each interior angle is $180^\circ$ minus a turn. Adding over $n$ vertices gives $180n - 360 = 180(n-2)$ degrees, the same result as the triangle cut.`],
-      ['Check for Understanding', S`A five-pointed star drawn in one stroke turns $144^\circ$ at each tip. How many revolutions is that? Five turns give $720^\circ$, or two revolutions.`]
+      ['Check for Understanding', S`A five-pointed star drawn in one continuous stroke turns $144^\circ$ at each of its five tips; five turns total $720^\circ$, which equals two full revolutions.`]
     ]),
     cliffhanger: next('geometry', 'circles', 'Regular polygons with more and more sides close in on a circle. What happens to their perimeter and area?', 'Study circles'),
     fadedExamples: [faded('easy', S`In parallelogram $ABCD$, angle $A = (2x + 15)^\circ$ and angle $B = (3x - 5)^\circ$.`,
@@ -296,8 +296,8 @@
     exercises: [
       C('easy', 'Which statement is always true?', 'Every square is a rhombus', [['Every rhombus is a square', 'A rhombus need not have a right angle.'], ['Every parallelogram is a rectangle', 'A leaning parallelogram has no right angle.'], ['Every kite is a parallelogram', 'A kite has equal neighboring sides, and opposite sides need not be parallel.']], 1, 'A square is a parallelogram with four equal sides, so it meets the rhombus definition.', 'Check each claim against the definition on the right side.'),
       C('easy', 'Which condition alone proves that a quadrilateral is a parallelogram?', 'Its diagonals bisect each other', [['Its diagonals are congruent', 'An isosceles trapezoid has congruent diagonals.'], ['Its diagonals are perpendicular', 'A kite can have perpendicular diagonals without being a parallelogram.'], ['One pair of sides is parallel', 'That describes a trapezoid.']], 3, 'Bisecting diagonals give congruent triangles and then both pairs of parallels.', 'Look for the parallelogram test.'),
-      C('medium', S`One pair of opposite sides is parallel and the OTHER pair is congruent. What follows?`, 'It may be a parallelogram or an isosceles trapezoid', [['It must be a parallelogram', 'An isosceles trapezoid satisfies the data and is not a parallelogram.'], ['It must be a rectangle', 'Nothing forces a right angle.'], ['No such quadrilateral exists', 'Both parallelograms and isosceles trapezoids exist with these properties.']], 0, 'The test needs the same pair to be parallel and congruent.', 'Sketch a trapezoid with matching slanted sides.'),
-      C('medium', 'For a convex polygon, what happens to the exterior angle sum when the number of sides doubles?', 'It stays the same', [['It doubles', 'That is closer to the behavior of the interior sum, which more than doubles.'], ['It halves', 'Each exterior angle of a regular polygon halves, but there are twice as many.'], ['It increases by 360 degrees', 'The walk around the figure is still one revolution.']], 2, 'One trip around is one full turn.', 'Imagine walking the boundary.'),
+      C('medium', S`One pair of opposite sides is parallel and the other pair is congruent. What follows?`, 'It may be a parallelogram or an isosceles trapezoid', [['It must be a parallelogram', 'An isosceles trapezoid satisfies the data and is not a parallelogram.'], ['It must be a rectangle', 'Nothing forces a right angle.'], ['No such quadrilateral exists', 'Both parallelograms and isosceles trapezoids exist with these properties.']], 0, 'The test needs the same pair to be parallel and congruent.', 'Sketch a trapezoid with matching slanted sides.'),
+      C('medium', 'For a convex polygon, what happens to the exterior angle sum when the number of sides doubles?', 'It stays the same', [['It doubles', 'That is closer to the behavior of the interior sum, which more than doubles.'], ['It halves', 'Each exterior angle of a regular polygon halves, but there are twice as many.'], ['It increases by 360 degrees', 'The walk around the figure is still one revolution.']], 2, 'One trip around is one full turn.', 'Sum the exterior turns made once around the boundary.'),
       C('medium', 'Can a regular polygon have an interior angle of 100 degrees?', S`No, because $360 / 80 = 4.5$ is not a whole number`, [['Yes, it has 5 sides', 'A regular pentagon has interior angles of 108 degrees.'], ['Yes, it has 4 sides', 'A regular quadrilateral has interior angles of 90 degrees.'], ['No, because interior angles must be multiples of 30', 'A regular pentagon with 108 degrees shows this rule is false.']], 0, 'The exterior angle would be 80 degrees, and the number of sides must be a whole number.', 'Compute the exterior angle first.'),
       C('hard', S`In quadrilateral $ABCD$, $AC = BD$ and $AC \perp BD$. Is it necessarily a square?`, 'No, the diagonals might not bisect each other', [['Yes, those two facts define a square', 'A square also needs the diagonals to bisect each other.'], ['No, it must be a rectangle instead', 'A rectangle needs bisecting diagonals too.'], ['No, such a figure has area zero', S`Its area is $AC \cdot BD / 2$, which is positive.`]], 3, 'Slide one diagonal along the other: equal length and the right angle remain while the shape changes.', 'Which parallelogram test is missing?')
     ],
@@ -353,7 +353,7 @@
       R('Perpendicular bisector', 'The line through the midpoint of a segment at a right angle to it.'),
       R('Scale factor', 'The ratio of corresponding lengths in similar figures.')
     ],
-    hook: html(S`<div class="callout callout-puzzle"><h4>Puzzle: Two mirrors, one turn</h4><p>Reflect a shape in one line, then in a second line that crosses the first. The result is not a mirror image any more. What single motion did you perform?</p></div>`),
+    hook: html(S`<div class="callout callout-puzzle"><h4>Composing two reflections</h4><p>Reflecting a plane figure across one line and then across a second intersecting line restores its original orientation. The composite transformation equals a single rotation about the intersection point through twice the angle between the lines.</p></div>`),
     whyExists: html(S`<p><strong>Purpose.</strong> Transformations describe "same shape" with a motion instead of a list of parts. The same language applies to curves, graphs, patterns, and, later, matrices.</p>`),
     concept: html(S`
 <h4>A transformation is a rule for points</h4>
@@ -366,11 +366,11 @@
 <h4>Dilation</h4>
 <p>A <strong>dilation</strong> with center $O$ and factor $k > 0$ sends $P$ to the point on ray $OP$ at distance $k \cdot OP$. About the origin, $(x, y) \to (kx, ky)$. Every length is multiplied by $k$, every area by $k^2$, and angles stay the same. About another center $(h, m)$, subtract the center, scale, and add it back: $(h + k(x-h),\; m + k(y-m))$.</p>
 <h4>Congruence and similarity through motions</h4>
-<p>Two figures are <strong>congruent</strong> when a sequence of rigid motions maps one exactly onto the other. They are <strong>similar</strong> when a sequence of rigid motions and dilations does so. This definition covers curves and blobs, where "compare sides and angles" has no meaning. All circles are similar: translate the center, then dilate.</p>
+<p>Two figures are <strong>congruent</strong> when a sequence of rigid motions maps one exactly onto the other. They are <strong>similar</strong> when a sequence of rigid motions and dilations does so. This definition covers curves and irregular regions, where comparing sides and angles does not apply. All circles are similar: translate the center, then dilate.</p>
 <h4>Order and composition</h4>
 <p>Order can matter. Translate $(1, 0)$ right by 2 and then turn a quarter turn: you get $(0, 3)$. Turn first and then translate: you get $(2, 1)$. Two reflections in parallel lines a distance $d$ apart make a translation by $2d$. Two reflections in lines crossing at angle $\theta$ make a rotation by $2\theta$ about the crossing point.</p>
 <h4>Symmetry</h4>
-<p>A <strong>symmetry</strong> of a figure is a rigid motion that maps the figure onto itself. Doing one symmetry and then another gives a symmetry, "do nothing" counts, and every symmetry can be undone. A collection with these properties is called a <strong>group</strong>. An equilateral triangle has 6 symmetries (3 rotations including $0^\circ$, and 3 reflections). A square has 8. A rectangle that is not a square has 4. A regular $n$-gon has $2n$.</p>`),
+<p>A <strong>symmetry</strong> of a figure is a rigid motion that maps the figure onto itself. Doing one symmetry and then another gives a symmetry, "do nothing" counts, and every symmetry can be undone. A collection with these properties is called a <strong>group</strong>. An equilateral triangle has 6 symmetries (3 rotations including $0^\circ$, and 3 reflections), a square has 8, a non-square rectangle has 4, and a regular $n$-gon has $2n$.</p>`),
     definition: html(S`<p>A <strong>rigid motion</strong> (isometry) is a transformation $T$ of the plane with $d(T(P), T(Q)) = d(P, Q)$ for all points $P$ and $Q$.</p>`),
     formalDefinitions: [
       D('Congruence by motion', S`$F \cong G$`, S`Plane figures $F$ and $G$ are congruent if some rigid motion $T$ satisfies $T(F) = G$.`),
@@ -400,7 +400,7 @@
     universityWalkthrough: walk('Counting a symmetry group', 'A short argument gives the size for regular polygons.', [
       ['Core Argument', S`A symmetry of a regular $n$-gon permutes its vertices and preserves neighbors. Vertex 1 has $n$ possible destinations. Its neighbor then has 2 choices. Both choices are realized, so the group has $2n$ elements.`],
       ['Worked Transfer Chain', S`For a square, let $r$ be the quarter turn and $s$ a reflection. Doing $r$ then $s$ gives a different reflection from $s$ then $r$, so the group is not commutative.`],
-      ['Check for Understanding', S`How many symmetries does a non-square rhombus have? Two diagonal reflections, the half turn, and the identity: 4.`]
+      ['Check for Understanding', S`A non-square rhombus has 4 symmetries: two diagonal reflections, the half turn, and the identity.`]
     ]),
     cliffhanger: next('trigonometry', 'right-triangle-ratios', 'Dilations keep every angle and every side ratio. So can an angle alone tell you a ratio of sides?', 'Begin trigonometry'),
     fadedExamples: [faded('medium', S`Dilate $P(7, 5)$ by factor 3 about $C(1, 2)$.`,
@@ -437,9 +437,9 @@
     ],
     exercises: [
       C('easy', 'Which transformation does not preserve distance?', 'A dilation with factor 2', [['A translation', 'Sliding keeps every distance.'], ['A reflection', 'Flipping keeps every distance while reversing orientation.'], ['A rotation', 'Turning keeps every distance.']], 3, 'Factor 2 doubles all lengths.', 'Which one changes size?'),
-      C('easy', 'Which motion reverses the orientation of a triangle?', 'A reflection', [['A translation', 'A slide keeps the vertex order.'], ['A rotation by 180 degrees', 'A half turn keeps the vertex order, even though the figure looks upside down.'], ['Two reflections in a row', 'The second reflection restores the orientation.']], 0, 'One flip swaps clockwise and counterclockwise.', 'Imagine the vertex labels in a mirror.'),
+      C('easy', 'Which motion reverses the orientation of a triangle?', 'A reflection', [['A translation', 'A slide keeps the vertex order.'], ['A rotation by 180 degrees', 'A half turn keeps the vertex order, even though the figure looks upside down.'], ['Two reflections in a row', 'The second reflection restores the orientation.']], 0, 'One flip swaps clockwise and counterclockwise.', 'Compare the vertex order before and after reflecting across a line.'),
       C('medium', S`A rigid motion fixes no point and keeps every segment parallel to its image, in the same direction. What is it?`, 'A translation', [['A rotation', 'A rotation by a nonzero angle fixes its center and changes directions.'], ['A reflection', 'A reflection fixes every point of its mirror.'], ['The identity', 'The identity fixes every point.']], 1, 'Unchanged directions and no fixed point mean a nonzero slide.', 'Which motions have fixed points?'),
-      C('medium', 'Which figure has a half-turn symmetry but, in general, no line of symmetry?', 'A parallelogram that is neither a rectangle nor a rhombus', [['An isosceles trapezoid', 'It has a line of symmetry and no half-turn symmetry unless it is a rectangle.'], ['An equilateral triangle', 'It has three mirror lines and no half turn.'], ['A kite that is not a rhombus', 'It has a mirror line and no half turn.']], 2, 'The half turn about the diagonal crossing maps it to itself.', 'Think of diagonals that bisect each other.'),
+      C('medium', 'Which figure has a half-turn symmetry but, in general, no line of symmetry?', 'A parallelogram that is neither a rectangle nor a rhombus', [['An isosceles trapezoid', 'It has a line of symmetry and no half-turn symmetry unless it is a rectangle.'], ['An equilateral triangle', 'It has three mirror lines and no half turn.'], ['A kite that is not a rhombus', 'It has a mirror line and no half turn.']], 2, 'The half turn about the diagonal crossing maps it to itself.', 'Check the effect of a half turn about the intersection of the diagonals.'),
       C('medium', 'Are all rectangles similar to one another?', 'No, their side ratios can differ', [['Yes, all their angles are equal', 'Equal angles suffice for triangles, not for quadrilaterals.'], ['Yes, a dilation can always fix the lengths', 'A dilation multiplies both sides by the same factor, so the ratio stays.'], ['No, because rectangles can be rotated', 'Rotation never prevents similarity.']], 0, 'A 1 by 2 rectangle cannot be scaled into a 1 by 3 rectangle.', 'What does a dilation keep?'),
       C('hard', S`$T$ is a translation by $(4, 0)$ and $R$ is a half turn about the origin. What is "first $T$, then $R$"?`, S`A half turn about $(-2, 0)$`, [[S`A half turn about $(2, 0)$`, S`That is the other order: first $R$, then $T$.`], ['A translation by (-4, 0)', 'The composition reverses directions, so it cannot be a translation.'], ['A half turn about the origin', 'The origin moves to (-4, 0), so it is not fixed.']], 3, S`$(x, y) \to (-x - 4, -y)$, which fixes $(-2, 0)$.`, 'Compose the coordinate rules and solve for the fixed point.')
     ],
@@ -493,8 +493,8 @@
       R('Pythagorean theorem', 'In a right triangle, $a^2 + b^2 = c^2$, where $c$ is the hypotenuse.'),
       R('Ratio', 'A comparison of two quantities by division.')
     ],
-    hook: html(S`<div class="callout callout-puzzle"><h4>Puzzle: The tree you cannot climb</h4><p>You stand 20 meters from a tree and tilt your gaze $35^\circ$ upward to see its top. No rope, no ladder. Can one angle and one distance give the height?</p></div>`),
-    whyExists: html(S`<p><strong>Purpose.</strong> All right triangles with the same acute angle have the same shape. So their side ratios depend only on that angle. Work out a ratio once and reuse it for every size of triangle, from a shelf bracket to a mountain.</p>`),
+    hook: html(S`<div class="callout callout-puzzle"><h4>Indirect height measurement</h4><p>From a point 20 meters from the base of a tree on level ground, the line of sight to the top makes a $35^\circ$ angle with the horizontal. Together with the right angle at the base, that distance and angle determine the height of the tree above eye level.</p></div>`),
+    whyExists: html(S`<p><strong>Purpose.</strong> All right triangles with a given acute angle are similar, so the ratios of their side lengths depend only on that angle. Computing these ratios once allows them to be applied to right triangles of any scale.</p>`),
     concept: html(S`
 <h4>Naming the sides</h4>
 <p>Pick an acute angle $\theta$ in a right triangle. The <strong>hypotenuse</strong> is the side opposite the right angle. The <strong>opposite</strong> leg faces $\theta$. The <strong>adjacent</strong> leg touches $\theta$ and is not the hypotenuse. If you switch to the other acute angle, the opposite and adjacent legs swap names.</p>
@@ -578,7 +578,7 @@
       C('medium', S`You double every side of a right triangle. What happens to $\tan\theta$?`, 'It stays the same', [['It doubles', 'Both legs double, so their ratio does not change.'], ['It is multiplied by 4', 'Areas scale by 4, ratios of lengths do not.'], ['It halves', 'Nothing divides the ratio by two.']], 0, 'Similar triangles share ratios.', 'Think about what a dilation keeps.'),
       C('medium', S`A student computes $h = 20\tan 35^\circ$ and gets about 9.48. What went wrong?`, 'The calculator was in radian mode', [['Tangent was the wrong ratio', 'Tangent is correct for a known adjacent leg and an unknown opposite leg.'], ['The angle should be subtracted from 90', 'That would give about 28.6, the height for a different angle.'], ['The student should have divided by 20', 'Solving $h/20 = \\tan 35^\\circ$ requires multiplication.']], 3, S`In radian mode $\tan 35 \approx 0.4738$, giving 9.48 instead of 14.0.`, 'Estimate: tan 35 degrees is about 0.7.'),
       C('medium', 'In triangle ABC the angle at C is not a right angle. Can you write sin A as BC divided by AB?', 'No, the ratio definition needs a right angle at C', [['Yes, this holds in every triangle', 'An equilateral triangle gives a ratio of 1, but sin 60 degrees is not 1.'], ['Yes, if AB is the longest side', 'Being longest does not create a right angle.'], ['Only if A is obtuse', 'An obtuse angle A cannot sit in a right triangle at all.']], 2, 'First drop an altitude to make a right triangle.', 'Test an equilateral triangle.'),
-      C('hard', S`As an acute angle $\theta$ increases, which statement is true?`, S`$\sin\theta$ and $\tan\theta$ increase while $\cos\theta$ decreases`, [['All three increase', 'The adjacent leg shrinks relative to the hypotenuse, so cosine falls.'], ['All three stay below 1', 'Tangent exceeds 1 past 45 degrees.'], [S`$\sin\theta$ increases at a steady rate`, 'Sine of 30 is 0.5 and sine of 60 is about 0.87, not 1.0, so the rate is not steady.']], 1, 'With a fixed hypotenuse, the opposite leg grows and the adjacent leg shrinks.', 'Picture a ladder being raised.')
+      C('hard', S`As an acute angle $\theta$ increases, which statement is true?`, S`$\sin\theta$ and $\tan\theta$ increase while $\cos\theta$ decreases`, [['All three increase', 'The adjacent leg shrinks relative to the hypotenuse, so cosine falls.'], ['All three stay below 1', 'Tangent exceeds 1 past 45 degrees.'], [S`$\sin\theta$ increases at a steady rate`, 'Sine of 30 is 0.5 and sine of 60 is about 0.87, not 1.0, so the rate is not steady.']], 1, 'With a fixed hypotenuse, the opposite leg grows and the adjacent leg shrinks.', 'Track how the opposite and adjacent legs change for a fixed hypotenuse as the angle increases.')
     ],
     multiPart: [
       MP('medium', S`A 6 m pole casts a 4.5 m shadow on level ground.`, [
@@ -631,7 +631,7 @@
       R('Circle area', 'A circle of radius $r$ has area $\\pi r^2$.'),
       R('Proportion', 'A fraction of a full turn takes the same fraction of the circumference and area.')
     ],
-    hook: html(S`<div class="callout callout-puzzle"><h4>Puzzle: Why 360?</h4><p>The number of degrees in a turn is a human choice. Is there a way to measure an angle that the circle itself chooses?</p></div>`),
+    hook: html(S`<div class="callout callout-puzzle"><h4>Intrinsic angle measure</h4><p>Dividing a full turn into $360^\circ$ is a historical convention. Radian measure defines an angle directly from circle geometry as the ratio of intercepted arc length to radius.</p></div>`),
     whyExists: html(S`<p><strong>Purpose.</strong> Radians tie an angle to a length. The arc formula becomes $s = r\theta$ with no conversion factor, and later the derivative of sine becomes cosine with no extra constant.</p>`),
     concept: html(S`
 <h4>Angles as rotations</h4>
@@ -679,7 +679,7 @@
       ['Worked Transfer Chain', S`$\sin 0.1 \approx 0.09983$, within 0.2 percent of 0.1. An object 1 m wide seen from 100 m spans about 0.01 radians.`],
       ['Check for Understanding', S`Estimate the width of an object spanning 0.002 radians at 3 km. The estimate is $3000 \cdot 0.002 = 6$ m.`]
     ]),
-    cliffhanger: next('trigonometry', 'unit-circle', 'Now you can name any rotation. What are the sine and cosine of an angle that no right triangle can hold?', 'Extend to the unit circle'),
+    cliffhanger: next('trigonometry', 'unit-circle', 'How are sine and cosine defined on the unit circle for angles of any size, including obtuse and negative rotations?', 'Extend to the unit circle'),
     fadedExamples: [faded('medium', S`A sector has arc length 10 cm and area 40 cm$^2$.`,
       S`Since $s = r\theta$, the area is $\tfrac12 r^2\theta = \tfrac12 rs$.`, [
         [S`Find $r$ in cm.`, 8, S`$40 = \tfrac12 \cdot r \cdot 10$, so $r = 8$.`, 'Solve the area equation for r.'],
@@ -688,7 +688,7 @@
       ], 'Arc and area together fix the whole sector.')],
     stepBuilder: [build('medium', S`Order the steps to find the reference angle of $1000^\circ$.`, [
       S`Subtract two full turns: $1000^\circ - 720^\circ = 280^\circ$.`,
-      S`Note that $280^\circ$ is in quadrant IV.`,
+      S`Identify the quadrant: $280^\circ$ lies in quadrant IV.`,
       S`Use the quadrant IV rule: $360^\circ - 280^\circ$.`,
       S`The reference angle is $80^\circ$.`
     ], 'First find the coterminal angle, then the quadrant, then reduce.')],
@@ -712,7 +712,7 @@
     ],
     exercises: [
       C('easy', 'What is one radian?', 'The central angle whose arc equals the radius', [['The central angle whose arc equals the diameter', 'That angle measures 2 radians.'], ['One 360th of a turn', 'That is one degree.'], ['The angle of an equilateral triangle', S`That is $\pi/3 \approx 1.047$ radians, slightly more than one.`]], 0, 'Arc over radius equals 1.', 'Use $\\theta = s / r$.'),
-      C('easy', 'Which angle is coterminal with 40 degrees?', S`$-320^\circ$`, [[S`$220^\circ$`, 'Adding a half turn points the opposite way.'], [S`$-40^\circ$`, 'This is the reflection of the terminal side in the x-axis.'], [S`$320^\circ$`, 'This also mirrors the terminal side rather than matching it.']], 2, '40 minus 360 is -320.', 'Coterminal angles differ by whole turns.'),
+      C('easy', 'Which angle is coterminal with 40 degrees?', S`$-320^\circ$`, [[S`$220^\circ$`, 'Adding a half turn points the opposite way.'], [S`$-40^\circ$`, 'This is the reflection of the terminal side in the x-axis.'], [S`$320^\circ$`, 'This also reflects the terminal side across the x-axis.']], 2, '40 minus 360 is -320.', 'Coterminal angles differ by whole turns.'),
       C('medium', S`A student finds the arc for $r = 5$ and $\theta = 60^\circ$ as $s = 300$. What is the error?`, 'The angle was not converted to radians', [['The formula should be $s = r / \\theta$', 'The definition gives arc equals radius times angle.'], ['The radius should be doubled', 'The formula uses the radius.'], ['The answer is correct', 'The whole circle is only about 31.4 long.']], 1, S`$s = 5\pi/3 \approx 5.24$.`, 'Compare with the circumference.'),
       C('medium', 'Two points sit on a spinning disk, one twice as far from the center. How do their speeds compare?', 'The outer point has the same angular speed and twice the linear speed', [['Both have the same linear speed', 'The outer point covers a longer circle in the same time.'], ['The outer point has twice the angular speed', 'A rigid disk turns every point through the same angle.'], ['The inner point moves faster', 'Its path is shorter for the same period.']], 3, S`$v = r\omega$ with a shared $\omega$.`, 'Which quantity is shared by all points?'),
       C('medium', S`In which quadrant does an angle of $4$ radians end?`, 'Third', [['First', '4 radians is well past a quarter turn of about 1.57.'], ['Second', '4 is past the half turn of about 3.14.'], ['Fourth', '4 has not reached three quarters of a turn, about 4.71.']], 1, S`$\pi < 4 < 3\pi/2$.`, 'Compare with multiples of $\\pi/2$.'),
@@ -770,11 +770,11 @@
       R('Period', 'Sine and cosine repeat every $2\\pi$; tangent repeats every $\\pi$.'),
       R('One-to-one', 'A function with an inverse gives each output only once.')
     ],
-    hook: html(S`<div class="callout callout-puzzle"><h4>Puzzle: The calculator gives one answer</h4><p>Ask for the angle with sine one half and the screen shows $30^\circ$. Yet $150^\circ$ works, and so does $390^\circ$. How many answers are there, and how do you list them all?</p></div>`),
-    whyExists: html(S`<p><strong>Purpose.</strong> Periodic events repeat, so "when does this happen?" has many answers. You need a method that finds all of them, and you need to know which single one an inverse function returns.</p>`),
+    hook: html(S`<div class="callout callout-puzzle"><h4>Multiple solutions of trigonometric equations</h4><p>A calculator returns $30^\circ$ for $\arcsin(1/2)$, while $150^\circ$, $390^\circ$, and infinitely many other angles also satisfy $\sin x = 1/2$. Solving trigonometric equations requires writing every solution family using periodicity and unit-circle symmetry.</p></div>`),
+    whyExists: html(S`<p><strong>Purpose.</strong> Because periodic functions repeat their values, an equation such as $\sin x = a$ has infinitely many solutions. Solving these equations requires describing the complete solution set, whereas inverse trigonometric functions select a single principal value from a restricted range.</p>`),
     concept: html(S`
 <h4>Two families per turn</h4>
-<p>To solve $\sin x = a$ with $|a| \leq 1$, think of the horizontal line at height $a$ on the unit circle. It usually meets the circle twice. If $\alpha = \arcsin a$, the solutions are $x = \alpha + 2\pi k$ or $x = \pi - \alpha + 2\pi k$, where $k$ is any integer. For $\cos x = a$ the two points mirror each other in the $x$-axis: $x = \pm\arccos a + 2\pi k$. For $\tan x = a$, one family covers everything: $x = \arctan a + \pi k$. If $|a| > 1$, sine and cosine equations have no real solution.</p>
+<p>To solve $\sin x = a$ with $|a| \leq 1$, intersect the horizontal line $y = a$ with the unit circle; for $|a| < 1$, this line meets the circle at two points. If $\alpha = \arcsin a$, the solutions are $x = \alpha + 2\pi k$ or $x = \pi - \alpha + 2\pi k$, where $k$ is any integer. For $\cos x = a$ the two points mirror each other in the $x$-axis: $x = \pm\arccos a + 2\pi k$. For $\tan x = a$, one family covers everything: $x = \arctan a + \pi k$. If $|a| > 1$, sine and cosine equations have no real solution.</p>
 <h4>Multiple angles</h4>
 <p>For $\sin 3x = \tfrac12$, solve for the whole angle first: $3x = \pi/6 + 2\pi k$ or $5\pi/6 + 2\pi k$. Then divide <em>every</em> term by 3: $x = \pi/18 + 2\pi k/3$ or $5\pi/18 + 2\pi k/3$. On $[0, 2\pi)$ each family gives 3 values, so there are 6. Dividing before adding the period loses solutions.</p>
 <h4>Quadratic type</h4>
@@ -871,7 +871,7 @@
       ], 'The two solutions sit evenly around the peak.')
     ],
     strategySelect: [
-      SS('medium', S`You face $\cos 2x = \sin x$.`, S`Rewrite with $\cos 2x = 1 - 2\sin^2 x$ and solve a quadratic in $\sin x$`, [['Divide both sides by sin x', 'This does not isolate anything, because the angles differ.'], ['Set 2x equal to x', 'The two sides use different functions.'], [S`Apply $\arccos$ to both sides and cancel`, 'Arccosine of a sine does not simply cancel.']], 0, 'One function and one angle give a quadratic.'),
+      SS('medium', S`You face $\cos 2x = \sin x$.`, S`Rewrite with $\cos 2x = 1 - 2\sin^2 x$ and solve a quadratic in $\sin x$`, [['Divide both sides by sin x', 'This does not isolate anything, because the angles differ.'], ['Set 2x equal to x', 'The two sides use different functions.'], [S`Apply $\arccos$ to both sides and cancel`, 'Arccosine does not cancel sine directly.']], 0, 'One function and one angle give a quadratic.'),
       SS('hard', S`Your equation is $\sin x = \cos x$.`, S`Divide by $\cos x$ after checking it cannot be zero at a solution, then solve $\tan x = 1$`, [['Divide by cos x without checking', 'The step is valid here, but only after noting that cos x = 0 would force sin x = 0, which is impossible.'], ['Square both sides and keep every result', 'Squaring adds false solutions such as 135 degrees.'], ['Take arcsine of both sides', 'The right side does not simplify to a single angle that way.']], 2, 'A justified division is safe.')
     ],
     flashCards: [
@@ -907,7 +907,7 @@
       R('Function value', '$f(a)$ is the output at input $a$.'),
       R('Expanding', '$(x+h)^2 = x^2 + 2xh + h^2$.')
     ],
-    hook: html(S`<div class="callout callout-puzzle"><h4>Puzzle: The speed camera that never sees you move</h4><p>Two cameras 6 km apart record that you took 3 minutes between them. The limit is 100 km/h. Neither camera measured your speed at any instant. What can they still conclude?</p></div>`),
+    hook: html(S`<div class="callout callout-puzzle"><h4>Average speed from two cameras</h4><p>Two speed cameras 6 km apart record a travel time of 3 minutes on a road with a 100 km/h speed limit. Although neither camera measures instantaneous speed, the average rate of change over the interval is 120 km/h, which shows the speed limit was exceeded.</p></div>`),
     whyExists: html(S`<p><strong>Purpose.</strong> Curves have no single slope. The average rate of change gives a slope over an interval, and the difference quotient writes that slope for any interval at once. Shrinking the interval is the first step of calculus.</p>`),
     concept: html(S`
 <h4>The average rate of change</h4>
@@ -916,7 +916,7 @@
 <h4>The difference quotient</h4>
 <p>Call the start $x$ and the step $h \neq 0$. The <strong>difference quotient</strong> is $\dfrac{f(x+h) - f(x)}{h}$. For $f(x) = x^2$:</p>
 <p>$$\frac{(x+h)^2 - x^2}{h} = \frac{2xh + h^2}{h} = 2x + h.$$</p>
-<p>Canceling $h$ is legal because $h \neq 0$. For $f(x) = 1/x$, combine the fractions first: $\frac{1}{x+h} - \frac1x = \frac{-h}{x(x+h)}$, so the quotient is $\frac{-1}{x(x+h)}$. Note that $f(x+h)$ is not $f(x) + h$ or $f(x) + f(h)$. Replace every $x$ by $(x+h)$.</p>
+<p>Canceling $h$ is valid because $h \neq 0$. For $f(x) = 1/x$, combine the fractions first: $\frac{1}{x+h} - \frac1x = \frac{-h}{x(x+h)}$, so the quotient is $\frac{-1}{x(x+h)}$. In general, $f(x+h)$ differs from both $f(x) + h$ and $f(x) + f(h)$; evaluate it by replacing every occurrence of $x$ with $(x+h)$.</p>
 <h4>Increasing and decreasing</h4>
 <p>A function is <strong>increasing</strong> on an interval if $x_1 < x_2$ always gives $f(x_1) < f(x_2)$ there, and <strong>decreasing</strong> if it gives $f(x_1) > f(x_2)$. So an increasing function has a positive average rate over every subinterval. On a graph, read left to right. State these intervals using $x$-values. The function $x^2$ decreases on $(-\infty, 0]$ and increases on $[0, \infty)$.</p>
 <h4>Piecewise functions</h4>
@@ -952,7 +952,7 @@
     universityWalkthrough: walk('Roots and conjugates', 'The quotient for a square root.', [
       ['Core Argument', S`$\sqrt{x+h} - \sqrt{x}$ does not contain an obvious factor $h$. Multiplying by the conjugate over itself produces one.`],
       ['Worked Transfer Chain', S`For $x \geq 0$ and $h > 0$: $\frac{\sqrt{x+h}-\sqrt x}{h} = \frac{1}{\sqrt{x+h}+\sqrt x}$. At $x = 9$ and $h = 7$ this is $1/7$.`],
-      ['Check for Understanding', S`What value does the quotient approach at $x = 9$ as $h$ shrinks? It approaches $1/6$.`]
+      ['Check for Understanding', S`At $x = 9$, as $h$ approaches $0$, the quotient $\frac{1}{\sqrt{9+h} + 3}$ approaches $1/6$.`]
     ]),
     cliffhanger: next('precalculus', 'exponentials-logarithms', 'A line adds the same amount each step. Which function multiplies by the same factor each step?', 'Explore exponential growth'),
     fadedExamples: [faded('medium', S`Find the difference quotient of $f(x) = x^2 - 5x$ and use it.`,
@@ -986,7 +986,7 @@
       F('hard', S`You drive 60 km at 40 km/h and another 60 km at 60 km/h. Find your average speed in km/h.`, 48, () => 120 / (60 / 40 + 60 / 60), S`Total distance over total time: $120 / 2.5 = 48$. Averaging the two speeds is wrong because the times differ.`)
     ],
     exercises: [
-      C('easy', 'What is the geometric meaning of the average rate of change?', 'The slope of the secant line', [['The area under the graph', 'Area measures accumulation, not rate.'], ['The midpoint of the two outputs', 'That is an average of values, not a rate.'], ['The y-intercept of the graph', 'The intercept is a single output value.']], 1, 'Rise over run between two points of the graph.', 'Picture the line through the two points.'),
+      C('easy', 'What is the geometric meaning of the average rate of change?', 'The slope of the secant line', [['The area under the graph', 'Area measures accumulation, not rate.'], ['The midpoint of the two outputs', 'That is an average of values, not a rate.'], ['The y-intercept of the graph', 'The intercept is a single output value.']], 1, 'Rise over run between two points of the graph.', 'Consider the line joining the two graph points $(a, f(a))$ and $(b, f(b))$.'),
       C('easy', S`For $f(x) = x^2$, what is $f(x+h)$?`, S`$x^2 + 2xh + h^2$`, [[S`$x^2 + h$`, 'This adds h to the output instead of the input.'], [S`$x^2 + h^2$`, 'This drops the cross term 2xh.'], [S`$x^2 + 2h$`, 'Squaring is applied to the whole input x + h.']], 0, 'Replace x by x + h and expand.', 'Put parentheses around the new input.'),
       C('medium', 'A graph falls from (0, 5) to (2, 1), then rises to (6, 5). What is the average rate of change from 0 to 6, and is the function constant?', 'Zero, and it is not constant', [['Zero, and it is constant', 'The value at 2 differs from the values at the ends.'], ['Positive, because it ends rising', 'The average depends only on the two endpoint values.'], ['Negative, because it starts falling', 'The later rise cancels the fall.']], 2, 'Equal endpoint values give an average of zero.', 'Compare only the ends first.'),
       C('medium', 'Why may you cancel h in a difference quotient?', 'Because h is assumed to be nonzero', [['Because h is zero', 'Division by zero is undefined, so the quotient excludes h = 0.'], ['Because h is very small', 'Size is irrelevant; a large nonzero h cancels too.'], ['Because f(x + h) equals f(x) + f(h)', 'That is false for most functions.']], 3, 'Division by a nonzero common factor keeps the value.', 'When is cancellation legal?'),
@@ -1026,7 +1026,7 @@
     ],
     counterexamples: [
       X(S`$f(x + h) = f(x) + f(h)$.`, S`For $f(x) = x^2$: $f(1+1) = 4$ but $f(1) + f(1) = 2$.`, 'This holds only for special functions such as f(x) = mx.'),
-      X('If the average rate of change is positive, the function is increasing on the interval.', S`$f(x) = x^2$ on $[-1, 2]$ averages 1 but decreases on $[-1, 0]$.`, 'Increasing needs every pair of points, not just the endpoints.')
+      X('If the average rate of change is positive, the function is increasing on the interval.', S`$f(x) = x^2$ on $[-1, 2]$ averages 1 but decreases on $[-1, 0]$.`, 'An increasing function must rise on every subinterval, because checking the two endpoints alone misses intermediate decreases.')
     ]
   });
 
@@ -1045,7 +1045,7 @@
       R('Exponent', '$r^n$ is $n$ factors of $r$, and $r^0 = 1$ for $r \\neq 0$.'),
       R('Factorial', '$n! = n(n-1)\\cdots 2 \\cdot 1$, with $0! = 1$.')
     ],
-    hook: html(S`<div class="callout callout-puzzle"><h4>Puzzle: Infinitely many steps, finite distance</h4><p>Walk half way to a door, then half of what remains, and so on forever. You take infinitely many steps. How far do you walk in total?</p></div>`),
+    hook: html(S`<div class="callout callout-puzzle"><h4>Infinite geometric sums</h4><p>Covering half of a unit distance, then half of the remaining distance, and repeating indefinitely produces the infinite sum $\frac12 + \frac14 + \frac18 + \cdots$. Although there are infinitely many positive terms, their partial sums converge to the finite limit $1$.</p></div>`),
     whyExists: html(S`<p><strong>Purpose.</strong> Savings plans, loan payments, probabilities, and algorithms all add long patterned lists. A formula replaces the addition and shows how the total grows.</p>`),
     concept: html(S`
 <h4>Two ways to define a sequence</h4>
@@ -1057,7 +1057,7 @@
 <h4>Geometric sums</h4>
 <p>Let $S = a + ar + \cdots + ar^{n-1}$. Then $rS = ar + \cdots + ar^n$. Subtracting cancels all middle terms: $S(1 - r) = a(1 - r^n)$. For $r \neq 1$, $S = a\frac{1-r^n}{1-r}$. For $r = 1$, $S = na$.</p>
 <h4>The infinite sum</h4>
-<p>If $|r| < 1$, the power $r^n$ approaches 0, so the partial sums approach $\frac{a}{1-r}$. This limit is what the infinite sum means. If $|r| \geq 1$ and $a \neq 0$, the terms do not shrink to 0 and there is no sum. In the puzzle, $\tfrac12 + \tfrac14 + \cdots = \frac{1/2}{1 - 1/2} = 1$, the whole distance.</p>
+<p>If $|r| < 1$, the power $r^n$ approaches 0, so the partial sums approach $\frac{a}{1-r}$. This limit is what the infinite sum means. If $|r| \geq 1$ and $a \neq 0$, the terms do not shrink to 0 and there is no sum. In the opening example, $\tfrac12 + \tfrac14 + \cdots = \frac{1/2}{1 - 1/2} = 1$, the full unit distance.</p>
 <h4>The binomial theorem</h4>
 <p>Expanding $(a+b)^n$ means choosing $a$ or $b$ from each of $n$ factors. The term $a^{n-k}b^k$ arises once for each way to choose which $k$ factors give $b$. That count is $\binom nk = \frac{n!}{k!(n-k)!}$. So $$(a+b)^n = \sum_{k=0}^{n} \binom nk a^{n-k} b^k.$$ For example, $(a+b)^4 = a^4 + 4a^3b + 6a^2b^2 + 4ab^3 + b^4$. These coefficients are row 4 of Pascal's triangle, where each entry is the sum of the two above it.</p>`),
     definition: html(S`<p>A <strong>series</strong> is the sum of the terms of a sequence. An infinite series has a sum when its partial sums approach a finite limit.</p>`),
@@ -1182,7 +1182,7 @@
       R('Complex arithmetic', 'Add real and imaginary parts separately; multiply by distributing.'),
       R('Angle sum formulas', '$\\cos(A+B) = \\cos A\\cos B - \\sin A\\sin B$ and $\\sin(A+B) = \\sin A\\cos B + \\cos A\\sin B$.')
     ],
-    hook: html(S`<div class="callout callout-puzzle"><h4>Puzzle: What does multiplying by i do?</h4><p>Take $3 + i$ and multiply by $i$ four times. You return to the start. Plot the four results. What motion are you watching?</p></div>`),
+    hook: html(S`<div class="callout callout-puzzle"><h4>Geometric effect of multiplying by $i$</h4><p>Multiplying $3 + i$ repeatedly by $i$ produces $-1 + 3i$, $-3 - i$, $1 - 3i$, and back to $3 + i$. Plotting these four numbers in the complex plane shows that each multiplication by $i$ rotates a point $90^\circ$ counterclockwise about the origin.</p></div>`),
     whyExists: html(S`<p><strong>Purpose.</strong> Some curves and motions are simple in terms of distance and angle. For complex numbers this viewpoint turns multiplication, powers, and roots into adding and dividing angles.</p>`),
     concept: html(S`
 <h4>Polar coordinates</h4>
@@ -1264,7 +1264,7 @@
       C('easy', S`Which polar pair names the same point as $(2, 30^\circ)$?`, S`$(-2, 210^\circ)$`, [[S`$(-2, 30^\circ)$`, 'This is the opposite point.'], [S`$(2, 210^\circ)$`, 'This is also the opposite point.'], [S`$(2, -30^\circ)$`, 'This is the mirror image in the x-axis.']], 2, 'A negative radius and a half turn cancel.', 'Negative r reverses direction.'),
       C('medium', S`A student says the argument of $-1 - i$ is $\arctan(1) = 45^\circ$. What is correct?`, S`$225^\circ$`, [[S`$45^\circ$`, 'That points into quadrant I, but both parts are negative.'], [S`$135^\circ$`, 'That is quadrant II, where the imaginary part is positive.'], [S`$315^\circ$`, 'That is quadrant IV, where the real part is positive.']], 1, 'The reference angle is 45 degrees in quadrant III.', 'Plot the point.'),
       C('medium', 'How many distinct fifth roots does the number 32 have among the complex numbers?', '5', [['1', 'Only 2 is real, but four others are not.'], ['2', 'Negative 2 has fifth power negative 32.'], ['Infinitely many', 'The angles repeat after k = 4.']], 3, 'A nonzero number has exactly n distinct nth roots.', 'Count the values of k.'),
-      C('medium', S`If $|z| = 2$, what is $|z^3|$?`, '8', [['6', 'Moduli multiply rather than add.'], ['2', 'The modulus is raised to the power.'], ['It depends on the argument', 'The argument affects direction only.']], 0, S`$|z^n| = |z|^n$.`, 'Use the product rule.'),
+      C('medium', S`If $|z| = 2$, what is $|z^3|$?`, '8', [['6', 'Moduli multiply when complex numbers are multiplied.'], ['2', 'The modulus is raised to the power.'], ['It depends on the argument', 'The argument affects direction only.']], 0, S`$|z^n| = |z|^n$.`, 'Use the product rule.'),
       C('hard', S`What is the sum of the six solutions of $z^6 = 1$?`, '0', [['1', 'That is only the root at angle 0.'], ['6', 'That would require every root to equal 1.'], [S`$-1$`, S`That is one root, not the total.`]], 2, 'Roots come in opposite pairs here, and they cancel.', 'Look at the symmetry of the hexagon.'),
       C('easy', S`What is the graph of the polar equation $r = 5$?`, 'A circle of radius 5 centered at the pole', [[S`The vertical line $x = 5$`, S`That line has the equation $r\cos\theta = 5$.`], ['A ray from the pole', 'A ray fixes the angle. This equation fixes the distance.'], ['A circle of diameter 5 through the pole', S`An example is $r = 5\cos\theta$.`]], 1, 'Every point at distance 5 from the pole satisfies the equation, whatever its angle.', 'Ask which coordinate is fixed and which one can vary.')
     ],

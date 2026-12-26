@@ -689,7 +689,7 @@ topics: [
     ${WHY('Why the Law of Cosines works', '<p>Place $C$ at $(0,0)$, $B$ at $(a,0)$, and $A$ at $(b\\cos C,b\\sin C)$. The squared distance between $A$ and $B$ is $c^2=(a-b\\cos C)^2+(b\\sin C)^2$. Expand and use $\\sin^2C+\\cos^2C=1$ to obtain $c^2=a^2+b^2-2ab\\cos C$. The projection $b\\cos C$ becomes negative for an obtuse $C$, so the correction adds to $a^2+b^2$.</p>')}</div>
     <div class="callout callout-key"><h4>SSA can produce zero, one, or two triangles</h4>
     <p>Given $A$, its opposite side $a$, and another side $b$, compute $q=b\\sin A/a$. If $q>1$, no triangle exists. If $0< q\\le1$, find $B_1=\\arcsin q$ and consider $B_2=180^\\circ-B_1$. Keep a candidate only if $A+B<180^\\circ$. When $B_1=B_2=90^\\circ$, count it once.</p>
-    <p>For an <strong>acute</strong> angle $A$, let $h=b\\sin A$: $a< h$ gives no triangle; $a=h$ gives one right triangle; $h<a< b$ gives two triangles; $a\\ge b$ gives one triangle. For a <strong>right or obtuse</strong> angle $A$, a triangle exists only when $a>b$, and that triangle is unique. At $a=b$ in this latter case, the remaining angle would be zero or negative.</p>
+    <p>For an <strong>acute</strong> angle $A$, let $h=b\\sin A$: $a < h$ gives no triangle; $a=h$ gives one right triangle; $h < a < b$ gives two triangles; $a\\ge b$ gives one triangle. For a <strong>right or obtuse</strong> angle $A$, a triangle exists only when $a>b$, and that triangle is unique. At $a=b$ in this latter case, the remaining angle would be zero or negative.</p>
     <p>The second candidate matters because $\\sin B=\\sin(180^\\circ-B)$. A calculator returns the acute candidate, so it cannot decide triangle uniqueness by itself.</p></div>
     <div class="callout callout-key"><h4>When to Use Which Law</h4>
     <ul>
@@ -754,7 +754,7 @@ topics: [
       { title: 'Check that the triangle exists', content: '$7+8=15>12$. The two shorter sides exceed the longest, so the strict triangle inequality holds.', why: 'Angle classification applies only after confirming a nondegenerate triangle.' },
       { title: 'Compare squared lengths', content: '$12^2=144>7^2+8^2=113$, so the angle opposite $12$ is obtuse.', why: 'In $c^2=a^2+b^2-2ab\\cos C$, this inequality requires $\\cos C<0$.' },
       { title: 'Find the angle', content: '$\\cos C=(49+64-144)/(2\\cdot7\\cdot8)=-31/112$, so $C\\approx106.07^\\circ$.', why: 'The inverse cosine range includes obtuse angles and returns the unique interior angle.' },
-      { title: 'Transfer the comparison', content: 'For the longest side $c$, $c^2<a^2+b^2$ means acute, equality means right, and $c^2>a^2+b^2$ means obtuse.', why: 'The largest angle determines whether the entire triangle is acute, right, or obtuse.' }
+      { title: 'Transfer the comparison', content: 'For the longest side $c$, $c^2 < a^2+b^2$ means acute, equality means right, and $c^2>a^2+b^2$ means obtuse.', why: 'The largest angle determines whether the entire triangle is acute, right, or obtuse.' }
     ]
   }],
   exercises: [

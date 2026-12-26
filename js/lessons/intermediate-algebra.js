@@ -242,7 +242,7 @@
             '1:14': S`$98 = 49 \cdot 2$. The part left inside is $2$.`,
             '0:14': S`$14^2 = 196$, not $98$.`,
             '1:49': S`$49$ is a square, so it should leave the root.`,
-            '0:2': S`$2$ is not a square. It is the part that stays inside.`
+            '0:2': S`The factor $2$ stays inside the radical; place the square root of the square factor outside.`
           }
         },
         hint: S`Write $98$ as a square times something.`,
@@ -434,7 +434,7 @@
         title: 'Function, domain, range',
         term: 'Function',
         symbol: S`$f : D \to \mathbb{R}$`,
-        statement: S`A function assigns to each input in its <strong>domain</strong> $D$ exactly one output. The <strong>range</strong> is the set of outputs it actually produces.`,
+        statement: S`A function assigns to each input in its <strong>domain</strong> $D$ exactly one output. The <strong>range</strong> is the set of all outputs produced by inputs in $D$.`,
         hypotheses: ['Every input in the domain gets an output.', 'No input gets two outputs.', 'The domain is part of the function.']
       },
       {
@@ -817,7 +817,7 @@
         tests: [
           { name: 'Square below zero', result: S`$(x-1)^2 = -4$ has no real solution.` },
           { name: 'One repeated root', result: S`$(x-5)^2 = 0$ gives only $x = 5$.` },
-          { name: 'Stories', result: S`A length cannot be negative. Say why you reject a root.` },
+          { name: 'Domain constraints', result: S`A length cannot be negative. State why you reject an extraneous root.` },
           { name: 'Check', result: S`Put each root into the original equation.` }
         ]
       },
@@ -837,7 +837,7 @@
         points: [
           'Solve a factored equation one factor at a time.',
           'Complete a square and keep both square roots.',
-          'Use the formula, then check the roots against the story.'
+          'Use the quadratic formula, then check each root against the problem constraints.'
         ]
       }
     ]

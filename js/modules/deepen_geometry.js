@@ -88,7 +88,7 @@
       ],
       strategySelect: [
         pick('medium', S`Two sides and a non-included angle of one triangle match those of another, and you want to prove congruence.`,
-          [S`Apply SAS`, S`Note that SSA is not enough and look for more information, such as a right angle`, S`Apply AAA`, S`Declare them congruent since three parts match`], 1,
+          [S`Apply SAS`, S`Recognize that SSA does not establish congruence and check for additional conditions, such as a right angle`, S`Apply AAA`, S`Declare them congruent since three parts match`], 1,
           S`SSA can fit two different triangles. If the known angle is a right angle, the parts are a hypotenuse and a leg, and only one triangle fits.`,
           [S`SAS needs the angle between the two sides.`, S`AAA gives similarity only.`, S`The position of the angle matters.`])
       ],
@@ -199,14 +199,14 @@
       ],
       flashCards: [
         card('define', S`What is the common pattern in $V$ for prisms and cylinders?`, S`Base area times perpendicular height.`),
-        card('define', S`And for pyramids and cones?`, S`One third of base area times perpendicular height.`),
+        card('define', S`What is the common volume formula for pyramids and cones?`, S`One third of base area times perpendicular height.`),
         card('how', S`How many cubic cm are in a liter?`, S`$1000$.`)
       ],
       verificationHabits: [
         habit('Dimensions', S`Areas end in squared units and volumes in cubed units.`),
         habit('Limiting case', S`If the height shrinks to zero, the volume must shrink to zero.`),
         habit('Order of magnitude', S`Compare with a box that encloses the solid. Its volume is an upper bound.`),
-        habit('Failure condition', S`Use the perpendicular height, not a slant length.`)
+        habit('Failure condition', S`Use the perpendicular height rather than a slant length.`)
       ],
       counterexamples: [
         counter(S`Two rectangles with equal perimeter have equal area.`, S`A $5 \times 5$ square and a $9 \times 1$ strip both have perimeter $20$, with areas $25$ and $9$.`, S`Perimeter does not fix area.`),
@@ -225,7 +225,7 @@
           S`The product of the slopes must be $-1$, so the slope is $\frac32$.`,
           [S`This is the reciprocal without the sign change.`, S`This changes only the sign.`, S`Equal slopes give parallel lines.`]),
         mc('hard', S`A quadrilateral has diagonals that share a midpoint. What must it be?`,
-          [S`A rectangle`, S`A rhombus`, S`A square`, S`A parallelogram`], 3, S`Think about which shapes have diagonals that bisect each other.`,
+          [S`A rectangle`, S`A rhombus`, S`A square`, S`A parallelogram`], 3, S`Identify which quadrilateral is defined by diagonals that bisect each other.`,
           S`Diagonals that bisect each other define a parallelogram. More conditions are needed for the others.`,
           [S`A rectangle also needs equal diagonals.`, S`A rhombus also needs perpendicular diagonals.`, S`A square needs equal and perpendicular diagonals.`])
       ],

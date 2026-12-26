@@ -50,12 +50,12 @@ topics: [
     { term: 'Trigonometry', definition: '$\\cos\\theta$ relates adjacent side to hypotenuse.' }
   ],
   whyExists: { html: `
-    <p><strong>Why vectors?</strong> Scalars (single numbers) describe "how much." Vectors describe "how much AND in what direction." Force, velocity, electric fields, gradients: all are vectors. Physics and engineering are fundamentally vector-based.</p>
-    ${WHY('Why two products?', '<p>The <strong>dot product</strong> $\\mathbf{a} \\cdot \\mathbf{b} = |\\mathbf{a}||\\mathbf{b}|\\cos\\theta$ measures how parallel two vectors are (projection). The <strong>cross product</strong> $\\mathbf{a} \\times \\mathbf{b}$ produces a vector perpendicular to both, with magnitude $|\\mathbf{a}||\\mathbf{b}|\\sin\\theta$ (area of parallelogram). These serve different geometric purposes.</p>')}
+    <p><strong>Role of vectors.</strong> A scalar specifies magnitude alone, whereas a vector specifies both magnitude and direction. Force, velocity, electric fields, and gradients are vector quantities throughout physics and engineering.</p>
+    ${WHY('Dot product vs. cross product', '<p>The <strong>dot product</strong> $\\mathbf{a} \\cdot \\mathbf{b} = |\\mathbf{a}||\\mathbf{b}|\\cos\\theta$ returns a scalar used for angles and projections. The <strong>cross product</strong> $\\mathbf{a} \\times \\mathbf{b}$ in $\\mathbb{R}^3$ returns a vector perpendicular to both factors with magnitude $|\\mathbf{a}||\\mathbf{b}|\\sin\\theta$, equal to the area of the spanned parallelogram.</p>')}
   ` },
   concept: { html: `
-    <h4>Follow a drone</h4>
-    <p>A drone leaves the point $(1, 2, 0)$ with steady velocity $\\langle 2, 1, 2 \\rangle$ meters per second. After $t$ seconds it is at $(1 + 2t,\\ 2 + t,\\ 2t)$. At $t = 3$ it is at $(7, 5, 6)$. Its speed is the length of the velocity, $\\sqrt{2^2 + 1^2 + 2^2} = 3$ m/s, so it has flown $9$ m. One starting point and one direction vector describe the whole path.</p>
+    <h4>Linear motion in space</h4>
+    <p>An object leaves $(1, 2, 0)$ with constant velocity $\\langle 2, 1, 2 \\rangle$ m/s, giving position $(1 + 2t,\\ 2 + t,\\ 2t)$ after $t$ seconds and $(7, 5, 6)$ at $t = 3$. Its speed equals the magnitude of the velocity vector, $\\sqrt{2^2 + 1^2 + 2^2} = 3$ m/s, corresponding to a displacement of $9$ m in $3$ seconds.</p>
 
 <div class="math-diagram">
 <svg viewBox="0 0 350 280" width="350" height="280" xmlns="http://www.w3.org/2000/svg">
@@ -99,15 +99,15 @@ topics: [
     <p>A line through point $P_0 = (x_0, y_0, z_0)$ in direction $\\mathbf{v} = \\langle a, b, c \\rangle$:</p>
     <p><strong>Parametric:</strong> $x = x_0 + at,\\ y = y_0 + bt,\\ z = z_0 + ct$</p>
     <p><strong>Vector:</strong> $\\mathbf{r}(t) = \\mathbf{r}_0 + t\\mathbf{v}$</p>
-    <p>The drone's path is the case $\\mathbf{r}_0 = \\langle 1, 2, 0 \\rangle$, $\\mathbf{v} = \\langle 2, 1, 2 \\rangle$.</p></div>
-    <h4>From a direction to a plane</h4>
-    <p>Put a flat sheet of glass through the drone's starting point, perpendicular to its flight. A point $(x, y, z)$ lies on the glass exactly when the arrow to it from $(1, 2, 0)$ is perpendicular to $\\mathbf{n} = \\langle 2, 1, 2 \\rangle$. Perpendicular means the dot product is zero: $2(x - 1) + 1(y - 2) + 2(z - 0) = 0$, or $2x + y + 2z = 4$. That is all a plane equation says. Its coefficients are the components of a normal vector.</p>
+    <p>The linear motion above corresponds to $\\mathbf{r}_0 = \\langle 1, 2, 0 \\rangle$ and $\\mathbf{v} = \\langle 2, 1, 2 \\rangle$.</p></div>
+    <h4>Planes from a normal vector</h4>
+    <p>Consider the plane through $(1, 2, 0)$ perpendicular to the normal vector $\\mathbf{n} = \\langle 2, 1, 2 \\rangle$. A point $(x, y, z)$ lies in this plane if and only if the displacement vector $\\langle x - 1, y - 2, z \\rangle$ is orthogonal to $\\mathbf{n}$, meaning $2(x - 1) + 1(y - 2) + 2(z - 0) = 0$, or $2x + y + 2z = 4$. The coefficients of $x$, $y$, and $z$ in the standard plane equation are the components of a normal vector.</p>
     <div class="callout callout-key"><h4>Planes in 3D</h4>
     <p>A plane through $(x_0, y_0, z_0)$ with normal vector $\\mathbf{n} = \\langle a, b, c \\rangle$:</p>
     <p>$$a(x - x_0) + b(y - y_0) + c(z - z_0) = 0$$</p>
     <p>Standard form: $ax + by + cz = d$. The normal vector $\\mathbf{n}$ is perpendicular to the plane.</p>
     <p>Distance from point $(x_1,y_1,z_1)$ to plane $ax+by+cz=d$: $\\frac{|ax_1+by_1+cz_1-d|}{\\sqrt{a^2+b^2+c^2}}$</p>
-    <p>The distance formula is a projection. Draw an arrow from any point of the plane to your point, and keep only its part along the normal. For the drone at $(7, 5, 6)$ the formula gives $\\frac{|14 + 5 + 12 - 4|}{3} = 9$ m. This matches the $9$ m it flew straight away from the glass.</p></div>
+    <p>The distance from a point to a plane equals the scalar projection of a displacement vector from the plane to that point onto the unit normal vector. For $(7, 5, 6)$ and $2x + y + 2z = 4$, the distance is $\\frac{|14 + 5 + 12 - 4|}{3} = 9$ m, matching the displacement along $\\mathbf{n}$.</p></div>
   ` },
   definition: { html: `<p><strong>Vector:</strong> An object with magnitude and direction in $\\mathbb{R}^n$.</p><p><strong>Unit Vector:</strong> $\\hat{\\mathbf{v}} = \\frac{\\mathbf{v}}{|\\mathbf{v}|}$, magnitude 1.</p>` },
   examples: [{
@@ -216,8 +216,8 @@ topics: [
     { term: 'Vector', definition: 'An object $\\langle v_1, v_2, \\ldots \\rangle$ with magnitude and direction (Topic 8.1).' }
   ],
   whyExists: { html: `
-    <p><strong>Why partial derivatives?</strong> Real-world quantities depend on multiple variables: temperature depends on position $(x,y,z)$ AND time $t$. A partial derivative asks: "How does temperature change if I move in the $x$-direction while keeping $y, z, t$ fixed?"</p>
-    ${WHY('Why the gradient?', '<p>The gradient $\\nabla f = \\langle f_x, f_y, f_z \\rangle$ points in the direction of steepest increase at each point. Its magnitude is the rate of increase. This is essential for optimization (gradient descent in machine learning) and physics (force = $-\\nabla V$).</p>')}
+    <p><strong>Partial derivatives.</strong> Functions of several variables, such as temperature $T(x, y, z, t)$ depending on position and time, can vary along each input independently. The partial derivative with respect to $x$ measures the rate of change along the $x$-direction while $y$, $z$, and $t$ remain fixed.</p>
+    ${WHY('Role of the gradient', '<p>Where $f$ is differentiable and $\\nabla f \\neq \\mathbf{0}$, the gradient $\\nabla f = \\langle f_x, f_y, f_z \\rangle$ points in the direction of steepest increase, with magnitude equal to the maximum rate of increase. Optimization methods such as gradient descent follow $-\\nabla f$, and conservative forces satisfy $\\mathbf{F} = -\\nabla V$.</p>')}
   ` },
   formalDefinitions: [
       { term: 'Partial Derivative', symbol: '$\\frac{\\partial f}{\\partial x}$', definition: 'The derivative of $f(x,y)$ with respect to $x$, treating $y$ as a constant. Measures the rate of change in the $x$-direction alone.' },
@@ -225,8 +225,8 @@ topics: [
       { term: 'Directional Derivative', symbol: '$D_{\\hat{u}} f = \\nabla f \\cdot \\hat{u}$', definition: 'The rate of change of $f$ in the direction of unit vector $\\hat{u}$. Maximum when $\\hat{u}$ is parallel to $\\nabla f$.' }
     ],
     concept: { html: `
-    <h4>Stand on a mountain pass</h4>
-    <p>Near a pass, the height in hundreds of meters is $h(x, y) = 4 - x^2 + y^2$, with the pass at the origin. Walk along the $x$ axis and the height is $4 - x^2$, so the ground falls on both sides. Walk along the $y$ axis and the height is $4 + y^2$, so the ground rises on both sides. Each walk keeps one variable fixed and leaves an ordinary function of the other. The slope of that slice is a partial derivative. Both slopes are zero at the pass, yet it is neither a peak nor a valley.</p>
+    <h4>Coordinate slices of a saddle surface</h4>
+    <p>Consider the surface $h(x, y) = 4 - x^2 + y^2$ near the origin. Holding $y = 0$ gives the cross-section $h(x, 0) = 4 - x^2$, which has a maximum at $x = 0$; holding $x = 0$ gives $h(0, y) = 4 + y^2$, which has a minimum at $y = 0$. The derivative of each single-variable slice is a partial derivative. At $(0, 0)$, both partial derivatives equal zero, yet the origin is a saddle point.</p>
 
 <div class="math-diagram">
 <svg viewBox="0 0 400 200" width="400" height="200" xmlns="http://www.w3.org/2000/svg">
@@ -248,16 +248,16 @@ topics: [
     <div class="callout callout-key"><h4>Partial Derivative Notation</h4>
     <p>$\\frac{\\partial f}{\\partial x}$ or $f_x$: differentiate with respect to $x$, treating all other variables as constants.</p>
     <p>Example: $f(x,y) = x^2y + 3y^2$. $f_x = 2xy$ (treat $y$ as constant). $f_y = x^2 + 6y$ (treat $x$ as constant).</p>
-    ${WHY('Why the curly $\\partial$?', '<p>$\\partial$ (called "partial" or "del") distinguishes partial derivatives from ordinary derivatives. $\\frac{df}{dx}$ implies $f$ depends on $x$ alone; $\\frac{\\partial f}{\\partial x}$ signals that other variables exist but are held fixed.</p>')}</div>
+    ${WHY('Meaning of the symbol $\\partial$', '<p>The symbol $\\partial$ distinguishes partial differentiation from ordinary single-variable differentiation: $\\frac{df}{dx}$ applies to a function of $x$ alone, whereas $\\frac{\\partial f}{\\partial x}$ indicates a function of several variables differentiated with the remaining variables held constant.</p>')}</div>
     <div class="callout callout-key"><h4>The Gradient Vector</h4>
     <p>$$\\nabla f(x,y,z) = \\left\\langle \\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y}, \\frac{\\partial f}{\\partial z} \\right\\rangle$$</p>
     <p>Properties, at a point where $f$ is differentiable and $\\nabla f \\neq \\mathbf{0}$: (1) Points in the direction of steepest ascent. (2) Perpendicular to level curves/surfaces.</p></div>
     <div class="callout callout-key"><h4>Critical Points in Multivariable</h4>
-    <p>For differentiable $f$, set $f_x = 0$ AND $f_y = 0$ simultaneously. When the second partials are continuous near the point, use the <strong>second derivative test</strong>: $D = f_{xx}f_{yy} - (f_{xy})^2$.</p>
+    <p>For differentiable $f$, critical points satisfy $f_x = 0$ and $f_y = 0$ simultaneously. When the second partial derivatives are continuous near the critical point, classify it using the <strong>second derivative test</strong> with $D = f_{xx}f_{yy} - (f_{xy})^2$:</p>
     <ul><li>$D \\gt 0, f_{xx} \\gt 0$: local min.</li><li>$D \\gt 0, f_{xx} \\lt 0$: local max.</li><li>$D \\lt 0$: saddle point.</li><li>$D = 0$: the test gives no answer.</li></ul></div>
-    <h4>Why the mixed partial matters</h4>
-    <p>Take $f = x^2 + 3xy + y^2$ at the origin. Here $f_{xx} = 2$ and $f_{yy} = 2$, so the slices along both axes are valleys. Now walk along the diagonal $y = -x$: $f = x^2 - 3x^2 + x^2 = -x^2$, which is a hill. The point is a saddle, and the axis slices alone could not show it. The test does: $D = 2 \\cdot 2 - 3^2 = -5$.</p>
-    <p>When $D = 0$, compare values directly. Both $x^4 + y^4$ and $x^4 - y^4$ have $D = 0$ at the origin. The first has a minimum there and the second a saddle. The test is also local. It says nothing about the largest value of $f$ on a whole region, where the boundary must be checked too.</p>
+    <h4>Role of the mixed partial derivative</h4>
+    <p>For $f(x, y) = x^2 + 3xy + y^2$ at the origin, $f_{xx} = 2$ and $f_{yy} = 2$, so both coordinate slices open upward. Restricting to the line $y = -x$ gives $f(x, -x) = -x^2$, which opens downward, so $(0, 0)$ is a saddle point. The discriminant detects this behavior through the mixed partial: $D = 2 \\cdot 2 - 3^2 = -5 \\lt 0$.</p>
+    <p>When $D = 0$, the test is inconclusive and function values must be inspected directly; both $x^4 + y^4$ and $x^4 - y^4$ satisfy $D = 0$ at $(0, 0)$, giving a local minimum and a saddle point respectively. Because the test classifies only local behavior, finding global extrema on a bounded region also requires checking the boundary.</p>
   ` },
   definition: { html: `<p><strong>Partial Derivative:</strong> $f_x(a,b) = \\lim_{h \\to 0}\\frac{f(a+h,b)-f(a,b)}{h}$.</p><p><strong>Gradient:</strong> $\\nabla f = \\langle f_x, f_y \\rangle$, the vector of all partial derivatives.</p>` },
   examples: [{
@@ -271,15 +271,15 @@ topics: [
   }],
   flashCards: [
       { type: 'define', front: 'What is a partial derivative?', back: '$\\partial f/\\partial x$ treats all other variables as constants. It measures change in one direction only.' },
-      { type: 'define', front: 'What is the gradient?', back: 'Vector of all partials: $\\nabla f = \\left\\langle \\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y} \\right\\rangle$. Where it is nonzero, it points uphill (direction of steepest increase).' },
-      { type: 'why', front: 'Why does gradient point uphill?', back: 'Each component measures rate of increase in that direction. Combined vector gives maximum total increase.' }
+      { type: 'define', front: 'What is the gradient?', back: 'The vector of partial derivatives $\\nabla f = \\left\\langle \\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y} \\right\\rangle$. Where $f$ is differentiable and $\\nabla f \\neq \\mathbf{0}$, it points in the direction of steepest increase.' },
+      { type: 'why', front: 'Why does the gradient point in the direction of steepest ascent?', back: 'The directional derivative is $D_{\\hat{u}}f = \\nabla f \\cdot \\hat{u} = |\\nabla f|\\cos\\theta$, which is maximized when $\\hat{u}$ aligns with $\\nabla f$.' }
     ],
     exercises: [
     { difficulty: 'easy', question: 'If $f(x,y) = x^2 + y^2$, find $f_x$:', options: ['$2x + 2y$', '$2x$', '$2y$', '$x^2$'], correctIndex: 1, hint: '<p>$y^2$ is a constant when differentiating w.r.t. $x$.</p>', correctExplanation: '$\\frac{\\partial}{\\partial x}[x^2 + y^2] = 2x + 0 = 2x$.', wrongExplanations: { 0: '$y^2$ is constant w.r.t. $x$, so its derivative is 0, not $2y$.', 2: 'That is $f_y$, not $f_x$.', 3: 'The derivative of $x^2$ is $2x$, not $x^2$.' } },
-    { difficulty: 'easy', question: 'The gradient $\\nabla f$ points in the direction of:', options: ['Steepest descent', 'Steepest ascent', 'Zero change', 'Tangent to level curve'], correctIndex: 1, hint: '<p>The gradient is the direction of maximum rate of increase.</p>', correctExplanation: '$\\nabla f$ points toward steepest ascent. $-\\nabla f$ points toward steepest descent.', wrongExplanations: { 0: '$-\\nabla f$ is descent. $\\nabla f$ is ascent.', 2: 'Zero change is perpendicular to the gradient, along level curves.', 3: 'The gradient is PERPENDICULAR to level curves, not tangent.' } },
+    { difficulty: 'easy', question: 'The gradient $\\nabla f$ points in the direction of:', options: ['Steepest descent', 'Steepest ascent', 'Zero change', 'Tangent to level curve'], correctIndex: 1, hint: '<p>The gradient is the direction of maximum rate of increase.</p>', correctExplanation: '$\\nabla f$ points toward steepest ascent. $-\\nabla f$ points toward steepest descent.', wrongExplanations: { 0: '$-\\nabla f$ is descent. $\\nabla f$ is ascent.', 2: 'Zero change is perpendicular to the gradient, along level curves.', 3: 'The gradient is perpendicular to level curves; directions tangent to a level curve have directional derivative zero.' } },
     { difficulty: 'medium', question: '$f(x,y) = e^{xy}$. $f_x = $?', options: ['$e^{xy}$', '$ye^{xy}$', '$xe^{xy}$', '$xye^{xy}$'], correctIndex: 1, hint: '<p>Chain rule: $\\frac{\\partial}{\\partial x}[e^{xy}] = e^{xy} \\cdot \\frac{\\partial}{\\partial x}[xy]$.</p>', correctExplanation: '$e^{xy} \\cdot y = ye^{xy}$. The inner derivative w.r.t. $x$ is $y$.', wrongExplanations: { 0: 'Missing the chain rule factor. $\\frac{\\partial}{\\partial x}[xy] = y$.', 2: 'That would be $f_y$: $\\frac{\\partial}{\\partial y}[xy] = x$.', 3: 'Only one factor from the chain rule: $y$, not $xy$.' } },
     { difficulty: 'medium', question: 'Second partial $f_{xy}$ of $f(x,y) = x^3y^2$ is:', options: ['$6x^2y^2$', '$6xy$', '$6x^2y$', '$3x^2y^2$'], correctIndex: 2, hint: '<p>$f_{xy} = \\frac{\\partial}{\\partial y}(f_x)$.</p>', correctExplanation: '$f_x = 3x^2y^2$. $f_{xy} = \\frac{\\partial}{\\partial y}[3x^2y^2] = 6x^2y$.', wrongExplanations: { 0: 'You differentiated $x$ again instead of taking $\\partial/\\partial y$ of $f_x$.', 1: 'You reduced the power of $x$ too much.', 3: 'That is $f_x$, not $f_{xy}$.' } },
-    { difficulty: 'hard', question: 'Classify the critical point of $f(x,y) = x^2 - y^2$ at $(0,0)$:', options: ['Local min', 'Local max', 'Saddle point', 'Not a critical point'], correctIndex: 2, hint: '<p>$f_x = 2x = 0, f_y = -2y = 0$ at origin. Use $D = f_{xx}f_{yy} - f_{xy}^2$.</p>', correctExplanation: '$f_{xx} = 2, f_{yy} = -2, f_{xy} = 0$. $D = (2)(-2) - 0 = -4 \\lt 0$. Saddle point.', wrongExplanations: { 0: '$D \\lt 0$ gives saddle point, not min.', 1: '$D \\lt 0$ gives saddle point, not max.', 3: '$f_x(0,0) = 0$ and $f_y(0,0) = 0$, so it IS a critical point.' } },
+    { difficulty: 'hard', question: 'Classify the critical point of $f(x,y) = x^2 - y^2$ at $(0,0)$:', options: ['Local min', 'Local max', 'Saddle point', 'Not a critical point'], correctIndex: 2, hint: '<p>$f_x = 2x = 0, f_y = -2y = 0$ at origin. Use $D = f_{xx}f_{yy} - f_{xy}^2$.</p>', correctExplanation: '$f_{xx} = 2, f_{yy} = -2, f_{xy} = 0$. $D = (2)(-2) - 0 = -4 \\lt 0$. Saddle point.', wrongExplanations: { 0: '$D \\lt 0$ gives saddle point, not min.', 1: '$D \\lt 0$ gives saddle point, not max.', 3: 'Both partial derivatives vanish at the origin ($f_x(0,0) = 0$ and $f_y(0,0) = 0$), which satisfies the definition of a critical point.' } },
     { difficulty: 'hard', question: 'The directional derivative of $f$ in direction $\\hat{\\mathbf{u}}$ is:', options: ['$\\nabla f$', '$\\nabla f \\cdot \\hat{\\mathbf{u}}$', '$\\nabla f \\times \\hat{\\mathbf{u}}$', '$|\\nabla f|$'], correctIndex: 1, hint: '<p>It is the component of the gradient in direction $\\hat{\\mathbf{u}}$.</p>', correctExplanation: '$D_{\\hat{\\mathbf{u}}}f = \\nabla f \\cdot \\hat{\\mathbf{u}}$ (dot product of gradient with unit direction vector).', wrongExplanations: { 0: '$\\nabla f$ is a vector; the directional derivative is a scalar.', 2: 'Cross product gives a vector perpendicular to both, not a rate of change.', 3: '$|\\nabla f|$ is the maximum directional derivative, occurring in the gradient direction.' } }
   ,
 
@@ -348,7 +348,7 @@ topics: [
       { content: '$f_y = 2y - 4 = 0 \\Rightarrow y = 2$.' },
       { content: 'Critical point: $(1, 2)$.' },
       { content: '$f_{xx} = 2, f_{yy} = 2, f_{xy} = 0$.' },
-      { content: '$D = f_{xx}f_{yy} - f_{xy}^2 = 4 \\gt 0$ and $f_{xx} \\gt 0$: LOCAL MINIMUM.' },
+      { content: '$D = f_{xx}f_{yy} - f_{xy}^2 = 4 \\gt 0$ and $f_{xx} \\gt 0$, so $(1, 2)$ is a local minimum.' },
       { content: '$f(1,2) = 1 + 4 - 2 - 8 + 5 = 0$.' }
     ], explanation: 'Second derivative test: $D \\gt 0$ and $f_{xx} \\gt 0$: local min. $D \\gt 0$ and $f_{xx} \\lt 0$: local max. $D \\lt 0$: saddle.' }
   ],
@@ -367,7 +367,7 @@ topics: [
   stuckGuide: { html: `<div class="callout callout-tip"><h4> Partial Derivative Strategy</h4>
     <ol><li><strong>Treat other variables as constants</strong> and differentiate normally.</li>
     <li><strong>Gradient:</strong> compute all partials and form the vector.</li>
-    <li><strong>Critical points:</strong> set ALL partials = 0. Use second derivative test ($D$ test) to classify.</li></ol></div>` }
+    <li><strong>Critical points:</strong> solve the system where every partial derivative equals $0$, then classify using the second derivative test ($D = f_{xx}f_{yy} - f_{xy}^2$).</li></ol></div>` }
 },
 
 /* TOPIC 8.3: Multiple Integrals */
@@ -381,8 +381,8 @@ topics: [
     { term: 'Region', definition: 'A bounded subset of $\\mathbb{R}^2$ or $\\mathbb{R}^3$.' }
   ],
   whyExists: { html: `
-    <p><strong>Why multiple integrals?</strong> Single integrals compute area under a curve (1D boundary). Double integrals compute volume under a surface (2D boundary). Triple integrals compute "hypervolume" or mass in 3D regions. Applications: center of mass, moments of inertia, fluid flow, probability.</p>
-    ${WHY('Why change coordinates?', '<p>Some regions are simpler in polar ($r, \\theta$), cylindrical ($r, \\theta, z$), or spherical ($\\rho, \\phi, \\theta$) coordinates. Circular regions become rectangles in polar coordinates. The Jacobian accounts for the area/volume distortion when changing variables.</p>')}
+    <p><strong>Multiple integrals.</strong> Double integrals integrate functions over two-dimensional regions to compute signed volume, planar mass, or total charge, while triple integrals integrate over three-dimensional solids to compute volume, mass, centers of mass, moments of inertia, and fluid flux.</p>
+    ${WHY('Changing coordinate systems', '<p>Regions with circular or spherical symmetry have simpler integration limits in polar ($r, \\theta$), cylindrical ($r, \\theta, z$), or spherical ($\\rho, \\phi, \\theta$) coordinates. In polar coordinates, a disk maps to a rectangle in the $(r, \\theta)$-plane, and the Jacobian supplies the required area or volume scaling factor.</p>')}
   ` },
   formalDefinitions: [
       { term: 'Double Integral', symbol: '$\\iint_R f(x,y)\\,dA$', definition: 'The volume under the surface $z = f(x,y)$ over region $R$. Computed as iterated integrals: $\\int_a^b \\int_{g_1(x)}^{g_2(x)} f(x,y)\\,dy\\,dx$.' },
@@ -420,7 +420,7 @@ topics: [
     <div class="callout callout-key"><h4>Polar Coordinates</h4>
     <p>$x = r\\cos\\theta$, $y = r\\sin\\theta$, $dA = r\\,dr\\,d\\theta$ (the extra $r$ is the Jacobian).</p>
     <p>Use polar when the region has circular symmetry or the integrand contains $x^2 + y^2$.</p>
-    ${WHY('Why the extra $r$?', '<p>A small sector in polar has area $\\approx r\\,dr\\,d\\theta$, not $dr\\,d\\theta$. Far from the origin, the same $d\\theta$ sweeps a larger arc. The $r$ factor corrects for this.</p>')}</div>
+    ${WHY('Origin of the Jacobian factor $r$', '<p>A small polar cell has radial length $dr$ and circular arc length $r\\,d\\theta$, so its area is approximately $r\\,dr\\,d\\theta$. Because the arc length swept by $d\\theta$ grows proportionally with distance $r$ from the origin, the area element includes the factor $r$.</p>')}</div>
     <div class="callout callout-key"><h4>Triple Integrals & Cylindrical Coordinates</h4>
     <p>$$\\iiint_E f(x,y,z)\\,dV = \\int\\int\\int f\\,dz\\,dy\\,dx$$</p>
     <p><strong>Cylindrical</strong> ($r, \\theta, z$): $x = r\\cos\\theta$, $y = r\\sin\\theta$, $z = z$. $dV = r\\,dz\\,dr\\,d\\theta$. Best for cylinders, cones, pipes.</p>
@@ -461,7 +461,7 @@ topics: [
     exercises: [
     { difficulty: 'easy', question: '$\\int_0^1 \\int_0^1 1\\,dy\\,dx = $?', options: ['$0$', '$1$', '$2$', '$1/2$'], correctIndex: 1, hint: '<p>$\\int_0^1 1\\,dy = 1$. Then $\\int_0^1 1\\,dx = 1$.</p>', correctExplanation: 'This computes the area of the unit square: $1 \\times 1 = 1$.', wrongExplanations: { 0: 'The integrand is 1, and the region has area 1. Not 0.', 2: 'Both bounds go from 0 to 1; area is $1 \\times 1 = 1$.', 3: 'That would be the area of a triangle, not a square.' } },
     { difficulty: 'medium', question: '$\\int_0^{2\\pi} \\int_0^1 r\\,dr\\,d\\theta = $?', options: ['$\\pi$', '$2\\pi$', '$\\pi/2$', '$1$'], correctIndex: 0, hint: '<p>This computes the area of a unit disk in polar coordinates.</p>', correctExplanation: 'Inner: $\\int_0^1 r\\,dr = 1/2$. Outer: $\\int_0^{2\\pi} 1/2\\,d\\theta = \\pi$. Area of unit circle = $\\pi$.', wrongExplanations: { 1: '$\\int_0^{2\\pi} d\\theta = 2\\pi$, but multiply by $1/2$ from the inner integral.', 2: 'The outer integral gives $2\\pi \\cdot 1/2 = \\pi$, not $\\pi/2$.', 3: 'The Jacobian ($r$) is already included in the integrand.' } },
-    { difficulty: 'medium', question: 'To convert $\\iint_R x^2 + y^2\\,dA$ over a disk to polar:', options: ['$\\int\\int r^2 \\cdot r\\,dr\\,d\\theta$', '$\\int\\int r^2\\,dr\\,d\\theta$', '$\\int\\int r\\,dr\\,d\\theta$', '$\\int\\int (r\\cos\\theta)^2\\,dr\\,d\\theta$'], correctIndex: 0, hint: '<p>$x^2 + y^2 = r^2$ and $dA = r\\,dr\\,d\\theta$.</p>', correctExplanation: '$x^2+y^2 = r^2$, $dA = r\\,dr\\,d\\theta$. Integrand becomes $r^2 \\cdot r = r^3$.', wrongExplanations: { 1: 'Missing the Jacobian $r$ from $dA = r\\,dr\\,d\\theta$.', 2: 'That only has the Jacobian, not the function $r^2$.', 3: 'You must convert the FULL integrand $x^2 + y^2 = r^2$, not just one component.' } },
+    { difficulty: 'medium', question: 'To convert $\\iint_R x^2 + y^2\\,dA$ over a disk to polar:', options: ['$\\int\\int r^2 \\cdot r\\,dr\\,d\\theta$', '$\\int\\int r^2\\,dr\\,d\\theta$', '$\\int\\int r\\,dr\\,d\\theta$', '$\\int\\int (r\\cos\\theta)^2\\,dr\\,d\\theta$'], correctIndex: 0, hint: '<p>$x^2 + y^2 = r^2$ and $dA = r\\,dr\\,d\\theta$.</p>', correctExplanation: '$x^2+y^2 = r^2$, $dA = r\\,dr\\,d\\theta$. Integrand becomes $r^2 \\cdot r = r^3$.', wrongExplanations: { 1: 'Missing the Jacobian $r$ from $dA = r\\,dr\\,d\\theta$.', 2: 'That only has the Jacobian, not the function $r^2$.', 3: 'The entire integrand $x^2 + y^2$ transforms to $r^2$, and the area element contributes an additional factor of $r$.' } },
     { difficulty: 'hard', question: 'What does $\\iiint_E 1\\,dV$ compute?', options: ['Surface area of $E$', 'Volume of $E$', 'Mass of $E$', 'Average value of 1'], correctIndex: 1, hint: '<p>Integrating the constant 1 over a region gives the measure of that region.</p>', correctExplanation: 'In 3D, integrating 1 over a region gives its volume, just as in 2D it gives area.', wrongExplanations: { 0: 'Surface area requires a surface integral, not a volume integral.', 2: 'Mass requires $\\iiint \\rho\\,dV$ where $\\rho$ is the density, not 1 (unless $\\rho = 1$).', 3: 'Average value divides by volume: $\\bar{f} = \\frac{1}{V}\\iiint f\\,dV$.' } },
     { difficulty: 'hard', question: 'The Jacobian for spherical coordinates ($\\rho, \\phi, \\theta$) is:', options: ['$\\rho$', '$\\rho^2$', '$\\rho^2 \\sin\\phi$', '$\\rho \\sin\\phi$'], correctIndex: 2, hint: '<p>$dV = \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$.</p>', correctExplanation: 'The spherical Jacobian is $\\rho^2 \\sin\\phi$. This accounts for the stretching in all three coordinate directions.', wrongExplanations: { 0: '$\\rho$ is the cylindrical Jacobian (in the $r$-direction).', 1: 'Missing the $\\sin\\phi$ factor from the polar angle.', 3: 'Missing one factor of $\\rho$: it is $\\rho^2$, not $\\rho$.' } },
     { difficulty: 'easy', question: 'In an iterated integral $\\int_a^b \\int_{c}^{d} f(x,y)\\,dy\\,dx$, which variable is integrated first?', options: ['$x$', '$y$', 'Either', 'Neither'], correctIndex: 1, hint: '<p>The innermost integral is evaluated first.</p>', correctExplanation: 'The inner integral ($dy$) is computed first, producing a function of $x$. Then the outer integral ($dx$) is computed.', wrongExplanations: { 0: '$x$ is the outer variable, integrated last.', 2: 'The order matters and is determined by the limits of integration.', 3: 'Both variables are integrated; inner first, outer second.' } }

@@ -528,8 +528,10 @@ test('quick session runner works headless, tracks stopping cue, and handles bloc
     assert.equal(args.length, 0, 'global quick-session adaptive query must pass no object argument');
   }
 
+  // First item starts at shownCount 0.
   const st0 = h.eng.getQuickSessionState();
   assert.equal(st0.active, true);
+  assert.equal(st0.shownCount, 0);
   assert.ok(st0.current);
 
   // Answer 5 items to trigger Honest Stopping Cue banner.
@@ -565,4 +567,59 @@ test('quickSessionHistory caps at 30 entries on import and stop', () => {
   const many = Array.from({ length: 45 }, (_, i) => ({ atomsCompleted: i + 1, correctCount: 1, accuracy: 100, elapsedSec: 10 }));
   const h = createHarness({ saved: { schemaVersion: 1, quickSessionHistory: many } });
   assert.equal(h.eng.getData().quickSessionHistory.length, 30);
+});
+
+test('REGRESSION: quick session Skip increments shownCount so card IDs never collide', () => {
+  const container = { innerHTML: '' };
+  const h = createHarness();
+  const modules = sampleModules();
+  const firstHtml = h.eng.startQuickSession(modules, h.paths, { containerEl: container });
+  assert.match(firstHtml, /id="quick-atom-0"/);
+  assert.equal(h.eng.getQuickSessionState().shownCount, 0);
+  assert.equal(h.eng.getQuickSessionState().atomsCompleted, 0);
+
+  const secondHtml = h.eng.nextQuickAtom();
+  assert.match(secondHtml, /id="quick-atom-1"/);
+  assert.equal(h.eng.getQuickSessionState().shownCount, 1);
+  assert.equal(h.eng.getQuickSessionState().atomsCompleted, 0);
+});
+
+test('REGRESSION: quick session records telemetry, returns xp, falls back to prob.solution, and skips detached renderAllMath', () => {
+  const telemetry = [];
+  let mathCalls = 0;
+  const container = { innerHTML: '', isConnected: false };
+  const modules = [{
+    id: 'm1', title: 'M1',
+    topics: [{
+      id: 't1', title: 'T1',
+      exercises: [{ question: '1+1?', options: ['1', '2'], correctIndex: 1, difficulty: 'easy', solution: ['Add one and one to get 2.'] }]
+    }]
+  }];
+  const h = createHarness({
+    gameState: {
+      recordCorrectAnswer: () => ({ xpGained: 12 }),
+      recordWrongAnswer() {},
+      recordConceptualFeat() {},
+      unlockBadge() {}
+    },
+    telemetryAdaptive: {
+      startSession() {},
+      recordAttempt: payload => telemetry.push(payload),
+      endSession() {}
+    }
+  });
+  h.sandbox.MathEngine = { renderAllMath() { mathCalls++; } };
+
+  h.eng.startQuickSession(modules, h.paths, { containerEl: container });
+  assert.equal(mathCalls, 0, 'detached container must not trigger renderAllMath');
+
+  const res = h.eng.submitQuickMCQ(1);
+  assert.equal(res.correct, true);
+  assert.equal(res.xp, 12);
+  assert.equal(telemetry.length, 1);
+  assert.equal(telemetry[0].moduleId, 'm1');
+  assert.equal(telemetry[0].topicId, 't1');
+  assert.equal(telemetry[0].correct, true);
+  assert.match(container.innerHTML, /Add one and one to get 2\./);
+  assert.equal(mathCalls, 0, 'detached container must not trigger renderAllMath on submit');
 });

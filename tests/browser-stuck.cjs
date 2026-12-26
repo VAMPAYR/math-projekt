@@ -87,8 +87,8 @@ const due = Object.fromEntries([['exercises', 0], ['freeResponse', 1]].map(([fie
             await page.waitForTimeout(750);
           }
         } else {
-          /* The hint comes first, then the answer. */
-          for (let i = 0; i < 2 && !/Continue|results/.test(await goText(page)); i++) await page.click('[data-pr="help"]');
+          /* Strategy, hint, first steps, then the answer. */
+          for (let i = 0; i < 4 && !/Continue|results/.test(await goText(page)); i++) await page.click('[data-pr="help"]');
         }
         const seen = {
           freeResponse: '.solution-feedback.show', fillBlanks: '.solution-feedback.show', multiPart: '.mp-given', fadedExamples: '.fe-given', stepBuilder: '.sb-placed-step.given', matching: '.match-left-item.matched',
@@ -97,7 +97,7 @@ const due = Object.fromEntries([['exercises', 0], ['freeResponse', 1]].map(([fie
         assert.ok(await card.locator(seen).first().isVisible(), `${where}: the way on is on the page`);
         if (field === 'freeResponse') {
           const [question, xp] = await page.evaluate(name => [document.querySelector(`#${name} .exercise-question`).textContent, GameState.getXP()], id);
-          assert.match(await card.locator('.pr-way').innerText(), /It starts like this/);
+          assert.match(await card.locator('.pr-way:not(.pr-strategy)').innerText(), /It starts like this/);
           await card.locator('.pr-more').click();
           assert.notEqual(await card.locator('.exercise-question').textContent(), question, 'The next version has other numbers');
           assert.equal(await card.locator('.fr-input').isEnabled(), true);
@@ -165,14 +165,33 @@ const due = Object.fromEntries([['exercises', 0], ['freeResponse', 1]].map(([fie
         await page.evaluate(run => MathEngine[run](), call);
         await page.waitForSelector('.exercise-card.is-current');
         const wrong = await page.evaluate(() => (GameState.getState().totalWrong || 0));
-        for (let i = 0; i < 2 && !/Continue|results/.test(await goText(page)); i++) await page.click('[data-pr="help"]');
+        for (let i = 0; i < 4 && !/Continue|results/.test(await goText(page)); i++) await page.click('[data-pr="help"]');
         assert.match(await goText(page), /Continue|results/, `${name}: the answer settles the problem`);
         await fits(page, name);
         const shown = await page.evaluate(() => { const card = document.querySelector('.exercise-card.is-current'); return !!card.querySelector('.option-btn.correct') || !!card.querySelector('.solution-feedback.show, .is-asked.show'); });
         assert.ok(shown, `${name}: the answer is on the page`);
+        if (name === 'review') {
+          await page.waitForTimeout(450);
+          assert.ok(await page.locator('.lr-sheet .help-links, .exercise-card.is-current .solution-feedback.show .help-links').first().isVisible(), 'review: lesson links are visible');
+        }
         assert.equal(await page.evaluate(() => (GameState.getState().totalWrong || 0)), wrong, `${name}: asking is not a mistake`);
         await shot(page, `set-${name}`);
       }
+      /* Quick session Skip gives the next card a distinct id so it stays interactive. */
+      await page.evaluate(() => MathEngine.showQuickSession());
+      await page.waitForSelector('.exercise-card.is-current');
+      const firstId = await page.locator('.exercise-card.is-current').getAttribute('id');
+      const wrongBeforeSkip = await page.evaluate(() => (GameState.getState().totalWrong || 0));
+      await page.click('[data-pr="skip"]');
+      await page.waitForFunction(prev => { const el = document.querySelector('.exercise-card.is-current'); return el && el.id !== prev; }, firstId);
+      const secondId = await page.locator('.exercise-card.is-current').getAttribute('id');
+      assert.notEqual(secondId, firstId, 'quick Skip assigns a new card id');
+      for (let i = 0; i < 4 && !/Continue|results/.test(await goText(page)); i++) await page.click('[data-pr="help"]');
+      assert.match(await goText(page), /Continue|results/, 'quick card after Skip can settle through help');
+      const quickShown = await page.evaluate(() => { const card = document.querySelector('.exercise-card.is-current'); return !!card.querySelector('.option-btn.correct') || !!card.querySelector('.solution-feedback.show, .is-asked.show'); });
+      assert.ok(quickShown, 'quick card after Skip shows its answer or solution');
+      assert.equal(await page.evaluate(() => (GameState.getState().totalWrong || 0)), wrongBeforeSkip, 'quick Skip and asking are not mistakes');
+      await shot(page, 'quick-after-skip');
       /* The daily set takes typed problems where a topic has no choice problems. */
       await page.evaluate(() => { MATH_MODULES.forEach(mod => mod.topics.forEach(topic => { topic.exercises = []; })); MathEngine.showDailyChallenge(); });
       await page.waitForSelector('.exercise-card.is-current');
@@ -190,8 +209,29 @@ const due = Object.fromEntries([['exercises', 0], ['freeResponse', 1]].map(([fie
       await page.close();
     };
 
+    /* ---------- Deep links into a lesson card and a reference section ---------- */
+    const deepLinks = async () => {
+      const cardPage = await open(390, `#/learn/${TOPIC.join('/')}/same-both`);
+      await cardPage.waitForSelector('.lr-go');
+      const at = await cardPage.evaluate(() => LessonRunner.getContext());
+      assert.ok(at.index > 0, 'card deep link opens past card 1');
+      assert.equal(at.card.id, 'same-both', 'card deep link opens the requested card');
+      assert.match(await cardPage.locator('.lr-resume').innerText(), /Start from card 1/, 'card deep link notes how to restart');
+      await cardPage.close();
+
+      const refPage = await open(390, `#/reference/${TOPIC.join('/')}/lesson-method`);
+      await refPage.waitForSelector('#lesson-method');
+      await refPage.waitForFunction(() => {
+        const el = document.getElementById('lesson-method');
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.top < innerHeight && rect.bottom > 0;
+      }, null, { timeout: 5000 });
+      await refPage.close();
+    };
+
     /* Every part has its own page and storage, so the parts can run side by side. */
-    await Promise.all([practice(320), practice(1280), lesson(320).then(() => lesson(390)), sets()]);
+    await Promise.all([practice(320), practice(1280), lesson(320).then(() => lesson(390)), sets(), deepLinks()]);
     assert.deepEqual(errors, []);
     console.log('Stuck learners: ok');
   } finally { await browser.close(); server.kill(); }

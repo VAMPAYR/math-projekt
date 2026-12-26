@@ -111,7 +111,7 @@
           ])
         ],
         exercises: [
-          choice('For a positive-energy harmonic oscillator, what does $J = \\frac{1}{2\\pi}\\oint p\\,dq$ measure?', ['Phase-space area divided by 2π', 'The ordinary spatial distance traveled in a period', 'The oscillator mass', 'The instantaneous kinetic energy'], 0, 'Visualize the closed orbit in the q–p plane.', 'The integral encloses phase-space area; dividing by 2π defines J.', {1:'The momentum factor gives the integral units of action.',2:'J varies with energy and frequency, not just mass.',3:'J is constant on the orbit while kinetic energy varies.'})
+          choice('For a positive-energy harmonic oscillator, what does $J = \\frac{1}{2\\pi}\\oint p\\,dq$ measure?', ['Phase-space area divided by 2π', 'The ordinary spatial distance traveled in a period', 'The oscillator mass', 'The instantaneous kinetic energy'], 0, 'Visualize the closed orbit in the q–p plane.', 'The integral encloses phase-space area; dividing by 2π defines J.', {1:'The momentum factor gives the integral units of action.',2:'J depends on energy and frequency; mass alone does not determine J.',3:'J is constant on the orbit while kinetic energy varies.'})
         ],
         freeResponse: [number('For a harmonic oscillator with energy 12 J and angular frequency 4 rad/s, enter J in J·s.', 3, 'Divide the energy by the angular frequency.', '$J = E/\\omega = 12/4 = 3$ J·s.')]
       },
@@ -135,7 +135,7 @@
           ])
         ],
         exercises: [
-          choice('For the ideal repulsive inverse-distance model at fixed energy, what happens when the impact parameter increases?', ['The deflection angle decreases', 'The deflection angle must increase', 'The force changes from repulsive to attractive', 'The reduced mass becomes zero'], 0, 'Inspect tan(χ/2) = κ/(2Eb).', 'At fixed positive κ and E, increasing b decreases tan(χ/2), and hence χ on its physical range.', {1:'The positive inverse relation goes in the opposite direction.',2:'Changing b does not change the sign of κ.',3:'Reduced mass depends on the bodies, not the impact parameter.'})
+          choice('For the ideal repulsive inverse-distance model at fixed energy, what happens when the impact parameter increases?', ['The deflection angle decreases', 'The deflection angle must increase', 'The force changes from repulsive to attractive', 'The reduced mass becomes zero'], 0, 'Inspect tan(χ/2) = κ/(2Eb).', 'At fixed positive κ and E, increasing b decreases tan(χ/2), so χ decreases on its physical range.', {1:'The positive inverse relation goes in the opposite direction.',2:'Changing b does not change the sign of κ.',3:'Reduced mass depends on the bodies, not the impact parameter.'})
         ],
         freeResponse: [number('For E = 1, κ = 2 and b = 1 in consistent units, enter tan(χ/2).', 1, 'Use the repulsive-scattering relation.', '$\\tan(\\chi/2) = \\kappa/(2Eb) = 2/(2 \\times 1 \\times 1) = 1$.')]
       }

@@ -62,7 +62,7 @@
         body: S`Now $g(x) = x + 2$ feeds a square root. Drag the input until the chain cannot reach the bottom line.`,
         figure: { widget: 'functions.composition', params: { x: 2, g: 'plus', f: 'root' }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'stuck' }, prompt: 'Find an input that gets stuck.' },
-        reveal: S`Every $x < -2$ sends $g(x)$ below zero, and a real square root refuses negative numbers. The first machine accepted the input. The second machine refused what came out.`
+        reveal: S`Every $x < -2$ gives $g(x) < 0$, which lies outside the domain of the real square root. The input $x$ is valid for $g$, while its output $g(x)$ is invalid for $f$.`
       },
       {
         type: 'define', id: 'domain-of-chain',
@@ -175,7 +175,7 @@
         body: S`Drag the blue parabola by its lowest point until it lies on the dashed one.`,
         figure: { widget: 'functions.transformer', params: { base: 'square', ta: 1, th: 3, tk: -2 }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'match' }, prompt: 'Move the curve onto the target.' },
-        reveal: S`The lowest point went from $(0, 0)$ to $(3, -2)$. Every other point made the same journey: $3$ right and $2$ down.`
+        reveal: S`The vertex moved from $(0, 0)$ to $(3, -2)$. Every other point shifted by the same translation: $3$ right and $2$ down.`
       },
       {
         type: 'predict', id: 'plus-inside',
@@ -941,7 +941,7 @@
           feedback: { 24: S`That is $f(10)$, which runs forward. Ask which input gives $10$.`, '1/24': S`That is $1/f(10)$, the claim itself. Ask which input gives $10$.` }
         },
         reveal: S`$f(3) = 10$, so $f^{-1}(10) = 3$. Yet $1/f(10) = 1/24$.`,
-        drops: S`The $-1$ marks the undoing function. It is not an exponent.`
+        drops: S`The superscript $-1$ denotes the inverse function; the reciprocal is written $(f(x))^{-1}$ or $1/f(x)$.`
       },
       {
         type: 'check', id: 'undo-order',

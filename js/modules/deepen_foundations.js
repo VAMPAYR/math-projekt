@@ -127,7 +127,7 @@
           S`Each of the $8$ parts is $8$ dollars, so the larger share is $5 \times 8 = 40$ dollars.`),
         num('hard', S`A pipe fills an empty tank in $3$ hours. A drain empties the full tank in $6$ hours. Both work at constant rates, and both are open. How many hours does it take to fill the empty tank?`,
           6, () => 1 / (1 / 3 - 1 / 6), S`Find the fraction of the tank gained in one hour.`,
-          S`Each hour the pipe adds $\frac13$ of the tank and the drain removes $\frac16$, a net gain of $\frac16$. The whole tank takes $6$ hours, longer than the pipe alone, as it must be.`),
+          S`Each hour the pipe adds $\frac13$ of the tank and the drain removes $\frac16$, giving a net gain of $\frac16$. Filling the tank takes $6$ hours, which exceeds the $3$ hours needed by the pipe alone.`),
         num('medium', S`You mix $2$ liters of juice that is $10\%$ fruit with $3$ liters that is $30\%$ fruit. What percent of the mixture is fruit?`,
           22, () => (2 * 10 + 3 * 30) / (2 + 3), S`Track liters of fruit and liters of liquid separately.`,
           S`Fruit is $0.2 + 0.9 = 1.1$ liters in $5$ liters, which is $22\%$. Averaging $10$ and $30$ gives $20$ and ignores the unequal amounts.`),
@@ -218,7 +218,7 @@
           S`For $x = 5, 6, 7, 8$ the value $2x$ leaves $D$, so no witness exists. That gives $4$.`),
         num('medium', S`Over the domain $D = \{1, 2, \ldots, 7\}$, the statement $\forall x\, \exists y\, (y > x)$ is false. How many values of $x$ are counterexamples?`,
           1, () => { const d = [1, 2, 3, 4, 5, 6, 7]; return d.filter(x => !d.some(y => y > x)).length; }, S`The same sentence is true on the integers. What is special about a finite domain?`,
-          S`Only $x = 7$ has no larger partner. A finite set has a largest element, so the habit "just take $x + 1$" fails here.`),
+          S`Only $x = 7$ has no larger partner. A finite set has a largest element, so choosing $y = x + 1$ fails at $x = 7$.`),
         num('hard', S`Someone claims that $n^2 + n + 11$ is prime for every positive integer $n$. What is the smallest $n$ that disproves the claim?`,
           10, () => { for (let n = 1; ; n += 1) { const v = n * n + n + 11; for (let d = 2; d * d <= v; d += 1) if (v % d === 0) return n; } },
           S`Think about which $n$ forces a factor of $11$.`,
@@ -281,7 +281,7 @@
           S`Test $p = 2, 3, 5, 7$, and keep going.`,
           S`$p = 2, 3, 5, 7$ give primes, but $2^{11} - 1 = 2047 = 23 \cdot 89$.`),
         num('medium', S`A drawer holds socks in $4$ colors, with at least $3$ of each color. How many socks must you take, without looking, to be sure of $3$ of one color?`,
-          9, () => 4 * (3 - 1) + 1, S`Picture the worst luck: how many socks can you take with at most $2$ of each color?`,
+          9, () => 4 * (3 - 1) + 1, S`Count the maximum number of socks you can draw with at most $2$ of each color, then add $1$.`,
           S`You can take $8$ socks with $2$ of each color. The ninth forces a third. This is the pigeonhole principle.`),
         num('hard', S`Two opposite corner squares are cut from an $8 \times 8$ chessboard. By how much do the counts of the two colors differ?`,
           2, () => { let black = 0, white = 0; for (let r = 0; r < 8; r += 1) for (let c = 0; c < 8; c += 1) { if ((r === 0 && c === 0) || (r === 7 && c === 7)) continue; if ((r + c) % 2) black += 1; else white += 1; } return Math.abs(black - white); },
@@ -317,10 +317,10 @@
         habit('Special value', S`Test the claim at the smallest case before proving it. A false claim often fails there.`),
         habit('Domain', S`Say which numbers the claim covers. Negative integers and zero break many positive-integer facts.`),
         habit('Failure condition', S`Mark where the proof uses each hypothesis. An unused hypothesis is a warning.`),
-        habit('Symmetry', S`If the roles of two numbers can be swapped, "without loss of generality" may cut the cases in half. Check that the swap really is harmless.`)
+        habit('Symmetry', S`If the roles of two numbers are symmetric, "without loss of generality" reduces the number of cases by half. Verify that the hypothesis is unchanged when the two variables are swapped.`)
       ],
       counterexamples: [
-        counter(S`If $n^2$ is divisible by $4$, then $n$ is divisible by $4$.`, S`$n = 2$ gives $n^2 = 4$, but $4$ does not divide $2$.`, S`The rule that $d \mid n^2$ forces $d \mid n$ holds for primes, not for $4$.`),
+        counter(S`If $n^2$ is divisible by $4$, then $n$ is divisible by $4$.`, S`$n = 2$ gives $n^2 = 4$, but $4$ does not divide $2$.`, S`The implication $d \mid n^2 \Rightarrow d \mid n$ holds when $d$ is prime and fails for composite divisors such as $4$.`),
         counter(S`An inductive step alone proves a statement.`, S`"$n = n + 1$" passes the step: if $k = k+1$, then $k+1 = k+2$. It is false for every $k$.`, S`Without a base case, the chain never starts.`)
       ]
     },
@@ -384,7 +384,7 @@
       ],
       strategySelect: [
         pick('easy', S`You must show that "has the same last digit as" is an equivalence relation on integers written in base ten.`,
-          [S`Check three pairs of numbers`, S`Note that it compares one value of each number, and equality of values is reflexive, symmetric, and transitive`, S`Show only that it is symmetric`, S`Count the classes and stop`], 1,
+          [S`Check three pairs of numbers`, S`Write the relation as equality of last digits $f(a) = f(b)$, which inherits reflexivity, symmetry, and transitivity from equality`, S`Show only that it is symmetric`, S`Count the classes and stop`], 1,
           S`Any relation of the form $f(a) = f(b)$ inherits all three properties from equality.`,
           [S`Three pairs do not cover all integers.`, S`All three properties are required.`, S`Counting classes assumes the relation is already an equivalence.`])
       ],

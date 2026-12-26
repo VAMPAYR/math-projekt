@@ -211,3 +211,98 @@ test('the voice gives the next help and never the instruction', () => {
   aloud.voice.parts[1].show();
   assert.equal(p.shows('c-hint'), true);
 });
+
+test('strategyFor follows precedence order and strips markup cleanly', () => {
+  const ctx = {
+    MATH_MODULES: [
+      {
+        id: 'm1',
+        topics: [
+          {
+            id: 't1',
+            title: 'One',
+            strategy: 'Topic strategy line.',
+            selfStudyGuide: { cards: [{ title: 'Method', content: '<ol><li>First step.</li><li>Second step.</li></ol>' }] },
+            stuckGuide: { html: '<div class="callout"><h4>Tip</h4><ol><li>First stuck rule.</li><li>Second.</li></ol></div>' }
+          },
+          {
+            id: 't2',
+            title: 'Two',
+            selfStudyGuide: { cards: [{ title: 'Method Choice', content: '<p>Pick substitution when $x &lt; 2$.</p>' }] },
+            stuckGuide: '<p>Check the sign.</p>'
+          },
+          {
+            id: 't3',
+            title: 'Three',
+            stuckGuide: { html: '<div class="callout"><h4>Tip</h4><ul><li>Write units beside each number.</li></ul></div>' }
+          },
+          {
+            id: 't4',
+            title: 'Four'
+          },
+          {
+            id: 't5',
+            title: 'Five'
+          }
+        ]
+      }
+    ],
+    MATH_SELF_STUDY_GUIDES: {
+      'm1:t4': { cards: [{ title: 'Method', content: '<p>Global guide method &amp; check.</p>' }] }
+    }
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read('js/problem_help.js'), ctx, { filename: 'js/problem_help.js' });
+  const { strategyFor } = ctx.ProblemHelp;
+
+  assert.equal(strategyFor('m1', 't1', { strategy: '<b>Prob strategy.</b>', strategyHint: 'Hint strategy.' }), 'Prob strategy.');
+  assert.equal(strategyFor('m1', 't1', { strategyHint: 'Hint <em>strategy</em>.' }), 'Hint strategy.');
+  assert.equal(strategyFor('m1', 't1', {}), 'Topic strategy line.');
+  assert.equal(strategyFor('m1', 't2', {}), 'Pick substitution when $x < 2$.');
+  assert.equal(strategyFor('m1', 't3', {}), 'Write units beside each number.');
+  assert.equal(strategyFor('m1', 't4', {}), 'Global guide method & check.');
+  assert.equal(strategyFor('m1', 't5', {}), '');
+  assert.equal(strategyFor('missing', 'topic', {}), '');
+  assert.equal(strategyFor('missing', 'topic', { strategy: 'Fallback strategy.' }), 'Fallback strategy.');
+});
+
+test('lessonHref, referenceHref, and lessonLinks build safe escaped links and hide unknown topics', () => {
+  const ctx = {
+    MATH_MODULES: [{ id: 'algebra-1', topics: [{ id: 'linear-eq', title: 'Linear Equations' }] }]
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read('js/problem_help.js'), ctx, { filename: 'js/problem_help.js' });
+  const { lessonHref, referenceHref, lessonLinks } = ctx.ProblemHelp;
+
+  assert.equal(lessonHref('algebra-1', 'linear-eq'), '#/learn/algebra-1/linear-eq');
+  assert.equal(lessonHref('algebra-1', 'linear-eq', 'derive'), '#/learn/algebra-1/linear-eq/derive');
+  assert.equal(lessonHref('algebra-1', 'linear-eq', 'step 1'), '#/learn/algebra-1/linear-eq/step%201');
+  assert.equal(lessonHref('', 'linear-eq'), '');
+
+  assert.equal(referenceHref('algebra-1', 'linear-eq'), '#/reference/algebra-1/linear-eq/lesson-method');
+  assert.equal(referenceHref('algebra-1', 'linear-eq', 'lesson-examples'), '#/reference/algebra-1/linear-eq/lesson-examples');
+  assert.equal(referenceHref('algebra-1', ''), '');
+
+  const defaultLinks = lessonLinks('algebra-1', 'linear-eq');
+  assert.equal(
+    defaultLinks,
+    '<p class="help-links"><a class="link help-link" href="#/learn/algebra-1/linear-eq">Open the lesson</a> <a class="link help-link" href="#/reference/algebra-1/linear-eq/lesson-method">Read the method</a></p>'
+  );
+
+  const customLinks = lessonLinks('algebra-1', 'linear-eq', {
+    card: 'derive',
+    section: 'lesson-examples',
+    lessonLabel: '<img src=x onerror=1> "Lesson" & more',
+    referenceLabel: "Read 'examples'"
+  });
+  assert.ok(customLinks.includes('href="#/learn/algebra-1/linear-eq/derive"'));
+  assert.ok(customLinks.includes('href="#/reference/algebra-1/linear-eq/lesson-examples"'));
+  assert.ok(customLinks.includes('&lt;img src=x onerror=1&gt; &quot;Lesson&quot; &amp; more'));
+  assert.ok(customLinks.includes('Read &#39;examples&#39;'));
+  assert.ok(!customLinks.includes('<img'));
+
+  assert.equal(lessonLinks('algebra-1', 'unknown'), '');
+  assert.equal(lessonLinks('unknown', 'linear-eq'), '');
+});

@@ -94,7 +94,7 @@
       completionMessage: S`You applied inclusion-exclusion and complementation together to avoid double counting.`
     },
     cliffhanger: {
-      question: S`Two finite sets can be counted with $|A \cup B| = |A| + |B| - |A \cap B|$. What happens to this accounting when you compare two infinite sets, such as $\mathbb{N}$ and $\mathbb{Q}$?`,
+      question: S`How do the number systems $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$, and $\mathbb{R}$ extend counting beyond finite sets?`,
       targetModuleId: 'foundations',
       targetTopicId: 'number-systems',
       label: S`Explore Number Systems`
@@ -140,7 +140,7 @@
       completionMessage: S`Every repeating decimal reduces to a ratio of integers.`
     },
     cliffhanger: {
-      question: S`Once you know $\mathbb{Q}$ is closed under addition, subtraction, multiplication, and division by nonzero elements, why do exact fraction rules matter more than decimal approximations?`,
+      question: S`How do exact fraction rules and operator precedence preserve accuracy where decimal rounding loses it?`,
       targetModuleId: 'foundations',
       targetTopicId: 'basic-arithmetic',
       label: S`Move to Basic Arithmetic`
@@ -148,8 +148,8 @@
   });
 
   applyEnrichment('foundations', 'basic-arithmetic', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: The Missing Penny of Order</h4>
-    <p>Enter $20 - 8 \div 2 + 3$ into a basic calculator left-to-right and you get $9$; follow standard operator precedence and you get $19$. Why does the entire algebraic system depend on agreeing that division binds tighter than subtraction?</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Operator Precedence</h4>
+    <p>Evaluating $20 - 8 \div 2 + 3$ strictly left to right gives $9$, whereas applying standard operator precedence (division before addition and subtraction) gives $19$. Consistent precedence rules assign a unique value to each arithmetic expression.</p></div>`,
     strategySelect: {
       difficulty: 'easy',
       scenario: S`To compute $\frac{5}{12} + \frac{7}{18}$ exactly without converting to rounded decimals, which first step produces the cleanest arithmetic?`,
@@ -196,8 +196,8 @@
   });
 
   applyEnrichment('foundations', 'propositional-logic', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: The False Promise</h4>
-    <p>A teacher says: "If you score above 90, you earn an A." Suppose you score 82 and still earn an A. Did the teacher break the promise? In classical logic, $P \to Q$ is false in only one case: $P$ true and $Q$ false.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Truth Table of an Implication</h4>
+    <p>For the statement "If you score above 90, then you earn an A," scoring 82 and earning an A does not contradict the conditional. In classical logic, $P \to Q$ is false only when $P$ is true and $Q$ is false.</p></div>`,
     formalDefinitions: [
       {
         term: 'Conditional (Implication)',
@@ -256,8 +256,8 @@
   });
 
   applyEnrichment('foundations', 'quantificational-logic', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Order Changes Everything</h4>
-    <p>Compare "for every person $x$, there exists a mother $y$" with "there exists a single mother $y$ for every person $x$." Swapping $\forall x\,\exists y$ to $\exists y\,\forall x$ transforms a true statement into a completely different claim.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Quantifier Order Changes Meaning</h4>
+    <p>Compare "for every person $x$, there exists a mother $y$" with "there exists a single mother $y$ for every person $x$." Swapping $\forall x\,\exists y$ to $\exists y\,\forall x$ changes the meaning and truth value of the statement.</p></div>`,
     formalDefinitions: [
       {
         term: 'Quantifier Negation',
@@ -282,7 +282,7 @@
       correctIndex: 0,
       explanation: S`In $\forall x\,\exists y$, the witness $y$ is allowed to depend on $x$. Setting $y = -x$ proves existence for every arbitrary $x \in \mathbb{R}$.`,
       wrongExplanations: {
-        1: S`That proves the stronger statement $\exists y\,\forall x\,(x + y = 0)$, which is actually false.`,
+        1: S`That proves the stronger statement $\exists y\,\forall x\,(x + y = 0)$, which is false.`,
         2: S`Checking two sample values does not cover all infinitely many real numbers.`,
         3: S`Showing one pair fails $x + y = 0$ only denies $\forall x\,\forall y\,(x+y=0)$.`
       }
@@ -316,8 +316,8 @@
   });
 
   applyEnrichment('foundations', 'proof-techniques', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Why Infinitely Many Dominoes Fall</h4>
-    <p>Checking a formula for $n = 1, 2, 3, \dots, 1000$ still leaves infinitely many cases unchecked. Mathematical induction collapses an infinite sequence of cases into just two finite obligations: tip the first domino, and prove that every falling domino tips the next.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Proving Statements for All Integers $n \ge 1$</h4>
+    <p>Verifying a formula for $n = 1, 2, 3, \dots, 1000$ leaves infinitely many cases unchecked. Mathematical induction covers every integer $n \ge n_0$ in two steps: prove the base case $P(n_0)$, and prove that $P(k)$ implies $P(k+1)$ for arbitrary $k \ge n_0$.</p></div>`,
     formalDefinitions: [
       {
         term: 'Proof by Contradiction',
@@ -365,10 +365,10 @@
           wrongHint: S`Compute $n^2$ with $n = 12$.`
         }
       ],
-      completionMessage: S`You bridged the inductive hypothesis to $k+1$ and evaluated a full series instantaneously.`
+      completionMessage: S`You verified the inductive step for $k+1$ and evaluated the sum using the closed-form formula.`
     },
     cliffhanger: {
-      question: S`Proofs let us compare objects rigorously. What happens when two different integers, like $2$ and $12$, behave identically under division by $5$?`,
+      question: S`How do equivalence relations partition a set into disjoint classes, such as integers sharing the same remainder modulo $5$?`,
       targetModuleId: 'foundations',
       targetTopicId: 'relations-equivalence',
       label: S`Continue to Equivalence Relations`
@@ -376,8 +376,8 @@
   });
 
   applyEnrichment('foundations', 'relations-equivalence', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Why 14:00 Is 2:00</h4>
-    <p>Two distinct numbers can be treated as "the same" for a specific purpose: 14 and 2 point to the same hour on a 12-hour clock. Equivalence relations formalize this exact idea of sorting a set into non-overlapping buckets.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Clock Arithmetic Modulo 12</h4>
+    <p>Two distinct integers can belong to the same class under a stated rule: $14$ and $2$ correspond to the same hour on a $12$-hour clock. Equivalence relations formalize partitioning a set into disjoint classes.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`You define a relation on $\mathbb{R}$ by $x \sim y$ if and only if $|x - y| \le 1$, and want to know whether it partitions $\mathbb{R}$ into equivalence classes.`,
@@ -477,7 +477,7 @@
       completionMessage: S`You preserved sign discipline and precedence through substitution and evaluation.`
     },
     cliffhanger: {
-      question: S`Evaluating an expression turns a known $x$ into an output. How do you reverse that process to solve for an unknown $x$ when two expressions are forced to be equal?`,
+      question: S`How do inverse operations solve an equation for an unknown variable $x$?`,
       targetModuleId: 'beginning-algebra',
       targetTopicId: 'linear-equations-one-var',
       label: S`Continue to Linear Equations`
@@ -523,7 +523,7 @@
       completionMessage: S`You maintained equality at every step and verified the solution balances both sides.`
     },
     cliffhanger: {
-      question: S`Every balancing step relies on knowing how negative numbers add, subtract, and multiply. Why does $(-1)(-1) = +1$ keep the distributive law consistent?`,
+      question: S`How do the sign rules for integer operations, including $(-1)(-1) = +1$, follow from the distributive law?`,
       targetModuleId: 'beginning-algebra',
       targetTopicId: 'integer-operations',
       label: S`Explore Integer Operations`
@@ -531,8 +531,8 @@
   });
 
   applyEnrichment('beginning-algebra', 'integer-operations', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Above and Below Zero</h4>
-    <p>A temperature starts at $-8^\circ$C and drops by $-5^\circ$C (meaning a $-5^\circ$C drop is actually a $5^\circ$C rise). Subtracting a negative reverses direction on the number line just like a double negation in logic.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Signed Temperature Change</h4>
+    <p>A temperature of $-8^\circ$C changing by $-(-5^\circ\text{C})$ rises by $5^\circ$C to $-3^\circ$C. Subtracting a negative number reverses direction on the number line, so $a - (-b) = a + b$.</p></div>`,
     formalDefinitions: [
       {
         term: 'Additive Inverse',
@@ -619,7 +619,7 @@
       wrongExplanations: {
         1: S`Rational inequalities are completely valid whenever denominators are nonzero.`,
         2: S`Multiplying preserves an inequality relation (with possible reversal), never turning it into $=$.`,
-        3: S`The sign rule holds for all nonzero real numbers, not only integers.`
+        3: S`The sign rule applies to every nonzero real number, including fractions and irrationals.`
       }
     },
     fadedExamples: {
@@ -643,7 +643,7 @@
       completionMessage: S`You reversed the inequality on negative division and respected the strict endpoint.`
     },
     cliffhanger: {
-      question: S`One linear equation pins down a single number on a line. What geometric object appears when two linear equations must hold at the exact same time?`,
+      question: S`How do elimination and substitution find the common solution of two linear equations in two variables?`,
       targetModuleId: 'beginning-algebra',
       targetTopicId: 'systems-linear',
       label: S`Continue to Systems of Equations`
@@ -651,8 +651,8 @@
   });
 
   applyEnrichment('beginning-algebra', 'systems-linear', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Two Clues, One Meeting Point</h4>
-    <p>Two straight paths cross the same map: $x + y = 10$ and $x - y = 2$. Each equation alone has infinitely many solutions, yet together they narrow the possibilities to one unique intersection point: $(6, 4)$.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Intersection of Two Lines</h4>
+    <p>Each equation $x + y = 10$ and $x - y = 2$ has infinitely many solutions individually. Requiring both equations to hold simultaneously determines a single intersection point: $(6, 4)$.</p></div>`,
     formalDefinitions: [
       {
         term: 'Linear System & Solution Set',
@@ -751,7 +751,7 @@
       completionMessage: S`You determined both slope and intercept from two points: $y = 2x - 5$.`
     },
     cliffhanger: {
-      question: S`Slope measures signed change (up vs down). What if you only care about the unsigned distance between two points on a number line?`,
+      question: S`How does absolute value represent unsigned distance on the number line and govern direct and inverse variation?`,
       targetModuleId: 'beginning-algebra',
       targetTopicId: 'absolute-value-variation',
       label: S`Continue to Absolute Value & Variation`
@@ -759,8 +759,8 @@
   });
 
   applyEnrichment('beginning-algebra', 'absolute-value-variation', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Two Places at Equal Distance</h4>
-    <p>Ask "which numbers lie exactly 5 units from 3 on the number line?" There are always two answers on opposite sides: $3 + 5 = 8$ and $3 - 5 = -2$. Every absolute value equation $|x - 3| = 5$ encodes this exact symmetry.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Two Points at Equal Distance</h4>
+    <p>On the real number line, two numbers lie at distance $5$ from $3$: $3 + 5 = 8$ and $3 - 5 = -2$. The equation $|x - 3| = 5$ states this distance condition directly.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`To solve $|3x - 2| + 5 = 2$ over $\mathbb{R}$, what should you check immediately after subtracting $5$?`,
@@ -799,7 +799,7 @@
       completionMessage: S`You captured both symmetric branches of the distance equation.`
     },
     cliffhanger: {
-      question: S`Distance and symmetry extend naturally from one number line to flat planes. How do angles and parallel lines govern the geometry of space?`,
+      question: S`How do parallel lines, transversals, and angle pairs determine unknown angle measures in the plane?`,
       targetModuleId: 'geometry',
       targetTopicId: 'points-lines-angles',
       label: S`Start Geometry`
@@ -848,7 +848,7 @@
       completionMessage: S`You linked the angle relation to a linear equation and recovered both angle measures.`
     },
     cliffhanger: {
-      question: S`When three lines intersect pairwise, they close up into the simplest rigid polygon. Why does knowing three sides fix a triangle uniquely?`,
+      question: S`How do congruence criteria, similarity ratios, and the Pythagorean theorem determine unknown triangle measures?`,
       targetModuleId: 'geometry',
       targetTopicId: 'triangles',
       label: S`Continue to Triangles`
@@ -868,7 +868,7 @@
       correctIndex: 0,
       explanation: S`Two congruent angles force the third angle to match (sum $180^\circ$), so AA Similarity guarantees proportional corresponding sides.`,
       wrongExplanations: {
-        1: S`Congruence requires equal lengths, not merely equal ratios.`,
+        1: S`Congruence requires equal corresponding side lengths in addition to equal angles.`,
         2: S`The triangle inequality provides strict inequalities, not exact ratios.`,
         3: S`No right angle is given, and the Pythagorean theorem connects legs to the hypotenuse within a single right triangle.`
       }
@@ -894,7 +894,7 @@
       completionMessage: S`You combined the Pythagorean theorem with similarity scaling accurately.`
     },
     cliffhanger: {
-      question: S`Polygons have straight edges and finite corners. What formulas govern a shape defined by constant distance from a single center?`,
+      question: S`How do radius and central angle determine arc length, sector area, and inscribed angles in a circle?`,
       targetModuleId: 'geometry',
       targetTopicId: 'circles',
       label: S`Continue to Circles`
@@ -952,7 +952,7 @@
       completionMessage: S`You separated linear arc scaling from quadratic area scaling.`
     },
     cliffhanger: {
-      question: S`Revolving or extruding flat shapes like circles lifts geometry into three dimensions. How do base area and height combine into volume and surface area?`,
+      question: S`How do base area, height, and similarity scaling determine the volume and surface area of three-dimensional solids?`,
       targetModuleId: 'geometry',
       targetTopicId: 'area-volume',
       label: S`Continue to Area & Volume`
@@ -1010,7 +1010,7 @@
       completionMessage: S`You computed both volume and full surface area without omitting either circular cap.`
     },
     cliffhanger: {
-      question: S`Pure geometry measures shapes using lengths and angles alone. What happens when we place every point onto an $(x, y)$ grid so algebra can prove geometric theorems?`,
+      question: S`How do coordinates on the $(x, y)$ plane express distance, midpoints, and circle equations algebraically?`,
       targetModuleId: 'geometry',
       targetTopicId: 'coordinate-geometry',
       label: S`Continue to Coordinate Geometry`
@@ -1068,7 +1068,7 @@
       completionMessage: S`You used coordinate averaging for the midpoint and the Pythagorean theorem for distance.`
     },
     cliffhanger: {
-      question: S`Equations like $x^2 + y^2 = r^2$ introduce powers higher than 1. What systematic laws let you multiply, divide, and simplify polynomials with arbitrary integer exponents?`,
+      question: S`How do exponent laws govern products, quotients, and powers of algebraic terms with integer exponents?`,
       targetModuleId: 'intermediate-algebra',
       targetTopicId: 'polynomials-exponents',
       label: S`Start Intermediate Algebra`
@@ -1117,7 +1117,7 @@
       completionMessage: S`You distributed the power and subtracted negative exponents accurately.`
     },
     cliffhanger: {
-      question: S`Expanding polynomials is automatic multiplication. How do you run that process in reverse to break a polynomial back into simpler factors?`,
+      question: S`How do common factors, special products, and grouping factor polynomials into lower-degree products?`,
       targetModuleId: 'intermediate-algebra',
       targetTopicId: 'factoring',
       label: S`Continue to Factoring`
@@ -1125,8 +1125,8 @@
   });
 
   applyEnrichment('intermediate-algebra', 'factoring', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Breaking Numbers by Shape</h4>
-    <p>Multiplying $(x + 2)(x + 5)$ to get $x^2 + 7x + 10$ takes two seconds, much like multiplying $13 \times 17 = 221$. Factoring reverses the arrow to reveal hidden roots, turning $x^2 + 7x + 10 = 0$ into two trivial equations.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Reversing Polynomial Multiplication</h4>
+    <p>Expanding $(x + 2)(x + 5)$ gives $x^2 + 7x + 10$. Factoring reverses this expansion, writing $x^2 + 7x + 10 = 0$ as $(x + 2)(x + 5) = 0$ so that the roots $x = -2$ and $x = -5$ follow from the zero-product property.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`Before trying any special pattern on $3x^3 - 12x$, which factoring step must come first?`,
@@ -1165,7 +1165,7 @@
       completionMessage: S`You factored a non-monic quadratic by grouping and extracted both exact roots.`
     },
     cliffhanger: {
-      question: S`Factoring works whenever roots are rational. What universal formula solves $ax^2 + bx + c = 0$ even when factoring fails completely?`,
+      question: S`How do completing the square, the quadratic formula, and the discriminant solve and classify $ax^2 + bx + c = 0$?`,
       targetModuleId: 'intermediate-algebra',
       targetTopicId: 'quadratic-equations',
       label: S`Continue to Quadratic Equations`
@@ -1225,7 +1225,7 @@
       completionMessage: S`You completed the square and recovered the exact real root from symmetry around $x = 3$.`
     },
     cliffhanger: {
-      question: S`When you divide one polynomial by another, you create rational expressions. What new hazard appears whenever a variable sits in the denominator?`,
+      question: S`How do denominator restrictions affect simplifying and solving rational expressions and equations?`,
       targetModuleId: 'intermediate-algebra',
       targetTopicId: 'rational-expressions',
       label: S`Continue to Rational Expressions`
@@ -1233,8 +1233,8 @@
   });
 
   applyEnrichment('intermediate-algebra', 'rational-expressions', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: The Ghost Solution</h4>
-    <p>Clearing denominators in $\frac{x}{x-3} = \frac{3}{x-3} + 2$ yields $x = 3$. Plugging $3$ back into the original equation gives division by zero. Algebraic steps that multiply by expressions containing $x$ can invent phantom solutions.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: An Extraneous Solution</h4>
+    <p>Multiplying $\frac{x}{x-3} = \frac{3}{x-3} + 2$ by $x - 3$ yields $x = 3$, which causes division by zero in the original equation. Multiplying an equation by an expression containing the variable can introduce extraneous solutions that violate the domain.</p></div>`,
     formalDefinitions: [
       {
         term: 'Domain of a Rational Expression',
@@ -1285,7 +1285,7 @@
       completionMessage: S`You caught the extraneous solution by enforcing the domain restriction before concluding.`
     },
     cliffhanger: {
-      question: S`You have mastered factoring and rational expressions. How do higher-degree polynomial identities like $(a+b)^3$ and synthetic division unify factoring across every degree?`,
+      question: S`How do the Remainder Theorem, Factor Theorem, and synthetic division factor higher-degree polynomials?`,
       targetModuleId: 'algebra-advanced',
       targetTopicId: 'polynomials-factoring',
       label: S`Continue to Advanced Algebra`
@@ -1318,7 +1318,7 @@
         S`Apply the quadratic formula to the leading terms`
       ],
       correctIndex: 0,
-      explanation: S`The Remainder Theorem delivers the exact remainder directly via $P(1) = -10$ in one second, avoiding division errors.`,
+      explanation: S`The Remainder Theorem gives the remainder directly via $P(1) = -10$, avoiding multi-step division.`,
       wrongExplanations: {
         1: S`Long division works eventually, yet invites arithmetic errors across degree-5 placeholders.`,
         2: S`Dividing by $(x - c)$ requires evaluating $P(+c)$, so $x - 1$ corresponds to $x = 1$, not $-1$.`,
@@ -1346,7 +1346,7 @@
       completionMessage: S`You depressed a cubic into a quadratic via the Factor Theorem and extracted all three roots.`
     },
     cliffhanger: {
-      question: S`Once you can factor degree-3 and degree-4 polynomials, how do symmetric sums and products of roots reveal properties of a quadratic without solving for the roots individually?`,
+      question: S`How do Vieta's formulas and vertex form determine root sums, root products, and extrema of a quadratic directly from its coefficients?`,
       targetModuleId: 'algebra-advanced',
       targetTopicId: 'quadratic-equations',
       label: S`Continue to Quadratic Equations`
@@ -1404,7 +1404,7 @@
       completionMessage: S`You computed both symmetric expressions directly from the coefficients.`
     },
     cliffhanger: {
-      question: S`Polynomial equations hold the variable in the base. What completely new inverse operation is required when the unknown moves into the exponent, as in $2^x = 17$?`,
+      question: S`How do logarithms invert exponential functions to solve equations with the unknown in the exponent, such as $2^x = 17$?`,
       targetModuleId: 'algebra-advanced',
       targetTopicId: 'exponents-logarithms',
       label: S`Continue to Exponents & Logarithms`
@@ -1437,7 +1437,7 @@
       explanation: S`Solving $x(x - 2) = 3$ yields $x = 3$ and $x = -1$. At $x = -1$, the product $(-1)(-3) = 3$ is positive, yet both original logs are undefined. Only $x = 3$ satisfies $x > 2$.`,
       wrongExplanations: {
         1: S`Checking only the product misses $x = -1$, where two negative arguments multiply to a positive value.`,
-        2: S`Log arguments can be any positive real number, not just integer powers of $3$.`,
+        2: S`A logarithm is defined for every positive real argument, including non-powers of $3$.`,
         3: S`The sum of logs equals the log of the product, never the log of the sum.`
       }
     },
@@ -1462,7 +1462,7 @@
       completionMessage: S`You enforced the original log domain and eliminated the extraneous negative root.`
     },
     cliffhanger: {
-      question: S`Every algebraic rule you learned describes a rule assigning inputs to outputs. How do domain, range, and composition let you build complex models out of simple functions?`,
+      question: S`How do domain restrictions, range, and function composition combine elementary functions into new models?`,
       targetModuleId: 'precalculus',
       targetTopicId: 'functions-domain-range',
       label: S`Start Precalculus`
@@ -1477,17 +1477,17 @@
       difficulty: 'medium',
       scenario: S`To find the domain of $h(x) = \frac{\sqrt{x - 2}}{x - 5}$ over $\mathbb{R}$, which constraints must hold simultaneously?`,
       options: [
-        S`$x - 2 \ge 0$ AND $x - 5 \neq 0$, yielding $[2, 5) \cup (5, \infty)$`,
+        S`$x - 2 \ge 0$ and $x - 5 \neq 0$, yielding $[2, 5) \cup (5, \infty)$`,
         S`$x - 2 > 0$ only, ignoring the denominator`,
         S`$x - 5 \neq 0$ only, ignoring the square root`,
-        S`$x - 2 \ge 0$ OR $x - 5 \neq 0$ (union instead of intersection)`
+        S`$x - 2 \ge 0$ or $x - 5 \neq 0$ (union instead of intersection)`
       ],
       correctIndex: 0,
-      explanation: S`A quotient involving a radical requires the radicand to be non-negative AND the denominator to be nonzero, giving $[2, 5) \cup (5, \infty)$.`,
+      explanation: S`A quotient involving a radical requires the radicand to be non-negative and the denominator to be nonzero, giving $[2, 5) \cup (5, \infty)$.`,
       wrongExplanations: {
         1: S`Omitting $x \neq 5$ permits division by zero, and strict $> 0$ needlessly excludes $x = 2$ where $h(2) = 0$.`,
         2: S`Omitting $x \ge 2$ allows square roots of negative numbers.`,
-        3: S`Using OR allows inputs where one part fails (for instance $x = 0$ makes $\sqrt{-2}$ non-real even though $-5 \neq 0$).`
+        3: S`Using "or" allows inputs where one part fails (for instance $x = 0$ makes $\sqrt{-2}$ non-real even though $-5 \neq 0$).`
       }
     },
     fadedExamples: {
@@ -1511,7 +1511,7 @@
       completionMessage: S`You evaluated the composite function from the inside out.`
     },
     cliffhanger: {
-      question: S`Once you understand a single parent graph like $y = f(x)$, how do simple algebraic tweaks like $f(x - h)$ and $a f(x) + k$ shift, stretch, and reflect its entire shape?`,
+      question: S`How do the parameters in $y = a\,f(b(x - h)) + k$ translate, scale, and reflect the graph of $y = f(x)$?`,
       targetModuleId: 'precalculus',
       targetTopicId: 'graph-transformations',
       label: S`Continue to Graph Transformations`
@@ -1519,8 +1519,8 @@
   });
 
   applyEnrichment('precalculus', 'graph-transformations', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Why $f(x - 3)$ Shifts Right</h4>
-    <p>Subtracting $3$ looks like moving left, yet the graph of $y = (x - 3)^2$ lands three units to the right of $y = x^2$. Why? Because $x$ must now be $3$ larger to feed the exact same input into the parent function $f$.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Horizontal Translation Direction</h4>
+    <p>The graph of $y = (x - 3)^2$ lies $3$ units to the right of $y = x^2$. For the expression $x - 3$ to match a given input of the parent function, $x$ must be $3$ units larger.</p></div>`,
     formalDefinitions: [
       {
         term: 'Rigid Translations',
@@ -1571,7 +1571,7 @@
       completionMessage: S`You mapped both horizontal and vertical coordinates using exact transformation order.`
     },
     cliffhanger: {
-      question: S`Polynomials grow as powers $x^n$. What happens when growth compounds continuously at a rate proportional to the current amount?`,
+      question: S`How do exponential functions and natural logarithms model continuous growth and decay?`,
       targetModuleId: 'precalculus',
       targetTopicId: 'exponentials-logarithms',
       label: S`Continue to Exponentials & Logarithms`
@@ -1631,7 +1631,7 @@
       completionMessage: S`You moved fluently forward (evaluating $P(t)$) and backward (solving for $t$).`
     },
     cliffhanger: {
-      question: S`Exponentials shoot upward without bounds or breaks. What happens to the graph of a rational function $\frac{P(x)}{Q(x)}$ when $Q(x)$ approaches zero?`,
+      question: S`How do factor cancellation and degree comparison determine holes, vertical asymptotes, and horizontal asymptotes of $\frac{P(x)}{Q(x)}$?`,
       targetModuleId: 'precalculus',
       targetTopicId: 'poly-rational-graphs',
       label: S`Continue to Polynomial & Rational Graphs`
@@ -1639,8 +1639,8 @@
   });
 
   applyEnrichment('precalculus', 'poly-rational-graphs', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Holes vs. Cliffs</h4>
-    <p>Both $f(x) = \frac{x^2 - 4}{x - 2}$ and $g(x) = \frac{1}{x - 2}$ are undefined at $x = 2$. Yet $f(x)$ skips a single missing dot on a straight line, while $g(x)$ explodes vertically to $\pm\infty$. Factoring reveals which zeros cancel and which become walls.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Removable Holes vs. Vertical Asymptotes</h4>
+    <p>Both $f(x) = \frac{x^2 - 4}{x - 2}$ and $g(x) = \frac{1}{x - 2}$ are undefined at $x = 2$. Factoring shows that $(x - 2)$ cancels in $f(x)$, leaving a removable hole on the line $y = x + 2$, whereas $(x - 2)$ remains in the denominator of $g(x)$, producing a vertical asymptote as $g(x) \to \pm\infty$.</p></div>`,
     formalDefinitions: [
       {
         term: 'Vertical Asymptote vs. Hole',
@@ -1699,8 +1699,8 @@
   });
 
   applyEnrichment('precalculus', 'inverse-functions-modeling', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Running the Machine Backward</h4>
-    <p>A function $f$ scrambles an input $x$ into an output $y$. Its inverse $f^{-1}$ undoes $f$ completely: $f^{-1}(f(x)) = x$. Only one-to-one functions have true inverses, because if two inputs map to the same output, you cannot uniquely reverse the arrow.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Invertibility Requires One-to-One Mapping</h4>
+    <p>An inverse function $f^{-1}$ satisfies $f^{-1}(f(x)) = x$ for every $x$ in the domain of $f$. Only one-to-one functions have single-valued inverses, because if two distinct inputs map to the same output, the output cannot be mapped back to a unique input.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`The function $f(x) = x^2 - 4$ fails the horizontal line test on $\mathbb{R}$. What must you do before defining an inverse function $f^{-1}$?`,
@@ -1739,7 +1739,7 @@
       completionMessage: S`You found an inverse value without needing to memorize a formula for $f^{-1}(x)$.`
     },
     cliffhanger: {
-      question: S`Equations like $y = x^2$ are parabolas. Slice a double cone at every possible angle and three more classic curves emerge: circles, ellipses, and hyperbolas.`,
+      question: S`How do second-degree equations in $x$ and $y$ classify circles, ellipses, parabolas, and hyperbolas by their foci and eccentricity?`,
       targetModuleId: 'precalculus',
       targetTopicId: 'conic-sections',
       label: S`Continue to Conic Sections`
@@ -1747,8 +1747,8 @@
   });
 
   applyEnrichment('precalculus', 'conic-sections', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Echoes in a Whispering Gallery</h4>
-    <p>Stand at one focus of an elliptical ceiling and whisper softly: someone standing at the opposite focus hears you clearly across the entire hall. Every conic section hides a sharp geometric locus property built from foci and distances.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Reflection Property of an Ellipse</h4>
+    <p>Rays emitted from one focus of an ellipse reflect off the curve directly to the other focus because the sum of distances from any point on the ellipse to the two foci is constant. Each conic section is defined by a distance relation involving its foci.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`Which algebraic clue immediately identifies $4x^2 - 9y^2 + 8x + 36y - 68 = 0$ as a hyperbola (non-degenerate)?`,
@@ -1787,7 +1787,7 @@
       completionMessage: S`You computed focal distance and eccentricity from the canonical ellipse equation.`
     },
     cliffhanger: {
-      question: S`When linear systems grow from 2 unknowns to 3 or 100, writing every $x, y, z$ becomes impractical. How do matrices pack an entire linear system into one clean algebraic equation $A\mathbf{x} = \mathbf{b}$?`,
+      question: S`How do matrices, determinants, and inverses represent and solve systems of linear equations $A\mathbf{x} = \mathbf{b}$?`,
       targetModuleId: 'precalculus',
       targetTopicId: 'systems-matrices',
       label: S`Continue to Systems & Matrices`
@@ -1809,7 +1809,7 @@
       correctIndex: 0,
       explanation: S`A square matrix $A$ is invertible if and only if $\det(A) \neq 0$. When $\det(A) = 0$, the system has either no solution or infinitely many.`,
       wrongExplanations: {
-        1: S`When $\mathbf{b} = \mathbf{0}$ and $\det(A) \neq 0$, the unique solution is simply $\mathbf{x} = \mathbf{0}$.`,
+        1: S`When $\mathbf{b} = \mathbf{0}$ and $\det(A) \neq 0$, the unique solution is $\mathbf{x} = \mathbf{0}$.`,
         2: S`Negative entries are completely allowed; e.g., $-I$ is invertible.`,
         3: S`Any $n \times n$ matrix with $\det(A) \neq 0$ is invertible.`
       }
@@ -1835,7 +1835,7 @@
       completionMessage: S`You inverted the coefficient matrix and recovered the unique solution vector $(2, 1)$.`
     },
     cliffhanger: {
-      question: S`Matrices describe linear motions and rotations of the plane. What circle-based coordinates measure rotation angle and turn every point into $(\cos\theta, \sin\theta)$?`,
+      question: S`How do radians and the unit circle define $(\cos\theta, \sin\theta)$ for arbitrary rotation angles?`,
       targetModuleId: 'trigonometry',
       targetTopicId: 'unit-circle',
       label: S`Start Trigonometry`
@@ -1934,7 +1934,7 @@
       completionMessage: S`You enforced the quadrant sign and applied the double-angle identity accurately.`
     },
     cliffhanger: {
-      question: S`Unit-circle ratios assume a $90^\circ$ right triangle. How do you solve an oblique triangle with no right angles at all?`,
+      question: S`How do the Law of Sines and Law of Cosines determine unknown sides and angles in oblique triangles?`,
       targetModuleId: 'trigonometry',
       targetTopicId: 'law-sines-cosines',
       label: S`Continue to Law of Sines & Cosines`
@@ -1994,7 +1994,7 @@
       completionMessage: S`You selected Law of Cosines for SAS and extracted the exact integer side length.`
     },
     cliffhanger: {
-      question: S`Wrap the unit circle angle $\theta$ along the horizontal axis and sine/cosine unroll into endless ocean waves. How do you control their height, wavelength, and inverse branches?`,
+      question: S`How do amplitude, period, phase shift, and domain restrictions govern trigonometric graphs and inverse trigonometric functions?`,
       targetModuleId: 'trigonometry',
       targetTopicId: 'trig-graphs-inverse',
       label: S`Continue to Trig Graphs & Inverses`
@@ -2042,7 +2042,7 @@
       completionMessage: S`You read wave extremes from midline/amplitude and respected the principal range of inverse sine.`
     },
     cliffhanger: {
-      question: S`Trigonometry equips you with $\sin\theta / \theta$ and smooth periodic motion. What happens when you let the step size approach zero without ever hitting zero?`,
+      question: S`How do limits formalize the behavior of a function as its input approaches a point without evaluating at that point?`,
       targetModuleId: 'calculus-1',
       targetTopicId: 'limits-continuity',
       label: S`Start Calculus 1`
@@ -2055,7 +2055,7 @@
   applyEnrichment('calculus-1', 'limits-continuity', {
     strategySelect: {
       difficulty: 'medium',
-      scenario: S`Direct substitution into $\lim_{x \to 0} \frac{\sqrt{x + 9} - 3}{x}$ yields the indeterminate form $\frac{0}{0}$. What move resolves it?`,
+      scenario: S`Direct substitution into $\lim_{x \to 0} \frac{\sqrt{x + 9} - 3}{x}$ yields the indeterminate form $\frac{0}{0}$. Which algebraic step evaluates the limit?`,
       options: [
         S`Multiply numerator and denominator by the conjugate $\sqrt{x + 9} + 3$ to cancel $x$`,
         S`Declare the limit does not exist immediately because of $0/0$`,
@@ -2091,7 +2091,7 @@
       completionMessage: S`You matched the left-hand limit to the point value to eliminate the jump discontinuity.`
     },
     cliffhanger: {
-      question: S`Limits let you inspect a function arbitrarily close to a point. What specific limit measures the instantaneous slope of a tangent line at $x$?`,
+      question: S`How does the difference-quotient limit define the derivative and tangent slope of a function at $x$?`,
       targetModuleId: 'calculus-1',
       targetTopicId: 'derivatives',
       label: S`Continue to Derivatives`
@@ -2137,7 +2137,7 @@
       completionMessage: S`You applied the Chain Rule and evaluated the exact tangent slope at $x = 1$.`
     },
     cliffhanger: {
-      question: S`Once you can compute $f'(x)$ for any function, how does setting $f'(x) = 0$ help you find the largest and smallest values?`,
+      question: S`How do critical points, derivatives, and endpoints locate the local and global extrema of a function?`,
       targetModuleId: 'calculus-1',
       targetTopicId: 'derivative-applications',
       label: S`Continue to Applications of Derivatives`
@@ -2161,7 +2161,7 @@
       difficulty: 'medium',
       scenario: S`To find the global maximum and minimum of a continuous function $f(x)$ on a closed bounded interval $[a, b]$, which set of points must you test?`,
       options: [
-        S`All critical points inside $(a, b)$ AND both endpoints $a$ and $b$`,
+        S`All critical points inside $(a, b)$ and both endpoints $a$ and $b$`,
         S`Only points where $f'(x) = 0$, ignoring the endpoints`,
         S`Only the endpoints $a$ and $b$`,
         S`Points where $f''(x) = 0$ only`
@@ -2178,7 +2178,7 @@
       difficulty: 'easy',
       problem: S`A rectangular garden uses $40$ meters of fencing on all four sides. Maximize its area $A(x) = x(20 - x) = 20x - x^2$ on $[0, 20]$.`,
       steps: [
-        { given: S`Differentiate the area function: $A'(x) = 20 - 2x$. Note $A(0) = A(20) = 0$.` },
+        { given: S`Differentiate the area function: $A'(x) = 20 - 2x$. At the endpoints, $A(0) = A(20) = 0$.` },
         {
           prompt: S`Solve $A'(x) = 0$ for the critical width $x$ (in meters).`,
           accept: [10],
@@ -2195,7 +2195,7 @@
       completionMessage: S`You applied the Closed Interval Method to prove the square maximizes area for a fixed perimeter.`
     },
     cliffhanger: {
-      question: S`Differentiation breaks total change down into instantaneous rate. How does the Fundamental Theorem of Calculus reverse that process to sum infinitesimal rates back into exact area?`,
+      question: S`How does the Fundamental Theorem of Calculus connect antiderivatives to definite integrals and signed area?`,
       targetModuleId: 'calculus-2',
       targetTopicId: 'integration-fundamentals',
       label: S`Continue to Calculus 2`
@@ -2206,8 +2206,8 @@
      9. CALCULUS 1 (calculus1, 4 topics)
      ============================================================ */
   applyEnrichment('calculus1', 'limits-continuity', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Approaching Without Arriving</h4>
-    <p>What is $\frac{\sin x}{x}$ when $x = 0$? Undefined ($0/0$). Yet zoom in near $x = 0$ in radians and the curve climbs smoothly toward height $1$. Limits tell you where a function is heading even when a single point is missing.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Behavior Near an Undefined Point</h4>
+    <p>At $x = 0$, the expression $\frac{\sin x}{x}$ is undefined ($0/0$). For $x$ near $0$ in radians, the function values approach $1$. A limit describes the value a function approaches near a point regardless of whether the function is defined at that point.</p></div>`,
     formalDefinitions: [
       {
         term: 'Epsilon-Delta Limit',
@@ -2266,8 +2266,8 @@
   });
 
   applyEnrichment('calculus1', 'derivatives-rules', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Why $(fg)' \neq f'g'$</h4>
-    <p>Imagine a rectangle whose width is $f(t)$ and height is $g(t)$. As both grow slightly over time $dt$, the extra area comes from two strips ($f'g + fg'$) plus a tiny corner ($f'g'\,dt^2$) that vanishes in the limit. That picture is the Product Rule.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Geometric Derivation of the Product Rule</h4>
+    <p>Consider a rectangle with width $f(t)$ and height $g(t)$. When both sides change over a small interval $dt$, the area change has rate terms $f'g + fg'$ plus a second-order corner $f'g'\,dt^2$ that vanishes in the limit, giving the Product Rule.</p></div>`,
     formalDefinitions: [
       {
         term: 'Definition of the Derivative',
@@ -2290,7 +2290,7 @@
         S`Apply the Chain Rule with outer function $\ln$`
       ],
       correctIndex: 0,
-      explanation: S`Simplifying $\frac{x^3 + 4x}{x} = x^2 + 4$ ($x \neq 0$) reduces the problem to a one-second Power Rule derivative $2x$.`,
+      explanation: S`Simplifying $\frac{x^3 + 4x}{x} = x^2 + 4$ ($x \neq 0$) reduces the problem to a direct Power Rule derivative $2x$.`,
       wrongExplanations: {
         1: S`While technically valid, it adds unnecessary algebraic clutter.`,
         2: S`$\frac{d}{dx}(f/g) \neq f'/g'$; differentiating top and bottom separately is incorrect.`,
@@ -2318,7 +2318,7 @@
       completionMessage: S`You applied the Product Rule directly without multiplying out the cubic first.`
     },
     cliffhanger: {
-      question: S`A derivative gives you the best straight-line slope at a point. How do tangent lines approximate awkward roots like $\sqrt{18}$ in your head?`,
+      question: S`How do tangent-line linearizations approximate values such as $\sqrt{18}$ near a known point?`,
       targetModuleId: 'calculus1',
       targetTopicId: 'derivative-applications',
       label: S`Continue to Derivative Applications`
@@ -2326,11 +2326,11 @@
   });
 
   applyEnrichment('calculus1', 'derivative-applications', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Flat Enough to Be a Line</h4>
-    <p>Zoom in far enough on any smooth curve and it looks indistinguishable from its tangent line. That single geometric fact lets you estimate $\sqrt{18}$ to within $0.01$ using nothing more than $4 + \frac{1}{8}(2)$.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Local Linear Approximation</h4>
+    <p>Near a point of differentiability, a smooth curve is closely approximated by its tangent line. For $f(x) = \sqrt{x}$ at $x = 16$, the tangent line yields $4 + \frac{1}{8}(2)$, which approximates $\sqrt{18}$ to within $0.01$.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
-      scenario: S`If $f'(c) = 0$ AND $f''(c) < 0$ for a twice-differentiable function $f$, what does the Second Derivative Test conclude about $x = c$?`,
+      scenario: S`If $f'(c) = 0$ and $f''(c) < 0$ for a twice-differentiable function $f$, what does the Second Derivative Test conclude about $x = c$?`,
       options: [
         S`$f$ has a local maximum at $x = c$ because the curve is concave down at a horizontal tangent`,
         S`$f$ has a local minimum at $x = c$`,
@@ -2341,7 +2341,7 @@
       explanation: S`Concave down ($f''(c) < 0$) means the curve opens downward around the flat spot $f'(c) = 0$, guaranteeing a local maximum.`,
       wrongExplanations: {
         1: S`A local minimum occurs when $f''(c) > 0$ (concave up).`,
-        2: S`An inflection point requires a sign change in $f''$, not simply $f''(c) < 0$.`,
+        2: S`An inflection point requires $f''$ to change sign across $c$, whereas $f''(c) < 0$ alone indicates downward concavity.`,
         3: S`The test is inconclusive only when $f''(c) = 0$ (or does not exist).`
       }
     },
@@ -2366,7 +2366,7 @@
       completionMessage: S`You approximated an irrational square root accurately using local linearity.`
     },
     cliffhanger: {
-      question: S`Derivatives move from position to velocity. How do you run the clock backward from velocity back to total distance traveled?`,
+      question: S`How does definite integration recover net displacement and total change from a known rate function?`,
       targetModuleId: 'calculus1',
       targetTopicId: 'integration-ftc',
       label: S`Continue to Integration & FTC`
@@ -2475,7 +2475,7 @@
       completionMessage: S`You transformed both integrand and bounds without needing to back-substitute.`
     },
     cliffhanger: {
-      question: S`Substitution handles Chain Rule integrals. What other methods handle products, trigonometric powers, and rational expressions?`,
+      question: S`How do integration by parts, trigonometric substitution, and partial fractions evaluate integrals that resist direct substitution?`,
       targetModuleId: 'calculus-2',
       targetTopicId: 'integration-techniques',
       label: S`Continue to Integration Techniques`
@@ -2533,7 +2533,7 @@
       completionMessage: S`You used the Heaviside cover-up evaluation to isolate $A = 2$ and $B = 3$ immediately.`
     },
     cliffhanger: {
-      question: S`Some functions like $e^{-x^2}$ have no elementary antiderivative at all. How can infinite polynomials called Taylor series approximate and integrate them to any desired precision?`,
+      question: S`How do Taylor series represent functions such as $e^{-x^2}$ as power series for approximation and integration?`,
       targetModuleId: 'calculus-2',
       targetTopicId: 'taylor-series',
       label: S`Continue to Taylor Series`
@@ -2563,7 +2563,7 @@
         S`Evaluate the Ratio Test at $x = 1$`
       ],
       correctIndex: 0,
-      explanation: S`Substituting $u = -3x$ into the known series for $e^u$ gives $x^2(1 - 3x + \frac{9}{2}x^2 - \cdots) = x^2 - 3x^3 + \frac{9}{2}x^4 - \cdots$ in seconds.`,
+      explanation: S`Substituting $u = -3x$ into the Maclaurin series for $e^u$ gives $x^2(1 - 3x + \frac{9}{2}x^2 - \cdots) = x^2 - 3x^3 + \frac{9}{2}x^4 - \cdots$ directly.`,
       wrongExplanations: {
         1: S`Four nested Product Rule differentiations are slow and highly error-prone.`,
         2: S`Integration changes the function rather than producing its series.`,
@@ -2591,7 +2591,7 @@
       completionMessage: S`You remembered the factorial denominator $2!$ and approximated $e$ quadratically.`
     },
     cliffhanger: {
-      question: S`Power series rely on knowing how to integrate products. Let us sharpen integration by parts as a standalone tool.`,
+      question: S`How does integration by parts transform products of functions into simpler integrals?`,
       targetModuleId: 'calculus2',
       targetTopicId: 'integration-by-parts',
       label: S`Continue to Integration by Parts`
@@ -2602,8 +2602,8 @@
      11. CALCULUS 2 (calculus2, 6 topics)
      ============================================================ */
   applyEnrichment('calculus2', 'integration-by-parts', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Trading a Hard Integral for an Easy One</h4>
-    <p>Differentiating a product gives $(uv)' = u'v + uv'$. Integrate both sides and solve for $\int u\,dv = uv - \int v\,du$. Integration by parts does not solve an integral directly; it swaps a stubborn integral for a simpler one.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Reversing the Product Rule</h4>
+    <p>Integrating both sides of the Product Rule $(uv)' = u'v + uv'$ gives $\int u\,dv = uv - \int v\,du$. Integration by parts rewrites a product integral in terms of a simpler integral.</p></div>`,
     formalDefinitions: [
       {
         term: 'Integration by Parts',
@@ -2629,7 +2629,7 @@
       explanation: S`Setting $u = \ln x$ yields $du = \frac{1}{x}dx$ and $v = \frac{x^3}{3}$, so $\int v\,du = \frac{1}{3}\int x^2\,dx$, removing the logarithm completely.`,
       wrongExplanations: {
         1: S`Choosing $dv = \ln x\,dx$ requires already knowing $\int \ln x\,dx$.`,
-        2: S`That simply recreates the original integral multiplied by $x$.`,
+        2: S`That reproduces the original integral with an extra factor of $x$.`,
         3: S`No factor of $2x$ matches $du = 2x\,dx$.`
       }
     },
@@ -2654,7 +2654,7 @@
       completionMessage: S`You picked $u = x$ to eliminate the linear factor and evaluated both terms accurately.`
     },
     cliffhanger: {
-      question: S`Calculus on continuous functions handles smooth curves. What happens when we step through discrete lists of numbers $a_1, a_2, a_3, \dots$ and ask whether they settle toward a limit?`,
+      question: S`How do limit laws determine whether an infinite sequence $a_1, a_2, a_3, \dots$ converges or diverges?`,
       targetModuleId: 'calculus2',
       targetTopicId: 'sequences',
       label: S`Continue to Sequences`
@@ -2702,7 +2702,7 @@
       completionMessage: S`You distinguished finite geometric indexing from asymptotic limit behavior.`
     },
     cliffhanger: {
-      question: S`A sequence converges when its terms settle down. What happens when you add ALL infinitely many terms together into a series?`,
+      question: S`How do partial sums and convergence tests determine whether an infinite series has a finite sum?`,
       targetModuleId: 'calculus2',
       targetTopicId: 'series-convergence',
       label: S`Continue to Series Convergence`
@@ -2710,8 +2710,8 @@
   });
 
   applyEnrichment('calculus2', 'series-convergence', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: The Harmonic Paradox</h4>
-    <p>The terms of $1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \cdots$ march steadily to $0$, yet their running sum marches past $10$, past $100$, past every finite ceiling to $+\infty$. Having $a_n \to 0$ is necessary, never sufficient.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Divergence of the Harmonic Series</h4>
+    <p>The terms of $1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \cdots$ approach $0$, while its partial sums grow without bound to $+\infty$. The condition $a_n \to 0$ is necessary for convergence and is not sufficient.</p></div>`,
     formalDefinitions: [
       {
         term: 'Divergence Test ($n$-th Term Test)',
@@ -2762,7 +2762,7 @@
       completionMessage: S`You verified $|r| < 1$ before applying the geometric sum formula.`
     },
     cliffhanger: {
-      question: S`Infinite sums are discrete integrals. Switching back to continuous slicing, how do integrals compute areas between curves, volumes of revolution, and physical work?`,
+      question: S`How do definite integrals compute areas between curves, volumes of revolution, and arc lengths?`,
       targetModuleId: 'calculus2',
       targetTopicId: 'applications-integrals',
       label: S`Continue to Applications of Integrals`
@@ -2774,7 +2774,7 @@
     <p>No elementary geometry formula gives the volume of a trumpet horn. Slice it perpendicular to the axis into paper-thin circular disks of area $\pi [R(x)]^2$ and thickness $dx$, then integrate from start to finish.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
-      scenario: S`The region bounded by $y = x^2$ and $y = x$ ($0 \le x \le 1$) is revolved around the $x$-axis. Why must you use the Washer Method rather than a single Disk?`,
+      scenario: S`The region bounded by $y = x^2$ and $y = x$ ($0 \le x \le 1$) is revolved around the $x$-axis. Why must you use the Washer Method instead of the Disk Method?`,
       options: [
         S`The region leaves a hollow gap between the $x$-axis and the inner curve $y = x^2$, requiring $\pi\int_0^1 (R^2 - r^2)\,dx$`,
         S`The region is unbounded`,
@@ -2810,7 +2810,7 @@
       completionMessage: S`You identified the upper curve, solved for intersection bounds, and integrated the exact area.`
     },
     cliffhanger: {
-      question: S`Some curves like loops and spirals fail the vertical line test so badly that $y = f(x)$ cannot even describe them. How do parametric equations $(x(t), y(t))$ and polar coordinates $(r, \theta)$ set curves free?`,
+      question: S`How do parametric equations $(x(t), y(t))$ and polar coordinates $(r, \theta)$ describe curves that are not graphs of $y = f(x)$?`,
       targetModuleId: 'calculus2',
       targetTopicId: 'parametric-polar',
       label: S`Continue to Parametric & Polar Curves`
@@ -2818,8 +2818,8 @@
   });
 
   applyEnrichment('calculus2', 'parametric-polar', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Drawing a Circle Without Square Roots</h4>
-    <p>In Cartesian coordinates, a circle requires two clumsy half-functions $y = \pm\sqrt{r^2 - x^2}$. In polar coordinates it is a single constant: $r = R$. Choosing the right coordinate system turns messy calculus into one line.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Circles in Polar Coordinates</h4>
+    <p>In Cartesian coordinates, a circle centered at the origin requires two branches $y = \pm\sqrt{r^2 - x^2}$, whereas in polar coordinates it is given by $r = R$. Matching the coordinate system to the symmetry simplifies differentiation and integration.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`You want the area enclosed by one petal of the polar rose $r = 2\cos(3\theta)$. Which integral computes it correctly?`,
@@ -2858,7 +2858,7 @@
       completionMessage: S`You computed the parametric slope directly from the ratio of velocity components.`
     },
     cliffhanger: {
-      question: S`In nature, we rarely know a formula for $y(t)$ up front; we know how fast $y$ changes in terms of $y$ itself. How do differential equations turn rate laws into exact trajectories?`,
+      question: S`How do separation of variables and integrating factors solve first-order differential equations from rate laws and initial conditions?`,
       targetModuleId: 'calculus2',
       targetTopicId: 'first-order-differential-equations',
       label: S`Continue to Differential Equations`
@@ -2906,7 +2906,7 @@
       completionMessage: S`You separated variables, applied the initial condition, and verified exponential growth in $x^2$.`
     },
     cliffhanger: {
-      question: S`So far every function depended on a single variable $x$ or $t$. Step into three-dimensional space: how do vectors describe direction, length, and perpendicularity simultaneously?`,
+      question: S`How do vectors, norms, and dot products represent direction, length, and orthogonality in three-dimensional space?`,
       targetModuleId: 'calculus-3',
       targetTopicId: 'vectors',
       label: S`Start Calculus 3`
@@ -2955,7 +2955,7 @@
       completionMessage: S`You computed both vector norm and dot product (and $\mathbf{u}\cdot\mathbf{v} < 0$ signals an obtuse angle).`
     },
     cliffhanger: {
-      question: S`On a 1D curve there is only one slope $f'(x)$. On a 3D surface $z = f(x, y)$, infinitely many directions leave each point; how do partial derivatives and the gradient capture all of them at once?`,
+      question: S`How do partial derivatives and the gradient vector compute rates of change of $z = f(x, y)$ across directions?`,
       targetModuleId: 'calculus-3',
       targetTopicId: 'partial-derivatives',
       label: S`Continue to Partial Derivatives`
@@ -3013,7 +3013,7 @@
       completionMessage: S`You constructed the steepest-ascent gradient vector $\langle 4, 10 \rangle$ at $(2, 1)$.`
     },
     cliffhanger: {
-      question: S`Partial derivatives slice a surface along one axis at a time. How do iterated multiple integrals stack area slices to find exact volumes under curved surfaces?`,
+      question: S`How do iterated double integrals and Fubini's theorem compute signed volumes over two-dimensional regions?`,
       targetModuleId: 'calculus-3',
       targetTopicId: 'multiple-integrals',
       label: S`Continue to Multiple Integrals`
@@ -3134,7 +3134,7 @@
       completionMessage: S`You checked perpendicularity and calculated exact 3D parallelogram area.`
     },
     cliffhanger: {
-      question: S`Once you can describe planes in 3D, how do you measure the exact slope of a surface when walking in an arbitrary diagonal direction $\mathbf{u}$?`,
+      question: S`How do partial derivatives, the gradient, and unit direction vectors determine the directional derivative $D_{\mathbf{u}} f$?`,
       targetModuleId: 'calculus3',
       targetTopicId: 'partial-derivatives',
       label: S`Continue to Partial Derivatives & Gradient`
@@ -3142,8 +3142,8 @@
   });
 
   applyEnrichment('calculus3', 'partial-derivatives', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Choosing the Steepest Trail</h4>
-    <p>Stand on a mountainside with contour lines beneath your feet. Which compass direction climbs fastest? Always straight along $\nabla f$, perpendicular to the level curve passing through your boots.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Direction of Steepest Ascent</h4>
+    <p>For a differentiable function $f(x, y)$, the directional derivative is maximized in the direction of the gradient vector $\nabla f$, which is perpendicular to the level curve through the point.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`To compute the directional derivative $D_{\mathbf{u}} f(1, 2)$ in the direction of $\mathbf{v} = \langle 3, 4 \rangle$, what step must happen before taking $\nabla f \cdot \mathbf{u}$?`,
@@ -3182,7 +3182,7 @@
       completionMessage: S`You normalized the direction vector and projected the gradient onto $\mathbf{u}$.`
     },
     cliffhanger: {
-      question: S`Circular regions look ugly in $(x, y)$ coordinates because of $\sqrt{R^2 - x^2}$. How does changing variables in multiple integrals make round volumes effortless?`,
+      question: S`How do polar, cylindrical, and spherical coordinates simplify multiple integrals over circular and spherical regions?`,
       targetModuleId: 'calculus3',
       targetTopicId: 'multiple-integrals',
       label: S`Continue to Double & Triple Integrals`
@@ -3230,7 +3230,7 @@
       completionMessage: S`You included the Jacobian factor $r$ and factored the polar integral.`
     },
     cliffhanger: {
-      question: S`Scalar integrals measure volume and mass over fixed regions. What happens when a particle moves along a 3D trajectory $\mathbf{r}(t)$ as time ticks forward?`,
+      question: S`How do derivatives of a vector-valued function $\mathbf{r}(t)$ describe velocity, speed, and acceleration along a space curve?`,
       targetModuleId: 'calculus3',
       targetTopicId: 'vector-functions-motion',
       label: S`Continue to Vector Functions & Motion`
@@ -3242,7 +3242,7 @@
     <p>A satellite orbits Earth at a steady 7.7 km/s, yet it accelerates continuously toward Earth's center. When velocity turns without changing length, acceleration points perpendicular to motion ($\mathbf{v} \cdot \mathbf{a} = 0$).</p></div>`,
     strategySelect: {
       difficulty: 'medium',
-      scenario: S`You know a moving particle satisfies $\mathbf{r}(t) = \langle R\cos(\omega t), R\sin(\omega t), 0 \rangle$. Why is its speed constant while its acceleration is nonzero?`,
+      scenario: S`A particle moves along $\mathbf{r}(t) = \langle R\cos(\omega t), R\sin(\omega t), 0 \rangle$. Why is its speed constant while its acceleration is nonzero?`,
       options: [
         S`Speed $\|\mathbf{v}(t)\| = R\omega$ is constant, yet direction rotates continuously so $\mathbf{a}(t) = -\omega^2\mathbf{r}(t) \neq \mathbf{0}$`,
         S`Its derivative $\mathbf{r}'(t)$ is the zero vector`,
@@ -3250,7 +3250,7 @@
         S`Circular motion has zero centripetal force`
       ],
       correctIndex: 0,
-      explanation: S`Acceleration measures change in velocity vector (magnitude OR direction). Here $\mathbf{a} \perp \mathbf{v}$, curving the trajectory without altering speed.`,
+      explanation: S`Acceleration measures change in velocity vector (magnitude or direction). Here $\mathbf{a} \perp \mathbf{v}$, curving the trajectory without altering speed.`,
       wrongExplanations: {
         1: S`$\mathbf{v}(t) = \langle -R\omega\sin\omega t, R\omega\cos\omega t, 0 \rangle \neq \mathbf{0}$.`,
         2: S`Speed combines all components: $\sqrt{v_x^2 + v_y^2 + v_z^2}$.`,
@@ -3278,7 +3278,7 @@
       completionMessage: S`You differentiated a 3D trajectory into velocity and computed speed from Euclidean norm.`
     },
     cliffhanger: {
-      question: S`A curve moves through ambient wind, gravity, or electric forces. How do line integrals add up the work performed by a vector field $\mathbf{F}$ along a path $C$?`,
+      question: S`How do line integrals evaluate the work done by a vector field $\mathbf{F}$ along a curve $C$, and when is the integral path-independent?`,
       targetModuleId: 'calculus3',
       targetTopicId: 'vector-fields-line-integrals',
       label: S`Continue to Vector Fields & Line Integrals`
@@ -3286,8 +3286,8 @@
   });
 
   applyEnrichment('calculus3', 'vector-fields-line-integrals', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: When the Path Disappears</h4>
-    <p>Climb a mountain by a steep shortcut or by ten gentle switchbacks: gravity does the exact same total work against you because height only depends on start and finish. Conservative vector fields turn messy curve integrals into $f(B) - f(A)$.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Path Independence in a Conservative Field</h4>
+    <p>The work done by gravity between two elevations depends only on the starting and ending heights, regardless of the path taken. For any conservative vector field $\mathbf{F} = \nabla f$, the line integral along a curve from $A$ to $B$ reduces to $f(B) - f(A)$.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`For a 2D vector field $\mathbf{F}(x, y) = \langle P, Q \rangle$ defined on all of $\mathbb{R}^2$, which test quickly verifies that $\int_C \mathbf{F}\cdot d\mathbf{r}$ depends only on endpoints?`,
@@ -3309,7 +3309,7 @@
       difficulty: 'medium',
       problem: S`Evaluate $\int_C \mathbf{F} \cdot d\mathbf{r}$ for $\mathbf{F} = \langle 2xy,\; x^2 + 3y^2 \rangle$ along any smooth curve $C$ from $(1, 1)$ to $(1, 2)$.`,
       steps: [
-        { given: S`Note $\frac{\partial Q}{\partial x} = 2x = \frac{\partial P}{\partial y}$, so $\mathbf{F} = \nabla f$ with potential function $f(x, y) = x^2 y + y^3$.` },
+        { given: S`Here $\frac{\partial Q}{\partial x} = 2x = \frac{\partial P}{\partial y}$, so $\mathbf{F} = \nabla f$ with potential function $f(x, y) = x^2 y + y^3$.` },
         {
           prompt: S`Evaluate the potential at the endpoint: $f(1, 2)$.`,
           accept: [10],
@@ -3326,7 +3326,7 @@
       completionMessage: S`You bypassed curve parameterization entirely using the Fundamental Theorem of Line Integrals.`
     },
     cliffhanger: {
-      question: S`Calculus tracks deterministic laws with exact equations. How do we reason mathematically when outcomes are uncertain and must be counted, weighed, and inferred from data?`,
+      question: S`How do counting rules and probability axioms quantify the likelihood of uncertain events?`,
       targetModuleId: 'probability-statistics',
       targetTopicId: 'counting-probability',
       label: S`Start Probability & Statistics`
@@ -3337,8 +3337,8 @@
      14. PROBABILITY & STATISTICS (6 topics)
      ============================================================ */
   applyEnrichment('probability-statistics', 'counting-probability', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: The Birthday Collision</h4>
-    <p>How many people must gather in one room before the chance of a shared birthday exceeds $50\%$? Intuition guesses $183$; exact complement counting ($1 - P(\text{all distinct})$) proves the answer is just $23$.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Complement Counting in the Birthday Problem</h4>
+    <p>Computing $1 - P(\text{all distinct})$ shows that $23$ people are sufficient for the probability of at least one shared birthday to exceed $50\%$, even though $365$ days are available.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`A club of $12$ members elects a President, Treasurer, and Secretary (three distinct roles). Which counting formula gives the total number of slates?`,
@@ -3377,7 +3377,7 @@
       completionMessage: S`You matched combinations to unordered selection and computed the exact probability.`
     },
     cliffhanger: {
-      question: S`Counting handles individual events. How do you attach numerical payoffs to random outcomes and compute their long-run average and spread?`,
+      question: S`How do random variables assign numerical values to outcomes and define expectation and variance?`,
       targetModuleId: 'probability-statistics',
       targetTopicId: 'random-variables',
       label: S`Continue to Random Variables`
@@ -3438,7 +3438,7 @@
       completionMessage: S`You computed both mean and variance using the shortcut formula $E[X^2] - (E[X])^2$.`
     },
     cliffhanger: {
-      question: S`Theoretical distributions describe ideal populations. When you actually collect a messy real-world dataset, which summary numbers tell the honest story when extreme outliers appear?`,
+      question: S`Which summary statistics measure center and spread reliably when a dataset is skewed or contains outliers?`,
       targetModuleId: 'probability-statistics',
       targetTopicId: 'descriptive-statistics',
       label: S`Continue to Descriptive Statistics`
@@ -3446,8 +3446,8 @@
   });
 
   applyEnrichment('probability-statistics', 'descriptive-statistics', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: When a Billionaire Walks into a Cafe</h4>
-    <p>Nine patrons earn &#36;50k and one billionaire earns &#36;1B. The average income shoots past &#36;100M, describing nobody in the room. The median stays calmly at &#36;50k, resisting the outlier completely.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Sensitivity of Mean vs. Median to an Outlier</h4>
+    <p>In a group of nine incomes of &#36;50k and one income of &#36;1B, the sample mean exceeds &#36;100M while the sample median remains &#36;50k. Extreme values strongly affect the mean and leave the median unchanged.</p></div>`,
     strategySelect: {
       difficulty: 'easy',
       scenario: S`A dataset of home prices is heavily right-skewed by several luxury mansions. Which pair of summaries best describes a typical home and its spread?`,
@@ -3458,7 +3458,7 @@
         S`Mode alone without any measure of spread`
       ],
       correctIndex: 0,
-      explanation: S`The median and IQR depend only on order ranks (quartiles), making them robust to skewness and extreme values.`,
+      explanation: S`The median and IQR depend only on order ranks (quartiles), making them resistant to skewness and extreme values.`,
       wrongExplanations: {
         1: S`Both mean and SD are pulled sharply upward by extreme right-tail outliers.`,
         2: S`Range depends exclusively on the two most extreme values, amplifying outliers.`,
@@ -3506,7 +3506,7 @@
         S`Subtract $P(+|D^c)$ from $P(+|D)$`
       ],
       correctIndex: 0,
-      explanation: S`Conditioning on a positive test restricts the universe to ALL positives (true positives plus false positives), requiring normalization by $P(+)$.`,
+      explanation: S`Conditioning on a positive test restricts the sample space to all positive results (true positives and false positives), requiring normalization by $P(+)$.`,
       wrongExplanations: {
         1: S`Equating $P(D|+)$ to $P(+|D)$ commits the prosecutor's fallacy by ignoring base rates.`,
         2: S`$P(+|D)P(D)$ is the joint probability $P(D \cap +)$, not the conditional $P(D|+)$.`,
@@ -3546,7 +3546,7 @@
     <p>Whether a country has 1 million or 300 million voters, a random sample of 1,000 gives roughly the same margin of error ($\approx \pm 3\%$). Uncertainty shrinks like $1/\sqrt{n}$, driven by sample size rather than total population size.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
-      scenario: S`To cut the margin of error of a $95\%$ confidence interval for a mean in HALF (keeping $\sigma$ and confidence level fixed), how must the sample size $n$ change?`,
+      scenario: S`To cut the margin of error of a $95\%$ confidence interval for a mean in half (keeping $\sigma$ and confidence level fixed), how must the sample size $n$ change?`,
       options: [
         S`Quadruple $n$ (multiply by $4$), because margin of error scales with $\frac{1}{\sqrt{n}}$`,
         S`Double $n$ (multiply by $2$)`,
@@ -3591,8 +3591,8 @@
   });
 
   applyEnrichment('probability-statistics', 'correlation-regression', {
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Zero Correlation Does Not Mean No Relationship</h4>
-    <p>Plot points along the perfect parabola $y = x^2$ from $x = -3$ to $x = +3$. You know $y$ with 100% certainty from $x$, yet Pearson's correlation $r$ equals exactly $0$. Why? Because $r$ measures only straight-line association.</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Zero Correlation With Exact Nonlinear Dependence</h4>
+    <p>For symmetric points on the parabola $y = x^2$ from $x = -3$ to $x = +3$, $y$ is completely determined by $x$, yet Pearson's correlation $r$ equals $0$ because $r$ measures only linear association.</p></div>`,
     strategySelect: {
       difficulty: 'medium',
       scenario: S`A least-squares regression predicts test score from study hours for data spanning $1$ to $8$ hours. Which claim about a slope $b_1 = 4$ and $r = 0.85$ is valid?`,
@@ -3631,10 +3631,10 @@
       completionMessage: S`You computed the regression prediction and signed residual ($y - \hat{y}$) correctly.`
     },
     cliffhanger: {
-      question: S`You have bridged every pillar of core mathematics from sets through vector calculus and inference. Return to Foundations to see how axioms, equivalence, and logic now look from an advanced vantage point.`,
+      question: S`How do the set-theoretic, logical, and equivalence axioms from Foundations formalize concepts across algebra, calculus, and probability?`,
       targetModuleId: 'foundations',
       targetTopicId: 'set-theory',
-      label: S`Revisit Foundations with New Eyes`
+      label: S`Review Foundations`
     }
   });
 
@@ -3959,7 +3959,7 @@
       {
         type: 'why',
         front: S`Why does $f''(c) = 0$ alone fail to guarantee an inflection point?`,
-        back: S`An inflection point requires $f''$ to actually change sign across $c$. For $f(x) = x^4$, $f''(0) = 0$, yet $f''(x) = 12x^2 \ge 0$ on both sides, so concavity never flips.`
+        back: S`An inflection point requires $f''$ to change sign across $c$. For $f(x) = x^4$, $f''(0) = 0$, while $f''(x) = 12x^2 \ge 0$ on both sides, so concavity does not change.`
       }
     ]
   });
@@ -4000,7 +4000,7 @@
       },
       {
         type: 'why',
-        front: S`Why is the average value of $f$ on $[a, b]$ given by $\frac{1}{b-a}\int_a^b f(x)\,dx$ rather than $\frac{f(a)+f(b)}{2}$?`,
+        front: S`Why is the average value of $f$ on $[a, b]$ given by $\frac{1}{b-a}\int_a^b f(x)\,dx$ instead of $\frac{f(a)+f(b)}{2}$?`,
         back: S`Endpoint averaging ignores interior behavior. Dividing the accumulated integral by interval length yields the constant height of a rectangle with equal net signed area.`
       }
     ]

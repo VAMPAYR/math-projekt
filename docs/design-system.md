@@ -27,9 +27,10 @@ Light mode uses pale cream stages on a warm yellow page, which sends out less bl
 | Category | Hue |
 |---|---|
 | Core Mathematics | cobalt |
-| Calculus, Linear Algebra and Probability | persimmon |
+| Calculus, Linear Algebra, and Statistics | persimmon |
 | Theoretical Physics | iris |
 | Quantitative Finance | teal |
+| Programming | rose |
 | Exam Preparation | rose |
 
 Jade is reserved for correct answers. Persimmon-tinted feedback says "Not yet". Every state also has an icon and text, so color never carries meaning alone. Text and hue pairs meet a 4.5:1 contrast ratio.
@@ -64,7 +65,7 @@ Motion animates `transform`, `opacity`, and figure state. `prefers-reduced-motio
 - **Rail**: full from 1100px, compact (icon above label) below that or when the learner collapses it. The course list then opens as a drawer.
 - **Phone**: the rail links become a bottom tab bar and the course list becomes a sheet.
 - **Focus**: `MathEngine.setChrome('focus')` hides the rail, the header, and the tab bar while a lesson runs.
-- **Home** answers "what do I do next": the continue card, today's plan, the week, then courses. Mathematics leads.
+- **Home** shows the continue card, today's plan, the week summary, and the course list, with mathematics first.
 - **Course map**: topics are platforms on a path. Raised with Lid means current, pressed with a check means completed, and a numbered platform is open. Nothing is locked.
 - **Map** (`css/atlas.css`): each course is its isometric scene on a stone slab. The slab's rim fills with the subject color as topics are completed. A walkway links the courses in route order. The selected course fills the inspector, or a sheet below 1100px; ties to other courses carry the words "Comes before" and "Comes after". The list view holds the same content without drawings.
 - **Reference** (`css/reference.css`): one text column with a contents rail from 1100px and a contents bar below that. Text sits on the page ground; only figures, formulas, and definitions get a surface. Detail that few readers need stays in `.ref-fold` rows. The page ends with one link to practice.

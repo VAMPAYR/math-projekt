@@ -1,8 +1,8 @@
 # Math Projekt
 
-Interactive mathematics, theoretical physics, and programming, from first principles to worked applications.
+Math Projekt is a browser-based study site for mathematics, theoretical physics, quantitative finance, and Python programming.
 
-Each topic opens as a short card lesson: act on a figure, make a prediction, build the idea, and then see where it fails. The site runs in the browser. It needs no account and no install, and progress stays on your device.
+Each topic provides an interactive card lesson, practice problems, and a reference page. The site runs in the browser with no account and no installation, and study progress stays in local browser storage.
 
 ![The start page with the next lesson, a plan for today, and the week](docs/screenshots/studio-home.png)
 
@@ -10,28 +10,28 @@ Each topic opens as a short card lesson: act on a figure, make a prediction, bui
 |---|---|
 | ![A card that asks the reader to drag a point on the unit circle](docs/screenshots/studio-lesson.png) | ![A card with a membrane that the reader stretches while the flux of the curl stays equal to the circulation](docs/screenshots/studio-lab.png) |
 
-## What is here
+## Contents
 
-- **32 courses with 235 topics**, from number systems to linear algebra, vector calculus, probability, statistics, quantitative finance, the mathematics and physics of the Landau theoretical minimum, and Python from first principles.
-- **Card lessons** with nine card types and seven kinds of answer, among them dragging a figure to a goal, filling slots in a formula, ordering a proof, and estimating.
-- **317 interactive figures**, 40 of them 3D labs. Each one also works with the keyboard, describes its state in words, and states what to look for. The 3D labs have a 2D version for browsers without WebGL.
-- **About 5,000 practice items** with hints and worked explanations, and more than 1,000 flash cards. Wrong options in newer items explain the slip behind them. The options change places on every visit, and almost 2,000 typed problems of the high school, calculus, and linear algebra courses draw new numbers each time.
-- **A way on for every learner who is stuck.** Skip a problem, open its hint, or see its solution. A wrong answer brings the hint, a second one the first steps, and a third one the worked solution.
-- **Practice, Challenge, Flash Cards, spaced review, a speed drill, and three small games.**
-- **A reference page for every topic** with the full explanation, formal definitions, worked examples, and links to what comes before and after.
-- **Python programs that run on the page.** Edit a program, test it, and step through it line by line while a figure shows its names and objects. Each topic of the Python course ends with an explanation to write and programs to build, repair, and improve. Nothing is installed or sent.
-- **Lessons that you can listen to.** The Listen button reads each card aloud, formulas included, with a voice and a speed that you choose. It needs no account and no AI service. It explains, and it leaves questions and tasks to you. After a mistake it offers the next hint.
-- **An optional tutor.** It gives scripted hints without any setup. You can connect a model on your own computer, or an online service with your own key. Read [what it sends](docs/tutor.md) first.
-- **Light and dark themes**, support for reduced motion, and layouts from 320 pixels up. You can install the site on a phone and use it without a connection.
+- **Curriculum:** 32 courses covering 235 topics across core mathematics, calculus, linear algebra, probability and statistics, theoretical physics (Landau preparation), quantitative finance, and Python programming.
+- **Card lessons:** 235 authored card lessons built from 9 card types and 7 answer kinds, including figure manipulation, formula slots, proof ordering, numeric entry, and estimation.
+- **Interactive widgets:** 317 widgets in total, comprising 275 2D figures, 40 3D labs, and 2 Python code widgets. Each widget supports keyboard input and text descriptions, and 3D labs provide 2D fallbacks for browsers without WebGL.
+- **Practice and review:** 5,499 practice items with hints and worked explanations, plus 1,136 flash cards. Answer options shuffle on each visit, and 1,971 typed problems across 15 core mathematics, calculus, and linear algebra courses generate new numbers on each visit.
+- **Stepwise help:** Learners can skip any problem or open its strategy, hint, first steps, or worked solution on demand. Wrong answers also open the hint, first steps, and worked solution in sequence.
+- **Study modes:** Topic practice, challenge sets, flash cards, spaced review, a speed drill, and three short games.
+- **Reference pages:** Every topic includes a reference page with full explanations, formal definitions, worked examples, and links to prerequisite and follow-up topics.
+- **In-browser Python:** Python lessons run a local interpreter in the browser so learners can edit code, run tests, and step through execution line by line without installing software or sending code to a server.
+- **Audio narration:** Lessons can be read aloud in the browser using local recordings or the device speech engine, with selectable speed and no external account or AI service.
+- **Optional tutor:** The built-in tutor provides scripted hints without setup and can optionally connect to a local model or a user-supplied API key. See [what it sends](docs/tutor.md) before connecting a remote service.
+- **Accessibility and offline use:** The interface supports light and dark themes, reduced motion, and viewport widths from 320 pixels upward. It can be installed on a phone for offline use.
 
-There is no server, no analytics, and no leaderboard.
+The site runs with no backend server, no analytics, and no leaderboards.
 
-## State of the lessons
+## Lesson coverage
 
-Every topic has a card lesson, practice, and a reference page. The card lessons come from two sources:
+Every topic includes a card lesson, practice items, and a reference page. Card lessons come from two sources:
 
-- **Authored** lessons are written card by card, with figures chosen for each step.
-- **Compiled** lessons are assembled automatically from the text and practice of the topic. They pass the same format checks. They are plainer, and most have no interactive figure.
+- **Authored** lessons are written card by card with figures chosen for each step.
+- **Compiled** lessons are generated from the topic text and practice items and pass the same format checks.
 
 | Subject | Courses | Topics | Authored lessons | Compiled lessons |
 |---|---|---|---|---|
@@ -42,11 +42,11 @@ Every topic has a card lesson, practice, and a reference page. The card lessons 
 | Programming | 1 | 17 | 17 | 0 |
 | **Total** | **32** | **235** | **235** | **0** |
 
-The last line of `node tools/check_lessons.cjs` prints the present number of authored lessons.
+The last line of `node tools/check_lessons.cjs` prints the current count of authored lessons.
 
-The physics courses are preparation. They do not replace the oral examinations of the [Landau Institute](https://chair.itp.ac.ru/index.php?lang=en&sub=minimum) and do not certify readiness. The [coverage map](docs/landau-coverage.md) lists what each subject still needs.
+The physics courses provide preparation material. They do not replace the oral examinations of the [Landau Institute](https://chair.itp.ac.ru/index.php?lang=en&sub=minimum) and do not certify readiness. The [coverage map](docs/landau-coverage.md) lists remaining gaps by subject.
 
-## Run it
+## Running locally
 
 ```bash
 git clone https://github.com/VAMPAYR/math-projekt.git
@@ -54,36 +54,36 @@ cd math-projekt
 npm start
 ```
 
-Open `http://localhost:8777`. This needs Node.js and no `npm install`. Any other static server works too, and so does opening `index.html` directly. Some features, such as a tutor on your own computer, need a server.
+Open `http://localhost:8777`. Running the site requires Node.js and no `npm install`. Any static HTTP server works, and opening `index.html` directly also works for standard study; connecting a local tutor server requires HTTP.
 
 ### On a phone
 
-The site works in the browser of an Android phone or an iPhone. Open **More tools**, then **Use as an app**, to put it on the home screen and to save all lessons for use without a connection. Both need an address that begins with `https`, except on the computer that serves the site.
+The site works in Android and iOS browsers. Open **More tools**, then **Use as an app**, to add it to the home screen and cache lessons for offline use. Installing and offline caching require an `https` address, except on localhost.
 
-To try your local copy on a phone in the same Wi-Fi network, run `npm run phone` and open the address that it prints. In this mode the server gives out the site and no other file of the folder.
+To test a local copy on a phone over the same Wi-Fi network, run `npm run phone` and open the printed address. In that mode, the server exposes only the site files.
 
-### Your progress
+### Saved progress
 
-A browser keeps progress for each address separately. `localhost:8777`, `127.0.0.1:8777`, and another port are three addresses, so always open the same one. To move to another address, browser, or phone, open **More tools**, choose **Save or restore progress**, and export a file there. Then import it at the new place.
+Browsers isolate local storage by origin. `localhost:8777`, `127.0.0.1:8777`, and a different port are separate origins, so use the same address consistently. To move progress between addresses, browsers, or devices, open **More tools**, choose **Save or restore progress**, export the JSON file, and import it at the destination.
 
-The site requests nothing from other servers, with one exception: the tutor contacts a service that you connect. Libraries and fonts are part of the repository, and the graphing calculator was written for it. [DEPENDENCIES.md](DEPENDENCIES.md) lists versions and licenses.
+The site makes no requests to third-party servers unless you configure a remote tutor provider. Bundled libraries and fonts live in the repository, and the graphing calculator is part of the codebase. [DEPENDENCIES.md](DEPENDENCIES.md) lists versions and licenses.
 
-## How to study with it
+## Study workflow
 
-Before you calculate, say what the problem asks and list the conditions: units, domains, signs, and assumptions about shape. Choose a picture, a table, or an equation that shows the relationship. Say why a method applies before you use its formula.
+Before calculating, state what the problem asks and list the units, domains, signs, and assumptions. Select a diagram, table, or equation that models the relationship, and verify that the hypotheses of a method hold before applying its formula.
 
-Afterward, test the result in the original conditions. Check the units, try a limiting case, and change one assumption. If the method then fails, you have learned what it depends on.
+After calculating, verify the result against the original conditions by checking units, testing a limiting case, and perturbing one assumption to see where the method fails.
 
-## Contribute
+## Contributing
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). The [contributor blueprint](docs/contributor-blueprint.md) has a recipe for each kind of contribution, and [`templates/`](templates/README.md) holds a working example of each. AI agents should also read the [agent playbook](docs/agent-playbook.md).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). The [contributor blueprint](docs/contributor-blueprint.md) gives step-by-step recipes for each contribution type, and [`templates/`](templates/README.md) contains working starter files. AI agents should also read the [agent playbook](docs/agent-playbook.md).
 
 ```bash
-node tools/validate.cjs --quick   # syntax, assets, privacy, contrast, content, lessons, catalog
-node tools/validate.cjs           # the same, and all regression tests
+node tools/validate.cjs --quick   # syntax, assets, privacy, media, contrast, content, lessons, catalog
+node tools/validate.cjs           # the same checks plus all regression tests
 ```
 
-GitHub Actions runs the full command on every push and pull request. It needs no installed packages. Browser checks are separate: run `npm install`, start the site, and use `node tools/visual_qa.cjs`, or run `tests/browser-smoke.cjs` and `tests/browser-grapher.cjs` with `MATH_TEST_URL=http://127.0.0.1:8777`.
+GitHub Actions runs `node tools/validate.cjs` on every push and pull request without installing packages. Browser checks are separate: run `npm install`, start the local server, and run `node tools/visual_qa.cjs`, or run `tests/browser-smoke.cjs` and `tests/browser-grapher.cjs` with `MATH_TEST_URL=http://127.0.0.1:8777`.
 
 | Document | Content |
 |---|---|
@@ -94,7 +94,7 @@ GitHub Actions runs the full command on every push and pull request. It needs no
 | [Tutor](docs/tutor.md) | Providers, voice, privacy, and interfaces |
 | [Lesson films](docs/films.md) | When a card gets a film, and how to make one |
 
-Reference books stay out of the repository. All lessons, problems, and figures are original.
+Recorded voice clips, sound files, and rendered films are kept off the repository. Reference books stay out of the repository, and all lessons, problems, and figures are original.
 
 ## License
 

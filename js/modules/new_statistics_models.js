@@ -83,7 +83,7 @@
       { term: 'Confounding variable', definition: 'A variable that is linked to both the explanatory variable and the outcome, so that their effects mix.' }
     ],
 
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Cheaper by the Meter</h4><p>Six flats are for rent. In the whole list, the larger flats tend to cost less. Among the flats near the station, each larger one costs more. Among the flats far from it, the same is true. Can all three statements hold at once?</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Reversed Trend Across Groups</h4><p>In a dataset of six rental flats, larger flats cost less overall when all six are pooled, yet larger flats cost more within the subgroup near the station and within the subgroup far from the station. Show how all three statements can hold simultaneously.</p></div>`,
     whyExists: { html: S`<p>Most outcomes depend on more than one thing. A rent depends on size and location, and a test score on study time and earlier preparation. A line with one variable mixes these influences. A model with several variables compares cases that agree on the other variables, as far as the data and the model allow.</p>` },
 
     concept: { html: S`
@@ -96,7 +96,7 @@
       <p>where $\varepsilon$ is the part of the rent that the two variables leave unexplained. Least squares chooses the estimates $b_0, b_1, b_2$. For the six flats, $\hat{y} = 2 + x_1 + 6x_2$ passes through every point. Real data leave residuals.</p>
       <h4>Holding the others fixed</h4>
       <p>Change $x_1$ by one and keep $x_2$ the same. The fitted value changes by $b_1$. This is the meaning of $b_1$: the difference in fitted rent between two flats one size unit apart at the same kind of location. Likewise, $b_2 = 6$ compares a near flat with a far flat of equal size.</p>
-      <p>The phrase describes a comparison inside the model. It does not say what happens to one flat if someone adds a room. That is a causal claim, and it needs a design that supports it.</p>
+      <p>This coefficient describes a comparison between cases in the model. Predicting what happens to a single flat if a room is added is a causal claim that requires an appropriate study design.</p>
       <h4>Why the slope changed</h4>
       <p>Fit the location variable against size, and call that slope $d$. Here $d = -\frac{9}{35}$. The slope from size alone is exactly</p>
       <p>$$b_1 + b_2 d = 1 + 6 \cdot \left(-\frac{9}{35}\right) = -\frac{19}{35}.$$</p>
@@ -147,7 +147,7 @@
         note('Why collinearity costs precision', S`If the other variables reproduce most of $x_1$, little independent variation remains. A slope measured over a short spread has a large standard error.`)
       ]
     },
-    cliffhanger: { question: 'What if the outcome is only yes or no, so that a straight line can predict less than zero or more than one?', targetModuleId: COURSE, targetTopicId: 'logistic-regression', label: 'Continue to Logistic Regression' },
+    cliffhanger: { question: 'How can a linear predictor model a binary outcome while keeping every predicted probability between 0 and 1?', targetModuleId: COURSE, targetTopicId: 'logistic-regression', label: 'Continue to Logistic Regression' },
 
     exercises: [
       choice('easy', S`A fit is $\hat{y} = 30 + 4x_1 - 2x_2$, with $x_1$ hours of practice and $x_2$ days of absence. What does $-2$ mean?`,
@@ -242,7 +242,7 @@
       habit('Check the units', 'Each slope is in units of the outcome per unit of its variable.')
     ],
     counterexamples: [
-      counter('A higher R squared means a better explanation.', 'Across children, shoe size can predict reading skill well, because both rise with age. Larger shoes teach nobody to read.', 'Fit measures closeness, and cause needs a design or a careful argument.'),
+      counter('A higher R squared means a better explanation.', 'Across school-age children, shoe size predicts reading skill closely because both increase with age, even though shoe size has no causal effect on reading.', 'Fit measures closeness, and cause needs a design or a careful argument.'),
       counter('If every group has a rising trend, the pooled trend rises too.', S`The six flats have slope $1$ inside each location and a pooled slope of $-\frac{19}{35}$.`, 'Differences between groups can reverse a trend.')
     ]
   });
@@ -265,7 +265,7 @@
       { term: 'Independence', definition: 'The probability of several independent outcomes together is the product of their probabilities.' }
     ],
 
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: More Than Certain</h4><p>A straight line predicts the chance of passing a test from hours of study: $0.15$ plus $0.12$ for each hour. What does it say for a learner who studies $8$ hours? What should replace it?</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Linear Probability Out of Bounds</h4><p>A linear model predicts pass probability from study hours $x$ as $0.15 + 0.12x$. At $x = 8$ hours, this gives $1.11$, outside $[0, 1]$. Determine a model form that keeps predicted probabilities inside $(0, 1)$ for all real $x$.</p></div>`,
     whyExists: { html: S`<p>Many outcomes have two values: pass or fail, open or ignore, ill or well. The quantity to model is then a probability, which must stay between $0$ and $1$. A straight line leaves that range. Logistic regression keeps the linear expression and moves it to a scale on which every real number is allowed.</p>` },
 
     concept: { html: S`
@@ -325,7 +325,7 @@
         note('What the maximum satisfies', S`Setting the derivatives to zero gives $\sum (y_i - p_i) = 0$ and $\sum x_i (y_i - p_i) = 0$. The fitted probabilities add up to the observed number of successes.`)
       ]
     },
-    cliffhanger: { question: 'A fitted probability comes from the data alone. How can knowledge held before the study enter the estimate?', targetModuleId: COURSE, targetTopicId: 'bayesian-inference', label: 'Continue to Bayesian Inference' },
+    cliffhanger: { question: 'How does Bayesian inference combine prior information with observed likelihood to update a probability estimate?', targetModuleId: COURSE, targetTopicId: 'bayesian-inference', label: 'Continue to Bayesian Inference' },
 
     exercises: [
       choice('easy', S`Which statement about $p = 0.2$ is correct?`,
@@ -442,7 +442,7 @@
       { term: 'Density', definition: 'A curve whose area over an interval gives the probability of that interval.' }
     ],
 
-    hook: S`<div class="callout callout-puzzle"><h4>Puzzle: Seven of Ten</h4><p>A new kind of seed is planted $10$ times and $7$ seeds sprout. Older seeds of related kinds sprouted about half of the time. Is $0.7$ your best guess for the new kind?</p></div>`,
+    hook: S`<div class="callout callout-puzzle"><h4>Example: Combining Prior Knowledge with Small Samples</h4><p>Ten trials of a new seed variety produce $7$ sprouts, while related seed varieties historically sprout with probability near $0.5$. Determine how to combine the prior rate with the small sample instead of relying solely on the raw proportion $0.7$.</p></div>`,
     whyExists: { html: S`<p>A share estimated from few trials jumps around. Often you know something before the trials start. Bayesian inference puts that knowledge in a distribution, combines it with the data by Bayes' rule, and answers with a distribution for the unknown share.</p>` },
 
     concept: { html: S`
@@ -503,7 +503,7 @@
         note('Two successes in a row', S`The first has probability $\frac{a'}{a'+b'}$ under Beta$(a', b')$. After it, the posterior is Beta$(a'+1, b')$. Multiply to get $\frac{a'}{a'+b'} \cdot \frac{a'+1}{a'+b'+1}$.`)
       ]
     },
-    cliffhanger: { question: 'These methods trust the model and the sampling. What should you check before you trust an inference about a time series or a traded price?', targetModuleId: 'quant-stochastic', targetTopicId: 'statistical-inference-rigor', label: 'Continue to Statistical Inference' },
+    cliffhanger: { question: 'Which statistical assumptions fail for financial time series and asset prices, and what diagnostic checks apply?', targetModuleId: 'quant-stochastic', targetTopicId: 'statistical-inference-rigor', label: 'Continue to Statistical Inference' },
 
     exercises: [
       choice('easy', S`A prior for a share is Beta$(3,7)$. What does it say?`,
@@ -517,7 +517,7 @@
       choice('medium', S`A posterior gives a $95\%$ credible interval $(0.2, 0.4)$. Which reading is correct?`,
         [S`$95\%$ of future data fall in it.`, S`The method captures the true value in $95\%$ of repeated samples whatever the prior.`, S`Given the model and the prior, $\theta$ lies in it with probability $0.95$.`, S`The share is $0.3$ with probability $0.95$.`], 2,
         S`<p>What is the probability a statement about?</p>`, 'The credible interval is a statement about the unknown share under the posterior.',
-        { 0: 'The interval concerns the share. Single observations are successes or failures.', 1: 'That is the promise of a confidence procedure. A credible interval need not keep it.', 3: 'A single exact value has probability zero under a density.' }),
+        { 0: 'The interval concerns the share. Single observations are successes or failures.', 1: 'Repeated-sample coverage is the frequentist property of a confidence interval, which a Bayesian credible interval does not guarantee for every prior.', 3: 'A single exact value has probability zero under a density.' }),
       choice('medium', S`A prior gives zero density to every share above $0.5$. The data are $95$ successes in $100$. What is true of the posterior?`,
         ['It moves to about 0.95.', 'It gives zero density above 0.5.', 'It becomes flat.', 'It cannot be computed, because the data are impossible.'], 1,
         S`<p>The posterior is a product.</p>`, 'Zero times any likelihood is zero. The posterior piles up just below 0.5.',
@@ -597,7 +597,7 @@
       habit('No data, no change', S`Set $n = 0$. The update must return the prior.`)
     ],
     counterexamples: [
-      counter('A flat prior expresses no opinion at all.', S`A flat density on $\theta$ puts half of its probability on odds between $0$ and $1$, and the other half on all odds above $1$. It is not flat on the odds.`, 'Every prior takes a position on some scale.'),
+      counter('A flat prior expresses no opinion at all.', S`A uniform density on $\theta \in [0, 1]$ assigns probability $0.5$ to odds in $[0, 1]$ and $0.5$ to odds in $(1, \infty)$, so the induced prior on the odds scale is strongly nonuniform.`, 'Every prior takes a position on some scale.'),
       counter('With enough data any two priors lead to the same posterior.', S`A prior with zero density above $0.5$ stays at zero there, however many successes arrive.`, 'Data overrule priors only where the prior allows the value.')
     ]
   });

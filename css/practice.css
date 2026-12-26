@@ -229,10 +229,10 @@
 :root .exercise-card .card-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s5) 0 0; }
 :root .exercise-card .card-actions .btn { margin: 0; }
 .exercise-card .pr-check { min-width: 120px; }
-.exercise-card:is([data-answered='true'], [data-solved='true']) :is(.card-actions .pr-check, .pr-hint, .sb-reset-btn, .pr-solve:not(.solution-btn)) { display: none; }
-.exercise-card:not(.multi-part-card, .faded-example-card):has(.fr-input:disabled, .option-btn.disabled) :is(.pr-check, .pr-hint, .pr-solve:not(.solution-btn)) { display: none; }
+.exercise-card:is([data-answered='true'], [data-solved='true']) :is(.card-actions .pr-check, .pr-hint, .pr-strategy-btn, .pr-way-btn, .sb-reset-btn, .pr-solve:not(.solution-btn)) { display: none; }
+.exercise-card:not(.multi-part-card, .faded-example-card):has(.fr-input:disabled, .option-btn.disabled) :is(.pr-check, .pr-hint, .pr-strategy-btn, .pr-way-btn, .pr-solve:not(.solution-btn)) { display: none; }
 /* On the stage, the bar holds these buttons. The steps of a finished choice can still be opened in the card. */
-.pr[data-mode='one'] :is(.pr-check, .pr-hint, .pr-solve:not(.solution-btn)), .pr[data-mode='one'] .exercise-card:not([data-solved='true']) .solution-btn { display: none; }
+.pr[data-mode='one'] :is(.pr-check, .pr-hint, .pr-strategy-btn, .pr-way-btn, .pr-solve:not(.solution-btn)), .pr[data-mode='one'] .exercise-card:not([data-solved='true']) .solution-btn { display: none; }
 .pr[data-mode='one'] .exercise-card:not([data-solved='true']) .card-actions:not(:has(.sb-reset-btn)), .pr[data-mode='one'] .card-actions:not(:has(.solution-btn, .sb-reset-btn)) { display: none; }
 :root .exercise-card .hint-content { display: none; }
 :root .exercise-card .hint-content.show {
@@ -421,15 +421,25 @@
 :root .pr :is(.dr-input, .gm-input):focus { box-shadow: inset 0 0 0 3px var(--focus); }
 :root .pr :is(.dr-input, .gm-input).correct { background: var(--correct-soft); box-shadow: inset 0 0 0 2px var(--correct); }
 :root .pr :is(.dr-input, .gm-input).incorrect { background: var(--retry-soft); box-shadow: inset 0 0 0 2px var(--retry); }
+:root .pr :is(.dr-input, .gm-input).given { border: 1px dashed var(--line-strong); background: var(--surface-sunk); }
 :root .pr :is(.dr-input, .gm-input):disabled { -webkit-text-fill-color: currentColor; }
 .dr-tick { position: absolute; inset: 0 var(--s4) 0 auto; display: none; align-items: center; color: var(--correct); }
 .dr-input.correct + .dr-tick { display: flex; }
 :root .pr .dr-help { min-height: 1.5em; color: var(--ink-2); font-size: var(--text-sm); text-align: center; }
+.dr-hint { width: min(100%, 44em); padding: var(--s3) var(--s4); border-radius: var(--r-lg); background: var(--brand-soft); color: var(--ink); font-size: var(--text-md); line-height: 1.45; text-align: left; overflow-wrap: break-word; }
+.dr-hint[hidden] { display: none; }
 :root .pr .dr-clock { display: flex; flex: 1; align-items: center; gap: var(--s2); color: var(--ink-2); font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr .lr-say h3 { margin: 0; font-size: var(--text-xl); }
-:root .pr .pr-again a {
+:root .pr .pr-again li > a {
   display: grid; grid-template-columns: minmax(0, 1fr) 24px; align-items: center; gap: 0 var(--s3); min-height: 60px; padding: var(--s3) var(--s2); border-radius: var(--r-md); color: var(--ink); text-align: left; text-decoration: none;
 }
+
+/* ---------- Shared lesson links ---------- */
+.help-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); margin-top: var(--s2); font-size: var(--text-sm); line-height: 1.4; }
+.help-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--hue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.help-links a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
+:is(.gm-strategy, .dr-hint, .hint-content:not(.pr-way, .solution-content)) .help-links a { color: var(--brand-text); }
+.pr-again .help-links { margin: 0 0 var(--s2); padding-inline: var(--s2); }
 
 /* ---------- Mini games ---------- */
 .gm-tabs, .gm-host { width: calc(100% - 2 * var(--lr-pad)); max-width: var(--stage-width); margin-inline: auto; }
@@ -450,25 +460,30 @@
 .gm-balance text, .gm-picture .gm-x + text { fill: var(--on-hue); }
 :root .pr .gm-equation { font-size: var(--text-2xl); text-align: center; }
 .gm-moves, .gm-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
-.gm-key { min-width: 52px; font-family: var(--font-display); font-size: var(--text-lg); }
+.gm-key { min-width: 52px; min-height: 44px; font-family: var(--font-display); font-size: var(--text-lg); }
 .gm-answer { display: grid; gap: var(--s2); }
 .gm-row { display: flex; align-items: center; gap: var(--s3); }
 .gm-row .gm-input { flex: 1 1 0; }
 .gm-row .btn { flex: none; min-width: 120px; }
 .gm-prefix { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; white-space: nowrap; }
-.gm-card[data-solved='true'] :is(.gm-moves, .gm-keys, .game-submit, .gm-foot) { display: none; }
+.gm-card[data-solved='true'] :is(.gm-moves, .gm-keys, .game-submit, .gm-foot, .gm-strategy .help-links) { display: none; }
 .gm-feedback { display: none; }
-.gm-feedback:is(.is-right, .is-retry) { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s3); padding: var(--s4); border-radius: var(--r-lg); background: var(--retry-soft); line-height: 1.45; }
+.gm-feedback:is(.is-right, .is-retry, .is-asked) { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s3); padding: var(--s4); border-radius: var(--r-lg); background: var(--retry-soft); line-height: 1.45; }
 .gm-feedback.is-right { background: var(--correct-soft); }
+.gm-feedback.is-asked { background: var(--surface-sunk); }
 .gm-feedback.is-right .pr-mark { background: var(--correct); }
+.gm-feedback.is-asked .pr-mark { background: var(--hue); }
 .gm-feedback strong { color: var(--retry); font-family: var(--font-display); font-size: var(--text-lg); }
 .gm-feedback.is-right strong { color: var(--correct); }
+.gm-feedback.is-asked strong { color: var(--ink); }
 :root .pr .gm-steps ol { display: grid; gap: var(--s2); margin-top: var(--s2); padding-left: 1.3em; }
-.gm-steps, .gm-reveal { padding: var(--s4); border-radius: var(--r-lg); background: var(--surface-sunk); }
+.gm-steps, .gm-reveal, .gm-help-panel { padding: var(--s4); border-radius: var(--r-lg); background: var(--surface-sunk); color: var(--ink); line-height: 1.45; overflow-wrap: break-word; }
+.gm-strategy { background: var(--brand-soft); }
 .gm-hint { padding: var(--s4); border-radius: var(--r-lg); background: var(--fig-bg); text-align: center; }
 .gm-picture { width: min(100%, 340px); height: auto; }
 .gm-brace { fill: none; stroke: var(--ink-2); stroke-width: 2; }
-.gm-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); }
+.gm-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.gm-foot .btn { min-height: 44px; min-width: 44px; }
 .gm-foot .gm-swap { margin-left: auto; }
 .gm-terms { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: var(--s3); padding: var(--s4) !important; border-radius: var(--r-lg); background: var(--fig-bg); list-style: none; overflow: auto hidden; }
 .gm-terms li { display: grid; grid-template-rows: 116px auto; justify-items: center; gap: var(--s2); }
@@ -480,8 +495,11 @@
 .gm-term .gm-top { fill: var(--marigold); }
 .gm-seam { fill: none; stroke: var(--fig-bg); stroke-width: 0.07; }
 .gm-mystery .gm-term:empty { width: 56px; height: 56px; align-self: end; border-radius: var(--r-md); border: 2px dashed var(--ink-3); }
+@media (prefers-reduced-motion: reduce) {
+  .gm-beam { transition: none; }
+}
 @media (hover: hover) and (pointer: fine) {
-  :root .pr .pr-again a:hover { background: var(--surface-sunk); }
+  :root .pr .pr-again li > a:hover { background: var(--surface-sunk); }
   :root .pr .dr-topic:not([aria-pressed='true']):hover { background: var(--surface-sunk); }
 }
 @media (max-width: 767px) {
@@ -498,12 +516,19 @@
   .dr-start .btn { flex: 1 1 100%; }
   .dr-card { gap: var(--s3); padding: var(--s5) var(--s4); }
   :root .pr .dr-question { min-height: 64px; font-size: var(--text-2xl); }
+  .pr-drill .lr-side [id='drill-hint-btn'] .icon { display: none; }
   .gm-tabs, .gm-host { width: calc(100% - 2 * var(--s4)); }
   .gm-tabs { margin-block: var(--s3); }
   .gm-card { gap: var(--s4); padding: var(--s4); border-radius: var(--r-lg); }
   .gm-moves .btn { flex: 1 1 100%; }
   .gm-row .btn { min-width: 96px; padding-inline: var(--s3); }
+  .gm-foot .btn { padding-inline: var(--s3); }
   .gm-terms { gap: var(--s2); padding: var(--s3) !important; }
+}
+@media (max-width: 419px) {
+  .pr-drill .lr-bar { flex-wrap: wrap; gap: var(--s1); }
+  .pr-drill .lr-side { flex: 1 1 auto; justify-content: flex-start; gap: var(--s1); }
+  .pr-drill .lr-side .btn, .pr-drill .dr-stop { min-width: 44px; min-height: 44px; padding-inline: var(--s2); }
 }
 @media (max-width: 359px) {
   .pr .lr-deck { padding-inline: var(--s2); }

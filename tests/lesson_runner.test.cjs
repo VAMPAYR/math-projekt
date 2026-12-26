@@ -445,3 +445,115 @@ test('a lesson finished in another tab is not overwritten by this one', () => {
   env.listeners.storage({ key: 'unrelated', newValue: null });
   assert.equal(env.runner.getStatus('m', 'u').completed, true);
 });
+
+test('findCardIndex matches exact id first, falls back to first matching type, and returns -1 for unknown targets', () => {
+  const { core } = load();
+  const sample = {
+    cards: [
+      { id: 'intro', type: 'discover' },
+      { id: 'derive', type: 'idea' },
+      { id: 'proof-1', type: 'derive' },
+      { id: 'proof-2', type: 'derive' },
+      { id: 'end', type: 'recap' }
+    ]
+  };
+  assert.equal(core.findCardIndex(sample, 'proof-2'), 3);
+  assert.equal(core.findCardIndex(sample, 'derive'), 1, 'exact id takes priority over type');
+  assert.equal(core.findCardIndex(sample, 'recap'), 4, 'falls back to first matching type');
+  assert.equal(core.findCardIndex(sample, '  idea  '), 1);
+  assert.equal(core.findCardIndex(sample, 'unknown'), -1);
+  assert.equal(core.findCardIndex(sample, ''), -1);
+  assert.equal(core.findCardIndex(null, 'intro'), -1);
+
+  const env = load();
+  const deferred = start(env, { deferSave: true });
+  deferred.jump(core.findCardIndex(spec, 'choice'));
+  assert.equal(deferred.preview, true);
+  assert.equal(env.storage.math_projekt_lessons, undefined, 'deep-link preview must not write saved progress');
+});
+
+test('an out-of-tolerance estimate records the attempt without error sound or streak loss', () => {
+  const env = load();
+  const estimate = {
+    type: 'check', id: 'est', question: 'Estimate.', reveal: 'It is 4.',
+    answer: { kind: 'estimate', min: 0, max: 10, value: 4, tolerance: 1 },
+    source: { field: 'freeResponse', index: 5 }
+  };
+  const s = start(env, { spec: { objective: 'Estimate.', cards: [estimate, card.recap] } });
+  const miss = s.submit(9);
+  assert.equal(miss.correct, false);
+  assert.equal(miss.done, true);
+  assert.equal(miss.sounded, false);
+  assert.equal(env.named('wrong').length, 0, 'estimate outside tolerance must not call recordWrongAnswer');
+  assert.equal(env.named('telemetry').length, 1);
+  assert.equal(env.named('telemetry')[0][1].correct, false);
+  assert.equal(env.named('review').length, 1);
+  assert.equal(env.named('review')[0][1].correct, false);
+
+  const envOk = load();
+  const sOk = start(envOk, { spec: { objective: 'Estimate.', cards: [estimate, card.recap] } });
+  const hit = sOk.submit(4.5);
+  assert.equal(hit.correct, true);
+  assert.equal(envOk.named('right').length, 1);
+});
+
+test('show me why is available before any miss, and Listen mode waits after answer sound', () => {
+  const src = read('js/lesson_runner.js');
+  assert.match(src, /\bconst WALK_AFTER = 0\b/, 'walkthrough must be reachable before any miss');
+  assert.match(src, /\bconst SAY_DELAY = 450\b/, 'Listen mode must wait 450ms before reading the feedback sheet');
+  assert.match(src, /setTimeout\(\(\) => \{ if \(view === owner && !view\.sheet\.hidden && view\.said === said\) narrate\(said\); \}, SAY_DELAY\)/);
+  assert.match(src, /clearTimeout\(view\.sayTimer\)/);
+});
+
+test('deep-link preview stays isolated on card 0 and on already-reached cards', () => {
+  /* Unstarted lesson, deep link to card 0. */
+  const fresh = load();
+  const s0 = start(fresh, { deferSave: true });
+  s0.jump(0);
+  assert.equal(s0.preview, true, 'deep link to card 0 must stay in preview');
+  assert.equal(fresh.storage.math_projekt_lessons, undefined, 'deep link to card 0 must not write localStorage');
+  assert.equal(s0.finish().preview, true);
+  assert.equal(fresh.named('right').length, 0);
+  assert.equal(fresh.named('complete').length, 0);
+
+  /* In-progress lesson at card 3, deep link to card 0 and to card 2 (cards 0..1 already done). */
+  const env = load();
+  const real = start(env);
+  real.submit(1); real.go(1); real.settle(); real.go(2); real.submit('12'); real.go(3);
+  const savedBefore = env.storage.math_projekt_lessons;
+
+  for (const target of [0, 2]) {
+    const reader = load({ storage: { math_projekt_lessons: savedBefore } });
+    const deep = start(reader, { deferSave: true });
+    deep.jump(target);
+    assert.equal(deep.preview, true, `deep link to card ${target} must stay in preview`);
+    deep.settle();
+    assert.equal(reader.storage.math_projekt_lessons, savedBefore, `deep link to card ${target} must not overwrite saved run`);
+    const resumed = start(load({ storage: { math_projekt_lessons: reader.storage.math_projekt_lessons } }));
+    assert.equal(resumed.resumed, true);
+    assert.equal(resumed.index, 3, 'saved position must stay intact');
+    assert.equal(resumed.stateAt(2).s, 'right', 'saved answers must stay intact');
+  }
+});
+
+test('restarting from a deep-link preview exits preview and saves completion normally', () => {
+  const env = load();
+  const session = start(env, { deferSave: true });
+  session.jump(3);
+  assert.equal(session.preview, true);
+  assert.equal(env.storage.math_projekt_lessons, undefined);
+
+  session.restart();
+  assert.equal(session.preview, false, 'restart must exit preview');
+  assert.equal(session.index, 0);
+  const summary = play(session, perfect);
+  assert.equal(summary.preview, undefined);
+  assert.equal(summary.isNew, true);
+  assert.equal(summary.earned, 50);
+  assert.equal(env.named('right').length, 2);
+  assert.equal(env.named('telemetry').length, 2);
+  assert.equal(env.named('complete').length, 1);
+  const saved = JSON.parse(env.storage.math_projekt_lessons).lessons['m::t'];
+  assert.equal(saved.completed, true);
+  assert.equal(saved.total, 5);
+});

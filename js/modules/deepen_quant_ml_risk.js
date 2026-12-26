@@ -25,9 +25,9 @@
   window.DeepenContent.teach('quant-ml-risk', {
     'kelly-sharpe-drawdowns': S`
       <h4>Mean wealth and typical wealth</h4>
-      <p>Suppose a bet multiplies wealth by $1.8$ or by $0.5$, each with probability one half. The mean factor is $1.15$, so mean wealth grows by $15\%$ per round. A long path has about as many wins as losses, and one win with one loss gives $1.8 \times 0.5 = 0.9$. Typical wealth shrinks. Both statements are true, because a few very lucky paths carry the mean. The expected logarithm describes what one path does over many rounds, and one investor lives on one path.</p>
+      <p>Suppose a bet multiplies wealth by $1.8$ or by $0.5$, each with probability one half. The mean factor is $1.15$, so mean wealth grows by $15\%$ per round. A long path has about as many wins as losses, and one win with one loss gives $1.8 \times 0.5 = 0.9$. Typical wealth therefore declines even while mean wealth rises, because a small fraction of extreme winning paths dominates the arithmetic average. The expected logarithm governs the growth rate along a typical single trajectory over many rounds.</p>
       <h4>Stake less than the optimum</h4>
-      <p>Use the quadratic model with known parameters, and stake the share $c$ of $f^*$. Measure wealth relative to cash, so that a stake of zero has zero growth. Let $S = \mu/\sigma$ be the yearly Sharpe ratio. Then growth and volatility per year are $$g = c(2-c)\,\frac{S^2}{2}, \qquad \text{volatility} = cS.$$ Half of the optimum keeps $\frac34$ of the growth and half of the volatility. The curve is flat at its top, so the last bit of growth costs a lot of risk. In the same model, the probability that wealth ever falls to the share $x$ of its start is $x^{(2-c)/c}$. For $x = \frac12$ this is $0.5$ at the full stake and $0.125$ at half of it.</p>
+      <p>Use the quadratic model with known parameters, and stake the share $c$ of $f^*$. Measure wealth relative to cash, so that a stake of zero has zero growth. Let $S = \mu/\sigma$ be the yearly Sharpe ratio. Then growth and volatility per year are $$g = c(2-c)\,\frac{S^2}{2}, \qquad \text{volatility} = cS.$$ Half of the optimum keeps $\frac34$ of the growth and half of the volatility. Because the growth curve is flat near its maximum, pursuing the final increment of expected log growth requires substantial additional volatility. In the same model, the probability that wealth ever falls to the share $x$ of its start is $x^{(2-c)/c}$. For $x = \frac12$ this is $0.5$ at the full stake and $0.125$ at half of it.</p>
       <p>The true $f^*$ is unknown, and errors on the two sides have different prices. A stake of $1.5f^*$ grows as fast as a stake of $0.5f^*$, with three times the volatility. Beyond $2f^*$ growth is negative. A wrong guess upward costs more than the same guess downward, which is a reason to shrink an estimated stake.</p>
       <h4>The largest loss sets a hard limit</h4>
       <p>The rule $\mu/\sigma^2$ knows only the mean and the variance. If one period can lose the share $L$, then the stake must satisfy $f < 1/L$, or a single period ends the game. A record may contain no rare large loss, and then the estimated variance gives no sign of it. So check $fL < 1$ separately, with a loss larger than any in your record.</p>
@@ -35,8 +35,8 @@
       <p>For $T$ independent returns with Sharpe ratio $S_1$ per period, skewness $\gamma_3$, and kurtosis $\gamma_4$, $$\mathrm{SE}(\hat S_1) \approx \sqrt{\frac{1 - \gamma_3 S_1 + \frac{\gamma_4 - 1}{4}S_1^2}{T}}.$$ Normal returns have $\gamma_3 = 0$ and $\gamma_4 = 3$. When $S_1$ is small, the error of the yearly ratio is about $1/\sqrt{\text{years}}$. Four years of data give an error of about $0.5$, so an estimate of $1$ is only two standard errors from zero. Negative skewness widens the error, and strategies that collect small gains and take rare large losses have exactly this shape.</p>
       <h4>Several bets at once</h4>
       <p>For several assets with excess means $\mu$ and covariance matrix $\Sigma$, the quadratic growth $f^T\mu - \frac12 f^T\Sigma f$ is largest at $f^* = \Sigma^{-1}\mu$, and the best growth is $\frac12\mu^T\Sigma^{-1}\mu$. That is half the square of the best Sharpe ratio of any mix. For uncorrelated bets the squares add: $S^2 = S_1^2 + S_2^2 + \cdots$. Many small independent edges can form a strong whole. The gain shrinks fast when the bets share a cause.</p>
-      <h4>What a drawdown can tell you</h4>
-      <p>A maximum drawdown grows with the length of the record, also when nothing about the strategy changes. Compare drawdowns only over equal lengths and equal volatility. Note the depth and also the <strong>time under water</strong>, the time from a peak until wealth passes it again. With independent normal returns and a yearly Sharpe ratio $S$, a loss over a period of $n$ years has probability $\Phi(-S\sqrt{n})$. For $S = 0.5$ and $n = 4$ that is about $16\%$, so a loss over a whole four-year period does not prove that a real edge is gone.</p>`
+      <h4>Interpreting maximum drawdown</h4>
+      <p>The maximum drawdown increases with the length of the sample period even when the return distribution stays fixed. Compare drawdowns only across records of equal duration and equal volatility, reporting both the peak-to-trough depth and the <strong>time under water</strong> (the duration from a peak until wealth exceeds that peak again). With independent normal returns and annual Sharpe ratio $S$, the probability of a cumulative loss over $n$ years is $\Phi(-S\sqrt{n})$. For $S = 0.5$ and $n = 4$, this probability is about $16\%$, so a negative four-year stretch does not by itself refute a positive expected return.</p>`
   });
 
   window.DeepenContent.add('quant-ml-risk', {
@@ -53,7 +53,7 @@
       ],
       examples: [
         {
-          title: 'What does a three-year record show?',
+          title: 'Sampling error in a three-year Sharpe ratio',
           problem: S`A strategy has $36$ monthly returns with an estimated Sharpe ratio of $0.30$ per month, skewness $-2$, and kurtosis $10$. Treat the months as independent. How sure can you be that the true ratio is above zero?`,
           steps: [
             { title: 'Convert to a yearly figure', content: S`$0.30 \times \sqrt{12} \approx 1.04$.`, why: 'A yearly figure makes the claim easy to compare with others. It carries no error bar yet.' },
@@ -120,9 +120,9 @@
       strategySelect: [
         {
           difficulty: 'hard', scenario: S`Ten years of monthly data give an estimated growth-optimal fraction of $2.4$. Its 95% interval runs from $0.3$ to $4.5$. You must choose a stake for a study of long-run growth.`,
-          options: ['Stake 2.4, because it is the best single estimate', 'Stake well below 2.4, and check that the largest imaginable loss times the stake stays below 1', 'Stake 4.5, because growth is highest at the upper end', 'Stake 0, because the interval is wide'], correctIndex: 1,
+          options: ['Stake 2.4, because it is the best single estimate', 'Stake well below 2.4, and verify that the product of the stake and the largest plausible one-period loss stays below 1', 'Stake 4.5, because growth is highest at the upper end', 'Stake 0, because the interval is wide'], correctIndex: 1,
           explanation: S`Growth turns negative beyond $2f^*$. If the true optimum is $1.1$, a stake of $2.4$ shrinks wealth. A smaller stake gives up little growth when the estimate is right, and it carries less risk in every case.`,
-          wrongExplanations: { 0: S`This treats an estimate as the truth. The interval includes true optima below $1.2$, where a stake of $2.4$ has negative growth.`, 2: 'The upper end is a possible true optimum, not a region of higher growth. For most values in the interval this stake is far too large.', 3: 'The whole interval lies above zero, so a small stake has positive expected log growth for every value in it.' }
+          wrongExplanations: { 0: S`This treats an estimate as the truth. The interval includes true optima below $1.2$, where a stake of $2.4$ has negative growth.`, 2: S`The upper endpoint $4.5$ represents an upper bound on the parameter estimate rather than a stake guaranteeing higher growth; for most true values of $f^*$ in the interval, staking $4.5$ exceeds $2f^*$ and produces negative log growth.`, 3: 'The whole interval lies above zero, so a small stake has positive expected log growth for every value in it.' }
         }
       ],
       flashCards: [
@@ -134,7 +134,7 @@
         { check: 'Dimensions', detail: S`Mean and variance both carry the unit "per year", so $f^* = \mu/\sigma^2$ has no time unit. A Sharpe ratio changes with the period, so always write "per month" or "per year" next to it.` },
         { check: 'Limiting case', detail: S`Put $c = 1$ into $c(2-c)$ and you get the peak. Put $c = 2$ and you get zero growth.` },
         { check: 'Order of magnitude', detail: S`Multiply a yearly Sharpe ratio by $\sqrt{\text{years}}$. If the result is below $2$, the record alone does not separate skill from luck.` },
-        { check: 'Failure condition', detail: S`Multiply the stake by the worst loss you can imagine in one period. If the product reaches $1$, no formula for the mean and variance can save the plan.` }
+        { check: 'Failure condition', detail: S`Multiply the stake by the largest plausible one-period loss. If the product reaches or exceeds $1$, a single adverse period exhausts total wealth regardless of the estimated mean and variance.` }
       ],
       counterexamples: [
         { claim: 'If expected wealth grows with every bet, then most bettors gain in the long run.', breaks: S`Multiply wealth by $1.8$ or $0.5$ with equal chance. After $10$ rounds mean wealth is $1.15^{10} \approx 4.0$ times the start, but the median path has $0.9^5 \approx 0.59$ of it.`, lesson: 'Repeated bets multiply. The typical path follows the expected logarithm.' },
@@ -147,12 +147,12 @@
 
   window.DeepenContent.teach('quant-ml-risk', {
     'factor-models-risk-decomposition': S`
-      <h4>What diversification can remove</h4>
-      <p>Hold $N$ assets in equal amounts. Each has $\beta = 1$ and an own risk of variance $\sigma_\varepsilon^2$. If the own parts are uncorrelated, the portfolio variance is $$\sigma_m^2 + \frac{\sigma_\varepsilon^2}{N}.$$ More assets remove the second term and leave the first one untouched. If the own parts share a correlation $c > 0$, their variance stops falling at $c\,\sigma_\varepsilon^2$. That floor is a sign of a factor that the model does not name.</p>
-      <h4>Neutral in what?</h4>
-      <p>A factor is often built as a portfolio that is long the assets with a high score and short the assets with a low score. If both sides hold equal amounts of money, it is <strong>dollar-neutral</strong>. It is <strong>beta-neutral</strong> only if $\sum w_i\beta_i = 0$. Take $100$ long in assets with $\beta = 1.3$ and $100$ short in assets with $\beta = 0.7$. The portfolio needs no net money, and it still moves like $60$ invested in the market. Always say which quantity is zero.</p>
-      <h4>Who carries the risk?</h4>
-      <p>Portfolio volatility $\sigma_p = \sqrt{w^T\Sigma w}$ doubles when all weights double. For such a function, the weights times the slopes add up to the function itself. So the <strong>risk contributions</strong> $$\mathrm{RC}_i = w_i\,\frac{(\Sigma w)_i}{\sigma_p}$$ sum exactly to $\sigma_p$. Equal money does not give equal risk. With two uncorrelated assets of volatility $16\%$ and $4\%$ in equal amounts, the first one carries $94\%$ of the variance. A contribution can be negative, and then the asset works as a hedge.</p>
+      <h4>Limits of diversification</h4>
+      <p>Hold $N$ assets in equal amounts. Each has $\beta = 1$ and an own risk of variance $\sigma_\varepsilon^2$. If the own parts are uncorrelated, the portfolio variance is $$\sigma_m^2 + \frac{\sigma_\varepsilon^2}{N}.$$ More assets remove the second term and leave the first one untouched. If the own parts share a correlation $c > 0$, their variance stops falling at $c\,\sigma_\varepsilon^2$. That lower bound indicates an unmodeled common factor.</p>
+      <h4>Dollar neutrality and beta neutrality</h4>
+      <p>A factor is often built as a portfolio that is long the assets with a high score and short the assets with a low score. If both sides hold equal amounts of money, it is <strong>dollar-neutral</strong>. It is <strong>beta-neutral</strong> only if $\sum w_i\beta_i = 0$. Take $100$ long in assets with $\beta = 1.3$ and $100$ short in assets with $\beta = 0.7$. The portfolio needs no net money, and it still moves like $60$ invested in the market. Specify explicitly which exposure is constrained to zero.</p>
+      <h4>Marginal and total risk contributions</h4>
+      <p>Portfolio volatility $\sigma_p = \sqrt{w^T\Sigma w}$ doubles when all weights double. For such a function, the weights times the slopes add up to the function itself. So the <strong>risk contributions</strong> $$\mathrm{RC}_i = w_i\,\frac{(\Sigma w)_i}{\sigma_p}$$ sum exactly to $\sigma_p$. Equal capital weights rarely produce equal risk contributions. With two uncorrelated assets of volatility $16\%$ and $4\%$ in equal amounts, the first one carries $94\%$ of the variance. A contribution can be negative, and then the asset works as a hedge.</p>
       <h4>Alpha depends on the list of factors</h4>
       <p>The intercept $\alpha$ is the mean return that the chosen factors do not explain. Leave out a factor that earned a premium $\lambda_2$, and an exposure $\beta_2$ to it appears as an extra alpha of $\beta_2\lambda_2$, if the two factors are uncorrelated. So alpha is a statement about a return <em>and</em> a list of factors. It is also an estimate: with residual volatility $\sigma_\varepsilon$ per year, its $t$-statistic is about $\frac{\alpha}{\sigma_\varepsilon}\sqrt{\text{years}}$. The ratio $\alpha/\sigma_\varepsilon$ is called the information ratio.</p>
       <h4>Many small forecasts</h4>
@@ -208,7 +208,7 @@
         fr('easy', S`You hold $25$ assets in equal amounts. Each has $\beta = 1$ and an uncorrelated own volatility of $0.30$. The market volatility is $0.16$. What is the portfolio volatility? Give three decimals.`, 0.171, 0.0006,
           () => { const n = 25; let v = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) v += (0.16 ** 2 + (i === j ? 0.09 : 0)) / (n * n); return Math.sqrt(v); }, S`Use $\sigma_m^2 + \sigma_\varepsilon^2/N$.`, S`$\sqrt{0.0256 + 0.0036} \approx 0.171$. The own risk has almost disappeared.`),
         fr('easy', S`A portfolio is long USD $100$ in assets with $\beta = 1.3$ and short USD $100$ in assets with $\beta = 0.7$. The market falls by $10\%$, and nothing else happens. What is the change in value, in USD? Use a minus sign for a loss.`, -6, 0.001,
-          () => 100 * (1 + 1.3 * -0.1) - 100 * (1 + 0.7 * -0.1), 'Compute the change of each side, and remember that a short position gains when its assets fall.', S`$100(-0.13) - 100(-0.07) = -13 + 7 = -6$. Equal money on both sides does not cancel the market.`),
+          () => 100 * (1 + 1.3 * -0.1) - 100 * (1 + 0.7 * -0.1), 'Compute the dollar change of each leg; a short position gains value when its underlying assets decline.', S`$100(-0.13) - 100(-0.07) = -13 + 7 = -6$. Equal money on both sides does not cancel the market.`),
         fr('medium', S`Two uncorrelated assets have volatilities $16\%$ and $4\%$. You hold equal amounts. What share of the portfolio variance comes from the first asset? Give three decimals.`, 0.941, 0.0006,
           () => { const vol = w => Math.hypot(0.16 * w, 0.04 * 0.5), h = 1e-6; return 0.5 * (vol(0.5 + h) - vol(0.5 - h)) / (2 * h) / vol(0.5); }, 'The weights are equal, so they cancel in the ratio.', S`$\frac{256}{256 + 16} \approx 0.941$. In money the split is $50/50$, and in risk it is $94/6$.`),
         fr('medium', S`Two uncorrelated assets have volatilities $15\%$ and $5\%$. Which weight of the first asset gives both equal risk contributions, if the weights sum to $1$?`, 0.25, 0.001,
@@ -218,11 +218,11 @@
         fr('medium', S`Two factor portfolios have equal volatility, a Sharpe ratio of $0.5$ each, and correlation $-0.5$. What is the Sharpe ratio of the equal mix?`, 1, 0.001,
           () => { const s = 0.1; return (0.5 * 0.05 + 0.5 * 0.05) / Math.sqrt(0.25 * s * s + 0.25 * s * s + 2 * 0.25 * -0.5 * s * s); }, S`The variance of the mix is $\frac{1+\rho}{2}$ times the single variance.`, S`$\frac{0.5}{\sqrt{0.25}} = 1$. If the correlation rose to $+0.5$, the same mix would have only $0.58$.`),
         fr('medium', S`A model makes $400$ forecasts per year with $\mathrm{IC} = 0.05$. The positions move in $40$ independent groups of $10$ that always win or lose together. Estimate the information ratio with $\mathrm{IC}\sqrt N$. Give two decimals.`, 0.32, 0.005,
-          () => { let mean = 0, variance = 0; for (let g = 0; g < 40; g++) { mean += 10 * 0.05; variance += 100; } return mean / Math.sqrt(variance); }, 'Count independent bets, not positions.', S`$0.05\sqrt{40} \approx 0.32$. Counting all $400$ would give $1.0$, three times too much.`),
+          () => { let mean = 0, variance = 0; for (let g = 0; g < 40; g++) { mean += 10 * 0.05; variance += 100; } return mean / Math.sqrt(variance); }, S`Use the number of independent bet groups $N$ as the breadth.`, S`$0.05\sqrt{40} \approx 0.32$. Counting all $400$ would give $1.0$, three times too much.`),
         fr('hard', S`Many assets have an own volatility of $0.30$ each, and every pair of own parts has correlation $0.1$. You hold them in equal amounts. What does the own volatility of the portfolio approach as their number grows? Give three decimals.`, 0.095, 0.0006,
           () => { const n = 1e7; return Math.sqrt(0.09 / n + (n - 1) / n * 0.1 * 0.09); }, S`The variance is $\frac{\sigma_\varepsilon^2}{N} + \frac{N-1}{N}c\,\sigma_\varepsilon^2$.`, S`$0.30\sqrt{0.1} \approx 0.095$. A small shared correlation leaves almost a third of the single volatility, however many assets you hold.`),
         fr('hard', S`Two assets have equal volatility and correlation $0.6$. What share of the total variance lies along the direction of greatest variance, the first principal component?`, 0.8, 0.001,
-          () => { const v = t => 1 + 2 * 0.6 * Math.sin(t) * Math.cos(t); return v(lowest(t => -v(t), 0, Math.PI / 2)) / 2; }, S`The correlation matrix has eigenvalues $1 + \rho$ and $1 - \rho$.`, S`$\frac{1.6}{2} = 0.8$. The direction is the equal mix of both assets. It acts like a market factor that nobody had to name.`),
+          () => { const v = t => 1 + 2 * 0.6 * Math.sin(t) * Math.cos(t); return v(lowest(t => -v(t), 0, Math.PI / 2)) / 2; }, S`The correlation matrix has eigenvalues $1 + \rho$ and $1 - \rho$.`, S`$\frac{1.6}{2} = 0.8$. The corresponding eigenvector assigns equal weight to both assets, capturing their shared market-like movement statistically without a pre-specified factor.`),
         fr('hard', S`True monthly returns are independent. A manager reports $0.6$ of this month's return plus $0.4$ of last month's. What is the ratio of the reported volatility to the true one? Give two decimals.`, 0.72, 0.004,
           () => { const pairs = [[1, 1], [1, -1], [-1, 1], [-1, -1]]; return Math.sqrt(sum(pairs.map(([a, b]) => (0.6 * a + 0.4 * b) ** 2)) / 4); }, 'Independent terms add their variances.', S`$\sqrt{0.36 + 0.16} \approx 0.72$. Smoothing hides $28\%$ of the volatility. It also raises the Sharpe ratio by the factor $1.39$ without any extra return.`)
       ],
@@ -269,15 +269,15 @@
 
   window.DeepenContent.teach('quant-ml-risk', {
     'microstructure-execution-impact': S`
-      <h4>Impact that stays and impact that fades</h4>
-      <p><strong>Temporary impact</strong> is the worse price that a hurried trade accepts. It affects that trade and then fades. <strong>Permanent impact</strong> shifts the mid price for everyone, also for the rest of your own order. Take a simple model in which both are linear. A slice of $q$ shares pays $kq$ per share on top of the mid price. Cut an order $Q$ into $N$ equal slices, and the temporary cost falls from $kQ^2$ to $kQ^2/N$. Each share bought also lifts the mid price by $b$. The average share pays half of the total rise, so the permanent cost is about $\frac12 bQ^2$ for every schedule. Splitting helps against the first cost only.</p>
-      <h4>Why start faster than you finish</h4>
+      <h4>Temporary and permanent market impact</h4>
+      <p><strong>Temporary impact</strong> is the transient price concession incurred by rapid execution; it affects the current trade and decays afterward. <strong>Permanent impact</strong> shifts the prevailing mid price for all subsequent trades, including remaining slices of the same order. In a linear model, a slice of $q$ shares incurs temporary cost $kq$ per share above the mid price, so dividing an order of $Q$ shares into $N$ equal slices reduces total temporary cost from $kQ^2$ to $kQ^2/N$. Each share purchased also raises the mid price permanently by $b$, so the average share pays half the total shift and total permanent cost equals approximately $\frac12 bQ^2$ regardless of schedule. Order splitting therefore reduces temporary impact while leaving linear permanent impact unchanged.</p>
+      <h4>Optimal execution under price risk</h4>
       <p>Shares that wait are exposed to price moves. Charge $k v^2$ for trading at speed $v$, and $\lambda\sigma^2x^2$ for holding $x$ shares, both per unit of time. The best plan for a horizon $T$ leaves $$\frac{x(t)}{Q} = \frac{\sinh(\kappa(T-t))}{\sinh(\kappa T)}, \qquad \kappa = \sqrt{\frac{\lambda\sigma^2}{k}}$$ of the order at time $t$. For $\kappa$ near zero the plan is a straight line. For large $\kappa T$ most of the order trades early. The model assumes linear impact, constant volatility, and a mid price without a trend.</p>
-      <h4>Why there is a spread at all</h4>
+      <h4>Adverse selection and the bid-ask spread</h4>
       <p>A dealer quotes both sides and meets two kinds of customers. An informed one, with probability $\mu$, knows that the value will move by $J$ and trades only when that hurts the dealer. The other one trades for reasons of their own. With half-spread $s$, the dealer gains $s$ from the second kind and loses $J - s$ to the first. The break-even condition $(1-\mu)s = \mu(J - s)$ gives $$s = \mu J.$$ Competition, order costs, and the risk of holding stock change this number. The spread is positive even without them. It pays for the losses to better-informed traders.</p>
-      <h4>Prices that bounce</h4>
+      <h4>Bid-ask bounce</h4>
       <p>Trade prices jump between bid and ask even when the value stands still. Suppose each trade is a buy or a sell with equal chance, independently of the others and of the value. With half-spread $s$ and a value whose changes have variance $\sigma^2$ per trade, observed price changes have variance $\sigma^2 + 2s^2$ and first autocovariance $-s^2$. Volatility measured from trade to trade is too high, and the series seems to return to its mean. After $n$ trades the variance is $n\sigma^2 + 2s^2$, so the distortion fades at longer intervals. Mid prices avoid most of it.</p>
-      <h4>Where to wait</h4>
+      <h4>Optimal limit-order placement</h4>
       <p>A limit order placed at a distance $\delta$ from the mid price earns more per share when $\delta$ is large, and it fills less often. If the fill rate falls like $e^{-\kappa_f\delta}$ and each fill costs $a$ on average through adverse moves, the expected gain $(\delta - a)e^{-\kappa_f\delta}$ is largest at $\delta^* = a + \frac{1}{\kappa_f}$. The rate $\kappa_f$ is estimated from data and changes during the day. A careful dealer asks how bad the result becomes if the estimate is wrong.</p>
       <h4>The most profitable size is smaller than the capacity</h4>
       <p>Let the gross gain per unit of money be $\alpha$, and let cost be $c\sqrt Q$. The net gain per unit reaches zero at $Q_0 = (\alpha/c)^2$. Total profit $Q(\alpha - c\sqrt Q)$ is largest where its slope is zero, at $\sqrt Q = \frac{2\alpha}{3c}$, so $Q^* = \frac49 Q_0$. At that size, two thirds of the gross gain pay for trading. Growing beyond it raises the money at work and lowers the profit.</p>`
@@ -297,13 +297,13 @@
       ],
       examples: [
         {
-          title: 'What did the order really cost?',
+          title: 'Decomposing implementation shortfall',
           problem: S`You decide to buy $5000$ shares at a mid price of $40.00$ USD. The order reaches the market when the mid price is $40.06$. You get $4000$ shares at an average of $40.11$, then cancel the rest. The day ends at $40.30$. Find the implementation shortfall.`,
           steps: [
             { title: 'Write down the paper portfolio', content: S`On paper you hold $5000$ shares from $40.00$. The gain is $5000 \times 0.30 = 1500$ USD.`, why: 'The decision price contains neither your delay nor your impact.' },
             { title: 'Write down the real portfolio', content: S`$4000 \times (40.30 - 40.11) = 760$ USD.`, why: 'Only the filled shares earn anything.' },
             { title: 'Subtract', predict: 'Will the missed shares count as a cost, although nobody charged for them?', content: S`$1500 - 760 = 740$ USD. The planned value was $200{,}000$ USD, so the shortfall is $37$ basis points.`, why: 'The missed shares count, because the plan would have gained on them.' },
-            { title: 'Find the sources', content: S`Delay: $4000 \times 0.06 = 240$. Execution: $4000 \times 0.05 = 200$. Missed shares: $1000 \times 0.30 = 300$. Together $740$ USD.`, why: 'The three parts have different cures: a faster decision, a calmer order, and a price limit that is less strict.' }
+            { title: 'Find the sources', content: S`Delay: $4000 \times 0.06 = 240$. Execution: $4000 \times 0.05 = 200$. Missed shares: $1000 \times 0.30 = 300$. Together $740$ USD.`, why: 'Each component corresponds to a different operational control: delay reflects execution latency, execution cost reflects trading speed, and missed-trade cost reflects the strictness of the limit price.' }
           ]
         }
       ],
@@ -390,18 +390,18 @@
 
   window.DeepenContent.teach('quant-ml-risk', {
     'financial-ml-leakage-overfitting': S`
-      <h4>How good does the luckiest failure look?</h4>
-      <p>Test $M$ independent strategies without any edge on $n$ years of data. Each yearly Sharpe ratio is an estimate of zero with an error of about $1/\sqrt n$. The best of them is expected to reach $e_M/\sqrt n$, where $e_M$ is the mean of the largest of $M$ standard normal values: $e_{10} \approx 1.54$, $e_{100} \approx 2.51$, $e_{1000} \approx 3.24$. With $100$ trials on $4$ years, the luckiest failure shows a Sharpe ratio of about $1.25$. Compare a reported result with this hurdle, and do not compare it with zero. Trials that resemble each other count as fewer trials.</p>
-      <h4>Does the winner keep winning?</h4>
-      <p>A direct test needs no formula. Cut the record into blocks. Take half of the blocks, find the best strategy there, and note its rank on the other half. Repeat this for every way to choose the halves. The share of cases in which the winner lands in the lower half of the ranking estimates the <strong>probability of backtest overfitting</strong>. A value near $\frac12$ means that the choice carries no information.</p>
+      <h4>Selection bias across multiple trials</h4>
+      <p>Suppose $M$ independent strategies with zero true expected return are tested over $n$ years of data. Each estimated yearly Sharpe ratio has mean zero and standard error approximately $1/\sqrt n$. The expected maximum across all $M$ trials is $e_M/\sqrt n$, where $e_M$ is the expected maximum of $M$ independent standard normal variables ($e_{10} \approx 1.54$, $e_{100} \approx 2.51$, $e_{1000} \approx 3.24$). Across $100$ trials on $4$ years of data, the highest-scoring zero-skill strategy reaches an expected Sharpe ratio of about $1.25$. Evaluate a selected strategy against this multiple-testing hurdle rather than against zero; correlated trials correspond to a smaller effective count $M$.</p>
+      <h4>Probability of backtest overfitting</h4>
+      <p>Out-of-sample stability can be estimated directly without parametric assumptions by partitioning the historical record into blocks. Select half of the blocks as an in-sample set, identify the highest-performing strategy on that half, and record its rank on the remaining out-of-sample blocks. Repeating this procedure over all equal splits estimates the <strong>probability of backtest overfitting</strong> as the fraction of splits in which the in-sample winner falls below the out-of-sample median. A value near $\frac12$ indicates that in-sample selection conveys no predictive power.</p>
       <h4>Labels that share days</h4>
       <p>A label that uses the next $h$ daily returns shares most of them with its neighbor. On each day, count the labels that are open. The <strong>uniqueness</strong> of a label is the mean of one over this count along its life. With one $h$-day label starting every day, it is close to $1/h$, so $1000$ labels hold about as much news as $1000/h$ separate ones. Weight the rows by uniqueness, and do not trust a random resample: near copies of a row end up on both sides.</p>
       <h4>A label that knows the path</h4>
       <p>A fixed horizon ignores that a position may be closed early. Set an upper limit $a$, a lower limit $-b$, and a last day. Label each start by the limit that is touched first. For a price without drift and a distant last day, the upper limit comes first with probability $\frac{b}{a+b}$. So a near profit target is hit often without any skill. Compare a hit rate with this value.</p>
-      <h4>Score decisions, not guesses</h4>
-      <p>Let a right trade gain $g$, a wrong one lose $l$, and each trade cost $c$. A trade with win probability $p$ has a positive expected gain only if $$p > \frac{l + c}{g + l}.$$ Accuracy ignores $g$ and $l$. It also rewards a model that always names the frequent class. <strong>Precision</strong> is the share of signals that are right, and <strong>recall</strong> is the share of real events that were signaled. A second model can learn which signals of the first one to skip. It must be trained on predictions that the first model made for data it had not seen.</p>
-      <h4>Averages, twins, and importance</h4>
-      <p>Average $B$ models whose errors have variance $v$ and pairwise correlation $\rho$. The variance becomes $\rho v + \frac{1-\rho}{B}v$. More models remove only the second part, so make the models differ. Averaging does not repair a bias that they share. A related trap concerns features. If two features are near copies, shuffling one of them hardly hurts the model, because the other one steps in. Both then look useless, although the pair matters. Test similar features as a group.</p>
+      <h4>Decision-based evaluation metrics</h4>
+      <p>Let a correct trade gain $g$, an incorrect trade lose $l$, and each trade incur cost $c$. A signal with win probability $p$ has positive expected net gain only when $$p > \frac{l + c}{g + l}.$$ Raw classification accuracy ignores payoff asymmetry ($g$ and $l$) and gives high scores to a trivial classifier that always predicts the majority class. <strong>Precision</strong> is the fraction of positive signals that succeed, and <strong>recall</strong> is the fraction of true positive events that receive a signal. A secondary classifier (meta-model) can filter which signals from a primary model to execute, provided it is trained strictly on out-of-sample predictions of the primary model.</p>
+      <h4>Ensembling and correlated features</h4>
+      <p>Averaging $B$ models whose prediction errors have variance $v$ and pairwise correlation $\rho$ produces error variance $\rho v + \frac{1-\rho}{B}v$. Increasing $B$ reduces only the second term, so ensemble accuracy improves when constituent models have low error correlation; averaging cannot eliminate shared bias. A parallel issue arises in permutation feature importance: when two features carry nearly identical information, permuting one alone leaves model performance nearly unchanged because the other compensates, making both appear uninformative unless they are permuted together.</p>
       <h4>Remove the trend, keep some memory</h4>
       <p>Prices wander, and many methods need a stationary input. Returns are much closer to stationary, and they forget the level. The operator $(1-L)^d$, where $L$ shifts the series by one step, lies between the two for $0 < d < 1$. Its weights follow $w_0 = 1$ and $w_k = -w_{k-1}\frac{d-k+1}{k}$. For $d = 0.4$ they begin $1, -0.4, -0.12, -0.064$ and fade slowly. For a random walk, the result is stationary only when $d > \frac12$, so $0.4$ would be too small there. Choose the smallest $d$ that passes a stationarity test, and choose it on training data only.</p>`
   });
@@ -420,7 +420,7 @@
       ],
       examples: [
         {
-          title: 'Is a Sharpe ratio of 1.3 surprising?',
+          title: 'Adjusting a Sharpe ratio of 1.3 for multiple testing',
           problem: S`A team tried $50$ independent strategies on $5$ years of data. The best one shows a yearly Sharpe ratio of $1.3$. How likely is a result this good if none of the strategies has an edge?`,
           steps: [
             { title: 'Find the error of one estimate', content: S`$1/\sqrt5 \approx 0.447$.`, why: S`For a small ratio per day, the yearly Sharpe ratio has a standard error of about $1/\sqrt{\text{years}}$.` },
@@ -443,11 +443,11 @@
         mc('medium', S`A data set lists company profits under the last day of each quarter. The companies published them about six weeks later, and some values were corrected a year later. You use them as features on the listed date. What happens to the backtest?`,
           ['It uses numbers that nobody had on that day, so it looks too good', 'It is too pessimistic, because profits are old news', 'Nothing, because the profits belong to that quarter', 'It improves the live model, because corrected data are more accurate'], 0,
           'For each number, ask when a trader could have read it.', 'Both the date and the corrected value come from the future. Use the publication date and the value first published.',
-          { 1: 'On the listed date the profits were not old. They were unknown.', 2: 'The quarter in which a profit arose differs from the day on which it became known.', 3: 'The live model will see first values, with a delay. It was trained on something else.' }),
+          { 1: 'On the quarter-end date, the earnings figures had not yet been published and were unavailable to any market participant.', 2: 'The quarter in which a profit arose differs from the day on which it became known.', 3: 'The live model will see first values, with a delay. It was trained on something else.' }),
         mc('hard', S`A team keeps a test set apart. It then tries $30$ settings, scores each one on the test set, and reports the best score. What is the test set now?`,
           ['Still a clean test set, because no model was trained on it', 'A validation set, and an honest score needs data that played no part in the choice', 'A training set, so the score is meaningless in every respect', 'A clean test set after a purge of overlapping labels'], 1,
           'Did the test data influence which model you report?', S`Choosing by the score is a way of fitting. The winner's score is too good on average, by an amount that grows with the number of settings.`,
-          { 0: 'The parameters did not see the data, but the choice among settings did.', 2: 'The score still compares the settings. It is biased as a forecast of future performance.', 3: 'Purging removes shared days between rows. It cannot undo the selection.' })
+          { 0: 'Although individual model parameters were fit without the test set, selecting the best configuration from 30 test-set scores used the test data for hyperparameter selection.', 2: 'The score still compares the settings. It is biased as a forecast of future performance.', 3: 'Purging removes shared days between rows. It cannot undo the selection.' })
       ],
       freeResponse: [
         fr('easy', S`A right trade gains $2\%$, a wrong trade loses $1\%$, and every trade costs $0.1\%$. Above which win probability does a trade have a positive expected gain? Give three decimals.`, 0.367, 0.0006,
@@ -488,14 +488,14 @@
         {
           difficulty: 'hard', scenario: 'Labels are ten-day returns, one per day. A random forest reports 62% accuracy on the rows left out of each bootstrap sample. A walk-forward test with purged labels reports 51%.',
           options: ['Trust the 62%, because those rows were not used for the tree', 'Trust the 51%, because the rows left out share days with rows inside the sample', 'Average both values and report 56.5%', 'Add more trees until both values agree'], correctIndex: 1,
-          explanation: 'A row that was left out has neighbors in the sample whose labels share up to nine of its ten days. The trees have nearly seen the answer.',
+          explanation: 'Each out-of-bag observation shares up to nine of its ten return days with neighboring observations inside the bootstrap sample, so the trees were trained on overlapping return windows rather than independent outcomes.',
           wrongExplanations: { 0: 'The row itself was left out, but its near copies were not.', 2: 'One of the two numbers is contaminated. Averaging keeps half of the error.', 3: 'More trees reduce the variance of the forest. The shared days remain.' }
         }
       ],
       flashCards: [
         { type: 'apply', front: S`How large is the best yearly Sharpe ratio of $M$ worthless strategies on $n$ years of data?`, back: S`About $e_M/\sqrt n$, with $e_{10} \approx 1.5$, $e_{100} \approx 2.5$, and $e_{1000} \approx 3.2$ for independent trials.` },
         { type: 'apply', front: 'When does a trade with win probability p have a positive expected gain?', back: S`When $p > \frac{l + c}{g + l}$, for a gain $g$, a loss $l$, and a cost $c$ per trade.` },
-        { type: 'contrast', front: 'Two twin features both look unimportant when shuffled one at a time. Are they?', back: 'Not necessarily. Each one replaces the other. Shuffle them together.' }
+        { type: 'contrast', front: 'Two twin features both look unimportant when shuffled one at a time. Are they?', back: 'No. Because each correlated feature compensates when the other is permuted individually, their joint importance must be tested by permuting both together.' }
       ],
       verificationHabits: [
         { check: 'Time stamp', detail: 'For every feature, write down the moment at which the number became public. It must lie before the moment of the decision.' },
@@ -504,7 +504,7 @@
         { check: 'Limiting case', detail: S`With one trial the hurdle is $0$. Without shared days every uniqueness is $1$. For $d = 1$ the fractional difference is the ordinary one.` }
       ],
       counterexamples: [
-        { claim: 'The model with the higher accuracy earns more.', breaks: S`Model A is right in $60\%$ of trades, gains $1$ and loses $2$: $0.6 - 0.8 = -0.2$ per trade. Model B is right in $40\%$, gains $2$ and loses $1$: $0.8 - 0.6 = +0.2$.`, lesson: 'Accuracy counts all errors alike. Money does not.' },
+        { claim: 'The model with the higher accuracy earns more.', breaks: S`Model A is right in $60\%$ of trades, gains $1$ and loses $2$: $0.6 - 0.8 = -0.2$ per trade. Model B is right in $40\%$, gains $2$ and loses $1$: $0.8 - 0.6 = +0.2$.`, lesson: 'Classification accuracy weights all errors equally, whereas trading profit depends on the sizes of gains, losses, and transaction costs.' },
         { claim: S`A thousand rows of data are a thousand pieces of evidence.`, breaks: S`One row per day, each with the return of the next $20$ days, gives $1000$ rows with a uniqueness of about $\frac{1}{20}$. They hold roughly $50$ separate outcomes.`, lesson: 'Count the outcomes that share no days.' }
       ]
     }
@@ -514,18 +514,18 @@
 
   window.DeepenContent.teach('quant-ml-risk', {
     'model-uncertainty-regime-shifts': S`
-      <h4>Three ways of not knowing</h4>
-      <p>A die has known odds, and the next roll is still open. That is risk. A coin with an unknown bias adds uncertainty about a <strong>parameter</strong>. If you do not even know whether the tosses are independent, the <strong>model</strong> is uncertain. For several candidate models with weights, the variance of a forecast has two parts: $$\mathrm{Var}(R) = \underbrace{\mathbb{E}[\sigma_M^2]}_{\text{inside the models}} + \underbrace{\mathrm{Var}(\mu_M)}_{\text{between the models}}.$$ Picking one model and forgetting the others drops the second part. The same rule covers an estimated mean: with $n$ independent observations, the error of the next forecast has variance $\sigma^2\left(1 + \frac1n\right)$. More data shrink the second term. The first one stays.</p>
+      <h4>Risk, parameter uncertainty, and model uncertainty</h4>
+      <p>A die has known odds, and the next roll is still open. That is risk. A coin with an unknown bias adds uncertainty about a <strong>parameter</strong>. If you do not even know whether the tosses are independent, the <strong>model</strong> is uncertain. For several candidate models with weights, the variance of a forecast has two parts: $$\mathrm{Var}(R) = \underbrace{\mathbb{E}[\sigma_M^2]}_{\text{inside the models}} + \underbrace{\mathrm{Var}(\mu_M)}_{\text{between the models}}.$$ Picking one model and forgetting the others drops the second part. The same rule covers an estimated mean: with $n$ independent observations, the error of the next forecast has variance $\sigma^2\left(1 + \frac1n\right)$. Increasing $n$ reduces the second term toward zero while the irreducible variance $\sigma^2$ remains.</p>
       <h4>Prepare for the worst plausible model</h4>
-      <p>Suppose the mean lies somewhere in $\hat\mu \pm \varepsilon$. A cautious plan maximizes the growth under the worst value in that range. For a positive stake the worst value is $\hat\mu - \varepsilon$, so the stake becomes $(\hat\mu - \varepsilon)/\sigma^2$, or zero if the range includes zero. A smoother version lets an opponent lower the mean by $\sigma h$ and charges the opponent $\frac{h^2}{2\theta}$ for it. The opponent picks $h = \theta\sigma f$, and the best stake against that is $$f = \frac{\mu}{\sigma^2(1+\theta)}.$$ Doubt about the model acts like a stronger dislike of risk. The number $\theta$ is a judgment. The formula only shows what it implies.</p>
-      <h4>Regimes that last</h4>
-      <p>Let calm turn into storm with probability $a$ per day, and storm into calm with probability $b$. A storm lasts $1/b$ days on average, and storms fill the share $\frac{a}{a+b}$ of all days in the long run. Each regime may have normal returns, and the mixture is still not normal. Its kurtosis is $3\,\mathbb{E}[\sigma^4]/(\mathbb{E}[\sigma^2])^2$ for equal means, and this exceeds $3$ whenever the volatilities differ. Fat tails and clusters of large moves can both come from hidden switching.</p>
-      <h4>How fast can you notice a change?</h4>
-      <p>Each observation adds its log-likelihood ratio to the evidence for the new regime. Suppose the mean shifts by $\delta$ standard deviations. The average gain is then $\delta^2/2$ per observation, and reaching odds of $20$ to $1$ from even odds takes about $\frac{2\ln 20}{\delta^2}$ observations. For $\delta = 0.1$ per day that is about $600$ days. Now suppose the variance changes by the factor $r$ instead. The average gain is $\frac12(r - 1 - \ln r)$, and for a doubled volatility four days are enough. Changes in risk show quickly. The loss of a small edge can stay hidden for years.</p>
-      <h4>Test the risk model</h4>
-      <p>If the $99\%$ Value-at-Risk is right and the days are independent, the number of worse days among $250$ is binomial with mean $2.5$. Six or more occur with probability about $0.04$. Check two things: the count, and whether the bad days come in clusters. The absence of bad days proves little. After $n$ days without the event, the true probability may still be as large as about $3/n$ at the $95\%$ level.</p>
-      <h4>Crises are a small sample</h4>
-      <p>A few decades of data contain fewer than ten deep market falls. A hedge without any real effect gains in at least $6$ of $8$ falls with probability $0.14$. Among ten such hedges, one that looks reliable is likely. Relations also change. The correlation between shares and government bonds has been negative for long periods and positive for others. So ask why a protection should work, what it costs in quiet years, and what happens if the past relation turns around.</p>`
+      <p>Suppose the mean lies somewhere in $\hat\mu \pm \varepsilon$. A cautious plan maximizes the growth under the worst value in that range. For a positive stake the worst value is $\hat\mu - \varepsilon$, so the stake becomes $(\hat\mu - \varepsilon)/\sigma^2$, or zero if the range includes zero. A smooth robust formulation introduces an adversarial perturbation that lowers the mean by $\sigma h$ at a quadratic penalty $\frac{h^2}{2\theta}$. Solving the inner minimization gives $h = \theta\sigma f$, which yields the robust optimal stake $$f = \frac{\mu}{\sigma^2(1+\theta)}.$$ Model uncertainty enters mathematically as an increase in effective risk aversion, where $\theta > 0$ quantifies the chosen degree of model skepticism.</p>
+      <h4>Regime switching</h4>
+      <p>Consider a two-state Markov chain in which calm shifts to storm with daily probability $a$ and storm shifts to calm with probability $b$. The expected duration of a storm is $1/b$ days, and the stationary share of storm days is $\frac{a}{a+b}$. Even when returns within each regime are normal with zero mean, the unconditional mixture has kurtosis $3\,\mathbb{E}[\sigma^4]/(\mathbb{E}[\sigma^2])^2$, which strictly exceeds $3$ whenever the regime volatilities differ. Both heavy tails and volatility clustering can arise from unobserved regime switching.</p>
+      <h4>Detection speed for mean and variance shifts</h4>
+      <p>Each observation updates the evidence for a regime change by its log-likelihood ratio. When the mean shifts by $\delta$ standard deviations, the expected log-likelihood ratio increases by $\delta^2/2$ per observation, so reaching $20:1$ odds from even odds requires roughly $\frac{2\ln 20}{\delta^2}$ observations (about $600$ days when $\delta = 0.1$). When the variance scales by a factor $r$ instead, the expected gain is $\frac12(r - 1 - \ln r)$ per observation, so a doubling of volatility ($r = 4$) reaches the same threshold in about four days. Variance shifts are therefore detectable within days, whereas the disappearance of a small mean return can remain undetectable for years.</p>
+      <h4>Backtesting risk models</h4>
+      <p>If the $99\%$ Value-at-Risk is right and the days are independent, the number of worse days among $250$ is binomial with mean $2.5$. Six or more occur with probability about $0.04$. Evaluate both the total count of exceedances and their temporal clustering. Observing zero exceedances over $n$ independent days still leaves the true daily failure probability consistent with values up to approximately $3/n$ at the $95\%$ confidence level.</p>
+      <h4>Small-sample limits in crisis data</h4>
+      <p>Several decades of market history include fewer than ten major drawdowns. A hedge with a $50\%$ chance of gaining in each drawdown independently gains in at least $6$ of $8$ crises with probability $0.14$; when ten unrelated hedges are screened, observing one with that record is common by chance. Cross-asset correlations also shift across macroeconomic regimes: equity-bond correlation has remained negative for multi-year periods and positive during others. Evaluating a hedge therefore requires checking its economic mechanism, its carrying cost during calm regimes, and its behavior under reversed correlations.</p>`
   });
 
   window.DeepenContent.add('quant-ml-risk', {
@@ -542,7 +542,7 @@
       ],
       examples: [
         {
-          title: 'How long will the storm last?',
+          title: 'Forecasting a two-state volatility regime',
           problem: S`Calm days turn stormy with probability $0.02$. Stormy days turn calm with probability $0.10$. Returns are normal with mean zero and daily volatility $1\%$ in calm and $3\%$ in storm. Today is stormy. Describe the next days and the long run.`,
           steps: [
             { title: 'Length and share', content: S`A storm lasts $1/0.10 = 10$ days on average. Storms fill $\frac{0.02}{0.12} = \frac16$ of all days.`, why: 'Long calm spells and short storms balance the two flows between the states.' },
@@ -622,12 +622,12 @@
       verificationHabits: [
         { check: 'Normalization', detail: 'The filtered chances of all regimes add up to one, and so does each row of switching probabilities.' },
         { check: 'Limiting case', detail: S`With $\theta = 0$ the robust stake is the ordinary one. With equal volatilities in both regimes the filter learns nothing from the size of a move.` },
-        { check: 'Order of magnitude', detail: 'Count the crises, not the days. State how many separate events support a claim about bad times.' },
+        { check: 'Order of magnitude', detail: 'Measure sample size by the number of distinct crisis episodes rather than the count of daily observations when evaluating tail-risk claims.' },
         { check: 'Failure condition', detail: 'Name the assumption whose failure would hurt most, set it to a bad value, and see whether the plan survives.' }
       ],
       counterexamples: [
-        { claim: 'If returns are normal in every regime, then they are normal overall.', breaks: S`Let volatility be $1\%$ on $90\%$ of days and $5\%$ on the rest. The variance is $0.9 + 2.5 = 3.4$, and the kurtosis is $\frac{3(0.9 + 62.5)}{3.4^2} \approx 16.5$ instead of $3$.`, lesson: 'A mixture of normal distributions with different variances is not normal. It has fat tails.' },
-        { claim: 'A risk estimate from 20 years of daily data is safe, because the sample is large.', breaks: S`A $60/40$ mix has parts with volatility $9\%$ and $2.4\%$. With correlation $-0.4$ the total is about $8.3\%$. If the correlation turns to $+0.4$, it is about $10.2\%$. No amount of data from the first period shows this.`, lesson: 'Sample size cures noise within a regime. It says nothing about a regime that the sample does not contain.' }
+        { claim: 'If returns are normal in every regime, then they are normal overall.', breaks: S`Let volatility be $1\%$ on $90\%$ of days and $5\%$ on the rest. The variance is $0.9 + 2.5 = 3.4$, and the kurtosis is $\frac{3(0.9 + 62.5)}{3.4^2} \approx 16.5$ instead of $3$.`, lesson: 'A mixture of normal distributions with unequal variances has kurtosis greater than 3 and exhibits heavier tails than a single normal distribution.' },
+        { claim: 'A risk estimate from 20 years of daily data is safe, because the sample is large.', breaks: S`A $60/40$ mix has parts with volatility $9\%$ and $2.4\%$. With correlation $-0.4$ the total is about $8.3\%$. If the correlation turns to $+0.4$, it is about $10.2\%$. No amount of data from the first period shows this.`, lesson: 'A larger sample reduces estimation error within the observed regime, whereas it provides no data on regimes absent from the sample.' }
       ]
     }
   });

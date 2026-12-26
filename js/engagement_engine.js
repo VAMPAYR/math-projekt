@@ -737,7 +737,7 @@ const EngagementEngine = (() => {
     if (el) {
       el.innerHTML = html;
       const me = getRoot().MathEngine;
-      if (me && typeof me.renderAllMath === 'function') {
+      if (me && typeof me.renderAllMath === 'function' && el.isConnected !== false) {
         if (typeof el.querySelectorAll === 'function') {
           el.querySelectorAll('[data-math-rendered]').forEach(node => {
             if (node.dataset) delete node.dataset.mathRendered;
@@ -756,7 +756,7 @@ const EngagementEngine = (() => {
     }
     const item = quickSession.current;
     const prob = item.problem;
-    const cardId = `quick-atom-${quickSession.atomsCompleted}`;
+    const cardId = `quick-atom-${quickSession.shownCount}`;
     const diff = escHtml(item.difficulty || 'medium');
     const elapsedSec = Math.max(0, Math.floor((Date.now() - quickSession.startedAt) / 1000));
     const showCue = quickSession.atomsCompleted >= QUICK_CUE_ATOMS || elapsedSec >= QUICK_CUE_SECONDS;
@@ -863,6 +863,8 @@ const EngagementEngine = (() => {
       paths: paths || null,
       pool,
       startedAt: Date.now(),
+      itemStartedAt: Date.now(),
+      shownCount: 0,
       atomsCompleted: 0,
       correctCount: 0,
       hintUsed: false,
@@ -894,7 +896,7 @@ const EngagementEngine = (() => {
       return null;
     }
     const item = quickSession.current;
-    const cardId = `quick-atom-${quickSession.atomsCompleted}`;
+    const cardId = `quick-atom-${quickSession.shownCount}`;
     const conf = getConfidence(cardId);
     clearConfidence(cardId);
 
@@ -923,6 +925,22 @@ const EngagementEngine = (() => {
       root.ReviewEngine.recordAttempt(payload);
     }
 
+    if (root.TelemetryAdaptive && typeof root.TelemetryAdaptive.recordAttempt === 'function') {
+      root.TelemetryAdaptive.recordAttempt({
+        moduleId: item.moduleId,
+        topicId: item.topicId,
+        field: item.field,
+        index: item.index,
+        difficulty: item.difficulty,
+        correct: !!correct,
+        latencyMs: Number.isFinite(quickSession.itemStartedAt) ? Math.max(0, Date.now() - quickSession.itemStartedAt) : null,
+        hintUsed: !!quickSession.hintUsed,
+        conf,
+        abandoned: false
+      });
+    }
+
+    let xp = 0;
     const gs = getGameState();
     if (gs) {
       if (correct && typeof gs.recordCorrectAnswer === 'function') {
@@ -930,7 +948,8 @@ const EngagementEngine = (() => {
           : item.kind === 'free' ? 'freeResponse'
           : item.kind === 'strategy' ? 'strategy'
           : 'mcq';
-        gs.recordCorrectAnswer(item.difficulty, typeByKind, item.topicId, item.moduleId);
+        const res = gs.recordCorrectAnswer(item.difficulty, typeByKind, item.topicId, item.moduleId);
+        xp = res && Number.isFinite(res.xpGained) ? res.xpGained : 0;
       } else if (!correct && !asked && typeof gs.recordWrongAnswer === 'function') {
         gs.recordWrongAnswer();
       }
@@ -946,25 +965,35 @@ const EngagementEngine = (() => {
       isRecovery,
       isCrossBranch
     });
+    if (bonus && Number.isFinite(bonus.xpBonus)) xp += bonus.xpBonus;
 
     quickSession.lastFeedback = { correct: !!correct, text: feedbackText || (correct ? 'Correct.' : 'Review the explanation and retry later.') };
     quickSession.lastBonus = bonus;
     writeQuickHtml(renderQuickAtom());
     return {
       correct: !!correct,
+      xp,
       bonus,
       atomsCompleted: quickSession.atomsCompleted,
       correctCount: quickSession.correctCount
     };
   }
 
+  function quickSolutionText(prob) {
+    if (!prob) return '';
+    if (Array.isArray(prob.solution)) return prob.solution.join(' ');
+    if (prob.solution && Array.isArray(prob.solution.steps)) return prob.solution.steps.join(' ');
+    return typeof prob.solution === 'string' ? prob.solution : '';
+  }
+
   function submitQuickMCQ(selectedIdx, asked) {
     if (!quickSession || !quickSession.current || quickSession.current.kind !== 'mcq') return null;
     const prob = quickSession.current.problem;
     const correct = selectedIdx === prob.correctIndex;
+    const explain = prob.correctExplanation || prob.explanation || quickSolutionText(prob);
     const text = correct
-      ? (prob.correctExplanation || prob.explanation || 'Correct.')
-      : ((prob.wrongExplanations && prob.wrongExplanations[selectedIdx]) || prob.explanation || 'Review this solution.');
+      ? (explain || 'Correct.')
+      : ((prob.wrongExplanations && prob.wrongExplanations[selectedIdx]) || explain || 'Review this solution.');
     return finalizeQuickAnswer(correct, text, asked);
   }
 
@@ -1006,6 +1035,8 @@ const EngagementEngine = (() => {
     if (quickSession.current) {
       quickSession.lastModuleId = quickSession.current.moduleId;
     }
+    quickSession.shownCount++;
+    quickSession.itemStartedAt = Date.now();
     quickSession.hintUsed = false;
     quickSession.answered = false;
     quickSession.lastFeedback = null;
@@ -1051,6 +1082,7 @@ const EngagementEngine = (() => {
     if (!quickSession) return null;
     return {
       active: quickSession.active,
+      shownCount: quickSession.shownCount,
       atomsCompleted: quickSession.atomsCompleted,
       correctCount: quickSession.correctCount,
       hintUsed: quickSession.hintUsed,

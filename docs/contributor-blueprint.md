@@ -111,7 +111,7 @@ The content checker reads the practice items. It does not read the hook, the con
 1. Copy `templates/module.js` to `js/modules/m_<subject>.js`. Set the id, title, description, and `order`.
 2. Add the script tag to `index.html`, after `js/modules/deepen_base.js`.
 3. Add the id to a category in `MODULE_CATEGORIES` in `js/engine.js`. The category gives the course its hue. Without this step, the course appears under "Additional Topics".
-4. Draw an illustration under the same id in `MODULES` in `js/ui/iso_art.js`, with an `alt` text. One marigold part carries the idea.
+4. Add an illustration under the same id in `MODULES` in `js/ui/iso_art.js`, with `alt` text and one marigold accent element.
 5. Raise the module count and the topic count in `tests/curriculum_completeness.test.cjs`.
 6. Optional: add glossary terms. A new course needs its own list in `DATA` in `js/glossary.js`, with at least 6 terms. Add the course to the list in `tests/glossary.test.cjs`, and raise the count there. `MathGlossary.extend` ignores a course that has no list.
 
@@ -196,14 +196,14 @@ Never put a key in code, a URL, a test, or a log. Keys belong in a field of type
 - **Start from first principles.** Begin with a case that the learner can work out. Build the general statement from it, and give the reason for each step.
 - **State every hypothesis.** Say what the result needs before anyone uses it.
 - **Show where it fails.** Drop one hypothesis and give the case that breaks. Test units, limiting values, and symmetry.
-- **Make numbers checkable.** Every numeric answer in a new topic or lesson has `verify`, a function that computes the answer from the givens. Use another route than the explanation. A function that returns the same constant checks nothing.
+- **Make numbers checkable.** Every numeric answer in a new topic or lesson has `verify`, a function that computes the answer from the givens. Use a calculation path independent of the explanation. A function that returns the same constant checks nothing.
 - **Use wrong options that name a real slip.** Each wrong option comes from a mistake that a learner makes, and its message names that mistake. Do not write "Incorrect" alone.
-- **Keep one idea per card.** Ask before you tell.
+- **Keep one idea per card.** Prompt the learner to work a case or make a prediction before stating the general rule.
 - **Ask about what the figure marks.** The object in the question is the object that the figure colors and labels. Name it by that color, letter, or label. If "that line" or "the other angle" fits two objects, the card is broken.
 - **Show a word before you use it.** Point to a new word in a labeled figure, then use it in a question. Do not define words that an earlier course teaches. One short naming card in a lesson is enough.
 - **Follow a figure task with a question.** A learner can hit a target by chance. The next question asks for the reason, or asks for the same idea with other numbers.
 - **Try to misread it.** Answer the question in every sensible way. If a careful reader can reach a wrong option, change the wording or the figure. If a slip is likely, give it its own feedback.
-- **Respect the learner.** No countdown pressure in lessons, no guilt about missed days, no leaderboards, and no celebration after a wrong answer. Feedback says "Not yet" and explains.
+- **Avoid dark patterns.** Lessons use no countdown timers, no guilt messages for missed days, no leaderboards, and no celebratory effects after wrong answers. Feedback states "Not yet" and explains the mistake.
 - **Write plainly.** Use short sentences and active verbs. The content checker rejects a list of inflated words; `BANNED` in `tools/check_content.cjs` holds it.
 
 TeX belongs in `String.raw` strings, and every formula stands between dollar signs. A slash between two clear parts appears as a stacked fraction (`js/sdk/tex.js`); write `\frac{}{}` where the slash has two readings. Put spaces around `<` and `>` inside `$...$`, because `a<b` can open an HTML tag. Write money as `\$5` or `5 USD`.
@@ -236,6 +236,7 @@ TeX belongs in `String.raw` strings, and every formula stands between dollar sig
 | syntax | `node --check <file>` | A script does not parse. In content files, look for an unclosed string or a missing comma. |
 | assets | Part of `validate.cjs` | A script is missing from `index.html`, is listed twice, or points at a missing file. |
 | privacy | Part of `validate.cjs` | A file holds a local path, something shaped like a key, or the name of an ebook file. |
+| media | Part of `validate.cjs` | A recorded audio clip, sound file, model weight, or rendered video is tracked in the repository. |
 | contrast | Part of `validate.cjs` | A text color in `css/tokens.css` falls below 4.5 to 1 on one of the surfaces. |
 | content | `node tools/check_content.cjs <module-id>` | An item breaks a rule: `verify` disagrees with `accept`, a wrong option has no explanation, TeX does not parse, a question repeats, or a new topic has too few items. |
 | lessons | `node tools/check_lessons.cjs <module-id>` | A card lesson breaks the format, a figure task starts solved or cannot be solved by "Show me", or a topic of a course with a lesson file has no lesson. |
@@ -249,9 +250,9 @@ These checks need a browser, the running site, and `npm install`. They are not p
 | `node tools/visual_qa.cjs` | Script errors, formulas that do not render, horizontal overflow, colliding labels, and targets that are too small, on the main screens |
 | `node tools/visual_qa.cjs --lessons <module-id>` | The same, on every card of a course |
 | `node tools/visual_qa.cjs --widgets <prefix>` | The same, for figures |
-| `node tools/screenshots.cjs` | Nothing. It takes the README pictures again after a change of the design |
+| `node tools/screenshots.cjs` | No check; regenerates the README screenshots after visual design changes |
 | `node tests/browser-offline.cjs` | Files that are missing from the offline copy, and faults in the "Use as an app" sheet on Android and iPhone screens |
-| `node tests/browser-python.cjs` | Faults of the program editor and of every page of the Python course |
+| `node tests/browser-python.cjs` | Errors in the program editor and on every page of the Python course |
 | `node tools/play_lessons.cjs <module-id>` | Cards that a learner cannot finish, and "Show me" steps that miss their goal |
 | `node tools/shot.cjs "#/learn/<module>/<topic>" tmp/card.png` | One screenshot, with the errors of that page |
 

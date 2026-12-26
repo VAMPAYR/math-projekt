@@ -37,8 +37,8 @@
 <h4>Accumulation in context</h4>
 <p>The same statement reads as physics. If $v(t)$ is velocity, then $\int_a^b v(t)\,dt$ is the change in position, or displacement. Distance traveled needs $\int_a^b|v(t)|\,dt$, because motion backward would otherwise cancel motion forward. The units multiply: meters per second times seconds gives meters.</p>`,
     'derivatives-rules': String.raw`
-<h4>Where the product rule comes from</h4>
-<p>A derivative measures the change in output per unit change in input, in the limit of small changes. Think of $fg$ as the area of a rectangle and split the change into two parts:</p>
+<h4>Derivation of the product rule</h4>
+<p>A derivative gives the limiting ratio of output change to input change. For a product $f(x)g(x)$ (which geometrically matches the area of a rectangle with side lengths $f(x)$ and $g(x)$), add and subtract $f(x)g(x+h)$ to split the increment into two terms:</p>
 <p>$$f(x+h)g(x+h)-f(x)g(x)=[f(x+h)-f(x)]\,g(x+h)+f(x)\,[g(x+h)-g(x)].$$</p>
 <p>Divide by $h$ and let $h\to0$. The result is $f'g+fg'$. The step $g(x+h)\to g(x)$ uses continuity, which follows from differentiability.</p>
 <h4>Differentiability can fail</h4>
@@ -52,7 +52,7 @@
 <p>Near a point, a differentiable function behaves like its tangent line. If $u$ changes by about $g'(x)h$, then $f(u)$ changes by about $f'(u)$ times that amount. The errors shrink faster than $h$, so the product $f'(g(x))g'(x)$ is exact in the limit.</p>`,
     'limits-continuity': String.raw`
 <h4>What a limit promises</h4>
-<p>A limit answers this: what value do outputs approach as inputs approach $a$, ignoring $f(a)$ itself? To say $\lim_{x\to a}f(x)=L$ means that for every tolerance $\varepsilon > 0$ there is a distance $\delta > 0$ such that $0 < |x-a| < \delta$ forces $|f(x)-L| < \varepsilon$. For $3x-1$ near $2$, the error is $|3x-1-5|=3|x-2|$, so $\delta=\varepsilon/3$ works.</p>
+<p>The limit $\lim_{x\to a}f(x)=L$ describes the value that $f(x)$ approaches as $x$ approaches $a$, independent of the value $f(a)$ itself. Formally, $\lim_{x\to a}f(x)=L$ means that for every tolerance $\varepsilon > 0$ there is a distance $\delta > 0$ such that $0 < |x-a| < \delta$ forces $|f(x)-L| < \varepsilon$. For $3x-1$ near $2$, the error is $|3x-1-5|=3|x-2|$, so $\delta=\varepsilon/3$ works.</p>
 <h4>Why the sine limit is 1</h4>
 <p>On the unit circle, compare a small triangle, the sector, and a larger triangle for $0 < x < \pi/2$. Their areas give $\sin x < x < \tan x$. Rearranging gives $\cos x < \frac{\sin x}{x} < 1$. Both bounds tend to $1$, so the middle must too. Evenness handles negative $x$.</p>
 <h4>One full line of reasoning</h4>
@@ -68,7 +68,7 @@
     'taylor-series': String.raw`
 <h4>Where the coefficients come from</h4>
 <p>The goal is to approximate a complicated function by powers, which are easy to evaluate. Demand that a polynomial $\sum c_n(x-a)^n$ match $f$ and its derivatives at $a$. Differentiating $k$ times and setting $x=a$ leaves only one term, $k!\,c_k$. So $c_k=f^{(k)}(a)/k!$. The data at one point fix every coefficient.</p>
-<h4>How large is the error?</h4>
+<h4>Remainder bound</h4>
 <p>If $f$ has $n+1$ derivatives on an interval containing $a$ and $x$, then the error of the degree $n$ polynomial is</p>
 <p>$$R_n(x)=\frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}$$</p>
 <p>for some $c$ between $a$ and $x$. You rarely know $c$, but a bound on the derivative bounds the error. This is the mean value theorem carried to higher order.</p>
@@ -81,12 +81,12 @@
 <h4>Checks</h4>
 <p>The series value at $x=a$ must equal $f(a)$. An even function has only even powers about $0$. Differentiating the sine series inside its interval should return the cosine series.</p>
 <h4>Why the exponential series equals the function</h4>
-<p>On any fixed interval $|x|\le M$, every derivative of $e^x$ is at most $e^M$. The remainder is then at most $e^M M^{n+1}/(n+1)!$. Factorials grow faster than any fixed power, so this tends to $0$. That step, and not the convergence of the series alone, proves that the sum is $e^x$. The same argument works for sine and cosine, whose derivatives never exceed $1$ in size.</p>`
+<p>On any fixed interval $|x|\le M$, every derivative of $e^x$ is at most $e^M$. The remainder is then at most $e^M M^{n+1}/(n+1)!$. Factorials grow faster than any fixed power, so this tends to $0$. Showing that $R_n(x) \to 0$ proves that the series equals $e^x$, which convergence of the series alone does not establish. The same argument works for sine and cosine, whose derivatives never exceed $1$ in size.</p>`,
   });
 
   teach('calculus2', {
     'parametric-polar': String.raw`
-<h4>Why describe a curve with a parameter?</h4>
+<h4>Parametric representation of curves</h4>
 <p>Many curves are not graphs of one function. A circle has two heights above most values of $x$, and a moving point can cross its own path. Writing $x=x(t)$, $y=y(t)$ records where the point is at each value of $t$.</p>
 <h4>Slope and length</h4>
 <p>If $x'(t)\ne0$, then $t$ can be recovered from $x$ near that point, and the chain rule $y'(t)=\frac{dy}{dx}x'(t)$ gives</p>
@@ -133,8 +133,8 @@
 <p>You can learn much from the sign of the right side alone. Here $T' < 0$ while $T > 20$, so the drink cools. The slope is zero at $T=20$, an equilibrium, meaning a constant solution. Solutions near it move toward it, so it is called stable. Because solutions cannot cross where uniqueness holds, a drink that starts above $20$ never reaches or passes $20$ in this model.</p>
 <p>Sketch this first. A formula that contradicts the sketch signals an algebra error, often a lost constant or a sign slip when exponentiating a logarithm.</p>`,
     'applications-integrals': String.raw`
-<h4>One idea behind many formulas</h4>
-<p>How do you total a quantity that varies from place to place? Cut the interval into thin pieces of width $\Delta x$. On each piece the quantity is nearly constant, so its contribution is close to $q(x_i)\,\Delta x$. Add the pieces. As the widths shrink, the sum tends to $\int_a^b q(x)\,dx$ when $q$ is continuous.</p>
+<h4>Accumulation via Riemann sums</h4>
+<p>To accumulate a continuously varying quantity over an interval $[a, b]$, partition the interval into subintervals of width $\Delta x$. On the $i$-th subinterval the density or cross-section is nearly constant, contributing approximately $q(x_i)\,\Delta x$. Summing these contributions and taking the limit as $\Delta x \to 0$ yields the definite integral $\int_a^b q(x)\,dx$ when $q$ is continuous.</p>
 <p>So build the formula for one slice before you integrate:</p>
 <ul>
 <li>Area between curves: a strip with height $f(x)-g(x)$, where $f\ge g$.</li>
@@ -160,7 +160,7 @@
 <h4>Why the formula holds</h4>
 <p>Substitution reverses the chain rule. Integration by parts reverses the product rule. It asks whether a hard integral of a product can be traded for an easier one. Start from $(uv)'=u'v+uv'$. If $u$ and $v$ have continuous derivatives on $[a,b]$, integrate both sides and rearrange:</p>
 <p>$$\int_a^b uv'\,dx=\big[uv\big]_a^b-\int_a^b u'v\,dx.$$</p>
-<p>The trade moves a derivative from $v$ onto $u$. It helps when $u'$ is simpler than $u$ and $v$ is not much worse than $v'$. The LIATE list is a guide to this, not a theorem.</p>
+<p>The trade moves a derivative from $v$ onto $u$. It helps when $u'$ is simpler than $u$ and $v$ is not much worse than $v'$. The LIATE heuristic is a practical guideline rather than a theorem.</p>
 <h4>One full line of reasoning</h4>
 <p>For $\int_0^\pi x\sin x\,dx$, take $u=x$ and $dv=\sin x\,dx$, so $du=dx$ and $v=-\cos x$. Then</p>
 <p>$$\big[-x\cos x\big]_0^\pi+\int_0^\pi\cos x\,dx=\pi+0=\pi.$$</p>
@@ -179,8 +179,8 @@
 
   teach('calculus3', {
     'vector-functions-motion': String.raw`
-<h4>The question</h4>
-<p>A moving point has a position $\vec r(t)$ at each time. How fast does it move, in which direction, and how is that changing?</p>
+<h4>Velocity and acceleration of a space curve</h4>
+<p>A moving point traces a position vector $\vec r(t)$ as a function of time $t$. Its speed, direction of travel, and rate of change of velocity are determined by the derivatives of $\vec r(t)$.</p>
 <h4>Why components work</h4>
 <p>The velocity is the limit of displacement over elapsed time, $\vec r\,\prime(t)=\lim_{h\to0}\frac{\vec r(t+h)-\vec r(t)}{h}$. Vector subtraction and scaling act on each component separately, so a vector limit exists exactly when every component limit exists. As $h$ shrinks, the chord from one position to the next turns into the tangent direction.</p>
 <p>Speed is the length $|\vec r\,\prime(t)|$. Distance traveled is $\int_a^b|\vec r\,\prime(t)|\,dt$, while displacement is $\vec r(b)-\vec r(a)$. A full lap has zero displacement and positive distance.</p>
@@ -203,7 +203,7 @@
 <p>For $\langle\cos t,\sin t,t\rangle$ the speed is $\sqrt2$ at all times, so one turn has length $2\sqrt2\,\pi$. That exceeds the circle beneath it, $2\pi$, as a climbing path should.</p>`,
     'vector-fields-line-integrals': String.raw`
 <h4>From work to a line integral</h4>
-<p>A vector field assigns an arrow to each point, such as a force or a flow velocity. How much does the field push along a path? Over a short step $\Delta\vec r$, only the component along the step counts, so the work is about $\vec F\cdot\Delta\vec r$. Adding steps gives</p>
+<p>A vector field assigns a vector, such as a force or fluid velocity, to each point in space. Over a small displacement $\Delta\vec r$ along a curve $C$, only the component of $\vec F$ tangent to the step performs work, contributing approximately $\vec F\cdot\Delta\vec r$. Summing along the path and taking the limit gives</p>
 <p>$$\int_C\vec F\cdot d\vec r=\int_a^b\vec F(\vec r(t))\cdot\vec r\,\prime(t)\,dt.$$</p>
 <p>This needs a piecewise smooth path and a continuous field. A different parametrization with the same direction gives the same value, because the chain rule absorbs the change of speed. Reversing direction changes the sign.</p>
 <h4>Why potentials remove the path</h4>
@@ -233,7 +233,7 @@
 <p>The two conditionals $P(A\mid B)$ and $P(B\mid A)$ answer different questions and can differ greatly.</p>
 <h4>One full line of reasoning</h4>
 <p>Suppose $2$ percent of a tested group has a condition. The test is positive for $90$ percent of those with it (sensitivity) and negative for $95$ percent of those without it (specificity). How likely is the condition after one positive result?</p>
-<p>Picture $10{,}000$ people. About $200$ have the condition and $180$ of them test positive. About $9{,}800$ do not, and $5$ percent of them, $490$, test positive anyway. So the condition is present in $180$ of $670$ positives, about $0.269$. The test raised the probability from $0.02$ to about $0.27$, yet most positive results are still false.</p>
+<p>Consider a representative sample of $10{,}000$ individuals. Expect $200$ individuals with the condition, of whom $180$ test positive, and $9{,}800$ without the condition, of whom $5$ percent ($490$) test positive. Among all $670$ positive tests, $180$ represent true cases, giving a posterior probability of $180/670 \approx 0.269$. The positive test raises the probability from $0.02$ to about $0.27$, although most positive results remain false positives.</p>
 <p>This assumes the person is comparable to the tested group. Symptoms or family history would change the prior.</p>
 <h4>Independence</h4>
 <p>Events are independent when $P(A\cap B)=P(A)P(B)$. Then learning $B$, with $P(B) > 0$, leaves the probability of $A$ unchanged. Mutually exclusive events with positive probability are never independent.</p>
@@ -298,7 +298,7 @@
   teach('landau-math', {
     'pde-green-functions': String.raw`
 <h4>Why sine modes appear</h4>
-<p>Try $u=X(x)T(t)$ in the heat equation. Dividing by $\kappa XT$ gives $T'/(\kappa T)=X''/X$. One side depends only on $t$ and the other only on $x$, so both equal a constant $-\lambda$. Zero end values allow a nonzero $X$ only when $\lambda=(n\pi/L)^2$. Linearity lets you add modes. For a suitable initial profile $f$, orthogonality of the sines gives</p>
+<p>Try $u=X(x)T(t)$ in the heat equation. Dividing by $\kappa XT$ gives $T'/(\kappa T)=X''/X$. One side depends only on $t$ and the other only on $x$, so both equal a constant $-\lambda$. Zero end values allow a nonzero $X$ only when $\lambda=(n\pi/L)^2$. By linearity of the heat equation, any linear combination of these modes is also a solution. For a suitable initial profile $f$, orthogonality of the sines gives</p>
 <p>$$u(x,t)=\sum_{n\ge1}b_n\sin\frac{n\pi x}{L}\,e^{-\kappa(n\pi/L)^2t},\quad b_n=\frac2L\int_0^Lf(x)\sin\frac{n\pi x}{L}\,dx.$$</p>
 <h4>Building one Green function</h4>
 <p>Solve $-G_{xx}=\delta(x-\xi)$ with zero end values. Away from $\xi$, $G$ is a straight line. Apply both end conditions, continuity at $\xi$, and a slope drop of $1$:</p>
@@ -308,8 +308,8 @@
 <p>Differentiate twice: $-u''=1$ and $u(0)=u(L)=0$. With insulated ends, integrating $-u''=f$ shows that $\int_0^Lf\,dx=0$ is required.</p>
 <h4>Reading the decay</h4>
 <p>Mode $n$ decays $n^2$ times as fast as mode $1$. Sharp features are made of high modes, so they fade first and the profile soon looks like a single sine arch. Running time backward would amplify those modes without bound, which is why recovering an earlier profile from a later one is unstable.</p>
-<h4>Why superposition works for the source</h4>
-<p>Think of $f$ as a row of narrow point sources of strength $f(\xi)\,d\xi$. Each produces $G(x,\xi)f(\xi)\,d\xi$, and linearity lets you add them. The same linearity fails if the diffusivity depends on $u$. Note that $G(x,\xi)=G(\xi,x)$: a source at one point has the same effect at another as the reverse.</p>`,
+<h4>Superposition for distributed sources</h4>
+<p>Decompose the source term $f$ into localized impulses of strength $f(\xi)\,d\xi$. Each impulse produces the response $G(x,\xi)f(\xi)\,d\xi$, and linearity allows summing these responses by integration. Superposition fails for nonlinear equations in which diffusivity depends on $u$. The Green function is symmetric, $G(x,\xi)=G(\xi,x)$, so a unit source at $\xi$ produces the same response at $x$ as a unit source at $x$ produces at $\xi$.</p>`,
     'complex-phase': String.raw`
 <h4>Why angles add</h4>
 <p>Multiply $r_1(\cos\alpha+i\sin\alpha)$ by $r_2(\cos\beta+i\sin\beta)$ and use $i^2=-1$. The real part is $r_1r_2(\cos\alpha\cos\beta-\sin\alpha\sin\beta)$, and the imaginary part collects the sine addition formula. The product has modulus $r_1r_2$ and angle $\alpha+\beta$.</p>
@@ -371,8 +371,8 @@
 
   teach('landau-math-methods', {
     'elliptic-hypergeometric': String.raw`
-<h4>Where the integral comes from</h4>
-<p>How long is one swing of an ideal pendulum of length $\ell$ released from angle $\theta_0 < \pi$? Energy conservation gives the angular speed. The substitution $\sin(\theta/2)=k\sin\phi$, with $k=\sin(\theta_0/2)$, turns a quarter swing into the integral for $K$. The period is</p>
+<h4>Origin of the elliptic integral</h4>
+<p>To compute the period of an ideal pendulum of length $\ell$ released from rest at angle $\theta_0 < \pi$, apply energy conservation to express the angular speed. The substitution $\sin(\theta/2)=k\sin\phi$, with $k=\sin(\theta_0/2)$, turns a quarter swing into the integral for $K$. The period is</p>
 <p>$$T=4\sqrt{\ell/g}\;K(k).$$</p>
 <h4>Why the series appears</h4>
 <p>Expand $(1-k^2\sin^2\theta)^{-1/2}$ by the binomial series. Its coefficients are $(1/2)_n/n!$. Integrate term by term, which uniform convergence permits for $|k| < 1$:</p>
@@ -426,9 +426,9 @@
 <h4>Why endpoints and scale decide</h4>
 <p>Substitute $u=\lambda x$ to get $I=\frac1\lambda\int_0^\infty\frac{e^{-u}}{1+u/\lambda}\,du$. The weight $e^{-u}$ concentrates on $u$ of order $1$, where $u/\lambda$ is small. The expansion is poor only far out, where the weight is tiny. This is the reason the leading term is $1/\lambda$.</p>
 <h4>Balancing terms</h4>
-<p>In equations, compare sizes. For $\epsilon x^2+x-1=0$ with small $\epsilon > 0$, balancing the last two terms gives $x\approx1$, and one correction gives $x\approx1-\epsilon$. That misses the second root. Balancing the first two gives $x\approx-1/\epsilon$, then $-1/\epsilon-1$. The exact roots sum to $-1/\epsilon$, and these two do up to an error of size $\epsilon$. Setting $\epsilon=0$ too early destroys a solution.</p>
-<h4>What the symbol does not promise</h4>
-<p>The statement $f\sim g$ controls a ratio, not a difference. Here $\lambda^2+\lambda\sim\lambda^2$, although the difference grows without bound. State the size of the error when it matters.</p>
+<p>For a perturbed equation such as $\epsilon x^2+x-1=0$ with small $\epsilon > 0$, compare the dominant terms. Balancing the last two terms yields $x\approx1$ and a first correction $x\approx1-\epsilon$, which locates only one of the two roots. Balancing the first two terms yields the large root $x\approx-1/\epsilon$ and then $-1/\epsilon-1$. The exact roots sum to $-1/\epsilon$, matching these approximations up to an error of order $\epsilon$. Setting $\epsilon=0$ before rescaling loses the singular root.</p>
+<h4>Meaning of asymptotic equivalence</h4>
+<p>The asymptotic relation $f\sim g$ states that the ratio $f/g \to 1$, rather than requiring the difference $f - g$ to vanish. For example, $\lambda^2+\lambda\sim\lambda^2$ as $\lambda\to\infty$ even though the difference $\lambda$ grows without bound. State the order of the remainder term whenever an additive error bound is required.</p>
 <p>A useful habit is to compare the next omitted term with the answer. Their ratio estimates the relative error when the terms are still shrinking.</p>`,
     'laplace-response': String.raw`
 <h4>Why derivatives become algebra</h4>
@@ -471,10 +471,10 @@
 <h4>Why only one Laurent term survives</h4>
 <p>On a small circle $z=z_0+\epsilon e^{i\theta}$,</p>
 <p>$$\oint(z-z_0)^n\,dz=i\epsilon^{n+1}\int_0^{2\pi}e^{i(n+1)\theta}\,d\theta.$$</p>
-<p>This is zero for every integer $n\ne-1$ and equals $2\pi i$ for $n=-1$. Cauchy's theorem lets you shrink the large contour to small circles around the singularities, because $f$ is analytic in the region between them.</p>
+<p>This is zero for every integer $n\ne-1$ and equals $2\pi i$ for $n=-1$. Because $f$ is analytic between the outer contour and the isolated singularities, Cauchy's theorem permits deforming the contour into small positively oriented circles around each singularity.</p>
 <h4>One full line of reasoning</h4>
 <p>To evaluate $\int_{-\infty}^{\infty}\frac{dx}{1+x^2}$, close the segment $[-R,R]$ with a semicircle above. For $R > 1$ the only pole inside is $z=i$, with residue $1/(2i)$. The contour integral is $2\pi i/(2i)=\pi$. On the arc the integrand has size at most $1/(R^2-1)$ and the length is $\pi R$, so the arc contribution tends to $0$. The real integral is $\pi$.</p>
-<p>For $e^{ikx}$ in the numerator, the sign of $k$ decides which half plane keeps $e^{ikz}$ bounded. Closing on the wrong side lets the arc grow.</p>
+<p>For $e^{ikx}$ in the numerator, the sign of $k$ decides which half plane keeps $e^{ikz}$ bounded. Closing in the opposite half plane causes the arc integral to grow exponentially with $R$.</p>
 <h4>Checks</h4>
 <p>The arctangent gives the same value, $\pi/2-(-\pi/2)$. A real, positive integrand must give a real, positive answer. Closing below uses the pole at $-i$ with a clockwise path, and the two sign changes cancel.</p>
 <h4>Higher order poles</h4>
@@ -488,7 +488,7 @@
 <p>Given $u=x^3-3xy^2$, find its partner $v$. From $v_y=u_x=3x^2-3y^2$, get $v=3x^2y-y^3+g(x)$. Then $v_x=-u_y=6xy$ forces $g'=0$. So $f=z^3+iC$ for a real constant $C$.</p>
 <h4>Checks</h4>
 <p>Both $u$ and $v$ satisfy Laplace's equation. Their gradients are perpendicular, since $u_xv_x+u_yv_y=0$, so level curves cross at right angles where $f'\ne0$.</p>
-<h4>Why one derivative is so strong</h4>
+<h4>Consequences of complex differentiability</h4>
 <p>A complex increment can approach from every direction, and all must give one limit. So the local action of $f$ is multiplication by $f'(z_0)$: a rotation and a scaling, with no shear. That is why angles between curves are preserved where $f'\ne0$. The function $|z|^2$ shows that a single point is not enough: it has a complex derivative at $0$ only and is analytic nowhere.</p>`
   });
 })();

@@ -2,7 +2,9 @@
    DRILL: a run of short questions on one kind of skill
    The questions are generated. A run has a fixed number of questions
    and no clock; a timer is there for learners who turn it on.
-   A right answer moves on by itself. A miss waits, with the reason.
+   A right answer moves on by itself. A miss waits, with the reason
+   and a link to the lesson. Hint, Show the answer, and Skip are
+   available during the run.
    ============================================================ */
 const SpeedDrill = (() => {
   'use strict';
@@ -28,6 +30,14 @@ const SpeedDrill = (() => {
   }
   const written = forms => ({ answer: forms[0], accept: forms, checkFn: input => matches(input, forms) });
 
+  function lessonLinks(gen) {
+    if (!gen || !gen.topic) return '';
+    const [moduleId, topicId] = gen.topic.split('/');
+    const helper = typeof window !== 'undefined' && window.ProblemHelp;
+    if (!helper || typeof helper.lessonLinks !== 'function' || !moduleId || !topicId) return '';
+    return helper.lessonLinks(moduleId, topicId, gen.card ? { card: gen.card, section: 'lesson-method' } : { section: 'lesson-method' });
+  }
+
   /* Reference angles and the signs of (cos, sin) in each quadrant. */
   const HALF = ['\\frac{1}{2}', 0.5, '1/2'];
   const ROOT2 = ['\\frac{\\sqrt{2}}{2}', Math.SQRT2 / 2, 'sqrt(2)/2'];
@@ -52,12 +62,14 @@ const SpeedDrill = (() => {
        answer    the accepted value, or checkFn for written forms
        display   the answer as the learner reads it
        why       one line that shows how to get there
-     help is a typing hint, keys picks the phone keyboard, and topic is
-     the lesson to read when the skill needs work.
+     strategy is the method hint shown on request, help is a typing hint,
+     keys picks the phone keyboard, topic is the lesson, and card targets
+     a helpful card inside that lesson.
      ============================================================ */
   const GENERATORS = {
     addition: {
-      name: 'Addition', keys: 'numeric', topic: 'foundations/basic-arithmetic',
+      name: 'Addition', keys: 'numeric', topic: 'foundations/basic-arithmetic', card: 'order',
+      strategy: 'Split the second number by place value (hundreds, tens, ones) and add one place at a time.',
       generate(difficulty) {
         const max = byLevel(difficulty, 20, 100, 1000);
         const a = whole(1, max);
@@ -68,7 +80,8 @@ const SpeedDrill = (() => {
       }
     },
     subtraction: {
-      name: 'Subtraction', keys: 'numeric', topic: 'foundations/basic-arithmetic',
+      name: 'Subtraction', keys: 'numeric', topic: 'foundations/basic-arithmetic', card: 'order',
+      strategy: 'Subtract by place value step by step (hundreds, tens, ones), or count up from the smaller number. Check by adding your result back to the smaller number.',
       generate(difficulty) {
         const a = whole(2, byLevel(difficulty, 20, 100, 1000));
         const b = whole(1, a);
@@ -76,7 +89,8 @@ const SpeedDrill = (() => {
       }
     },
     multiplication: {
-      name: 'Multiplication', keys: 'numeric', topic: 'foundations/basic-arithmetic',
+      name: 'Multiplication', keys: 'numeric', topic: 'foundations/basic-arithmetic', card: 'order',
+      strategy: 'Split the larger factor into tens and ones, multiply each part by the other factor, and add the two products.',
       generate(difficulty) {
         const max = byLevel(difficulty, 12, 25, 50);
         const a = whole(2, max);
@@ -87,7 +101,8 @@ const SpeedDrill = (() => {
       }
     },
     division: {
-      name: 'Division', keys: 'numeric', topic: 'foundations/basic-arithmetic',
+      name: 'Division', keys: 'numeric', topic: 'foundations/basic-arithmetic', card: 'division',
+      strategy: 'Rewrite $a \\div b$ as asking what number times $b$ equals $a$. Check your answer by multiplying back by $b$.',
       generate(difficulty) {
         const max = byLevel(difficulty, 12, 20, 30);
         const b = whole(2, max);
@@ -96,7 +111,8 @@ const SpeedDrill = (() => {
       }
     },
     percents: {
-      name: 'Percents', keys: 'decimal', topic: 'foundations/ratios-percents-rates',
+      name: 'Percents', keys: 'decimal', topic: 'foundations/ratios-percents-rates', card: 'multiplier',
+      strategy: 'Convert $p\\%$ to the decimal $p/100$, then multiply by the whole. When $p$ is a multiple of $5$, build from $10\\%$ and $5\\%$.',
       generate(difficulty) {
         const p = pickFrom(byLevel(difficulty, [10, 25, 50, 100], [5, 10, 15, 20, 25, 40, 50, 75], [4, 8, 12.5, 15, 30, 35, 60, 85]));
         const n = pickFrom(byLevel(difficulty, [10, 20, 40, 50, 100, 200], [20, 40, 60, 80, 120, 150, 200, 300], [16, 48, 64, 96, 240, 320, 480, 640]));
@@ -105,7 +121,8 @@ const SpeedDrill = (() => {
       }
     },
     fractionDecimal: {
-      name: 'Fractions as decimals', keys: 'decimal', ask: 'Write this as a decimal', topic: 'foundations/ratios-percents-rates',
+      name: 'Fractions as decimals', keys: 'decimal', ask: 'Write this as a decimal', topic: 'foundations/ratios-percents-rates', card: 'part-whole',
+      strategy: 'Divide the numerator by the denominator. When possible, scale the denominator to $10$, $100$, or $1000$ to read the decimal directly.',
       generate(difficulty) {
         const [top, bottom] = pickFrom(byLevel(difficulty,
           [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [1, 10]],
@@ -121,7 +138,8 @@ const SpeedDrill = (() => {
       }
     },
     linearSolve: {
-      name: 'Linear equations', ask: 'Solve for x', topic: 'beginning-algebra/linear-equations-one-var',
+      name: 'Linear equations', ask: 'Solve for x', topic: 'beginning-algebra/linear-equations-one-var', card: 'same-both',
+      strategy: 'Collect $x$ terms on one side and constant terms on the other. Undo addition or subtraction before dividing by the coefficient of $x$.',
       generate(difficulty) {
         const x = whole(-10, 10);
         const c = pickFrom([-1, 1]) * whole(1, 9);
@@ -142,7 +160,8 @@ const SpeedDrill = (() => {
       }
     },
     exponents: {
-      name: 'Powers', keys: 'numeric', topic: 'intermediate-algebra/polynomials-exponents',
+      name: 'Powers', keys: 'numeric', topic: 'intermediate-algebra/polynomials-exponents', card: 'count-factors',
+      strategy: 'Use the base as a factor as many times as the exponent states. Group factors into equal halves when the exponent is even.',
       generate(difficulty) {
         const [base, n] = pickFrom(byLevel(difficulty,
           [[2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [2, 3], [3, 3], [10, 3]],
@@ -153,7 +172,8 @@ const SpeedDrill = (() => {
       }
     },
     factoring: {
-      name: 'Factoring', ask: 'Factor', help: 'Type it like (x + 2)(x - 3).', topic: 'intermediate-algebra/factoring',
+      name: 'Factoring', ask: 'Factor', help: 'Type it like (x + 2)(x - 3).', topic: 'intermediate-algebra/factoring', card: 'complete-order',
+      strategy: 'Find two integers whose product equals the constant term and whose sum equals the coefficient of $x$. Write $(x + p)(x + q)$ and check by expanding.',
       generate(difficulty) {
         const some = high => (difficulty === 'easy' ? 1 : pickFrom([-1, 1])) * whole(1, high);
         const p = some(byLevel(difficulty, 5, 6, 9));
@@ -166,7 +186,8 @@ const SpeedDrill = (() => {
       }
     },
     derivatives: {
-      name: 'Derivatives', ask: 'Differentiate', help: 'Type a power like x^2.', topic: 'calculus-1/derivatives',
+      name: 'Derivatives', ask: 'Differentiate', help: 'Type a power like x^2.', topic: 'calculus-1/derivatives', card: 'square-rule',
+      strategy: 'Apply the power rule to each term: $\\frac{d}{dx}[a x^n] = a n x^{n-1}$. Differentiate sums term by term.',
       generate(difficulty) {
         const n = whole(difficulty === 'hard' ? 3 : 2, byLevel(difficulty, 5, 9, 7));
         const a = whole(1, byLevel(difficulty, 5, 9, 6));
@@ -184,7 +205,8 @@ const SpeedDrill = (() => {
       }
     },
     integrals: {
-      name: 'Integrals', ask: 'Integrate', help: 'Type it like x^2 + C.', topic: 'calculus-2/integration-fundamentals',
+      name: 'Integrals', ask: 'Integrate', help: 'Type it like x^2 + C.', topic: 'calculus-2/integration-fundamentals', card: 'why',
+      strategy: 'Apply the reverse power rule to each term: raise the exponent by $1$ and divide by the new exponent. Add $+ C$ for the constant of integration.',
       generate(difficulty) {
         const up = whole(2, byLevel(difficulty, 5, 7, 6));
         const a = difficulty === 'medium' ? whole(1, 6) : up * whole(1, 3);
@@ -199,7 +221,8 @@ const SpeedDrill = (() => {
       }
     },
     unitCircle: {
-      name: 'Unit circle', help: 'Type a root like sqrt(3)/2. Three decimal places also count.', topic: 'trigonometry/unit-circle',
+      name: 'Unit circle', help: 'Type a root like sqrt(3)/2. Three decimal places also count.', topic: 'trigonometry/unit-circle', card: 'coordinates',
+      strategy: 'Locate the angle on the unit circle, match it to its first-quadrant reference angle, and apply the sign for its quadrant. Cosine is the $x$-coordinate; sine is the $y$-coordinate.',
       generate(difficulty) {
         const [angle, across, up, signAcross = 1, signUp = 1] = pickFrom(difficulty === 'hard' ? TURNED : ANGLES);
         const askSin = Math.random() > 0.5;
@@ -217,7 +240,8 @@ const SpeedDrill = (() => {
       }
     },
     logarithms: {
-      name: 'Logarithms', topic: 'algebra-advanced/exponents-logarithms',
+      name: 'Logarithms', topic: 'algebra-advanced/exponents-logarithms', card: 'log',
+      strategy: 'Rewrite $\\log_b(y)$ as the question: what exponent on $b$ yields $y$? Use negative exponents for reciprocals.',
       generate(difficulty) {
         const base = pickFrom([2, 3, 5, 10]);
         const n = whole(1, byLevel(difficulty, 3, base > 3 ? 4 : 5, 3));
@@ -306,7 +330,7 @@ const SpeedDrill = (() => {
     const category = DRILL_CATEGORIES[chosen.category];
     if (!category) return;
     stopClock();
-    const repeats = Array.isArray(again) && again.length ? again : null;
+    const repeats = Array.isArray(again) && again.length ? again.slice() : null;
     drill = {
       hue: category.hue, difficulty: chosen.difficulty, generators: category.generators, repeats,
       total: repeats ? repeats.length : chosen.time ? 0 : chosen.count,
@@ -331,11 +355,17 @@ const SpeedDrill = (() => {
           <div class="dr-answer"><label for="drill-input">Your answer</label>
             <div class="dr-box"><input type="text" class="dr-input" id="drill-input" ${ui().inputTraits} aria-describedby="drill-help" onkeydown="SpeedDrill.key(event)" oninput="SpeedDrill.typed()" /><span class="dr-tick" aria-hidden="true">${ui().ICONS.check}</span></div>
             <p class="dr-help" id="drill-help"></p></div>
+          <div class="dr-hint" id="drill-hint" hidden></div>
         </div></div>
         <div class="pr-foot lr-foot" id="drill-foot">
           <div class="lr-sheet" id="drill-feedback" hidden></div>
           <div class="lr-deck"><div class="lr-bar">
-            <button type="button" class="btn btn-ghost" onclick="SpeedDrill.endDrill()">Stop here</button><div class="lr-side"></div>
+            <button type="button" class="btn btn-ghost dr-stop" onclick="SpeedDrill.endDrill()">Stop<span class="lr-wide"> here</span></button>
+            <div class="lr-side">
+              <button type="button" class="btn" id="drill-skip" onclick="SpeedDrill.skip()">Skip</button>
+              <button type="button" class="btn btn-ghost" id="drill-hint-btn" aria-expanded="false" aria-controls="drill-hint" onclick="SpeedDrill.showHint()">${ui().ICONS.hint}<span>Hint</span></button>
+              <button type="button" class="btn" id="drill-show-btn" onclick="SpeedDrill.showAnswer()"><span><span class="lr-wide">Show </span>Answer</span></button>
+            </div>
             <button type="button" class="btn btn-primary btn-lg lr-go" id="drill-go" onclick="SpeedDrill.go(event)" disabled>Check</button>
           </div></div>
         </div>
@@ -343,7 +373,7 @@ const SpeedDrill = (() => {
   }
 
   function newProblem() {
-    if (drill.repeats) return { ...drill.repeats[drill.attempted], answered: false };
+    if (drill.repeats) return { ...drill.repeats[drill.attempted], answered: false, asked: false };
     let problem;
     // Two equal questions in a row read as a mistake.
     for (let i = 0; i < 6; i++) {
@@ -355,6 +385,13 @@ const SpeedDrill = (() => {
   }
 
   const finished = () => (drill.total ? drill.attempted >= drill.total : drill.timeUp);
+
+  function resetHint() {
+    const box = byId('drill-hint');
+    if (box) { box.hidden = true; box.innerHTML = ''; }
+    const btn = byId('drill-hint-btn');
+    if (btn && btn.setAttribute) btn.setAttribute('aria-expanded', 'false');
+  }
 
   function nextProblem() {
     if (!drill || !drill.active) return;
@@ -368,11 +405,12 @@ const SpeedDrill = (() => {
     ui().fill('drill-question', drill.problem.question);
     ui().fill('drill-kind', ask || name);
     ui().fill('drill-help', help || '');
+    resetHint();
     closeTray();
     const input = byId('drill-input');
     input.value = '';
     input.readOnly = false;
-    input.classList.remove('correct', 'incorrect');
+    input.classList.remove('correct', 'incorrect', 'given');
     input.setAttribute('inputmode', keys || 'text');
     if (!first || !window.matchMedia || window.matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
     showProgress();
@@ -396,6 +434,10 @@ const SpeedDrill = (() => {
       go.textContent = !answered ? 'Check' : finished() ? 'See results' : 'Continue';
       go.disabled = !answered && !byId('drill-input').value.trim();
     }
+    ['drill-skip', 'drill-hint-btn', 'drill-show-btn'].forEach(id => {
+      const el = byId(id);
+      if (el) el.hidden = answered;
+    });
   }
 
   function closeTray() {
@@ -406,6 +448,76 @@ const SpeedDrill = (() => {
   }
 
   const say = text => { if (window.PracticeStage) window.PracticeStage.announce(ui().speech(text)); };
+
+  function showHint() {
+    if (!drill || !drill.active || !drill.problem || drill.problem.answered) return;
+    const box = byId('drill-hint');
+    if (!box) return;
+    const gen = GENERATORS[drill.problem.skill];
+    const strategy = (gen && gen.strategy) || '';
+    if (!strategy) return;
+    const opening = !!box.hidden;
+    if (opening) {
+      ui().fill(box, `<p><strong>Strategy:</strong> ${strategy}</p>${lessonLinks(gen)}`);
+      box.hidden = false;
+      if (window.MotionKit) window.MotionKit.animate(box, { y: [8, 0], opacity: [0, 1] }, { spring: 'glide' });
+      say(strategy);
+    } else {
+      box.hidden = true;
+    }
+    const btn = byId('drill-hint-btn');
+    if (btn && btn.setAttribute) btn.setAttribute('aria-expanded', String(opening));
+  }
+
+  /* Shows the answer without recording a wrong answer, resetting the streak, or awarding XP. */
+  function showAnswer() {
+    if (!drill || !drill.active || !drill.problem || drill.problem.answered) return;
+    clearTimeout(onward);
+    const problem = drill.problem;
+    problem.answered = true;
+    problem.asked = true;
+    drill.attempted++;
+    drill.outcomes.push('shown');
+    drill.missed.push({ ...problem, asked: true });
+    const input = byId('drill-input');
+    if (input) {
+      input.readOnly = true;
+      input.classList.remove('incorrect', 'correct');
+      input.classList.add('given');
+    }
+    const gen = GENERATORS[problem.skill];
+    const answer = problem.display || String(problem.answer);
+    const text = `<h3>The answer</h3><p>The answer is ${answer}.</p>${problem.why ? `<p>${problem.why}</p>` : ''}${lessonLinks(gen)}`;
+    const tray = byId('drill-feedback');
+    if (tray) {
+      ui().fill(tray, `<div class="lr-sheet-in"><span class="lr-mark" aria-hidden="true">${ui().ICONS.book}</span><div class="lr-say">${text}</div></div>`);
+      tray.hidden = false;
+      const foot = byId('drill-foot');
+      if (foot) foot.dataset.tone = 'plain';
+      if (window.MotionKit) window.MotionKit.animate(tray, { y: [tray.offsetHeight + 24, 0] }, { spring: 'settle' });
+    }
+    say(`The answer is ${answer}. ${problem.why || ''}`);
+    showProgress();
+    const go = byId('drill-go');
+    if (go && go.focus) go.focus({ preventScroll: true });
+  }
+
+  /* Moves past the current question without scoring, streak loss, or error sound. */
+  function skip() {
+    if (!drill || !drill.active || !drill.problem || drill.problem.answered) return;
+    clearTimeout(onward);
+    if (drill.repeats) {
+      const remaining = drill.repeats.length - drill.attempted;
+      if (remaining > 1) {
+        const [item] = drill.repeats.splice(drill.attempted, 1);
+        drill.repeats.push(item);
+      } else {
+        endDrill();
+        return;
+      }
+    }
+    nextProblem();
+  }
 
   function submitDrillAnswer() {
     if (!drill || !drill.active || !drill.problem || drill.problem.answered) return;
@@ -437,7 +549,8 @@ const SpeedDrill = (() => {
   function showReason(problem, typed) {
     const slip = ui().slip(typed, problem.accept || problem.answer, problem.type, problem.tolerance);
     const answer = problem.display || String(problem.answer);
-    const text = `<h3>Not yet</h3><p>${slip ? `${slip} ` : ''}The answer is ${answer}.</p>${problem.why ? `<p>${problem.why}</p>` : ''}`;
+    const gen = GENERATORS[problem.skill];
+    const text = `<h3>Not yet</h3><p>${slip ? `${slip} ` : ''}The answer is ${answer}.</p>${problem.why ? `<p>${problem.why}</p>` : ''}${lessonLinks(gen)}`;
     const tray = byId('drill-feedback');
     ui().fill(tray, `<div class="lr-sheet-in"><span class="lr-mark" aria-hidden="true">${ui().ICONS.retry}</span><div class="lr-say">${text}</div></div>`);
     tray.hidden = false;
@@ -493,7 +606,7 @@ const SpeedDrill = (() => {
 
     const skills = [...new Set(missed.map(problem => problem.skill))].map(skill => GENERATORS[skill]);
     const esc = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    const rows = missed.map(problem => `<li><a href="#/learn/${GENERATORS[problem.skill].topic}"><span class="pr-again-text">${problem.question}</span><span class="pr-again-why">Answer: ${problem.display || problem.answer}. You typed ${esc(problem.typed)}.</span>${ui().ICONS.next}</a></li>`);
+    const rows = missed.map(problem => `<li><a href="#/learn/${GENERATORS[problem.skill].topic}"><span class="pr-again-text">${problem.question}</span><span class="pr-again-why">Answer: ${problem.display || problem.answer}. ${problem.asked ? 'Answer opened.' : `You typed ${esc(problem.typed)}.`}</span>${ui().ICONS.next}</a></li>`);
     const names = skills.map(skill => skill.name.toLowerCase());
     const listed = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
     const stats = [['Correct', `${correct} of ${attempted}`]];
@@ -516,7 +629,8 @@ const SpeedDrill = (() => {
 
   return {
     renderDrillSelector, selectCategory, selectDifficulty, selectCount, selectTime,
-    startDrill, submitDrillAnswer, endDrill, go, key, typed, repeatMisses, chooseAgain,
+    startDrill, submitDrillAnswer, endDrill, go, key, typed, showHint, showAnswer, skip,
+    repeatMisses, chooseAgain,
     GENERATORS, DRILL_CATEGORIES
   };
 })();

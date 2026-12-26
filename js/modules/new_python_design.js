@@ -10,7 +10,7 @@
   window.DeepenContent.addTopic('python', {
     id: 'iterators-generators',
     title: 'Iterators and Generators',
-    description: 'What a for loop really asks of an object, and functions that pause and go on.',
+    description: 'The iterator protocol used by for loops, and generator functions that yield values lazily.',
     intuitionLab: false,
     foundationRefs: [
       { moduleId: 'python', topicId: 'closures', note: 'A closure remembers names. A generator also remembers its place.' },
@@ -20,7 +20,7 @@
       { term: 'For loop', definition: T`«for x in items:» points «x» to each object in turn.` },
       { term: 'Frame', definition: 'The names of one call, together with the line at which it stands.' }
     ],
-    hook: T`<div class="callout callout-puzzle"><h4>Puzzle: An Endless List in a Finite Computer</h4>«««
+    hook: T`<div class="callout callout-puzzle"><h4>Example: A Generator With an Infinite Loop</h4>«««
 def squares():
     n = 1
     while True:
@@ -31,8 +31,8 @@ for s in squares():
     if s > 50:
         break
     print(s, end=" ")
-»»»<p>The function contains a loop that never ends. The program still stops, after printing «1 4 9 16 25 36 49». Who holds the endless loop back?</p></div>`,
-    whyExists: { html: T`<p>Lists, strings, dictionaries, files, and ranges look very different inside. Yet one «for» loop works with all of them. A small agreement makes this possible. Learn it, and your own objects can join in, and you can work with data that is too large to store.</p>` },
+»»»<p>The function «squares» contains an infinite «while True» loop, yet the program terminates after printing «1 4 9 16 25 36 49». Explain why execution stops when the caller breaks out of the loop.</p></div>`,
+    whyExists: { html: T`<p>Lists, strings, dictionaries, files, and ranges have different internal representations, yet Python's «for» loop traverses all of them through one shared interface. Implementing this interface lets user-defined types work in loops and allows programs to process sequences too large to store in memory.</p>` },
     concept: { html: T`
       <h4>What a for loop asks</h4>
       <p>A «for» loop needs only two things. It calls «iter(x)» once to get an <strong>iterator</strong>, an object that knows its place. Then it calls «next» on the iterator again and again. Each call returns one item, or raises «StopIteration» when nothing is left. So this loop</p>«««
@@ -51,7 +51,7 @@ while True:
       <p>A list is <strong>iterable</strong>: each call of «iter» gives a new iterator that starts at the front. The iterator itself is used up as it goes. Like a bookmark, it moves in one direction. A second loop over the same iterator finds nothing.</p>
       <h4>Functions that pause</h4>
       <p>Writing an iterator by hand takes some bookkeeping. A <strong>generator function</strong> does it for you. Any function that contains «yield» is one. Calling it runs no line of the body. It returns a generator, which is an iterator. Each «next» runs the body up to the next «yield», hands that value over, and pauses. The frame stays alive, with all its names and its place. The next «next» goes on from there.</p>
-      <p>This answers the puzzle. The endless loop runs only when somebody asks for a value. After «break» nobody asks, so it never moves again.</p>
+      <p>In the opening example, the «while True» loop advances only when the caller requests the next item with «next». After «break» exits the loop, no further calls occur and the generator remains suspended.</p>
       <h4>One item at a time</h4>
       <p>Values that are made only when needed are called <strong>lazy</strong>. Laziness lets you connect small steps without storing anything in between:</p>«««
 def evens(items):
@@ -143,12 +143,12 @@ print(list(leaves([1, [2, [3, 4]], 5])))
 
     exercises: [
       { difficulty: 'easy', question: T`What does calling a function that contains «yield» do at first?`, options: ['It runs the body to the end.', T`It runs the body to the first «yield».`, 'It returns a generator and runs no line of the body.', T`It gives a list of all values.`], correctIndex: 2, hint: '<p>Has anybody asked for a value yet?</p>', correctExplanation: T`The body begins to run at the first «next».`,
-        wrongExplanations: { 0: 'An endless generator would then freeze the program.', 1: T`This happens at the first «next», and not at the call.`, 3: T`For a list, write «list(f())».` } },
+        wrongExplanations: { 0: 'An endless generator would then freeze the program.', 1: T`Execution up to the first «yield» occurs on the first «next» call, whereas calling the function only constructs the generator object.`, 3: T`For a list, write «list(f())».` } },
       { difficulty: 'easy', question: T`What does this program print?«««
 it = iter([1, 2, 3])
 print(sum(it), sum(it))
 »»»`, options: [T`«6 0»`, T`«6 6»`, T`«0 6»`, T`It stops with a «StopIteration».`], correctIndex: 0, hint: '<p>Where does the iterator stand after the first sum?</p>', correctExplanation: 'The first sum uses the iterator up. The second finds no items, and the empty sum is 0.',
-        wrongExplanations: { 1: T`This holds for the list itself, which gives a new iterator each time.`, 2: 'The left sum runs first.', 3: T`«sum» catches the signal and takes it as the end.` } },
+        wrongExplanations: { 1: T`This holds for the list itself, which gives a new iterator each time.`, 2: 'The left sum runs first.', 3: T`«sum» catches «StopIteration» internally and treats it as the normal end of iteration.` } },
       { difficulty: 'medium', question: T`«data» is a generator with ten million numbers. Which line needs very little memory?`, options: [T`«sum([x * x for x in data])»`, T`«len(list(data))»`, T`«sorted(data)[0]»`, T`«sum(x * x for x in data)»`], correctIndex: 3, hint: '<p>Which lines store all items first?</p>', correctExplanation: 'The generator expression hands each square to the sum and forgets it.',
         wrongExplanations: { 0: 'The square brackets build a list with ten million squares first.', 1: 'This stores every item to count them.', 2: T`Sorting needs all items at once. «min(data)» would not.` } },
       { difficulty: 'medium', question: T`What does this program print?«««
@@ -259,7 +259,7 @@ d = next(g)
     }],
     strategySelect: [
       { difficulty: 'medium', scenario: 'You search a file of 50 gigabytes for the first line that contains a word.', options: ['Read the whole file into a list, then search', 'Go through the lines one at a time and stop at the first match', 'Sort the lines first'], correctIndex: 1,
-        explanation: 'A file hands over its lines lazily. The memory holds one line, and the work ends at the match.', wrongExplanations: { 0: 'The list may not fit into memory, and the match may be in the first line.', 2: 'Sorting needs all lines and answers a different question.' } },
+        explanation: 'Iterating over a file object reads one line at a time, keeping memory usage constant and stopping as soon as a match is found.', wrongExplanations: { 0: 'The list may not fit into memory, and the match may be in the first line.', 2: 'Sorting needs all lines and answers a different question.' } },
       { difficulty: 'medium', scenario: 'You need the average of the data and then the distance of each value from it.', options: ['One generator, used twice', 'A list of the values', 'Two generators built from one iterator'], correctIndex: 1,
         explanation: 'The values are needed twice, so they must be stored.', wrongExplanations: { 0: 'After the first pass the generator is used up.', 2: 'Both take from the same iterator, so the second one finds nothing.' } }
     ],
@@ -295,17 +295,17 @@ d = next(g)
   window.DeepenContent.addTopic('python', {
     id: 'classes-protocols',
     title: 'Classes and Protocols',
-    description: 'Make a new type that keeps its own promises and speaks the language of Python.',
+    description: 'Define custom types with classes, enforce class invariants, and implement Python special-method protocols.',
     intuitionLab: false,
     foundationRefs: [
       { moduleId: 'mathematical-meaning', topicId: 'structures-and-transformations', note: 'A type is a set of values together with operations and the laws they obey.' },
       { moduleId: 'python', topicId: 'iterators-generators', note: T`Your own class can support «for» by answering «iter».` }
     ],
     prereqRecap: [
-      { term: 'Type', definition: 'What decides which operations an object supports.' },
+      { term: 'Type', definition: 'The category of an object that determines its valid operations and methods.' },
       { term: 'Invariant', definition: 'A statement that every step keeps true.' }
     ],
-    hook: T`<div class="callout callout-puzzle"><h4>Puzzle: How Does + Know?</h4><p>«2 + 3» adds, «"a" + "b"» joins, and «[1] + [2]» builds a list. Fractions are no built-in type of Python. Still you can write a few lines after which «Fraction(1, 2) + Fraction(1, 3)» prints «5/6». Nobody changed the sign «+». Who tells it what to do?</p></div>`,
+    hook: T`<div class="callout callout-puzzle"><h4>Example: Operator Dispatch for +</h4><p>In Python, «2 + 3» adds integers, «"a" + "b"» concatenates strings, and «[1] + [2]» concatenates lists. A user-defined «Fraction» class can also support «Fraction(1, 2) + Fraction(1, 3)» without altering the «+» operator itself. Determine how Python dispatches «+» to custom types.</p></div>`,
     whyExists: { html: T`<p>Some data belongs together and obeys rules: a date has a valid month, a fraction has a denominator that is not zero. If every part of a program handles the raw numbers, every part can break the rules. A class puts the data and the only code that touches it in one place.</p>` },
     concept: { html: T`
       <h4>A class makes objects</h4>
@@ -329,8 +329,8 @@ print(a.balance, b.balance)
       <p>For «a.x» Python looks in the instance first, then in its class, then in the classes that the class is built on. So a value stored in the class is shared by all instances until an instance gets its own. This also explains a trap: a list written directly in the class body is one object for all instances. Build it in «__init__».</p>
       <h4>A class guards an invariant</h4>
       <p>The best reason for a class is a statement that is always true about its data, here "the balance is the sum of all payments, and each payment was positive". The constructor makes it true. Every method may rely on it and must keep it. Code outside should change the data through methods only. Then you check the statement once, inside one class, and trust it everywhere.</p>
-      <h4>Protocols: the language asks, your class answers</h4>
-      <p>Now the puzzle. For «a + b» Python calls «a.__add__(b)». The type of «a» decides what happens. If your class has this method, your objects can be added. The built-in operations all work in this way:</p>
+      <h4>Special-method protocols</h4>
+      <p>To evaluate «a + b», Python looks up and calls «a.__add__(b)» on the left operand's class. Defining «__add__» on a custom class enables the «+» operator for its instances. Built-in operators and functions follow the same protocol pattern:</p>
       <ul><li>«a + b» asks «__add__», and «a * b» asks «__mul__»</li><li>«a == b» asks «__eq__»</li><li>«len(a)» asks «__len__», and «a[i]» asks «__getitem__»</li><li>«for x in a» asks «__iter__»</li><li>«print(a)» asks «__str__», or «__repr__» if there is none</li></ul>«««
 from math import gcd
 
@@ -349,9 +349,9 @@ class Fraction:
 
 print(Fraction(1, 2) + Fraction(1, 3))
 »»»<p>It prints «5/6». The invariant is "in lowest terms", and the constructor takes care of it, so no operation has to. The rest of Python plays along: «sum(fractions, Fraction(0, 1))» works, because «sum» only uses «+».</p>
-      <p>Code that relies on behavior, and not on the name of a type, accepts any object that answers the right questions. This is why a small set of protocols connects thousands of types that never heard of each other.</p>
+      <p>Code written against a protocol accepts any object that implements the required methods regardless of its concrete class, allowing independent types to interoperate through a small set of standard methods.</p>
       <h4>Building on another class</h4>
-      <p>«class Savings(Account):» starts with everything that «Account» has and may add or replace methods. «super().__init__(owner)» calls the version of the parent. Use this only when each savings account really <em>is</em> an account and keeps all its promises. If one object merely <em>uses</em> another, store it as an attribute. That is called composition, and it is the better default.</p>` },
+      <p>«class Savings(Account):» starts with everything that «Account» has and may add or replace methods. «super().__init__(owner)» calls the version of the parent. Use inheritance only when every subclass instance satisfies the complete contract of the parent class. When one object uses another object's capabilities, store that object as an attribute; this pattern is called <strong>composition</strong> and is the standard default.</p>` },
     definition: { html: T`<p>A class is an object that builds instances and holds the attributes they share. «a.f(x)» for a method «f» of the class «C» of «a» means «C.f(a, x)». A protocol is a set of methods with an agreed meaning. An operation of the language works for every object whose type provides the methods of its protocol.</p>` },
     formalDefinitions: [
       { term: 'Instance and attribute', symbol: T`«self.x = value»`, definition: 'An object built by a class, and a name that belongs to that object.' },
@@ -375,7 +375,7 @@ print(Fraction(1, 2) + Fraction(1, 3))
       title: 'Study Notes',
       cards: [
         { title: 'Core Task', content: T`Explain how «a + b» finds its meaning, and why a new type can join in without any change to Python.` },
-        { title: 'Method', content: 'Wish for the use, name the invariant, set it up in the constructor, then add the methods of the protocols you need.' },
+        { title: 'Method', content: 'Specify the desired interface, state the class invariant, establish it in __init__, and implement the required protocol methods.' },
         { title: 'Contrasting / Limiting Case', content: T`A class with only «__init__» and one other method is often a function in disguise. A closure or a plain function may be clearer.` },
         { title: 'When This Method Fails', content: T`The invariant is only a promise. Python lets code outside write «a.balance = -5», so the protection rests on discipline.` }
       ]
@@ -432,7 +432,7 @@ print(b.tricks)
       { difficulty: 'medium', question: T`A class has «__init__» and no «__eq__». What is «Point(1, 2) == Point(1, 2)»?`, options: [T`«True», because the values agree`, T`It stops with a «TypeError».`, T`«False», because they are two objects`, T`«None»`], correctIndex: 2, hint: '<p>What can Python compare if you do not tell it what matters?</p>', correctExplanation: T`By default, equality of instances means identity.`,
         wrongExplanations: { 0: T`Python cannot know that these two attributes decide. You say so with «__eq__».`, 1: T`«==» works for all objects.`, 3: T`A comparison gives a truth value here.` } },
       { difficulty: 'hard', question: T`A library class «Report» needs a printer. When should you write «class Report(Printer)»?`, options: ['Always, since it saves lines', T`Only if every report is a printer and keeps all promises of one`, T`Whenever «Report» calls a method of «Printer»`, 'Whenever both classes have a name'], correctIndex: 1, hint: '<p>Is a report a kind of printer, or does it use one?</p>', correctExplanation: 'A report uses a printer, so it should store one as an attribute. Inheritance claims more than that.',
-        wrongExplanations: { 0: 'The saved lines are paid for later: every change to the parent reaches the child.', 2: 'To call a method, it is enough to hold the object.', 3: 'Common attributes say nothing about the relation between the two.' } }
+        wrongExplanations: { 0: 'Inheriting purely to reuse code tightly couples the subclass to changes in the parent class.', 2: 'To call a method, it is enough to hold the object.', 3: 'Common attributes say nothing about the relation between the two.' } }
     ],
     freeResponse: [
       { difficulty: 'easy', question: T`What does this program print?«««
@@ -596,7 +596,7 @@ s.push(4).push(8).push(1)
   window.DeepenContent.addTopic('python', {
     id: 'errors-tests',
     title: 'Errors, Tests, and Debugging',
-    description: 'Find a mistake as a scientist would: predict, observe, halve the search, and prove the repair.',
+    description: 'Handle errors with exceptions, isolate defects by binary search over program execution, and prevent regressions with unit tests.',
     intuitionLab: false,
     foundationRefs: [
       { moduleId: 'foundations', topicId: 'proof-techniques', note: 'One counterexample refutes a claim. A failing test is a counterexample.' },
@@ -606,19 +606,19 @@ s.push(4).push(8).push(1)
       { term: 'Contract', definition: 'What a function needs and what it promises.' },
       { term: 'Call stack', definition: 'The frames of all calls that have not finished yet.' }
     ],
-    hook: T`<div class="callout callout-puzzle"><h4>Puzzle: The Average That Crashes on Sunday</h4>«««
+    hook: T`<div class="callout callout-puzzle"><h4>Example: Locating the Source of a Runtime Error</h4>«««
 def average(items):
     return sum(items) / len(items)
 
 week = {"Sat": [3, 5], "Sun": []}
 for day in week:
     print(day, average(week[day]))
-»»»<p>Saturday works. Sunday stops with a «ZeroDivisionError» in the line of «average». Is the mistake in that line?</p></div>`,
-    whyExists: { html: T`<p>Everyone writes mistakes. What separates a beginner from an expert is what happens next. The beginner changes lines until the message disappears. The expert treats the program as a thing to be explained: states what should be true, finds the first place where it is false, and leaves a test behind so that the mistake cannot return.</p>` },
+»»»<p>The call for «"Sat"» succeeds, while the call for «"Sun"» raises a «ZeroDivisionError» inside «average». Determine whether the defect is in «average» or in its caller.</p></div>`,
+    whyExists: { html: T`<p>Systematic debugging replaces trial-and-error edits with a repeatable method: state the expected invariant, locate the earliest step where the program state violates it, fix the cause, and add a regression test so the defect cannot recur.</p>` },
     concept: { html: T`
       <h4>An error is a message with an address</h4>
       <p>When an operation cannot keep its contract, it <strong>raises</strong> an exception. The present call stops, then its caller, and so on, until something handles the exception or the program ends. Python then prints the path, the <strong>traceback</strong>. Read it from the bottom: the last line says what happened, and the lines above say where, from the innermost call outwards.</p>
-      <p>In the puzzle the traceback points to the division. But the division did what it could. The question is who broke a promise. If the contract of «average» says "at least one number", the caller broke it, and the repair belongs in the loop. If the contract promises an answer for every list, «average» must decide what the average of nothing is. The place of the crash is where the search begins, and often not where the mistake is.</p>
+      <p>In the opening example, the traceback points to the division line, which only marks where the failure surfaced. Determining the defect depends on the function contract: if «average» requires a nonempty list, the caller violated the precondition and the fix belongs in the loop; if «average» accepts empty lists, then «average» must define that case explicitly. The crash site is the starting point for diagnosis and frequently differs from the location of the defect.</p>
       <h4>Raise early, handle where you know what to do</h4>
       <p>Check the inputs at the border and complain in words:</p>«««
 def average(items):
@@ -631,15 +631,15 @@ for data in [[3, 5], []]:
         print(average(data))
     except ValueError as error:
         print("skipped:", error)
-»»»<p>It prints «4.0» and then «skipped: average needs at least one number». Handle an exception only where you can do something useful, and name the type you expect. A bare «except:» also swallows misspelled names and hides real mistakes. An error that is loud and early is cheap. A wrong result that travels on is expensive.</p>
+»»»<p>It prints «4.0» and then «skipped: average needs at least one number». Handle an exception only where you can do something useful, and name the type you expect. A bare «except:» also swallows misspelled names and hides real mistakes. Raising an exception immediately when an invalid input arrives keeps the fault easy to locate, whereas allowing an invalid value to propagate causes failures far from the original error.</p>
       <h4>Tests are examples that check themselves</h4>
       <p>A test states an input and the expected result. «assert average([3, 5]) == 4» does nothing when the condition is true and stops the program with an «AssertionError» when it is false. Choose the cases with care: a typical one, the smallest one, the edges, and each mistake you have ever made.</p>
       <p>You can also test a <strong>property</strong> that holds for all inputs. For a sort: the result is in order, and it has the same items as the input. Then try many random inputs. A property needs no table of answers, and it finds cases that nobody would have thought of.</p>
       <h4>Debugging is halving</h4>
-      <p>A program ran a thousand steps, and the result is wrong. At the start all was well. At the end it is not. So look in the middle: is the state still what the invariant says? If yes, the mistake comes later, and otherwise earlier. Ten looks are enough for a thousand steps.</p>
+      <p>Suppose a program executes a thousand steps with a valid initial state and an incorrect final result. Inspecting the program state at step $500$ checks whether the invariant still holds: if so, the defect occurs in the second half; otherwise, it occurs in the first half. Repeating this binary search isolates the faulty step in at most $\lceil \log_2 1000 \rceil = 10$ checks.</p>
       <p>The method has five steps:</p>
       <ol><li><strong>Reproduce.</strong> Find an input that fails every time, and make it as small as you can.</li><li><strong>Predict.</strong> Write what should be true at some point in the middle.</li><li><strong>Observe.</strong> Print it, or use a debugger. Do not guess.</li><li><strong>Halve</strong> until one line turns a right state into a wrong one.</li><li><strong>Repair and keep.</strong> Turn the small input into a test, see it fail, repair the line, and see it pass.</li></ol>
-      <p>If you cannot say why the repair works, you have not found the mistake yet. You have moved it.</p>
+      <p>A fix is complete only when you can state why the original code violated the contract and why the modified code preserves it.</p>
       <h4>What tests cannot do</h4>
       <p>A test can prove that a mistake exists. No number of passing tests proves that there is none, because the inputs are endless. An argument with an invariant covers all of them, but it can contain a slip too. The two protect each other, so use both.</p>` },
     definition: { html: T`<p>«raise e» ends the running call and passes the exception «e» to the nearest enclosing «try» whose «except» names its type, in this call or in one that waits for it. A test is a pair of an input and a condition on the result. A failing test is a counterexample to the claim that the program keeps its contract.</p>` },
@@ -655,7 +655,7 @@ for data in [[3, 5], []]:
       steps: [
         { title: 'Reproduce', content: T`Try the smallest lists. «median([5])» is «5». «median([1, 2])» gives «2», but the median is «1.5».`, why: 'Small inputs can be checked by hand.' },
         { title: 'Predict', content: T`For $n = 2$ the two middle places are «0» and «1», and the median is their average.`, why: 'The contract must be stated before the program can be judged.' },
-        { title: 'Observe', content: T`«len(a) // 2» is «1», so only the upper middle item is used.`, why: 'This one line turns a right state, the sorted list, into a wrong result.' },
+        { title: 'Observe', content: T`«len(a) // 2» is «1», so only the upper middle item is used.`, why: 'The input list is sorted correctly, so the index expression is the step that produces the incorrect return value.' },
         { title: 'Repair', content: T`For an even length, return «(a[n // 2 - 1] + a[n // 2]) / 2».`, why: 'It treats both middle items alike, as the contract says.' },
         { title: 'Keep a test', content: T`Add «median([1, 2]) == 1.5» and «median([4, 1, 3, 2]) == 2.5».`, why: 'The first is the case that failed. The second is an even length that is not sorted.' }
       ]
@@ -665,8 +665,8 @@ for data in [[3, 5], []]:
       title: 'Study Notes',
       cards: [
         { title: 'Core Task', content: 'Explain why the line that crashes is often not the line with the mistake, and how you find the latter.' },
-        { title: 'Method', content: 'Reproduce, predict, observe, halve, repair, and keep a test.' },
-        { title: 'Contrasting / Limiting Case', content: 'A program that crashes tells you where to look. One that gives a wrong answer without a message is worse, and assertions turn the second kind into the first.' },
+        { title: 'Method', content: 'Reproduce the failure on a small input, state the expected intermediate value, inspect the midpoint, narrow by binary search, fix the cause, and add a regression test.' },
+        { title: 'Contrasting / Limiting Case', content: 'An explicit exception provides a traceback at the point of violation, whereas silent corruption propagates downstream; assertions convert silent invariant violations into immediate failures.' },
         { title: 'When This Method Fails', content: 'Halving needs a failure that repeats. If it comes and goes, first find what differs: the time, the order, a random number, an old file.' }
       ]
     },
@@ -678,7 +678,7 @@ for data in [[3, 5], []]:
         { title: 'What a passing test says', content: T`A test refutes "the program is right for all inputs" when it fails. When it passes, it confirms one input. This is the asymmetry of every general claim: one counterexample is enough to refute it, and no number of examples proves it.` }
       ]
     },
-    cliffhanger: { question: 'You can now build and test programs with lists and dictionaries. How does a program find the shortest way through a map, or the shortest solution of a puzzle?', targetModuleId: 'python', targetTopicId: 'graphs-search', label: 'Continue to Graphs and Shortest Paths' },
+    cliffhanger: { question: 'How does breadth-first search compute shortest paths on a graph?', targetModuleId: 'python', targetTopicId: 'graphs-search', label: 'Continue to Graphs and Shortest Paths' },
 
     codeTasks: {
       explain: {
@@ -813,7 +813,7 @@ def words(text):
         { prompt: T`Which place does the function ask for?`, accept: [1], explanation: T`«len([7])» is «1», but the only place is «0». The call raises an «IndexError».`, wrongHint: T`What is «len([7])»?` },
         { prompt: T`Which index gives the last item of a list with $n$ items? Answer for $n = 7$.`, accept: [6], explanation: T`The places run from «0» to «n - 1». In Python «a[-1]» does the same.`, wrongHint: 'The first place has the number 0.' }
       ],
-      completionMessage: 'One item was enough to show the mistake. Small inputs are the best witnesses.'
+      completionMessage: 'A one-element list already triggers the off-by-one indexing error; minimal failing inputs make defects easiest to trace.'
     }],
     stepBuilder: [{
       difficulty: 'easy', question: 'Order the steps of a careful search for a mistake.',
@@ -827,12 +827,12 @@ def words(text):
       { type: 'why', front: 'Why turn each mistake into a test?', back: 'The test proves that the repair works, and it warns you if the mistake comes back.' }
     ],
     verificationHabits: [
-      { check: 'See the test fail first', detail: 'Run a new test before the repair. A test that never failed may test nothing.' },
+      { check: 'See the test fail first', detail: 'Run a new regression test before applying the fix to confirm that it reproduces the failure.' },
       { check: 'Explain the repair', detail: 'Say why the old line was wrong and why the new one is right. If you cannot, keep looking.' },
       { check: 'Try the edges', detail: 'Empty, one item, two equal items, negative, very large.' }
     ],
     counterexamples: [
-      { claim: 'The line in the error message contains the mistake.', breaks: T`In the puzzle the division is right. The loop passed an empty list to it.`, lesson: 'The message shows where a promise could no longer be kept. The promise may have been broken earlier.' },
+      { claim: 'The line in the error message contains the mistake.', breaks: T`In the puzzle the division is right. The loop passed an empty list to it.`, lesson: 'The traceback identifies where an operation failed, while the violated precondition may have occurred in an earlier caller.' },
       { claim: 'All tests pass, so the program is right.', breaks: T`«words» passes for «"a b"» and «"one two three"», and fails for «""».`, lesson: 'Passing tests confirm the cases that were tried.' }
     ]
   });
@@ -860,16 +860,16 @@ def f(x):
     for i in range(5):
         result = result * x + i
     return result
-»»»<p>What is the slope of this function at $x = 2$? You could expand the loop into a formula and differentiate. You could also compute «(f(2.001) - f(2)) / 0.001» and get an approximation. There is a third way: call «f» once, with a new kind of number, and read off the exact slope.</p></div>`,
-    whyExists: { html: T`<p>Machine learning, weather models, and engineering all need slopes of functions that exist only as programs, sometimes with millions of steps. The method in this topic is one of the ways it is done. It is also a test of the course: you will use objects, protocols, higher-order functions, invariants, and tests together, and you will be able to explain every line.</p>` },
+»»»<p>Compute the derivative $f'(2)$. Expanding the loop symbolically becomes impractical for large programs, and a finite difference «(f(2.001) - f(2)) / 0.001» introduces truncation and rounding error. Passing a dual number into «f» computes the exact derivative in a single evaluation.</p></div>`,
+    whyExists: { html: T`<p>Machine learning, numerical weather prediction, and engineering optimization require derivatives of functions defined by programs with millions of operations. Forward-mode automatic differentiation with dual numbers computes exact derivatives by combining classes, operator protocols, higher-order functions, invariants, and unit tests.</p>` },
     concept: { html: T`
       <h4>A number that carries its slope</h4>
-      <p>Zoom in on a smooth curve, and it looks like a straight line. Near $x$, a function is $f(x) + f'(x)h$ plus terms with $h^2$, which are far smaller. So let us keep two numbers, the value and the slope, and throw away everything with $h^2$.</p>
+      <p>For a differentiable function $f$, the first-order Taylor approximation near $x$ is $f(x + h) = f(x) + f'(x)h + O(h^2)$. Retaining only the value and first-order coefficient while discarding terms of order $h^2$ and higher yields an algebraic system for propagating derivatives.</p>
       <p>Write such a pair as $a + b\varepsilon$, with the rule $\varepsilon^2 = 0$. These are <strong>dual numbers</strong>. The rule says "too small to matter" in a form that a program can follow.</p>
       <h4>The arithmetic follows</h4>
       <p>Adding is easy: $(a + b\varepsilon) + (c + d\varepsilon) = (a + c) + (b + d)\varepsilon$. Multiply out for the product:</p>
       <p>$$(a + b\varepsilon)(c + d\varepsilon) = ac + (ad + bc)\varepsilon + bd\,\varepsilon^2 = ac + (ad + bc)\varepsilon.$$</p>
-      <p>Look at the second part. If $b$ and $d$ are slopes, then $ad + bc$ is the product rule. Nobody put it in. It came out of ordinary algebra and $\varepsilon^2 = 0$.</p>
+      <p>When $b$ and $d$ represent derivatives, the $\varepsilon$-coefficient $ad + bc$ equals the product rule directly from polynomial multiplication and the relation $\varepsilon^2 = 0$.</p>
       <h4>Write it down</h4>«««
 class Dual:
     def __init__(self, value, slope=0):
@@ -905,7 +905,7 @@ print(derivative(lambda x: x * x * x + 5 * x)(2))
       <h4>Compare it with the quotient</h4>
       <p>«(f(x + h) - f(x)) / h» has two errors that fight each other. A large $h$ gives a wrong slope, because the curve bends. A tiny $h$ subtracts two nearly equal floats, and the rounding errors take over. The best choice for $h$ still loses about half of the digits. Dual numbers contain no $h$. They follow the exact rules, so only the usual rounding remains.</p>
       <h4>What you can improve</h4>
-      <p>The type above has two operations. Division, powers, and comparison are yours to add. Feed a dual number whose parts are dual numbers, and you get second derivatives. Store the steps and walk through them backwards, and you get the slopes with respect to a million inputs at the cost of a few runs. That last idea trains neural networks, and you have the parts to build it.</p>` },
+      <p>The class above implements addition and multiplication, and extends to division, powers, and elementary functions. Nesting dual numbers computes second derivatives, while recording the computation graph and propagating derivatives backward computes gradients with respect to many inputs in a few passes; this reverse-mode automatic differentiation is the standard method for training neural networks.</p>` },
     definition: { html: T`<p>The dual numbers are the expressions $a + b\varepsilon$ with real $a$ and $b$, added and multiplied as polynomials with $\varepsilon^2 = 0$. For a function $f$ that is differentiable at $a$, set $f(a + b\varepsilon) = f(a) + f'(a)\,b\,\varepsilon$. For polynomials this agrees with the arithmetic.</p>` },
     formalDefinitions: [
       { term: 'Dual number', symbol: T`$a + b\varepsilon,\ \varepsilon^2 = 0$`, definition: T`A pair of a value $a$ and a slope $b$.` },
@@ -941,7 +941,7 @@ print(derivative(lambda x: x * x * x + 5 * x)(2))
         { title: 'The two errors of the quotient', content: T`By Taylor, $\frac{f(x+h) - f(x)}{h} = f'(x) + \frac{h}{2}f''(\xi)$. Rounding adds an error of size about $\frac{2u|f(x)|}{h}$ with $u \approx 10^{-16}$. The sum of the two is smallest near $h \approx 2\sqrt{u}$, up to factors from $f$, and it is then about $\sqrt{u} \approx 10^{-8}$. Half of the $16$ digits are lost.` }
       ]
     },
-    cliffhanger: { question: 'You can now compute slopes of programs. What can you do with a slope at every point?', targetModuleId: 'calculus-1', targetTopicId: 'derivative-applications', label: 'Continue to Derivative Applications' },
+    cliffhanger: { question: 'How are derivatives used to locate extrema, analyze monotonicity, and solve optimization problems?', targetModuleId: 'calculus-1', targetTopicId: 'derivative-applications', label: 'Continue to Derivative Applications' },
 
     codeTasks: {
       explain: {
@@ -1042,7 +1042,7 @@ print(y.v, y.s)
     ],
     counterexamples: [
       { claim: 'A smaller step h always gives a better slope.', breaks: T`For $f(x) = x^2$ at $x = 1$, «h = 1e-8» gives about $2.00000$, while «h = 1e-16» gives exactly «0.0», because «1 + 1e-16» is stored as «1».`, lesson: 'Rounding errors grow as h shrinks. The best h is a compromise.' },
-      { claim: 'The method gives a sensible slope wherever the program returns a number.', breaks: T`For «x if x > 0 else -x» at «0», the program takes the second branch and reports «-1», but $|x|$ has no slope at $0$.`, lesson: 'It gives the slope of the branch that ran. Ask yourself whether the function is smooth there.' }
+      { claim: 'The method gives a sensible slope wherever the program returns a number.', breaks: T`For «x if x > 0 else -x» at «0», the program takes the second branch and reports «-1», but $|x|$ has no slope at $0$.`, lesson: 'Automatic differentiation returns the derivative of the executed branch, so you must verify separately that the function is differentiable at branch boundaries.' }
     ]
   });
 })();

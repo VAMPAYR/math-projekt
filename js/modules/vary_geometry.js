@@ -341,7 +341,7 @@
       when: v => v.x >= 10 && v.g !== v.x && v.g > 0,
       hint: S`<p>The hour hand moves $0.5^\circ$ each minute.</p>`,
       explanation: S`The minute hand is at $@a^\circ$ and the hour hand at $@b^\circ$, so @e. Keeping the hour hand at $@h$ would give $@g^\circ$.`,
-      slips: [[v => v.g, 'The hour hand does not stay on the $@h$. It moves half a degree for each of the $@m$ minutes.']]
+      slips: [[v => v.g, 'The hour hand advances half a degree past $@h$ for each of the $@m$ minutes.']]
     },
     {
       question: S`A light ray hits a flat mirror at $@a^\circ$ to the normal. The reflected ray makes the same angle. What is the angle in degrees between the two rays?`,
@@ -489,7 +489,7 @@
       explanation: S`The centroid lies two thirds of the way from the corner: $\frac{2}{3} \cdot @m = @x$ cm.`,
       slips: [
         [v => v.t, 'That is the distance from the centroid to the side. The part at the corner is twice as long.'],
-        [v => v.m / 2, 'The centroid is not in the middle of the median. It is closer to the side.']
+        [v => v.m / 2, 'The centroid divides each median in a 2 to 1 ratio, so it lies two thirds of the way from the corner.']
       ]
     },
     {
@@ -1251,7 +1251,7 @@
       work: v => ({ t: ['doubled', 'tripled', 'quadrupled'][v.k - 2], c: v.a * v.k, o: v.a * v.b, x: v.a * v.k * v.b }),
       when: v => v.a !== v.b,
       hint: '<p>Change only the stated dimension, then multiply the two lengths.</p>',
-      explanation: 'The new dimensions are $@c$ m by $@b$ m, so the area is $@c(@b) = @x$ m². The original $@o$ m² was multiplied by $@k$, not by $@k^2$, because only one dimension changed.',
+      explanation: 'The new dimensions are $@c$ m by $@b$ m, so the area is $@c(@b) = @x$ m². Because only one dimension changed, the original area of $@o$ m² is multiplied by $@k$.',
       slips: [[v => v.o * v.k * v.k, 'You multiplied both sides by $@k$. Only the side of $@a$ m changes.']]
     },
     {

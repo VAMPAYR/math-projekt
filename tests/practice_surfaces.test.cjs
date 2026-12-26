@@ -274,3 +274,88 @@ test('mini-game equations have whole answers, and pattern figures hold as many p
     if (!shape.cube) assert.equal((games.termFigure(shape, 10).match(/<rect/g) || []).length, value);
   }));
 });
+
+test('every drill generator has a strategy and a valid lesson card id', () => {
+  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const scripts = [...page.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => match[1].split('?')[0]).filter(src => src.startsWith('js/modules/'));
+  const lessonFiles = fs.readdirSync(path.join(root, 'js/lessons')).filter(f => f.endsWith('.js')).map(f => `js/lessons/${f}`);
+  const { get } = load([LIBRARY, ...scripts, ...lessonFiles, 'js/expression_check.js', PROBLEMS, 'js/speed_drill.js']);
+  const drill = get('SpeedDrill');
+  const lib = get('LessonLibrary');
+  for (const [name, gen] of Object.entries(drill.GENERATORS)) {
+    assert.ok(typeof gen.strategy === 'string' && gen.strategy.trim().length > 20, `${name} has a substantive strategy`);
+    if (gen.card) {
+      const [moduleId, topicId] = gen.topic.split('/');
+      const spec = lib.get(moduleId, topicId);
+      assert.ok(spec && spec.cards.some(c => c.id === gen.card), `${name} card "${gen.card}" exists in ${gen.topic}`);
+    }
+  }
+  assert.match(drill.GENERATORS.exponents.strategy, /as a factor/, 'exponents strategy avoids off-by-one phrasing');
+  assert.doesNotMatch(drill.GENERATORS.percents.strategy, /multiple of \$5\\%\$/, 'percents strategy avoids unit mismatch');
+  assert.match(drill.GENERATORS.addition.strategy, /hundreds, tens, ones/, 'addition strategy covers 3-digit hard problems');
+  assert.match(drill.GENERATORS.subtraction.strategy, /hundreds, tens, ones/, 'subtraction strategy covers 3-digit hard problems and sequential subtraction');
+  assert.doesNotMatch(drill.GENERATORS.subtraction.strategy, /separately/i, 'subtraction strategy avoids inviting borrowing slips');
+});
+
+test('drill Hint, Show answer, and Skip work without false penalties and include lesson links', () => {
+  const { get, context, calls } = load([PROBLEMS, 'js/speed_drill.js']);
+  context.scrollTo = () => {};
+  context.GameState.recordDrillComplete = () => {};
+  context.ProblemHelp = {
+    lessonLinks: (m, t, opts) => `<p class="help-links"><a href="#/learn/${m}/${t}${opts && opts.card ? '/' + opts.card : ''}">Open the lesson</a><a href="#/reference/${m}/${t}/lesson-method">Read the method</a></p>`
+  };
+  let summary = null;
+  context.PracticeStage = {
+    announce() {},
+    summary(data) { summary = data; return 'done'; },
+    present() {}
+  };
+  const drill = get('SpeedDrill');
+  drill.DRILL_CATEGORIES.arithmetic.generators = ['addition'];
+  let n = 0;
+  drill.GENERATORS.addition.generate = () => ({ question: `$${++n} + 1$`, answer: n + 1, display: `$${n + 1}$`, why: `Add one to ${n}.` });
+  drill.selectCount(3);
+  drill.startDrill();
+
+  // Hint opens strategy and lesson links without recording an attempt or wrong answer.
+  drill.showHint();
+  const hintBox = context.document.getElementById('drill-hint');
+  assert.equal(hintBox.hidden, false);
+  assert.match(hintBox.innerHTML, /Strategy:/);
+  assert.match(hintBox.innerHTML, /class="help-links"/);
+  assert.equal(calls.wrong, 0);
+  assert.equal(calls.correct, 0);
+
+  // Skip advances to the next question without recording a wrong answer or consuming the count.
+  const firstQ = context.document.getElementById('drill-question').innerHTML;
+  drill.skip();
+  assert.notEqual(context.document.getElementById('drill-question').innerHTML, firstQ);
+  assert.equal(hintBox.hidden, true, 'hint resets for the next question');
+  assert.equal(calls.wrong, 0);
+
+  // Show the answer reveals neutrally with lesson links and no error/credit.
+  drill.showAnswer();
+  const tray = context.document.getElementById('drill-feedback');
+  assert.equal(tray.hidden, false);
+  assert.match(tray.innerHTML, /The answer/);
+  assert.match(tray.innerHTML, /class="help-links"/);
+  assert.equal(context.document.getElementById('drill-foot').dataset.tone, 'plain');
+  assert.equal(calls.wrong, 0);
+  assert.equal(calls.correct, 0);
+  drill.go();
+
+  // A wrong answer includes lesson links in showReason.
+  context.document.getElementById('drill-input').value = '999';
+  drill.go();
+  assert.equal(calls.wrong, 1);
+  assert.match(tray.innerHTML, /class="help-links"/);
+  drill.go();
+
+  // One correct answer finishes the 3-question run.
+  context.document.getElementById('drill-input').value = String(n + 1);
+  drill.go();
+  drill.go();
+  assert.ok(summary, 'summary rendered');
+  assert.match(summary.rows[0], /Answer opened\./);
+  assert.match(summary.rows[1], /You typed 999\./);
+});

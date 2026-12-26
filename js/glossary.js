@@ -86,7 +86,7 @@ const MathGlossary = (() => {
         plain: 'Two rates at the same task add together. The two times do not.',
         formal: S`$\frac{1}{t_{\text{together}}} = \frac{1}{t_1} + \frac{1}{t_2}$.`,
         example: S`A pipe filling a tank in $3$ hr and another in $6$ hr yield $1/3 + 1/6 = 1/2$ tank/hr, finishing in $2$ hr.`,
-        contrast: 'Average speed over equal distances uses the harmonic mean, not the arithmetic mean.'
+        contrast: 'Average speed over equal distances uses the harmonic mean; the arithmetic mean applies to equal travel times.'
       },
       {
         term: 'Inclusive Counting',
@@ -334,7 +334,7 @@ const MathGlossary = (() => {
         term: 'Quadratic Formula',
         aliases: [],
         find: ['completing the square'],
-        plain: 'A direct recipe giving both solutions of any second-degree polynomial equation.',
+        plain: 'A closed-form formula giving both solutions of any second-degree polynomial equation.',
         formal: S`For $ax^2 + bx + c = 0$ ($a \neq 0$), $x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$.`,
         example: S`$x^2 - 5x + 6 = 0$ yields $x = (5 \pm \sqrt{25 - 24})/2$, giving $2$ and $3$.`,
         contrast: 'Factoring works faster when roots are simple rationals; the formula covers every quadratic.'
@@ -385,7 +385,7 @@ const MathGlossary = (() => {
         term: 'Complex Conjugate',
         aliases: ['complex conjugates'],
         find: ['conjugate pair'],
-        plain: 'Flipping the sign on the imaginary part turns a complex number into its mirror partner across the real axis.',
+        plain: 'Reversing the sign of the imaginary part reflects a complex number across the real axis.',
         formal: S`For $z = a + bi$, $\bar{z} = a - bi$ and $z\bar{z} = a^2 + b^2$.`,
         example: S`Multiplying $(3 + 2i)(3 - 2i) = 9 + 4 = 13$ clears the imaginary unit from a denominator.`,
         contrast: 'Negating $-z = -a - bi$ flips both real and imaginary parts.'
@@ -515,7 +515,7 @@ const MathGlossary = (() => {
         find: ['inverse function'],
         plain: 'A function whose action can be reversed exactly so $f^{-1}(f(x)) = x$ for every input.',
         formal: S`A function $f: A \to B$ has a two-sided inverse $f^{-1}: B \to A$ iff $f$ is bijective.`,
-        example: S`$f(x) = 3x - 1$ has inverse $f^{-1}(x) = (x + 1)/3$. Note $f^{-1}(x)$ means inverse function, not $1/f(x)$.`,
+        example: S`$f(x) = 3x - 1$ has inverse $f^{-1}(x) = (x + 1)/3$. Here $f^{-1}(x)$ denotes the inverse function, whereas $1/f(x)$ denotes the reciprocal.`,
         contrast: 'Reciprocal $1/f(x)$ multiplies to $1$; inverse $f^{-1}(x)$ composes to $x$.'
       },
       {
@@ -550,7 +550,7 @@ const MathGlossary = (() => {
         plain: 'A line that a graph approaches ever more closely, far out or near a point where the values blow up.',
         formal: S`Vertical: $|f(x)| \to \infty$ as $x \to a$ from at least one side. Horizontal: $f(x) \to L$ as $x \to \infty$ or $x \to -\infty$.`,
         example: S`$f(x) = \frac{1}{x - 2} + 3$ has vertical asymptote $x = 2$ and horizontal asymptote $y = 3$.`,
-        contrast: 'The graph of a rational function never crosses its vertical asymptotes, but it can cross a horizontal one.'
+        contrast: 'The graph of a rational function never crosses a vertical asymptote; it can cross a horizontal asymptote.'
       },
       {
         term: 'Function Composition',
@@ -761,7 +761,7 @@ const MathGlossary = (() => {
       {
         term: 'Mean Value Theorem',
         aliases: ['mvt'],
-        plain: 'On a smooth trip, your speedometer must hit your overall average speed at least once.',
+        plain: 'For a continuous function on a closed interval that is differentiable on the open interval, the instantaneous rate of change equals the average rate of change at least once inside the interval.',
         formal: S`If $f$ is continuous on $[a, b]$ and differentiable on $(a, b)$, some $c \in (a, b)$ satisfies $f'(c) = \frac{f(b) - f(a)}{b - a}$.`,
         example: S`Driving $120$ miles in $2$ hours requires hitting $60$ mph at some instant.`,
         contrast: S`Rolle’s Theorem is the special case where $f(a) = f(b)$, giving $f'(c) = 0$.`
@@ -1058,7 +1058,7 @@ const MathGlossary = (() => {
         term: 'Conservative Vector Field',
         aliases: ['gradient field'],
         find: ['path independence'],
-        plain: 'A vector field whose line integral between two points depends only on the endpoints, not on the route.',
+        plain: 'A vector field whose line integral between two points depends only on the endpoints and is independent of the path.',
         formal: S`$\mathbf{F} = \nabla \phi$, so $\int_C \mathbf{F} \cdot d\mathbf{r} = \phi(\mathbf{b}) - \phi(\mathbf{a})$.`,
         example: S`Static gravity and electrostatics are conservative. Friction dissipates energy and depends on path length.`,
         contrast: 'Closed-loop integrals vanish in a conservative field. One nonzero loop integral shows that a field is not conservative.'
@@ -1130,7 +1130,7 @@ const MathGlossary = (() => {
         term: 'Confidence Interval',
         aliases: ['confidence intervals'],
         find: ['95% confidence interval'],
-        plain: 'An interval recipe designed so that across repeated fresh samples, the specified share of built intervals capture the true parameter.',
+        plain: 'An interval estimator constructed so that across repeated fresh samples, the stated share of intervals contain the true parameter.',
         formal: S`For independent normal data with known $\sigma$, $\bar{x} \pm z_{\alpha/2}\frac{\sigma}{\sqrt{n}}$. For other distributions with finite variance it is approximate for large $n$.`,
         example: S`A $95\%$ interval says the method succeeds $95\%$ of the time; the fixed true mean either sits inside this one interval or outside.`,
         contrast: 'Bayesian credible intervals state probability directly on the parameter given observed data.'
@@ -1142,7 +1142,7 @@ const MathGlossary = (() => {
         plain: 'Regression errors spread out unevenly, fanning wider in some regions than others instead of staying uniformly tight.',
         formal: S`$\operatorname{Var}(\varepsilon_i \mid X_i) = \sigma_i^2$ varies across observations $i$.`,
         example: S`Higher-income households show much wider variation in discretionary spending than lower-income households.`,
-        contrast: 'Homoskedasticity assumes constant error variance. Heteroskedasticity alone does not bias OLS coefficients, but it makes the usual standard errors unreliable.'
+        contrast: 'Homoskedasticity assumes constant error variance. Under heteroskedasticity, OLS coefficient estimates remain unbiased, while the usual standard errors become unreliable.'
       },
       {
         term: 'Weighted Average',
@@ -1350,7 +1350,7 @@ const MathGlossary = (() => {
         term: 'Effective Potential',
         aliases: ['effective potential energy'],
         find: ['centrifugal barrier'],
-        plain: 'Combines real radial force with the outward angular-momentum barrier to turn a 2D orbit into a 1D roller-coaster problem.',
+        plain: 'Combines the central potential with the centrifugal angular-momentum term to reduce radial motion in a central field to a one-dimensional problem.',
         formal: S`$U_{\text{eff}}(r) = U(r) + \frac{M^2}{2mr^2}$.`,
         example: S`Under attractive gravity, the angular momentum term still builds a repulsive $1/r^2$ wall that keeps a planet with $M \neq 0$ from falling into the star.`,
         contrast: 'Valid only when angular momentum $M$ is conserved.'
@@ -1432,7 +1432,7 @@ const MathGlossary = (() => {
         aliases: ['electromagnetic energy flux'],
         plain: 'Measures the direction and flow rate of energy carried per unit area by electric and magnetic fields.',
         formal: S`$\mathbf{S} = \frac{c}{4\pi}(\mathbf{E} \times \mathbf{B})$ in Gaussian units.`,
-        example: S`Even steady current in a resistive wire pulls field energy radially inward through the wire surface rather than purely along the copper.`,
+        example: S`In a resistive wire carrying steady current, electromagnetic field energy flows radially inward through the wire surface.`,
         contrast: S`Energy density is $w = (E^2 + B^2)/(8\pi)$; Poynting vector tracks its flow.`
       },
       {
@@ -1493,7 +1493,7 @@ const MathGlossary = (() => {
         term: 'Partition Function',
         aliases: ['partition functions'],
         find: ['canonical partition function'],
-        plain: 'The master normalization sum over every microstate weighted by its Boltzmann factor; its derivatives give the energy, the entropy, and the pressure.',
+        plain: 'The normalization sum over all microstates weighted by their Boltzmann factors; its derivatives give the energy, entropy, and pressure.',
         formal: S`$Z(\beta, V, N) = \sum_n e^{-\beta E_n}$ with $\beta = 1/(k_B T)$ and $F = -k_B T \ln Z$.`,
         example: S`Mean energy follows straight from $E = -\partial \ln Z / \partial \beta$.`,
         contrast: 'Microcanonical fixes exact energy; canonical couples to a temperature bath.'
@@ -1520,7 +1520,7 @@ const MathGlossary = (() => {
         term: 'Fermi-Dirac vs Bose-Einstein',
         aliases: [],
         find: ['chemical potential', 'pauli exclusion'],
-        plain: 'Identical fermions forbid sharing the same state (at most 1 per state), while bosons happily pile unlimited particles into one state.',
+        plain: 'Identical fermions obey the exclusion principle (at most one particle per quantum state), whereas any number of identical bosons may occupy the same state.',
         formal: S`$n_k = \frac{1}{e^{(\varepsilon_k - \mu)/T} \pm 1}$ ($+$ for fermions, $-$ for bosons).`,
         example: S`Electrons build atomic shells and metals (Fermi sea); photons and cold helium atoms form blackbody modes and condensates.`,
         contrast: 'At high temperature and low density, both approach the classical Boltzmann exponential.'
@@ -1567,10 +1567,10 @@ const MathGlossary = (() => {
         term: 'Reynolds Number',
         aliases: [],
         find: ['laminar to turbulent'],
-        plain: 'A dimensionless ratio comparing inertial momentum against viscous stickiness to tell smooth flow from turbulent chaos.',
+        plain: 'A dimensionless ratio comparing inertial forces to viscous forces that separates laminar flow from turbulent flow.',
         formal: S`$\mathrm{Re} = \frac{\rho U L}{\eta} = \frac{U L}{\nu}$.`,
         example: S`Bacteria swim at $\mathrm{Re} \ll 1$ (viscosity dominates); airplane wings fly at $\mathrm{Re} \gg 10^6$.`,
-        contrast: S`Matching $\mathrm{Re}$ lets wind-tunnel scale models mirror full-size airflow.`
+        contrast: S`Matching $\mathrm{Re}$ lets wind-tunnel scale models replicate full-size airflow.`
       },
       {
         term: 'Vorticity',
@@ -2056,14 +2056,14 @@ const MathGlossary = (() => {
         find: ['no-arbitrage', 'free lunch'],
         plain: 'A self-financing strategy that costs nothing today, never loses money, and has a positive chance of profit.',
         formal: S`Portfolio value $V_0 = 0$, $P(V_T \ge 0) = 1$, and $P(V_T > 0) > 0$.`,
-        example: S`If stock ABC trades at 100 dollars on one exchange and 101 dollars on another simultaneously with zero fees, buying cheap and selling dear locks riskless profit.`,
+        example: S`If stock ABC trades simultaneously at 100 dollars on one exchange and 101 dollars on another with zero transaction costs, buying at 100 and selling at 101 yields 1 dollar of risk-free profit.`,
         contrast: 'Statistical arbitrage carries nonzero loss risk; true arbitrage carries zero downside.'
       },
       {
         term: 'Martingale',
         aliases: ['martingales'],
         find: ['fair game', 'risk-neutral measure'],
-        plain: 'A random process whose best forecast for any future value, given everything known today, is simply today’s value.',
+        plain: 'A random process whose conditional expectation for any future time, given all information up to the present, equals its current value.',
         formal: S`$E[X_{t+1} \mid \mathcal{F}_t] = X_t$ with $E[|X_t|] < \infty$.`,
         example: S`Under the risk-neutral measure $\mathbb{Q}$, discounted asset prices $S_t / B_t$ evolve as martingales.`,
         contrast: 'A submartingale drifts upward on average; a supermartingale drifts downward.'

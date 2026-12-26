@@ -32,7 +32,7 @@
             { text: 'Two narrow bright lines', feedback: S`Each slit is narrow enough to spread its wave widely, so the two broad patterns overlap.` }
           ]
         },
-        reveal: S`The record does not have to be read. Once it exists and you ignore it, you add chances instead of amplitudes.`
+        reveal: S`When a detector records which slit the particle used and that record is discarded, the interference term vanishes and the screen shows the sum of the two single-slit probabilities.`
       },
       {
         type: 'idea', id: 'rule',
@@ -419,7 +419,7 @@
       {
         type: 'check', id: 'helix',
         title: 'Twist a free wave',
-        body: S`A free particle has $\psi = e^{ikx}$ and energy $\hbar^2k^2/2m$. This ideal wave cannot be normalized, but it shows the phase clearly.`,
+        body: S`A free particle has $\psi = e^{ikx}$ and energy $\hbar^2k^2/2m$. Although this plane wave is unnormalizable, its spatial phase oscillates with wavenumber $k$.`,
         figure: { widget: 'lab.wavefunction-helix', params: { kind: 'wave', k: 1.5 }, controls: ['momentum'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'half' }, prompt: 'Give the wave four times its energy.' },
         reveal: S`Energy grows as $k^2$, so four times the energy means twice the $k$. The twist repeats in half the distance.`
@@ -798,7 +798,7 @@
         body: S`Ten balls start on the left. At each hop, one ball picked at random changes sides. Run until the halves match.`,
         figure: { widget: 'stat.microstates', params: { count: 10, steps: 0 }, controls: ['hop', 'steps'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'even' }, prompt: 'Reach five balls on each side.' },
-        reveal: S`No law pushes a ball to the right. There are just many more ways to be mixed than to be all on one side.`
+        reveal: S`No force drives balls to the right. Mixed configurations vastly outnumber the single configuration with all balls on one side.`
       },
       {
         type: 'check', id: 'count',
@@ -1311,7 +1311,7 @@
             '1:$\\sqrt{n}$': S`$\|a^\dagger|n\rangle\|^2 = \langle n|a a^\dagger|n\rangle = n + 1$.`
           }
         },
-        reveal: S`Note that $a|0\rangle = 0$ follows from the first factor.`
+        reveal: S`Evaluating the first factor at $n = 0$ gives $a|0\rangle = 0$.`
       },
       {
         type: 'check', id: 'molecule',
@@ -1330,7 +1330,7 @@
       {
         type: 'discover', id: 'swing',
         title: 'Make it swing',
-        body: S`The density of a single level never moves. This superposition of many levels, a coherent state, does. Let it swing, then pause.`,
+        body: S`A single energy eigenstate has a time-independent probability density. A coherent state is a superposition of eigenstates whose wave packet oscillates in time. Run the animation and pause it.`,
         figure: { widget: 'quantum.oscillator', params: { mode: 'coherent', x0: 2, t: 0 }, controls: ['t', { type: 'slider', key: 't', label: 'Time' }], readout: false },
         answer: { kind: 'manipulate', goal: { state: 't', between: [0.42, 0.58] }, prompt: 'Stop the packet on the far side.', solution: { t: 0.5 } },
         reveal: S`The center follows $x_0\cos\omega t$, just like a classical mass, and the width stays fixed.`
@@ -1503,7 +1503,7 @@
           { tex: S`\rho_{AB} = |\Psi\rangle\langle\Psi|`, why: 'The pair is in a pure state.' },
           { tex: S`\rho_A = \mathrm{Tr}_B\,\rho_{AB}`, why: 'Summing over every outcome of B keeps exactly what A can show.' },
           { ask: 'Which cross terms survive, given that the B states are orthogonal?', tex: S`\rho_A = \tfrac12|0\rangle\langle0| + \tfrac12|1\rangle\langle1|`, why: S`Cross terms carry $\langle 1|0\rangle = 0$.` },
-          { tex: S`\mathrm{Tr}\,\rho_A^2 = \tfrac12`, why: 'The pair is in a pure state, and yet its half is fully mixed.' }
+          { tex: S`\mathrm{Tr}\,\rho_A^2 = \tfrac12`, why: 'The two-particle state is pure, while subsystem A is maximally mixed.' }
         ]
       },
       {

@@ -11,7 +11,7 @@
     cards: [
       {
         type: 'discover', id: 'machine',
-        title: 'Name the hidden rule',
+        title: 'Find the rule',
         body: S`Press numbers to send them into the machine. In the rules below, $x$ is the number you send in, and $2x$ means $2$ times $x$.`,
         figure: { widget: 'algebra.function-machine', params: { rule: 'linear', guess: 'none' }, controls: ['guess'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'found' }, prompt: S`Test at least three inputs, then pick the rule.` },
@@ -224,7 +224,7 @@
           feedback: {
             0: S`Gather the $x$ terms on one side first.`,
             1: S`Remove the $-7$ before you divide, or every term gets divided.`,
-            2: S`$x$ is not alone yet. It is still multiplied by $3$.`
+            2: S`Divide both sides by $3$ to isolate $x$ before checking the solution.`
           }
         },
         reveal: S`Each step undoes one operation. The check returns to the original equation, where a slip would show.`
@@ -336,7 +336,7 @@
     ]
   });
   register('modeling-with-equations', {
-    objective: 'Turn a story into an equation with a named unknown, solve it, and test the answer against the words.',
+    objective: 'Translate a word problem into an equation with a defined unknown, solve it, and verify the answer against the stated conditions.',
     minutes: 9,
     cards: [
       {
@@ -350,7 +350,7 @@
       {
         type: 'idea', id: 'routine',
         title: 'Name the unknown first',
-        body: S`<p>A good model starts with a sentence: "$x$ is the number of Ben's coins."</p><p>Write every other quantity using $x$. Then find the words that claim two things are equal. Solve, and check the answer against the story.</p>`
+        body: S`<p>Start by defining the variable: "$x$ is the number of Ben's coins."</p><p>Express every other quantity in terms of $x$, translate the stated equality into an equation, solve it, and check the result against the problem conditions.</p>`
       },
       {
         type: 'check', id: 'consecutive',
@@ -415,11 +415,11 @@
         title: 'What a model is',
         term: 'Mathematical model',
         statement: S`A model says which quantity each letter measures, with units, and gives the equations that relate them under named assumptions.`,
-        hypotheses: [S`Each letter has a stated meaning and unit.`, S`The assumptions, such as a steady rate, are stated.`, S`The answer must make sense in the story.`]
+        hypotheses: [S`Each letter has a stated meaning and unit.`, S`The assumptions, such as a steady rate, are stated.`, S`The solution must satisfy all constraints of the problem.`]
       },
       {
         type: 'counterexample', id: 'no-integer',
-        title: 'Check the story',
+        title: 'Check the constraints',
         claim: S`Every solution of the equation answers the problem.`,
         body: 'Someone looks for three consecutive integers with sum $100$ and writes ${n + (n + 1) + (n + 2) = 100}$.',
         question: S`Which $n$ solves $3n + 3 = 100$? Give a fraction or two decimals.`,
@@ -428,7 +428,7 @@
           feedback: { '33': S`$33 + 34 + 35 = 102$. Solve the equation exactly.` }
         },
         reveal: S`$n = \tfrac{97}{3}$ is not an integer, so no three consecutive integers have the sum $100$. The equation has a solution, and the problem has none.`,
-        drops: S`The story also needs $n$ to be an integer. The equation does not say so.`
+        drops: S`The problem requires $n$ to be an integer, a restriction omitted by the equation alone.`
       },
       {
         type: 'derive', id: 'catch-up',
@@ -468,7 +468,7 @@
         points: [
           'Say what the unknown stands for, with its unit, before writing anything.',
           'Turn each sentence of equality into an equation, using rates rather than times for shared work.',
-          'Test the solution against the story, including whole numbers and signs.'
+          'Check the solution against the problem constraints, including integer and sign restrictions.'
         ]
       }
     ]
@@ -744,7 +744,7 @@
         points: [
           'Reverse the sign exactly when you multiply or divide by a negative number.',
           'Write a solution set with brackets, and check it with one test value.',
-          'Round a real-world bound in the direction the story allows.'
+          'Round an applied bound in the direction the problem constraints allow.'
         ]
       }
     ]

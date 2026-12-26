@@ -112,8 +112,8 @@
       { term: 'Distance in the plane', definition: '$r = \\sqrt{(x-a)^2+(y-b)^2}$ is the distance from $(x,y)$ to $(a,b)$.' },
       { term: 'Squeeze theorem', definition: 'If $|g| \\le h$ near a point and $h$ tends to $0$, then $g$ tends to $0$.' }
     ],
-    hook: puzzle('Puzzle: Every Straight Road Agrees', S`Let $f(x,y)=\frac{x^2y}{x^4+y^2}$. Walk toward the origin along any straight line and the values head to $0$. Now walk along the parabola $y=x^2$. Every value equals $\frac12$. Does $f$ have a limit at the origin?`),
-    whyExists: { html: S`<p><strong>Purpose.</strong> On a line you can approach a point from two sides. In a plane you can approach along infinitely many curves, at any speed, with any amount of turning. A multivariable limit has to survive all of them.</p><p>This topic decides when a surface is unbroken and when it looks like a plane up close. Gradients, optimization, and the integral theorems all rest on that second property.</p>` },
+    hook: puzzle('Path dependence at the origin', S`For $f(x,y)=\frac{x^2y}{x^4+y^2}$, approaching $(0,0)$ along any straight line gives limit $0$, whereas approaching along the parabola $y=x^2$ gives the constant value $\frac12$. Because two paths yield different values, $f$ has no limit at $(0,0)$.`),
+    whyExists: { html: S`<p><strong>Purpose.</strong> On the real line, a point can be approached from two directions; in the plane, a point can be approached along infinitely many straight and curved paths, and a multivariable limit must give the same value along all of them.</p><p>Limits define continuity and differentiability for functions of several variables. Differentiability guarantees a local tangent-plane approximation, which is required for gradients, optimization, and the vector integral theorems.</p>` },
     concept: { html: S`
       <h4>Distance replaces left and right</h4>
       <p>We write $\lim_{(x,y)\to(a,b)} f(x,y)=L$ when the values of $f$ stay as close to $L$ as we like for every point close enough to $(a,b)$, excluding $(a,b)$ itself. Closeness means distance. The direction of travel plays no part.</p>
@@ -121,7 +121,7 @@
       <p>If the limit exists, every path into the point must give the same value. So two paths with different values prove that no limit exists. Take $g=\frac{xy}{x^2+y^2}$. On $y=0$ it equals $0$. On $y=x$ it equals $\frac{x^2}{2x^2}=\frac12$. The two answers differ, so $g$ has no limit at the origin.</p>
       <p>The converse is false. Agreement along many paths proves nothing, because you have not tested the rest.</p>
       <h4>Proving a limit: bound the error</h4>
-      <p>To prove a limit, control every nearby point at once. For $h=\frac{x^2y}{x^2+y^2}$, note that $\frac{x^2}{x^2+y^2} \le 1$. Therefore $|h| \le |y| \le r$. As $r \to 0$ the squeeze theorem forces $h \to 0$. Polar coordinates do the same job: $x=r\cos\theta$ and $y=r\sin\theta$ give $h=r\cos^2\theta\sin\theta$, and $|h| \le r$ for every $\theta$. The bound must not depend on $\theta$.</p>
+      <p>To prove a limit, bound the error uniformly over all nearby points. For $h=\frac{x^2y}{x^2+y^2}$, we have $\frac{x^2}{x^2+y^2} \le 1$, so $|h| \le |y| \le r$. As $r \to 0$, the squeeze theorem gives $h \to 0$. In polar coordinates, $x=r\cos\theta$ and $y=r\sin\theta$ yield $h=r\cos^2\theta\sin\theta$, which satisfies $|h| \le r$ for every $\theta$. The upper bound must be independent of $\theta$.</p>
       <h4>Continuity</h4>
       <p>A function is continuous at $(a,b)$ when it is defined there, the limit exists, and the two agree. Polynomials are continuous everywhere. Sums, products, quotients with nonzero denominator, and compositions of continuous functions stay continuous. That is why you may substitute directly into $\frac{x+y}{1+x^2}$.</p>
       <h4>Partial derivatives see only two lines</h4>
@@ -174,7 +174,7 @@
       ['Existence of partials', S`Partials test two lines. They can exist at a point of discontinuity.`],
       ['Continuity', S`Continuity tests every approach, but says nothing about slopes. The cone $\sqrt{x^2+y^2}$ is continuous at the origin with no partials there.`],
       ['Differentiability', S`Differentiability gives one plane that works in every direction. It implies continuity, the existence of partials, and the formula $D_{\mathbf u}f=\nabla f\cdot\mathbf u$ for unit vectors $\mathbf u$.`]),
-    cliffhanger: next('calculus-3', 'partial-derivatives', 'If a function is differentiable, one vector holds the slope in every direction. Which vector is it, and where does it point?', 'Meet the gradient'),
+    cliffhanger: next('calculus-3', 'partial-derivatives', 'How are partial derivatives combined into the gradient vector to compute directional derivatives along unit vectors?', 'Meet the gradient'),
     fadedExamples: [
       faded('medium', S`Evaluate $\lim_{(x,y)\to(1,2)}\frac{x^2y}{x+y}$.`, [
         given(S`The function is a rational function and the denominator at $(1,2)$ is $3 \ne 0$.`),
@@ -183,7 +183,7 @@
       ], 'You used continuity, which is the only reason substitution is legal.')
     ],
     stepBuilder: [builder('medium', S`Prove that $\frac{x^3}{x^2+y^2}\to 0$ at the origin.`, [
-      S`For $(x,y)\ne(0,0)$, note that $\frac{x^2}{x^2+y^2}\le 1$.`,
+      S`For $(x,y)\ne(0,0)$, the ratio satisfies $\frac{x^2}{x^2+y^2}\le 1$.`,
       S`Therefore $\left|\frac{x^3}{x^2+y^2}\right| \le |x|$.`,
       S`Also $|x| \le r$.`,
       S`Given $\varepsilon > 0$, choose $\delta=\varepsilon$.`,
@@ -197,9 +197,9 @@
     ]),
     exercises: [
       mc('easy', S`Along which path does $\frac{x^2-y^2}{x^2+y^2}$ approach $-1$ at the origin?`, [S`$y=0$`, S`$y=x$`, S`$x=0$`, S`$y=-x$`], 2, 'Set one variable to zero and simplify.', S`On $x=0$ the quotient is $\frac{-y^2}{y^2}=-1$.`, ['On the x-axis the quotient equals 1.', 'On y = x the numerator vanishes, giving 0.', 'On y = -x the squares are equal, giving 0.']),
-      mc('easy', 'Every line through a point gives the same limit value. What follows?', ['The limit exists and equals that value', 'Only that any existing limit must equal that value', 'The function is continuous there', 'The function is differentiable there'], 1, 'Think about the parabola puzzle.', 'Lines give a candidate. Curves may still give other values.', ['Curved paths are untested, so existence does not follow.', 'Continuity needs the limit to exist, which lines alone cannot show.', 'Differentiability is stronger than continuity and is not implied either.']),
+      mc('easy', 'Every line through a point gives the same limit value. What follows?', ['The limit exists and equals that value', 'Only that any existing limit must equal that value', 'The function is continuous there', 'The function is differentiable there'], 1, 'Test the parabola path $y = x^2$ alongside straight lines.', 'Lines give a candidate. Curves may still give other values.', ['Curved paths are untested, so existence does not follow.', 'Continuity needs the limit to exist, which lines alone cannot show.', 'Differentiability is stronger than continuity and is not implied either.']),
       mc('medium', S`Both partials of $f$ exist at $(a,b)$. Which statement must be true?`, [S`$f$ is continuous at $(a,b)$`, S`$f$ has a tangent plane at $(a,b)$`, S`$x \mapsto f(x,b)$ is continuous at $x=a$`, S`All directional derivatives exist at $(a,b)$`], 2, 'A partial is a one-variable derivative.', 'A differentiable one-variable slice is continuous. Nothing is claimed away from that line.', ['The function $xy/(x^2+y^2)$, given the value 0 at the origin, has both partials there and is discontinuous.', 'A tangent plane requires differentiability, which partials do not give.', 'Partials control only the two axis directions.']),
-      mc('medium', S`A student writes: in polar form $\frac{xy^2}{x^2+y^4}=\frac{r\cos\theta\sin^2\theta}{\cos^2\theta+r^2\sin^4\theta}\to 0$ for each $\theta$, so the limit is $0$. What is the error?`, ['The polar substitution is algebraically wrong', 'The convergence is checked for fixed angle only, so curved paths are missed', 'Polar coordinates cannot be used at the origin', 'The limit is actually infinite'], 1, 'Ask whether one bound works for all angles at once.', S`Along $x=y^2$ the angle changes as $r\to0$ and the value stays $\frac12$.`, ['The algebra is correct.', 'Polar coordinates are fine when the bound is uniform in the angle.', 'The values stay bounded by one half in size.']),
+      mc('medium', S`A student writes: in polar form $\frac{xy^2}{x^2+y^4}=\frac{r\cos\theta\sin^2\theta}{\cos^2\theta+r^2\sin^4\theta}\to 0$ for each $\theta$, so the limit is $0$. What is the error?`, ['The polar substitution is algebraically wrong', 'The convergence is checked for fixed angle only, so curved paths are missed', 'Polar coordinates cannot be used at the origin', 'The limit is infinite'], 1, 'Ask whether one bound works for all angles at once.', S`Along $x=y^2$ the angle changes as $r\to0$ and the value stays $\frac12$.`, ['The algebra is correct.', 'Polar coordinates are fine when the bound is uniform in the angle.', 'The values stay bounded by one half in size.']),
       mc('hard', 'Which hypothesis guarantees differentiability at a point?', ['Both partials exist at the point', 'The function is continuous and both partials exist', 'Both partials exist near the point and are continuous at it', 'Every directional derivative exists at the point'], 2, 'Only one option controls the slopes nearby.', 'Continuous partials keep the tangent plane error small in every direction.', ['Existence at one point says nothing about the neighborhood.', 'The square root of |xy| satisfies this and is not differentiable.', 'Directional derivatives can all exist while no single plane matches them.']),
       mc('hard', S`A contour map near a point $P$ shows level curves labeled $0$, $1$, and $2$ that all run into $P$. What can you conclude?`, [S`$f$ has no limit at $P$`, S`$f$ is differentiable at $P$`, S`The limit at $P$ equals $1$`, S`The gradient at $P$ is zero`], 0, 'Each level curve is a path into P.', 'Three paths carry three different constant values.', ['A differentiable function is continuous, which these paths rule out.', 'Averaging the labels has no meaning for a limit.', 'Partial derivatives can exist even at a discontinuity. The three labels say nothing about their values.'])
     ],
@@ -210,7 +210,7 @@
       fr('medium', S`Evaluate $\lim_{(x,y)\to(1,1)}\frac{x^2-y^2}{x-y}$, taken over points with $x \ne y$.`, 2, 1e-5, () => { const x = 1 + 3e-7, y = 1 - 1e-7; return (x * x - y * y) / (x - y); }, S`Off the line $x=y$ the quotient equals $x+y$, which tends to $2$.`, 'Factor the difference of squares.'),
       fr('medium', S`A plate has temperature $T=20+\frac{6x^2}{x^2+y^2}$ away from the origin, in degrees Celsius. A probe slides to the origin along $y=x$. What value in degrees does it approach?`, 23, 1e-6, () => 20 + 6 * 1e-8 / (1e-8 + 1e-8), S`On $y=x$ the fraction is $\frac12$, so $T\to 23$. Most other lines give a different value, so no single temperature can be assigned at the origin.`, 'Substitute y = x.'),
       fr('medium', S`For the plate $T=20+\frac{6x^2}{x^2+y^2}$, find the difference between the largest and smallest limiting values along straight lines into the origin.`, 6, 1e-6, () => { const g = t => 20 + 6 * Math.cos(t) ** 2; return maxOn(g, 0, Math.PI, 20000) + maxOn(t => -g(t), 0, Math.PI, 20000); }, S`On the line at angle $\theta$ the value is $20+6\cos^2\theta$, which ranges from $20$ to $26$.`, 'Write the value in terms of the angle of the line.'),
-      fr('medium', S`Let $f=3x+4y+x^2$. Its tangent plane at the origin is $L=3x+4y$. Compute $\frac{f-L}{r}$ at $(0.03,0.04)$.`, 0.018, 1e-9, () => { const x = 0.03, y = 0.04, f = 3 * x + 4 * y + x * x; return (f - 3 * x - 4 * y) / Math.hypot(x, y); }, S`The error is $0.0009$ and $r=0.05$, so the ratio is $0.018$. It shrinks with $r$.`, 'The error is just the squared term.'),
+      fr('medium', S`Let $f=3x+4y+x^2$. Its tangent plane at the origin is $L=3x+4y$. Compute $\frac{f-L}{r}$ at $(0.03,0.04)$.`, 0.018, 1e-9, () => { const x = 0.03, y = 0.04, f = 3 * x + 4 * y + x * x; return (f - 3 * x - 4 * y) / Math.hypot(x, y); }, S`The error is $0.0009$ and $r=0.05$, so the ratio is $0.018$. It shrinks with $r$.`, 'The error equals the squared term.'),
       { difficulty: 'hard', question: 'What value does $\\frac{2xy^2}{x^2+y^4}$ approach as $(x,y)\\to(0,0)$ along the curve $x = 3y^2$? Answer with a fraction or a whole number.', accept: ['3/5'], placeholder: 'e.g. 13/11', hint: '<p>Substitute the curve and cancel the power of y.</p>', explanation: 'On the curve the numerator is $6y^4$ and the denominator is $10y^4$. The limit is $\\frac{3}{5}$.' },
       fr('hard', S`The function $f=\frac{x^2y}{x^2+y^2}$ with $f(0,0)=0$. Compute the directional derivative at the origin along the unit vector $\left(\frac{1}{\sqrt2},\frac{1}{\sqrt2}\right)$. Give 3 decimals.`, 0.354, 0.001, () => { const f = (x, y) => x * x * y / (x * x + y * y), u = 1 / Math.SQRT2, t = 1e-5; return f(t * u, t * u) / t; }, S`$f(tu_1,tu_2)=t\,u_1^2u_2$, so the derivative is $u_1^2u_2=\frac{1}{2\sqrt2}\approx 0.354$. Both partials are $0$, so $\nabla f\cdot\mathbf u=0$ disagrees. The function is not differentiable.`, 'Use the limit definition, not the gradient formula.'),
       { difficulty: 'hard', question: 'Which value at the origin makes $f(x,y) = \\frac{1-\\cos(4\\sqrt{x^2+y^2})}{x^2+y^2}$ continuous there?', accept: [8], placeholder: 'Number', hint: '<p>Compare one minus the cosine with the square of its angle.</p>', explanation: 'Let $r = \\sqrt{x^2+y^2}$. For small $r$, $1 - \\cos(4r) \\approx \\frac{(4r)^2}{2}$, so the quotient tends to $\\frac{16}{2} = 8$.' },
@@ -271,8 +271,8 @@
       { term: 'Critical point', definition: 'An interior point where the gradient is zero or does not exist.' },
       { term: 'Level curve', definition: S`The set of points where $g(x,y)=c$.` }
     ],
-    hook: puzzle('Puzzle: The Best Point on a Fence', S`A hill has height $f(x,y)=x+y$. You may walk only on the circular fence $x^2+y^2=8$. At the highest point of your walk the hill still slopes upward. Why can you not climb further?`),
-    whyExists: { html: S`<p><strong>Purpose.</strong> Real choices come with limits: a fixed budget, a fixed volume, a fixed length of fence. The best choice often sits on the limit, where the ordinary test $\nabla f=0$ finds nothing.</p><p>Lagrange multipliers handle the limit directly, and the multiplier tells you what one more unit of budget is worth.</p>` },
+    hook: puzzle('Constrained maximum on a circular fence', S`Suppose elevation is $f(x,y)=x+y$ and motion is restricted to the circular fence $x^2+y^2=8$. At the highest point on the fence, $\nabla f = \langle 1,1\rangle$ is nonzero, so the surface still rises outward while every tangent step along the fence produces zero first-order change in height.`),
+    whyExists: { html: S`<p><strong>Purpose.</strong> Optimization problems in economics, engineering, and physics typically include equality or inequality constraints such as fixed budgets or material bounds. Constrained optima often occur on the boundary where $\nabla f \neq 0$, so the unconstrained test $\nabla f = 0$ does not identify them.</p><p>The method of Lagrange multipliers locates constrained candidates directly, and the multiplier $\lambda$ equals the rate of change of the optimal value with respect to the constraint constant.</p>` },
     concept: { html: S`
       <h4>First make sure a best value exists</h4>
       <p>The extreme value theorem says a continuous function on a closed and bounded set attains a maximum and a minimum. Closed means the set keeps its boundary. Bounded means it fits inside some disk. Drop either condition and the promise is gone: $f=x$ has no maximum on the open disk, and $x+y$ has none on the whole plane.</p>
@@ -282,7 +282,7 @@
       <p>Suppose you move along the curve $g(x,y)=c$. The rate of change of $f$ is $\nabla f\cdot\mathbf T$, where $\mathbf T$ is the tangent direction. At a highest or lowest point on the curve this rate is zero, so $\nabla f$ is perpendicular to the curve. The gradient $\nabla g$ is perpendicular to the curve too. In the plane two vectors perpendicular to the same direction are parallel: $\nabla f=\lambda\nabla g$.</p>
       <h4>The method and its hypotheses</h4>
       <p>Let $f$ and $g$ have continuous partials, and let $f$ restricted to $g=c$ have a local extremum at a point where $\nabla g \ne 0$. Then some number $\lambda$ satisfies $\nabla f=\lambda\nabla g$ there. Solve that together with $g=c$. The solutions are candidates only. Check separately any points of the curve where $\nabla g=0$, and any endpoints.</p>
-      <h4>Solving the fence puzzle</h4>
+      <h4>Solving the fence example</h4>
       <p>$\nabla f=\langle1,1\rangle$ and $\nabla g=\langle2x,2y\rangle$. From $1=2\lambda x=2\lambda y$ we get $x=y$. The fence gives $x=y=\pm2$. The values are $4$ and $-4$. The circle is closed and bounded, so these are the maximum and the minimum.</p>
       <h4>What the multiplier means</h4>
       <p>Let $M(c)$ be the best value on $g=c$. When the best point moves smoothly with $c$, the chain of rates gives $\frac{dM}{dc}=\lambda$. On the fence, $M(c)=\sqrt{2c}$, so $M'(8)=\frac14$, and indeed $\lambda=\frac{1}{2x}=\frac14$. In economics this is the value of one more unit of budget.</p>
@@ -310,7 +310,7 @@
         step('Solve', S`$6x^2=54$ gives $x=3$ and $V=27$.`, 'The only candidate is the maximum.')
       ] }
     ],
-    background: { title: 'Where this shows up', content: '<p>Least-cost design, portfolio choice, maximum entropy in statistical physics, and constrained fitting in statistics all use multipliers. In each case the multiplier is a price: the rate at which the best value changes when the limit moves.</p>' },
+    background: { title: 'Where this shows up', content: '<p>Lagrange multipliers appear in least-cost engineering design, portfolio allocation, maximum-entropy models in statistical physics, and constrained estimation in statistics. In each setting, the multiplier measures the marginal sensitivity of the optimal objective value to a change in the constraint constant.</p>' },
     stuckGuide: stuck('Optimization strategy', [
       'Write the objective and the constraint as two separate formulas.',
       'Ask whether the feasible set is closed and bounded.',
@@ -327,14 +327,14 @@
       ['Tangency', S`At an optimum, a level curve of $f$ touches the constraint without crossing it, provided $\nabla f\ne0$. Tangent curves share a normal direction.`],
       ['Several constraints', S`With two constraints $g=c$ and $h=d$ in space, and independent gradients, $\nabla f=\lambda\nabla g+\mu\nabla h$.`],
       ['Sensitivity', S`Differentiate $g(\mathbf x(c))=c$ to get $\nabla g\cdot\mathbf x'=1$. Then $M'=\nabla f\cdot\mathbf x'=\lambda\,\nabla g\cdot\mathbf x'=\lambda$.`]),
-    cliffhanger: next('calculus-3', 'multiple-integrals', 'You can now find the best single point. How would you add up a quantity over every point of a region?', 'Integrate over regions'),
+    cliffhanger: next('calculus-3', 'multiple-integrals', 'How is a function of two or three variables integrated over a bounded region in the plane or in space?', 'Integrate over regions'),
     fadedExamples: [
       faded('medium', S`Maximize $f=xy$ on the line $x+y=10$.`, [
         given(S`The Lagrange condition is $\langle y,x\rangle=\lambda\langle1,1\rangle$, so $x=y$.`),
         blank('Value of x:', 5, 'x + x = 10.', 'Use the constraint.'),
         blank('Maximum value of xy:', 25, '5 times 5.', 'Multiply x by y.'),
         blank('Value of the multiplier:', 5, S`$\lambda=y=5$: one more unit of total adds about 5.`, S`Read $\lambda$ from the first equation.`)
-      ], 'The line is unbounded, so note that xy falls without limit at both ends. That is why 25 is a maximum.')
+      ], 'Because the line is unbounded and $xy$ decreases without bound in both directions, $25$ is the global maximum.')
     ],
     stepBuilder: [builder('medium', S`Minimize $x^2+y^2$ subject to $2x+y=5$.`, [
       S`Gradients: $\langle 2x,2y\rangle=\lambda\langle 2,1\rangle$.`,
@@ -431,7 +431,7 @@
       <h4>Several inputs</h4>
       <p>If $x$ and $y$ depend on $s$ and $t$, then $z_s=f_x x_s+f_y y_s$, and similarly for $t$. Count one term for each route that ends at the input you differentiate. Mind the notation: $f_x$ holds $y$ fixed, while $z_s$ holds $t$ fixed.</p>
       <h4>Implicit differentiation</h4>
-      <p>Suppose $F(x,y)=0$ defines $y$ as a function of $x$. Differentiate both sides with respect to $x$: $F_x+F_y\,y'=0$. If $F_y\ne0$ then $y'=-F_x/F_y$. The implicit function theorem says that with continuous partials and $F_y\ne0$ at a point of the curve, such a function $y(x)$ really exists near that point. For $x^2+y^2=25$ at $(3,4)$, $y'=-6/8=-\frac34$.</p>
+      <p>Suppose $F(x,y)=0$ defines $y$ as a function of $x$. Differentiate both sides with respect to $x$: $F_x+F_y\,y'=0$. If $F_y\ne0$ then $y'=-F_x/F_y$. The implicit function theorem says that with continuous partials and $F_y\ne0$ at a point of the curve, such a function $y(x)$ exists near that point. For $x^2+y^2=25$ at $(3,4)$, $y'=-6/8=-\frac34$.</p>
       <h4>Directional derivatives</h4>
       <p>Walk from a point along a unit vector $\mathbf u=\langle u_1,u_2\rangle$: $x=a+su_1$ and $y=b+su_2$. The chain rule gives $\frac{df}{ds}=f_xu_1+f_yu_2=\nabla f\cdot\mathbf u$. The largest value is $|\nabla f|$, along the gradient. Where $\nabla f\ne\mathbf 0$, a zero value means you are moving tangent to a level curve.</p>
       <p>The vector must have length $1$. Using $\langle3,4\rangle$ without dividing by $5$ makes the answer five times too large, because you would be walking five units per unit of $s$.</p>
@@ -566,7 +566,7 @@
       { term: 'Dot product', definition: S`$\mathbf F\cdot\mathbf n$ is the component of $\mathbf F$ along the unit vector $\mathbf n$.` },
       { term: 'Double integral', definition: 'Adds a quantity over a flat region.' }
     ],
-    hook: puzzle('Puzzle: Rain on a Tent', S`Rain falls straight down and steadily. A flat tarp and a steep tent cover the same patch of ground. The tent has more cloth. Which one catches more water?`),
+    hook: puzzle('Vertical rainfall through a flat tarp and a pitched tent', S`Steady vertical rain falls over a flat tarp and a pitched tent that cover the same horizontal ground area. Although the tent has greater surface area, both surfaces intercept the same volume of water per unit time because only the component of flow normal to each surface contributes to flux.`),
     whyExists: { html: S`<p><strong>Purpose.</strong> Heat leaving a body, fluid passing a net, and electric field through a shell are all amounts crossing a surface. Measuring them needs a way to chop a curved surface into small flat pieces and to say which side counts as positive.</p>` },
     concept: { html: S`
       <h4>Two parameters describe a surface</h4>
@@ -708,7 +708,7 @@
   window.DeepenContent.addTopic('calculus3', {
     id: 'stokes-divergence-theorems',
     title: 'Green, Stokes & Divergence Theorems',
-    description: 'Trading a boundary integral for an integral over the inside, choosing the easier side, and knowing when the trade is illegal.',
+    description: 'Relating boundary integrals to interior integrals via Green, Stokes, and divergence theorems, selecting the simpler evaluation, and checking domain and smoothness hypotheses.',
     intuitionLab: false,
     foundationRefs: [
       ref('calculus3', 'surface-integrals-flux', 'Flux, orientation, and the area element are used throughout.'),
@@ -720,11 +720,11 @@
       { term: 'Flux', definition: S`$\iint_S\mathbf F\cdot\mathbf n\,dS$.` },
       { term: 'Curl and divergence', definition: S`$\nabla\times\mathbf F$ measures local rotation. $\nabla\cdot\mathbf F$ measures local outflow.` }
     ],
-    hook: puzzle('Puzzle: Zero Curl, Nonzero Loop', S`The field $\mathbf F=\left\langle\frac{-y}{x^2+y^2},\frac{x}{x^2+y^2}\right\rangle$ has zero curl wherever it is defined. Yet going once around the unit circle gives $2\pi$. Green’s theorem says the loop equals the integral of the curl. What went wrong?`),
+    hook: puzzle('Domain hypothesis in Green’s theorem', S`The vector field $\mathbf F=\left\langle\frac{-y}{x^2+y^2},\frac{x}{x^2+y^2}\right\rangle$ satisfies $Q_x - P_y = 0$ on $\mathbb{R}^2 \setminus \{(0,0)\}$, and its counterclockwise circulation around the unit circle is $2\pi$. Green’s theorem does not apply to the closed unit disk because $\mathbf F$ is undefined at the origin.`),
     whyExists: { html: S`<p><strong>Purpose.</strong> The fundamental theorem of calculus says an integral of a derivative depends only on the ends. These three theorems say the same in two and three dimensions. They turn hard boundary integrals into easy interior ones, and the reverse. They also let physics state laws both point by point and over whole regions.</p>` },
     concept: { html: S`
       <h4>One pattern</h4>
-      <p>Each theorem has the form: integral of a derivative over a region equals integral of the field over its boundary. The derivative and the dimensions change. The pattern does not.</p>
+      <p>Each theorem equates the integral of a derivative over a region to the integral of the field over its boundary, with the derivative operator and dimension changing across the plane, surface, and solid cases.</p>
       <h4>Green’s theorem, in the plane</h4>
       <p>Let $D$ be a closed bounded region whose boundary $C$ is a finite set of piecewise smooth simple closed curves, oriented so $D$ stays on your left. Let $P,Q$ have continuous partials on an open set containing all of $D$. Then $\oint_C P\,dx+Q\,dy=\iint_D(Q_x-P_y)\,dA$. Small loops inside cancel along shared edges, leaving the outer boundary.</p>
       <p>Example: for $\mathbf F=\langle-y,x\rangle$, $Q_x-P_y=2$, so circulation is twice the area.</p>
@@ -735,7 +735,7 @@
       <h4>Choosing the easier side</h4>
       <p>Compare the work. If the derivative is a constant or zero, integrate inside. If the field vanishes or is tangent on most of the boundary, integrate there. If a surface is open, you may close it with a flat lid, apply the theorem, and subtract the lid.</p>
       <h4>Punctured domains</h4>
-      <p>The puzzle field is undefined at the origin, which lies inside the circle. The hypothesis asks for continuous partials on all of $D$, so Green’s theorem does not apply. Cut out a small disk of radius $\epsilon$. On the ring the theorem holds and the curl is zero, so the outer and inner loops have equal circulation, both $2\pi$. The hole carries the whole value, and no amount of zero curl elsewhere removes it. So before you trade a boundary integral for an interior one, scan the whole interior for points where the field or its derivatives are undefined. The same happens in space with $\mathbf r/|\mathbf r|^3$: zero divergence away from the origin, flux $4\pi$ around it.</p>` },
+      <p>In the vortex example $\mathbf F=\langle -y,x\rangle/(x^2+y^2)$, the origin lies inside the unit circle and is outside the domain of $\mathbf F$. Because Green’s theorem requires continuous partial derivatives throughout $D$, it does not apply to the unit disk. Removing a small disk of radius $\epsilon$ around the origin leaves an annulus on which the theorem holds and the curl is zero, so the outer and inner circles have the same circulation, $2\pi$. Before converting a boundary integral to an interior integral, verify that the field and its partial derivatives are defined throughout the entire interior. The same behavior occurs in space for $\mathbf r/|\mathbf r|^3$, which has zero divergence away from the origin and outward flux $4\pi$ through any sphere enclosing the origin.</p>` },
     definition: { html: S`<p>$\displaystyle\oint_{\partial S}\mathbf F\cdot d\mathbf r=\iint_S\nabla\times\mathbf F\cdot d\mathbf S$ and $\displaystyle\iint_{\partial E}\mathbf F\cdot d\mathbf S=\iiint_E\nabla\cdot\mathbf F\,dV$, under the smoothness and orientation hypotheses below.</p>` },
     formalDefinitions: [
       def('Green’s theorem', S`$\oint P\,dx+Q\,dy=\iint(Q_x-P_y)\,dA$`, S`$D$ closed and bounded with piecewise smooth simple closed boundary curves, $D$ on the left; $P,Q$ with continuous partials on an open set containing $D$.`),
@@ -764,7 +764,7 @@
     background: { title: 'Where this shows up', content: '<p>Maxwell’s equations have an integral form and a differential form. These theorems translate between them. The punctured-domain effect is why a magnetic field circling a wire has circulation although its curl vanishes outside the wire.</p>' },
     stuckGuide: stuck('Theorem strategy', [
       'Name the boundary integral you have and the region it bounds.',
-      'Check that the field is smooth on the whole region, not only on the boundary.',
+      'Check that the field has continuous partial derivatives throughout the entire interior region as well as on the boundary.',
       'Check orientation: left-hand region for Green, right-hand rule for Stokes, outward for divergence.',
       'Compute the curl or divergence. Is it simpler than the field?',
       'For an open surface or a hole, add a lid or a small circle and account for it.'
@@ -847,7 +847,7 @@
       card('Divergence theorem', 'Outward flux equals the volume integral of the divergence.')
     ],
     verificationHabits: [
-      habit('Failure condition', 'Search the whole region, not only its boundary, for points where the field is undefined.'),
+      habit('Failure condition', 'Check both the interior of the region and its boundary for points where the field or its derivatives are undefined.'),
       habit('Sign', 'State the orientation before computing.'),
       habit('Symmetry', 'Odd integrands over symmetric regions vanish.'),
       habit('Special value', 'Test the theorem on a unit disk or cube.')
@@ -874,8 +874,8 @@
       { term: 'Complement rule', definition: S`$P(\text{not }A)=1-P(A)$.` },
       { term: 'Area under a curve', definition: S`$\int_a^b f(x)\,dx$. For flat and straight pieces, rectangle and triangle areas suffice.` }
     ],
-    hook: puzzle('Puzzle: Zero Probability, Yet It Happens', S`A bus arrives at a moment spread evenly over the next $10$ minutes. The chance that it arrives in the first $3$ minutes is $0.3$. What is the chance it arrives at exactly $3.000\ldots$ minutes? And if that chance is zero, how can it arrive at any time at all?`),
-    whyExists: { html: S`<p><strong>Purpose.</strong> Waiting times, lengths, masses, and measurement errors vary over a continuum. A list of probabilities for each value is impossible, so we spread probability like paint over a line and measure amounts by area.</p>` },
+    hook: puzzle('Point probabilities in a continuous interval', S`Suppose a bus arrival time is distributed uniformly over the next $10$ minutes, so the probability of arriving in the first $3$ minutes is $0.3$. For any single exact instant such as $3.000\ldots$ minutes, the interval width is zero and the probability is $0$, while intervals of positive length retain positive probability equal to the area under the density curve.`),
+    whyExists: { html: S`<p><strong>Purpose.</strong> Waiting times, lengths, masses, and measurement errors take values across continuous intervals instead of discrete counts. Continuous probability models assign probabilities to intervals by integrating a nonnegative density function.</p>` },
     concept: { html: S`
       <h4>Density is height, probability is area</h4>
       <p>A density $f$ is never negative and has total area $1$. The probability that $X$ lands between $a$ and $b$ is the area above that interval. A single point has zero width, so $P(X=c)=0$, and $P(X \le c)=P(X < c)$. A density value is probability per unit of $x$. It can exceed $1$: a uniform variable on $[0,0.5]$ has height $2$.</p>
@@ -894,7 +894,7 @@
       <h4>Mean and variance as integrals</h4>
       <p>Sums become integrals weighted by the density: $\mu=\int x f(x)\,dx$ and $\sigma^2=\int (x-\mu)^2 f(x)\,dx$. For $f=2x$ on $[0,1]$, $\mu=\int_0^1 2x^2\,dx=\frac23$. The mean is the balance point of the area, and it can differ from the median, which splits the area in half. A long tail drags the balance point toward it.</p>
       <h4>Which direction is the question?</h4>
-      <p>Read the question twice. "What fraction of bolts are longer than 50.3 mm?" gives a value and asks for an area. "What length is exceeded by 5 percent of bolts?" gives an area and asks for a value. The first needs $F$. The second needs the inverse of $F$. Sketching the curve with the shaded region makes the direction visible before any arithmetic starts.</p>` },
+      <p>Distinguish whether a problem asks for a probability or a quantile. Asking for the fraction of bolts longer than $50.3$ mm gives a value and requires a cumulative probability from $F$, whereas asking for the length exceeded by $5$ percent of bolts gives a tail area and requires solving $F(q) = 0.95$ for the quantile $q$. Sketching the density curve with the shaded region identifies which direction is needed before computing.</p>` },
     definition: { html: S`<p>$X$ is continuous with density $f$ when $P(a\le X\le b)=\int_a^b f(x)\,dx$ for all $a\le b$, with $f\ge0$ and $\int_{-\infty}^\infty f=1$.</p>` },
     formalDefinitions: [
       def('Density', S`$f(x)\ge0$, $\int f=1$`, S`A nonnegative integrable function whose integrals over intervals give the probabilities of those intervals.`),
@@ -921,7 +921,7 @@
         step('Result', 'About 0.866.', 'So about 13 percent are rejected.')
       ] }
     ],
-    background: { title: 'Choosing a model', content: '<p>Ask how the number arises. An evenly spread position suggests uniform. A wait with a constant rate suggests exponential. A sum of many small independent effects suggests normal. A model is a claim that data can test, so plot the data before you trust it.</p>' },
+    background: { title: 'Choosing a model', content: '<p>Model selection depends on the physical or statistical mechanism generating the observations: uniform distributions model values spread evenly over a fixed interval, exponential distributions model waiting times between constant-rate independent events, and normal distributions approximate sums of many small independent effects. Because any distributional assumption can fail, inspect a plot of the sample data before relying on the model.</p>' },
     stuckGuide: stuck('Continuous probability strategy', [
       'Sketch the density and shade the wanted area.',
       'Name the model and its parameters with units.',
@@ -954,7 +954,7 @@
     ], 'A long right tail pulls the mean above the median.')],
     exercises: [
       mc('easy', 'For a continuous random variable, P(X = 4) equals', ['the density at 4', '0', 'F(4)', '1 − F(4)'], 1, 'A single point has no width.', 'Area over one point is zero.', ['A density is a rate, not a probability.', 'F(4) is the probability of at most 4.', 'That is the probability above 4.']),
-      mc('easy', 'A density takes the value 3 at some point. This is', ['impossible', 'allowed, because probability is area', 'allowed only for discrete variables', 'a sign the area exceeds 1'], 1, 'Think of uniform on $[0, 1/3]$.', 'Height 3 over width $1/3$ has area 1.', ['Heights are not probabilities.', 'Discrete variables have no density here.', 'A tall narrow density can have area 1.']),
+      mc('easy', 'A density takes the value 3 at some point. This is', ['impossible', 'allowed, because probability is area', 'allowed only for discrete variables', 'a sign the area exceeds 1'], 1, 'Consider the uniform distribution on $[0, 1/3]$.', 'Height 3 over width $1/3$ has area 1.', ['Heights are not probabilities.', 'Discrete variables have no density here.', 'A tall narrow density can have area 1.']),
       mc('medium', S`A part has lasted $5$ years. Its lifetime is exponential with mean $10$ years. The chance it lasts at least $3$ more years is`, [S`$e^{-0.8}$`, S`$e^{-0.3}$`, S`$e^{-0.5}$`, S`$1-e^{-0.3}$`], 1, 'Use memorylessness.', S`$P(X > 3)=e^{-3/10}$.`, ['That is the unconditional chance of lasting 8 years.', 'That is the chance of lasting the first 5 years.', 'That is the chance of failing within 3 more years.']),
       mc('medium', 'A cumulative distribution graph rises steeply near 20 and is flat from 30 to 40. What does the flat part say?', ['Values from 30 to 40 are very likely', 'There is almost no probability between 30 and 40', 'The density is constant and positive there', 'The median is in that range'], 1, 'The slope of F is the density.', 'No rise means no added probability.', ['Likely regions make F climb.', 'A positive constant density makes F rise in a straight line.', 'A flat stretch need not contain the median.']),
       mc('hard', S`A student models incomes with mean $50$ and SD $40$ (thousand USD) as normal. What is the clearest objection?`, ['The SD must be smaller than 10', 'The model gives sizable probability to negative incomes', 'A normal model has no percentiles', 'The mean of a normal must be 0'], 1, 'Compute the z-score of zero income.', S`$z=-1.25$, so about 11% of the model lies below zero.`, ['Any positive SD is allowed.', 'Every normal has percentiles.', 'Any mean is allowed.']),
@@ -1035,8 +1035,8 @@
       { term: 'Independent events', definition: S`$P(A\text{ and }B)=P(A)P(B)$.` },
       { term: 'Expected value and variance', definition: S`$E[X]$ is the long-run mean. $\operatorname{Var}(X)=E[X^2]-E[X]^2$.` }
     ],
-    hook: puzzle('Puzzle: Same Parts, Different Sum', S`Two investments each have a mean return of $5$ and a standard deviation of $10$. You put half in each. Is the spread of your return $10$? Less? Can it be zero?`),
-    whyExists: { html: S`<p><strong>Purpose.</strong> Two quantities often travel together: height and weight, study time and score, the two dice in a game. Separate distributions lose the link. A joint distribution keeps it, and covariance measures it.</p>` },
+    hook: puzzle('Variance of a two-asset mix', S`Two assets each have mean return $5$ and standard deviation $10$, and an equal-weight portfolio invests half in each. Depending on the correlation $\rho$ between the two returns, the portfolio standard deviation equals $10$ when $\rho = 1$, falls below $10$ when $\rho < 1$, and reaches $0$ when $\rho = -1$.`),
+    whyExists: { html: S`<p><strong>Purpose.</strong> Many measurements such as height and weight or paired outcomes vary simultaneously. Marginal distributions describe each variable separately, whereas a joint distribution records their combined probabilities and covariance quantifies their linear association.</p>` },
     concept: { html: S`
       <h4>The joint table</h4>
       <p>For discrete $X$ and $Y$, the joint probability $p(x,y)=P(X=x,\;Y=y)$ fills a table whose entries total $1$. Take the table below.</p>
@@ -1050,7 +1050,7 @@
       <h4>Covariance and correlation</h4>
       <p>$\operatorname{Cov}(X,Y)=E[(X-\mu_X)(Y-\mu_Y)]=E[XY]-E[X]E[Y]$. Positive means they tend to move together. Correlation $\rho=\operatorname{Cov}/(\sigma_X\sigma_Y)$ lies in $[-1,1]$ and measures linear association. Independence forces zero covariance when the means are finite. The converse fails: $Y=X^2$ with $X$ uniform on $\{-1,0,1\}$ has zero covariance and total dependence.</p>
       <h4>Sums</h4>
-      <p>Expectation is always linear: $E[X+Y]=E[X]+E[Y]$. Variance has a cross term: $\operatorname{Var}(aX+bY)=a^2\operatorname{Var}X+b^2\operatorname{Var}Y+2ab\operatorname{Cov}(X,Y)$. For independent variables the cross term vanishes. In the puzzle, half and half gives variance $50+50\rho$. It is $100$ only if $\rho=1$, and it reaches $0$ if $\rho=-1$.</p>
+      <p>Expectation is always linear: $E[X+Y]=E[X]+E[Y]$. Variance has a cross term: $\operatorname{Var}(aX+bY)=a^2\operatorname{Var}X+b^2\operatorname{Var}Y+2ab\operatorname{Cov}(X,Y)$. For independent variables the cross term vanishes. In the two-asset example, an equal-weight mix gives variance $50+50\rho$. It is $100$ only if $\rho=1$, and it reaches $0$ if $\rho=-1$.</p>
       <h4>Continuous pairs</h4>
       <p>Replace sums by double integrals over a joint density $f(x,y)$. The marginal is $f_X(x)=\int f(x,y)\,dy$ and the conditional density is $f(x,y)/f_X(x)$.</p>
       <h4>Computing covariance from the table</h4>
@@ -1112,7 +1112,7 @@
       'These are the two variances and twice the covariance.'
     ], 'Only linearity of expectation is used.')],
     exercises: [
-      mc('easy', 'A marginal distribution is found by', ['dividing a row by its total', 'adding over the other variable', 'multiplying two marginals', 'subtracting the means'], 1, 'Think of the margin of a table.', 'Totals of rows or columns.', ['That gives a conditional distribution.', 'That gives the independence model.', 'That appears in covariance.']),
+      mc('easy', 'A marginal distribution is found by', ['dividing a row by its total', 'adding over the other variable', 'multiplying two marginals', 'subtracting the means'], 1, 'Sum along the rows or columns to form the margins of the table.', 'Totals of rows or columns.', ['That gives a conditional distribution.', 'That gives the independence model.', 'That appears in covariance.']),
       mc('easy', 'Which always holds, dependent or not?', ['E[X + Y] = E[X] + E[Y]', 'Var(X + Y) = Var X + Var Y', 'E[XY] = E[X]E[Y]', 'SD(X + Y) = SD X + SD Y'], 0, 'One rule needs no assumption.', 'Expectation is linear whenever the means exist.', ['That needs zero covariance.', 'That needs zero covariance.', 'That holds only for perfect positive correlation.']),
       mc('medium', 'The joint support is a disk and the density is uniform on it. X and Y are', ['independent because the density is constant', 'dependent because the range of Y changes with X', 'independent because the covariance is 0', 'perfectly correlated'], 1, 'Near the edge of the disk, how large can Y be?', 'The support is not a rectangle.', ['A constant density is not enough.', 'Zero covariance does not imply independence.', 'The covariance is 0 by symmetry.']),
       mc('medium', S`A student uses this table and writes $P(Y=1\mid X=1)=P(X=1,Y=1)=0.1$. ${jointHtml} The error is`, ['using the wrong cell', 'not dividing by P(X = 1)', 'not adding the columns', 'nothing'], 1, 'Conditioning rescales.', 'The answer is $0.1/0.6 = 1/6$.', ['The cell is right.', 'Columns do not enter.', 'A conditional differs from a joint probability.']),
@@ -1192,7 +1192,7 @@
       { term: 'Confidence interval', definition: 'Estimate plus or minus a margin from a method with a stated long-run success rate.' },
       { term: 'p-value', definition: 'The probability, computed assuming the null hypothesis, of a result at least as extreme as the one observed.' }
     ],
-    hook: puzzle('Puzzle: Before and After', S`Ten people's times improve after training. Their times vary widely from person to person, yet almost everyone improves by about $2$ seconds. Compared as two separate groups, nothing looks significant. Compared person by person, the change is unmistakable. Why?`),
+    hook: puzzle('Paired differences versus two separate groups', S`Ten participants complete a timed task before and after training, showing large baseline variation across individuals and a consistent individual improvement of about $2$ seconds. Analyzing the before and after scores as two independent groups masks the change inside between-person variance, whereas analyzing each person's paired difference removes that variation and detects the improvement.`),
     whyExists: { html: S`<p><strong>Purpose.</strong> Most questions about measurements concern averages: does a filling machine hit its target, does a method shorten a task? We rarely know the population standard deviation, so the procedure must pay for estimating it.</p>` },
     concept: { html: S`
       <h4>The sampling distribution of the mean</h4>
@@ -1206,8 +1206,8 @@
       <p>When each observation in one group has a natural partner, compute the differences and run a one-sample t procedure on them. This removes person to person variation. For two independent groups use $SE=\sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}}$, with Welch degrees of freedom from software, or the cautious value $\min(n_1,n_2)-1$.</p>
       <h4>Errors and power</h4>
       <p>A Type I error rejects a true null. Its chance is the level $\alpha$. A Type II error keeps a false null. Power is the chance of rejecting when a particular alternative is true. Power rises with a larger sample, a larger true difference, less noise, or a larger $\alpha$.</p>
-      <h4>What a p-value is not</h4>
-      <p>A p-value is not the probability that the null is true. It is not the probability the result happened "by chance alone". It does not measure the size of an effect. A large p-value does not prove the null. Report the estimate and interval beside it.</p>
+      <h4>Common misinterpretations of a p-value</h4>
+      <p>A p-value is the probability, calculated under $H_0$, of observing a test statistic at least as extreme as the sample value. It differs from the posterior probability that $H_0$ is true, from the probability that the data occurred by chance alone, and from any measure of practical effect size. Similarly, a large p-value indicates only that the data are consistent with $H_0$ and leaves $H_0$ unproved, so always report the point estimate and confidence interval alongside the p-value.</p>
       <h4>A worked test</h4>
       <p>A machine should fill $500$ g. A random sample of $16$ bags gives $\bar x=498$ and $s=4$. The standard error is $4/\sqrt{16}=1$, so $t=(498-500)/1=-2$ with $15$ degrees of freedom. The two-sided p-value is about $0.064$. At the $5\%$ level we do not reject $500$ g. The interval $498\pm2.131$ says the same thing: $500$ lies inside, though near the edge. It also shows that true means around $496$ g remain compatible with the data, which matters to a buyer more than the yes or no.</p>` },
     definition: { html: S`<p>A one-sample $t$ interval at confidence $C$ is $\bar x\pm t^*_{n-1}\,\frac{s}{\sqrt n}$, where $t^*$ cuts off central area $C$.</p>` },
@@ -1292,7 +1292,7 @@
         part('t statistic for mean difference 0, to 2 decimals:', 5.66, 0.01, () => tstat(4, 0, Math.sqrt(2.5), 5), '$4/\\sqrt{0.5}$.'),
         part('Lower end of the 95% interval, t* = 2.776, to 2 decimals:', 2.04, 0.01, () => 4 - tq(0.975, 4) * Math.sqrt(2.5 / 5), '4 − 2.776(0.707).'),
         part('Check: enter 1 if 0 lies outside the interval, else 0.', 1, 0, () => (4 - tq(0.975, 4) * Math.sqrt(0.5) > 0 ? 1 : 0), 'This agrees with a large t.')
-      ], completionMessage: 'The interval and the test tell the same story.' },
+      ], completionMessage: 'The confidence interval and hypothesis test give consistent conclusions.' },
       { difficulty: 'medium', question: S`A filler is set for $500$ mL. Sample: $n=36$, $\bar x=498.5$, $s=3$.`, parts: [
         part('Standard error:', 0.5, 1e-9, () => 3 / 6, '$3/\\sqrt{36}$.'),
         part('t statistic:', -3, 1e-9, () => tstat(498.5, 500, 3, 36), '−1.5/0.5.'),
@@ -1344,7 +1344,7 @@
       { term: 'Independence', definition: 'The chance of one category does not change when you learn the other.' },
       { term: 'p-value', definition: 'The probability under the null model of a result at least as extreme as observed.' }
     ],
-    hook: puzzle('Puzzle: The Better Drug That Looks Worse', S`Drug A recovers a higher share of mild cases and also a higher share of severe cases. Add the two groups together and Drug B has the higher share overall. No arithmetic error was made. Which drug would you choose?`),
+    hook: puzzle('Simpson’s paradox in recovery rates', S`Drug A achieves a higher recovery rate than Drug B among mild cases and also among severe cases, yet when the two groups are pooled, Drug B has the higher overall recovery rate. This reversal occurs without arithmetic error when the two treatments are assigned in different proportions across severity levels.`),
     whyExists: { html: S`<p><strong>Purpose.</strong> Many data are categories: yes or no, color, plan chosen. We need to tell whether observed counts differ from what a claim predicts by more than chance, and to avoid reading cause into patterns that design cannot support.</p>` },
     concept: { html: S`
       <h4>Two-way tables</h4>
@@ -1360,7 +1360,7 @@
       <h4>Conditions</h4>
       <p>The entries are counts, not percentages or means. Observations are independent, from a random sample or random assignment. Expected counts are large enough; a common rule is at least $5$ in every cell.</p>
       <h4>Simpson’s paradox</h4>
-      <p>A trend inside every group can reverse when groups are combined, because the groups have different sizes under each option. In the puzzle, A was used mostly on severe cases, which recover less often whatever the drug. Compare within severity.</p>
+      <p>A trend inside every group can reverse when groups are combined, because the groups have different sizes under each option. In this example, A was used mostly on severe cases, which recover less often whatever the drug. Compare within severity.</p>
       <h4>What design allows</h4>
       <p>Random assignment balances hidden causes on average, so a difference can be read as an effect. An observational study shows association only. Random sampling is what lets you generalize to a population.</p>
       <h4>Reading the result</h4>

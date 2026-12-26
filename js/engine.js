@@ -892,6 +892,7 @@ const MathEngine = (() => {
     leaveReference();
     leaveMap();
     leaveGlossary();
+    drawnStudyProblems.clear();
     writeHash(path, replace || firstView);
     currentPath = path;
     currentModule = moduleId;
@@ -935,7 +936,7 @@ const MathEngine = (() => {
   }
 
   function openRoute(path, options = {}) {
-    const [name = '', moduleId, topicId] = path.replace(/^\//, '').split('/');
+    const [name = '', moduleId, topicId, target = ''] = path.replace(/^\//, '').split('/');
     const known = moduleId ? findTopic(moduleId, topicId) : null;
     const simple = {
       map: () => showSkillTree(), path: showLearningPath, glossary: () => showGlossary(moduleId, topicId), review: showReviewSession, drill: showDrillSelector,
@@ -945,8 +946,10 @@ const MathEngine = (() => {
     const modes = { reference: 'learn', practice: 'practice', challenge: 'challenge', cards: 'flashcards' };
     if (Object.prototype.hasOwnProperty.call(simple, name)) return simple[name]();
     if (known && known.mod) {
-      if (name === 'learn' && known.topic) return navigateTo(moduleId, topicId);
-      if (known.topic && Object.prototype.hasOwnProperty.call(modes, name)) return switchMode(modes[name], moduleId, topicId);
+      if (name === 'learn' && known.topic) return navigateTo(moduleId, topicId, target ? { card: target } : undefined);
+      if (known.topic && Object.prototype.hasOwnProperty.call(modes, name)) {
+        return switchMode(modes[name], moduleId, topicId, name === 'reference' && target ? { section: target } : undefined);
+      }
       if (name === 'learn' || name === 'course' || modes[name]) return showCourse(moduleId, { replace: name !== 'course' });
     }
     if (name === 'practice') return showPractice();
@@ -981,17 +984,18 @@ const MathEngine = (() => {
 
   const hasRunner = () => !!(window.LessonRunner && typeof LessonRunner.open === 'function');
 
-  function navigateTo(moduleId, topicId) {
+  function navigateTo(moduleId, topicId, options = {}) {
     const { mod, topic } = findTopic(moduleId, topicId);
     if (!topic) {
       if (mod) showCourse(moduleId, { replace: true }); else goHome({ replace: true });
       return;
     }
+    const card = options && typeof options.card === 'string' && options.card.trim() ? options.card.trim() : '';
     const useRunner = hasRunner();
-    const path = `/learn/${moduleId}/${topicId}`;
+    const path = card ? `/learn/${moduleId}/${topicId}/${encodeURIComponent(card)}` : `/learn/${moduleId}/${topicId}`;
     const crumbs = [{ label: mod.title, path: `/course/${moduleId}` }];
     currentMode = 'learn';
-    saveProfile({ last: { moduleId, topicId } });
+    if (!card) saveProfile({ last: { moduleId, topicId } });
     const content = enterView({ path, title: topic.title, crumbs, moduleId, topicId, focusMode: useRunner });
     if (!useRunner) { renderTopic(moduleId, topicId); return; }
     if (!beforeLesson) beforeLesson = rewards();
@@ -1003,7 +1007,9 @@ const MathEngine = (() => {
     };
     let opened;
     try {
-      opened = LessonRunner.open({ moduleId, topicId, container: content, mod, topic, onExit: () => showCourse(moduleId) });
+      const openOpts = { moduleId, topicId, container: content, mod, topic, onExit: () => showCourse(moduleId) };
+      if (card) openOpts.card = card;
+      opened = LessonRunner.open(openOpts);
     } catch (e) { opened = false; }
     Promise.resolve(opened).then(ok => { if (ok === false) longPage(); }, longPage);
   }
@@ -1681,6 +1687,34 @@ const MathEngine = (() => {
      draw one item per card and share these two functions.
      ============================================================ */
   const ITEM_FIELD = { mcq: 'exercises', qc: 'quantComparison', strategy: 'strategySelect', free: 'freeResponse' };
+  const drawnStudyProblems = new Map();
+
+  function showStudyWay(cardId) {
+    const prob = drawnStudyProblems.get(cardId);
+    if (!prob || !ProblemEngine.ui || typeof ProblemEngine.ui.showWayFor !== 'function') return false;
+    const shown = ProblemEngine.ui.showWayFor(cardId, prob, 'freeResponse');
+    if (shown) engineHintUsed.add(cardId);
+    return shown;
+  }
+
+  function summaryTopicLinks(cards) {
+    if (!Array.isArray(cards) || !cards.length) return '';
+    const seen = new Set();
+    const links = [];
+    cards.forEach(card => {
+      if (!card || card.outcome === 'first' || !card.moduleId || !card.topicId) return;
+      const key = `${card.moduleId}::${card.topicId}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const { topic } = findTopic(card.moduleId, card.topicId);
+      const title = (topic && topic.title) || card.topicId;
+      const href = window.ProblemHelp && typeof ProblemHelp.lessonHref === 'function'
+        ? ProblemHelp.lessonHref(card.moduleId, card.topicId)
+        : `#/learn/${encodeURIComponent(card.moduleId)}/${encodeURIComponent(card.topicId)}`;
+      links.push(`<a class="link" href="${escHtml(href)}">${escHtml(title)}</a>`);
+    });
+    return links.length ? `Lessons to review: ${links.join(', ')}.` : '';
+  }
 
   /* choose(i) gives the inline call for authored option i; submit is the call for a typed answer. */
   /* `solve` is the call that shows the answer. `ladder` marks a card that can be tried again, so it holds the first steps and the worked solution. */
@@ -1688,6 +1722,10 @@ const MathEngine = (() => {
     const ui = ProblemEngine.ui;
     if (kind === 'free' && !solved) { ProblemEngine.drawNumbers(prob, moduleId, topicId); hint = hint && prob.hint; }
     const help = ui.hintBlock(id, solved ? null : hint, `MathEngine.showHint('${id}')`);
+    const topicHref = window.ProblemHelp && typeof ProblemHelp.lessonHref === 'function'
+      ? ProblemHelp.lessonHref(moduleId, topicId)
+      : '';
+    const headerLabel = topicHref && label ? `<a class="link" href="${escHtml(topicHref)}">${label}</a>` : label;
     const ask = kind === 'qc' ? ui.quantities(prob)
       : `<div class="exercise-question">${prob.scenario || prob.question || ''}</div>${prob.setup ? `<div class="problem-setup">${prob.setup}</div>` : ''}${kind === 'strategy' ? `<div class="ss-question">${ui.STRATEGY_ASK}</div>` : ''}`;
     const answer = kind === 'free' ? ui.answerField({ id, prob, onEnter: submit, disabled: !!solved })
@@ -1698,18 +1736,28 @@ const MathEngine = (() => {
     markEngineCardShown(id);
     ui.freshCard(id);
     const typed = ladder && kind === 'free';
+    if (typed) drawnStudyProblems.set(id, prob);
+    const way = typed && typeof ui.wayBlock === 'function'
+      ? ui.wayBlock(id, prob, `MathEngine.showStudyWay('${id}')`, 'freeResponse')
+      : { button: '', body: typed ? ui.firstSteps(id) : '' };
     const answerCall = solve ? (typed ? ui.solveButton(solve) : ui.answerButton(solve)) : '';
-    return `${ui.cardOpen(id, className, { field: ITEM_FIELD[kind], index, moduleId, topicId, difficulty: prob.difficulty, label, kind: ui.KINDS[ITEM_FIELD[kind]], attrs: solved ? ' data-done="true"' : '' })}
+    return `${ui.cardOpen(id, className, { field: ITEM_FIELD[kind], index, moduleId, topicId, difficulty: prob.difficulty, label: headerLabel, kind: ui.KINDS[ITEM_FIELD[kind]], attrs: solved ? ' data-done="true"' : '' })}
         ${ask}
         ${answer}
         ${sure && !solved ? ui.confidence(id) : ''}
-        ${solved ? '' : ui.actions(kind === 'free' ? ui.checkButton(submit) : ui.choiceCheck, help.button, answerCall)}
+        ${solved ? '' : ui.actions(kind === 'free' ? ui.checkButton(submit) : ui.choiceCheck, help.button, way.button, answerCall)}
         ${help.body}
-        ${typed ? ui.firstSteps(id) : ''}
+        ${way.body}
         ${ui.feedback(`${id}-correct`, 'right', solved ? 'Solved' : 'Correct', `<div id="${id}-correct-text">${solved}</div>`).replace('correct-feedback"', solved ? 'correct-feedback show"' : 'correct-feedback"')}
         ${ui.feedback(`${id}-incorrect`, 'retry', 'Not yet', `<div id="${id}-incorrect-text"></div>`)}
         ${typed ? ui.solutionPanel(id) : ''}
       </div>`;
+  }
+
+  function lessonLinksHtml(moduleId, topicId, opts) {
+    return window.ProblemHelp && typeof ProblemHelp.lessonLinks === 'function'
+      ? ProblemHelp.lessonLinks(moduleId, topicId, opts)
+      : '';
   }
 
   /* Marks a finished item and explains it. Returns the words for the live region. `asked` means that the learner wanted to see the answer. */
@@ -1726,7 +1774,8 @@ const MathEngine = (() => {
     if (!correct) {
       const slip = asked ? '' : kind === 'free' ? ProblemEngine.typical(prob, document.getElementById(`${id}-input`)?.value) : prob.wrongExplanations?.[selected] || '';
       const answer = kind === 'free' ? ui.acceptedText(prob.accept) : kind === 'qc' ? ui.letter(answerIdx) : ProblemEngine.optionLetter(prob, answerIdx, moduleId, topicId);
-      say = `${slip ? `<p>${slip}</p>` : ''}<p><strong>${kind === 'strategy' && !asked ? 'Better fit' : 'Answer'}: ${answer}.</strong> ${why}</p>`;
+      const links = lessonLinksHtml(moduleId, topicId);
+      say = `${slip ? `<p>${slip}</p>` : ''}<p><strong>${kind === 'strategy' && !asked ? 'Better fit' : 'Answer'}: ${answer}.</strong> ${why}</p>${links}`;
       if (asked) ui.settleMiss(id, true);
     }
     ui.fill(`${id}-${correct ? 'correct' : 'incorrect'}-text`, say);
@@ -1823,7 +1872,7 @@ const MathEngine = (() => {
         return {
           title: complete ? 'Daily challenge complete' : 'Daily challenge, so far',
           stats: [['Solved', `${solved} of ${all.length}`], ['Right on the first try', `${facts.first} of ${all.length}`]],
-          note: complete ? document.getElementById('dc-complete-text')?.textContent : 'You can return to the others at any time today.'
+          note: [complete ? document.getElementById('dc-complete-text')?.textContent : 'You can return to the others at any time today.', summaryTopicLinks(all)].filter(Boolean).join(' ')
         };
       }
     });
@@ -1874,10 +1923,23 @@ const MathEngine = (() => {
     if (!daily) return;
     const { prob, card } = daily;
     card.dataset.solved = 'true';
+    recordEngineTelemetry({
+      moduleId: prob.moduleId,
+      topicId: prob.topicId,
+      field: 'dailyChallenge',
+      index: idx,
+      difficulty: prob.difficulty || 'medium',
+      correct: false,
+      latencyMs: getEngineLatencyMs(exId),
+      hintUsed: engineHintUsed.has(exId),
+      conf: null,
+      abandoned: false
+    });
     if (prob.kind === 'free') {
       const input = document.getElementById(`${exId}-input`);
       if (input) { input.disabled = true; input.classList.remove('incorrect'); }
-      ProblemEngine.ui.openSolution(exId, `${words ? `<p>${words}</p>` : ''}${prob.solution || `<p>The answer is <strong>${ProblemEngine.ui.acceptedText(prob.accept)}</strong>.</p><p>${prob.explanation || ''}</p>`}`);
+      const links = lessonLinksHtml(prob.moduleId, prob.topicId);
+      ProblemEngine.ui.openSolution(exId, `${words ? `<p>${words}</p>` : ''}${prob.solution || `<p>The answer is <strong>${ProblemEngine.ui.acceptedText(prob.accept)}</strong>.</p><p>${prob.explanation || ''}</p>`}${links}`);
       return;
     }
     const say = settleCard({ id: exId, kind: prob.kind, prob, correct: false, asked: true, moduleId: prob.moduleId, topicId: prob.topicId });
@@ -1962,7 +2024,7 @@ const MathEngine = (() => {
     window._reviewDone = 0;
     window._reviewCorrect = 0;
     const cards = queue.map((q, i) => studyCard({
-      id: `rv-${i}`, className: 'review-card', kind: q.kind, index: q.index, moduleId: q.moduleId, topicId: q.topicId, prob: q.problem, label: q.topicTitle,
+      id: `rv-${i}`, className: 'review-card', kind: q.kind, index: q.index, moduleId: q.moduleId, topicId: q.topicId, prob: q.problem, label: q.topicTitle, hint: q.problem.hint, ladder: true,
       choose: n => `MathEngine.${{ mcq: 'reviewAnswerMCQ', qc: 'reviewAnswerQC', strategy: 'reviewAnswerStrategy' }[q.kind]}(${i}, ${n})`,
       submit: `MathEngine.reviewAnswerFree(${i})`, solve: `MathEngine.reviewReveal(${i})`
     })).join('');
@@ -1981,7 +2043,7 @@ const MathEngine = (() => {
         return {
           title: facts.answered === all.length ? 'Review finished' : 'Review, so far',
           stats: [['Recalled', `${window._reviewCorrect} of ${window._reviewDone}`], ['Still due', String(more)]],
-          note: facts.items.length && !facts.skipped ? `The next of these returns ${ReviewEngine.describeDue(facts.items[0].due)}.` : '',
+          note: [facts.items.length && !facts.skipped ? `The next of these returns ${ReviewEngine.describeDue(facts.items[0].due)}.` : '', summaryTopicLinks(all)].filter(Boolean).join(' '),
           exits: [...(more ? [{ label: `Review ${Math.min(more, 15)} more`, call: 'MathEngine.showReviewSession()' }] : []), ...REVIEW_EXITS]
         };
       }
@@ -2060,11 +2122,21 @@ const MathEngine = (() => {
     if (q && !q.done) settleReview(i, selectedIdx === q.problem.correctIndex, selectedIdx);
   }
   /* "Show the answer" in review: the item comes back soon, as after a miss. */
-  function reviewReveal(i) {
+  function reviewReveal(i, words = '') {
     const q = window._reviewQueue?.[i];
     if (!q || q.done) return;
-    const input = document.getElementById(`rv-${i}-input`);
-    if (input) input.disabled = true;
+    const id = `rv-${i}`;
+    const input = document.getElementById(`${id}-input`);
+    if (input) { input.disabled = true; input.classList.remove('incorrect'); }
+    if (q.kind === 'free' && document.getElementById(`${id}-solution`)) {
+      const prob = q.problem || {};
+      const links = lessonLinksHtml(q.moduleId, q.topicId);
+      const html = `${words ? `<p>${words}</p>` : ''}${prob.solution || `<p>The answer is <strong>${ProblemEngine.ui.acceptedText(prob.accept)}</strong>.</p>${prob.explanation ? `<p>${prob.explanation}</p>` : ''}`}${links}`;
+      reviewRecordAndXp(q, false, id, true);
+      finishReviewItem(i, false);
+      ProblemEngine.ui.openSolution(id, html);
+      return;
+    }
     settleReview(i, false, undefined, true);
   }
   const reviewAnswerMCQ = reviewChoice;
@@ -2074,13 +2146,42 @@ const MathEngine = (() => {
   function reviewAnswerFree(i) {
     const q = window._reviewQueue?.[i];
     if (!q || q.done) return;
-    const input = document.getElementById(`rv-${i}-input`);
+    const id = `rv-${i}`;
+    const input = document.getElementById(`${id}-input`);
     const val = input ? input.value.trim() : '';
     if (!val) return;
+    if (input.dataset.lastAttempt === val) { window.PracticeStage?.report(id, { correct: false, repeat: true, retry: true, target: input }); return; }
+    input.dataset.lastAttempt = val;
     const correct = ProblemEngine.checkAnswer(val, q.problem.accept, q.problem.type, q.problem.tolerance);
-    input.disabled = true;
-    input.classList.add(correct ? 'correct' : 'incorrect');
-    settleReview(i, correct);
+    if (correct) {
+      input.disabled = true;
+      input.classList.add('correct');
+      input.classList.remove('incorrect');
+      settleReview(i, true);
+      return;
+    }
+    const ui = ProblemEngine.ui;
+    const hasLadder = !!document.getElementById(`${id}-solution`);
+    if (!hasLadder) {
+      input.disabled = true;
+      input.classList.add('incorrect');
+      settleReview(i, false);
+      return;
+    }
+    const count = ui.miss(id);
+    const words = ProblemEngine.typical(q.problem, val) || ui.slip(val, q.problem.accept, q.problem.type, q.problem.tolerance) || (count === 1 && q.problem.wrongHint) || '';
+    input.classList.add('incorrect');
+    if (count >= ui.TRIES) {
+      GameState.recordWrongAnswer();
+      reviewReveal(i, words);
+      return;
+    }
+    GameState.recordWrongAnswer();
+    const next = ui.afterMiss(id, q.problem, words, count);
+    ui.fill(`${id}-incorrect-text`, next.say);
+    document.getElementById(`${id}-incorrect`)?.classList.add('show');
+    window.PracticeStage?.report(id, { ...next, target: input });
+    setTimeout(renderAllMath, 50);
   }
 
   /* ============================================================
@@ -2534,13 +2635,15 @@ const MathEngine = (() => {
   }
 
   /* ---- Mode Switcher ---- */
-  function switchMode(mode, moduleId, topicId) {
+  function switchMode(mode, moduleId, topicId, options = {}) {
     const { mod, topic } = findTopic(moduleId, topicId);
     if (!topic) return;
+    const section = mode === 'learn' && options && typeof options.section === 'string' && options.section.trim() ? options.section.trim() : '';
     const [segment, label] = { practice: ['practice', 'Practice'], challenge: ['challenge', 'Challenge'], flashcards: ['cards', 'Flash Cards'] }[mode] || ['reference', ''];
     currentMode = mode;
+    const path = section ? `/${segment}/${moduleId}/${topicId}/${encodeURIComponent(section)}` : `/${segment}/${moduleId}/${topicId}`;
     enterView({
-      path: `/${segment}/${moduleId}/${topicId}`,
+      path,
       title: label ? `${topic.title}: ${label}` : topic.title,
       crumbs: [{ label: mod.title, path: `/course/${moduleId}` }],
       moduleId,
@@ -2548,6 +2651,7 @@ const MathEngine = (() => {
     });
     if (mode === 'learn') {
       renderTopic(moduleId, topicId);
+      if (section) setTimeout(() => { if (currentPath === path) scrollToLessonSection(section); }, 60);
     } else if (mode === 'flashcards') {
       renderFlashCards(moduleId, topicId);
     } else if (mode === 'practice') {
@@ -3208,7 +3312,7 @@ const MathEngine = (() => {
           ${ui.confidence(exId)}
           ${ui.actions(ui.choiceCheck, hint.button, `<button type="button" class="btn btn-ghost pr-solve solution-btn" data-short="Solution" aria-expanded="false" aria-controls="${exId}-solution" onclick="MathEngine.showSolution('${exId}')">${ui.ICONS.book}<span>Worked solution</span></button>`)}
           ${hint.body}
-          <div class="hint-content solution-content" id="${exId}-solution"><span class="hint-icon" aria-hidden="true">${ui.ICONS.book}</span><div>${buildSolutionHtml(ex)}</div></div>
+          <div class="hint-content solution-content" id="${exId}-solution"><span class="hint-icon" aria-hidden="true">${ui.ICONS.book}</span><div class="pr-say">${buildSolutionHtml(ex)}</div></div>
           ${ui.feedback(`${exId}-correct`, 'right', 'Correct', `<div>${buildCorrectFeedbackHtml(ex)}</div>`)}
           ${ui.feedback(`${exId}-incorrect`, 'retry', 'Not yet', `<div id="${exId}-incorrect-text"></div>`)}
         </div>`;
@@ -3256,8 +3360,22 @@ const MathEngine = (() => {
     if (!el || !card) return;
     const open = el.classList.toggle('show');
     card.querySelector('.solution-btn')?.setAttribute('aria-expanded', String(!!open));
-    if (open && card.dataset.solved !== 'true') giveChoice(exId, card);
-    if (open) window.PracticeStage?.report(exId, { shown: true, panel: el });
+    if (open) {
+      if (card.dataset.solved !== 'true') giveChoice(exId, card);
+      const { moduleId, topicId } = card.dataset;
+      const links = lessonLinksHtml(moduleId, topicId);
+      const body = el.querySelector && el.querySelector('div');
+      if (links && body && !body.querySelector('.help-links')) {
+        body.insertAdjacentHTML('beforeend', links);
+      }
+      if (ProblemEngine.ui && typeof ProblemEngine.ui.explainAloud === 'function') {
+        const html = body ? body.innerHTML : el.innerHTML;
+        if (card.querySelector && !card.querySelector('.lr-help')) {
+          ProblemEngine.ui.explainAloud(el, html, moduleId && topicId ? `${moduleId}::${topicId}` : '');
+        }
+      }
+      window.PracticeStage?.report(exId, { shown: true, panel: el });
+    }
     setTimeout(renderAllMath, 50);
   }
 
@@ -3340,10 +3458,15 @@ const MathEngine = (() => {
       });
       window.PracticeStage?.report(exId, { correct: true, final: true, xp: result.xpGained, target: btn, say: buildCorrectFeedbackHtml(exercise) });
     } else {
-      // While the card can be tried again, its message leaves the answer out.
-      if (open) ui.markOption(btn, 'miss');
+      // While the card can be tried again, disable the missed option and leave the answer out.
+      if (open) {
+        btn.disabled = true;
+        btn.classList.add('disabled');
+        ui.markOption(btn, 'miss');
+      }
       const slip = exercise.wrongExplanations?.[selectedIdx] || exercise.incorrectExplanation || (open ? 'That choice does not fit. Work the problem once more before you choose again.' : '');
-      const answer = open ? '' : `<p><strong>Answer: ${ProblemEngine.optionLetter(exercise, correctIdx, moduleId, topicId)}.</strong> <span class="pr-option">${exercise.options[correctIdx]}</span></p><div>${buildCorrectFeedbackHtml(exercise)}</div>`;
+      const links = open ? '' : lessonLinksHtml(moduleId, topicId);
+      const answer = open ? '' : `<p><strong>Answer: ${ProblemEngine.optionLetter(exercise, correctIdx, moduleId, topicId)}.</strong> <span class="pr-option">${exercise.options[correctIdx]}</span></p><div>${buildCorrectFeedbackHtml(exercise)}</div>${links}`;
       ui.fill(`${exId}-incorrect-text`, `${slip ? `<p>${slip}</p>` : ''}${answer}`);
       document.getElementById(`${exId}-incorrect`).classList.add('show');
       GameState.recordWrongAnswer();
@@ -3603,7 +3726,16 @@ const MathEngine = (() => {
       setTimeout(updateShell, 400);
     });
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-      window.addEventListener('resize', () => { applyRail(); layoutCourse(); });
+      let vizResizeTimer = null;
+      window.addEventListener('resize', () => {
+        applyRail();
+        layoutCourse();
+        clearTimeout(vizResizeTimer);
+        vizResizeTimer = setTimeout(() => {
+          const viz = typeof Viz !== 'undefined' ? Viz : window.Viz;
+          if (viz && typeof viz.redrawAll === 'function') viz.redrawAll();
+        }, 150);
+      });
       window.addEventListener('storage', event => adoptStorage(event.key));
     }
   }
@@ -3831,11 +3963,12 @@ const MathEngine = (() => {
         renderAllMath();
         return true;
       },
-      describe: () => {
+      describe: ({ cards: all } = {}) => {
         summary = summary || EngagementEngine.stopQuickSession();
         return {
           title: summary.atomsCompleted ? 'Quick session finished' : 'Nothing checked yet',
           stats: summary.atomsCompleted ? [['Correct', `${summary.correctCount} of ${summary.atomsCompleted}`]] : [['Checked', `0 of ${QUICK_LENGTH}`]],
+          note: summaryTopicLinks(all),
           exits: [{ label: 'Back to home', href: '#/' }, { label: 'Five more', call: 'MathEngine.showQuickSession()' }]
         };
       }
@@ -3847,14 +3980,15 @@ const MathEngine = (() => {
     if (!state || !state.active || !state.current) return null;
     const { moduleId, topicId, field, index } = state.current;
     const prob = findTopic(moduleId, topicId).topic?.[field]?.[index];
-    return prob ? { ...state.current, prob, id: `quick-atom-${state.atomsCompleted}` } : null;
+    const seq = Number.isInteger(state.shownCount) ? state.shownCount : state.atomsCompleted;
+    return prob ? { ...state.current, prob, id: `quick-atom-${seq}` } : null;
   }
 
   function quickCard() {
     const item = quickItem();
     if (!item) return '';
     return studyCard({
-      ...item, className: 'quick-atom-card', label: item.topicTitle, hint: item.prob.hint,
+      ...item, className: 'quick-atom-card', label: item.topicTitle, hint: item.prob.hint, ladder: true,
       choose: i => `MathEngine.answerQuickItem('${item.id}', ${i})`, submit: `MathEngine.answerQuickItem('${item.id}')`, solve: `MathEngine.answerQuickItem('${item.id}', -1, true)`
     });
   }
@@ -3866,13 +4000,51 @@ const MathEngine = (() => {
     const input = document.getElementById(`${id}-input`);
     if (item.kind === 'free' && !asked && !(input && input.value.trim())) return;
     if (engineHintUsed.has(id)) EngagementEngine.showQuickHint();
+    const ui = ProblemEngine.ui;
+    const hasLadder = item.kind === 'free' && !!document.getElementById(`${id}-solution`);
+    if (hasLadder && !asked) {
+      const val = input.value.trim();
+      if (input.dataset.lastAttempt === val) { window.PracticeStage?.report(id, { correct: false, repeat: true, retry: true, target: input }); return; }
+      input.dataset.lastAttempt = val;
+      if (!ProblemEngine.checkAnswer(val, item.prob.accept, item.prob.type, item.prob.tolerance)) {
+        const count = ui.miss(id);
+        const words = ProblemEngine.typical(item.prob, val) || ui.slip(val, item.prob.accept, item.prob.type, item.prob.tolerance) || (count === 1 && item.prob.wrongHint) || '';
+        input.classList.add('incorrect');
+        if (count < ui.TRIES) {
+          GameState.recordWrongAnswer();
+          const next = ui.afterMiss(id, item.prob, words, count);
+          ui.fill(`${id}-incorrect-text`, next.say);
+          document.getElementById(`${id}-incorrect`)?.classList.add('show');
+          window.PracticeStage?.report(id, { ...next, target: input });
+          setTimeout(renderAllMath, 50);
+          return;
+        }
+        GameState.recordWrongAnswer();
+        const done = EngagementEngine.submitQuickFree(val, true);
+        if (!done) return;
+        input.disabled = true;
+        input.classList.remove('incorrect');
+        const links = lessonLinksHtml(item.moduleId, item.topicId);
+        ui.openSolution(id, `${words ? `<p>${words}</p>` : ''}${item.prob.solution || `<p>The answer is <strong>${ui.acceptedText(item.prob.accept)}</strong>.</p>${item.prob.explanation ? `<p>${item.prob.explanation}</p>` : ''}`}${links}`);
+        setTimeout(renderAllMath, 50);
+        return;
+      }
+    }
     const submit = { mcq: 'submitQuickMCQ', qc: 'submitQuickQC', strategy: 'submitQuickStrategy', free: 'submitQuickFree' }[item.kind];
     const result = EngagementEngine[submit](item.kind === 'free' && !asked ? input.value : selected, asked);
     if (!result) return;
-    if (input) { input.disabled = true; if (!asked) input.classList.add(result.correct ? 'correct' : 'incorrect'); }
+    if (input) { input.disabled = true; input.classList.remove('incorrect'); if (!asked) input.classList.add(result.correct ? 'correct' : 'incorrect'); }
+    if (hasLadder && asked) {
+      const links = lessonLinksHtml(item.moduleId, item.topicId);
+      ui.openSolution(id, `${item.prob.solution || `<p>The answer is <strong>${ui.acceptedText(item.prob.accept)}</strong>.</p>${item.prob.explanation ? `<p>${item.prob.explanation}</p>` : ''}`}${links}`);
+      setTimeout(renderAllMath, 50);
+      return;
+    }
     const say = settleCard({ ...item, selected, correct: result.correct, asked });
+    const xp = Number.isFinite(result.xp) ? result.xp : 0;
+    if (result.correct && xp > 0) GameState.showXPGain(xp);
     if (result.bonus && result.bonus.bonus && result.bonus.message) GameState.showGameToast(result.bonus.message, 'bonus');
-    window.PracticeStage?.report(id, { correct: result.correct, final: true, asked, target: asked ? null : itemTarget(id, selected), say });
+    window.PracticeStage?.report(id, { correct: result.correct, final: true, asked, xp, target: asked ? null : itemTarget(id, selected), say });
   }
 
   let mapView = null;
@@ -3947,7 +4119,7 @@ const MathEngine = (() => {
     const cards = items.map((item, idx) => {
       const prob = item.problem || {};
       return studyCard({
-        id: `sc-${idx}`, className: 'season-challenge-card', kind: item.kind, index: item.index, moduleId: item.moduleId, topicId: item.topicId, prob, label: escHtml(item.topicTitle || item.topicId),
+        id: `sc-${idx}`, className: 'season-challenge-card', kind: item.kind, index: item.index, moduleId: item.moduleId, topicId: item.topicId, prob, label: escHtml(item.topicTitle || item.topicId), hint: prob.hint, ladder: true,
         solved: solvedSet.has(item.itemId) ? buildCorrectFeedbackHtml(prob) : '',
         choose: i => `MathEngine.answerSeasonalItem(${idx}, ${i})`,
         submit: `MathEngine.answerSeasonalItem(${idx}, (document.getElementById('sc-${idx}-input')||{}).value)`,
@@ -3964,9 +4136,9 @@ const MathEngine = (() => {
     renderAllMath();
     openStage({
       sets: false, exits: DAILY_EXITS,
-      describe: () => {
+      describe: ({ cards: all } = {}) => {
         const now = EngagementEngine.getSeasonProgress(season.id);
-        return { title: now.completed ? 'Six-week set complete' : 'Six-week set, so far', stats: [['Solved', `${now.solvedCount} of ${now.target}`]] };
+        return { title: now.completed ? 'Six-week set complete' : 'Six-week set, so far', stats: [['Solved', `${now.solvedCount} of ${now.target}`]], note: summaryTopicLinks(all) };
       }
     });
   }
@@ -3980,26 +4152,55 @@ const MathEngine = (() => {
     if (!card || card.dataset.answered === 'true' || card.dataset.done === 'true') return;
 
     const prob = item.problem || {};
+    const ui = ProblemEngine.ui;
+    const hintUsed = engineHintUsed.has(cardId);
     let isCorrect = false;
     let selected;
+    let words = '';
     if (asked) {
       const input = document.getElementById(`${cardId}-input`);
-      if (input) input.disabled = true;
+      if (input) { input.disabled = true; input.classList.remove('incorrect'); }
     } else if (item.kind === 'free') {
       const val = String(answer == null ? '' : answer).trim();
       if (!val) return;
-      isCorrect = ProblemEngine.checkAnswer(val, prob.accept, prob.type, prob.tolerance);
       const input = document.getElementById(`${cardId}-input`);
+      if (input && input.dataset.lastAttempt === val) { window.PracticeStage?.report(cardId, { correct: false, repeat: true, retry: true, target: input }); return; }
+      if (input) input.dataset.lastAttempt = val;
+      isCorrect = ProblemEngine.checkAnswer(val, prob.accept, prob.type, prob.tolerance);
+      if (!isCorrect && document.getElementById(`${cardId}-solution`)) {
+        const count = ui.miss(cardId);
+        words = ProblemEngine.typical(prob, val) || ui.slip(val, prob.accept, prob.type, prob.tolerance) || (count === 1 && prob.wrongHint) || '';
+        if (input) input.classList.add('incorrect');
+        if (count < ui.TRIES) {
+          GameState.recordWrongAnswer();
+          const next = ui.afterMiss(cardId, prob, words, count);
+          ui.fill(`${cardId}-incorrect-text`, next.say);
+          document.getElementById(`${cardId}-incorrect`)?.classList.add('show');
+          window.PracticeStage?.report(cardId, { ...next, target: input });
+          setTimeout(renderAllMath, 50);
+          return;
+        }
+      }
       if (input) {
         input.disabled = true;
-        input.classList.add(isCorrect ? 'correct' : 'incorrect');
+        input.classList.remove('incorrect');
+        if (isCorrect) input.classList.add('correct');
+        else if (!words) input.classList.add('incorrect');
       }
     } else {
       selected = Number(answer);
       if (!Number.isInteger(selected)) return;
       isCorrect = selected === prob.correctIndex;
     }
-    const say = settleCard({ id: cardId, kind: item.kind, prob, selected, correct: isCorrect, asked, moduleId: item.moduleId, topicId: item.topicId });
+
+    const useSolutionPanel = !isCorrect && item.kind === 'free' && !!document.getElementById(`${cardId}-solution`);
+    let say = '';
+    if (useSolutionPanel) {
+      const links = lessonLinksHtml(item.moduleId, item.topicId);
+      say = `${words ? `<p>${words}</p>` : ''}${prob.solution || `<p>The answer is <strong>${ui.acceptedText(prob.accept)}</strong>.</p>${prob.explanation ? `<p>${prob.explanation}</p>` : ''}`}${links}`;
+    } else {
+      say = settleCard({ id: cardId, kind: item.kind, prob, selected, correct: isCorrect, asked, moduleId: item.moduleId, topicId: item.topicId });
+    }
 
     card.dataset.answered = 'true';
     const conf = consumeConfidence(cardId);
@@ -4021,7 +4222,7 @@ const MathEngine = (() => {
       difficulty: prob.difficulty || 'medium',
       correct: isCorrect,
       latencyMs: getEngineLatencyMs(cardId),
-      hintUsed: false,
+      hintUsed,
       conf,
       abandoned: false
     });
@@ -4040,7 +4241,7 @@ const MathEngine = (() => {
         topicId: item.topicId,
         field: item.field,
         difficulty: prob.difficulty || 'medium',
-        hintUsed: false,
+        hintUsed,
         isRecovery
       });
     } else {
@@ -4052,7 +4253,11 @@ const MathEngine = (() => {
 
     const progText = document.getElementById('season-progress-text');
     if (progText && updatedProg) progText.textContent = seasonNote(updatedProg, seasonalSession.season);
-    window.PracticeStage?.report(cardId, { correct: isCorrect, final: true, asked, xp, target: asked ? null : itemTarget(cardId, selected), say });
+    if (useSolutionPanel) {
+      ui.openSolution(cardId, say);
+    } else {
+      window.PracticeStage?.report(cardId, { correct: isCorrect, final: true, asked, xp, target: asked ? null : itemTarget(cardId, selected), say });
+    }
     setTimeout(renderAllMath, 50);
   }
 
@@ -4176,6 +4381,7 @@ const MathEngine = (() => {
     revealAllSteps,
     checkAnswer,
     showHint,
+    showStudyWay,
     markTopicComplete,
     showToast,
     renderAllMath,

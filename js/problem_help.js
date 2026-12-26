@@ -125,5 +125,110 @@
     return /\$/.test(way) ? way : way.length > 14 ? way : '';
   }
 
-  root.ProblemHelp = { wayIn };
+  const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ESCAPES[ch]);
+  const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+  const METHOD_TITLE = /method|strategy|plan|approach/i;
+
+  function htmlOf(value) {
+    if (typeof value === 'string') return value;
+    if (value && typeof value === 'object' && typeof value.html === 'string') return value.html;
+    if (value && typeof value === 'object' && typeof value.content === 'string') return value.content;
+    return '';
+  }
+
+  function plainText(value) {
+    const raw = htmlOf(value);
+    if (!raw) return '';
+    return raw
+      .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+      .replace(/<\/(?:p|li|div|h[1-6]|tr|ol|ul)\s*>|<br\s*\/?>/gi, ' ')
+      .replace(/<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^<>]*)?\/?>/g, '')
+      .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, name) => {
+        if (name[0] === '#') {
+          const code = name[1].toLowerCase() === 'x' ? parseInt(name.slice(2), 16) : Number(name.slice(1));
+          return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : ' ';
+        }
+        return ENTITIES[name.toLowerCase()] || match;
+      })
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function firstRule(value) {
+    const raw = htmlOf(value);
+    if (!raw) return '';
+    const item = raw.match(/<li\b[^>]*>([\s\S]*?)<\/li>/i);
+    if (item) {
+      const text = plainText(item[1]);
+      if (text) return text;
+    }
+    const para = raw.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
+    if (para) {
+      const text = plainText(para[1]);
+      if (text) return text;
+    }
+    return plainText(raw.replace(/<h[1-6]\b[^>]*>[\s\S]*?<\/h[1-6]>/gi, ' '));
+  }
+
+  function findTopic(moduleId, topicId) {
+    if (!moduleId || !topicId) return null;
+    const modules = root.MATH_MODULES;
+    if (!Array.isArray(modules)) return null;
+    const mod = modules.find(entry => entry && entry.id === moduleId);
+    if (!mod || !Array.isArray(mod.topics)) return null;
+    const topic = mod.topics.find(entry => entry && entry.id === topicId);
+    return topic ? { mod, topic } : null;
+  }
+
+  /** Plain strategy text for a problem or topic. Falls back from problem fields to the topic guide and stuck guide. */
+  function strategyFor(moduleId, topicId, prob) {
+    if (prob && typeof prob === 'object') {
+      const own = plainText(prob.strategy) || plainText(prob.strategyHint);
+      if (own) return own;
+    }
+    const found = findTopic(moduleId, topicId);
+    if (!found) return '';
+    const { topic } = found;
+    const topicLine = plainText(topic.strategy);
+    if (topicLine) return topicLine;
+    const guides = root.MATH_SELF_STUDY_GUIDES || {};
+    const guide = topic.selfStudyGuide || guides[`${moduleId}:${topicId}`] || guides[topicId];
+    if (guide && Array.isArray(guide.cards)) {
+      const card = guide.cards.find(entry => entry && METHOD_TITLE.test(String(entry.title || '')));
+      const method = card ? plainText(card.content) : '';
+      if (method) return method;
+    }
+    return firstRule(topic.stuckGuide);
+  }
+
+  /** Hash link to a lesson, optionally targeting a card id or card type (idea, define, derive, limits). */
+  function lessonHref(moduleId, topicId, target) {
+    if (!moduleId || !topicId) return '';
+    const base = `#/learn/${encodeURIComponent(String(moduleId))}/${encodeURIComponent(String(topicId))}`;
+    const card = typeof target === 'string' ? target.trim() : '';
+    return card ? `${base}/${encodeURIComponent(card)}` : base;
+  }
+
+  /** Hash link to a section of a topic's reference page. Defaults to lesson-method. */
+  function referenceHref(moduleId, topicId, section) {
+    if (!moduleId || !topicId) return '';
+    const anchor = typeof section === 'string' && section.trim() ? section.trim() : 'lesson-method';
+    return `#/reference/${encodeURIComponent(String(moduleId))}/${encodeURIComponent(String(topicId))}/${encodeURIComponent(anchor)}`;
+  }
+
+  /** Two links for a known topic: open its lesson and read its method section. Empty string when the topic is unknown. */
+  function lessonLinks(moduleId, topicId, opts) {
+    if (!findTopic(moduleId, topicId)) return '';
+    const options = opts && typeof opts === 'object' ? opts : {};
+    const lesson = lessonHref(moduleId, topicId, options.card || options.target);
+    const ref = referenceHref(moduleId, topicId, options.section);
+    const lessonLabel = typeof options.lessonLabel === 'string' && options.lessonLabel.trim() ? options.lessonLabel.trim() : 'Open the lesson';
+    const refLabel = typeof options.referenceLabel === 'string' && options.referenceLabel.trim()
+      ? options.referenceLabel.trim()
+      : (typeof options.methodLabel === 'string' && options.methodLabel.trim() ? options.methodLabel.trim() : 'Read the method');
+    return `<p class="help-links"><a class="link help-link" href="${esc(lesson)}">${esc(lessonLabel)}</a> <a class="link help-link" href="${esc(ref)}">${esc(refLabel)}</a></p>`;
+  }
+
+  root.ProblemHelp = { wayIn, strategyFor, lessonHref, referenceHref, lessonLinks };
 })(typeof window !== 'undefined' ? window : globalThis);

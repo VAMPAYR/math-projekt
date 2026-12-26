@@ -6,26 +6,26 @@
 
   teach('foundations', {
     'relations-equivalence': String.raw`
-<h4>The question behind it</h4>
-<p>Different objects can behave the same for a particular purpose. The fractions $\frac{1}{2}$ and $\frac{2}{4}$ name one number. Clock times that differ by 12 hours show the same dial. When may you safely treat two things as one?</p>
+<h4>Equivalence relations</h4>
+<p>Different mathematical expressions can represent the same object under a stated criterion: the fractions $\frac{1}{2}$ and $\frac{2}{4}$ represent the same rational number, and clock times differing by 12 hours display the same dial position. An equivalence relation formalizes when distinct elements may be grouped together under such a criterion.</p>
 <p>A relation $\sim$ on a set $S$ records which ordered pairs are related. "Same for this purpose" needs three properties, each for all elements of $S$:</p>
 <ul>
 <li><strong>Reflexive:</strong> $a \sim a$.</li>
 <li><strong>Symmetric:</strong> if $a \sim b$, then $b \sim a$.</li>
 <li><strong>Transitive:</strong> if $a \sim b$ and $b \sim c$, then $a \sim c$.</li>
 </ul>
-<h4>Why the classes cannot partly overlap</h4>
+<h4>Disjointness of equivalence classes</h4>
 <p>Write $[a]$ for the set of all $x$ with $x \sim a$. Suppose two classes $[a]$ and $[b]$ share an element $c$. Then $c \sim a$ and $c \sim b$. Symmetry gives $a \sim c$, and transitivity gives $a \sim b$. Now take any $x$ in $[a]$. From $x \sim a$ and $a \sim b$ you get $x \sim b$, so $x$ is in $[b]$. The same argument runs the other way, so $[a] = [b]$. Reflexivity puts every element in at least one class. Together these facts give a partition: nonempty, non-overlapping blocks that cover $S$.</p>
 <p>The reverse also works. Given any partition, declare two elements related when they share a block. All three properties hold at once.</p>
-<p>Drop one property and the argument breaks. The relation $\le$ on the reals is reflexive and transitive, yet $1 \le 2$ while $2 \le 1$ fails. It orders elements and does not sort them into blocks.</p>
+<p>Removing any one of the three properties invalidates the partition. The relation $\le$ on the reals is reflexive and transitive, yet $1 \le 2$ while $2 \le 1$ fails. It orders elements and does not sort them into blocks.</p>
 <h4>A worked example</h4>
 <p>On the integers, let $a \sim b$ mean that $3$ divides $a - b$. It is reflexive because $a - a = 0$. It is symmetric because $b - a = -(a-b)$. It is transitive because $a - c = (a-b) + (b-c)$, a sum of multiples of $3$. The classes are the integers with remainder $0$, $1$, or $2$.</p>
 <p>You can add classes: replacing $a$ by $a+3j$ and $b$ by $b+3k$ changes the sum by $3(j+k)$, so the class of the sum stays the same. Always check this before defining an operation on classes. A rule such as "take the larger representative" depends on which member you chose.</p>
 <p><strong>Check yourself:</strong> restrict to $\{1, \ldots, 10\}$. The classes are $\{3,6,9\}$, $\{1,4,7,10\}$, and $\{2,5,8\}$. Their sizes add to $3+4+3 = 10$, so nothing is missing or counted twice.</p>`,
 
     'quantificational-logic': String.raw`
-<h4>What quantifiers answer</h4>
-<p>A statement such as $x^2 \ge x$ is neither true nor false until you say which $x$ you mean. A quantifier answers that question: all of them, or at least one. The <strong>domain</strong> matters. "For all $x$, $x^2 \ge x$" is true for integers and false for reals, since $x = \frac{1}{2}$ gives $\frac{1}{4}$.</p>
+<h4>Universal and existential quantifiers</h4>
+<p>An open sentence such as $x^2 \ge x$ has no truth value until the variable $x$ is bound by a quantifier over a specified <strong>domain</strong>: either every element ($\forall$) or at least one element ($\exists$). The domain determines truth value: "for all $x$, $x^2 \ge x$" holds over the integers but fails over the real numbers, where $x = \frac{1}{2}$ gives $\frac{1}{4} < \frac{1}{2}$.</p>
 <h4>Matching the proof to the quantifier</h4>
 <ul>
 <li>To prove $\forall x\, P(x)$, take an arbitrary $x$ and use only what every member of the domain satisfies.</li>
@@ -33,46 +33,46 @@
 <li>To disprove $\forall x\, P(x)$, give one counterexample.</li>
 </ul>
 <p>Restricted quantifiers hide a connective. "Every $x$ in $A$ has property $P$" means $\forall x\,(x \in A \to P(x))$. "Some $x$ in $A$ has property $P$" means $\exists x\,(x \in A \wedge P(x))$. If $A$ is empty, the first statement is true, because no counterexample exists, and the second is false.</p>
-<h4>Why order matters</h4>
-<p>In $\forall x\, \exists y$, the choice of $y$ may depend on $x$. In $\exists y\, \forall x$, you must commit to one $y$ before seeing $x$. The second form implies the first: if a single $y_0$ works for everyone, then each $x$ can use $y_0$. The argument does not reverse.</p>
+<h4>Order of quantifiers</h4>
+<p>In $\forall x\, \exists y$, the choice of $y$ may depend on $x$. In $\exists y\, \forall x$, you must commit to one $y$ before seeing $x$. The second form implies the first: if a single $y_0$ works for everyone, then each $x$ can use $y_0$. The converse implication fails in general.</p>
 <h4>A worked line</h4>
 <p>Claim: $\forall \varepsilon > 0\; \exists \delta > 0\; \forall x\,(|x| < \delta \to |3x| < \varepsilon)$.</p>
-<p>Read from the left. Someone hands you an arbitrary positive $\varepsilon$. You answer with $\delta = \varepsilon / 3$, which is positive and depends on $\varepsilon$. Then someone picks any $x$ with $|x| < \delta$. Now $|3x| = 3|x| < 3\delta = \varepsilon$. The order of the quantifiers told you who chooses first and what each choice may use.</p>
-<p>To negate the claim, swap every quantifier and negate the final statement: some $\varepsilon > 0$ defeats every $\delta > 0$, because some $x$ has $|x| < \delta$ and $|3x| \ge \varepsilon$. Note that the negation of $A \to B$ is $A \wedge \neg B$.</p>
-<p><strong>Check yourself:</strong> substitute numbers. With $\varepsilon = 0.6$ you get $\delta = 0.2$. The value $x = 0.19$ is allowed, and $|3x| = 0.57$ is below $0.6$. A single test does not prove the claim, but a failed test would expose an error in your choice of $\delta$.</p>`,
+<p>Reading from left to right determines the dependence of each variable. Given an arbitrary $\varepsilon > 0$, choose $\delta = \varepsilon / 3 > 0$, which depends on $\varepsilon$. For every $x$ satisfying $|x| < \delta$, we obtain $|3x| = 3|x| < 3\delta = \varepsilon$. Quantifier order specifies which parameters are fixed before each existential choice is made.</p>
+<p>To negate the statement, alternate each quantifier and negate the inner implication: there exists $\varepsilon > 0$ such that for every $\delta > 0$, there exists $x$ satisfying $|x| < \delta$ and $|3x| \ge \varepsilon$. The negation of $A \to B$ is $A \wedge \neg B$.</p>
+<p><strong>Verification:</strong> Substituting numerical values checks consistency. With $\varepsilon = 0.6$, the formula gives $\delta = 0.2$; choosing $x = 0.19$ yields $|3x| = 0.57 < 0.6$. Passing one numerical check is consistent with the proof, whereas a single failing value reveals an invalid choice of $\delta$.</p>`,
 
     'proof-techniques': String.raw`
 <h4>Why a proof is needed</h4>
 <p>Testing cases can show that a claim fails, but it cannot cover infinitely many cases. A proof is a chain of steps, each justified by a definition, an assumption, or an earlier result, that covers every case the claim names.</p>
 <h4>Why the indirect methods are valid</h4>
 <p>"If $P$, then $Q$" is false only when $P$ is true and $Q$ is false. A contrapositive proof shows that $\neg Q$ forces $\neg P$, which rules out exactly that situation. Contradiction works for a related reason: valid steps from true assumptions cannot produce a falsehood, so if they do, the added assumption was false.</p>
-<p>Use the contrapositive when the conclusion gives you more to work with than the hypothesis. To show "if $n^2$ is even, then $n$ is even", assume $n$ is odd, so $n = 2k+1$. Then $n^2 = 2(2k^2+2k) + 1$, which is odd. Done.</p>
+<p>Use the contrapositive when the conclusion gives you more to work with than the hypothesis. To show "if $n^2$ is even, then $n$ is even", assume $n$ is odd, so $n = 2k+1$. Then $n^2 = 2(2k^2+2k) + 1$, which is odd, establishing the contrapositive.</p>
 <h4>A contradiction you can follow</h4>
 <p>Claim: $\sqrt{2}$ is irrational. Suppose $\sqrt{2} = \frac{p}{q}$ with integers $p$ and $q$ that share no factor above $1$. Squaring gives $p^2 = 2q^2$, so $p^2$ is even, and by the result above $p$ is even. Write $p = 2m$. Then $4m^2 = 2q^2$, so $q^2 = 2m^2$ and $q$ is even too. Both share the factor $2$, which contradicts the choice of $p$ and $q$.</p>
 <h4>Induction, for claims about every positive integer</h4>
-<p>Prove the case $n = 1$, then prove that case $k$ implies case $k+1$. Why is this enough? If some case failed, there would be a smallest failure. It is not $1$, so the case before it holds, and the step then makes it hold as well. That is impossible.</p>
+<p>Prove the base case $n = 1$, and prove that the statement for $k$ implies the statement for $k+1$. By the well-ordering principle, if the statement failed for some positive integer, there would be a least counterexample $m$. Because the base case holds, $m > 1$, so the statement holds for $m - 1$; the inductive step then implies it holds for $m$, a contradiction.</p>
 <p>For $1 + 2 + \cdots + n = \frac{n(n+1)}{2}$, the case $n=1$ reads $1 = 1$. Assume it for $k$ and add $k+1$:</p>
 <p>$$\frac{k(k+1)}{2} + (k+1) = \frac{(k+1)(k+2)}{2}$$</p>
 <p>The right side is the formula at $k+1$.</p>
 <p><strong>Check yourself:</strong> find where the proof used each hypothesis, and test a small case. At $n = 4$ the sum is $10$ and the formula gives $\frac{4 \cdot 5}{2} = 10$. If a hypothesis never appears in your proof, look again: either it is unnecessary or a step has a gap.</p>`,
 
     'set-theory': String.raw`
-<h4>What sets are for</h4>
-<p>A set answers one question about any object: is it in or out? Order and repetition carry no information, so $\{1,2,2\} = \{2,1\}$. Two sets are equal exactly when they have the same elements.</p>
+<h4>Sets and membership</h4>
+<p>A set is determined completely by which elements belong to it. Order and repetition have no effect on membership, so $\{1,2,2\} = \{2,1\}$, and two sets are equal if and only if they contain the same elements.</p>
 <p>Keep membership and inclusion apart. $x \in A$ says that $x$ is one element of $A$. $B \subseteq A$ says that every element of $B$ is in $A$. For $A = \{1, \{2\}\}$, the statement $\{2\} \in A$ is true, $2 \in A$ is false, and $\{\{2\}\} \subseteq A$ is true. The empty set is a subset of every set, since it has no element that could fail the test.</p>
 <h4>How to prove two sets equal</h4>
-<p>Show each is contained in the other, usually by following one arbitrary element. Set operations mirror logic: union is "or", intersection is "and", complement is "not". So every set law is a logic law in disguise.</p>
+<p>Show each is contained in the other, usually by following one arbitrary element. Set operations mirror logic: union corresponds to "or", intersection to "and", and complement to "not". Each set-algebra identity corresponds directly to a propositional logic equivalence.</p>
 <p>Take $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$. An element on the left is in $A$, and also in $B$ or in $C$. If it is in $B$, it lies in $A \cap B$. If it is in $C$, it lies in $A \cap C$. Either way it is on the right. Conversely, an element on the right is in $A$ together with one of $B$ or $C$, which places it on the left.</p>
 <h4>Counting without counting twice</h4>
 <p>For finite sets, $|A| + |B|$ counts each shared element twice, once for each set. Subtract the overlap once:</p>
 <p>$$|A \cup B| = |A| + |B| - |A \cap B|$$</p>
 <p>Among the integers from $1$ to $30$, there are $15$ multiples of $2$ and $10$ multiples of $3$. The overlap holds the multiples of $6$, and there are $5$. So $15 + 10 - 5 = 20$ integers are multiples of $2$ or $3$, and $30 - 20 = 10$ are neither.</p>
 <p>The complement in that last step needs a stated universal set. "Everything outside $A$" has no meaning until you say what "everything" is.</p>
-<p><strong>Check yourself:</strong> test an extreme case. If $A$ and $B$ are disjoint, the overlap term is zero and the sizes simply add. If $B \subseteq A$, the formula returns $|A|$. For power sets, list $\{a,b\}$: you get $\emptyset$, $\{a\}$, $\{b\}$, $\{a,b\}$, which is $2^2 = 4$.</p>`,
+<p><strong>Check yourself:</strong> test an extreme case. If $A$ and $B$ are disjoint, then $|A \cap B| = 0$ and $|A \cup B| = |A| + |B|$. If $B \subseteq A$, the formula returns $|A|$. For power sets, list $\{a,b\}$: you get $\emptyset$, $\{a\}$, $\{b\}$, $\{a,b\}$, which is $2^2 = 4$.</p>`,
 
     'propositional-logic': String.raw`
-<h4>What the subject answers</h4>
-<p>A proposition is a statement that is either true or false. Propositional logic asks: given only the truth values of the parts, what is the truth value of the whole, and which arguments are safe whatever the parts say?</p>
+<h4>Propositions and truth tables</h4>
+<p>A proposition is a declarative statement that is either true or false. Propositional logic determines the truth value of a compound statement from the truth values of its components and characterizes which argument forms preserve truth under every assignment.</p>
 <p>With $n$ basic propositions there are $2^n$ possible assignments, one per row of a truth table. Two formulas are <strong>equivalent</strong> when they agree in every row. A <strong>tautology</strong> is true in every row.</p>
 <h4>Negating a conditional</h4>
 <p>A conditional has one false row: $P$ true and $Q$ false. Its negation must be true in that row only, so</p>
@@ -91,23 +91,23 @@
   teach('mathematical-meaning', {
     'equality-inverses': String.raw`
 <h4>Why one direction is automatic</h4>
-<p>If $a = b$, then $a$ and $b$ are two names for one object. A function assigns one output to that object, so $f(a) = f(b)$. Nothing about $f$ is needed beyond being defined there. Going back asks a harder question: can two different inputs produce the output you see? If they can, the output has forgotten which one you started with.</p>
+<p>If $a = b$, then $a$ and $b$ are two names for one object. A function assigns one output to that object, so $f(a) = f(b)$. Nothing about $f$ is needed beyond being defined there. Reversing the implication requires injectivity: if two distinct inputs produce the same output, knowing $f(a) = f(b)$ does not determine whether $a = b$.</p>
 <h4>Solving is a chain of implications</h4>
 <p>Each step says "if the old equation holds, then the new one holds". The final line therefore lists every <em>candidate</em>. When every step also reverses, each candidate is a solution. When some step does not, test each candidate in the original.</p>
 <h4>A worked case</h4>
-<p>Solve $\sqrt{x+6} = x$. Squaring gives $x + 6 = x^2$, so $(x-3)(x+2) = 0$. The candidates are $3$ and $-2$. Substitute: $\sqrt{9} = 3$ works. At $x = -2$ the left side is $\sqrt{4} = 2$ while the right side is $-2$, so it fails. Squaring could not tell $2$ from $-2$.</p>
+<p>Solve $\sqrt{x+6} = x$. Squaring gives $x + 6 = x^2$, so $(x-3)(x+2) = 0$. The candidates are $3$ and $-2$. Substitute: $\sqrt{9} = 3$ works. At $x = -2$ the left side is $\sqrt{4} = 2$ while the right side is $-2$, so it fails. Squaring maps both $2$ and $-2$ to $4$, so it can introduce extraneous solutions.</p>
 <p>Loss can also run the other way. Dividing $x^2 = 5x$ by $x$ leaves $x = 5$ and discards the solution $x = 0$. Factoring $x(x-5) = 0$ keeps both.</p>
 <h4>Undoing several steps</h4>
 <p>To undo a chain, reverse the order. If you multiply by $3$ and then subtract $4$, you undo it by adding $4$ and then dividing by $3$:</p>
 <p>$$f(x) = 3x - 4, \qquad f^{-1}(y) = \frac{y+4}{3}$$</p>
-<p>The last operation applied is the first one removed, much as you take off shoes before socks. This works because each step is one-to-one on the reals. Multiplying by $0$ is the clearest failure: every input becomes $0$, and no rule can recover it.</p>
+<p>The last operation applied is inverted first because $(g \circ h)^{-1} = h^{-1} \circ g^{-1}$. This inversion requires every step to be one-to-one on its domain. Multiplication by $0$ fails this condition because it maps every real input to $0$ and has no inverse.</p>
 <p><strong>Check yourself:</strong> compose in both orders. Here $f(5) = 11$ and $f^{-1}(11) = 5$. In symbols, $f^{-1}(f(x)) = \frac{3x - 4 + 4}{3} = x$. For an equation, the matching check is substitution into the original line, never into a squared or divided version.</p>`,
 
     'structures-and-transformations': String.raw`
-<h4>The question behind it</h4>
-<p>Numbers, rotations, and matrices look unrelated, yet the same argument often works for several of them. Which rules did the argument actually use? Answer that, and one proof serves every setting that obeys those rules.</p>
+<h4>Structural abstraction</h4>
+<p>Numbers, geometric rotations, and matrices are distinct objects, yet identical proofs apply across all three domains when the proofs rely only on shared axioms. Identifying the exact axioms used in a derivation allows one proof to hold in every structure that satisfies those axioms.</p>
 <h4>One argument, many settings</h4>
-<p>An <strong>identity</strong> for an operation is an element that leaves everything unchanged from either side. Can there be two, say $e$ and $e'$? Compute $e * e'$ twice. Because $e$ is an identity, the result is $e'$. Because $e'$ is an identity, the result is $e$. So $e = e'$. The proof never mentions numbers. It holds for $0$ under addition, $1$ under multiplication, the identity matrix, and the rotation by zero degrees.</p>
+<p>An <strong>identity</strong> for a binary operation $*$ is an element that leaves every element unchanged on both sides. To prove uniqueness, suppose $e$ and $e'$ are both identities and evaluate $e * e'$ in two ways. Because $e$ is an identity, the result is $e'$. Because $e'$ is an identity, the result is $e$. So $e = e'$. The proof never mentions numbers. It holds for $0$ under addition, $1$ under multiplication, the identity matrix, and the rotation by zero degrees.</p>
 <p>Composition of functions is always associative, since both $(h \circ g) \circ f$ and $h \circ (g \circ f)$ send $x$ to $h(g(f(x)))$. That is why you may chain transformations without brackets, though you may not reorder them.</p>
 <p>The symmetries of a square show the pattern. There are four rotations and four reflections. Doing one and then another gives another of the eight, and each can be undone.</p>
 <h4>What fails when a rule is missing</h4>
@@ -121,8 +121,8 @@
 <p><strong>Check yourself:</strong> try a small case. Take a paper square with labeled corners, rotate it a quarter turn, then flip it left to right. Start again and do the steps in the other order. The labels land in different places, so these two transformations do not commute, although both leave the outline of the square unchanged.</p>`,
 
     'functions-and-representations': String.raw`
-<h4>Why "exactly one output"</h4>
-<p>A function lets you ask "what happens when the input is this?" and get one answer. That promise makes prediction possible and lets you compose rules, feeding one output into the next. A rule that offers two outputs cannot be fed forward without an extra choice.</p>
+<h4>Single-valued assignment</h4>
+<p>A function assigns each element of its domain to a unique element of its codomain. Uniqueness makes function evaluation unambiguous and enables composition: the single output $g(x)$ serves directly as the input to $f(g(x))$. A multi-valued correspondence cannot be composed without adding a selection rule.</p>
 <p>On a graph, the inputs lie along the horizontal axis. A vertical line at $x = c$ collects every output for the input $c$. So a graph shows a function exactly when no vertical line meets it twice.</p>
 <h4>Finding the domain</h4>
 <p>A formula comes with two kinds of limits. Arithmetic limits forbid dividing by zero and, over the reals, taking the square root of a negative number. The situation adds its own limits, such as whole numbers of items or nonnegative time.</p>
@@ -133,7 +133,7 @@
 <li>A <strong>table</strong> gives exact values at listed inputs and says nothing between them.</li>
 <li>A <strong>graph</strong> shows shape, trend, and roots at limited precision.</li>
 </ul>
-<p>Here is why a table does not fix a rule. The points $(0,0)$, $(1,1)$, $(2,2)$ fit $y = x$. They also fit</p>
+<p>A finite table of values does not uniquely determine a function. The points $(0,0)$, $(1,1)$, $(2,2)$ fit $y = x$. They also fit</p>
 <p>$$y = x + x(x-1)(x-2)$$</p>
 <p>because the added product vanishes at $0$, $1$, and $2$. At $x = 3$ the two rules give $3$ and $9$. To choose between them you need more information, such as a reason the rate of change should be constant.</p>
 <h4>Outputs and inputs need not pair off</h4>
@@ -142,8 +142,8 @@
 
     'operations-and-quantities': String.raw`
 <h4>Why the rules of arithmetic hold</h4>
-<p>Count a rectangle of dots with $3$ rows. If each row holds $4$ dots and then $2$ more, you can count whole rows, $3 \times 6$, or count the two blocks, $3 \times 4 + 3 \times 2$. Both count the same dots. This is the distributive law, $a(b+c) = ab + ac$, and it is the bridge between adding and multiplying.</p>
-<p>It also settles signs. We want the law to keep working for negative numbers. Start with $(-1)\,(1 + (-1)) = (-1)\cdot 0 = 0$. Expanding the left side gives $-1 + (-1)(-1) = 0$. So $(-1)(-1)$ must be $1$. The sign rule is forced by the law you already trust.</p>
+<p>Count a rectangle of dots with $3$ rows. If each row holds $4$ dots and then $2$ more, you can count whole rows, $3 \times 6$, or count the two blocks, $3 \times 4 + 3 \times 2$. Both count the same dots. This identity is the distributive law, $a(b+c) = ab + ac$, which connects addition and multiplication.</p>
+<p>Extending the distributive law to negative numbers determines the sign rules. Start with $(-1)\,(1 + (-1)) = (-1)\cdot 0 = 0$. Expanding the left side gives $-1 + (-1)(-1) = 0$, which forces $(-1)(-1) = 1$.</p>
 <h4>Units tell you which operation makes sense</h4>
 <p>You add or subtract only quantities of the same kind, expressed in the same unit. Since $2$ m is $200$ cm, the sum $2\ \text{m} + 30\ \text{cm}$ is $2.3$ m. Multiplication and division may mix kinds, and they produce new units: meters divided by seconds gives a speed.</p>
 <h4>A worked line</h4>
@@ -151,15 +151,15 @@
 <p>$$72\ \tfrac{\text{km}}{\text{h}} = \frac{72000\ \text{m}}{3600\ \text{s}} = 20\ \tfrac{\text{m}}{\text{s}}$$</p>
 <p>Then $20 \times 15 = 300$ m. Seconds cancel and meters remain. If the speed changed during those seconds, this product would no longer give the distance.</p>
 <h4>Dividing by a fraction</h4>
-<p>How many pieces of length $\frac{2}{3}$ m fit in $4$ m? Each meter holds $\frac{3}{2}$ of a piece, so $4$ meters hold $4 \times \frac{3}{2} = 6$. That is why dividing by a nonzero fraction means multiplying by its reciprocal.</p>
+<p>To find how many segments of length $\frac{2}{3}$ m fit in $4$ m, observe that each meter contains $\frac{3}{2}$ segments, so $4$ m contain $4 \times \frac{3}{2} = 6$ segments. In general, dividing by a nonzero fraction $\frac{c}{d}$ equals multiplying by its reciprocal $\frac{d}{c}$.</p>
 <p><strong>Check yourself:</strong> run the operation backward, since six pieces of $\frac{2}{3}$ m make $4$ m. Then estimate the size. A speed of $20$ m per second for a quarter of a minute should give a few hundred meters, so an answer of $1080$ would signal that units were mixed.</p>`,
 
     'rates-ratios-and-scaling': String.raw`
-<h4>The question behind it</h4>
-<p>Is $3$ liters for $5$ square meters the same coverage as $12$ liters for $20$? Raw amounts differ, so compare per unit: both are $0.6$ liters per square meter. A ratio removes the size of the sample and keeps the relationship.</p>
+<h4>Ratios and unit rates</h4>
+<p>Comparing $3$ liters over $5$ square meters with $12$ liters over $20$ square meters requires reducing each pair to a unit rate: both equal $0.6$ liters per square meter. Forming a ratio removes sample scale while preserving the proportional relationship.</p>
 <p>The familiar cross-multiplication rule follows from equality. If $\frac{a}{b} = \frac{c}{d}$ with $b$ and $d$ nonzero, multiply both sides by $bd$ to get $ad = bc$.</p>
 <h4>Rates that combine</h4>
-<p>One pump fills a tank in $6$ hours and another in $3$ hours. Times do not add, but rates do when both run together without affecting each other:</p>
+<p>Suppose one pump fills a tank in $6$ hours and another fills it in $3$ hours. When both pumps operate independently at the same time, their fill rates add:</p>
 <p>$$\frac{1}{6} + \frac{1}{3} = \frac{1}{2}\ \text{tank per hour}$$</p>
 <p>Together they need $2$ hours. The answer must be shorter than the faster pump alone, and it is.</p>
 <h4>Why percentages multiply</h4>
@@ -186,19 +186,19 @@
 
   teach('beginning-algebra', {
     'linear-functions-slope': String.raw`
-<h4>What slope measures</h4>
-<p>How fast does one quantity change when another changes? For a line the answer is one number that stays the same everywhere. Take any two inputs on $y = mx + b$:</p>
+<h4>Slope as constant rate of change</h4>
+<p>A linear function changes at a constant rate across its entire domain. For any two distinct points $(x_1, y_1)$ and $(x_2, y_2)$ on the line $y = mx + b$, the difference quotient is independent of the chosen points:</p>
 <p>$$\frac{y_2 - y_1}{x_2 - x_1} = \frac{(mx_2 + b) - (mx_1 + b)}{x_2 - x_1} = m$$</p>
 <p>The $b$ cancels and so does the difference in $x$. So it does not matter which two points you pick, as long as $x_1 \ne x_2$.</p>
 <p>The reverse is also true. If every pair of points has the same slope $m$, then each point $(x,y)$ satisfies $\frac{y - y_1}{x - x_1} = m$ against a fixed point. That gives the <strong>point-slope form</strong> $y - y_1 = m(x - x_1)$.</p>
 <p>Slope carries units: output units per input unit. A slope of $3$ might mean $3$ dollars per ticket or $3$ meters per second.</p>
 <h4>Vertical lines and other forms</h4>
-<p>If $x_1 = x_2$, the formula divides by zero. A vertical line has the equation $x = c$ and no slope. A horizontal line $y = c$ has slope $0$, which is a perfectly good number.</p>
+<p>If $x_1 = x_2$, the formula divides by zero. A vertical line has the equation $x = c$ and no slope. A horizontal line $y = c$ has a well-defined slope equal to $0$.</p>
 <p>The form $ax + by = c$, with $a$ and $b$ not both zero, covers every line, vertical ones included. When $b \ne 0$, solving for $y$ shows the slope is $-\frac{a}{b}$.</p>
 <p>Nonvertical lines with equal slopes and different intercepts are parallel. Turning a direction of run $1$ and rise $m$ by a right angle gives run $-m$ and rise $1$. So perpendicular slopes, when both exist, multiply to $-1$.</p>
 <h4>A worked line</h4>
 <p>Find the line through $(2,5)$ and $(6,13)$. The slope is $\frac{13 - 5}{6 - 2} = 2$. Then $y - 5 = 2(x - 2)$, so $y = 2x + 1$. It crosses the vertical axis at $1$ and the horizontal axis where $2x + 1 = 0$, at $x = -\frac{1}{2}$.</p>
-<p><strong>Check yourself:</strong> substitute both original points, not only the one used to build the equation: $2 \cdot 2 + 1 = 5$ and $2 \cdot 6 + 1 = 13$. Also check the sign against the picture. A line that rises from left to right must have a positive slope.</p>`,
+<p><strong>Verification:</strong> Substitute both original points into the final equation to confirm both satisfy it: $2 \cdot 2 + 1 = 5$ and $2 \cdot 6 + 1 = 13$. Verify the sign geometrically as well: a line rising from left to right has a positive slope.</p>`,
 
     'absolute-value-variation': String.raw`
 <h4>Where the two cases come from</h4>
@@ -243,18 +243,18 @@
 <h4>Division and zero</h4>
 <p>Division undoes multiplication: $a \div b$ is the number $q$ with $bq = a$. So the sign rules carry over directly. When $b = 0$ and $a \ne 0$, no $q$ works. When both are $0$, every $q$ works. Neither case names one number, so division by zero is undefined. Also, a quotient of integers need not be an integer.</p>
 <h4>Order of operations</h4>
-<p>Work inside brackets, then powers, then multiplication and division from left to right, then addition and subtraction from left to right. This agreement makes one expression mean one thing. Note that $-3^2 = -9$, because the power applies to $3$ first, while $(-3)^2 = 9$.</p>
+<p>Evaluate expressions inside grouping symbols first, then exponents, then multiplication and division from left to right, and finally addition and subtraction from left to right. This convention gives every expression a single value. In particular, $-3^2 = -9$ because exponentiation applies to $3$ before negation, whereas $(-3)^2 = 9$.</p>
 <h4>A worked line</h4>
 <p>Evaluate $-4 - 3 \cdot (-2)^2 \div (-6)$. The power gives $4$. The product is $12$, and $12 \div (-6) = -2$. Last, $-4 - (-2) = -4 + 2 = -2$.</p>
-<p><strong>Check yourself:</strong> picture the number line. Adding a positive moves right, adding a negative moves left, and subtracting reverses the direction. From $-4$, subtracting $-2$ moves two steps right, to $-2$. For a quotient, multiply back: $(-6)(-2) = 12$.</p>`,
+<p><strong>Verification:</strong> Use displacement on the number line to check signs: adding a positive integer shifts right, adding a negative integer shifts left, and subtracting reverses the direction of the shift. Starting at $-4$, subtracting $-2$ shifts two units right to $-2$. Check any quotient by multiplying back: $(-6)(-2) = 12$.</p>`,
 
     'systems-linear': String.raw`
 <h4>Why elimination keeps the solutions</h4>
 <p>A solution makes every equation true at once. If it satisfies $E_1$ and $E_2$, it also satisfies $E_2 + kE_1$. You can recover $E_2$ by subtracting $kE_1$ again, so the old system and the new one have exactly the same solutions. Scaling an equation is safe only for a nonzero factor, for the same reason.</p>
-<h4>When is there exactly one solution?</h4>
+<h4>Condition for a unique solution</h4>
 <p>Take $a_1x + b_1y = c_1$ and $a_2x + b_2y = c_2$. Multiply the first by $b_2$, the second by $b_1$, and subtract:</p>
 <p>$$(a_1b_2 - a_2b_1)\,x = c_1b_2 - c_2b_1$$</p>
-<p>If $a_1b_2 - a_2b_1 \ne 0$, you can divide, and $x$ is fixed. A matching step fixes $y$. If that number is zero, the left sides are proportional, and the constants decide between no solution and infinitely many, provided each equation really describes a line.</p>
+<p>If $a_1b_2 - a_2b_1 \ne 0$, you can divide, and $x$ is fixed. A matching step fixes $y$. If $a_1b_2 - a_2b_1 = 0$, the left-hand sides are proportional; provided neither equation has both $a_i$ and $b_i$ equal to zero, the constant terms determine whether the lines are parallel (no solution) or identical (infinitely many solutions).</p>
 <h4>A worked line</h4>
 <p>Solve $2x + 3y = 12$ and $4x - y = 10$. The second equation gives $y = 4x - 10$ with no fractions, so substitute: $2x + 3(4x - 10) = 12$. Then $14x = 42$, so $x = 3$ and $y = 2$.</p>
 <p><strong>Check yourself:</strong> substitute into both original equations: $6 + 6 = 12$ and $12 - 2 = 10$. A check against only the equation you solved for $y$ proves nothing, since $y$ was built to satisfy it. In a word problem, also ask whether the values make sense: a count of objects should not be negative or fractional.</p>`
@@ -263,8 +263,8 @@
   teach('intermediate-algebra', {
     'rational-expressions': String.raw`
 <h4>What these expressions are</h4>
-<p>A rational expression is a quotient of polynomials. It behaves like a fraction whose value depends on $x$, with one extra duty: keep track of the inputs where a denominator is zero.</p>
-<p>Canceling a factor such as $x - 1$ means dividing top and bottom by it, which is valid only where it is not zero. So the restriction survives even when the factor disappears from view:</p>
+<p>A rational expression is a quotient of two polynomials. It obeys the rules of numerical fractions, with the requirement that every input making a denominator equal to zero is excluded from its domain.</p>
+<p>Canceling a common factor such as $x - 1$ divides numerator and denominator by that factor, which is valid only where $x - 1 \ne 0$. The domain restriction therefore remains even after the factor is canceled:</p>
 <p>$$\frac{x^2 - 1}{x - 1} = x + 1 \quad (x \ne 1)$$</p>
 <h4>Why addition needs a common denominator</h4>
 <p>You can add counts only of equal-sized parts. Rewriting each fraction over one denominator, by multiplying by a form of $1$, makes the parts match. The least common denominator uses each distinct factor at its highest power.</p>
@@ -277,15 +277,15 @@
 <p><strong>Check yourself:</strong> substitute an easy allowed number into the original and the simplified forms. At $x = 0$ the difference above is $-\frac{3}{2} - 2 = -\frac{7}{2}$, and the result gives $\frac{7}{-2}$. They agree. For large $x$, the left side behaves like $\frac{3}{x} - \frac{2}{x} = \frac{1}{x}$, and so does the right.</p>`,
 
     'factoring': String.raw`
-<h4>Why factor at all</h4>
-<p>A sum hides where it equals zero. A product shows it, because a product of real numbers is zero exactly when some factor is zero. This works only with zero on one side. From $(x-1)(x-2) = 6$ you cannot set either factor equal to $6$. Move everything to one side first.</p>
+<h4>Purpose of factoring</h4>
+<p>A polynomial written as a sum does not display its roots directly. Writing it as a product exposes them via the zero-product property: a product of real numbers equals zero if and only if at least one factor equals zero. This works only with zero on one side. From $(x-1)(x-2) = 6$ you cannot set either factor equal to $6$. Move everything to one side first.</p>
 <h4>Why the AC method works</h4>
 <p>To factor $ax^2 + bx + c$, look for $p$ and $q$ with $p + q = b$ and $pq = ac$. Splitting $bx$ into $px + qx$ changes nothing in value. The product condition makes the first pair of terms and the last pair stand in the same ratio, so grouping produces a shared bracket.</p>
 <p>Factor $6x^2 + x - 12$. Here $ac = -72$, and $9 + (-8) = 1$ with $9 \cdot (-8) = -72$. Then</p>
 <p>$$6x^2 + 9x - 8x - 12 = 3x(2x+3) - 4(2x+3) = (3x-4)(2x+3)$$</p>
 <p>So the roots are $\frac{4}{3}$ and $-\frac{3}{2}$.</p>
 <h4>Knowing when to stop</h4>
-<p>"Factored completely" depends on which numbers you allow. $x^2 - 2$ does not factor over the integers, but over the reals it is $(x - \sqrt{2})(x + \sqrt{2})$. For an integer quadratic, factors with rational coefficients exist exactly when $b^2 - 4ac$ is a perfect square. In the example, $1 + 288 = 289 = 17^2$.</p>
+<p>Complete factorization depends on the coefficient set specified. Over the integers, $x^2 - 2$ is irreducible; over the real numbers, it factors as $(x - \sqrt{2})(x + \sqrt{2})$. A quadratic with integer coefficients factors over the rational numbers if and only if its discriminant $b^2 - 4ac$ is a perfect square. In the example, $1 + 288 = 289 = 17^2$.</p>
 <p><strong>Check yourself:</strong> expanding is the complete test. A quick screen is substitution: at $x = 1$ the original is $-5$ and the factors give $(-1)(5) = -5$. A mismatch proves an error. A match at one point does not prove correctness, so expand when it matters.</p>`,
 
     'polynomials-exponents': String.raw`
@@ -302,8 +302,8 @@
 
   teach('algebra-advanced', {
     'polynomials-factoring': String.raw`
-<h4>Roots and factors are the same information</h4>
-<p>Where does a polynomial vanish, and how does that show in its form? For each power, $x^k - r^k$ equals $(x - r)$ times another polynomial. So $P(x) - P(r)$ does too:</p>
+<h4>The remainder and factor theorems</h4>
+<p>The roots of a polynomial correspond directly to its linear factors. For every positive integer $k$, the difference $x^k - r^k$ is divisible by $x - r$, and summing across all terms shows that $P(x) - P(r)$ is also divisible by $x - r$:</p>
 <p>$$P(x) = (x - r)\,Q(x) + P(r)$$</p>
 <p>The remainder on dividing by $x - r$ is $P(r)$. It follows that $x - r$ is a factor exactly when $P(r) = 0$. Each factor removed lowers the degree by one, so a nonzero polynomial of degree $n$ has at most $n$ roots.</p>
 <h4>Where to search for rational roots</h4>
@@ -335,7 +335,7 @@
 
     'conic-sections': String.raw`
 <h4>Curves defined by distance</h4>
-<p>Which points keep a fixed relationship to special points or lines? Each conic is one answer, and the distance formula turns the description into an equation. A circle is the set of points at distance $r$ from a center $(h,k)$, so</p>
+<p>Each conic section is the locus of points satisfying a fixed distance condition relative to given points or lines, and the distance formula translates that locus into an equation. A circle is the set of points at distance $r$ from a center $(h,k)$, giving</p>
 <p>$$(x-h)^2 + (y-k)^2 = r^2$$</p>
 <h4>The parabola</h4>
 <p>Take points equally far from the focus $(0,p)$ and the line $y = -p$, with $p \ne 0$. Then $x^2 + (y-p)^2 = (y+p)^2$. Expanding and canceling gives $x^2 = 4py$. The sign of $p$ says which way it opens.</p>
@@ -376,7 +376,7 @@
 
     'exponentials-logarithms': String.raw`
 <h4>What each function answers</h4>
-<p>An exponential models change by a constant <em>factor</em> over equal steps: $a^{x+1} = a \cdot a^x$. A logarithm asks the reverse question: how many such steps reach a given value?</p>
+<p>An exponential function models change by a constant <em>factor</em> over equal increments: $a^{x+1} = a \cdot a^x$. The logarithm is its inverse, returning the exponent $x$ required for $a^x$ to equal a given positive value.</p>
 <p>The base must be positive so that real powers such as $a^{1/2}$ exist for every exponent. The base $1$ is excluded because $1^x$ is always $1$, so no inverse exists. Every other positive base gives a function that always rises or always falls, which makes it one-to-one.</p>
 <h4>Changing the base</h4>
 <p>Let $y = \log_a x$, so $a^y = x$. Take natural logarithms of both sides and use the power rule: $y \ln a = \ln x$. Therefore</p>
@@ -384,11 +384,11 @@
 <h4>Two worked equations</h4>
 <p>When does $200 \cdot 1.05^t$ reach $400$? Divide to get $1.05^t = 2$, then $t = \frac{\ln 2}{\ln 1.05} \approx 14.21$. The starting amount $200$ only mattered through the ratio.</p>
 <p>Solve $\log_2 x + \log_2(x-2) = 3$. The logs require $x > 2$. Combining gives $x(x-2) = 8$, so $x = 4$ or $x = -2$. Only $4$ lies in the domain. Combining logarithms can widen the domain, so record it before you start.</p>
-<p><strong>Check yourself:</strong> substitute and estimate. $\log_2 4 + \log_2 2 = 2 + 1 = 3$. For the growth problem, $1.05^{14}$ is just under $2$ and $1.05^{15}$ is just over $2$, so $14.21$ sits in the right place. Note that $\log(x+y)$ has no product-rule shortcut: $\log_{10}(10 + 10)$ is about $1.3$, not $2$.</p>`,
+<p><strong>Verification:</strong> Substitute solutions and bound exponential roots by integer powers. For the logarithmic equation, $\log_2 4 + \log_2 2 = 2 + 1 = 3$. For the growth equation, $1.05^{14} < 2 < 1.05^{15}$, confirming that $t \approx 14.21$ lies between $14$ and $15$. Logarithms do not distribute over sums: $\log_{10}(10 + 10) = \log_{10} 20 \approx 1.301$, whereas $\log_{10} 10 + \log_{10} 10 = 2$.</p>`,
 
     'graph-transformations': String.raw`
-<h4>One idea behind all the rules</h4>
-<p>Where does each old point go? Let $(u, v)$ lie on $y = f(x)$ and set</p>
+<h4>Coordinate mapping for transformations</h4>
+<p>Every graph transformation tracks the image of an arbitrary point $(u, v)$ on $y = f(x)$ under</p>
 <p>$$g(x) = a\,f\big(b(x-h)\big) + k, \qquad b \ne 0$$</p>
 <p>The new graph reads the value $v$ when the inside equals $u$, that is, when $x = \frac{u}{b} + h$. There it outputs $av + k$. So</p>
 <p>$$(u, v) \mapsto \left(\frac{u}{b} + h,\; av + k\right)$$</p>
@@ -401,10 +401,10 @@
 
   teach('trigonometry', {
     'trig-graphs-inverse': String.raw`
-<h4>Why sine draws a wave</h4>
-<p>Walk around the unit circle and record your height at angle $x$. That height is $\sin x$. It rises to $1$, falls to $-1$, and after a full turn of $2\pi$ you are back where you began, so the pattern repeats. Cosine records the horizontal position and is the same wave shifted: $\cos x = \sin(x + \frac{\pi}{2})$.</p>
+<h4>Periodicity of sine and cosine</h4>
+<p>On the unit circle, the point at angle $x$ has vertical coordinate $\sin x$ and horizontal coordinate $\cos x$. As $x$ increases through one full revolution of $2\pi$ radians, $\sin x$ attains a maximum of $1$, decreases to a minimum of $-1$, and returns to its initial value, making the function $2\pi$-periodic. The cosine function equals a horizontal shift of sine: $\cos x = \sin(x + \frac{\pi}{2})$.</p>
 <h4>Reading the constants</h4>
-<p>In $y = A\sin(Bx - C) + D$ with $A, B \ne 0$, the sine stays between $-1$ and $1$, so $y$ stays between $D - |A|$ and $D + |A|$. One cycle happens while $Bx - C$ changes by $2\pi$, which takes $\frac{2\pi}{|B|}$ in $x$. Writing $Bx - C = B(x - \frac{C}{B})$ shows the shift is $\frac{C}{B}$, not $C$.</p>
+<p>In $y = A\sin(Bx - C) + D$ with $A, B \ne 0$, the sine stays between $-1$ and $1$, so $y$ stays between $D - |A|$ and $D + |A|$. One cycle happens while $Bx - C$ changes by $2\pi$, which takes $\frac{2\pi}{|B|}$ in $x$. Writing $Bx - C = B(x - \frac{C}{B})$ shows that the horizontal shift is $\frac{C}{B}$ rather than $C$.</p>
 <p>Graph $y = 3\sin(2x - \frac{\pi}{2}) + 1$. The midline is $1$, the amplitude $3$, the period $\pi$, and the start $\frac{\pi}{4}$. Step by quarter periods: at $x = \frac{\pi}{4}, \frac{\pi}{2}, \frac{3\pi}{4}, \pi, \frac{5\pi}{4}$ the heights are $1, 4, 1, -2, 1$.</p>
 <h4>Why inverses need a restriction</h4>
 <p>A horizontal line at height $\frac{1}{2}$ crosses the sine wave again and again. To get one answer, keep a piece where the function takes each value once.</p>

@@ -123,7 +123,8 @@ const ProblemEngine = (() => {
     list: icon('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'),
     card: icon('<path d="M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 14h5"/>'),
     clock: icon('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
-    swap: icon('<path d="M4 9h14l-3.5-3.5M20 15H6l3.5 3.5"/>')
+    swap: icon('<path d="M4 9h14l-3.5-3.5M20 15H6l3.5 3.5"/>'),
+    strategy: icon('<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2l-1.6 4-4 1.6 1.6-4z"/>')
   };
 
   /* Text that arrives after the page is drawn renders its own math. */
@@ -386,6 +387,127 @@ const ProblemEngine = (() => {
     button.setAttribute('data-seen', 'true');
   }
 
+  function lessonLinks(moduleId, topicId, opts) {
+    if (!root.ProblemHelp || typeof root.ProblemHelp.lessonLinks !== 'function') return '';
+    return root.ProblemHelp.lessonLinks(moduleId, topicId, opts) || '';
+  }
+
+  function appendLinksOnce(el, moduleId, topicId, opts) {
+    if (!el || typeof el.querySelector !== 'function') return;
+    if (el.querySelector('.help-links')) return;
+    const html = lessonLinks(moduleId, topicId, opts);
+    if (html && typeof el.insertAdjacentHTML === 'function') el.insertAdjacentHTML('beforeend', html);
+  }
+
+  function offerVoice(host, parts, opts = {}) {
+    if (!host || !root.LessonNarration || typeof root.LessonNarration.offerHelp !== 'function') return;
+    if (typeof host.querySelector === 'function') {
+      const old = host.querySelector('.lr-help');
+      if (old && typeof old.remove === 'function') old.remove();
+    }
+    root.LessonNarration.offerHelp(host, parts, opts);
+  }
+
+  const strategyCache = new Map();
+
+  function strategyText(moduleId, topicId, prob) {
+    if (!root.ProblemHelp || typeof root.ProblemHelp.strategyFor !== 'function') return '';
+    return root.ProblemHelp.strategyFor(moduleId, topicId, prob) || '';
+  }
+
+  function strategyBlock(cardId, moduleId, topicId, prob, field = '', probIdx = -1) {
+    const text = strategyText(moduleId, topicId, prob);
+    if (!text) return { button: '', body: '' };
+    strategyCache.set(cardId, text);
+    const safeModule = escAttr(moduleId || '');
+    const safeTopic = escAttr(topicId || '');
+    const safeField = escAttr(field || '');
+    const safeIdx = Number.isInteger(probIdx) ? probIdx : -1;
+    const call = `ProblemEngine.ui.toggleStrategy('${cardId}','${safeModule}','${safeTopic}','${safeField}',${safeIdx})`;
+    return {
+      button: `<button type="button" class="btn btn-ghost pr-strategy-btn" data-short="Strategy" aria-expanded="false" aria-controls="${cardId}-strategy" onclick="${call}">${ICONS.strategy}<span>Strategy</span></button>`,
+      body: `<div class="hint-content pr-way pr-strategy" id="${cardId}-strategy"><span class="hint-icon" aria-hidden="true">${ICONS.strategy}</span><div id="${cardId}-strategy-text"><strong>Strategy:</strong> ${escAttr(text)}</div></div>`
+    };
+  }
+
+  function toggleStrategy(cardId, moduleId, topicId, field, probIdx) {
+    const panel = byId(`${cardId}-strategy`);
+    if (!panel) return;
+    const card = byId(cardId);
+    const textEl = byId(`${cardId}-strategy-text`);
+    let text = strategyCache.get(cardId) || (panel.dataset ? (panel.dataset.strategy || '') : '');
+    if (!text && moduleId && topicId) {
+      const prob = field && Number.isInteger(probIdx) && probIdx >= 0 ? findTopicProblem(topicId, field, probIdx, moduleId) : null;
+      text = strategyText(moduleId, topicId, prob);
+      if (text) strategyCache.set(cardId, text);
+    }
+    if (textEl && text) fill(textEl, `<strong>Strategy:</strong> ${escAttr(text)}`);
+    hintUsedSet.add(cardId);
+    const open = panel.classList.toggle('show');
+    const button = card && card.querySelector ? card.querySelector('.pr-strategy-btn') : null;
+    if (button && button.setAttribute) {
+      button.setAttribute('aria-expanded', String(!!open));
+      button.setAttribute('data-seen', 'true');
+    }
+    report(cardId, { hint: open });
+    setTimeout(() => MathEngine.renderAllMath(), 50);
+  }
+
+  function wayForCard(cardId, prob, field = 'freeResponse') {
+    if (!prob || !root.ProblemHelp || typeof root.ProblemHelp.wayIn !== 'function') return '';
+    if (field === 'fillBlanks' && Array.isArray(prob.blanks)) {
+      return root.ProblemHelp.wayIn({
+        explanation: prob.explanation,
+        accept: prob.blanks.flatMap(blank => blank.accept),
+        tolerance: Math.max(0, ...prob.blanks.map(blank => blank.tolerance || 0))
+      });
+    }
+    if (field === 'multiPart' && Array.isArray(prob.parts)) {
+      const idx = prob.parts.findIndex((_, i) => { const input = byId(`${cardId}-part-${i}-input`); return input && !input.disabled; });
+      const part = prob.parts[idx >= 0 ? idx : 0];
+      return part ? root.ProblemHelp.wayIn(part) : '';
+    }
+    if (field === 'fadedExamples' && Array.isArray(prob.steps)) {
+      const blanks = prob.steps.filter(step => step && step.given === undefined);
+      const idx = blanks.findIndex((_, b) => { const input = byId(`${cardId}-blank-${b}`); return input && !input.disabled; });
+      const step = blanks[idx >= 0 ? idx : 0];
+      return step ? root.ProblemHelp.wayIn(step) : '';
+    }
+    return root.ProblemHelp.wayIn(prob);
+  }
+
+  function wayBlock(cardId, prob, call, field = 'freeResponse') {
+    const html = wayForCard(cardId, prob, field);
+    if (!html) return { button: '', body: firstSteps(cardId) };
+    return {
+      button: `<button type="button" class="btn btn-ghost pr-way-btn" data-short="Steps" aria-expanded="false" aria-controls="${cardId}-way" onclick="${call}">${ICONS.list}<span>First steps</span></button>`,
+      body: firstSteps(cardId)
+    };
+  }
+
+  function showWayFor(cardId, prob, field = 'freeResponse') {
+    const way = byId(`${cardId}-way`);
+    const html = wayForCard(cardId, prob, field);
+    if (!way || !html) return false;
+    fill(`${cardId}-way-text`, `<p>It starts like this: ${html}</p>`);
+    way.classList.add('show');
+    const card = byId(cardId);
+    const button = card && card.querySelector ? card.querySelector('.pr-way-btn') : null;
+    if (button && button.setAttribute) {
+      button.setAttribute('aria-expanded', 'true');
+      button.setAttribute('data-seen', 'true');
+    }
+    hintUsedSet.add(cardId);
+    report(cardId, { hint: true });
+    setTimeout(() => MathEngine.renderAllMath(), 50);
+    return true;
+  }
+
+  function showWay(cardId, probIdx, topicId, moduleId, field = 'freeResponse') {
+    const prob = findTopicProblem(topicId, field, probIdx, moduleId);
+    return showWayFor(cardId, prob, field);
+  }
+
   const checkButton = (call, { label = 'Check', extra = '' } = {}) => `<button type="button" class="btn btn-hue pr-check" onclick="${call}"${extra}>${label}</button>`;
   /* A choice card is checked by PracticeStage, which knows the picked option. */
   const choiceCheck = '<button type="button" class="btn btn-hue pr-check" data-choice="true" disabled>Check</button>';
@@ -411,20 +533,36 @@ const ProblemEngine = (() => {
 
   /* The help that the card has not shown yet. open() shows it in the card, where it stays for the next try. */
   function nextHelp(cardId, prob) {
-    const [hint, way] = [byId(`${cardId}-hint`), byId(`${cardId}-way`)];
-    const button = byId(cardId)?.querySelector('.pr-hint');
+    const [hint, way, strategy] = [byId(`${cardId}-hint`), byId(`${cardId}-way`), byId(`${cardId}-strategy`)];
+    const card = byId(cardId);
+    const button = card && card.querySelector ? card.querySelector('.pr-hint') : null;
     if (prob.hint && hint && !(button && button.dataset.seen)) return { kind: 'hint', say: prob.hint, open: () => { if (!hint.classList.contains('show')) toggleHint(cardId); } };
     const html = way && !way.classList.contains('show') && root.ProblemHelp ? root.ProblemHelp.wayIn(prob) : '';
-    if (!html) return null;
-    return {
-      kind: 'way', say: `It starts like this: ${html.replace(/ …$/, '.')}`,
-      open() {
-        fill(`${cardId}-way-text`, `<p>It starts like this: ${html}</p>`);
-        way.classList.add('show');
-        hintUsedSet.add(cardId);
-        report(cardId, { hint: true });
-      }
-    };
+    if (html) {
+      return {
+        kind: 'way', say: `It starts like this: ${html.replace(/ …$/, '.')}`,
+        open() {
+          fill(`${cardId}-way-text`, `<p>It starts like this: ${html}</p>`);
+          way.classList.add('show');
+          const wayBtn = card && card.querySelector ? card.querySelector('.pr-way-btn') : null;
+          if (wayBtn && wayBtn.setAttribute) {
+            wayBtn.setAttribute('aria-expanded', 'true');
+            wayBtn.setAttribute('data-seen', 'true');
+          }
+          hintUsedSet.add(cardId);
+          report(cardId, { hint: true });
+        }
+      };
+    }
+    const stratBtn = card && card.querySelector ? card.querySelector('.pr-strategy-btn:not([data-seen])') : null;
+    const stratText = strategyCache.get(cardId) || (strategy && strategy.dataset ? strategy.dataset.strategy : '');
+    if (stratBtn && stratText && !strategy.classList.contains('show')) {
+      return {
+        kind: 'strategy', say: stratText,
+        open() { toggleStrategy(cardId, card.dataset?.moduleId || '', card.dataset?.topicId || '', card.dataset?.field || '', Number(card.dataset?.index)); }
+      };
+    }
+    return null;
   }
 
   /* What a miss brings: the report for the stage. A teacher's voice says the next help, and never reads the card again.
@@ -433,7 +571,7 @@ const ProblemEngine = (() => {
     const voice = root.LessonNarration;
     const aloud = !!voice && voice.helps();
     const next = nextHelp(cardId, prob);
-    const due = next && (count > 1 || next.kind === 'hint') ? next : null;
+    const due = next && (count > 1 || next.kind === 'hint' || next.kind === 'strategy') ? next : null;
     const now = !!due && !aloud && !(words && count === 1);
     if (now) due.open();
     const spoken = aloud ? due : nextHelp(cardId, prob);
@@ -441,8 +579,8 @@ const ProblemEngine = (() => {
     const visible = now || aloud ? due : null;
     return {
       correct: false, retry: true, hint: now,
-      say: words || (visible ? (visible.kind === 'hint' ? 'Use the hint above.' : 'The first steps are above. Finish them.') : 'One step is off. Check each step, or open the solution.'),
-      voice: parts.length ? { label: spoken && spoken.kind === 'way' ? 'Hear the first steps' : 'Hear a hint', parts } : null
+      say: words || (visible ? (visible.kind === 'hint' ? 'Use the hint above.' : visible.kind === 'strategy' ? 'Use the strategy above.' : 'The first steps are above. Finish them.') : 'One step is off. Check each step, or open the solution.'),
+      voice: parts.length ? { label: spoken && spoken.kind === 'way' ? 'Hear the first steps' : spoken && spoken.kind === 'strategy' ? 'Hear the strategy' : 'Hear a hint', parts } : null
     };
   }
 
@@ -456,24 +594,27 @@ const ProblemEngine = (() => {
     recordTelemetry({ moduleId, topicId, field, index, difficulty: difficulty || 'medium', correct: false, latencyMs: getLatencyMs(cardId), hintUsed: true, conf, abandoned: false });
   }
 
-  function openSolution(cardId, html) {
+  function openSolution(cardId, html, opts = {}) {
     const panel = byId(`${cardId}-solution`);
     if (!panel) return;
+    const card = byId(cardId);
+    const moduleId = opts.moduleId || (card && card.dataset && card.dataset.moduleId) || '';
+    const topicId = opts.topicId || (card && card.dataset && card.dataset.topicId) || '';
+    const links = String(html).includes('help-links') ? '' : lessonLinks(moduleId, topicId, opts.linksOpts || { card: 'derive' });
     byId(`${cardId}-incorrect`)?.classList.remove('show');
-    fill(`${cardId}-solution-text`, html);
+    fill(`${cardId}-solution-text`, `${html}${links}`);
     panel.classList.add('show');
+    explainAloud(panel, html, moduleId && topicId ? `${moduleId}::${topicId}` : '');
     report(cardId, { shown: true, panel });
-    explainAloud(panel, html);
     setTimeout(() => MathEngine.renderAllMath(), 50);
   }
 
   /* The voice explains a solution that has just opened. */
-  function explainAloud(panel, html) {
-    const say = panel.querySelector && panel.querySelector('.pr-say');
-    if (!say || !root.LessonNarration) return;
-    const old = say.querySelector('.lr-help');
-    if (old) old.remove();
-    root.LessonNarration.offerHelp(say, [{ html: String(html).replace(/<button[\s\S]*?<\/button>/g, '') }], { label: 'Hear the explanation' });
+  function explainAloud(panel, html, lesson = '') {
+    const say = panel && panel.querySelector ? panel.querySelector('.pr-say') : null;
+    if (!say) return;
+    const clean = String(html).replace(/<button[\s\S]*?<\/button>/g, '').replace(/<p\s+class="help-links"[\s\S]*?<\/p>/g, '');
+    offerVoice(say, [{ html: clean }], { lesson, label: 'Hear the explanation' });
   }
 
   /* A learner who asked for the answer made no mistake: no sound, and the feedback says what it is. */
@@ -579,15 +720,18 @@ const ProblemEngine = (() => {
     markCardShown(frId);
     const place = `'${frId}',${idx},'${topicId}','${moduleId}'`;
     const call = `ProblemEngine.checkFreeResponse(${place})`;
+    const strategy = strategyBlock(frId, moduleId, topicId, prob, 'freeResponse', idx);
     const hint = hintBlock(frId, prob.hint, `ProblemEngine.showFRHint('${frId}')`);
+    const way = wayBlock(frId, prob, `ProblemEngine.ui.showWay(${place},'freeResponse')`, 'freeResponse');
     return `${cardOpen(frId, 'free-response-card', { field: 'freeResponse', index: idx, moduleId, topicId, difficulty: prob.difficulty, label: `Problem ${idx + 1}` })}
           <div class="exercise-question">${prob.question}</div>
           ${prob.setup ? `<div class="problem-setup">${prob.setup}</div>` : ''}
           ${answerField({ id: frId, prob, onEnter: call })}
           ${confidence(frId)}
-          ${actions(checkButton(call), hint.button, solveButton(`ProblemEngine.revealFRAnswer(${place})`))}
+          ${actions(checkButton(call), strategy.button, hint.button, way.button, solveButton(`ProblemEngine.revealFRAnswer(${place})`))}
+          ${strategy.body}
           ${hint.body}
-          ${firstSteps(frId)}
+          ${way.body}
           ${feedback(`${frId}-correct`, 'right', 'Correct', `<div>${prob.explanation || 'Your answer matches.'}</div>`)}
           ${feedback(`${frId}-incorrect`, 'retry', 'Not yet', `<div id="${frId}-incorrect-text"></div>`)}
           ${solutionPanel(frId)}
@@ -785,6 +929,8 @@ const ProblemEngine = (() => {
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
 
+      const strategy = strategyBlock(sbId, moduleId, topicId, prob, 'stepBuilder', idx);
+      const hint = hintBlock(sbId, prob.hint, `ProblemEngine.togglePEHint('${sbId}')`);
       html += `${cardOpen(sbId, 'step-builder-card', { field: 'stepBuilder', index: idx, moduleId, topicId, difficulty: prob.difficulty, label: `Construction ${idx + 1}` })}
           <div class="exercise-question">${prob.question}</div>
           <div class="step-builder-workspace">
@@ -799,7 +945,10 @@ const ProblemEngine = (() => {
             </div>
           </div>
           ${actions(`<button type="button" class="btn btn-ghost sb-reset-btn" onclick="ProblemEngine.resetStepBuilder('${sbId}', '${topicId}', ${idx}, '${moduleId}')">${ICONS.retry}<span>Start over</span></button>`,
+            strategy.button, hint.button,
             solveButton(`ProblemEngine.giveStep('${sbId}', ${steps.length}, '${topicId}', ${idx}, '${moduleId}')`, 'Show the next step', 'Next step'))}
+          ${strategy.body}
+          ${hint.body}
           ${feedback(`${sbId}-correct`, 'right', 'In order', `<div>${prob.explanation || 'Each step follows from the one before it.'}</div>`)}
         </div>
       `;
@@ -829,7 +978,7 @@ const ProblemEngine = (() => {
       recordTelemetry({
         moduleId, topicId, field: 'stepBuilder', index: probIdx,
         difficulty: 'medium', correct: false,
-        latencyMs: getLatencyMs(sbId), hintUsed: false, conf: null, abandoned: false
+        latencyMs: getLatencyMs(sbId), hintUsed: hintUsedSet.has(sbId), conf: null, abandoned: false
       });
       GameState.recordWrongAnswer();
       if (count >= TRIES) { giveStep(sbId, totalSteps, topicId, probIdx, moduleId); return; }
@@ -838,7 +987,7 @@ const ProblemEngine = (() => {
         : 'That step relies on work that is not on the page yet. Start from what the problem gives you.';
       byId(`${sbId}-incorrect`).classList.add('show');
       fill(`${sbId}-incorrect-text`, message);
-      report(sbId, { correct: false, target: btn, say: message });
+      report(sbId, { correct: false, target: btn, say: message, voice: { label: 'Hear a hint', parts: [{ html: message }] } });
     }
 
     setTimeout(() => MathEngine.renderAllMath(), 50);
@@ -868,17 +1017,19 @@ const ProblemEngine = (() => {
       report(sbId, { step: true, shown: given, peek: true, target: stepEl, say: `Step ${sbs.selected.length} ${given ? 'is in place now' : 'placed'}. ${totalSteps - sbs.selected.length} to go.` });
       return;
     }
-    byId(`${sbId}-correct`).classList.add('show');
+    const correctEl = byId(`${sbId}-correct`);
+    correctEl.classList.add('show');
+    if (given) appendLinksOnce(correctEl.querySelector ? correctEl.querySelector('.pr-say') || correctEl : correctEl, moduleId, topicId, { card: 'derive' });
     const card = byId(sbId);
     if (card) card.dataset.solved = 'true';
     report(sbId, { correct: true, final: true, shown: given, peek: true, target: given ? null : stepEl, xp: finished(sbId, () => {
       recordTelemetry({
         moduleId, topicId, field: 'stepBuilder', index: probIdx,
         difficulty: 'medium', correct: true,
-        latencyMs: getLatencyMs(sbId), hintUsed: false, conf: null, abandoned: false
+        latencyMs: getLatencyMs(sbId), hintUsed: hintUsedSet.has(sbId), conf: null, abandoned: false
       });
       const result = GameState.recordCorrectAnswer('medium', 'stepByStep', topicId, moduleId);
-      evaluateCorrectBonus({ moduleId, topicId, field: 'stepBuilder', difficulty: 'medium', hintUsed: false, isRecovery: false });
+      evaluateCorrectBonus({ moduleId, topicId, field: 'stepBuilder', difficulty: 'medium', hintUsed: hintUsedSet.has(sbId), isRecovery: false });
       return result;
     }) });
   }
@@ -939,7 +1090,7 @@ const ProblemEngine = (() => {
       const mId = `match-${topicId}-${idx}`;
       markCardShown(mId);
       // Reset state on every render so a re-opened topic can be matched again.
-      matchState[mId] = { selected: null, matched: 0, topicId, moduleId };
+      matchState[mId] = { selected: null, matched: 0, topicId, moduleId, probIdx: idx };
       const shuffledRight = [...prob.pairs.map((p, i) => ({ ...p, idx: i }))];
       for (let i = shuffledRight.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -948,6 +1099,8 @@ const ProblemEngine = (() => {
       const item = (side, pairIdx, text) => `
               <button type="button" class="match-item match-${side}-item" data-match-id="${mId}" data-pair-idx="${pairIdx}" data-side="${side}" aria-pressed="false"
                       onclick="ProblemEngine.matchSelect(this, '${mId}', ${prob.pairs.length}, '${topicId}', '${moduleId}')"><span class="match-text">${text}</span></button>`;
+      const strategy = strategyBlock(mId, moduleId, topicId, prob, 'matching', idx);
+      const hint = hintBlock(mId, prob.hint, `ProblemEngine.togglePEHint('${mId}')`);
 
       html += `${cardOpen(mId, 'matching-card', { field: 'matching', index: idx, moduleId, topicId, difficulty: prob.difficulty, label: `Match set ${idx + 1}` })}
           <div class="exercise-question">${prob.instruction || 'Match each item on the left with its partner on the right.'}</div>
@@ -960,7 +1113,10 @@ const ProblemEngine = (() => {
             </div>
           </div>
           <div class="match-score" id="${mId}-score">0 / ${prob.pairs.length} matched</div>
-          ${actions(solveButton(`ProblemEngine.givePair('${mId}', ${prob.pairs.length}, '${topicId}', '${moduleId}')`, 'Show a pair', 'Show pair'))}
+          <div class="match-voice" id="${mId}-voice"></div>
+          ${actions(strategy.button, hint.button, solveButton(`ProblemEngine.givePair('${mId}', ${prob.pairs.length}, '${topicId}', '${moduleId}')`, 'Show a pair', 'Show pair'))}
+          ${strategy.body}
+          ${hint.body}
           ${feedback(`${mId}-correct`, 'right', 'All matched', `<div>${prob.explanation || 'Every pair is in place.'}</div>`)}
         </div>
       `;
@@ -1008,10 +1164,19 @@ const ProblemEngine = (() => {
         firstBtn.classList.remove('match-wrong');
         btn.classList.remove('match-wrong');
       }, 900);
+      const rawIdx = Number.isInteger(ms.probIdx) ? ms.probIdx : Number(String(mId).split('-').pop());
+      recordTelemetry({
+        moduleId, topicId, field: 'matching', index: Number.isInteger(rawIdx) && rawIdx >= 0 ? rawIdx : null,
+        difficulty: 'medium', correct: false,
+        latencyMs: getLatencyMs(mId), hintUsed: hintUsedSet.has(mId), conf: null, abandoned: false
+      });
+      GameState.recordWrongAnswer();
       if (miss(`${mId}:${ms.matched}`) >= TRIES) { givePair(mId, totalPairs, topicId, moduleId, side === 'left' ? pairIdx : parseInt(firstBtn.dataset.pairIdx)); return; }
       const score = byId(`${mId}-score`);
       if (score) score.textContent = `Those two are not partners. ${ms.matched} / ${totalPairs} matched`;
-      report(mId, { correct: false, inline: true, target: btn, say: 'Those two are not partners. Try another pair.' });
+      const voiceMsg = 'Those two are not partners. Try another pair.';
+      offerVoice(byId(`${mId}-voice`), [{ html: voiceMsg }], { lesson: `${moduleId}::${topicId}`, label: 'Hear a hint' });
+      report(mId, { correct: false, inline: true, target: btn, say: voiceMsg });
     }
 
     setTimeout(() => MathEngine.renderAllMath(), 50);
@@ -1032,11 +1197,15 @@ const ProblemEngine = (() => {
       if (typeof el.insertAdjacentHTML === 'function') el.insertAdjacentHTML('beforeend', `<span class="match-num"><span class="visually-hidden">Pair </span>${ms.matched}</span>`);
     });
     byId(`${mId}-score`).textContent = `${given ? `Pair ${ms.matched} is in place now. ` : ''}${ms.matched} / ${totalPairs} matched`;
+    const voiceHost = byId(`${mId}-voice`);
+    if (voiceHost) voiceHost.innerHTML = '';
     if (ms.matched < totalPairs) {
       report(mId, { step: true, shown: given, peek: true, target: second, say: `${given ? 'These two belong together.' : 'Matched.'} ${totalPairs - ms.matched} to go.` });
       return;
     }
-    byId(`${mId}-correct`).classList.add('show');
+    const correctEl = byId(`${mId}-correct`);
+    correctEl.classList.add('show');
+    if (given) appendLinksOnce(correctEl.querySelector ? correctEl.querySelector('.pr-say') || correctEl : correctEl, moduleId, topicId, { card: 'define' });
     const card = byId(mId);
     if (card) card.dataset.solved = 'true';
     report(mId, { correct: true, final: true, shown: given, peek: true, target: given ? null : second, xp: finished(mId, () => GameState.recordCorrectAnswer('medium', 'matching', topicId, moduleId)) });
@@ -1116,7 +1285,9 @@ const ProblemEngine = (() => {
       const fbId = `fb-${topicId}-${idx}`;
       markCardShown(fbId);
       const call = `ProblemEngine.checkFillBlanks('${fbId}',${idx},'${topicId}','${moduleId}')`;
+      const strategy = strategyBlock(fbId, moduleId, topicId, prob, 'fillBlanks', idx);
       const hint = hintBlock(fbId, prob.hint, `ProblemEngine.showFRHint('${fbId}')`);
+      const way = wayBlock(fbId, prob, `ProblemEngine.ui.showWay('${fbId}',${idx},'${topicId}','${moduleId}','fillBlanks')`, 'fillBlanks');
       const help = prob.blanks.map(inputHelp).find(Boolean) || '';
       const inputsHtml = prob.blanks.map((blank, bIdx) => `
         <label class="fb-input-group" for="${fbId}-blank-${bIdx}">
@@ -1131,9 +1302,10 @@ const ProblemEngine = (() => {
           <div class="fb-expression">${renderFillBlankExpression(prob.expression)}</div>
           <div class="fb-input-list">${inputsHtml}</div>
           ${help ? `<div class="fr-input-help">${help}</div>` : ''}
-          ${actions(checkButton(call), hint.button, solveButton(`ProblemEngine.revealBlanks('${fbId}',${idx},'${topicId}','${moduleId}')`))}
+          ${actions(checkButton(call), strategy.button, hint.button, way.button, solveButton(`ProblemEngine.revealBlanks('${fbId}',${idx},'${topicId}','${moduleId}')`))}
+          ${strategy.body}
           ${hint.body}
-          ${firstSteps(fbId)}
+          ${way.body}
           ${feedback(`${fbId}-correct`, 'right', 'Correct', `<div>${prob.explanation || 'Every blank is right.'}</div>`)}
           ${feedback(`${fbId}-incorrect`, 'retry', 'Not yet', `<div id="${fbId}-incorrect-text"></div>`)}
           ${solutionPanel(fbId)}
@@ -1281,9 +1453,15 @@ const ProblemEngine = (() => {
         `;
       });
 
+      const strategy = strategyBlock(mpId, moduleId, topicId, prob, 'multiPart', idx);
+      const hint = hintBlock(mpId, prob.hint, `ProblemEngine.togglePEHint('${mpId}')`);
+      const way = wayBlock(mpId, prob, `ProblemEngine.ui.showWay('${mpId}',${idx},'${topicId}','${moduleId}','multiPart')`, 'multiPart');
       html += `
           </div>
-          ${actions(solveButton(`ProblemEngine.givePart('${mpId}',${idx},'${topicId}','${moduleId}')`, 'Show this part', 'Show part'))}
+          ${actions(strategy.button, hint.button, way.button, solveButton(`ProblemEngine.givePart('${mpId}',${idx},'${topicId}','${moduleId}')`, 'Show this part', 'Show part'))}
+          ${strategy.body}
+          ${hint.body}
+          ${way.body}
           ${feedback(`${mpId}-complete`, 'right', 'All parts done', `<div>${prob.completionMessage || 'You carried the result through every part.'}</div>`)}
         </div>
       `;
@@ -1330,6 +1508,7 @@ const ProblemEngine = (() => {
       if (feedbackEl) {
         fill(feedbackEl, `<span class="mp-incorrect"><strong>Not yet.</strong> ${message}</span>`);
         feedbackEl.classList.add('show');
+        offerVoice(feedbackEl, [{ html: message }], { lesson: `${moduleId}::${topicId}`, label: way ? 'Hear the first steps' : 'Hear a hint' });
       }
       report(mpId, { correct: false, inline: true, target: input, say: message });
     }
@@ -1362,10 +1541,19 @@ const ProblemEngine = (() => {
       const nextBtn = nextPart.querySelector('button');
       if (nextInput) { nextInput.disabled = false; nextInput.focus({ preventScroll: true }); }
       if (nextBtn) nextBtn.disabled = false;
+      const wayPanel = byId(`${mpId}-way`);
+      if (wayPanel) wayPanel.classList.remove('show');
+      const wayBtn = byId(mpId)?.querySelector?.('.pr-way-btn');
+      if (wayBtn && wayBtn.removeAttribute) {
+        wayBtn.removeAttribute('data-seen');
+        wayBtn.setAttribute('aria-expanded', 'false');
+      }
       report(mpId, { step: true, shown: given, peek: true, target: given ? null : input, next: nextPart, say: `${given ? 'This part is solved for you.' : 'Correct.'} ${part.explanation || ''}` });
       return;
     }
-    byId(`${mpId}-complete`).classList.add('show');
+    const completeEl = byId(`${mpId}-complete`);
+    completeEl.classList.add('show');
+    if (given) appendLinksOnce(completeEl.querySelector ? completeEl.querySelector('.pr-say') || completeEl : completeEl, moduleId, topicId, { card: 'derive' });
     const card = byId(mpId);
     if (card) card.dataset.solved = 'true';
     report(mpId, { correct: true, final: true, shown: given, peek: true, target: given ? null : input, say: part.explanation, xp: finished(mpId, () => {
@@ -1436,6 +1624,7 @@ const ProblemEngine = (() => {
     problems.forEach((prob, idx) => {
       const qcId = `qc-${topicId}-${idx}`;
       markCardShown(qcId);
+      const strategy = strategyBlock(qcId, moduleId, topicId, prob, 'quantComparison', idx);
       const hint = hintBlock(qcId, prob.hint, `ProblemEngine.togglePEHint('${qcId}')`);
       html += `${cardOpen(qcId, 'qc-card', { field: 'quantComparison', index: idx, moduleId, topicId, difficulty: prob.difficulty, label: `Comparison ${idx + 1}` })}
           ${quantities(prob)}
@@ -1445,7 +1634,8 @@ const ProblemEngine = (() => {
           })}
           </div>
           ${confidence(qcId)}
-          ${actions(choiceCheck, hint.button, answerButton(`ProblemEngine.selectQC('${qcId}',-1,${idx},'${topicId}','${moduleId}')`))}
+          ${actions(choiceCheck, strategy.button, hint.button, answerButton(`ProblemEngine.selectQC('${qcId}',-1,${idx},'${topicId}','${moduleId}')`))}
+          ${strategy.body}
           ${hint.body}
           ${feedback(`${qcId}-correct`, 'right', 'Correct', `<div>${prob.explanation || 'That is the right relationship.'}</div>`)}
           ${feedback(`${qcId}-incorrect`, 'retry', 'Not yet', `<div id="${qcId}-incorrect-text"></div>`)}
@@ -1489,7 +1679,7 @@ const ProblemEngine = (() => {
     } else {
       const perChoice = prob.wrongExplanations && prob.wrongExplanations[selectedIdx];
       fill(`${qcId}-incorrect-text`, `${perChoice ? `<p>${perChoice}</p>` : ''}
-        <p><strong>Answer: ${letter(correctIdx)}.</strong> ${prob.explanation || ''}</p>`);
+        <p><strong>Answer: ${letter(correctIdx)}.</strong> ${prob.explanation || ''}</p>${lessonLinks(moduleId, topicId)}`);
       byId(`${qcId}-incorrect`).classList.add('show');
       settleMiss(qcId, selectedIdx < 0);
       report(qcId, { correct: false, final: true, asked: selectedIdx < 0, target: byId(`${qcId}-opt-${selectedIdx}`), say: `${perChoice || ''} ${QC_CHOICES[correctIdx] || ''}` });
@@ -1514,6 +1704,7 @@ const ProblemEngine = (() => {
     problems.forEach((prob, idx) => {
       const msId = `ms-${topicId}-${idx}`;
       markCardShown(msId);
+      const strategy = strategyBlock(msId, moduleId, topicId, prob, 'multiSelect', idx);
       const hint = hintBlock(msId, prob.hint, `ProblemEngine.togglePEHint('${msId}')`);
       html += `${cardOpen(msId, 'ms-card', { field: 'multiSelect', index: idx, moduleId, topicId, difficulty: prob.difficulty, label: `Problem ${idx + 1}` })}
           <div class="exercise-question">${prob.question}</div>
@@ -1527,7 +1718,8 @@ const ProblemEngine = (() => {
               </button>
             `).join('')}
           </div>
-          ${actions(checkButton(`ProblemEngine.checkMultiSelect('${msId}',${idx},'${topicId}','${moduleId}')`), hint.button, answerButton(`ProblemEngine.checkMultiSelect('${msId}',${idx},'${topicId}','${moduleId}',true)`))}
+          ${actions(checkButton(`ProblemEngine.checkMultiSelect('${msId}',${idx},'${topicId}','${moduleId}')`), strategy.button, hint.button, answerButton(`ProblemEngine.checkMultiSelect('${msId}',${idx},'${topicId}','${moduleId}',true)`))}
+          ${strategy.body}
           ${hint.body}
           ${feedback(`${msId}-correct`, 'right', 'Correct', `<div>${prob.explanation || 'You chose every correct answer and nothing else.'}</div>`)}
           ${feedback(`${msId}-incorrect`, 'retry', 'Not yet', `<div id="${msId}-incorrect-text"></div>`)}
@@ -1603,7 +1795,7 @@ const ProblemEngine = (() => {
       const letters = prob.correctIndices.map(letter).join(', ');
       fill(`${msId}-incorrect-text`,
         `<p>${asked ? '' : `${parts}. `}<strong>Correct choices: ${letters}.</strong></p>
-         <p>${prob.explanation || ''}</p>`);
+         <p>${prob.explanation || ''}</p>${lessonLinks(moduleId, topicId)}`);
       byId(`${msId}-incorrect`).classList.add('show');
       settleMiss(msId, asked);
       report(msId, { correct: false, final: true, asked, target, say: `${asked ? '' : `${parts}. `}Correct choices: ${letters}.` });
@@ -1659,10 +1851,16 @@ const ProblemEngine = (() => {
         `;
       }).join('');
 
+      const strategy = strategyBlock(feId, moduleId, topicId, prob, 'fadedExamples', idx);
+      const hint = hintBlock(feId, prob.hint, `ProblemEngine.togglePEHint('${feId}')`);
+      const way = wayBlock(feId, prob, `ProblemEngine.ui.showWay('${feId}',${idx},'${topicId}','${moduleId}','fadedExamples')`, 'fadedExamples');
       html += `${cardOpen(feId, 'faded-example-card', { field: 'fadedExamples', index: idx, moduleId, topicId, difficulty: prob.difficulty, label: `Example ${idx + 1}`, attrs: ` data-blanks="${blankCounter}"` })}
           <div class="exercise-question">${prob.problem}</div>
           <div class="fe-steps">${stepsHtml}</div>
-          ${actions(checkButton(`ProblemEngine.checkFaded('${feId}',${idx},'${topicId}','${moduleId}')`, { label: 'Check my steps' }), solveButton(`ProblemEngine.giveBlank('${feId}',${idx},'${topicId}','${moduleId}')`, 'Show this step', 'Show step'))}
+          ${actions(checkButton(`ProblemEngine.checkFaded('${feId}',${idx},'${topicId}','${moduleId}')`, { label: 'Check my steps' }), strategy.button, hint.button, way.button, solveButton(`ProblemEngine.giveBlank('${feId}',${idx},'${topicId}','${moduleId}')`, 'Show this step', 'Show step'))}
+          ${strategy.body}
+          ${hint.body}
+          ${way.body}
           ${feedback(`${feId}-correct`, 'right', 'Correct', `<div>${prob.completionMessage || 'Every step checks out. You rebuilt the method yourself.'}</div>`)}
           ${feedback(`${feId}-incorrect`, 'retry', 'Not yet', `<div id="${feId}-incorrect-text"></div>`)}
         </div>
@@ -1687,6 +1885,9 @@ const ProblemEngine = (() => {
     let anyFilled = false;
     let anyWrong = false;
     let firstWrong = null;
+    let firstWrongResult = null;
+    let firstWrongVoice = '';
+    let firstWrongHasWay = false;
     let firstEmpty = null;
     let stuck = -1;
 
@@ -1702,12 +1903,22 @@ const ProblemEngine = (() => {
       input.classList.toggle('incorrect', !ok);
       if (!ok && input.dataset.lastAttempt !== val) { input.dataset.lastAttempt = val; if (miss(`${feId}:${b}`) >= TRIES && stuck < 0) stuck = b; }
       const way = !ok && misses.get(`${feId}:${b}`) > 1 && root.ProblemHelp ? root.ProblemHelp.wayIn(step) : '';
+      const wrongMsg = `${slip(val, step.accept, step.type, step.tolerance) || step.wrongHint || 'Rework this step from the ones above it.'}${way ? ` It starts like this: ${way}` : ''}`;
       fill(result, ok
         ? `<span class="fe-ok">Correct.</span> ${step.explanation || ''}`
-        : `<span class="fe-no">Not yet.</span> ${slip(val, step.accept, step.type, step.tolerance) || step.wrongHint || 'Rework this step from the ones above it.'}${way ? ` It starts like this: ${way}` : ''}`);
+        : `<span class="fe-no">Not yet.</span> ${wrongMsg}`);
       result.classList.add('show');
       if (ok) input.disabled = true;
-      else { allCorrect = false; anyWrong = true; firstWrong = firstWrong || input; }
+      else {
+        allCorrect = false;
+        anyWrong = true;
+        if (!firstWrong) {
+          firstWrong = input;
+          firstWrongResult = result;
+          firstWrongVoice = wrongMsg;
+          firstWrongHasWay = !!way;
+        }
+      }
     });
 
     if (!anyFilled) return;
@@ -1737,6 +1948,7 @@ const ProblemEngine = (() => {
       const message = 'Change the marked step and check again. Each step uses the ones above it.';
       fill(`${feId}-incorrect-text`, message);
       byId(`${feId}-incorrect`).classList.add('show');
+      if (firstWrongResult) offerVoice(firstWrongResult, [{ html: firstWrongVoice }], { lesson: `${moduleId}::${topicId}`, label: firstWrongHasWay ? 'Hear the first steps' : 'Hear a hint' });
       report(feId, { correct: false, inline: true, target: firstWrong, say: message });
     }
 
@@ -1747,7 +1959,9 @@ const ProblemEngine = (() => {
     const prob = findTopicProblem(topicId, 'fadedExamples', probIdx, moduleId);
     const last = prob.steps.filter(step => step.given === undefined).length - 1;
     byId(feId).dataset.solved = 'true';
-    byId(`${feId}-correct`).classList.add('show');
+    const correctEl = byId(`${feId}-correct`);
+    correctEl.classList.add('show');
+    if (given) appendLinksOnce(correctEl.querySelector ? correctEl.querySelector('.pr-say') || correctEl : correctEl, moduleId, topicId, { card: 'derive' });
     byId(`${feId}-incorrect`).classList.remove('show');
     report(feId, { correct: true, final: true, shown: given, peek: true, target: given ? null : byId(`${feId}-blank-${last}`), say: prob.completionMessage, xp: finished(feId, () => {
       const result = GameState.recordCorrectAnswer(prob.difficulty, 'completion', topicId, moduleId);
@@ -1797,6 +2011,8 @@ const ProblemEngine = (() => {
     problems.forEach((prob, idx) => {
       const ssId = `ss-${topicId}-${idx}`;
       markCardShown(ssId);
+      const strategy = strategyBlock(ssId, moduleId, topicId, prob, 'strategySelect', idx);
+      const hint = hintBlock(ssId, prob.hint, `ProblemEngine.togglePEHint('${ssId}')`);
       html += `${cardOpen(ssId, 'strategy-card', { field: 'strategySelect', index: idx, moduleId, topicId, difficulty: prob.difficulty, label: `Scenario ${idx + 1}` })}
           <div class="exercise-question">${prob.scenario}</div>
           <div class="ss-question">${STRATEGY_ASK}</div>
@@ -1806,7 +2022,9 @@ const ProblemEngine = (() => {
           })}
           </div>
           ${confidence(ssId)}
-          ${actions(choiceCheck, answerButton(`ProblemEngine.selectStrategy('${ssId}',-1,${idx},'${topicId}','${moduleId}')`))}
+          ${actions(choiceCheck, strategy.button, hint.button, answerButton(`ProblemEngine.selectStrategy('${ssId}',-1,${idx},'${topicId}','${moduleId}')`))}
+          ${strategy.body}
+          ${hint.body}
           ${feedback(`${ssId}-correct`, 'right', 'Correct', `<div>${prob.explanation || 'That method fits.'}</div>`)}
           ${feedback(`${ssId}-incorrect`, 'retry', 'Another method fits better', `<div id="${ssId}-incorrect-text"></div>`)}
         </div>
@@ -1849,7 +2067,7 @@ const ProblemEngine = (() => {
     } else {
       const perChoice = prob.wrongExplanations && prob.wrongExplanations[selectedIdx];
       fill(`${ssId}-incorrect-text`,
-        `${perChoice ? `<p>${perChoice}</p>` : ''}<p><strong>${selectedIdx < 0 ? 'Answer' : 'Better fit'}: ${optionLetter(prob, correctIdx, moduleId, topicId)}.</strong> ${prob.explanation || ''}</p>`);
+        `${perChoice ? `<p>${perChoice}</p>` : ''}<p><strong>${selectedIdx < 0 ? 'Answer' : 'Better fit'}: ${optionLetter(prob, correctIdx, moduleId, topicId)}.</strong> ${prob.explanation || ''}</p>${lessonLinks(moduleId, topicId)}`);
       byId(`${ssId}-incorrect`).classList.add('show');
       if (game() && typeof GameState.recordConceptualFeat === 'function') {
         GameState.recordConceptualFeat('strategyStreak', 0);
@@ -1904,7 +2122,8 @@ const ProblemEngine = (() => {
     ui: {
       ICONS, KINDS, QC_CHOICES, STRATEGY_ASK, letter, escAttr, math, fill, tidy, speech, optionButtons, markOption, settleOptions, cardOpen, confidence,
       feedback, hintBlock, hintSeen, checkButton, choiceCheck, actions, answerField, inputHelp, inputTraits, quantities, slip, acceptedText, report,
-      TRIES, miss, afterMiss, solveButton, answerButton, firstSteps, solutionPanel, openSolution, explainAloud, needHelp, settleMiss, freshCard: markCardShown
+      TRIES, miss, afterMiss, solveButton, answerButton, firstSteps, solutionPanel, openSolution, explainAloud, needHelp, settleMiss, freshCard: markCardShown,
+      strategyBlock, toggleStrategy, wayBlock, showWay, showWayFor, lessonLinks, offerVoice, lookupProblem: (moduleId, topicId, field, index) => findTopicProblem(topicId, field, index, moduleId)
     }
   };
 })();
@@ -2110,9 +2329,40 @@ const PracticeStage = (() => {
     if (texts.length % 2 === 0 && longest <= 14) texts[0].closest('.exercise-options').dataset.short = longest <= 9 ? 'tight' : 'true';
   }
 
+  function attachLadder(node) {
+    if (!node || !node.dataset || typeof node.querySelector !== 'function') return;
+    const { field, moduleId, topicId } = node.dataset;
+    const index = Number(node.dataset.index);
+    const id = node.id;
+    if (!id || !moduleId || !topicId || !field || !Number.isInteger(index) || index < 0) return;
+    const prob = ui.lookupProblem(moduleId, topicId, field, index);
+    const bar = node.querySelector('.card-actions');
+    const anchor = bar && (bar.querySelector('.pr-hint') || bar.querySelector('.pr-solve'));
+    if (!node.querySelector('.pr-strategy-btn')) {
+      const strategy = ui.strategyBlock(id, moduleId, topicId, prob, field, index);
+      if (strategy.button && bar && typeof doc.createElement === 'function') {
+        const tmp = doc.createElement('div');
+        tmp.innerHTML = strategy.button;
+        if (tmp.firstElementChild) bar.insertBefore(tmp.firstElementChild, anchor || null);
+        const bodyTmp = doc.createElement('div');
+        bodyTmp.innerHTML = strategy.body;
+        if (bodyTmp.firstElementChild) node.insertBefore(bodyTmp.firstElementChild, node.querySelector('.exercise-feedback') || null);
+      }
+    }
+    if (field === 'freeResponse' && !node.querySelector('.pr-way-btn') && node.querySelector(`#${id}-way`)) {
+      const way = ui.wayBlock(id, prob, `ProblemEngine.ui.showWay('${id}',${index},'${topicId}','${moduleId}','${field}')`, field);
+      if (way.button && bar && typeof doc.createElement === 'function') {
+        const tmp = doc.createElement('div');
+        tmp.innerHTML = way.button;
+        if (tmp.firstElementChild) bar.insertBefore(tmp.firstElementChild, bar.querySelector('.pr-solve') || null);
+      }
+    }
+  }
+
   function entryFor(node) {
     const before = node.dataset.done === 'true';
     layChoices(node);
+    attachLadder(node);
     return {
       el: node, id: node.id, field: node.dataset.field, index: Number(node.dataset.index), moduleId: node.dataset.moduleId, topicId: node.dataset.topicId,
       tries: 0, xp: 0, outcome: before ? 'first' : null, final: before, retry: false, shown: false
@@ -2272,8 +2522,12 @@ const PracticeStage = (() => {
     if (help && view.help.textContent !== label) view.help.innerHTML = `${help.querySelector('.icon').outerHTML}<span>${label}</span>`;
   }
 
-  /* One place for help: the hint until it was opened, then the solution or its next part. */
-  const helpOf = card => card.el.querySelector('.pr-hint:not([data-seen])') || card.el.querySelector('.pr-solve');
+  /* One place for help: Strategy, then Hint, then First steps, then the solution or its next part. */
+  const helpOf = card =>
+    card.el.querySelector('.pr-strategy-btn:not([data-seen])')
+    || card.el.querySelector('.pr-hint:not([data-seen])')
+    || card.el.querySelector('.pr-way-btn:not([data-seen])')
+    || card.el.querySelector('.pr-solve');
 
   /* ---- Feedback tray ---- */
   function openSheet(card, { quiet = false, voice = null, hint = false } = {}) {
@@ -2284,6 +2538,10 @@ const PracticeStage = (() => {
     const say = source.querySelector('.pr-say').cloneNode(true);
     say.className = 'lr-say';
     say.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    if (card.final && !right && !say.querySelector('.help-links')) {
+      const links = ui.lessonLinks(card.moduleId, card.topicId);
+      if (links) say.insertAdjacentHTML('beforeend', links);
+    }
     view.sheet.innerHTML = `<div class="lr-sheet-in"><span class="lr-mark" aria-hidden="true">${right ? ui.ICONS.check : asked ? ui.ICONS.book : ui.ICONS.retry}</span>${say.outerHTML}${right && card.xp ? `<span class="lr-xp">+${card.xp} XP</span>` : ''}</div>`;
     view.sheet.hidden = false;
     view.sheet.scrollTop = 0;
@@ -2316,7 +2574,7 @@ const PracticeStage = (() => {
     const copy = node.cloneNode(true);
     copy.querySelectorAll('.pr-tail').forEach(tail => { const formula = tail.closest('.katex'); formula.after(tail.textContent); tail.remove(); });
     copy.querySelectorAll('.katex').forEach(math => { const source = math.querySelector('annotation'); math.replaceWith(source ? `$${source.textContent}$` : math.textContent); });
-    copy.querySelectorAll('button').forEach(button => button.remove());
+    copy.querySelectorAll('button, .help-links').forEach(node => node.remove());
     return copy.innerHTML.replace(/<\/h4>/, '. </h4>');
   }
 
@@ -2485,10 +2743,11 @@ const PracticeStage = (() => {
     closeSheet();
     const told = options.describe ? options.describe({ cards, facts: fact }) || {} : {};
     const weak = cards.map((card, at) => ({ card, at })).filter(({ card }) => card.outcome !== 'first');
-    const rows = weak.map(({ card, at }) => {
+    const rows = Array.isArray(told.rows) ? told.rows : weak.map(({ card, at }) => {
       const item = card.final ? schedule(card) : null;
       const why = card.final ? REASONS[card.outcome] : card.tries ? 'Not solved yet' : 'Skipped';
-      return `<li><button type="button" data-pr="card" data-to="${at}"><span class="pr-again-text">${brief(card)}</span><span class="pr-again-why">${why}${item ? `. Returns ${due(item)}` : ''}</span>${ui.ICONS.next}</button></li>`;
+      const links = ui.lessonLinks(card.moduleId, card.topicId);
+      return `<li><button type="button" data-pr="card" data-to="${at}"><span class="pr-again-text">${brief(card)}</span><span class="pr-again-why">${why}${item ? `. Returns ${due(item)}` : ''}</span>${ui.ICONS.next}</button>${links}</li>`;
     });
     const nextSet = sets.findIndex((list, i) => i > set && list.some(i2 => !view.cards[i2].final));
     const exits = [

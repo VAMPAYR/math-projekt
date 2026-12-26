@@ -63,13 +63,19 @@ const PRIVATE = [
 ];
 const RULE_FILES = /^(?:\.gitignore|tests\/enrich_meaning\.test\.cjs|\.github\/workflows\/|tools\/validate\.cjs|vendor\/|package-lock\.json)/;
 
+// Recorded voices, sounds, films, and voice models stay on this computer. .gitignore keeps them out; this check catches a forced add.
+const MEDIA = /\.(?:mp3|wav|m4a|ogg|oga|opus|flac|aac|aiff?|wma|mp4|m4v|webm|mov|mkv|avi|ogv|wmv|flv|pt|pth|onnx|safetensors|ckpt)$/i;
+function media(files) {
+  return files.filter(file => MEDIA.test(file)).map(file => `${file}: recorded voices, sounds, films, and voice models stay out of the repository`);
+}
+
 function privacy(files) {
   const problems = [];
   const listFile = path.join(root, 'tmp', 'private-terms.txt');
   const terms = fs.existsSync(listFile) ? fs.readFileSync(listFile, 'utf8').split(/\r?\n/).map(t => t.trim().toLowerCase()).filter(Boolean) : [];
   for (const file of files) {
     if (/\.(?:pdf|epub|mobi|azw3?|djvu)$/i.test(file) || /^(?:sources|books|references)\//.test(file)) problems.push(`${file}: reference books stay out of the repository`);
-    if (RULE_FILES.test(file) || /\.(?:png|jpe?g|webp|gif|ico|woff2?|glb)$/i.test(file)) continue;
+    if (RULE_FILES.test(file) || MEDIA.test(file) || /\.(?:png|jpe?g|webp|gif|ico|woff2?|glb)$/i.test(file)) continue;
     const text = read(file);
     text.split(/\r?\n/).forEach((line, i) => {
       // Links to public documents are citations, not local files.
@@ -112,7 +118,7 @@ function contrast() {
   return problems;
 }
 
-(async () => {
+if (require.main === module) (async () => {
   const started = Date.now();
   const files = await publishable();
   const asResult = problems => ({ ok: !problems.length, output: problems.join('\n') });
@@ -120,6 +126,7 @@ function contrast() {
     syntax: syntax(files).then(asResult),
     assets: Promise.resolve(asResult(assets(files))),
     privacy: Promise.resolve(asResult(privacy(files))),
+    media: Promise.resolve(asResult(media(files))),
     contrast: Promise.resolve(asResult(contrast())),
     content: node('tools/check_content.cjs'),
     lessons: node('tools/check_lessons.cjs'),
@@ -143,3 +150,5 @@ function contrast() {
   console.log(`${failed ? `${failed} checks failed` : 'All checks passed'} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
   process.exitCode = failed ? 1 : 0;
 })();
+
+module.exports = { MEDIA, media, privacy, publishable };

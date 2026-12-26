@@ -53,7 +53,7 @@
     title: 'Full Reasoning Walkthrough',
     sections: sections.map(([title, content]) => ({ title, content }))
   });
-  const puzzle = (title, body) => `<div class="callout callout-puzzle"><h4>Puzzle: ${title}</h4><p>${body}</p></div>`;
+  const puzzle = (title, body) => `<div class="callout callout-puzzle"><h4>${title}</h4><p>${body}</p></div>`;
   const stuck = steps => ({ html: `<div class="callout callout-tip"><h4>If you are stuck</h4><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol></div>` });
   const add = (moduleId, topic, position) => window.DeepenContent.addTopic(moduleId, Object.assign({ intuitionLab: false }, topic), position);
 
@@ -67,11 +67,11 @@
       term('Division with remainder', '$47 = 5 \\cdot 9 + 2$: nine groups of five, with two left over.'),
       term('Exponent', '$2^3$ means $2 \\cdot 2 \\cdot 2$.')
     ],
-    hook: puzzle('Two Lights', S`One light blinks every 12 seconds and another every 18 seconds. They blink together now. When do they next blink together? The answer is smaller than $12 \cdot 18$, and this lesson shows why.`),
+    hook: puzzle('Synchronized blinking periods', S`One light blinks every 12 seconds and a second light blinks every 18 seconds, starting together at $t = 0$. They next blink together at their least common multiple, $36$ seconds, which is smaller than $12 \cdot 18 = 216$ because $12$ and $18$ share a common factor of $6$.`),
     whyExists: { html: S`<p>Division usually leaves something over. The cases where it leaves nothing reveal how a number is built. That structure lets you reduce fractions, schedule repeating events, cut material without waste, and reason about remainders without long division.</p>` },
     concept: { html: S`
       <h4>Divides means no remainder</h4>
-      <p>For integers $a \ne 0$ and $b$, we write $a \mid b$ when $b = ak$ for some integer $k$. So $7 \mid 91$ because $91 = 7 \cdot 13$. One fact drives this lesson: if $d$ divides two numbers, then $d$ divides their sum and their difference. If $x = dm$ and $y = dn$, then $x - y = d(m - n)$.</p>
+      <p>For integers $a \ne 0$ and $b$, we write $a \mid b$ when $b = ak$ for some integer $k$, so $7 \mid 91$ because $91 = 7 \cdot 13$. A basic property of divisibility is that if $d$ divides both $x$ and $y$, then $d$ divides $x + y$ and $x - y$: writing $x = dm$ and $y = dn$ gives $x - y = d(m - n)$.</p>
       <h4>Divisibility tests, with reasons</h4>
       <p>Split $4728 = 472 \cdot 10 + 8$. Since $10$ is a multiple of $2$ and $5$, only the last digit matters for $2$, $5$, and $10$. Since $100$ is a multiple of $4$, only the last two digits matter for $4$: here $28 = 4 \cdot 7$, so $4 \mid 4728$.</p>
       <p>For $3$ and $9$, write $10 = 9 + 1$, $100 = 99 + 1$, and $1000 = 999 + 1$. Then $4728 = (4 \cdot 999 + 7 \cdot 99 + 2 \cdot 9) + (4 + 7 + 2 + 8)$. The first bracket is a multiple of $9$, so the number and its digit sum $21$ leave the same remainder. Since $3 \mid 21$ and $9$ does not, $4728$ is divisible by $3$ and not by $9$.</p>
@@ -83,7 +83,7 @@
       <h4>Greatest common divisor and least common multiple</h4>
       <p>The <strong>gcd</strong> of two positive integers is the largest integer that divides both. The <strong>lcm</strong> is the smallest positive integer that both divide. Compare $12 = 2^2 \cdot 3$ and $18 = 2 \cdot 3^2$. A common divisor cannot use more of a prime than either number has, so the gcd takes the smaller exponent of each prime: $2 \cdot 3 = 6$. A common multiple must contain enough of each prime for both, so the lcm takes the larger: $2^2 \cdot 3^2 = 36$. Numbers with gcd $1$ are called <strong>coprime</strong>. For two positive integers, $\gcd \cdot \text{lcm}$ equals their product, because smaller plus larger exponent equals the sum of both.</p>
       <h4>Euclid's algorithm</h4>
-      <p>Factoring large numbers is slow. Instead, note that $\gcd(a, b) = \gcd(b, r)$ when $a = qb + r$: any common divisor of $a$ and $b$ divides $a - qb = r$, and any common divisor of $b$ and $r$ divides $a$. For $252$ and $198$: $252 = 198 + 54$, $198 = 3 \cdot 54 + 36$, $54 = 36 + 18$, $36 = 2 \cdot 18$. The last nonzero remainder, $18$, is the gcd.</p>
+      <p>Factoring large integers is slow, so Euclid's algorithm uses the identity $\gcd(a, b) = \gcd(b, r)$ whenever $a = qb + r$. Any common divisor of $a$ and $b$ divides $a - qb = r$, and any common divisor of $b$ and $r$ divides $qb + r = a$. For $252$ and $198$, repeated division gives $252 = 198 + 54$, $198 = 3 \cdot 54 + 36$, $54 = 36 + 18$, and $36 = 2 \cdot 18$; the last nonzero remainder, $18$, is the gcd.</p>
       <h4>Remainders and clock arithmetic</h4>
       <p>On a 12-hour clock, $9$ o'clock plus $5$ hours is $2$ o'clock, since $14 = 12 + 2$. We write $14 \equiv 2 \pmod{12}$. You may replace numbers by their remainders before adding or multiplying, because changing a number by a multiple of $n$ changes the sum or product by a multiple of $n$. For instance $100 \equiv 2 \pmod 7$, so $100^2 \equiv 4 \pmod 7$.</p>` },
     definition: { html: S`<p>For integers with $a \ne 0$: $a \mid b$ means $b = ak$ for some integer $k$. For a positive integer $n$: $x \equiv y \pmod n$ means $n \mid (x - y)$.</p>` },
@@ -117,7 +117,7 @@
       ['Why there are infinitely many primes', S`Take any finite list of primes and multiply them, then add $1$. Dividing the result by any prime on the list leaves remainder $1$. The result has a prime factor, so that factor is missing from the list.`],
       ['Why Euclid stops', S`Each remainder is nonnegative and strictly smaller than the one before. A strictly decreasing list of nonnegative integers is finite, so a remainder of $0$ must appear.`]
     ]),
-    cliffhanger: next('Divisibility compares whole numbers. How do we compare quantities of different sizes, such as prices, speeds, or growth?', 'foundations', 'ratios-percents-rates', 'Continue to Ratios and Percents'),
+    cliffhanger: next('How do ratios, percentages, and unit rates compare quantities across different scales and units?', 'foundations', 'ratios-percents-rates', 'Continue to Ratios and Percents'),
     fadedExamples: [faded('easy', S`Find $\gcd(132, 84)$ with Euclid's algorithm.`, [
       { given: S`$132 = 1 \cdot 84 + 48$, so $\gcd(132,84) = \gcd(84,48)$.` },
       blank(S`$84 = 1 \cdot 48 + r$. Enter $r$.`, 36, S`$84 - 48 = 36$.`, 'Subtract 48 from 84.'),
@@ -244,7 +244,7 @@
       term('Decimal and fraction', '$0.35 = \\frac{35}{100}$.'),
       term('Reducing', 'Divide both parts by their gcd.')
     ],
-    hook: puzzle('Up Then Down', S`A price rises by 50 percent and then falls by 50 percent. Many people expect the starting price. Start with 100 and follow each step.`),
+    hook: puzzle('Successive percent changes', S`A price rises by 50 percent and then falls by 50 percent. Many people expect the starting price. Start with 100 and follow each step.`),
     whyExists: { html: S`<p>A difference says how much more. A ratio says how many times as much. Recipes, maps, discounts, speeds, and savings all depend on the second kind of comparison, and on knowing what each number is compared with.</p>` },
     concept: { html: S`
       <h4>Ratios and their wholes</h4>
@@ -293,7 +293,7 @@
       ['Why equal distances give a harmonic mean', S`Drive distance $d$ at speed $u$ and the same distance at speed $v$. The time is $\frac du + \frac dv$, so the average speed is $\frac{2d}{d/u + d/v} = \frac{2uv}{u+v}$. It weights the slow leg more, because you spend longer on it.`],
       ['Why compound growth pulls ahead', S`$(1+r)^2 = 1 + 2r + r^2$. The first two terms match simple growth. The term $r^2$ is interest earned on earlier interest.`]
     ]),
-    cliffhanger: next('You can now compute with quantities. How do you state a claim precisely enough to say whether it is true?', 'foundations', 'propositional-logic', 'Continue to Logic'),
+    cliffhanger: next('How are compound mathematical statements represented and evaluated using logical connectives and truth tables?', 'foundations', 'propositional-logic', 'Continue to Logic'),
     fadedExamples: [faded('easy', 'A population of 200 grows by 15 percent each year. Find it after 2 years.', [
       { given: 'Each year multiplies the population by one growth factor.' },
       blank('Enter the growth factor.', 1.15, '$1 + 0.15 = 1.15$.', 'Keep the original 100 percent and add 15 percent.'),
@@ -418,7 +418,7 @@
       term('Implication', '$P \\to Q$ is proved by assuming $P$ and deriving $Q$.'),
       term('Sequence', 'A list $a_1, a_2, a_3, \\dots$ indexed by integers.')
     ],
-    hook: puzzle('Sums of Odd Numbers', S`$1 = 1$, $1 + 3 = 4$, $1 + 3 + 5 = 9$. The totals look like squares. Does the pattern survive forever? Checking a billion cases still leaves infinitely many.`),
+    hook: puzzle('Sums of odd integers', S`The first partial sums of odd integers are $1 = 1^2$, $1 + 3 = 2^2$, and $1 + 3 + 5 = 3^2$. Checking finitely many cases verifies the formula only for those values, so proving that $1 + 3 + \dots + (2n-1) = n^2$ holds for every positive integer $n$ requires mathematical induction.`),
     whyExists: { html: S`<p>A statement about every positive integer cannot be checked case by case. Induction replaces infinitely many checks with two arguments: one starting case, and one rule that carries truth from each case to the next.</p>` },
     concept: { html: S`
       <h4>Base and step</h4>
@@ -589,11 +589,11 @@
       term('Relation', 'A set of ordered pairs from $A$ to $B$.'),
       term('For every, there exists', 'The order of these two phrases changes the meaning.')
     ],
-    hook: puzzle('Coats and Hooks', 'Each guest hangs one coat on a hook. Can you always return each coat from the hook number? Only if no hook holds two coats. What else would you need if every hook number must lead to a coat?'),
-    whyExists: { html: S`<p>Counting, encoding, solving equations, and comparing sizes of sets all ask the same two questions about a rule: do different inputs stay different, and is every target reached? The words of this lesson answer them.</p>` },
+    hook: puzzle('Coats and numbered hooks', 'Assigning each guest coat to one hook allows unique retrieval from the hook number only when no hook holds two coats (injectivity). Guaranteeing that every hook number corresponds to a coat additionally requires that no hook remain empty (surjectivity).'),
+    whyExists: { html: S`<p>Counting, encoding, solving equations, and comparing cardinalities of sets depend on two properties of a function: whether distinct inputs produce distinct outputs (injectivity) and whether every element of the codomain is achieved as an output (surjectivity). Together, these properties determine when a function is invertible.</p>` },
     concept: { html: S`
       <h4>One arrow from each input</h4>
-      <p>A function $f : A \to B$ assigns to every element of $A$ exactly one element of $B$. Picture arrows from dots in $A$ to dots in $B$. Every dot in $A$ sends exactly one arrow. $A$ is the <strong>domain</strong>, $B$ is the <strong>codomain</strong>, and the set of dots that receive an arrow is the <strong>image</strong>. The domain and codomain are part of the function.</p>
+      <p>A function $f : A \to B$ assigns to every element of $A$ exactly one element of $B$. In an arrow diagram from $A$ to $B$, every dot in $A$ sends exactly one arrow to a dot in $B$. $A$ is the <strong>domain</strong>, $B$ is the <strong>codomain</strong>, and the set of dots that receive an arrow is the <strong>image</strong>. The domain and codomain are part of the function.</p>
       <h4>Injective: no collisions</h4>
       <p>$f$ is <strong>injective</strong> when no two arrows land on the same dot. To prove it, assume $f(a) = f(b)$ and deduce $a = b$. For $f(n) = 2n$ on the integers, $2a = 2b$ gives $a = b$. To disprove it, show one collision: for $x^2$, both $-3$ and $3$ give $9$.</p>
       <h4>Surjective: every target hit</h4>
@@ -730,7 +730,7 @@
         ['Compute $f$ at ten points', 'Ten values do not cover the codomain.'],
         ['Show $f(a) = f(b)$ implies $a = b$', 'That proves injectivity.'],
         'Take an arbitrary $y$ and verify that $x = \\frac{y+4}{7}$ gives $f(x) = y$',
-        ['Note that $f$ has a formula', 'Having a formula does not show which values occur.']
+        ['State that $f$ is given by a formula', 'Having a formula does not show which values occur.']
       ], 'A surjectivity proof builds an input for every target.')
     ],
     flashCards: [
@@ -765,11 +765,11 @@
       term('Percent as a decimal', '$18$ percent is $0.18$.'),
       term('Rate', 'An amount per one unit, such as km per hour.')
     ],
-    hook: puzzle('Two Painters', 'One painter needs 6 hours for a room and another needs 3 hours. Together, do they need 9 hours, 4.5 hours, or less than 3? Decide before you compute.'),
+    hook: puzzle('Combined painting rates', S`One painter finishes a room in 6 hours and another finishes the same room in 3 hours. Working together, they finish in 2 hours because hourly work rates add: $\frac16 + \frac13 = \frac12$ of the room per hour.`),
     whyExists: { html: S`<p>Problems arrive as sentences, and algebra works on equations. The translation is a skill of its own: choose the unknown, find one quantity that can be written in two ways, and set the two equal.</p>` },
     concept: { html: S`
       <h4>A routine</h4>
-      <p>First, say what the variable stands for, with its unit. Second, write every other quantity using it. Third, find a sentence in the problem that states an equality. Fourth, solve. Fifth, check the answer against the words, not only against your equation.</p>
+      <p>Follow a standard modeling procedure: define the variable with its unit, express all other quantities in terms of that variable, write an equation from the stated equality condition, solve the equation, and verify the result against both the equation and the original problem statement.</p>
       <h4>Words to symbols</h4>
       <p>"Seven less than three times a number" is $3n - 7$. The order flips: you start from $3n$ and take $7$ away. "Is" usually marks the equals sign.</p>
       <h4>Consecutive integers</h4>
@@ -796,7 +796,7 @@
         step('Name', 'Let $d$ be the number of dimes. Then $25 - d$ are quarters.', 'One variable is enough because the total count is known.'),
         step('Balance value', S`$0.10d + 0.25(25 - d) = 4.00$.`, 'Value is count times value per coin.'),
         step('Solve', S`$6.25 - 0.15d = 4.00$, so $d = 15$.`, 'Collect terms and divide.'),
-        step('Check', '15 dimes and 10 quarters make 1.50 + 2.50 = 4.00 dollars.', 'The check uses the story, not the equation.')
+        step('Check', '15 dimes and 10 quarters make 1.50 + 2.50 = 4.00 dollars.', 'Checking against the original problem statement catches setup errors in the equation.')
       ] },
       { title: 'A head start', problem: 'A walker leaves at 5 km/h. One hour later a cyclist follows at 15 km/h. When does the cyclist catch up?', steps: [
         step('Name', 'Let $t$ be hours after the cyclist starts. The walker has moved for $t + 1$ hours.', 'Different start times mean different durations.'),
@@ -807,11 +807,11 @@
     stuckGuide: stuck(['Write "Let x be ..." with a unit.', 'Make a small table: quantity, expression, unit.', 'Find the conserved amount: total count, pure ingredient, distance, or whole job.', 'Guess a number and test it. The arithmetic of the test shows the equation.']),
     selfStudyGuide: study(
       'Produce an equation whose two sides measure the same thing in the same unit.',
-      'Name, express, equate, solve, check against the story.',
+      'Define the variable, express the remaining quantities, write and solve the equation, and verify against the problem statement.',
       'A mixture result must lie between the two starting concentrations. A shared job takes less time than the faster worker alone.',
       'A linear model fails if rates change, if volumes do not add, or if the answer must be a whole number and is not.'),
     universityWalkthrough: walk([
-      ['Why add rates and not times', 'More helpers should finish sooner. Adding times makes the job longer. Rates measure work per hour, and two workers really do produce the sum in each hour.'],
+      ['Why add rates and not times', 'If one worker takes $a$ hours and another takes $b$ hours, their hourly rates are $1/a$ and $1/b$ jobs per hour. Because independent workers complete the sum of their hourly outputs, rates add while total completion time decreases.'],
       ['Why a mixture lies between', S`The final concentration is $\frac{c_1V_1 + c_2V_2}{V_1 + V_2}$, a weighted average. With positive volumes it cannot leave the interval between $c_1$ and $c_2$.`],
       ['Units as a proof check', 'Each term of an equation must carry the same unit. Liters of acid cannot equal a percent. A mismatch points to the faulty term before you solve.']
     ]),
@@ -944,8 +944,8 @@
       term('Negative exponent', '$a^{-n} = \\frac{1}{a^n}$ for $a \\ne 0$.'),
       term('Absolute value', '$|x|$ is the distance from $x$ to $0$.')
     ],
-    hook: puzzle('A Solution That Is Not There', S`Solve $\sqrt{x + 6} = x$ by squaring and you find two numbers, $3$ and $-2$. Try $-2$ in the original equation. Where did it come from?`),
-    whyExists: { html: S`<p>Squaring, cubing, and higher powers need a way back. Roots give it. Writing roots as fractional powers lets one set of exponent laws handle both, which pays off in quadratics, geometry, and later calculus.</p>` },
+    hook: puzzle('Extraneous roots from squaring', S`Squaring both sides of $\sqrt{x + 6} = x$ yields $x^2 - x - 6 = 0$, whose roots are $3$ and $-2$. Substituting into the original equation confirms that $3$ is a solution while $-2$ fails because $\sqrt{4} = 2 \neq -2$; squaring introduces the roots of $-\sqrt{x + 6} = x$ alongside those of the original equation.`),
+    whyExists: { html: S`<p>Roots invert squaring, cubing, and higher powers. Expressing roots as rational exponents allows the same exponent laws to govern both powers and roots across algebra, geometry, and calculus.</p>` },
     concept: { html: S`
       <h4>The principal root</h4>
       <p>For $a \ge 0$, $\sqrt a$ is the <strong>nonnegative</strong> number whose square is $a$. So $\sqrt{25} = 5$, although both $5$ and $-5$ solve $x^2 = 25$. It follows that $\sqrt{x^2} = |x|$: for $x = -7$, $\sqrt{49} = 7$. Odd roots accept negative inputs: $\sqrt[3]{-125} = -5$.</p>
@@ -1122,7 +1122,7 @@
       <h4>Notation</h4>
       <p>A <strong>function</strong> gives each allowed input exactly one output. $f(x)$ reads "f of x" and is the output at input $x$. It is not $f$ times $x$. For $f(x) = 2x^2 - 3x + 1$, replace every $x$ by the input in parentheses: $f(-2) = 2(4) - 3(-2) + 1 = 15$. The same rule gives $f(a + 1)$: substitute the whole expression $a + 1$.</p>
       <h4>Domain</h4>
-      <p>The <strong>domain</strong> is the set of allowed inputs, and the <strong>range</strong> is the set of outputs produced. From a formula, exclude inputs that divide by zero or put a negative number under an even root. So $\sqrt{2x - 8}$ needs $x \ge 4$, and $\frac{1}{3x + 12}$ needs $x \ne -4$. A story can restrict the domain further: a tank cannot hold negative water.</p>
+      <p>The <strong>domain</strong> is the set of allowed inputs, and the <strong>range</strong> is the set of outputs produced. From a formula, exclude inputs that divide by zero or put a negative number under an even root. So $\sqrt{2x - 8}$ needs $x \ge 4$, and $\frac{1}{3x + 12}$ needs $x \ne -4$. Problem constraints can restrict the domain further: a tank cannot hold a negative volume of water.</p>
       <h4>Tables and graphs</h4>
       <p>The graph is the set of points $(x, f(x))$. To read $f(2)$, go to $x = 2$ and read the height. To solve $f(x) = 7$, find every point at height $7$. There may be several.</p>
       <h4>Vertical line test</h4>
@@ -1261,7 +1261,7 @@
       card('How do you evaluate a piecewise function?', 'Find the interval of the input, then apply that rule only.')
     ],
     verificationHabits: [
-      habit('Domain', 'Confirm the input is allowed by both the formula and the story.'),
+      habit('Domain', 'Confirm the input is allowed by both the formula and the problem constraints.'),
       habit('Dimensions', 'The slope has output units per input unit.'),
       habit('Special value', 'A linear model must reproduce both data points.')
     ],
@@ -1285,7 +1285,7 @@
       term('Union', '$A \\cup B$ collects the numbers in either set.'),
       term('Absolute value', '$|x - a|$ is the distance from $x$ to $a$.')
     ],
-    hook: puzzle('The Vanishing Solutions', S`To solve $\frac1x \lt 1$, someone multiplies by $x$ and gets $x \gt 1$. Yet $x = -1$ also works. What did the multiplication lose?`),
+    hook: puzzle('Multiplying an inequality by a variable', S`Multiplying both sides of $\frac1x \lt 1$ by $x$ yields $x \gt 1$, which misses all negative solutions such as $x = -1$. Multiplying by $x$ preserves the inequality direction only when $x \gt 0$ and reverses it when $x \lt 0$.`),
     whyExists: { html: S`<p>Tolerances, safe ranges, profit, and domains of roots all ask where an expression is positive or negative. An answer is usually a set of intervals, so you need a method that finds all of them.</p>` },
     concept: { html: S`
       <h4>Compound inequalities</h4>
@@ -1333,7 +1333,7 @@
       ['Why the case split for absolute value', 'The distance from a to x is below r exactly when x is in the open interval of radius r around a. The larger-than case is the rest of the line without the two endpoints.'],
       ['Multiplying by a square', S`Multiplying $\frac{3}{x-1} \gt 1$ by $(x-1)^2$ is safe for $x \ne 1$ because the square is positive. It gives $3(x-1) \gt (x-1)^2$, with the same solution $(1,4)$.`]
     ]),
-    cliffhanger: next('Signs tell you where a function lies above zero. What does the full curve of a function look like, and how do you transform it?', 'precalculus', 'graph-transformations', 'Explore Graph Transformations'),
+    cliffhanger: next('How do translations, reflections, and scalings modify the equation and graph of a parent function?', 'precalculus', 'graph-transformations', 'Explore Graph Transformations'),
     fadedExamples: [faded('medium', S`Solve $x^2 - x - 12 \le 0$.`, [
       { given: S`Factor: $(x - 4)(x + 3) \le 0$. The product is negative between the zeros.` },
       blank('Enter the left endpoint.', -3, 'The zero of $x + 3$.', 'Set x + 3 equal to 0.'),
@@ -1381,7 +1381,7 @@
         ['$x \\gt 1$ only', 'Values between -2 and 1 also give positive results.'],
         '$(-2, 1) \\cup (1, \\infty)$',
         ['$(-\\infty, -2) \\cup (1, \\infty)$', 'Left of -2 the product is negative.']
-      ], 'The squared factor does not change sign, but $x = 1$ gives zero.', 'Treat the squared factor separately.')
+      ], 'The squared factor $(x - 1)^2$ is nonnegative everywhere and vanishes at $x = 1$, so $x = 1$ is excluded from the strict inequality.', 'Treat the squared factor separately.')
     ],
     freeResponse: [
       num('easy', 'How many integers satisfy $-5 \\lt 1 - 2x \\le 7$?', 6, () => { let c = 0; for (let x = -50; x <= 50; x++) if (-5 < 1 - 2 * x && 1 - 2 * x <= 7) c++; return c; }, 'Subtract $1$ and divide by $-2$, reversing both signs: $-3 \\le x \\lt 3$.', 'What does dividing by a negative number do to each sign?'),

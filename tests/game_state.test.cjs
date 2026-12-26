@@ -378,3 +378,35 @@ test('conceptual achievements unlock from feats and unlockBadge is idempotent', 
   assert.equal(h.toasts.length, toastCountBefore + 1);
   assert.deepEqual(plain(h.game.getUnlockedAchievements().custom_proof), firstRecord);
 });
+
+test('REGRESSION: speed drill awards per-question drillProblem XP once, not again in recordDrillComplete', () => {
+  const { game } = harness();
+  const perQuestion = game.XP_REWARDS.drillProblem;
+  // Simulate 4 correct answers and 1 wrong answer (avoids streak bonuses beyond 3-streak = 20 and perfect round = 50).
+  const r1 = game.recordCorrectAnswer('easy', 'drill', null);
+  const r2 = game.recordCorrectAnswer('easy', 'drill', null);
+  game.recordWrongAnswer();
+  const r3 = game.recordCorrectAnswer('easy', 'drill', null);
+  const r4 = game.recordCorrectAnswer('easy', 'drill', null);
+  const xpBeforeEnd = game.getXP();
+  assert.equal(xpBeforeEnd, r1.xpGained + r2.xpGained + r3.xpGained + r4.xpGained);
+  assert.equal(xpBeforeEnd, 4 * perQuestion);
+
+  const summary = game.recordDrillComplete(4, 5, 30);
+  assert.equal(summary.xp, 0, 'recordDrillComplete does not re-award drillProblem XP');
+  assert.equal(game.getXP(), xpBeforeEnd, 'total XP stays equal to per-question XP when no bonus applies');
+  assert.equal(game.getState().modeStats.speedDrill.totalDrills, 1);
+
+  // A perfect round of >= 5 questions still awards the one-time drillPerfectRound bonus.
+  const beforePerfect = game.getXP();
+  const perfectSummary = game.recordDrillComplete(5, 5, 120);
+  assert.equal(perfectSummary.xp, game.XP_REWARDS.drillPerfectRound);
+  assert.equal(game.getXP(), beforePerfect + game.XP_REWARDS.drillPerfectRound);
+  assert.equal(game.getState().hadPerfectDrill, true);
+
+  // A fast round (>= 10 correct in < 60s) still awards drillBonusSpeed (plus perfect if applicable).
+  const beforeFast = game.getXP();
+  const fastSummary = game.recordDrillComplete(10, 11, 45);
+  assert.equal(fastSummary.xp, game.XP_REWARDS.drillBonusSpeed);
+  assert.equal(game.getXP(), beforeFast + game.XP_REWARDS.drillBonusSpeed);
+});

@@ -88,11 +88,41 @@ function checkScript(cards) {
   return errors;
 }
 
+/* docs/design-system.md:40 forbids dark-mode-breaking "black"/"white" and ambiguous "orange" figure references in lesson prose. */
+const FIGURE_MOD = '(?:(?:thin|thick|solid|dashed|dotted|faint|heavy|bold|straight|curved|vertical|horizontal|upper|lower|outer|inner|small|large|open|filled|hollow|slanted|diagonal|bright|dark|light|pale)\\s+){0,2}';
+const FIGURE_NOUN = '(?:lines?|curves?|dots?|points?|arrows?|vectors?|segments?|rays?|arcs?|circles?|rings?|disks?|discs?|bars?|strokes?|outlines?|borders?|axes|axis|grid(?:lines?)?|ticks?|paths?|traces?|contours?|graphs?|plots?|bands?|marks?|markers?|crosses|needles?|pointers?|knobs?|handles?|sliders?|triangles?|rectangles?|polygons?|regions?|shad(?:ed|ing)|fills?|backgrounds?|stages?)';
+const THEME_FIGURE_COLOR = new RegExp(
+  `\\b(?:black|white|orange)(?:\\s+|-(?:filled|outlined|bordered|shaded|colored|dashed|solid)\\s+)${FIGURE_MOD}${FIGURE_NOUN}\\b` +
+  `|\\b(?:drawn|shown|colored|shaded|outlined|marked|traced|plotted)\\s+in\\s+(?:black|white|orange)\\b` +
+  `|\\b(?:the|this|that|each|a)\\s+${FIGURE_MOD}${FIGURE_NOUN}\\s+(?:is|are|turns?|stays?|becomes?)\\s+(?:black|white|orange)\\b`,
+  'i'
+);
+
+function checkFigureColors(text, where, errors) {
+  if (typeof text !== 'string') return;
+  const prose = text.replace(/<svg[\s\S]*?<\/svg>|<code\b[^>]*>[\s\S]*?<\/code>|\$\$[\s\S]*?\$\$|\$(?:\\\$|[^$])+?\$|<[^>]+>/g, ' ');
+  const hit = prose.match(THEME_FIGURE_COLOR);
+  if (hit) errors.push(`${where}: "${hit[0]}" names a theme-dependent or ambiguous figure color (docs/design-system.md); use thick, dashed, solid, open, blue, red, or yellow`);
+}
+
 function checkLesson(spec, context) {
   const { topic, library, widgets, katex } = context;
   const errors = [...library.validate(spec, widgets)];
-  walk(spec.cards, 'cards', (text, where) => { checkText(text, where, katex, errors); if (!/\.(?:tiles|solution|also)\[|\.solution\.code$/.test(where)) checkNotation(text, where, errors); });
-  walk(spec.objective, 'objective', (text, where) => checkText(text, where, katex, errors));
+  walk(spec.cards, 'cards', (text, where) => {
+    checkText(text, where, katex, errors);
+    if (!/\.(?:say|sayWhy)$/.test(where)) checkFigureColors(text, where, errors);
+    if (!/\.(?:tiles|solution|also)\[|\.solution\.code$/.test(where)) checkNotation(text, where, errors);
+  });
+  walk(spec.objective, 'objective', (text, where) => {
+    checkText(text, where, katex, errors);
+    checkFigureColors(text, where, errors);
+  });
+  if (spec.title) {
+    walk(spec.title, 'title', (text, where) => {
+      checkText(text, where, katex, errors);
+      checkFigureColors(text, where, errors);
+    });
+  }
   const cards = (spec.cards || []).filter(Boolean);
   errors.push(...checkScript(cards));
   const kinds = new Set(cards.map(card => card.answer && card.answer.kind).filter(Boolean));
@@ -163,4 +193,4 @@ if (require.main === module) {
   process.exitCode = report.length ? 1 : 0;
 }
 
-module.exports = { run, checkLesson, checkScript, loadLessons };
+module.exports = { run, checkLesson, checkScript, loadLessons, checkFigureColors, THEME_FIGURE_COLOR };

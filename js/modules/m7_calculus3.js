@@ -9,34 +9,34 @@
     id: 'calculus-3',
     order: 12,
     title: 'Calculus 3A: Vectors, Partials, and Multiple Integrals',
-    description: 'Meet vectors, partial derivatives, and multiple integrals, building on Calculus 2B: Series, Applications, and Differential Equations.',
+    description: 'Study vectors, partial derivatives, and multiple integrals, building on Calculus 2B: Series, Applications, and Differential Equations.',
     topics: [
       {
         id: 'vectors',
         title: 'Vectors and Vector Operations',
-        description: 'Quantities with magnitude and direction. The language of physics, engineering, and multivariable calculus.',
+        description: 'Vectors in $\\mathbb{R}^2$ and $\\mathbb{R}^3$, component operations, dot products, cross products, and projections.',
         prereqRecap: [
           { term: 'Coordinate Plane', definition: 'Points $(x, y)$ in 2D. In 3D: $(x, y, z)$.' },
           { term: 'Pythagorean Theorem', definition: '$a^2 + b^2 = c^2$. Distance in any dimension extends from this.' },
           { term: 'Trigonometry', definition: '$\\cos\\theta$ and $\\sin\\theta$ decompose a magnitude into horizontal and vertical components.' }
         ],
         whyExists: { html: `
-          <p><strong>Why vectors?</strong> Real-world quantities like force, velocity, and displacement have both <strong>magnitude</strong> (how much) and <strong>direction</strong> (which way). A single number (scalar) cannot encode direction. A vector $\\vec{v} = \\langle v_1, v_2, v_3 \\rangle$ encodes both: the components tell you the direction, and $\\|\\vec{v}\\|$ tells you the magnitude.</p>
-          <p><strong>Why component form?</strong> The component representation decomposes a vector into its effect along each coordinate axis. This makes vector arithmetic (addition, scaling) reduce to arithmetic on each component independently. The coordinate system gives us a universal language for direction.</p>
-          <p><strong>Practical application:</strong> Every force diagram in physics uses vectors. GPS navigation computes resultant velocity vectors. Computer graphics rotates 3D objects using vector transformations. Machine learning represents data points as vectors in high-dimensional spaces.</p>
-          ${WHY('Why is the dot product a scalar while the cross product is a vector?', '<p>The <strong>dot product</strong> $\\vec{u} \\cdot \\vec{v} = \\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta$ measures how much two vectors <em>align</em>. Alignment is a single number (fully aligned = max, perpendicular = 0). The <strong>cross product</strong> $\\vec{u} \\times \\vec{v}$ produces a vector <em>perpendicular</em> to both inputs, with magnitude $\\|\\vec{u}\\|\\|\\vec{v}\\|\\sin\\theta$ (the area of the parallelogram they span). A perpendicular direction requires a vector, not a scalar.</p>')}
+          <p><strong>Role of vectors.</strong> Physical quantities such as force, velocity, and displacement carry both magnitude and direction. A vector $\\vec{v} = \\langle v_1, v_2, v_3 \\rangle$ represents both attributes through its coordinate components and its length $\\|\\vec{v}\\|$.</p>
+          <p><strong>Component form.</strong> Writing a vector by its coordinate components decomposes it along the coordinate axes, reducing vector addition and scalar multiplication to independent arithmetic on each coordinate.</p>
+          <p><strong>Applications.</strong> Force analysis in mechanics, velocity composition in navigation, three-dimensional transformations in computer graphics, and feature representations in machine learning all use vector operations.</p>
+          ${WHY('Scalar dot product vs. vector cross product', '<p>The <strong>dot product</strong> $\\vec{u} \\cdot \\vec{v} = \\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta$ returns a scalar measuring alignment between two vectors, equaling zero when they are perpendicular. The <strong>cross product</strong> $\\vec{u} \\times \\vec{v}$ in $\\mathbb{R}^3$ specifies both a direction perpendicular to $\\vec{u}$ and $\\vec{v}$ and a magnitude $\\|\\vec{u}\\|\\|\\vec{v}\\|\\sin\\theta$ equal to the area of the spanned parallelogram, so its output is a vector.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: The River Crossing</h4>
-          <p>You swim at 3 m/s across a river that flows at 4 m/s. In what direction do you actually move, and how fast?</p>
-          <p>Your velocity and the river's velocity are <strong>vectors</strong>: they add. The resultant speed is $\\sqrt{3^2 + 4^2} = 5$ m/s at an angle $\\theta = \\arctan(4/3) \\approx 53°$ downstream. Vector addition explains why you drift.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Velocity Composition</h4>
+          <p>A swimmer moves across a river at $3$ m/s perpendicular to a current flowing at $4$ m/s.</p>
+          <p>Because velocities add as <strong>vectors</strong>, the resultant velocity is $\\langle 3, 4 \\rangle$ m/s, giving a resultant speed of $\\sqrt{3^2 + 4^2} = 5$ m/s at an angle $\\theta = \\arctan\\left(\\frac{4}{3}\\right) \\approx 53°$ downstream.</p></div>` },
         formalDefinitions: [
       { term: 'Vector', symbol: '$\\vec{v} = \\langle v_1, v_2, \\ldots, v_n \\rangle$', definition: 'An ordered $n$-tuple of real numbers. Has both magnitude ($|\\vec{v}| = \\sqrt{v_1^2 + \\cdots + v_n^2}$) and direction. Elements of the vector space $\\mathbb{R}^n$.' },
       { term: 'Dot Product', symbol: '$\\vec{a} \\cdot \\vec{b} = \\sum a_ib_i = |\\vec{a}||\\vec{b}|\\cos\\theta$', definition: 'Returns a scalar. Equal to zero if and only if the vectors are orthogonal (perpendicular). Used to compute projections and angles.' },
       { term: 'Cross Product', symbol: '$\\vec{a} \\times \\vec{b}$', definition: 'Defined in $\\mathbb{R}^3$ only. Returns a vector perpendicular to both $\\vec{a}$ and $\\vec{b}$. Magnitude: $|\\vec{a}||\\vec{b}|\\sin\\theta$ (area of parallelogram). Anti-commutative: $\\vec{a} \\times \\vec{b} = -(\\vec{b} \\times \\vec{a})$.' }
     ],
     mathGrammar: [
-      { question: 'What is a vector and how is it different from a number?', answer: 'A number (scalar) has only magnitude: "5 kilograms." A vector has magnitude AND direction: "5 meters east." In notation: $\\vec{v} = \\langle 3, 4 \\rangle$ means 3 units right and 4 units up. The arrow above the letter signals it is a vector, not a plain number.' },
+      { question: 'What is a vector and how is it different from a number?', answer: 'A scalar specifies magnitude alone, such as 5 kilograms, whereas a vector specifies both magnitude and direction, such as 5 meters east. In coordinates, $\\vec{v} = \\langle 3, 4 \\rangle$ denotes a displacement of 3 units right and 4 units up, with the overhead arrow marking $\\vec{v}$ as a vector.' },
       { question: 'Why does the dot product give a number, not a vector?', answer: '$\\vec{a} \\cdot \\vec{b} = a_1b_1 + a_2b_2$ adds up products of matching components. This sum is a single number. It measures how much two vectors point in the same direction. If perpendicular, the dot product is zero.' },
       { question: 'When do I use dot product vs cross product?', answer: '<strong>Dot product</strong>: when you need an angle, a projection, or a number (e.g., work = force dot displacement). <strong>Cross product</strong>: when you need a vector perpendicular to two others (e.g., torque, surface normals). Dot gives a scalar; cross gives a vector.' }
     ],
@@ -93,7 +93,7 @@
           <p><strong>Unit Vector:</strong> $\\hat{v} = \\frac{\\vec{v}}{\\|\\vec{v}\\|}$ (magnitude 1, same direction).</p>
           <p><strong>Projection of $\\vec{u}$ onto $\\vec{v}$:</strong></p>
           <div class="math-block">$$\\text{proj}_{\\vec{v}}\\vec{u} = \\frac{\\vec{u} \\cdot \\vec{v}}{\\|\\vec{v}\\|^2}\\vec{v}$$</div>
-          <p><strong>Geometric meaning:</strong> This is the "shadow" of $\\vec{u}$ cast onto the line of $\\vec{v}$.</p>` },
+          <p><strong>Geometric meaning:</strong> This vector is the component of $\\vec{u}$ parallel to $\\vec{v}$, obtained by dropping a perpendicular from the tip of $\\vec{u}$ onto the line spanned by $\\vec{v}$.</p>` },
         examples: [{
           title: 'Computing a Cross Product',
           problem: 'Find $\\vec{u} \\times \\vec{v}$ where $\\vec{u} = \\langle 1, 2, 3 \\rangle$ and $\\vec{v} = \\langle 4, 5, 6 \\rangle$.',
@@ -104,7 +104,7 @@
           ]
         }],
         flashCards: [
-      { type: 'define', front: 'What is a vector?', back: 'Quantity with magnitude AND direction. Written as $\\langle a, b \\rangle$ or $\\langle a, b, c \\rangle$. Unlike numbers, vectors encode direction.' },
+      { type: 'define', front: 'What is a vector?', back: 'A quantity with both magnitude and direction, written in component form as $\\langle a, b \\rangle$ in $\\mathbb{R}^2$ or $\\langle a, b, c \\rangle$ in $\\mathbb{R}^3$.' },
       { type: 'why', front: 'Why vectors instead of numbers?', back: 'Velocity, force, wind all have direction. A single number (scalar) cannot capture which way.' },
       { type: 'how', front: 'How does the dot product work?', back: '$\\mathbf{a} \\cdot \\mathbf{b} = |\\mathbf{a}||\\mathbf{b}|\\cos \\theta = a_1b_1+a_2b_2$. Measures alignment. Zero means perpendicular.' }
     ],
@@ -158,7 +158,7 @@
       type: 'mc',
       options: ['$5$', '$7$', '$25$', '$\\sqrt{7}$'],
       correctIndex: 0,
-      solution: { steps: ['$|\\langle 3,4,0 \\rangle| = \\sqrt{3^2 + 4^2 + 0^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$.', 'This is the 3-4-5 right triangle in disguise.'] }
+      solution: { steps: ['$|\\langle 3,4,0 \\rangle| = \\sqrt{3^2 + 4^2 + 0^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$.', 'The nonzero components $3$ and $4$ form a $3$-$4$-$5$ right triangle.'] }
     },
     {
       question: 'If two vectors point in the exact same direction, their dot product equals:',
@@ -258,22 +258,22 @@
       {
         id: 'partial-derivatives',
         title: 'Partial Derivatives and Gradients',
-        description: 'Extending derivatives to functions of multiple variables. How a surface changes in each direction.',
+        description: 'Partial derivatives, differentiability, gradients, directional derivatives, and the second derivative test for multivariable functions.',
         prereqRecap: [
           { term: 'Derivative', definition: '$f\'(x)$ measures rate of change of $f$ with respect to $x$. For single-variable functions.' },
           { term: 'Gradient', definition: 'The vector of all partial derivatives: $\\nabla f = \\langle f_x, f_y \\rangle$. Points in the direction of steepest increase.' },
           { term: 'Chain Rule', definition: '$\\frac{d}{dx}f(g(x)) = f\'(g(x))g\'(x)$. Generalizes to multivariable.' }
         ],
         whyExists: { html: `
-          <p><strong>Why partial derivatives?</strong> A function $f(x, y)$ depends on two inputs. The ordinary derivative asks how $f$ changes when a single input changes. A partial derivative $\\frac{\\partial f}{\\partial x}$ holds $y$ constant and measures how $f$ changes as $x$ alone varies. This isolates the effect of each variable independently.</p>
-          <p><strong>Why the gradient?</strong> Combining all partial derivatives into $\\nabla f = \\langle f_x, f_y \\rangle$ creates a vector that points in the direction of <strong>steepest ascent</strong>. Its magnitude tells you how steep that ascent is. The gradient is the multivariable generalization of "the derivative tells you which way the function goes up."</p>
-          <p><strong>Practical application:</strong> Gradient descent (the algorithm that trains neural networks) follows $-\\nabla f$ downhill to find minima. Weather maps use gradients of pressure to predict wind direction. Topographic maps illustrate gradients of elevation.</p>
-          ${WHY('Why is $\\nabla f$ perpendicular to level curves?', '<p>A level curve is where $f(x,y) = c$ (constant). Moving along a level curve, $f$ does not change: $df = 0$. But $df = \\nabla f \\cdot d\\vec{r}$ where $d\\vec{r}$ is the direction of movement. For $df = 0$, we need $\\nabla f \\perp d\\vec{r}$. The gradient is perpendicular to the level curve because any direction along the curve produces zero change in $f$.</p>')}
+          <p><strong>Partial derivatives.</strong> For a function $f(x, y)$ of two variables, the partial derivative $\\frac{\\partial f}{\\partial x}$ holds $y$ fixed and measures the rate of change of $f$ with respect to $x$ alone. Holding all other variables constant isolates the rate of change along each coordinate axis.</p>
+          <p><strong>The gradient vector.</strong> Collecting the partial derivatives into $\\nabla f = \\langle f_x, f_y \\rangle$ produces a vector that, where nonzero for differentiable $f$, points in the direction of <strong>steepest ascent</strong> and has magnitude equal to the maximum directional rate of increase.</p>
+          <p><strong>Applications.</strong> Gradient descent algorithms step in the direction of $-\\nabla f$ to minimize objective functions in machine learning. Pressure gradients determine wind direction in meteorology, and elevation gradients determine slope direction on topographic maps.</p>
+          ${WHY('Orthogonality of $\\nabla f$ to level curves', '<p>Along a level curve $f(x,y) = c$, the value of $f$ remains constant, so the differential satisfies $df = 0$. Since $df = \\nabla f \\cdot d\\vec{r}$ for a tangent displacement $d\\vec{r}$ along the curve, $\\nabla f \\cdot d\\vec{r} = 0$, showing that $\\nabla f$ is perpendicular to the level curve at every point where $\\nabla f \\neq \\vec{0}$.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: The Mountain Hiker</h4>
-          <p>You stand on a mountainside at coordinates $(x, y)$ with elevation $h(x,y) = 1000 - x^2 - 2y^2$. You can walk east (positive $x$) or north (positive $y)$. Which direction is steeper?</p>
-          <p>$\\frac{\\partial h}{\\partial x} = -2x$ measures the east-slope. $\\frac{\\partial h}{\\partial y} = -4y$ measures the north-slope. At $(1, 1)$: east-slope $= -2$, north-slope $= -4$. Walking north descends twice as fast.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Directional Slopes on a Surface</h4>
+          <p>Suppose elevation on a surface is given by $h(x,y) = 1000 - x^2 - 2y^2$, with positive $x$ pointing east and positive $y$ pointing north.</p>
+          <p>The partial derivatives $\\frac{\\partial h}{\\partial x} = -2x$ and $\\frac{\\partial h}{\\partial y} = -4y$ give the slopes in the east and north directions. At $(1, 1)$, $\\frac{\\partial h}{\\partial x} = -2$ and $\\frac{\\partial h}{\\partial y} = -4$, so elevation decreases twice as rapidly northward as eastward.</p></div>` },
         concept: { html: `
           <h4>One variable at a time</h4>
           <p>A metal plate has temperature $T(x, y) = 20 + 2x^2 + xy$ in °C, with $x$ and $y$ in meters. A probe sits at $(1, 3)$, where $T = 25$. Slide it in the $x$ direction only. Then $y$ stays at $3$, the formula becomes $20 + 2x^2 + 3x$, and its ordinary derivative at $x = 1$ is $7$ degrees per meter. Slide it in the $y$ direction only. Then $x$ stays at $1$, the formula is $22 + y$, and the slope is $1$ degree per meter.</p>
@@ -283,10 +283,10 @@
           <p>The prediction is the dot product of $\\langle 7, 1 \\rangle$ with the step $\\langle 0.01, 0.02 \\rangle$. So collect the slopes into one vector, the gradient.</p>
           <div class="callout callout-key"><h4>The Gradient Vector</h4>
           <p>$\\nabla f = \\left\\langle \\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y} \\right\\rangle$. Where $f$ is differentiable and $\\nabla f \\neq \\vec{0}$, it points in the direction of <strong>steepest ascent</strong>, and its magnitude is the rate of steepest ascent.</p>
-          <p>The negative gradient $-\\nabla f$ points toward steepest <strong>descent</strong> (used in gradient descent optimization, the engine behind machine learning).</p></div>
+          <p>The negative gradient $-\\nabla f$ points in the direction of steepest <strong>descent</strong>, which is the update direction used in gradient descent optimization.</p></div>
           <p><strong>Directional Derivative:</strong> for differentiable $f$, the rate of change in the direction of the unit vector $\\hat{u}$ is</p>
           <div class="math-block">$$D_{\\hat{u}} f = \\nabla f \\cdot \\hat{u}$$</div>
-          <p>This explains why the gradient is the steepest direction. If $\\hat{u}$ makes angle $\\theta$ with $\\nabla f$, the rate is $\\|\\nabla f\\|\\cos\\theta$. It is largest at $\\theta = 0$, along the gradient. It is zero at $90°$, along the level curve. For the plate at $(1, 3)$ the steepest rate is $\\sqrt{7^2 + 1^2} \\approx 7.07$ degrees per meter. The vector $\\hat{u}$ must have length $1$, or the answer is scaled by its length.</p>
+          <p>If $\\hat{u}$ makes angle $\\theta$ with $\\nabla f$, then $D_{\\hat{u}} f = \\|\\nabla f\\|\\cos\\theta$, which reaches its maximum $\\|\\nabla f\\|$ at $\\theta = 0$ (along $\\nabla f$) and equals zero at $\\theta = 90°$ (tangent to the level curve). For the plate at $(1, 3)$, the maximum rate of increase is $\\sqrt{7^2 + 1^2} \\approx 7.07$ degrees per meter. Using a non-unit vector scales the dot product by that vector's length.</p>
           <p><strong>Second Partial Derivatives and the Hessian:</strong> differentiate each partial once more. The Hessian is the $2 \\times 2$ matrix that holds the four results.</p>
           <ul>
             <li>$f_{xx} = \\frac{\\partial^2 f}{\\partial x^2}$, $f_{yy} = \\frac{\\partial^2 f}{\\partial y^2}$, $f_{xy} = \\frac{\\partial^2 f}{\\partial y \\partial x}$</li>
@@ -424,18 +424,18 @@
           { term: 'Polar Coordinates', definition: '$(r, \\theta)$ where $x = r\\cos\\theta$, $y = r\\sin\\theta$. Useful for circular regions.' }
         ],
         whyExists: { html: `
-          <p><strong>Why double and triple integrals?</strong> A single integral computes a 1D accumulated quantity (area under a curve, total distance from velocity). A <strong>double integral</strong> $\\iint f(x,y)\\,dA$ computes a 2D accumulated quantity: volume under a surface, mass of a flat plate, total charge on a membrane. A <strong>triple integral</strong> extends to 3D: volume of a solid, total mass of a 3D object.</p>
-          <p><strong>Why change coordinates?</strong> Circular regions are awkward in $(x,y)$ but natural in $(r,\\theta)$. The <strong>Jacobian</strong> ($r$ for polar, $r^2\\sin\\phi$ for spherical) accounts for how the coordinate grid stretches or compresses. Choosing the right coordinates can turn an impossible integral into a trivial one.</p>
-          <p><strong>Practical application:</strong> Engineers compute center of mass, moment of inertia, and fluid flow using multiple integrals. Probability theory uses double integrals over joint density functions. Electromagnetics relies on volume integrals for charge distributions.</p>
-          ${WHY('Why does Fubini\'s theorem let us integrate one variable at a time?', '<p>Fubini\'s theorem says $\\iint_R f(x,y)\\,dA = \\int_a^b\\left(\\int_{c(x)}^{d(x)} f(x,y)\\,dy\\right)dx$. The inner integral treats $x$ as constant and accumulates along $y$. The outer integral then accumulates those results along $x$. This works because the rectangle $dA = dx\\,dy$ can be built by stacking thin strips. When $f$ is continuous, the order does not matter.</p>')}
+          <p><strong>Double and triple integrals.</strong> A single integral accumulates a quantity over a one-dimensional interval, whereas a <strong>double integral</strong> $\\iint f(x,y)\\,dA$ accumulates a quantity over a planar region, computing volume under a surface, mass of a thin plate, or total surface charge. A <strong>triple integral</strong> extends accumulation to three-dimensional solids for volume and mass calculations.</p>
+          <p><strong>Coordinate transformations.</strong> Regions with circular or spherical symmetry have simpler boundary limits in polar, cylindrical, or spherical coordinates than in Cartesian coordinates. The <strong>Jacobian</strong> ($r$ for polar, $r^2\\sin\\phi$ for spherical) supplies the area or volume scaling factor of the coordinate transformation.</p>
+          <p><strong>Applications.</strong> Multiple integrals compute centers of mass, moments of inertia, and fluid flux in engineering, probabilities from joint densities in probability theory, and total charge from spatial densities in electromagnetism.</p>
+          ${WHY('Iterated integration via Fubini\'s theorem', '<p>Fubini\'s theorem writes $\\iint_R f(x,y)\\,dA = \\int_a^b\\left(\\int_{c(x)}^{d(x)} f(x,y)\\,dy\\right)dx$. The inner integral holds $x$ fixed and integrates along $y$ over a vertical cross-section, and the outer integral sums those cross-sections along $x$. For continuous $f$ on a bounded region, either integration order gives the same value once the limits are adjusted.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: Volume Under a Surface</h4>
-          <p>A dome has shape $z = 4 - x^2 - y^2$ (a paraboloid). What volume does it enclose above the $xy$-plane?</p>
-          <p>Slice it into thin layers. Each layer has area $\\pi r^2$. Sum all layers. This is a <strong>double integral</strong>: $\\int\\int (4 - x^2 - y^2)\\,dA$.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Volume Under a Paraboloid</h4>
+          <p>The paraboloid $z = 4 - x^2 - y^2$ lies above the $xy$-plane over the disk $x^2 + y^2 \\leq 4$.</p>
+          <p>Summing the heights $z = 4 - x^2 - y^2$ over small area elements $dA$ in that disk gives the enclosed volume as the <strong>double integral</strong> $\\iint (4 - x^2 - y^2)\\,dA$.</p></div>` },
         concept: { html: `
           <h4>Add up small squares</h4>
-          <p>A square metal plate covers $0 \\leq x \\leq 2$, $0 \\leq y \\leq 2$, in meters. Its density at $(x, y)$ is $x^2 + y$ kilograms per square meter. What is its mass? Cut it into four squares of side $1$ and use the density at the center of each: $0.75$, $2.75$, $1.75$, and $3.75$. Each square has area $1$, so the estimate is $9$ kg. Sixteen squares of side $0.5$ give $9.25$ kg. As the squares shrink, the estimates settle at $\\frac{28}{3} \\approx 9.33$ kg.</p>
+          <p>A square metal plate covers $0 \\leq x \\leq 2$, $0 \\leq y \\leq 2$, in meters. Its density at $(x, y)$ is $x^2 + y$ kilograms per square meter. To approximate its mass, partition the plate into four squares of side $1$ and evaluate the density at the center of each: $0.75$, $2.75$, $1.75$, and $3.75$. Each square has area $1$, so the estimate is $9$ kg. Sixteen squares of side $0.5$ give $9.25$ kg. As the squares shrink, the estimates settle at $\\frac{28}{3} \\approx 9.33$ kg.</p>
           <p>That limit is the <strong>double integral</strong> $\\iint_R f\\,dA$. If $f$ is a density, it gives a mass. If $f$ is a height and $f \\geq 0$, it gives the volume under the surface $z = f(x,y)$.</p>
           <h4>Integrate one direction at a time</h4>
           <p>Slicing avoids the limit of sums. Fix $x$ and add along $y$: $\\int_0^2 (x^2 + y)\\,dy = 2x^2 + 2$. This is the mass per meter of width for a thin strip at $x$. Now add the strips: $\\int_0^2 (2x^2 + 2)\\,dx = \\frac{16}{3} + 4 = \\frac{28}{3}$. Slicing the other way gives $\\frac{8}{3} + 2y$ first, and then the same total.</p>
@@ -451,9 +451,9 @@
             <li><strong>Cylindrical ($r, \\theta, z$):</strong> $dV = r\\,dr\\,d\\theta\\,dz$. Polar + height.</li>
             <li><strong>Spherical ($\\rho, \\theta, \\phi$):</strong> $dV = \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$. For spheres.</li>
           </ul></div>
-          <p>Why does polar area carry an extra $r$? A small polar cell has one side $dr$ and one curved side $r\\,d\\theta$, because the same angle sweeps a longer arc farther out. Test it on a disk of radius $a$: $\\int_0^{2\\pi}\\int_0^a r\\,dr\\,d\\theta = \\pi a^2$. Without the $r$ you would get $2\\pi a$, which is a length and cannot be an area.</p>` },
+          <p><strong>Origin of the polar Jacobian $r$:</strong> A small polar cell has radial side $dr$ and circular arc side $r\\,d\\theta$, because a fixed angular step $d\\theta$ spans a longer arc at larger radius $r$, giving $dA = r\\,dr\\,d\\theta$. For a disk of radius $a$, $\\int_0^{2\\pi}\\int_0^a r\\,dr\\,d\\theta = \\pi a^2$, matching the geometric area.</p>` },
         definition: { html: `
-          <p><strong>The Big Theorems of Vector Calculus:</strong></p>
+          <p><strong>Integral Theorems of Vector Calculus:</strong></p>
           <div class="callout callout-key"><h4>Green's Theorem (2D)</h4>
           <p>$\\oint_C (P\\,dx + Q\\,dy) = \\iint_D \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right)dA$</p>
           <p>Relates a line integral around a closed curve to a double integral over the enclosed region. It needs $C$ simple, closed, piecewise smooth, and positively (counterclockwise) oriented, and $P, Q$ with continuous partials on an open set containing $D$.</p></div>
@@ -558,7 +558,7 @@
         ],
         stuckGuide: { html: `<div class="callout callout-tip"><h4> Multiple Integral Strategy</h4>
           <ol><li><strong>Sketch the region.</strong> Understand its boundaries before setting up limits.</li>
-          <li><strong>Choose coordinates:</strong> Circular region? Use polar. Spherical region? Use spherical.</li>
+          <li><strong>Choose coordinates:</strong> Use polar coordinates for circular regions and spherical coordinates for spherical regions.</li>
           <li><strong>Set up limits:</strong> Inner limits can be functions of the outer variable. Outer limits are constants.</li>
           <li><strong>Include the Jacobian:</strong> $r$ for polar/cylindrical, $\\rho^2\\sin\\phi$ for spherical.</li></ol></div>` }
       }
