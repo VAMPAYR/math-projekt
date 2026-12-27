@@ -52,8 +52,8 @@ const MathEngine = (() => {
     {
       id: 'physics',
       hue: 'iris',
-      title: 'Theoretical Physics (Landau Prep)',
-      description: 'Mathematical methods, mechanics, fields, relativity, quantum theory, continuum, and kinetics.',
+      title: "Landau's Theoretical Minimum",
+      description: 'Theoretical physics: mathematical methods, mechanics, fields, relativity, quantum theory, continuum, and kinetics.',
       moduleIds: ['landau-math', 'landau-math-methods', 'landau-mechanics', 'landau-analytical-mechanics', 'landau-fields-relativity', 'landau-advanced-fields', 'landau-gravity', 'landau-quantum-statistical', 'landau-advanced-quantum', 'landau-quantum-methods', 'landau-continuum-kinetics', 'landau-advanced-kinetics']
     },
     {

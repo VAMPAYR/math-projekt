@@ -24,6 +24,11 @@
         reveal: S`The multiplier is $w = i$, the point one unit straight up. Its length is $1$, so nothing stretches. Its angle is $90^\circ$, so everything turns by $90^\circ$.`
       },
       {
+        type: 'idea', id: 'theoretical-minimum',
+        title: "What is Landau's Theoretical Minimum?",
+        body: S`<p>In the 1930s, physicist Lev Landau defined the <strong>Theoretical Minimum</strong> as the irreducible core of mathematics and physics needed to start independent research in theoretical physics.</p><p>Learning shared tools such as phase, operators, symmetries, variational principles, and limiting-case checks from first principles lets you transfer the same methods across mechanics, fields, quantum theory, and other quantitative domains. This self-study track uses original material to teach that method and does not certify official institute exams.</p>`
+      },
+      {
         type: 'predict', id: 'twice',
         title: 'Turn twice',
         body: S`Here $w = i$. Imagine applying it two times in a row to any arrow.`,

@@ -12,7 +12,7 @@ Each topic provides an interactive card lesson, practice problems, and a referen
 
 ## Contents
 
-- **Curriculum:** 32 courses covering 235 topics across core mathematics, calculus, linear algebra, probability and statistics, theoretical physics (Landau preparation), quantitative finance, and Python programming.
+- **Curriculum:** 32 courses covering 235 topics across core mathematics, calculus, linear algebra, probability and statistics, theoretical physics (Landau's Theoretical Minimum), quantitative finance, and Python programming.
 - **Card lessons:** 235 authored card lessons built from 9 card types and 7 answer kinds, including figure manipulation, formula slots, proof ordering, numeric entry, and estimation.
 - **Interactive widgets:** 317 widgets in total, comprising 275 2D figures, 40 3D labs, and 2 Python code widgets. Each widget supports keyboard input and text descriptions, and 3D labs provide 2D fallbacks for browsers without WebGL.
 - **Practice and review:** 5,499 practice items with hints and worked explanations, plus 1,136 flash cards. Answer options shuffle on each visit, and 1,971 typed problems across 15 core mathematics, calculus, and linear algebra courses generate new numbers on each visit.

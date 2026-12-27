@@ -4,7 +4,7 @@
   window.MATH_MODULES.push({
     id: 'landau-math', order: 20,
     title: 'Mathematical Bridges to Theoretical Physics',
-    description: 'Build models with complex numbers, linear maps, differential equations, vector integral theorems, Fourier analysis, PDEs, variational calculus, and tensors.',
+    description: "First course of Landau's Theoretical Minimum: complex numbers, linear maps, differential equations, vector integral theorems, Fourier analysis, PDEs, variational calculus, and tensors.",
     topics: [
 {
   id: 'complex-phase',
@@ -15,6 +15,7 @@
     { moduleId: 'precalculus', topicId: 'exponentials-logarithms', note: 'Exponential laws motivate the complex exponential, with additional care for branches.' }
   ],
   concept: String.raw`
+    <p><strong>Landau's Theoretical Minimum.</strong> In the 1930s, physicist Lev Landau defined the Theoretical Minimum as the irreducible core of mathematics and physics required to begin independent research in theoretical physics. Studying these shared tools from first principles, including phase, operators, symmetries, variational principles, and limiting-case checks, builds understanding deep enough to transfer across mechanics, fields, quantum theory, and other quantitative domains. This self-study track follows that method with original material and does not administer or certify official Landau Institute examinations.</p>
     <div class="math-diagram">
       <svg viewBox="0 0 400 230" width="400" height="230" role="img" aria-labelledby="lm-complex-title lm-complex-desc" xmlns="http://www.w3.org/2000/svg">
         <title id="lm-complex-title">A complex number as a point and vector</title>
