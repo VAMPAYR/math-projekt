@@ -19,8 +19,8 @@ const freePort = () => new Promise(resolve => {
 });
 
 /* A raw request, because an HTTP client would tidy the path first. */
-const send = (target, { host = `127.0.0.1:${port}`, range, method = 'GET' } = {}) => new Promise((resolve, reject) => {
-  const socket = net.connect(port, '127.0.0.1', () => socket.write(`${method} ${target} HTTP/1.1\r\nHost: ${host}\r\n${range ? `Range: ${range}\r\n` : ''}Connection: close\r\n\r\n`));
+const send = (target, { to = port, host = `127.0.0.1:${to}`, range, method = 'GET' } = {}) => new Promise((resolve, reject) => {
+  const socket = net.connect(to, '127.0.0.1', () => socket.write(`${method} ${target} HTTP/1.1\r\nHost: ${host}\r\n${range ? `Range: ${range}\r\n` : ''}Connection: close\r\n\r\n`));
   const parts = [];
   socket.on('data', part => parts.push(part));
   socket.on('error', reject);
@@ -39,6 +39,30 @@ const isOpen = where => new Promise(resolve => {
   for (const name of ['error', 'timeout']) socket.on(name, () => { socket.destroy(); resolve(false); });
 });
 
+const stop = child => new Promise(resolve => {
+  if (!child || child.exitCode !== null || child.signalCode !== null) { resolve(); return; }
+  child.once('close', () => resolve());
+  child.kill();
+});
+
+const withServer = async (args, ready, fn) => {
+  const other = await freePort();
+  const child = spawn(process.execPath, [path.join(root, 'tools', 'serve.cjs'), ...args, String(other)], { stdio: ['ignore', 'pipe', 'inherit'] });
+  try {
+    const said = await new Promise((resolve, reject) => {
+      let text = '';
+      child.stdout.on('data', part => {
+        text += part;
+        if (ready.test(text)) resolve(text);
+      });
+      child.once('exit', () => reject(new Error(`The server stopped at start (${args.join(' ')}).`)));
+    });
+    return await fn(other, said);
+  } finally {
+    await stop(child);
+  }
+};
+
 before(async () => {
   port = await freePort();
   server = spawn(process.execPath, [path.join(root, 'tools', 'serve.cjs'), String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
@@ -47,7 +71,7 @@ before(async () => {
     server.once('exit', () => reject(new Error('The server stopped at start.')));
   });
 });
-after(() => server.kill());
+after(() => stop(server));
 
 test('project files are served', async () => {
   assert.equal(await ask('/'), 200);
@@ -121,7 +145,7 @@ test('only GET is answered with a piece, and every answer names its length', asy
   const page = await send('/');
   assert.equal(Number(page.head['content-length']), page.body.length);
   const start = await send('/', { range: 'bytes=0-99' });
-  assert.equal(start.head['content-range'], `bytes 0-99/${page.body.length}`, 'The page has the same length in pieces, with the courses of this computer');
+  assert.equal(start.head['content-range'], `bytes 0-99/${page.body.length}`, 'The page has the same length in pieces');
   assert.ok(start.body.equals(page.body.subarray(0, 100)));
 });
 
@@ -130,6 +154,11 @@ test('a range opens no door that is closed without one', async () => {
   for (const target of ['/.git/HEAD', '/GIT~1/HEAD', '/js%5c..%5c.git%5cHEAD', '/sources', '/..%2f..%2f..%2f..%2f..%2f..%2fWindows%2fwin.ini', '/index.html::$DATA', '/js']) assert.equal((await send(target, { range })).status, 404, target);
   assert.equal((await send(sample, { range, host: 'attacker.example' })).status, 403);
 });
+
+const indexHtml = fs.readFileSync(path.join(root, 'index.html'));
+const localDir = path.join(root, 'local');
+const localFiles = fs.existsSync(localDir) ? fs.readdirSync(localDir).filter(name => fs.statSync(path.join(localDir, name)).isFile()).sort() : [];
+const localScripts = localFiles.filter(name => /^[\w-]+\.js$/.test(name));
 
 test('with --phone, the network sees the site and no other file', async () => {
   const other = await freePort();
@@ -143,7 +172,63 @@ test('with --phone, the network sees the site and no other file', async () => {
     assert.equal(await isOpen(other), true);
     const own = `127.0.0.1:${other}`;
     for (const target of ['/', '/js/engine.js', '/sw.js', '/manifest.webmanifest', '/vendor/katex/katex.min.css']) assert.equal(await status(target, own), 200, target);
-    for (const target of ['/package.json', '/tools/serve.cjs', '/tests/serve.test.cjs', '/node_modules/', '/.git/config', '/js/../README.md', '/films/fonts.py', '/films/scenes/film.py']) assert.equal(await status(target, own), 404, target);
+    const blocked = ['/package.json', '/tools/serve.cjs', '/tests/serve.test.cjs', '/node_modules/', '/.git/config', '/js/../README.md', '/films/fonts.py', '/films/scenes/film.py', '/local/', '/local/gre.js', ...localFiles.map(name => `/local/${name}`)];
+    for (const target of new Set(blocked)) assert.equal(await status(target, own), 404, target);
     assert.equal(await status('/', 'evil.example'), 403);
-  } finally { phone.kill(); }
+  } finally { await stop(phone); }
+});
+
+test('default server does not inject local/ scripts, and --plain stays compatible', async () => {
+  const page = await send('/');
+  assert.equal(page.status, 200);
+  const html = page.body.toString('utf8');
+  assert.doesNotMatch(html, /<script\b[^>]*src="local\//i, 'Default server must not inject local/ scripts');
+  assert.doesNotMatch(html, /local\/gre\.js/i, 'Default server must not inject local/gre.js');
+  assert.ok(page.body.equals(indexHtml), 'Default server serves published index.html unchanged');
+
+  await withServer(['--plain'], /Math Projekt at/, async other => {
+    const plainPage = await send('/', { to: other });
+    assert.equal(plainPage.status, 200);
+    assert.ok(plainPage.body.equals(indexHtml), '--plain serves published index.html unchanged');
+  });
+
+  await withServer(['--local', '--plain'], /Math Projekt at/, async other => {
+    const comboPage = await send('/', { to: other });
+    assert.equal(comboPage.status, 200);
+    assert.doesNotMatch(comboPage.body.toString('utf8'), /<script\b[^>]*src="local\//i, '--plain overrides --local');
+    assert.ok(comboPage.body.equals(indexHtml), '--local --plain serves published index.html unchanged');
+  });
+});
+
+test('with --local, scripts in local/ are injected into index.html when present', async () => {
+  await withServer(['--local'], /Math Projekt at/, async other => {
+    const page = await send('/', { to: other });
+    assert.equal(page.status, 200);
+    assert.equal(Number(page.head['content-length']), page.body.length);
+    const html = page.body.toString('utf8');
+    if (localScripts.length) {
+      for (const name of localScripts) {
+        const tag = `<script defer src="local/${name}"></script>`;
+        assert.ok(html.includes(tag), `--local injects ${name}`);
+        assert.ok(html.indexOf(tag) < html.indexOf('<script defer src="js/self_study_guides.js">'), `${name} loads before self_study_guides.js`);
+      }
+      const start = await send('/', { to: other, range: 'bytes=0-99' });
+      assert.equal(start.status, 206);
+      assert.equal(start.head['content-range'], `bytes 0-99/${page.body.length}`);
+      assert.ok(start.body.equals(page.body.subarray(0, 100)));
+    } else {
+      assert.ok(page.body.equals(indexHtml));
+    }
+  });
+});
+
+test('with --phone, local/ is never injected or served even when --local is passed', async () => {
+  await withServer(['--phone', '--local'], /own progress/, async other => {
+    const page = await send('/', { to: other });
+    assert.equal(page.status, 200);
+    assert.doesNotMatch(page.body.toString('utf8'), /<script\b[^>]*src="local\//i);
+    assert.ok(page.body.equals(indexHtml));
+    const blocked = ['/local/', '/local/gre.js', '/LOCAL/gre.js', ...localFiles.map(name => `/local/${name}`)];
+    for (const target of new Set(blocked)) assert.equal((await send(target, { to: other })).status, 404, target);
+  });
 });

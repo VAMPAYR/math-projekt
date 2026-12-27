@@ -1,6 +1,7 @@
 // Minimal static server for local development: node tools/serve.cjs [port]
 // With --phone, a phone in the same Wi-Fi network can open the site too. It can read the site and nothing else.
-// With --plain, the site appears as published, without the courses in local/.
+// With --local, extra scripts in local/ join the site on this computer (ignored with --phone or --plain).
+// --plain is kept for compatibility; the published site is served by default.
 const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -8,6 +9,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const phone = process.argv.includes('--phone');
 const plain = phone || process.argv.includes('--plain');
+const includeLocal = !plain && process.argv.includes('--local');
 const port = Number(process.argv.slice(2).find(arg => /^\d+$/.test(arg)) || process.env.PORT || 8777);
 /* The addresses of this computer in a home or office network, without the networks of virtual machines. */
 const near = phone ? Object.entries(os.networkInterfaces()).filter(([name]) => !/vEthernet|VirtualBox|VMware|Docker|WSL/i.test(name)).flatMap(([, list]) => list).filter(a => a.family === 'IPv4' && !a.internal && /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(a.address)).map(a => a.address) : [];
@@ -23,10 +25,10 @@ const isPublic = file => file.startsWith(realRoot + path.sep)
   && !path.relative(realRoot, file).split(path.sep).some(part => part.startsWith('.') || part.toLowerCase() === 'sources')
   && (!phone || SITE.test(path.relative(realRoot, file)));
 
-/* Files in local/ stay out of git. Each script there joins the site on this computer, after the courses and before the engine. */
+/* Files in local/ stay out of git. With --local, each script there joins the site on this computer, after the courses and before the engine. */
 function withLocal(html) {
   const folder = path.join(root, 'local');
-  const files = plain || !fs.existsSync(folder) ? [] : fs.readdirSync(folder).filter(name => /^[\w-]+\.js$/.test(name)).sort();
+  const files = !includeLocal || !fs.existsSync(folder) ? [] : fs.readdirSync(folder).filter(name => /^[\w-]+\.js$/.test(name)).sort();
   const tags = files.map(name => `  <script defer src="local/${name}"></script>\n`).join('');
   return tags ? String(html).replace(/^[ \t]*<script defer src="js\/self_study_guides\.js">/m, tag => tags + tag) : html;
 }
