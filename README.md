@@ -4,6 +4,15 @@ Math Projekt is a browser-based study site for mathematics, theoretical physics,
 
 Each topic provides an interactive card lesson, practice problems, and a reference page. The site runs in the browser with no account and no installation, and study progress stays in local browser storage.
 
+## Play online (desktop and mobile)
+
+Open [Math Projekt](https://vampayr.github.io/math-projekt/) in any desktop or mobile browser, or jump directly to one of these pages:
+
+- [Roadmap](https://vampayr.github.io/math-projekt/#/map)
+- [Special Relativity 3D light cone](https://vampayr.github.io/math-projekt/#/learn/landau-fields-relativity/special-relativity/now)
+- [Vector Calculus 3D Stokes membrane](https://vampayr.github.io/math-projekt/#/learn/calculus3/stokes-divergence-theorems/membrane)
+- [Python live frame stepper](https://vampayr.github.io/math-projekt/#/learn/python/objects-names/write-backup)
+
 ![The start page with the next lesson, a plan for today, and the week](docs/screenshots/studio-home.png)
 
 | A lesson card | A 3D lab in the dark theme |
@@ -58,7 +67,7 @@ Open `http://localhost:8777`. Running the site requires Node.js and no `npm inst
 
 ### On a phone
 
-The site works in Android and iOS browsers. Open **More tools**, then **Use as an app**, to add it to the home screen and cache lessons for offline use. Installing and offline caching require an `https` address, except on localhost.
+Open `https://vampayr.github.io/math-projekt/` on Android or iPhone. Choose **More tools -> Use as an app** (or Safari **Add to Home Screen** on iPhone) to install the site, then press **Save all lessons** to cache the curriculum for offline study. Installing and offline caching require an `https` address, except on localhost.
 
 To test a local copy on a phone over the same Wi-Fi network, run `npm run phone` and open the printed address. In that mode, the server exposes only the site files.
 
