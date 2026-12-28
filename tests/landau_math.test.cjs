@@ -48,3 +48,32 @@ test('complex plane diagram uses one scale for real and imaginary components', (
   assert.match(html, /<title[^>]*>[\s\S]*?<\/title>/);
   assert.match(html, /<desc[^>]*>[\s\S]*?<\/desc>/);
 });
+
+test('first chapter and physics track introduce Landaus Theoretical Minimum', () => {
+  const mod = loadBridge();
+  assert.match(mod.description, /Landau's Theoretical Minimum/);
+  const concept = mod.topics.find(topic => topic.id === 'complex-phase').concept;
+  assert.match(concept, /Landau's Theoretical Minimum/);
+  assert.match(concept, /Lev Landau/);
+  assert.match(concept, /independent research in theoretical physics/);
+  assert.match(concept, /does not administer or certify official Landau Institute examinations/);
+
+  const engineSource = fs.readFileSync(path.join(__dirname, '../js/engine.js'), 'utf8');
+  assert.match(engineSource, /id:\s*'physics'[\s\S]*?title:\s*"Landau's Theoretical Minimum"/);
+  assert.doesNotMatch(engineSource, /Landau Prep/);
+
+  const lessonCtx = { console, setTimeout: () => 0 };
+  lessonCtx.window = lessonCtx;
+  vm.createContext(lessonCtx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/lesson_library.js'), 'utf8'), lessonCtx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/lessons/landau-math.js'), 'utf8'), lessonCtx);
+  const spec = lessonCtx.LessonLibrary.get('landau-math', 'complex-phase');
+  assert.ok(spec, 'complex-phase lesson should be registered');
+  assert.equal(spec.cards[0].type, 'discover');
+  const intro = spec.cards.find(card => card.id === 'theoretical-minimum');
+  assert.ok(intro, 'complex-phase should include the theoretical-minimum idea card');
+  assert.equal(intro.type, 'idea');
+  assert.match(intro.title, /Landau's Theoretical Minimum/);
+  assert.match(intro.body, /Lev Landau/);
+  assert.match(intro.body, /independent research in theoretical physics/);
+});

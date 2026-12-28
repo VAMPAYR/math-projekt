@@ -110,6 +110,10 @@ test('numeric entry rejects malformed, undefined, and incomplete values', () => 
     '1e999', '', ' ', null, undefined]) {
     assert.equal(p.checkAnswer(answer, 12), false, `${answer} must not be read as 12`);
   }
+  /* F is the antiderivative of f. Other capitals do not matter. */
+  assert.equal(p.checkAnswer('F(a)', ['F(a)']), true);
+  assert.equal(p.checkAnswer('f(a)', ['F(a)']), false);
+  assert.equal(p.checkAnswer('X^2', ['x^2']), true);
   assert.equal(p.checkAnswer('0', NaN), false);
   assert.equal(p.checkAnswer('0', Infinity), false);
   assert.equal(p.checkAnswer('0', null), false);
@@ -267,16 +271,22 @@ test('answer lookups and solutions use the requested module when topic IDs repea
     ];
   }
   {
-    const h = harness(duplicateModules('freeResponse', { accept: 1, solution: 'Earlier answer.' }, { accept: 2, solution: 'Later answer.' }));
     const id = 'fr-same-topic-0';
-    h.mount(id, `${id}-input`, `${id}-correct`, `${id}-incorrect`, `${id}-incorrect-text`, `${id}-solution`, `${id}-solution-text`);
+    const page = () => {
+      const h = harness(duplicateModules('freeResponse', { accept: 1, solution: 'Earlier answer.' }, { accept: 2, solution: 'Later answer.' }));
+      h.mount(id, `${id}-input`, `${id}-correct`, `${id}-incorrect`, `${id}-incorrect-text`, `${id}-solution`, `${id}-solution-text`);
+      return h;
+    };
+    const h = page();
     h.nodes.get(`${id}-input`).value = '2';
     h.problemEngine.checkFreeResponse(id, 0, 'same-topic', 'later');
     assert.equal(h.attempts.correct.length, 1);
     assert.equal(h.attempts.correct[0][3], 'later');
-    h.problemEngine.revealFRAnswer(id, 0, 'same-topic', 'later');
-    assert.equal(h.nodes.get(`${id}-solution-text`).innerHTML, 'Later answer.');
     assert.equal(h.attempts.review[0].moduleId, 'later');
+    const asked = page();
+    asked.problemEngine.revealFRAnswer(id, 0, 'same-topic', 'later');
+    assert.equal(asked.nodes.get(`${id}-solution-text`).innerHTML.trim(), 'Later answer.');
+    assert.equal(asked.attempts.review[0].moduleId, 'later');
   }
   {
     const h = harness(duplicateModules('fillBlanks', { blanks: [{ accept: 1 }] }, { blanks: [{ accept: 2 }] }));
@@ -419,7 +429,7 @@ test('rendered problem handlers carry the module scope through the learner actio
   }
 });
 
-test('GRE-only activities retain a Practice tab in Learn and Flash Cards', () => {
+test('comparison, multi-select, and numeric activities retain a Practice tab in Learn and Flash Cards', () => {
   for (const activity of [
     { quantComparison: [{ quantityA: '1', quantityB: '2', correctIndex: 1 }] },
     { multiSelect: [{ question: 'Select.', options: ['1'], correctIndices: [0] }] },
@@ -453,7 +463,7 @@ test('review uses the same exact numeric matcher and respects explicit tolerance
   }
 });
 
-test('GRE speed drill rejects numeric prefixes, accepts equivalent values, and scores once per problem', () => {
+test('speed drill rejects numeric prefixes, accepts equivalent values, and scores once per problem', () => {
   for (const [answer, expected] of [['1junk', false], ['1/4', false], ['1.0001', false], ['2/2', true]]) {
     const h = harness();
     const speed = h.load('js/speed_drill.js', 'SpeedDrill');

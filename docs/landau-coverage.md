@@ -1,6 +1,6 @@
-# Landau preparation: scope and remaining work
+# Landau's Theoretical Minimum: scope and remaining work
 
-The [Landau Institute chair](https://chair.itp.ac.ru/index.php?lang=en&sub=minimum) describes eleven examinations in mathematics and theoretical physics. This project provides original written learning material and practice; it does not administer an oral examination or certify readiness for the official examinations. The subject names below map the preparation material to that scope, not to a promise of exhaustive syllabus coverage.
+Lev Landau created the Theoretical Minimum in the 1930s as the irreducible core of mathematics and physics required for independent research in theoretical physics, and the [Landau Institute chair](https://chair.itp.ac.ru/index.php?lang=en&sub=minimum) describes eleven examinations across that syllabus. This project provides original self-study lessons and practice following that method; it does not administer an oral examination or certify readiness for the official examinations. The subject names below map the self-study material to that scope without claiming exhaustive syllabus coverage.
 
 | Official subject | Preparation in this app | Further depth needed |
 | --- | --- | --- |

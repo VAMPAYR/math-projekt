@@ -22,10 +22,9 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
-      - name: Check JavaScript syntax
-        run: find js -name '*.js' -print0 | xargs -0 -n1 node --check
-      - name: Run regression tests
-        run: node --test tests/*.test.cjs
+      # Uses Node built-ins and vendor/ only, so there is no install step.
+      - name: Validate syntax, content, lessons, and tests
+        run: node tools/validate.cjs
       - name: Keep reference books out of the repository
         shell: bash
         run: |

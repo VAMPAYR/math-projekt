@@ -8,39 +8,42 @@
   window.MATH_MODULES.push({
     id: 'calculus-3',
     order: 12,
-    title: 'Calculus 3A: Vector Functions \u0026 Curves',
-    description: 'Vectors, parametric curves, and motion in space. Moving from one dimension to two and three. Requires: derivatives (Module 9).',
+    title: 'Calculus 3A: Vectors, Partials, and Multiple Integrals',
+    description: 'Study vectors, partial derivatives, and multiple integrals, building on Calculus 2B: Series, Applications, and Differential Equations.',
     topics: [
       {
         id: 'vectors',
         title: 'Vectors and Vector Operations',
-        description: 'Quantities with magnitude and direction. The language of physics, engineering, and multivariable calculus.',
+        description: 'Vectors in $\\mathbb{R}^2$ and $\\mathbb{R}^3$, component operations, dot products, cross products, and projections.',
         prereqRecap: [
           { term: 'Coordinate Plane', definition: 'Points $(x, y)$ in 2D. In 3D: $(x, y, z)$.' },
           { term: 'Pythagorean Theorem', definition: '$a^2 + b^2 = c^2$. Distance in any dimension extends from this.' },
           { term: 'Trigonometry', definition: '$\\cos\\theta$ and $\\sin\\theta$ decompose a magnitude into horizontal and vertical components.' }
         ],
         whyExists: { html: `
-          <p><strong>Why vectors?</strong> Real-world quantities like force, velocity, and displacement have both <strong>magnitude</strong> (how much) and <strong>direction</strong> (which way). A single number (scalar) cannot encode direction. A vector $\\vec{v} = \\langle v_1, v_2, v_3 \\rangle$ encodes both: the components tell you the direction, and $\\|\\vec{v}\\|$ tells you the magnitude.</p>
-          <p><strong>Why component form?</strong> The component representation decomposes a vector into its effect along each coordinate axis. This makes vector arithmetic (addition, scaling) reduce to arithmetic on each component independently. The coordinate system gives us a universal language for direction.</p>
-          <p><strong>Practical application:</strong> Every force diagram in physics uses vectors. GPS navigation computes resultant velocity vectors. Computer graphics rotates 3D objects using vector transformations. Machine learning represents data points as vectors in high-dimensional spaces.</p>
-          ${WHY('Why is the dot product a scalar while the cross product is a vector?', '<p>The <strong>dot product</strong> $\\vec{u} \\cdot \\vec{v} = \\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta$ measures how much two vectors <em>align</em>. Alignment is a single number (fully aligned = max, perpendicular = 0). The <strong>cross product</strong> $\\vec{u} \\times \\vec{v}$ produces a vector <em>perpendicular</em> to both inputs, with magnitude $\\|\\vec{u}\\|\\|\\vec{v}\\|\\sin\\theta$ (the area of the parallelogram they span). A perpendicular direction requires a vector, not a scalar.</p>')}
+          <p><strong>Role of vectors.</strong> Physical quantities such as force, velocity, and displacement carry both magnitude and direction. A vector $\\vec{v} = \\langle v_1, v_2, v_3 \\rangle$ represents both attributes through its coordinate components and its length $\\|\\vec{v}\\|$.</p>
+          <p><strong>Component form.</strong> Writing a vector by its coordinate components decomposes it along the coordinate axes, reducing vector addition and scalar multiplication to independent arithmetic on each coordinate.</p>
+          <p><strong>Applications.</strong> Force analysis in mechanics, velocity composition in navigation, three-dimensional transformations in computer graphics, and feature representations in machine learning all use vector operations.</p>
+          ${WHY('Scalar dot product vs. vector cross product', '<p>The <strong>dot product</strong> $\\vec{u} \\cdot \\vec{v} = \\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta$ returns a scalar measuring alignment between two vectors, equaling zero when they are perpendicular. The <strong>cross product</strong> $\\vec{u} \\times \\vec{v}$ in $\\mathbb{R}^3$ specifies both a direction perpendicular to $\\vec{u}$ and $\\vec{v}$ and a magnitude $\\|\\vec{u}\\|\\|\\vec{v}\\|\\sin\\theta$ equal to the area of the spanned parallelogram, so its output is a vector.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: The River Crossing</h4>
-          <p>You swim at 3 m/s across a river that flows at 4 m/s. In what direction do you actually move, and how fast?</p>
-          <p>Your velocity and the river's velocity are <strong>vectors</strong>: they add. The resultant speed is $\\sqrt{3^2 + 4^2} = 5$ m/s at an angle $\\theta = \\arctan(4/3) \\approx 53°$ downstream. Vector addition explains why you drift.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Velocity Composition</h4>
+          <p>A swimmer moves across a river at $3$ m/s perpendicular to a current flowing at $4$ m/s.</p>
+          <p>Because velocities add as <strong>vectors</strong>, the resultant velocity is $\\langle 3, 4 \\rangle$ m/s, giving a resultant speed of $\\sqrt{3^2 + 4^2} = 5$ m/s at an angle $\\theta = \\arctan\\left(\\frac{4}{3}\\right) \\approx 53°$ downstream.</p></div>` },
         formalDefinitions: [
       { term: 'Vector', symbol: '$\\vec{v} = \\langle v_1, v_2, \\ldots, v_n \\rangle$', definition: 'An ordered $n$-tuple of real numbers. Has both magnitude ($|\\vec{v}| = \\sqrt{v_1^2 + \\cdots + v_n^2}$) and direction. Elements of the vector space $\\mathbb{R}^n$.' },
       { term: 'Dot Product', symbol: '$\\vec{a} \\cdot \\vec{b} = \\sum a_ib_i = |\\vec{a}||\\vec{b}|\\cos\\theta$', definition: 'Returns a scalar. Equal to zero if and only if the vectors are orthogonal (perpendicular). Used to compute projections and angles.' },
       { term: 'Cross Product', symbol: '$\\vec{a} \\times \\vec{b}$', definition: 'Defined in $\\mathbb{R}^3$ only. Returns a vector perpendicular to both $\\vec{a}$ and $\\vec{b}$. Magnitude: $|\\vec{a}||\\vec{b}|\\sin\\theta$ (area of parallelogram). Anti-commutative: $\\vec{a} \\times \\vec{b} = -(\\vec{b} \\times \\vec{a})$.' }
     ],
     mathGrammar: [
-      { question: 'What is a vector and how is it different from a number?', answer: 'A number (scalar) has only magnitude: "5 kilograms." A vector has magnitude AND direction: "5 meters east." In notation: $\\vec{v} = \\langle 3, 4 \\rangle$ means 3 units right and 4 units up. The arrow above the letter signals it is a vector, not a plain number.' },
+      { question: 'What is a vector and how is it different from a number?', answer: 'A scalar specifies magnitude alone, such as 5 kilograms, whereas a vector specifies both magnitude and direction, such as 5 meters east. In coordinates, $\\vec{v} = \\langle 3, 4 \\rangle$ denotes a displacement of 3 units right and 4 units up, with the overhead arrow marking $\\vec{v}$ as a vector.' },
       { question: 'Why does the dot product give a number, not a vector?', answer: '$\\vec{a} \\cdot \\vec{b} = a_1b_1 + a_2b_2$ adds up products of matching components. This sum is a single number. It measures how much two vectors point in the same direction. If perpendicular, the dot product is zero.' },
       { question: 'When do I use dot product vs cross product?', answer: '<strong>Dot product</strong>: when you need an angle, a projection, or a number (e.g., work = force dot displacement). <strong>Cross product</strong>: when you need a vector perpendicular to two others (e.g., torque, surface normals). Dot gives a scalar; cross gives a vector.' }
     ],
     concept: { html: `
+          <h4>Start with two walks</h4>
+          <p>Walk $3$ blocks east and $4$ blocks north. You end $5$ blocks from the start in a straight line, in one definite direction. Write the walk as $\\langle 3, 4 \\rangle$, one number per axis. Now add a second walk, $\\langle 2, -1 \\rangle$. The east parts add and the north parts add, so the total is $\\langle 5, 3 \\rangle$. You end at the same place whichever walk comes first.</p>
+          <p>The total has length $\\sqrt{5^2 + 3^2} \\approx 5.83$ blocks. The separate lengths add to $5 + \\sqrt{5} \\approx 7.24$. Lengths add only when the two walks point the same way.</p>
 
 <div class="math-diagram">
 <svg viewBox="0 0 460 250" width="460" height="250" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="vector-addition-title vector-addition-desc">
@@ -80,13 +83,17 @@
             <li><strong>Dot product:</strong> $\\vec{u} \\cdot \\vec{v} = u_1v_1 + u_2v_2 + u_3v_3 = \\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta$</li>
             <li><strong>Cross product:</strong> $\\vec{u} \\times \\vec{v} = \\langle u_2v_3-u_3v_2,\\; u_3v_1-u_1v_3,\\; u_1v_2-u_2v_1 \\rangle$</li>
           </ul></div>
-          <p><strong>Dot product</strong> returns a scalar; measures alignment. Zero dot product ⟹ perpendicular.</p>
-          <p><strong>Cross product</strong> returns a vector perpendicular to both inputs; its magnitude equals the area of the parallelogram they span.</p>` },
+          <h4>What the dot product measures</h4>
+          <p>You pull a sled $6$ m along level ground with a force of $50$ N. The rope makes a $60°$ angle with the ground. Only the part of the pull along the motion does work: $50\\cos 60° = 25$ N, so the work is $25 \\cdot 6 = 150$ J. Components give the same number: $\\langle 25, 43.3 \\rangle \\cdot \\langle 6, 0 \\rangle = 150$.</p>
+          <p>The two formulas always agree, and the law of cosines shows why. The vectors $\\vec{u}$, $\\vec{v}$, and $\\vec{u} - \\vec{v}$ form a triangle, so $\\|\\vec{u} - \\vec{v}\\|^2 = \\|\\vec{u}\\|^2 + \\|\\vec{v}\\|^2 - 2\\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta$. Expand the left side in components. The squares cancel, and $\\vec{u} \\cdot \\vec{v} = \\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta$ remains. The result is a number. For nonzero vectors it is positive for an acute angle, zero for a right angle, and negative for an obtuse angle.</p>
+          <h4>What the cross product measures</h4>
+          <p>Lay $\\langle 2, 0, 0 \\rangle$ and $\\langle 1, 3, 0 \\rangle$ on the floor. They span a parallelogram with base $2$ and height $3$, so its area is $6$. Their cross product is $\\langle 0, 0, 6 \\rangle$. Its length is that area, $\\|\\vec{u}\\|\\|\\vec{v}\\|\\sin\\theta$. Its direction is straight up, perpendicular to both.</p>
+          <p>The right-hand rule chooses up over down. Point your fingers along $\\vec{u}$ and curl them toward $\\vec{v}$. Your thumb gives the direction. Swap the factors and the arrow flips. This product belongs to three dimensions, while the dot product works in any number of them.</p>` },
         definition: { html: `
           <p><strong>Unit Vector:</strong> $\\hat{v} = \\frac{\\vec{v}}{\\|\\vec{v}\\|}$ (magnitude 1, same direction).</p>
           <p><strong>Projection of $\\vec{u}$ onto $\\vec{v}$:</strong></p>
           <div class="math-block">$$\\text{proj}_{\\vec{v}}\\vec{u} = \\frac{\\vec{u} \\cdot \\vec{v}}{\\|\\vec{v}\\|^2}\\vec{v}$$</div>
-          <p><strong>Geometric meaning:</strong> This is the "shadow" of $\\vec{u}$ cast onto the line of $\\vec{v}$.</p>` },
+          <p><strong>Geometric meaning:</strong> This vector is the component of $\\vec{u}$ parallel to $\\vec{v}$, obtained by dropping a perpendicular from the tip of $\\vec{u}$ onto the line spanned by $\\vec{v}$.</p>` },
         examples: [{
           title: 'Computing a Cross Product',
           problem: 'Find $\\vec{u} \\times \\vec{v}$ where $\\vec{u} = \\langle 1, 2, 3 \\rangle$ and $\\vec{v} = \\langle 4, 5, 6 \\rangle$.',
@@ -97,9 +104,9 @@
           ]
         }],
         flashCards: [
-      { type: 'define', front: 'What is a vector?', back: 'Quantity with magnitude AND direction. Written as <a,b> or <a,b,c>. Unlike numbers, vectors encode direction.' },
+      { type: 'define', front: 'What is a vector?', back: 'A quantity with both magnitude and direction, written in component form as $\\langle a, b \\rangle$ in $\\mathbb{R}^2$ or $\\langle a, b, c \\rangle$ in $\\mathbb{R}^3$.' },
       { type: 'why', front: 'Why vectors instead of numbers?', back: 'Velocity, force, wind all have direction. A single number (scalar) cannot capture which way.' },
-      { type: 'how', front: 'How does the dot product work?', back: 'a*b = |a||b|cos(theta) = a1b1+a2b2. Measures alignment. Zero means perpendicular.' }
+      { type: 'how', front: 'How does the dot product work?', back: '$\\mathbf{a} \\cdot \\mathbf{b} = |\\mathbf{a}||\\mathbf{b}|\\cos \\theta = a_1b_1+a_2b_2$. Measures alignment. Zero means perpendicular.' }
     ],
     exercises: [{
           difficulty: 'easy',
@@ -142,69 +149,69 @@
     {
       question: 'If a = <1,0> and b = <0,1>, what is the dot product a . b?',
       type: 'mc',
-      options: ['0', '1', '-1', 'sqrt(2)'],
+      options: ['$0$', '$1$', '$-1$', '$\\sqrt{2}$'],
       correctIndex: 0,
       solution: { steps: ['a . b = (1)(0) + (0)(1) = 0.', 'This makes sense: the x-axis and y-axis are perpendicular, and perpendicular vectors have dot product 0.'] }
     },
     {
       question: 'What is |<3, 4, 0>|?',
       type: 'mc',
-      options: ['5', '7', '25', 'sqrt(7)'],
+      options: ['$5$', '$7$', '$25$', '$\\sqrt{7}$'],
       correctIndex: 0,
-      solution: { steps: ['|<3,4,0>| = sqrt(3^2 + 4^2 + 0^2) = sqrt(9 + 16) = sqrt(25) = 5.', 'This is the 3-4-5 right triangle in disguise.'] }
+      solution: { steps: ['$|\\langle 3,4,0 \\rangle| = \\sqrt{3^2 + 4^2 + 0^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$.', 'The nonzero components $3$ and $4$ form a $3$-$4$-$5$ right triangle.'] }
     },
     {
       question: 'If two vectors point in the exact same direction, their dot product equals:',
       type: 'mc',
       options: ['The product of their magnitudes', '0', '1', 'The sum of their magnitudes'],
       correctIndex: 0,
-      solution: { steps: ['a . b = |a||b|cos(theta). Same direction means theta = 0, cos(0) = 1.', 'So a . b = |a||b|.'] }
+      solution: { steps: ['$\\mathbf{a} \\cdot \\mathbf{b} = |\\mathbf{a}||\\mathbf{b}|\\cos \\theta$. Same direction means $\\theta = 0$, and $\\cos 0 = 1$.', 'So a . b = |a||b|.'] }
     }
     ],
         freeResponse: [
           { difficulty: 'easy', question: '$\\|\\langle 3, 4 \\rangle\\| =$?', accept: [5, '5'], placeholder: 'Number', explanation: '$\\sqrt{9+16} = 5$.' },
           { difficulty: 'easy', question: '$\\langle 2, 3 \\rangle \\cdot \\langle 1, -1 \\rangle =$?', accept: [-1, '-1'], placeholder: 'Number', explanation: '$2(1) + 3(-1) = -1$.' },
-          { difficulty: 'medium', question: '$\\langle 1,0,0 \\rangle \\times \\langle 0,1,0 \\rangle =$ (write as <a,b,c>):', accept: ['<0,0,1>', '0,0,1'], placeholder: '<a,b,c>', explanation: '$= \\langle 0-0, 0-0, 1-0 \\rangle = \\langle 0,0,1 \\rangle$.' },
+          { difficulty: 'medium', question: '$\\langle 1,0,0 \\rangle \\times \\langle 0,1,0 \\rangle =$ (write as &lt;a,b,c&gt;):', accept: ['<0,0,1>', '0,0,1'], placeholder: '<a,b,c>', explanation: '$= \\langle 0-0, 0-0, 1-0 \\rangle = \\langle 0,0,1 \\rangle$.' },
           { difficulty: 'hard', question: 'Find the angle between $\\langle 1,1 \\rangle$ and $\\langle 1,0 \\rangle$ in degrees:', accept: [45, '45'], placeholder: 'degrees', explanation: '$\\cos\\theta = \\frac{1}{\\sqrt{2}} \\Rightarrow \\theta = 45°$.' },
     { difficulty: 'easy', question: '$\\langle 1,2 \\rangle + \\langle 3,4 \\rangle =$?', accept: ['<4,6>', '(4,6)', '<4, 6>'], placeholder: 'Vector', explanation: 'Add componentwise: $\\langle 1+3, 2+4 \\rangle = \\langle 4, 6 \\rangle$.' },
-    { difficulty: 'medium', question: '$|\\langle 3, 4 \\rangle| =$?', accept: [5, '5'], placeholder: 'Number', explanation: '$\\sqrt{9 + 16} = \\sqrt{25} = 5$.' },
-    { difficulty: 'hard', question: '$\\langle 1,0,0 \\rangle \\times \\langle 0,1,0 \\rangle =$?', accept: ['<0,0,1>', '(0,0,1)', '<0, 0, 1>'], placeholder: 'Vector', explanation: '$\\hat{i} \\times \\hat{j} = \\hat{k} = \\langle 0,0,1 \\rangle$.' },
+    { difficulty: 'medium', question: 'What is the distance between the points $(1, 2, 3)$ and $(2, 4, 5)$?', accept: [3], placeholder: 'Number', hint: '<p>Subtract the points, then take the length of the difference.</p>', explanation: 'The differences of the coordinates are $1$, $2$, and $2$. The distance is $\\sqrt{1 + 4 + 4} = \\sqrt{9} = 3$.' },
+    { difficulty: 'hard', question: 'Find $\\langle 2, 1, 3 \\rangle \\times \\langle 1, 4, -2 \\rangle$. Write it as &lt;a,b,c&gt;.', accept: ['<-14,7,7>', '<-14, 7, 7>', '(-14,7,7)'], placeholder: 'Vector', hint: '<p>Work out one component at a time.</p>', explanation: 'First component: $1 \\cdot (-2) - 3 \\cdot 4 = -14$. Second: $3 \\cdot 1 - 2 \\cdot (-2) = 7$. Third: $2 \\cdot 4 - 1 \\cdot 1 = 7$. The product is $\\langle -14, 7, 7 \\rangle$.' },
     { difficulty: 'easy', question: '$2\\langle 1, 3 \\rangle =$?', accept: ['<2,6>', '(2,6)', '<2, 6>'], placeholder: 'Vector', explanation: 'Scalar multiplication: $2\\langle 1,3 \\rangle = \\langle 2, 6 \\rangle$.' },
-    { difficulty: 'medium', question: 'Dot product $\\langle 1,2 \\rangle \\cdot \\langle 3,-1 \\rangle =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$1(3) + 2(-1) = 3 - 2 = 1$.' },
+    { difficulty: 'medium', question: 'For which number $k$ are $\\langle 6, k \\rangle$ and $\\langle 3, 2 \\rangle$ perpendicular?', accept: [-9], placeholder: 'Number', hint: '<p>Perpendicular vectors have a dot product of zero.</p>', explanation: 'The dot product must be 0: $6 \\cdot 3 = 18$, so $18 + 2k = 0$ and $k = -9$.' },
     { difficulty: 'hard', question: 'Unit vector in direction of $\\langle 3, 4 \\rangle$:', accept: ['<3/5,4/5>', '<0.6,0.8>'], placeholder: 'Vector', explanation: '$|\\vec{v}| = 5$. $\\hat{v} = \\langle 3/5, 4/5 \\rangle$.' },
-    { difficulty: 'easy', question: 'The zero vector in $\\mathbb{R}^3$:', accept: ['<0,0,0>', '(0,0,0)'], placeholder: 'Vector', explanation: '$\\vec{0} = \\langle 0, 0, 0 \\rangle$.' },
+    { difficulty: 'easy', question: 'What is the vector from the point $A(1, 4, -2)$ to the point $B(6, 1, 3)$? Write it as &lt;a,b,c&gt;.', accept: ['<5,-3,5>', '<5, -3, 5>', '(5,-3,5)'], placeholder: 'Vector', hint: '<p>Subtract the starting point from the end point.</p>', explanation: 'Subtract the coordinates of $A$ from those of $B$: $\\langle 6 - 1, 1 - 4, 3 + 2 \\rangle = \\langle 5, -3, 5 \\rangle$.' },
     { difficulty: 'hard', question: 'Volume of parallelepiped with edges $\\vec{a}$, $\\vec{b}$, $\\vec{c}$: $V = |\\vec{a} \\cdot (\\vec{b} \\times \\vec{c})|$. If this equals 0, the vectors are:', accept: ['coplanar'], placeholder: 'Property', explanation: 'Zero volume means all three vectors lie in the same plane.' },
     { difficulty: 'medium', question: 'Projection of $\\langle 3, 4 \\rangle$ onto $\\langle 1, 0 \\rangle$:', accept: ['<3,0>', '(3,0)', '<3, 0>'], placeholder: 'Vector', explanation: '$\\text{proj}_{\\hat{i}} \\langle 3,4 \\rangle = \\langle 3, 0 \\rangle$.' },
     { difficulty: 'hard', question: 'Parametric line through $(1,2,3)$ in direction $\\langle 1,0,-1 \\rangle$: $z(t) =$?', accept: ['3-t', '3 - t'], placeholder: 'Expression', explanation: '$z = 3 + (-1)t = 3 - t$.' },
-    { difficulty: 'easy', question: 'A vector with magnitude 1 is called a:', accept: ['unit vector'], placeholder: 'Name', explanation: 'Unit vector: $|\\hat{v}| = 1$.' },
+    { difficulty: 'easy', question: 'For which number $k$ is $\\langle 6, k \\rangle$ parallel to $\\langle 2, 5 \\rangle$?', accept: [15], placeholder: 'Number', hint: '<p>Parallel vectors are multiples of each other.</p>', explanation: 'Parallel vectors are multiples: $6 = 3 \\cdot 2$, so $k = 3 \\cdot 5 = 15$.' },
     { difficulty: 'medium', question: 'Equation of plane with normal $\\langle 1,2,3 \\rangle$ through $(0,0,0)$:', accept: ['x+2y+3z=0'], placeholder: 'Equation', explanation: '$1(x-0) + 2(y-0) + 3(z-0) = 0$.' },
-    { difficulty: 'hard', question: 'For $\\vec{r}(t) = \\langle \\cos t, \\sin t, t \\rangle$, the curve is called a:', accept: ['helix'], placeholder: 'Name', explanation: 'A helix spirals around the $z$-axis.' },
-    { difficulty: 'medium', question: 'Two vectors are orthogonal when their dot product equals:', accept: [0, '0'], placeholder: 'Number', explanation: 'Orthogonal: $\\vec{a} \\cdot \\vec{b} = 0$.' },
+    { difficulty: 'hard', question: 'A parallelepiped is a box with slanted sides. Its three edges from one corner are $\\vec{a} = \\langle 1, 2, 1 \\rangle$, $\\vec{b} = \\langle 0, 3, 1 \\rangle$, and $\\vec{c} = \\langle 2, 1, 4 \\rangle$. What is its volume?', accept: [9], placeholder: 'Number', hint: '<p>Use the scalar triple product and take its absolute value.</p>', explanation: '$\\vec{b} \\times \\vec{c} = \\langle 11, 2, -6 \\rangle$. Then $\\vec{a} \\cdot (\\vec{b} \\times \\vec{c}) = 1 \\cdot 11 + 2 \\cdot 2 + 1 \\cdot (-6) = 9$, so the volume is $|9| = 9$.' },
+    { difficulty: 'medium', question: 'What is the cosine of the angle between $\\langle 1, 2, 2 \\rangle$ and $\\langle 2, 3, 6 \\rangle$? Answer with a fraction.', accept: ['20/21'], placeholder: 'e.g. 3/11', hint: '<p>Divide the dot product by the two lengths.</p>', explanation: 'The dot product is $20$, and the lengths are $3$ and $7$. So $\\cos\\theta = \\frac{20}{3 \\cdot 7} = \\frac{20}{21}$.' },
     { difficulty: 'hard', question: 'Area of parallelogram formed by $\\vec{a} = \\langle 1,0,0 \\rangle$ and $\\vec{b} = \\langle 0,2,0 \\rangle$:', accept: [2, '2'], placeholder: 'Area', explanation: '$|\\vec{a} \\times \\vec{b}| = |\\langle 0,0,2 \\rangle| = 2$.' },
-    { difficulty: 'easy', question: 'The dot product gives a:', accept: ['scalar', 'number'], placeholder: 'Type', explanation: 'Dot product: $\\vec{a} \\cdot \\vec{b} = $ scalar. Cross product gives a vector.' },
+    { difficulty: 'easy', question: 'Let $\\vec{a} = \\langle 1, -2, 3 \\rangle$ and $\\vec{b} = \\langle 4, 1, -1 \\rangle$. What is $2\\vec{a} + 3\\vec{b}$? Write it as &lt;a,b,c&gt;.', accept: ['<14,-1,3>', '<14, -1, 3>', '(14,-1,3)'], placeholder: 'Vector', hint: '<p>Multiply each vector by its number first.</p>', explanation: '$2\\vec{a} = \\langle 2, -4, 6 \\rangle$ and $3\\vec{b} = \\langle 12, 3, -3 \\rangle$. Their sum is $\\langle 14, -1, 3 \\rangle$.' },
     { difficulty: 'easy', question: '$\\langle 1,2,3 \\rangle \\cdot \\langle 4,5,6 \\rangle =$?', accept: [32, '32'], placeholder: 'Number', explanation: '$1(4) + 2(5) + 3(6) = 4 + 10 + 18 = 32$.' },
-    { difficulty: 'medium', question: 'Unit vector in direction of $\\langle 3, 4 \\rangle$:', accept: ['<3/5, 4/5>', '<0.6, 0.8>'], placeholder: 'Vector', explanation: '$|\\vec{v}| = 5$. $\\hat{v} = \\langle 3/5, 4/5 \\rangle$.' },
-    { difficulty: 'hard', question: 'Volume of parallelepiped formed by $\\vec{a}, \\vec{b}, \\vec{c}$: $|\\vec{a} \\cdot (\\vec{b} \\times \\vec{c})|$. This is the scalar:', accept: ['triple product'], placeholder: 'Name', explanation: 'Scalar triple product gives the volume.' },
+    { difficulty: 'medium', question: 'What is the vector of length 15 in the direction of $\\langle 3, 4 \\rangle$? Write it as &lt;a,b&gt;.', accept: ['<9,12>', '<9, 12>', '(9,12)'], placeholder: 'Vector', hint: '<p>Make a unit vector first, then stretch it.</p>', explanation: 'The given vector has length 5, and $\\frac{15}{5} = 3$. So the answer is $3\\langle 3, 4 \\rangle = \\langle 9, 12 \\rangle$.' },
+    { difficulty: 'hard', question: 'How far is the point $(3, 1, 2)$ from the plane $x + 2y - 2z = -11$?', accept: [4], placeholder: 'Number', hint: '<p>Put the point into the plane equation and divide by the length of the normal vector.</p>', explanation: 'At the point, the left side equals $1$. The normal vector has length $3$. The distance is $\\frac{|1 + 11|}{3} = 4$.' },
     { difficulty: 'easy', question: 'Magnitude of $\\langle 0, 0, 5 \\rangle$:', accept: [5, '5'], placeholder: 'Number', explanation: '$\\sqrt{0 + 0 + 25} = 5$.' },
-    { difficulty: 'medium', question: 'Two non-parallel planes intersect in a:', accept: ['line'], placeholder: 'Shape', explanation: 'Two non-parallel planes intersect along a line.' },
-    { difficulty: 'easy', question: 'Position vector of point $(3, -1, 2)$:', accept: ['<3,-1,2>', '<3, -1, 2>'], placeholder: 'Vector', explanation: '$\\langle 3, -1, 2 \\rangle$.' },
-    { difficulty: 'hard', question: 'Angle between $\\langle 1,0 \\rangle$ and $\\langle 0,1 \\rangle$:', accept: ['90', 'pi/2'], placeholder: 'Degrees', explanation: 'Dot product = 0. $\\cos\\theta = 0$. $\\theta = 90°$.' },
-    { difficulty: 'medium', question: 'Parametric curve: $x = \\cos t, y = \\sin t$ traces a:', accept: ['circle'], placeholder: 'Shape', explanation: '$x^2 + y^2 = \\cos^2 t + \\sin^2 t = 1$. Unit circle.' },
-    { difficulty: 'hard', question: 'The gradient $\\nabla f$ points in the direction of:', accept: ['steepest ascent', 'maximum increase', 'greatest increase'], placeholder: 'Direction', explanation: 'Gradient: direction of steepest increase.' },
-    { difficulty: 'easy', question: '$\\vec{a} + \\vec{b}$: add component-wise. $\\langle 1,2 \\rangle + \\langle 3,4 \\rangle =$?', accept: ['<4,6>', '<4, 6>'], placeholder: 'Vector', explanation: '$\\langle 1+3, 2+4 \\rangle = \\langle 4, 6 \\rangle$.' },
-    { difficulty: 'hard', question: 'Projection of $\\vec{a}$ onto $\\vec{b}$: $\\text{proj}_{\\vec{b}}\\vec{a} = \\frac{\\vec{a} \\cdot \\vec{b}}{\\vec{b} \\cdot \\vec{b}}$ ?', accept: ['b', 'vec b', '\\vec{b}'], placeholder: 'Vector', explanation: '$\\text{proj}_{\\vec{b}}\\vec{a} = \\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{b}|^2}\\vec{b}$.' },
-    { difficulty: 'easy', question: 'Scalar multiplication: $3\\langle 2, -1 \\rangle =$?', accept: ['<6,-3>', '<6, -3>'], placeholder: 'Vector', explanation: '$\\langle 6, -3 \\rangle$.' },
-    { difficulty: 'hard', question: 'Equation of plane: $ax + by + cz = d$. Normal vector:', accept: ['<a,b,c>', '<a, b, c>'], placeholder: 'Vector', explanation: '$\\vec{n} = \\langle a, b, c \\rangle$.' },
+    { difficulty: 'medium', question: 'The plane through $(2, -1, 3)$ with normal vector $\\langle 4, 2, -1 \\rangle$ has the equation $4x + 2y - z = d$. What is $d$?', accept: [3], placeholder: 'Number', hint: '<p>The point has to satisfy the equation.</p>', explanation: 'Put the point into the left side: $d = 4 \\cdot 2 + 2 \\cdot (-1) + (-1) \\cdot 3 = 3$.' },
+    { difficulty: 'easy', question: 'What is the midpoint of the segment from $(1, 4, 3)$ to $(5, -2, 5)$? Write it as (a,b,c).', accept: ['(3,1,4)', '(3, 1, 4)', '<3,1,4>'], placeholder: 'e.g. (7,0,9)', hint: '<p>Average the coordinates of the two points.</p>', explanation: 'Take the average of each coordinate: $\\frac{1 + 5}{2} = 3$, $\\frac{4 - 2}{2} = 1$, and $\\frac{3 + 5}{2} = 4$. The midpoint is $(3, 1, 4)$.' },
+    { difficulty: 'hard', question: 'What is the area of the triangle with the corners $(1, 2)$, $(5, 3)$, and $(3, 7)$?', accept: [9], placeholder: 'Number', hint: '<p>Form two edge vectors from one corner.</p>', explanation: 'Two edge vectors from the first corner are $\\langle 4, 1 \\rangle$ and $\\langle 2, 5 \\rangle$. The cross product gives $4 \\cdot 5 - 1 \\cdot 2 = 18$, and the area is $\\frac{|18|}{2} = 9$.' },
+    { difficulty: 'medium', question: 'A line is given by $\\vec{r}(t) = \\langle 2, 5, 8 \\rangle + t\\langle 1, 3, -2 \\rangle$. At which value of $t$ does it meet the plane $z = 0$?', accept: [4], placeholder: 'Number', hint: '<p>Only the third coordinate matters for this plane.</p>', explanation: 'The third coordinate is $z(t) = 8 - 2t$. It is 0 when $t = 4$.' },
+    { difficulty: 'hard', question: 'Two vectors have $|\\vec{a}| = 4$, $|\\vec{b}| = 5$, and $\\vec{a} \\cdot \\vec{b} = 10$. What is the angle between them, in degrees?', accept: [60], placeholder: 'Number', hint: '<p>The dot product gives the cosine of the angle.</p>', explanation: '$\\cos\\theta = \\frac{10}{4 \\cdot 5} = \\frac{1}{2}$, so the angle is $60^\\circ$.' },
+    { difficulty: 'easy', question: 'Two forces of 9 N and 12 N pull on the same point at a right angle. What is the size of their sum, in newtons?', accept: [15], placeholder: 'Number', hint: '<p>The two forces form the legs of a right triangle.</p>', explanation: 'The forces are perpendicular, so the size of the sum is $\\sqrt{81 + 144} = 15$ N.' },
+    { difficulty: 'hard', question: 'What is the vector projection of $\\vec{a} = \\langle 5, 5 \\rangle$ onto $\\vec{b} = \\langle 2, 1 \\rangle$? Write it as &lt;a,b&gt;.', accept: ['<6,3>', '<6, 3>', '(6,3)'], placeholder: 'Vector', hint: '<p>Divide one dot product by another, then multiply the vector you project onto.</p>', explanation: '$\\frac{\\vec{a} \\cdot \\vec{b}}{\\vec{b} \\cdot \\vec{b}} = \\frac{15}{5} = 3$, so the projection is $3\\vec{b} = \\langle 6, 3 \\rangle$.' },
+    { difficulty: 'easy', question: 'Let $\\vec{a} = \\langle 3, 1 \\rangle$ and $\\vec{b} = \\langle -1, 2 \\rangle$. What is $2\\vec{a} - 3\\vec{b}$? Write it as &lt;a,b&gt;.', accept: ['<9,-4>', '<9, -4>', '(9,-4)'], placeholder: 'Vector', hint: '<p>Multiply first, then subtract component by component.</p>', explanation: '$2\\vec{a} = \\langle 6, 2 \\rangle$ and $3\\vec{b} = \\langle -3, 6 \\rangle$. Subtract the second from the first to get $\\langle 9, -4 \\rangle$.' },
+    { difficulty: 'hard', question: 'At which value of $t$ does the line $x = 1 + 2t$, $y = 2 + t$, $z = 3 + t$ meet the plane $x + 2y + z = 18$?', accept: [2], placeholder: 'Number', hint: '<p>Substitute the coordinates of the line into the plane equation.</p>', explanation: 'Substituting the line into the left side gives $8 + 5t$. Set $8 + 5t = 18$ and solve: $t = 2$.' },
     { difficulty: 'easy', question: 'Dot product zero means vectors are:', accept: ['perpendicular', 'orthogonal'], placeholder: 'Relation', explanation: '$\\vec{a} \\cdot \\vec{b} = 0$: orthogonal.' },
-    { difficulty: 'hard', question: 'TNB frame: $T$ is tangent, $N$ is normal, $B =$?', accept: ['binormal'], placeholder: 'Vector', explanation: '$B = T \\times N$: binormal vector.' },
-    { difficulty: 'easy', question: 'Cross product: $\\langle 1,0,0 \\rangle \\times \\langle 0,1,0 \\rangle =$?', accept: ['<0,0,1>', '<0, 0, 1>'], placeholder: 'Vector', explanation: '$\\hat{i} \\times \\hat{j} = \\hat{k}$.' },
-    { difficulty: 'hard', question: 'Curvature: $\\kappa = |d\\hat{T}/ds|$ where $\\hat{T}$ is the unit _____ vector.', accept: ['tangent'], placeholder: 'Which?', explanation: '$\\hat{T}$: unit tangent. $\\kappa$: rate of change of direction.' },
-    { difficulty: 'medium', question: 'Work = $\\vec{F} \\cdot \\vec{d} = |F||d|\\cos$ ?', accept: ['theta', '\\theta'], placeholder: 'Angle', explanation: '$W = |F||d|\\cos\\theta$.' },
-    { difficulty: 'hard', question: 'Torque: $\\vec{\\tau} = \\vec{r} \\times \\vec{F}$. Cross product gives a:', accept: ['vector'], placeholder: 'Type', explanation: 'Torque is a vector: $\\vec{r} \\times \\vec{F}$.' },
-    { difficulty: 'medium', question: 'Unit vector: magnitude equals:', accept: [1, '1'], placeholder: 'Value', explanation: '$|\\hat{u}| = 1$.' },
-    { difficulty: 'hard', question: 'Frenet-Serret formulas: $dB/ds = -\\tau$ ? where $\\tau$ is:', accept: ['N', 'torsion * N'], placeholder: 'Vector/quantity', explanation: '$dB/ds = -\\tau N$. $\\tau$: torsion (measures twisting).' },
-    { difficulty: 'medium', question: 'Cross product magnitude = area of parallelogram. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: '$|\\vec{a} \\times \\vec{b}|$ = parallelogram area.' },
-    { difficulty: 'hard', question: 'Arc length: $L = \\int_a^b |\\vec{r}\'(t)|\\,dt$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: 'Arc length integral for space curves.' }
+    { difficulty: 'hard', question: 'A force of 80 N acts at the end of a wrench that is 0.3 m long. The angle between the wrench and the force is $30^\\circ$. What is the size of the torque, in newton meters?', accept: [12], placeholder: 'Number', hint: '<p>The size of a cross product uses the sine of the angle.</p>', explanation: '$|\\vec{\\tau}| = rF\\sin\\theta = 0.3 \\cdot 80 \\cdot 0.5 = 12$ newton meters.' },
+    { difficulty: 'easy', question: 'A force of 50 N points at $60^\\circ$ above the positive $x$-axis. What is its $x$-component, in newtons?', accept: [25], placeholder: 'Number', hint: '<p>A component along an axis uses the cosine of the angle with that axis.</p>', explanation: 'The $x$-component is $50 \\cdot \\cos 60^\\circ = 25$ N.' },
+    { difficulty: 'hard', question: 'Two vectors have $|\\vec{a}| = 3$, $|\\vec{b}| = 5$, and $\\vec{a} \\cdot \\vec{b} = 7.5$. What is $|\\vec{a} + \\vec{b}|$?', accept: [7], placeholder: 'Number', hint: '<p>Write the squared length of the sum as a dot product of the sum with itself.</p>', explanation: '$|\\vec{a} + \\vec{b}|^2 = |\\vec{a}|^2 + 2\\,\\vec{a} \\cdot \\vec{b} + |\\vec{b}|^2$. This is $9 + 25 + 15 = 49$, so $|\\vec{a} + \\vec{b}| = \\sqrt{49} = 7$.' },
+    { difficulty: 'medium', question: 'A force of 40 N moves a box 6 m. The angle between the force and the motion is $60^\\circ$. How much work does the force do, in joules?', accept: [120], placeholder: 'Number', hint: '<p>Only the part of the force along the motion does work.</p>', explanation: '$W = Fd\\cos 60^\\circ = 40 \\cdot 6 \\cdot 0.5 = 120$ J.' },
+    { difficulty: 'hard', question: 'What is the area of the parallelogram formed by $\\vec{a} = \\langle 1, -2, 0 \\rangle$ and $\\vec{b} = \\langle -2, 0, -2 \\rangle$?', accept: [6], placeholder: 'Number', hint: '<p>Find the length of the cross product.</p>', explanation: '$\\vec{a} \\times \\vec{b} = \\langle 4, 2, -4 \\rangle$. Its length is $\\sqrt{36} = 6$, and that is the area.' },
+    { difficulty: 'medium', question: 'What is the scalar projection of $\\vec{a} = \\langle 3, 1, 2 \\rangle$ onto $\\vec{b} = \\langle 1, 2, 2 \\rangle$, that is, the component of $\\vec{a}$ along $\\vec{b}$?', accept: ['3'], placeholder: 'e.g. 3/11', hint: '<p>Divide the dot product by the length of the vector you project onto.</p>', explanation: '$\\vec{a} \\cdot \\vec{b} = 9$ and $|\\vec{b}| = 3$. The component is $\\frac{9}{3} = 3$.' },
+    { difficulty: 'hard', question: 'Let $\\vec{a} = \\langle 2, 1 \\rangle$, $\\vec{b} = \\langle 1, 3 \\rangle$, and $\\vec{c} = \\langle 8, 9 \\rangle$. The numbers $s$ and $t$ satisfy $\\vec{c} = s\\vec{a} + t\\vec{b}$. What is $s$?', accept: [3], placeholder: 'Number', hint: '<p>Each component gives one equation.</p>', explanation: 'The components give $2s + t = 8$ and $s + 3t = 9$. Eliminate $t$: $s = \\frac{8 \\cdot 3 - 9 \\cdot 1}{5} = 3$.' },
+    { difficulty: 'medium', question: 'The point $(2, 3, z)$ lies on the plane $x + 2y + 4z = 16$. What is $z$?', accept: [2], placeholder: 'Number', hint: '<p>A point on a plane satisfies its equation.</p>', explanation: 'Substituting the point gives $8 + 4z = 16$, so $z = 2$.' },
+    { difficulty: 'hard', question: 'How far apart are the parallel planes $x + 2y + 2z = 2$ and $x + 2y + 2z = 14$?', accept: [4], placeholder: 'Number', hint: '<p>Both planes have the same normal vector.</p>', explanation: 'The normal vector has length 3. The distance is $\\frac{|14 - 2|}{3} = 4$.' }
         ],
         stepBuilder: [
           { difficulty: 'medium', question: 'Find the projection of $\\vec{u} = \\langle 4, 2 \\rangle$ onto $\\vec{v} = \\langle 3, 0 \\rangle$.', steps: [
@@ -251,37 +258,43 @@
       {
         id: 'partial-derivatives',
         title: 'Partial Derivatives and Gradients',
-        description: 'Extending derivatives to functions of multiple variables. How a surface changes in each direction.',
+        description: 'Partial derivatives, differentiability, gradients, directional derivatives, and the second derivative test for multivariable functions.',
         prereqRecap: [
           { term: 'Derivative', definition: '$f\'(x)$ measures rate of change of $f$ with respect to $x$. For single-variable functions.' },
           { term: 'Gradient', definition: 'The vector of all partial derivatives: $\\nabla f = \\langle f_x, f_y \\rangle$. Points in the direction of steepest increase.' },
           { term: 'Chain Rule', definition: '$\\frac{d}{dx}f(g(x)) = f\'(g(x))g\'(x)$. Generalizes to multivariable.' }
         ],
         whyExists: { html: `
-          <p><strong>Why partial derivatives?</strong> A function $f(x, y)$ depends on two inputs. The ordinary derivative asks how $f$ changes when a single input changes. A partial derivative $\\frac{\\partial f}{\\partial x}$ holds $y$ constant and measures how $f$ changes as $x$ alone varies. This isolates the effect of each variable independently.</p>
-          <p><strong>Why the gradient?</strong> Combining all partial derivatives into $\\nabla f = \\langle f_x, f_y \\rangle$ creates a vector that points in the direction of <strong>steepest ascent</strong>. Its magnitude tells you how steep that ascent is. The gradient is the multivariable generalization of "the derivative tells you which way the function goes up."</p>
-          <p><strong>Practical application:</strong> Gradient descent (the algorithm that trains neural networks) follows $-\\nabla f$ downhill to find minima. Weather maps use gradients of pressure to predict wind direction. Topographic maps illustrate gradients of elevation.</p>
-          ${WHY('Why is $\\nabla f$ perpendicular to level curves?', '<p>A level curve is where $f(x,y) = c$ (constant). Moving along a level curve, $f$ does not change: $df = 0$. But $df = \\nabla f \\cdot d\\vec{r}$ where $d\\vec{r}$ is the direction of movement. For $df = 0$, we need $\\nabla f \\perp d\\vec{r}$. The gradient is perpendicular to the level curve because any direction along the curve produces zero change in $f$.</p>')}
+          <p><strong>Partial derivatives.</strong> For a function $f(x, y)$ of two variables, the partial derivative $\\frac{\\partial f}{\\partial x}$ holds $y$ fixed and measures the rate of change of $f$ with respect to $x$ alone. Holding all other variables constant isolates the rate of change along each coordinate axis.</p>
+          <p><strong>The gradient vector.</strong> Collecting the partial derivatives into $\\nabla f = \\langle f_x, f_y \\rangle$ produces a vector that, where nonzero for differentiable $f$, points in the direction of <strong>steepest ascent</strong> and has magnitude equal to the maximum directional rate of increase.</p>
+          <p><strong>Applications.</strong> Gradient descent algorithms step in the direction of $-\\nabla f$ to minimize objective functions in machine learning. Pressure gradients determine wind direction in meteorology, and elevation gradients determine slope direction on topographic maps.</p>
+          ${WHY('Orthogonality of $\\nabla f$ to level curves', '<p>Along a level curve $f(x,y) = c$, the value of $f$ remains constant, so the differential satisfies $df = 0$. Since $df = \\nabla f \\cdot d\\vec{r}$ for a tangent displacement $d\\vec{r}$ along the curve, $\\nabla f \\cdot d\\vec{r} = 0$, showing that $\\nabla f$ is perpendicular to the level curve at every point where $\\nabla f \\neq \\vec{0}$.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: The Mountain Hiker</h4>
-          <p>You stand on a mountainside at coordinates $(x, y)$ with elevation $h(x,y) = 1000 - x^2 - 2y^2$. You can walk east (positive $x$) or north (positive $y)$. Which direction is steeper?</p>
-          <p>$\\frac{\\partial h}{\\partial x} = -2x$ measures the east-slope. $\\frac{\\partial h}{\\partial y} = -4y$ measures the north-slope. At $(1, 1)$: east-slope $= -2$, north-slope $= -4$. Walking north descends twice as fast.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Directional Slopes on a Surface</h4>
+          <p>Suppose elevation on a surface is given by $h(x,y) = 1000 - x^2 - 2y^2$, with positive $x$ pointing east and positive $y$ pointing north.</p>
+          <p>The partial derivatives $\\frac{\\partial h}{\\partial x} = -2x$ and $\\frac{\\partial h}{\\partial y} = -4y$ give the slopes in the east and north directions. At $(1, 1)$, $\\frac{\\partial h}{\\partial x} = -2$ and $\\frac{\\partial h}{\\partial y} = -4$, so elevation decreases twice as rapidly northward as eastward.</p></div>` },
         concept: { html: `
-          <p>For $f(x, y)$, the <strong>partial derivative</strong> $\\frac{\\partial f}{\\partial x}$ treats $y$ as a constant and differentiates with respect to $x$.</p>
+          <h4>One variable at a time</h4>
+          <p>A metal plate has temperature $T(x, y) = 20 + 2x^2 + xy$ in °C, with $x$ and $y$ in meters. A probe sits at $(1, 3)$, where $T = 25$. Slide it in the $x$ direction only. Then $y$ stays at $3$, the formula becomes $20 + 2x^2 + 3x$, and its ordinary derivative at $x = 1$ is $7$ degrees per meter. Slide it in the $y$ direction only. Then $x$ stays at $1$, the formula is $22 + y$, and the slope is $1$ degree per meter.</p>
+          <p>These two slopes are the partial derivatives. For $f(x, y)$, the <strong>partial derivative</strong> $\\frac{\\partial f}{\\partial x}$ treats $y$ as a constant and differentiates with respect to $x$.</p>
+          <h4>Put the slopes together</h4>
+          <p>Now move the probe by $0.01$ in $x$ and $0.02$ in $y$. The slopes predict a change of $7(0.01) + 1(0.02) = 0.09$ degrees. The true change is $0.0904$. A function is <strong>differentiable</strong> at a point when the error of this prediction shrinks faster than the step. Continuous partial derivatives near the point guarantee it.</p>
+          <p>The prediction is the dot product of $\\langle 7, 1 \\rangle$ with the step $\\langle 0.01, 0.02 \\rangle$. So collect the slopes into one vector, the gradient.</p>
           <div class="callout callout-key"><h4>The Gradient Vector</h4>
-          <p>$\\nabla f = \\left\\langle \\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y} \\right\\rangle$ points in the direction of <strong>steepest ascent</strong>. Its magnitude is the rate of steepest ascent.</p>
-          <p>The negative gradient $-\\nabla f$ points toward steepest <strong>descent</strong> (used in gradient descent optimization, the engine behind machine learning).</p></div>
-          <p><strong>Directional Derivative:</strong> Rate of change of $f$ in the direction of unit vector $\\hat{u}$:</p>
+          <p>$\\nabla f = \\left\\langle \\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y} \\right\\rangle$. Where $f$ is differentiable and $\\nabla f \\neq \\vec{0}$, it points in the direction of <strong>steepest ascent</strong>, and its magnitude is the rate of steepest ascent.</p>
+          <p>The negative gradient $-\\nabla f$ points in the direction of steepest <strong>descent</strong>, which is the update direction used in gradient descent optimization.</p></div>
+          <p><strong>Directional Derivative:</strong> for differentiable $f$, the rate of change in the direction of the unit vector $\\hat{u}$ is</p>
           <div class="math-block">$$D_{\\hat{u}} f = \\nabla f \\cdot \\hat{u}$$</div>
-          <p><strong>Second Partial Derivatives and the Hessian:</strong></p>
+          <p>If $\\hat{u}$ makes angle $\\theta$ with $\\nabla f$, then $D_{\\hat{u}} f = \\|\\nabla f\\|\\cos\\theta$, which reaches its maximum $\\|\\nabla f\\|$ at $\\theta = 0$ (along $\\nabla f$) and equals zero at $\\theta = 90°$ (tangent to the level curve). For the plate at $(1, 3)$, the maximum rate of increase is $\\sqrt{7^2 + 1^2} \\approx 7.07$ degrees per meter. Using a non-unit vector scales the dot product by that vector's length.</p>
+          <p><strong>Second Partial Derivatives and the Hessian:</strong> differentiate each partial once more. The Hessian is the $2 \\times 2$ matrix that holds the four results.</p>
           <ul>
             <li>$f_{xx} = \\frac{\\partial^2 f}{\\partial x^2}$, $f_{yy} = \\frac{\\partial^2 f}{\\partial y^2}$, $f_{xy} = \\frac{\\partial^2 f}{\\partial y \\partial x}$</li>
-            <li><strong>Clairaut's Theorem:</strong> If $f_{xy}$ and $f_{yx}$ are continuous, then $f_{xy} = f_{yx}$.</li>
+            <li><strong>Clairaut's Theorem:</strong> If $f_{xy}$ and $f_{yx}$ are continuous near a point, then $f_{xy} = f_{yx}$ there.</li>
           </ul>` },
         definition: { html: `
           <p><strong>Second Derivative Test for Functions of Two Variables:</strong></p>
-          <p>Let $D = f_{xx}f_{yy} - (f_{xy})^2$ at a critical point $(a, b)$ where $f_x = f_y = 0$:</p>
+          <p>Let $D = f_{xx}f_{yy} - (f_{xy})^2$ at a critical point $(a, b)$ where $f_x = f_y = 0$, and let the second partials be continuous near that point:</p>
           <ul>
             <li>$D \\gt 0$ and $f_{xx} \\gt 0$: local minimum</li>
             <li>$D \\gt 0$ and $f_{xx} \\lt 0$: local maximum</li>
@@ -318,58 +331,58 @@
         },
 
     {
-      question: 'For f(x,y) = xy + y^2, what is the partial derivative df/dx?',
+      question: 'For $f(x,y) = xy + y^2$, what is the partial derivative $\\partial f/\\partial x$?',
       type: 'mc',
       options: ['y', 'x + 2y', 'xy', '1'],
       correctIndex: 0,
-      solution: { steps: ['Treat y as a constant.', 'd/dx of xy = y (y is treated as a constant coefficient).', 'd/dx of y^2 = 0 (y^2 is a constant in x).', 'df/dx = y + 0 = y.'] }
+      solution: { steps: ['Treat y as a constant.', '$\\frac{\\partial}{\\partial x}(xy) = y$ ($y$ is treated as a constant coefficient).', '$\\frac{\\partial}{\\partial x}(y^2) = 0$ ($y^2$ is a constant in $x$).', '$\\partial f/\\partial x = y + 0 = y$.'] }
     },
     {
-      question: 'For f(x,y) = xy + y^2, what is df/dy?',
+      question: 'For $f(x,y) = xy + y^2$, what is $\\partial f/\\partial y$?',
       type: 'mc',
       options: ['x + 2y', 'y', '2y', 'x'],
       correctIndex: 0,
-      solution: { steps: ['Treat x as a constant.', 'd/dy of xy = x (x is the constant coefficient).', 'd/dy of y^2 = 2y.', 'df/dy = x + 2y.'] }
+      solution: { steps: ['Treat x as a constant.', '$\\frac{\\partial}{\\partial y}(xy) = x$ ($x$ is the constant coefficient).', '$\\frac{\\partial}{\\partial y}(y^2) = 2y$.', '$\\partial f/\\partial y = x + 2y$.'] }
     }
     ],
         freeResponse: [
-          { difficulty: 'easy', question: 'If $f(x,y) = x^2 + y^2$, what is $f_x$?', accept: ['2x'], placeholder: 'e.g. 2x', explanation: '$\\partial/\\partial x[x^2] = 2x$, $\\partial/\\partial x[y^2] = 0$.' },
-          { difficulty: 'easy', question: 'If $f(x,y) = 5xy$, what is $f_y$?', accept: ['5x'], placeholder: 'e.g. 5x', explanation: 'Treat $x$ as constant: $f_y = 5x$.' },
+          { difficulty: 'easy', question: 'If $f(x,y) = x^2 + y^2$, what is $f_x$?', accept: ['2x'], placeholder: 'e.g. 7y', explanation: '$\\partial/\\partial x[x^2] = 2x$, $\\partial/\\partial x[y^2] = 0$.' },
+          { difficulty: 'easy', question: 'If $f(x,y) = 5xy$, what is $f_y$?', accept: ['5x'], placeholder: 'e.g. 3y', explanation: 'Treat $x$ as constant: $f_y = 5x$.' },
           { difficulty: 'medium', question: '$\\nabla f$ for $f(x,y) = 3x - 2y + 1$:', accept: ['<3,-2>', '3,-2'], placeholder: '<a,b>', explanation: '$f_x = 3$, $f_y = -2$. $\\nabla f = \\langle 3, -2 \\rangle$.' },
           { difficulty: 'medium', question: 'If $f(x,y) = e^{xy}$, what is $f_x$?', accept: ['ye^(xy)', 'ye^{xy}'], placeholder: 'Expression', explanation: 'Chain rule: $e^{xy} \\cdot y = ye^{xy}$.' },
           { difficulty: 'hard', question: 'Find $f_{xy}$ for $f(x,y) = x^2y^3$:', accept: ['6xy^2', '6xy2'], placeholder: 'Expression', explanation: '$f_x = 2xy^3$. $f_{xy} = \\partial/\\partial y[2xy^3] = 6xy^2$.' },
     { difficulty: 'easy', question: '$\\frac{\\partial}{\\partial x}(3x + 2y) =$?', accept: [3, '3'], placeholder: 'Number', explanation: 'Treat $y$ as constant. $\\frac{\\partial}{\\partial x}(3x) = 3$.' },
     { difficulty: 'medium', question: '$\\frac{\\partial}{\\partial y}(x^2y^3) =$?', accept: ['3x^2y^2', '3x2y2'], placeholder: 'Expression', explanation: 'Hold $x$ constant, differentiate $y^3$: $x^2 \\cdot 3y^2 = 3x^2y^2$.' },
-    { difficulty: 'easy', question: '$\\frac{\\partial}{\\partial x}(5x + 3y^2) =$?', accept: [5, '5'], placeholder: 'Number', explanation: '$\\frac{\\partial}{\\partial x}(5x) = 5$. $3y^2$ is constant w.r.t. $x$.' },
+    { difficulty: 'easy', question: 'If $f(x,y) = \\frac{5x}{y}$, what is $f_x$?', accept: ['5/y', '5y^(-1)'], placeholder: 'Expression', hint: '<p>Treat y as a constant number.</p>', explanation: 'Here $\\frac{1}{y}$ is a constant factor. The derivative of $5x$ is 5, so $f_x = \\frac{5}{y}$.' },
     { difficulty: 'hard', question: '$\\frac{\\partial^2}{\\partial x^2}(x^3y + xy^2) =$?', accept: ['6xy', '6xy'], placeholder: 'Expression', explanation: '$\\frac{\\partial}{\\partial x} = 3x^2y + y^2$. $\\frac{\\partial^2}{\\partial x^2} = 6xy$.' },
-    { difficulty: 'easy', question: '$\\frac{\\partial}{\\partial y}(7) =$?', accept: [0, '0'], placeholder: 'Number', explanation: 'The derivative of a constant is 0.' },
+    { difficulty: 'easy', question: 'If $f(x,y) = 4x^2 + 7y$, what is $f_y$?', accept: [7], placeholder: 'Number', hint: '<p>Hold x constant.</p>', explanation: 'The term $4x^2$ is a constant when $x$ is held fixed, and the derivative of $7y$ with respect to $y$ is 7.' },
     { difficulty: 'medium', question: 'Find $f_{xy}$ for $f(x,y) = x^2y + xy^3$:', accept: ['2x+3y^2', '2x + 3y^2'], placeholder: 'Expression', explanation: '$f_x = 2xy + y^3$. $f_{xy} = 2x + 3y^2$.' },
     { difficulty: 'medium', question: 'Gradient of $f(x,y) = x^2 + y^2$ at $(1, 1)$:', accept: ['<2,2>', '(2,2)', '<2, 2>'], placeholder: 'Vector', explanation: '$\\nabla f = \\langle 2x, 2y \\rangle$. At $(1,1)$: $\\langle 2, 2 \\rangle$.' },
     { difficulty: 'hard', question: 'Directional derivative of $f = xy$ at $(1,1)$ in direction $\\langle 1,1 \\rangle$:', accept: ['sqrt(2)', '1.41'], placeholder: 'Number', explanation: '$\\nabla f = \\langle y, x \\rangle = \\langle 1,1 \\rangle$. Unit: $\\langle 1/\\sqrt{2}, 1/\\sqrt{2} \\rangle$. $D_u f = 2/\\sqrt{2} = \\sqrt{2}$.' },
     { difficulty: 'hard', question: 'Critical point of $f(x,y) = x^2 + y^2 - 2x$: $(x,y) =$?', accept: ['(1,0)'], placeholder: 'Point', explanation: '$f_x = 2x-2 = 0 \\Rightarrow x=1$. $f_y = 2y = 0 \\Rightarrow y=0$.' },
-    { difficulty: 'hard', question: 'Laplacian of $f = x^2 + y^2$: $\\nabla^2 f =$?', accept: [4, '4'], placeholder: 'Number', explanation: '$f_{xx} = 2$, $f_{yy} = 2$. $\\nabla^2 f = 2 + 2 = 4$.' },
-    { difficulty: 'medium', question: 'The chain rule in multivariable: $\\frac{dz}{dt} = \\frac{\\partial z}{\\partial x}\\frac{dx}{dt} +$ ?', accept: ['dz/dy*dy/dt', '(dz/dy)(dy/dt)'], placeholder: 'Term', explanation: 'Multivariable chain rule: $\\frac{\\partial z}{\\partial y}\\frac{dy}{dt}$.' },
+    { difficulty: 'hard', question: 'The Laplacian of $f$ is the sum $f_{xx} + f_{yy}$. What is it for $f(x,y) = 3x^2 + 5y^2$?', accept: [16], placeholder: 'Number', hint: '<p>Differentiate twice in each variable, then add.</p>', explanation: '$f_{xx} = 6$ and $f_{yy} = 10$, so the sum is $6 + 10 = 16$.' },
+    { difficulty: 'medium', question: 'Let $f(x,y) = x^3y^2$. What is $f_{xx}(2, 3)$?', accept: [108], placeholder: 'Number', hint: '<p>Differentiate twice in x before you put in the point.</p>', explanation: '$f_{xx} = 6xy^2$. At $(2, 3)$ this equals $108$.' },
     { difficulty: 'easy', question: '$\\frac{\\partial}{\\partial x}(xy^2 + z) =$?', accept: ['y^2', 'y2'], placeholder: 'Expression', explanation: 'Hold $y, z$ constant: $y^2$.' },
-    { difficulty: 'medium', question: 'Second partial: $f_{xy}$ of $f = x^2 y^3$:', accept: ['6xy^2', '6x*y^2'], placeholder: 'Expression', explanation: '$f_x = 2xy^3$. $(f_x)_y = 6xy^2$.' },
+    { difficulty: 'medium', question: 'Let $f(x,y) = x^2y + 2y^3$. What is $f_{yy}(1, 3)$?', accept: [36], placeholder: 'Number', hint: '<p>A term with y only to the first power drops out after two derivatives.</p>', explanation: '$f_y = x^2 + 3 \\cdot 2 y^2$, so $f_{yy} = 12y$. At $y = 3$ this is $36$.' },
     { difficulty: 'easy', question: '$\\frac{\\partial}{\\partial y}(3x + 5y^2) =$?', accept: ['10y'], placeholder: 'Expression', explanation: 'Hold $x$ constant: $10y$.' },
-    { difficulty: 'hard', question: 'Hessian matrix is the matrix of:', accept: ['second partial derivatives', 'second derivatives'], placeholder: 'What?', explanation: '$H_{ij} = f_{x_i x_j}$. Second-order partial derivatives.' },
+    { difficulty: 'hard', question: 'Let $f(x,y) = 4x^2 + kxy + 9y^2$ and $D = f_{xx}f_{yy} - (f_{xy})^2$. For which positive number $k$ is $D = 0$?', accept: [12], placeholder: 'Number', hint: '<p>Write the three second derivatives, then solve D = 0.</p>', explanation: '$f_{xx} = 8$, $f_{yy} = 18$, and $f_{xy} = k$. So $D = 144 - k^2 = 0$, and the positive solution is $k = 12$.' },
     { difficulty: 'hard', question: 'Saddle point: $D = f_{xx}f_{yy} - (f_{xy})^2$. If $D < 0$, the critical point is a:', accept: ['saddle point', 'saddle'], placeholder: 'Type', explanation: '$D < 0$: saddle point (neither max nor min).' },
     { difficulty: 'easy', question: '$\\frac{\\partial}{\\partial x}(5x^2 y) =$?', accept: ['10xy'], placeholder: 'Expression', explanation: 'Hold $y$ constant: $10xy$.' },
-    { difficulty: 'hard', question: 'Clairaut\'s theorem: $f_{xy} =$ ? for smooth functions.', accept: ['f_yx', 'f_{yx}'], placeholder: 'Expression', explanation: '$f_{xy} = f_{yx}$: mixed partials are equal (when continuous).' },
-    { difficulty: 'medium', question: 'The directional derivative $D_{\\vec{u}}f = \\nabla f \\cdot$ ?', accept: ['u', '\\vec{u}', 'unit vector u'], placeholder: 'Vector', explanation: '$D_{\\vec{u}}f = \\nabla f \\cdot \\hat{u}$.' },
-    { difficulty: 'hard', question: 'Level curves of $f(x,y) = c$ are perpendicular to:', accept: ['gradient', '\\nabla f'], placeholder: 'What?', explanation: 'Gradient is perpendicular to level curves.' },
-    { difficulty: 'easy', question: 'Critical points of $f(x,y)$: where $f_x =$ ? and $f_y = 0$.', accept: [0, '0'], placeholder: 'Value', explanation: 'Both partial derivatives are zero at critical points.' },
-    { difficulty: 'hard', question: 'For constrained optimization, use _____ multipliers.', accept: ['Lagrange'], placeholder: 'Method', explanation: 'Lagrange multipliers: optimize $f$ subject to constraint $g = 0$.' },
-    { difficulty: 'easy', question: 'Total differential: $df = f_x\\,dx + f_y\\,$ ?', accept: ['dy'], placeholder: 'Term', explanation: '$df = f_x\\,dx + f_y\\,dy$.' },
+    { difficulty: 'hard', question: 'Find $D = f_{xx}f_{yy} - (f_{xy})^2$ for $f(x,y) = 2x^2 + 3xy + 4y^2$.', accept: [23], placeholder: 'Number', hint: '<p>Find all three second derivatives first.</p>', explanation: '$f_{xx} = 4$, $f_{yy} = 8$, and $f_{xy} = 3$. So $D = 4 \\cdot 8 - 3^2 = 23$.' },
+    { difficulty: 'medium', question: 'At a point, $\\nabla f = \\langle 10, 5 \\rangle$. What is the directional derivative of $f$ there in the direction of the unit vector $\\langle \\frac{3}{5}, \\frac{4}{5} \\rangle$?', accept: [10], placeholder: 'Number', hint: '<p>Take the dot product of the gradient with the unit vector.</p>', explanation: '$D_u f = 10 \\cdot \\frac{3}{5} + 5 \\cdot \\left(\\frac{4}{5}\\right) = 10$.' },
+    { difficulty: 'hard', question: 'What is the largest rate of change of $f(x,y) = x^2 + 6y$ at the point $(4, 2)$?', accept: [10], placeholder: 'Number', hint: '<p>The largest directional derivative is the length of the gradient.</p>', explanation: '$\\nabla f = \\langle 2x, 6 \\rangle$, which is $\\langle 8, 6 \\rangle$ at the point. Its length is $\\sqrt{64 + 36} = 10$.' },
+    { difficulty: 'easy', question: 'The function $f(x,y) = x^2 + y^2 - 6x - 10y$ has one critical point. What is its $x$-coordinate?', accept: [3], placeholder: 'Number', hint: '<p>Set both first derivatives to zero.</p>', explanation: '$f_x = 2x - 6 = 0$ gives $x = 3$.' },
+    { difficulty: 'hard', question: 'The function $f(x,y) = x^2 + xy + y^2 - 7x - 5y$ has one critical point. What is its $x$-coordinate?', accept: [3], placeholder: 'Number', hint: '<p>Set both first derivatives to zero and solve the two equations together.</p>', explanation: '$f_x = 0$ gives $2x + y = 7$, and $f_y = 0$ gives $x + 2y = 5$. Solving the pair gives $x = 3$ and $y = 1$.' },
+    { difficulty: 'easy', question: 'At a point, $f_x = 4$ and $f_y = 3$. If $dx = 0.2$ and $dy = 0.1$, what is the total differential $df$?', accept: [1.1], placeholder: 'Number', hint: '<p>Multiply each partial derivative by its own change, then add.</p>', explanation: '$df = f_x\\,dx + f_y\\,dy = 4 \\cdot 0.2 + 3 \\cdot 0.1 = 1.1$.' },
     { difficulty: 'hard', question: 'Second derivative test in 2D: $D = f_{xx}f_{yy} - f_{xy}^2 > 0$ and $f_{xx} > 0$ means:', accept: ['local minimum', 'local min'], placeholder: 'Classification', explanation: '$D > 0, f_{xx} > 0$: local minimum.' },
-    { difficulty: 'easy', question: 'Chain rule for multivariable: $\\frac{dz}{dt} = \\frac{\\partial z}{\\partial x}\\frac{dx}{dt} + \\frac{\\partial z}{\\partial y}\\frac{dy}{$ ? $}$', accept: ['dt'], placeholder: 'Variable', explanation: 'Multivariable chain rule: sum of partial chains.' },
-    { difficulty: 'hard', question: 'Maximum rate of change of $f$ equals $|\\nabla f|$. Direction: along:', accept: ['gradient', '\\nabla f'], placeholder: 'Direction', explanation: '$\\max D_{\\vec{u}}f = |\\nabla f|$ in the gradient direction.' },
-    { difficulty: 'easy', question: 'Tangent plane at $(a,b)$: $z = f(a,b) + f_x(a,b)(x-a) + f_y(a,b)(y-$ ?$)$', accept: ['b'], placeholder: 'Value', explanation: 'Tangent plane: linearization in 2D.' },
-    { difficulty: 'hard', question: 'Implicit function theorem: if $F_y \\neq 0$, then $dy/dx = -F_x/$ ?', accept: ['F_y'], placeholder: 'Term', explanation: '$dy/dx = -F_x/F_y$ from $F(x,y) = 0$.' },
-    { difficulty: 'medium', question: 'Linearization at $(a,b)$: $L(x,y) = f(a,b) + f_x(x-a) + f_y(y-$ ?$)$', accept: ['b'], placeholder: 'Value', explanation: 'Linear approximation: tangent plane.' },
-    { difficulty: 'hard', question: 'Second derivative test 2D: if $D > 0$ and $f_{xx} < 0$, then:', accept: ['local maximum', 'local max'], placeholder: 'Classification', explanation: '$D > 0, f_{xx} < 0$: local maximum.' },
-    { difficulty: 'medium', question: 'Point of saddle: $D = f_{xx}f_{yy} - f_{xy}^2 <$ ?', accept: [0, '0'], placeholder: 'Sign', explanation: '$D < 0$: saddle point.' },
-    { difficulty: 'hard', question: 'Hessian matrix: matrix of _____ partial derivatives.', accept: ['second', 'second-order'], placeholder: 'Order', explanation: 'Hessian: $\\begin{pmatrix} f_{xx} & f_{xy} \\\\ f_{yx} & f_{yy} \\end{pmatrix}$.' }
+    { difficulty: 'easy', question: 'A temperature is $T(x,y) = 30 - 2x - 5y$, in degrees Celsius. By how many degrees does $T$ change when $x$ grows by 1 and $y$ stays fixed? Write a drop as a negative number.', accept: [-2], placeholder: 'Number', hint: '<p>See which term changes when only x grows.</p>', explanation: 'Only the term $-2x$ changes, so the change equals $T_x = -2$ degrees.' },
+    { difficulty: 'hard', question: 'At a point, $f_x = 3$ and $f_y = 4$. What is the slope $\\frac{dy}{dx}$ of the level curve of $f$ through that point?', accept: ['-3/4'], placeholder: 'e.g. -13/11', hint: '<p>Along a level curve the total change of f is zero.</p>', explanation: 'Along the curve $f$ stays constant, so $3\\,dx + 4\\,dy = 0$. Then $\\frac{dy}{dx} = -\\frac{3}{4}$.' },
+    { difficulty: 'easy', question: 'At the point $(2, 3)$ a function has $f = 10$, $f_x = 4$, and $f_y = -1$. Use the tangent plane to estimate $f(2.1, 2.9)$.', accept: [10.5], placeholder: 'Number', hint: '<p>Start at the known value and add the two linear changes.</p>', explanation: 'The changes are $dx = 0.1$ and $dy = -0.1$. The estimate is $10 + 4 \\cdot 0.1 + (-1) \\cdot (-0.1) = 10.5$.' },
+    { difficulty: 'hard', question: 'The point $(1, 3)$ lies on the curve $x^2 + 2xy + y^2 = 16$. What is $\\frac{dy}{dx}$ there?', accept: ['-1'], placeholder: 'e.g. -13/11', hint: '<p>Differentiate both sides with respect to x and solve for the slope.</p>', explanation: 'With $F = x^2 + 2xy + y^2$, the partial derivatives at the point are $F_x = 8$ and $F_y = 8$. So $\\frac{dy}{dx} = -\\frac{F_x}{F_y} = -1$.' },
+    { difficulty: 'medium', question: 'Use the tangent plane of $f(x,y) = x^2y$ at $(2, 3)$ to estimate $f(2.1, 2.9)$.', accept: [12.8], placeholder: 'Number', hint: '<p>Find the value and both slopes at the given point.</p>', explanation: 'At the point, $f = 12$, $f_x = 12$, and $f_y = 4$. The estimate is $12 + 12 \\cdot 0.1 + 4 \\cdot (-0.1) = 12.8$.' },
+    { difficulty: 'hard', question: 'A factory has the output $Q = 6\\sqrt{LK}$, where $L$ is labor and $K$ is capital. The marginal product of labor is $\\frac{\\partial Q}{\\partial L}$. What is it when $L = 4$ and $K = 9$?', accept: ['9/2'], placeholder: 'e.g. 13/11', hint: '<p>Differentiate with respect to L while K stays fixed.</p>', explanation: '$\\frac{\\partial Q}{\\partial L} = \\frac{6}{2}\\sqrt{\\frac{K}{L}}$. At the point this is $\\frac{18}{4} = \\frac{9}{2}$.' },
+    { difficulty: 'medium', question: 'What is the least value of $f(x,y) = x^2 + y^2 - 4x - 6y + 20$?', accept: [7], placeholder: 'Number', hint: '<p>Find the critical point, then put it into the function.</p>', explanation: 'Completing the squares gives $f(x,y) = (x - 2)^2 + (y - 3)^2 + 7$. The squares are never negative, and both are zero at $(2, 3)$. So the least value is $7$.' },
+    { difficulty: 'hard', question: 'For which number $k$ does $f(x,y) = 2x^3 + kxy^2$ satisfy $f_{xx} + f_{yy} = 0$ at every point?', accept: [-6], placeholder: 'Number', hint: '<p>Find both second derivatives and make their sum zero for every x.</p>', explanation: '$f_{xx} = 12x$ and $f_{yy} = 2kx$, so the sum is $(12 + 2k)x$. It is zero for every $x$ when $k = -6$.' }
         ],
         stepBuilder: [
           { difficulty: 'medium', question: 'Find gradient of $f(x,y) = x^2y - y^2$ at $(2,1)$.', steps: [
@@ -411,38 +424,45 @@
           { term: 'Polar Coordinates', definition: '$(r, \\theta)$ where $x = r\\cos\\theta$, $y = r\\sin\\theta$. Useful for circular regions.' }
         ],
         whyExists: { html: `
-          <p><strong>Why double and triple integrals?</strong> A single integral computes a 1D accumulated quantity (area under a curve, total distance from velocity). A <strong>double integral</strong> $\\iint f(x,y)\\,dA$ computes a 2D accumulated quantity: volume under a surface, mass of a flat plate, total charge on a membrane. A <strong>triple integral</strong> extends to 3D: volume of a solid, total mass of a 3D object.</p>
-          <p><strong>Why change coordinates?</strong> Circular regions are awkward in $(x,y)$ but natural in $(r,\\theta)$. The <strong>Jacobian</strong> ($r$ for polar, $r^2\\sin\\phi$ for spherical) accounts for how the coordinate grid stretches or compresses. Choosing the right coordinates can turn an impossible integral into a trivial one.</p>
-          <p><strong>Practical application:</strong> Engineers compute center of mass, moment of inertia, and fluid flow using multiple integrals. Probability theory uses double integrals over joint density functions. Electromagnetics relies on volume integrals for charge distributions.</p>
-          ${WHY('Why does Fubini\'s theorem let us integrate one variable at a time?', '<p>Fubini\'s theorem says $\\iint_R f(x,y)\\,dA = \\int_a^b\\left(\\int_{c(x)}^{d(x)} f(x,y)\\,dy\\right)dx$. The inner integral treats $x$ as constant and accumulates along $y$. The outer integral then accumulates those results along $x$. This works because the rectangle $dA = dx\\,dy$ can be built by stacking thin strips. The theorem holds when $f$ is continuous, ensuring the order does not matter.</p>')}
+          <p><strong>Double and triple integrals.</strong> A single integral accumulates a quantity over a one-dimensional interval, whereas a <strong>double integral</strong> $\\iint f(x,y)\\,dA$ accumulates a quantity over a planar region, computing volume under a surface, mass of a thin plate, or total surface charge. A <strong>triple integral</strong> extends accumulation to three-dimensional solids for volume and mass calculations.</p>
+          <p><strong>Coordinate transformations.</strong> Regions with circular or spherical symmetry have simpler boundary limits in polar, cylindrical, or spherical coordinates than in Cartesian coordinates. The <strong>Jacobian</strong> ($r$ for polar, $r^2\\sin\\phi$ for spherical) supplies the area or volume scaling factor of the coordinate transformation.</p>
+          <p><strong>Applications.</strong> Multiple integrals compute centers of mass, moments of inertia, and fluid flux in engineering, probabilities from joint densities in probability theory, and total charge from spatial densities in electromagnetism.</p>
+          ${WHY('Iterated integration via Fubini\'s theorem', '<p>Fubini\'s theorem writes $\\iint_R f(x,y)\\,dA = \\int_a^b\\left(\\int_{c(x)}^{d(x)} f(x,y)\\,dy\\right)dx$. The inner integral holds $x$ fixed and integrates along $y$ over a vertical cross-section, and the outer integral sums those cross-sections along $x$. For continuous $f$ on a bounded region, either integration order gives the same value once the limits are adjusted.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: Volume Under a Surface</h4>
-          <p>A dome has shape $z = 4 - x^2 - y^2$ (a paraboloid). What volume does it enclose above the $xy$-plane?</p>
-          <p>Slice it into thin layers. Each layer has area $\\pi r^2$. Sum all layers. This is a <strong>double integral</strong>: $\\int\\int (4 - x^2 - y^2)\\,dA$.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Volume Under a Paraboloid</h4>
+          <p>The paraboloid $z = 4 - x^2 - y^2$ lies above the $xy$-plane over the disk $x^2 + y^2 \\leq 4$.</p>
+          <p>Summing the heights $z = 4 - x^2 - y^2$ over small area elements $dA$ in that disk gives the enclosed volume as the <strong>double integral</strong> $\\iint (4 - x^2 - y^2)\\,dA$.</p></div>` },
         concept: { html: `
+          <h4>Add up small squares</h4>
+          <p>A square metal plate covers $0 \\leq x \\leq 2$, $0 \\leq y \\leq 2$, in meters. Its density at $(x, y)$ is $x^2 + y$ kilograms per square meter. To approximate its mass, partition the plate into four squares of side $1$ and evaluate the density at the center of each: $0.75$, $2.75$, $1.75$, and $3.75$. Each square has area $1$, so the estimate is $9$ kg. Sixteen squares of side $0.5$ give $9.25$ kg. As the squares shrink, the estimates settle at $\\frac{28}{3} \\approx 9.33$ kg.</p>
+          <p>That limit is the <strong>double integral</strong> $\\iint_R f\\,dA$. If $f$ is a density, it gives a mass. If $f$ is a height and $f \\geq 0$, it gives the volume under the surface $z = f(x,y)$.</p>
+          <h4>Integrate one direction at a time</h4>
+          <p>Slicing avoids the limit of sums. Fix $x$ and add along $y$: $\\int_0^2 (x^2 + y)\\,dy = 2x^2 + 2$. This is the mass per meter of width for a thin strip at $x$. Now add the strips: $\\int_0^2 (2x^2 + 2)\\,dx = \\frac{16}{3} + 4 = \\frac{28}{3}$. Slicing the other way gives $\\frac{8}{3} + 2y$ first, and then the same total.</p>
           <div class="callout callout-key"><h4>Double Integrals</h4>
-          <p>$\\iint_R f(x,y)\\,dA$ computes the "volume" under the surface $z = f(x,y)$ over region $R$.</p>
-          <p><strong>Iterated Integrals (Fubini's Theorem):</strong></p>
+          <p><strong>Iterated Integrals (Fubini's Theorem):</strong> let $f$ be continuous and let $R$ be the region $a \\leq x \\leq b$, $g_1(x) \\leq y \\leq g_2(x)$ with continuous $g_1, g_2$. Then:</p>
           $$\\iint_R f(x,y)\\,dA = \\int_a^b \\int_{g_1(x)}^{g_2(x)} f(x,y)\\,dy\\,dx$$
           <p>Integrate the inner variable first, then the outer.</p></div>
+          <h4>Read the limits from a sketch</h4>
+          <p>Take the triangle with corners $(0,0)$, $(2,0)$, and $(0,4)$. For a fixed $x$ between $0$ and $2$, $y$ runs from $0$ up to the slanted side $y = 4 - 2x$. For a fixed $y$ between $0$ and $4$, $x$ runs from $0$ to $2 - \\frac{y}{2}$. The outer limits are always constants. If you change the order, find new limits from the sketch.</p>
           <div class="callout callout-key"><h4>Coordinate Systems</h4>
           <ul>
             <li><strong>Polar ($r, \\theta$):</strong> $dA = r\\,dr\\,d\\theta$. Use for circular symmetry.</li>
             <li><strong>Cylindrical ($r, \\theta, z$):</strong> $dV = r\\,dr\\,d\\theta\\,dz$. Polar + height.</li>
             <li><strong>Spherical ($\\rho, \\theta, \\phi$):</strong> $dV = \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$. For spheres.</li>
-          </ul></div>` },
+          </ul></div>
+          <p><strong>Origin of the polar Jacobian $r$:</strong> A small polar cell has radial side $dr$ and circular arc side $r\\,d\\theta$, because a fixed angular step $d\\theta$ spans a longer arc at larger radius $r$, giving $dA = r\\,dr\\,d\\theta$. For a disk of radius $a$, $\\int_0^{2\\pi}\\int_0^a r\\,dr\\,d\\theta = \\pi a^2$, matching the geometric area.</p>` },
         definition: { html: `
-          <p><strong>The Big Theorems of Vector Calculus:</strong></p>
+          <p><strong>Integral Theorems of Vector Calculus:</strong></p>
           <div class="callout callout-key"><h4>Green's Theorem (2D)</h4>
           <p>$\\oint_C (P\\,dx + Q\\,dy) = \\iint_D \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right)dA$</p>
-          <p>Relates a line integral around a closed curve to a double integral over the enclosed region.</p></div>
+          <p>Relates a line integral around a closed curve to a double integral over the enclosed region. It needs $C$ simple, closed, piecewise smooth, and positively (counterclockwise) oriented, and $P, Q$ with continuous partials on an open set containing $D$.</p></div>
           <div class="callout callout-key"><h4>Stokes' Theorem (3D surfaces)</h4>
           <p>$\\oint_C \\vec{F} \\cdot d\\vec{r} = \\iint_S (\\nabla \\times \\vec{F}) \\cdot d\\vec{S}$</p>
-          <p>Relates a line integral to a surface integral of the curl.</p></div>
+          <p>Relates a line integral to a surface integral of the curl. It needs an oriented piecewise smooth surface $S$, its boundary $C$ oriented to match the normal by the right-hand rule, and $\\vec{F}$ with continuous partials near $S$.</p></div>
           <div class="callout callout-key"><h4>Divergence Theorem</h4>
           <p>$\\oiint_S \\vec{F} \\cdot d\\vec{S} = \\iiint_E (\\nabla \\cdot \\vec{F})\\,dV$</p>
-          <p>Relates a surface integral (flux) to a volume integral of the divergence.</p></div>
+          <p>Relates a surface integral (flux) to a volume integral of the divergence. It needs $S$ to be the closed piecewise smooth boundary of the solid $E$, with outward normal, and $\\vec{F}$ with continuous partials on an open set containing $E$.</p></div>
           <p>These three theorems are higher-dimensional generalizations of the Fundamental Theorem of Calculus.</p>` },
         examples: [{
           title: 'Evaluating a Double Integral',
@@ -487,37 +507,37 @@
           { difficulty: 'easy', question: '$\\int_0^1 \\int_0^1 1\\,dy\\,dx =$? (area of unit square)', accept: [1, '1'], placeholder: 'Number', explanation: '$\\int_0^1 1\\,dx = 1$. Total: $1$.' },
           { difficulty: 'easy', question: '$\\int_0^2 \\int_0^1 x\\,dy\\,dx =$?', accept: [2, '2'], placeholder: 'Number', explanation: 'Inner: $\\int_0^1 x\\,dy = x$. Outer: $\\int_0^2 x\\,dx = 2$.' },
           { difficulty: 'medium', question: '$\\int_0^1 \\int_0^x y\\,dy\\,dx =$?', accept: ['1/6'], placeholder: 'Fraction', explanation: 'Inner: $\\frac{x^2}{2}$. Outer: $\\int_0^1 \\frac{x^2}{2}\\,dx = \\frac{1}{6}$.' },
-          { difficulty: 'medium', question: 'In polar coordinates, $dA =$?', accept: ['r dr dtheta', 'r*dr*dtheta'], placeholder: 'e.g. r dr dtheta', explanation: '$dA = r\\,dr\\,d\\theta$. The $r$ is the Jacobian.' },
+          { difficulty: 'medium', question: 'In polar coordinates, $dA =$?', accept: ['r dr dtheta', 'r*dr*dtheta'], placeholder: 'e.g. x dx dy', explanation: '$dA = r\\,dr\\,d\\theta$. The $r$ is the Jacobian.' },
           { difficulty: 'hard', question: 'In polar, the area of the unit disk ($r \\leq 1$) using $\\int\\int r\\,dr\\,d\\theta$:', accept: ['pi', '\\pi', '3.14'], placeholder: 'Area', explanation: '$\\int_0^{2\\pi}\\int_0^1 r\\,dr\\,d\\theta = 2\\pi \\cdot \\frac{1}{2} = \\pi$.' },
-    { difficulty: 'easy', question: '$\\int_0^1 \\int_0^1 1\\,dx\\,dy =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Area of unit square: $1 \\times 1 = 1$.' },
+    { difficulty: 'easy', question: 'Let $R$ be the rectangle $0 \\le x \\le 4$, $0 \\le y \\le 3$. What is $\\iint_R 5\\,dA$?', accept: [60], placeholder: 'Number', hint: '<p>A constant comes out of the integral.</p>', explanation: 'The integral is the constant times the area: $5 \\cdot 12 = 60$.' },
     { difficulty: 'medium', question: '$\\int_0^1 \\int_0^2 xy\\,dx\\,dy =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\int_0^1 [x^2y/2]_0^2 dy = \\int_0^1 2y\\,dy = [y^2]_0^1 = 1$.' },
-    { difficulty: 'easy', question: '$\\int_0^2 \\int_0^3 1\\,dx\\,dy =$?', accept: [6, '6'], placeholder: 'Number', explanation: 'Area: $3 \\times 2 = 6$.' },
+    { difficulty: 'easy', question: 'For a region $R$, $\\iint_R f\\,dA = 7$ and $\\iint_R g\\,dA = 4$. What is $\\iint_R (3f - 2g)\\,dA$?', accept: [13], placeholder: 'Number', hint: '<p>Integrals add, and constant factors move in front.</p>', explanation: 'The integral of a sum is the sum of the integrals, and constant factors move in front. So the value is $3 \\cdot 7 - 2 \\cdot 4 = 21 - 8 = 13$.' },
     { difficulty: 'hard', question: '$\\int_0^1 \\int_0^x 2\\,dy\\,dx =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\int_0^1 2x\\,dx = [x^2]_0^1 = 1$.' },
     { difficulty: 'easy', question: '$\\int_0^1 \\int_0^1 (x + y)\\,dx\\,dy =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\int_0^1 [x^2/2 + xy]_0^1\\,dy = \\int_0^1 (1/2 + y)\\,dy = 1/2 + 1/2 = 1$.' },
-    { difficulty: 'hard', question: 'Convert $\\int\\int_R f\\,dA$ to polar: $dA =$?', accept: ['r dr dtheta', 'r dr d\\theta', 'rdrd\\theta'], placeholder: 'Expression', explanation: 'In polar coordinates, $dA = r\\,dr\\,d\\theta$.' },
-    { difficulty: 'medium', question: '$\\int_0^2 \\int_0^x y\\,dy\\,dx =$?', accept: ['4/3', '1.33'], placeholder: 'Number', explanation: '$\\int_0^2 [y^2/2]_0^x dx = \\int_0^2 x^2/2\\,dx = [x^3/6]_0^2 = 4/3$.' },
-    { difficulty: 'medium', question: 'To switch $\\int_0^1 \\int_0^x f\\,dy\\,dx$ to $dx\\,dy$, the outer integral becomes:', accept: ['0 to 1', '[0,1]'], placeholder: 'Bounds', explanation: '$y$ ranges from 0 to 1. For fixed $y$, $x$ ranges from $y$ to 1.' },
-    { difficulty: 'medium', question: 'Fubini\'s theorem allows switching the order of:', accept: ['integration', 'iterated integrals'], placeholder: 'What?', explanation: 'Fubini: $\\int\\int f\\,dA$ can be computed in either order when $f$ is continuous.' },
-    { difficulty: 'hard', question: 'Jacobian of transformation $(u,v) \\to (x,y)$ is the determinant of:', accept: ['partial derivative matrix', 'the Jacobian matrix'], placeholder: 'Matrix', explanation: '$J = \\frac{\\partial(x,y)}{\\partial(u,v)} = \\begin{vmatrix} x_u & x_v \\\\ y_u & y_v \\end{vmatrix}$.' },
+    { difficulty: 'hard', question: 'Use polar coordinates to find the area of the ring $4 \\le x^2 + y^2 \\le 25$. Write your answer with pi.', accept: ['21pi'], placeholder: 'e.g. 13pi/2', hint: '<p>Integrate r from the inner radius to the outer radius.</p>', explanation: 'The radius runs from 2 to 5. So the area is $\\int_0^{2\\pi}\\int_{2}^{5} r\\,dr\\,d\\theta = 21\\pi$.' },
+    { difficulty: 'medium', question: 'The triangle $R$ is given by $0 \\le y \\le x \\le 3$. What is $\\iint_R (x + y)\\,dA$?', accept: ['27/2'], placeholder: 'e.g. 13/11', hint: '<p>Let y run from the lower edge to the line, then integrate over x.</p>', explanation: 'The inner integral from 0 to $x$ is $x^2 + \\frac{x^2}{2} = \\frac{3x^2}{2}$. Then $\\int_0^{3} \\frac{3x^2}{2}\\,dx = \\frac{27}{2}$.' },
+    { difficulty: 'medium', question: 'The region is $0 \\le x \\le 3$, $0 \\le y \\le 2x$. To change the order to $dx\\,dy$, the outer integral runs over $y$ from 0 to which number?', accept: [6], placeholder: 'Number', hint: '<p>Find the largest height that the region reaches.</p>', explanation: 'The top edge $y = 2x$ is highest at $x = 3$, so $y$ runs from 0 to $2 \\cdot 3 = 6$.' },
+    { difficulty: 'medium', question: 'Let $R$ be the rectangle $0 \\le x \\le 2$, $0 \\le y \\le 3$. What is $\\iint_R (3x + 2y)\\,dA$?', accept: [36], placeholder: 'Number', hint: '<p>Integrate one variable at a time and keep the other constant.</p>', explanation: 'The term $3x$ gives $\\frac{3 \\cdot 2^2 \\cdot 3}{2} = 18$, and $2y$ gives $\\frac{2 \\cdot 2 \\cdot 3^2}{2} = 18$. The sum is $18 + 18 = 36$.' },
+    { difficulty: 'hard', question: 'Let $x = 2u + v$ and $y = u + 3v$. What is the absolute value of the Jacobian determinant $\\frac{\\partial(x,y)}{\\partial(u,v)}$?', accept: [5], placeholder: 'Number', hint: '<p>Arrange the four partial derivatives in a two by two determinant.</p>', explanation: 'The determinant is $2 \\cdot 3 - 1 \\cdot 1 = 5$, and its absolute value is $|5| = 5$.' },
     { difficulty: 'hard', question: 'Volume of solid under $z = 4 - x^2 - y^2$ above $xy$-plane:', accept: ['8pi', '25.13'], placeholder: 'Volume', explanation: 'Use polar: $\\int_0^{2\\pi}\\int_0^2 (4-r^2)r\\,dr\\,d\\theta = 2\\pi[2r^2 - r^4/4]_0^2 = 8\\pi$.' },
-    { difficulty: 'easy', question: '$\\int_0^1 \\int_0^1 1\\,dy\\,dx =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\int_0^1 1\\,dx = 1$.' },
-    { difficulty: 'medium', question: 'Type of integral: $\\int\\int\\int dV$ computes:', accept: ['volume'], placeholder: 'What?', explanation: 'Triple integral of 1 gives volume of the region.' },
-    { difficulty: 'hard', question: 'In cylindrical coords: $x = r\\cos\\theta$, $y = r\\sin\\theta$, $z = $ ?', accept: ['z'], placeholder: 'Variable', explanation: '$z$ stays the same in cylindrical coordinates.' },
-    { difficulty: 'easy', question: '$\\int_0^2 \\int_0^3 1\\,dy\\,dx =$?', accept: [6, '6'], placeholder: 'Number', explanation: '$3 \\times 2 = 6$. Area of rectangle.' },
-    { difficulty: 'hard', question: 'Lagrange multiplier condition: $\\nabla f = \\lambda \\nabla$ ?', accept: ['g', '\\nabla g'], placeholder: 'Function', explanation: '$\\nabla f = \\lambda \\nabla g$ where $g$ is the constraint.' },
-    { difficulty: 'medium', question: 'In polar: $r = 2\\cos\\theta$ traces a:', accept: ['circle'], placeholder: 'Shape', explanation: '$r = 2\\cos\\theta$: circle of radius 1 centered at $(1,0)$.' },
-    { difficulty: 'hard', question: 'Change of variables: $\\iint f(x,y)\\,dA = \\iint f(u,v)|J|\\,du\\,dv$. $|J|$ is the:', accept: ['Jacobian determinant', 'abs Jacobian'], placeholder: 'Factor', explanation: '$|J| = |\\frac{\\partial(x,y)}{\\partial(u,v)}|$: absolute value of the Jacobian.' },
-    { difficulty: 'easy', question: 'Area in polar: $A = \\frac{1}{2}\\int r^2\\,d$ ?', accept: ['theta', '\\theta', 'dtheta'], placeholder: 'Variable', explanation: '$A = \\frac{1}{2}\\int_\\alpha^\\beta r^2\\,d\\theta$.' },
-    { difficulty: 'hard', question: 'Triple integral in spherical: $dV = \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi\\,d$ ?', accept: ['theta', '\\theta'], placeholder: 'Variable', explanation: '$dV = \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$.' },
+    { difficulty: 'easy', question: '$\\int_0^{3} \\int_0^{4} 2x\\,dy\\,dx =$?', accept: [36], placeholder: 'Number', hint: '<p>The inner variable does not appear in the integrand.</p>', explanation: 'The inner integral is $2x \\cdot 4 = 8x$. Its antiderivative is $4x^2$, so the value is $4 \\cdot 3^2 = 36$.' },
+    { difficulty: 'medium', question: 'The box $B$ is $0 \\le x \\le 2$, $0 \\le y \\le 3$, $0 \\le z \\le 4$. What is $\\iiint_B z\\,dV$?', accept: [48], placeholder: 'Number', hint: '<p>Integrate over z first.</p>', explanation: 'The integral over $z$ is $\\frac{16}{2}$. Multiply by the area of the base: $6 \\cdot 8 = 48$.' },
+    { difficulty: 'hard', question: 'The solid cylinder $E$ is given by $x^2 + y^2 \\le 9$ and $0 \\le z \\le 4$. Use cylindrical coordinates to find $\\iiint_E z\\,dV$. Write your answer with pi.', accept: ['72pi'], placeholder: 'e.g. 13pi/3', hint: '<p>Use dV = r dr dθ dz and integrate one variable at a time.</p>', explanation: '$\\int_0^{2\\pi}\\int_0^{3}\\int_0^{4} zr\\,dz\\,dr\\,d\\theta = 72\\pi$.' },
+    { difficulty: 'medium', question: 'The region $R$ lies between the curves $y = x^2$ and $y = x + 2$. Find its area, $\\iint_R 1\\,dA$.', accept: [4.5, '9/2'], placeholder: 'Number', explanation: 'The curves meet where $x^2 = x + 2$, at $x = -1$ and $x = 2$. Then $\\int_{-1}^{2} \\int_{x^2}^{x+2} 1\\,dy\\,dx = \\int_{-1}^{2} (x + 2 - x^2)\\,dx = \\frac{9}{2}$.' },
+    { difficulty: 'hard', question: 'Reverse the order to evaluate $\\int_0^1 \\int_y^1 e^{x^2}\\,dx\\,dy$ to 3 decimals.', accept: [0.859], tolerance: 0.0006, placeholder: 'Number', explanation: 'The region is $0 \\le y \\le x \\le 1$, so the integral is $\\int_0^1 x e^{x^2}\\,dx = \\frac{e - 1}{2} \\approx 0.859$.' },
+    { difficulty: 'medium', question: 'Let $D$ be the disk $x^2 + y^2 \\le 4$. What is $\\iint_D (x^2 + y^2)\\,dA$? Write your answer with pi.', accept: ['8pi'], placeholder: 'e.g. 13pi/3', hint: '<p>In polar coordinates the integrand depends on r only.</p>', explanation: 'In polar coordinates the integral is $\\int_0^{2\\pi}\\int_0^{2} r^3\\,dr\\,d\\theta = 8\\pi$.' },
+    { difficulty: 'hard', question: 'What is the area of the region $\\frac{x^2}{9} + \\frac{y^2}{4} \\le 1$? Write your answer with pi.', accept: ['6pi'], placeholder: 'e.g. 13pi/2', hint: '<p>Stretch the unit disk in each direction.</p>', explanation: 'Set $x = 3u$ and $y = 2v$. The region becomes the unit disk, and the Jacobian is $3 \\cdot 2 = 6$. The area is $6\\pi$.' },
+    { difficulty: 'easy', question: 'Work out the inner integral $\\int_0^{3} 2xy\\,dy$. Write the result as an expression in $x$.', accept: ['9x', '9*x'], placeholder: 'Expression', hint: '<p>Treat x as a constant.</p>', explanation: 'With $x$ constant, the antiderivative is $xy^2$. From 0 to 3 this gives $9x$.' },
+    { difficulty: 'hard', question: 'Use spherical coordinates to find the volume of a ball of radius 3. Write your answer with pi.', accept: ['36pi'], placeholder: 'e.g. 13pi/5', hint: '<p>Integrate over the radius and both angles with the spherical volume element.</p>', explanation: '$\\int_0^{2\\pi}\\int_0^{\\pi}\\int_0^{3} \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta = 36\\pi$.' },
     { difficulty: 'easy', question: 'In cylindrical: $x = r\\cos\\theta$, $y = r\\sin\\theta$. Volume element $dV =$?', accept: ['r dr dtheta dz', 'r dz dr dtheta'], placeholder: 'Element', explanation: '$dV = r\\,dr\\,d\\theta\\,dz$.' },
-    { difficulty: 'hard', question: 'Center of mass: $\\bar{x} = \\frac{\\iint x\\rho\\,dA}{\\iint \\rho\\,dA}$. For uniform density, simplifies to:', accept: ['centroid x', 'iint x dA / iint dA'], placeholder: 'What?', explanation: 'Uniform: $\\bar{x} = \\iint x\\,dA / \\iint dA$. Geometric centroid.' },
-    { difficulty: 'easy', question: 'Fubini\'s theorem allows switching order of:', accept: ['integration', 'integrals'], placeholder: 'What?', explanation: 'Fubini: $\\int\\int f\\,dx\\,dy = \\int\\int f\\,dy\\,dx$ (when $f$ is continuous).' },
+    { difficulty: 'hard', question: 'A thin plate with even density fills the triangle with corners $(0,0)$, $(6,0)$, and $(0,4)$. What is the $x$-coordinate of its center of mass?', accept: ['2'], placeholder: 'e.g. 13/11', hint: '<p>Divide the integral of x over the triangle by its area.</p>', explanation: 'The area is $12$. The slanted side is $y = 4\\left(1 - \\frac{x}{6}\\right)$, so $\\iint x\\,dA = \\int_0^{6} x \\cdot 4\\left(1 - \\frac{x}{6}\\right)dx = 24$. Dividing by the area gives $\\frac{6}{3} = 2$.' },
+    { difficulty: 'medium', question: 'Find the average value of $f(x,y) = xy^2$ on the rectangle $0 \\leq x \\leq 2$, $0 \\leq y \\leq 3$.', accept: [3, '3'], placeholder: 'Number', explanation: 'The integral is $\\int_0^2 x\\,dx \\cdot \\int_0^3 y^2\\,dy = 2 \\cdot 9 = 18$. Divide by the area $6$ to get the average, $3$.' },
     { difficulty: 'hard', question: 'Jacobian for polar: $|J| = $ ?', accept: ['r'], placeholder: 'Factor', explanation: '$x = r\\cos\\theta, y = r\\sin\\theta$. $|J| = r$.' },
-    { difficulty: 'easy', question: 'Green\'s theorem relates a line integral to a _____ integral.', accept: ['double', 'area'], placeholder: 'Type', explanation: '$\\oint_C \\vec{F} \\cdot d\\vec{r} = \\iint_D (\\partial Q/\\partial x - \\partial P/\\partial y)\\,dA$.' },
-    { difficulty: 'hard', question: 'Moment of inertia about $x$-axis: $I_x = \\iint y^2 \\rho\\,dA$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: '$I_x = \\iint y^2 \\rho\\,dA$. Distance from $x$-axis is $y$.' },
-    { difficulty: 'medium', question: 'Iterated integral: integrate inner variable first.', accept: ['yes', 'true', 'correct'], placeholder: 'Correct?', explanation: 'Evaluate from inside out.' },
-    { difficulty: 'hard', question: 'Jacobian for spherical: $|J| = \\rho^2 \\sin$ ?', accept: ['phi', '\\phi'], placeholder: 'Angle', explanation: '$dV = \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$.' },
-    { difficulty: 'medium', question: 'Type I region: $a \\leq x \\leq b$, $g_1(x) \\leq y \\leq g_2(x)$. Integrate $y$ first.', accept: ['yes', 'true', 'correct'], placeholder: 'Correct?', explanation: 'Type I: vertical slices. Integrate $dy$ then $dx$.' },
+    { difficulty: 'easy', question: 'The region $R$ is given by $0 \\le y \\le x \\le 5$. What is $\\iint_R 1\\,dA$?', accept: ['25/2'], placeholder: 'e.g. 13/11', hint: '<p>The double integral of one is the area of the region.</p>', explanation: 'The integral is $\\int_0^{5} x\\,dx = \\frac{25}{2}$.' },
+    { difficulty: 'hard', question: 'The integral of $e^{-(x^2+y^2)}$ over the whole plane equals $\\pi$. What is $\\iint_{\\mathbb{R}^2} e^{-2(x^2+y^2)}\\,dA$, to 4 decimals?', accept: [1.5708], tolerance: 0.00006, placeholder: 'Number', hint: '<p>Change to polar coordinates and substitute for the exponent.</p>', explanation: 'In polar coordinates, with $u = 2r^2$, the integral is $\\frac{\\pi}{2} \\approx 1.5708$.' },
+    { difficulty: 'medium', question: 'What is the average value of $f(x,y) = x + y$ on the rectangle $0 \\le x \\le 4$, $0 \\le y \\le 6$?', accept: ['5'], placeholder: 'e.g. 13/11', hint: '<p>Divide the double integral by the area.</p>', explanation: 'On this rectangle the average of $x$ is $\\frac{4}{2}$ and the average of $y$ is $\\frac{6}{2}$. The average of a sum is the sum of the averages: $\\frac{4}{2} + \\frac{6}{2} = 5$.' },
+    { difficulty: 'hard', question: 'The plane $\\frac{x}{2} + \\frac{y}{3} + \\frac{z}{4} = 1$ and the three coordinate planes bound a solid in the first octant, where $x, y, z \\ge 0$. What is its volume?', accept: ['4'], placeholder: 'e.g. 13/11', hint: '<p>The base is a triangle in the xy-plane and the height shrinks to zero.</p>', explanation: 'The solid is a pyramid on a right triangle with legs 2 and 3, and its height is 4. The volume is $\\frac{1}{3} \\cdot \\frac{2 \\cdot 3}{2} \\cdot 4 = 4$.' },
+    { difficulty: 'medium', question: 'A plate covers $0 \\le x \\le 4$, $0 \\le y \\le 2$, with lengths in cm. Its density at $(x,y)$ is $3x$ g/cm². What is its mass in grams?', accept: [48], placeholder: 'Number', hint: '<p>Integrate the density over the plate.</p>', explanation: 'The mass is $\\int_0^{4}\\int_0^{2} 3x\\,dy\\,dx = \\frac{3 \\cdot 16 \\cdot 2}{2} = 48$ g.' },
     { difficulty: 'hard', question: 'Improper double integral: $\\iint_{\\mathbb{R}^2} e^{-(x^2+y^2)}\\,dA =$?', accept: ['pi', '\\pi'], placeholder: 'Value', explanation: 'Gaussian integral in 2D: $\\pi$. (Related to $\\int e^{-x^2}dx = \\sqrt{\\pi}$.)' }
         ],
         stepBuilder: [
@@ -538,7 +558,7 @@
         ],
         stuckGuide: { html: `<div class="callout callout-tip"><h4> Multiple Integral Strategy</h4>
           <ol><li><strong>Sketch the region.</strong> Understand its boundaries before setting up limits.</li>
-          <li><strong>Choose coordinates:</strong> Circular region? Use polar. Spherical region? Use spherical.</li>
+          <li><strong>Choose coordinates:</strong> Use polar coordinates for circular regions and spherical coordinates for spherical regions.</li>
           <li><strong>Set up limits:</strong> Inner limits can be functions of the outer variable. Outer limits are constants.</li>
           <li><strong>Include the Jacobian:</strong> $r$ for polar/cylindrical, $\\rho^2\\sin\\phi$ for spherical.</li></ol></div>` }
       }

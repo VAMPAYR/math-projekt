@@ -10,7 +10,7 @@ window.MATH_MODULES.push({
 id: 'beginning-algebra',
 order: 2,
 title: 'Beginning Algebra',
-description: 'Using letters for unknown numbers. Solving equations, graphing lines, and working with inequalities. Requires: arithmetic (Module 1).',
+description: 'Using letters for unknown numbers. Solving equations, graphing lines, and working with inequalities. Requires: arithmetic.',
 topics: [
 
 /* ============================================================
@@ -21,26 +21,26 @@ topics: [
   title: 'Variables, Expressions & Order of Operations',
   description: 'The transition from arithmetic to algebra: using letters to represent unknown quantities and the rules for evaluating expressions.',
   prereqRecap: [
-    { term: 'Number', definition: 'An abstract object used to count or measure. Natural numbers: $0, 1, 2, \\ldots$ Integers include negatives: $\\ldots, -2, -1, 0, 1, 2, \\ldots$ (Module 1).' },
+    { term: 'Number', definition: 'An abstract object used to count or measure. Natural numbers: $0, 1, 2, \\ldots$ Integers include negatives: $\\ldots, -2, -1, 0, 1, 2, \\ldots$.' },
     { term: 'Operation', definition: 'A rule that takes numbers and produces a number: addition (+), subtraction (-), multiplication (*), division (/).' },
-    { term: 'Expression', definition: 'A combination of numbers, variables, and operations. Example: $3x + 5$. An expression does NOT have an equals sign.' },
+    { term: 'Expression', definition: 'A combination of numbers, variables, and operations without an equals sign, such as $3x + 5$.' },
     { term: 'Equation', definition: 'A statement that two expressions are equal: $3x + 5 = 14$. Contains an equals sign (=).' }
   ],
   whyExists: { html: `
-    <p><strong>Purpose of variables:</strong> Arithmetic solves specific problems: "What is $3 + 5$?" Algebra solves classes of problems: "What is $x$ if $x + 5 = 8$?" A variable is a letter that represents a number not yet known or allowed to change.</p>
-    <p>Variables turn a calculation into a general method. The equation $F = ma$ describes the relationship between force, mass, and acceleration for every object that fits the model, not just one measured object.</p>
-    ${WHY('Letter notation', '<p>Symbolic algebra developed to replace long verbal recipes with shorter expressions. Letters such as $x, y, z$ commonly represent unknowns, while letters such as $a, b, c$ often represent constants. The letter choice is arbitrary. The important point is that each symbol represents a quantity that can be manipulated consistently.</p>')}
+    <p><strong>Purpose of variables:</strong> Arithmetic evaluates specific expressions such as $3 + 5$, whereas algebra solves general problems such as finding $x$ when $x + 5 = 8$. A variable is a letter representing an unknown or varying number.</p>
+    <p>Variables turn a calculation into a general method. The equation $F = ma$ relates force, mass, and acceleration across all objects that fit the model rather than a single case.</p>
+    ${WHY('Letter notation', '<p>Symbolic algebra replaced lengthy verbal procedures with compact notation. Letters such as $x, y, z$ commonly denote unknowns, while $a, b, c$ commonly denote constants. Any letter may be chosen, provided each symbol keeps a consistent meaning throughout the calculation.</p>')}
   ` },
   background: {
     title: 'Background and Use',
     tabs: [
       {
         title: 'Historical Development',
-        content: '<p>Algebra developed from the need to solve repeatable unknown-quantity problems. Early methods often stated procedures in words: take the known amount, undo the added amount, then divide by the multiplier. That verbal recipe solves a single type of equation, but it hides the structure inside ordinary language.</p><p>Symbolic notation made the structure visible. The expression $ax + b = c$ records three separate roles: $x$ is the unknown, $a$ scales the unknown, and $b$ shifts the result. Once the roles have names, the same solving pattern applies to rent problems, distance problems, mixture problems, and geometry formulas.</p><p>The historical value of algebra lies in compression. A long recipe becomes a short statement that can be checked, transformed, and reused. The notation does not replace reasoning; it gives reasoning a stable form.</p>'
+        content: '<p>Algebra developed to solve recurring problems involving unknown quantities. Early solutions stated procedures in prose: start with the total, reverse the added amount, then divide by the multiplier. Verbal procedures solve one problem type at a time while obscuring the underlying structure.</p><p>Symbolic notation makes that structure explicit. The equation $ax + b = c$ separates three roles: $x$ is the unknown, $a$ scales the unknown, and $b$ shifts the result. Once written in this form, the same solving method applies across cost, distance, mixture, and geometry problems.</p><p>Symbolic form compresses a long procedure into a compact expression that can be checked, transformed, and reused systematically.</p>'
       },
       {
         title: 'Conceptual Thread',
-        content: '<p>A variable is a controlled blank. It represents a quantity whose value may be unknown, changing, or intentionally left general. The expression $3x + 5$ has a stable structure: multiply the input by 3, then add 5.</p><p>Order of operations protects that structure. The expression $2 + 3 \\times 4$ means add 2 after multiplying 3 by 4, so the value is 14. Parentheses change the structure: $(2 + 3) \\times 4$ first combines 2 and 3, then multiplies by 4, so the value is 20.</p><p>Algebra becomes reliable when each symbol keeps one role throughout the problem. A coefficient scales, a constant shifts, and a variable carries the unknown value. Solving an equation means undoing those roles in reverse order.</p>'
+        content: '<p>A variable stands for an unknown, changing, or general numerical quantity. The expression $3x + 5$ specifies a fixed sequence of operations: multiply the input by 3, then add 5.</p><p>Order of operations fixes how expressions are evaluated. In $2 + 3 \\times 4$, multiplication precedes addition, yielding $14$. Parentheses override that default: $(2 + 3) \\times 4$ adds $2$ and $3$ first, then multiplies by $4$, yielding $20$.</p><p>In an algebraic expression, each symbol keeps one role throughout the problem: a coefficient scales, a constant shifts, and a variable holds the unknown. Solving an equation reverses those operations in opposite order.</p>'
       },
       {
         title: 'Practical Grounding',
@@ -48,10 +48,9 @@ topics: [
       }
     ]
   },
-  hook: { html: `<div class="callout callout-puzzle"><h4>Puzzle: The Broken Calculator</h4>
-    <p>A calculator can only show the answer, not the steps. It displays: "$? + 7 = 15$." You know instantly that $? = 8$: you mentally <em>undid</em> the $+7$.</p>
-    <p>Now it displays: "$3 \\cdot ? - 5 = 43$." Guess-and-check suddenly feels slow. But the same undo move still works, applied twice in reverse order: add back the $5$ (getting $48$), then divide out the $3$ (getting $16$).</p>
-    <p>That is what algebra is: the guessing you already do, turned into a procedure that never gets harder as the puzzles do. This topic builds the vocabulary; the next one builds the procedure.</p></div>` },
+  hook: { html: `<div class="callout callout-puzzle"><h4>Example: Reversing Operations</h4>
+    <p>To find the unknown in $? + 7 = 15$, reverse the addition of $7$ by subtracting $7$ from $15$ to obtain $8$.</p>
+    <p>In the two-step equation $3 \\cdot ? - 5 = 43$, reversing the operations in opposite order adds $5$ to obtain $48$ and then divides by $3$ to obtain $16$. Replacing $?$ with a letter such as $x$ turns this calculation into a systematic algebraic method.</p></div>` },
   concept: { html: `
     <div class="callout callout-key"><h4>Key Vocabulary</h4>
     <ul>
@@ -59,7 +58,7 @@ topics: [
       <li><strong>Constant:</strong> A fixed number. In $3x + 5$, the number 5 is a constant.</li>
       <li><strong>Coefficient:</strong> The number multiplied by a variable. In $3x$, the coefficient is 3. In $x$ (alone), the coefficient is 1.</li>
       <li><strong>Term:</strong> A product of numbers and variables. $3x$, $-5y^2$, and $7$ are all terms.</li>
-      <li><strong>Like Terms:</strong> Terms with the same variable(s) raised to the same power(s). $3x$ and $7x$ are like terms. $3x$ and $3x^2$ are NOT.</li>
+      <li><strong>Like Terms:</strong> Terms with the same variable(s) raised to the same power(s). $3x$ and $7x$ are like terms; $3x$ and $3x^2$ are unlike terms.</li>
     </ul></div>
     <div class="callout callout-key"><h4>Order of Operations (PEMDAS/BODMAS)</h4>
     <p>When an expression contains multiple operations, evaluate in this order:</p>
@@ -69,11 +68,11 @@ topics: [
       <li><strong>M</strong>ultiplication and <strong>D</strong>ivision (left to right)</li>
       <li><strong>A</strong>ddition and <strong>S</strong>ubtraction (left to right)</li>
     </ol>
-    ${WHY('Why this specific order?', '<p>The order is a <strong>convention</strong> agreed upon by mathematicians to eliminate ambiguity. Without it, $2 + 3 \\times 4$ could mean $(2+3) \\times 4 = 20$ or $2 + (3 \\times 4) = 14$. The convention says multiplication before addition, so the answer is 14. This convention is universal in mathematics, science, and programming.</p>')}</div>
+    ${WHY('Order of operations convention', '<p>Order of operations is a standard convention that removes ambiguity. Without a fixed rule, $2 + 3 \\times 4$ could mean $(2+3) \\times 4 = 20$ or $2 + (3 \\times 4) = 14$. By convention, multiplication precedes addition, so $2 + 3 \\times 4 = 14$ across mathematics, science, and computing.</p>')}</div>
     <div class="callout callout-key"><h4>Combining Like Terms</h4>
     <p>$3x + 5x = (3+5)x = 8x$ (by the distributive property).</p>
     <p>$4x^2 + 3x - 2x^2 + 7x = (4-2)x^2 + (3+7)x = 2x^2 + 10x$.</p>
-    ${WHY('Why can we combine like terms?', '<p>The <strong>distributive property</strong> justifies this: $3x + 5x = (3+5)x = 8x$. We are factoring out the common variable part. Terms with DIFFERENT variables or powers cannot be combined because $x$ and $x^2$ represent fundamentally different quantities.</p>')}</div>
+    ${WHY('Combining like terms via the distributive property', '<p>The <strong>distributive property</strong> justifies combining like terms: $3x + 5x = (3+5)x = 8x$, factoring out the common variable part. Terms with different variables or exponents, such as $x$ and $x^2$, share no common factor of the same degree and remain separate terms.</p>')}</div>
   ` },
   definition: { html: `
     <p><strong>Algebraic Expression:</strong> A mathematical phrase containing numbers, variables, and operations. No equals sign.</p>
@@ -85,58 +84,58 @@ topics: [
     problem: 'Evaluate $3x^2 - 2x + 4$ when $x = -2$, then simplify $5(2x - 3) + 4x$.',
     steps: [
       { title: 'Substitute $x = -2$', content: '$3(-2)^2 - 2(-2) + 4$', why: 'Replace every $x$ with $(-2)$. Use parentheses around negative numbers to avoid sign errors.' },
-      { title: 'Apply exponents first', content: '$3(4) - 2(-2) + 4 = 12 + 4 + 4 = 20$', why: '$(-2)^2 = (-2)(-2) = 4$, not $-4$. The parentheses ensure the negative is squared too.' },
+      { title: 'Apply exponents first', content: '$3(4) - 2(-2) + 4 = 12 + 4 + 4 = 20$', why: 'The parentheses include the minus sign in the base, so $(-2)^2 = (-2)(-2) = 4$, whereas $-2^2 = -4$.' },
       { title: 'Simplify $5(2x-3) + 4x$', content: '$10x - 15 + 4x = 14x - 15$', why: 'Distribute the 5: $5 \\cdot 2x = 10x$, $5 \\cdot (-3) = -15$. Then combine like terms: $10x + 4x = 14x$.' }
     ]
   }],
   flashCards: [
       { type: 'define', front: 'What is a variable?', back: 'A letter representing an unknown quantity. In 3x+5, x is the variable. It stands for a number we want to find.' },
-      { type: 'why', front: 'Why use letters for unknowns?', back: 'Letters can be manipulated: x + x = 2x. They let us describe patterns for ALL numbers, not just specific cases.' },
-      { type: 'define', front: 'Expression vs Equation?', back: 'Expression: no equals sign (3x + 5). Equation: equals sign (3x + 5 = 14). You SOLVE equations, SIMPLIFY expressions.' },
-      { type: 'how', front: 'How do you combine like terms?', back: 'Same variable, same power: add coefficients. 3x + 7x = 10x. Cannot combine 3x and 3x^2 (different powers).' },
-      { type: 'why', front: 'Why can we add the same thing to both sides?', back: 'An equation is a balance. Adding equal amounts to both sides keeps them equal. This is the Addition Property of Equality.' }
+      { type: 'why', front: 'Why use letters for unknowns?', back: 'Variables obey arithmetic rules such as $x + x = 2x$ and express general relationships valid for all permitted numbers.' },
+      { type: 'define', front: 'Expression vs Equation?', back: 'An expression has no equals sign (such as $3x + 5$) and is simplified or evaluated. An equation contains an equals sign (such as $3x + 5 = 14$) and is solved for the unknown.' },
+      { type: 'how', front: 'How do you combine like terms?', back: 'Same variable, same power: add coefficients. $3x + 7x = 10x$. Cannot combine 3x and $3x^2$ (different powers).' },
+      { type: 'why', front: 'Why can we add the same thing to both sides?', back: 'By the Addition Property of Equality, if $a = b$, then $a + c = b + c$ for any real number $c$.' }
     ],
     exercises: [
     { difficulty: 'easy', question: 'In the expression $7x^2 - 3x + 9$, what is the coefficient of $x$?', options: ['7', '-3', '9', '2'], correctIndex: 1, hint: '<p>The coefficient is the number directly multiplied by $x$ (not $x^2$).</p>', correctExplanation: 'The term containing $x$ (to the first power) is $-3x$. The coefficient is $-3$.', wrongExplanations: { 0: '7 is the coefficient of $x^2$, not $x$.', 2: '9 is a constant term (no variable attached).', 3: '2 is the exponent on $x^2$, not a coefficient.' } },
     { difficulty: 'easy', question: 'Evaluate: $2 + 3 \\times 4$', options: ['20', '14', '24', '9'], correctIndex: 1, hint: '<p>Order of operations: multiplication before addition.</p>', correctExplanation: 'Multiplication first: $3 \\times 4 = 12$. Then addition: $2 + 12 = 14$.', wrongExplanations: { 0: 'You added first: $(2+3) \\times 4 = 20$. Multiplication comes before addition.', 2: '$24 = 2 \\times 3 \\times 4$. The $+$ is addition, not multiplication.', 3: 'No standard order of operations produces 9 here.' } },
-    { difficulty: 'medium', question: 'Simplify: $3(x + 4) - 2(x - 1)$', options: ['$x + 14$', '$x + 10$', '$5x + 10$', '$x + 3$'], correctIndex: 0, hint: '<p>Distribute both constants, then combine like terms.</p>', correctExplanation: '$3x + 12 - 2x + 2 = x + 14$. Note: $-2(x-1) = -2x + 2$, not $-2x - 2$. Distributing $-2$ flips the sign of $-1$.', wrongExplanations: { 1: 'Check your distribution of $-2(-1)$. It is $+2$, not $-2$.', 2: 'You did not subtract the $2x$ term. $3x - 2x = x$, not $5x$.', 3: '$12 + 2 = 14$, not $3$.' } },
+    { difficulty: 'medium', question: 'Simplify: $3(x + 4) - 2(x - 1)$', options: ['$x + 14$', '$x + 10$', '$5x + 10$', '$x + 3$'], correctIndex: 0, hint: '<p>Distribute both constants, then combine like terms.</p>', correctExplanation: '$3x + 12 - 2x + 2 = x + 14$. Distributing $-2$ across $(x - 1)$ gives $-2x + 2$ because $(-2)(-1) = +2$.', wrongExplanations: { 1: 'Check your distribution of $-2(-1)$. It is $+2$, not $-2$.', 2: 'You did not subtract the $2x$ term. $3x - 2x = x$, not $5x$.', 3: '$12 + 2 = 14$, not $3$.' } },
     { difficulty: 'medium', question: 'Evaluate $(-3)^2 - 3^2$:', options: ['0', '18', '-18', '6'], correctIndex: 0, hint: '<p>$(-3)^2$ means $(-3)(-3)$, while $-3^2$ means $-(3^2)$. But here we have $3^2$ without a leading negative.</p>', correctExplanation: '$(-3)^2 = 9$ and $3^2 = 9$. So $9 - 9 = 0$.', wrongExplanations: { 1: '$(-3)^2 = 9$, not $-9$. The parentheses square the entire $-3$.', 2: 'Both terms equal 9 (not one being $-9$), so the difference is 0.', 3: 'The result is 0 because both squares produce the same value.' } },
     { difficulty: 'hard', question: 'Simplify: $2x - [3 - (4x + 1)]$', options: ['$6x - 2$', '$-2x + 4$', '$6x - 4$', '$2x - 4$'], correctIndex: 0, hint: '<p>Work from the innermost grouping outward. First simplify $(4x+1)$, then apply the outer subtraction.</p>', correctExplanation: 'Inner: $3 - (4x+1) = 3 - 4x - 1 = 2 - 4x$. Outer: $2x - (2-4x) = 2x - 2 + 4x = 6x - 2$.', wrongExplanations: { 1: 'The bracket introduces a double negative: $-[-(4x)] = +4x$, giving $6x$, not $-2x$.', 2: '$3 - 1 = 2$, then $-(2) = -2$, not $-4$.', 3: 'You missed the double negation on $4x$. $2x + 4x = 6x$.' } },
     { difficulty: 'hard', question: 'If $x = -1$ and $y = 3$, evaluate $\\frac{x^2 - 2xy + y^2}{x + y}$:', options: ['8', '2', '4', '-8'], correctIndex: 0, hint: '<p>Notice that $x^2 - 2xy + y^2 = (x-y)^2$.</p>', correctExplanation: '$(x-y)^2 = (-1-3)^2 = (-4)^2 = 16$. $x+y = -1+3 = 2$. $\\frac{16}{2} = 8$.', wrongExplanations: { 1: 'Numerator is $(-4)^2 = 16$, not $4$. Then $16/2 = 8$.', 2: '$(-1-3)^2 = 16$, not $8$. Remember to square the $-4$.', 3: 'The numerator is positive ($(-4)^2 = 16$), and the denominator is positive ($2$). Result is $+8$.' } }
   ],
   freeResponse: [
-    { difficulty: 'easy', question: 'Simplify: $5x + 3x$', accept: ['8x'], placeholder: 'e.g. 8x', explanation: '$5x + 3x = 8x$ (combine like terms).' },
+    { difficulty: 'easy', question: 'Simplify: $5x + 3x$', accept: ['8x'], placeholder: 'e.g. 21x', explanation: '$5x + 3x = 8x$ (combine like terms).' },
     { difficulty: 'easy', question: 'Evaluate $2^4$:', accept: [16, '16'], placeholder: 'Enter a number', explanation: '$2^4 = 2 \\times 2 \\times 2 \\times 2 = 16$.' },
-    { difficulty: 'medium', question: 'Simplify: $4(2x - 3) + 5$', accept: ['8x-7', '8x - 7'], placeholder: 'e.g. 8x-7', hint: '<p>Distribute the 4, then combine constants.</p>', explanation: '$8x - 12 + 5 = 8x - 7$.' },
+    { difficulty: 'medium', question: 'Simplify: $4(2x - 3) + 5$', accept: ['8x-7', '8x - 7'], placeholder: 'e.g. 5x+9', hint: '<p>Distribute the 4, then combine constants.</p>', explanation: '$8x - 12 + 5 = 8x - 7$.' },
     { difficulty: 'hard', question: 'If $x = -2$, evaluate $x^3 - 3x^2 + 2x - 1$:', accept: [-25, '-25'], placeholder: 'Enter a number', explanation: '$(-2)^3 - 3(-2)^2 + 2(-2) - 1 = -8 - 12 - 4 - 1 = -25$.' },
     { difficulty: 'easy', question: 'Solve: $x - 7 = 3$. $x =$?', accept: [10, '10'], placeholder: 'Number', explanation: '$x = 3 + 7 = 10$.' },
     { difficulty: 'medium', question: 'Solve: $\\frac{x}{4} = 5$. $x =$?', accept: [20, '20'], placeholder: 'Number', explanation: '$x = 5 \\times 4 = 20$.' },
-    { difficulty: 'hard', question: 'Solve: $|2x - 3| = 7$. Solutions:', accept: ['5, -2', '-2, 5', '5,-2'], placeholder: 'x values', explanation: '$2x - 3 = 7 \\Rightarrow x = 5$. $2x - 3 = -7 \\Rightarrow x = -2$.' },
+    { difficulty: 'easy', question: 'A taxi ride costs 4 dollars at the start and 3 dollars for each km. Write the price of a ride of $x$ km as an expression.', accept: ['3x+4'], placeholder: 'e.g. 10x+15', hint: '<p>The price per km counts once for every km.</p>', explanation: 'The $x$ km cost $3 \\cdot x$ dollars. Add the 4 dollars at the start: $3x + 4$.' },
     { difficulty: 'medium', question: 'Solve: $3(x + 2) = 21$. $x =$?', accept: [5, '5'], placeholder: 'Number', explanation: '$3x + 6 = 21$. $3x = 15$. $x = 5$.' },
-    { difficulty: 'hard', question: 'Solve: $\\frac{x+1}{3} = \\frac{x-2}{2}$. $x =$?', accept: [8, '8'], placeholder: 'Number', explanation: '$2(x+1) = 3(x-2)$. $2x+2 = 3x-6$. $x = 8$.' },
+    { difficulty: 'medium', question: 'Simplify: $7x - (2x - 5)$', accept: ['5x+5'], placeholder: 'e.g. 11x+20', hint: '<p>The minus sign belongs to every term in the bracket.</p>', explanation: 'Without the bracket the signs change: $7x - 2x + 5$. Then $7x - 2x = 5x$, so the result is $5x + 5$.' },
     { difficulty: 'easy', question: 'Solve: $x + 5 = 12$. $x =$?', accept: [7, '7'], placeholder: 'Number', explanation: '$x = 12 - 5 = 7$.' },
-    { difficulty: 'hard', question: 'Solve the system: $x + y = 10$, $x - y = 4$:', accept: ['x=7, y=3', '(7,3)', '7,3'], placeholder: 'Solution', explanation: 'Add: $2x = 14, x = 7$. Then $y = 3$.' },
-    { difficulty: 'medium', question: 'Solve: $2x + 3 = x + 7$. $x =$?', accept: [4, '4'], placeholder: 'Number', explanation: '$2x - x = 7 - 3$. $x = 4$.' },
-    { difficulty: 'hard', question: 'Solve: $0.5x + 1.5 = 3.5$. $x =$?', accept: [4, '4'], placeholder: 'Number', explanation: '$0.5x = 2$. $x = 4$.' },
+    { difficulty: 'hard', question: 'What is the value of $(3x)^2 - 3x^2$ at $x = 4$?', accept: [96], placeholder: 'Number', hint: '<p>A square belongs only to what stands directly in front of it.</p>', explanation: 'In $(3x)^2$ the whole product is squared: $12^2 = 144$. In $3x^2$ only $x$ is squared: $3 \\cdot 16 = 48$. The difference is $144 - 48 = 96$.' },
+    { difficulty: 'medium', question: '$2x + 3y = 7$. What is $8x + 12y$?', accept: [28], placeholder: 'Number', hint: '<p>Compare the coefficients of both expressions.</p>', explanation: 'Both coefficients are 4 times as large: $8x + 12y = 4(2x + 3y)$. So the value is $4 \\cdot 7 = 28$.' },
+    { difficulty: 'hard', question: 'Evaluate $50 - 2(x - 3)^2$ at $x = 7$.', accept: [18], placeholder: 'Number', hint: '<p>First the bracket, then the square, then the multiplication, and the subtraction last.</p>', explanation: 'The bracket is $7 - 3 = 4$, and its square is $16$. Then $2 \\cdot 16 = 32$ and $50 - 32 = 18$.' },
     { difficulty: 'easy', question: 'Distributive property: $3(x + 4) =$?', accept: ['3x+12', '3x + 12'], placeholder: 'Expression', explanation: '$3 \\cdot x + 3 \\cdot 4 = 3x + 12$.' },
-    { difficulty: 'hard', question: 'Solve: $|3x - 1| \\leq 5$. Solution:', accept: ['-4/3 <= x <= 2', '[-4/3, 2]'], placeholder: 'Interval', explanation: '$-5 \\leq 3x - 1 \\leq 5$. $-4 \\leq 3x \\leq 6$. $-4/3 \\leq x \\leq 2$.' },
-    { difficulty: 'medium', question: 'Profit formula: Revenue $-$ Cost. If $R = 5x$ and $C = 2x + 100$, break-even at $x =$?', accept: ['33', '100/3'], placeholder: 'Units', explanation: '$5x = 2x + 100$. $3x = 100$. $x = 100/3 \\approx 33.3$.' },
+    { difficulty: 'hard', question: 'Matches form a row of 12 squares. Each side is one match, and neighbors share one match. How many matches does the row need?', accept: [37], placeholder: 'Number', hint: '<p>How many matches does each further shape add?</p>', explanation: 'The first shape needs 4 matches, and every further one adds 3. With $n$ shapes that is $3 \\cdot n + 1$, so the row needs $3 \\cdot 12 + 1 = 37$ matches.' },
+    { difficulty: 'medium', question: 'Profit formula: Revenue $-$ Cost. If $R = 5x$ and $C = 2x + 100$, at which $x$ do revenue and cost match? Enter a fraction or round to 1 decimal.', accept: [100 / 3], tolerance: 0.05, placeholder: 'Units', explanation: '$5x = 2x + 100$. $3x = 100$. $x = 100/3 \\approx 33.3$.' },
     { difficulty: 'easy', question: 'Evaluate: $-5 + 8 =$?', accept: [3, '3'], placeholder: 'Number', explanation: '$-5 + 8 = 3$.' },
-    { difficulty: 'hard', question: 'Solve: $2(3x - 1) + 4 = 3(x + 2) + x$. $x =$?', accept: [2, '2'], placeholder: 'Number', explanation: '$6x - 2 + 4 = 3x + 6 + x$. $6x + 2 = 4x + 6$. $2x = 4$. $x = 2$.' },
+    { difficulty: 'medium', question: '$4(x + 7) - 4x$ has the same value for every $x$. Which value?', accept: [28], placeholder: 'Number', hint: '<p>Remove the bracket first. What happens to the terms with x?</p>', explanation: '$4(x + 7) = 4x + 4 \\cdot 7$. The terms $4x$ and $-4x$ cancel, and $4 \\cdot 7 = 28$ is left.' },
     { difficulty: 'medium', question: 'Simple interest: $I = Prt$. $P = 1000, r = 0.05, t = 3$. $I =$?', accept: [150, '150'], placeholder: 'Interest', explanation: '$1000(0.05)(3) = 150$.' },
-    { difficulty: 'hard', question: 'Solve: $\\frac{2}{x+1} = \\frac{3}{x+2}$. $x =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Cross multiply: $2(x+2) = 3(x+1)$. $2x+4 = 3x+3$. $x = 1$.' },
+    { difficulty: 'medium', question: '$5x + kx - 3x = 8x$ for every $x$. What is $k$?', accept: [6], placeholder: 'Number', hint: '<p>Add and subtract only the numbers in front of x.</p>', explanation: 'Compare the coefficients: $5 + k - 3 = 8$. So $k = 8 - 5 + 3 = 6$.' },
     { difficulty: 'easy', question: '$15 - (-3) =$?', accept: [18, '18'], placeholder: 'Number', explanation: 'Subtracting negative = adding: $15 + 3 = 18$.' },
-    { difficulty: 'hard', question: 'Mixture problem: 5L of 20% solution + 3L of 50% solution. Final concentration:', accept: ['31.25%', '31.25'], placeholder: 'Percent', explanation: '$(5 \\times 0.2 + 3 \\times 0.5)/8 = 2.5/8 = 0.3125 = 31.25\\%$.' },
+    { difficulty: 'medium', question: 'A rectangle is $x$ cm wide, and it is 6 cm longer than wide. Write its perimeter as an expression without brackets.', accept: ['4x+12'], placeholder: 'e.g. 3x+50', hint: '<p>Go once around the rectangle.</p>', explanation: 'The sides are $x$ and $x + 6$, and each occurs twice: $2x + 2(x + 6) = 4x + 12$.' },
     { difficulty: 'easy', question: 'Solve: $3x = 18$. $x =$?', accept: [6, '6'], placeholder: 'Number', explanation: '$x = 18/3 = 6$.' },
-    { difficulty: 'hard', question: 'Arithmetic sequence: $a_1 = 3, d = 5$. $a_{10} =$?', accept: [48, '48'], placeholder: 'Number', explanation: '$a_n = a_1 + (n-1)d = 3 + 45 = 48$.' },
+    { difficulty: 'hard', question: 'The numbers $5, 8, 11, 14, \\ldots$ grow by the same step each time. Write an expression for the number at position $n$.', accept: ['3n+2', '5+3(n-1)'], placeholder: 'e.g. 20n-15', hint: '<p>By how much do the numbers grow? Then test your expression with n = 1.</p>', explanation: 'The step is 3, so the expression starts with $3n$. At $n = 1$ the value must be 5, and $3 + 2 = 5$. The expression is $3n + 2$.' },
     { difficulty: 'easy', question: 'Evaluate: $2^5 =$?', accept: [32, '32'], placeholder: 'Number', explanation: '$2^5 = 32$.' },
-    { difficulty: 'hard', question: 'Cramer\'s rule: $x = D_x / D$ where $D$ is the determinant of:', accept: ['coefficient matrix', 'the coefficients'], placeholder: 'What?', explanation: 'Cramer: $D = $ determinant of coefficient matrix. $D_x$: replace $x$-column with constants.' },
+    { difficulty: 'medium', question: 'Evaluate $x^2 - 2xy$ at $x = -3$ and $y = 4$.', accept: [33], placeholder: 'Number', hint: '<p>Put each negative number in brackets.</p>', explanation: '$(-3)^2 = 9$, and $2 \\cdot (-3) \\cdot 4 = -24$. Subtracting a negative number means adding: $9 + 24 = 33$.' },
     { difficulty: 'easy', question: 'Average of 10, 20, 30:', accept: [20, '20'], placeholder: 'Number', explanation: '$(10+20+30)/3 = 20$.' },
-    { difficulty: 'hard', question: 'Fibonacci: $F_1=1, F_2=1, F_3=2, \\ldots$ Golden ratio $\\phi \\approx$?', accept: ['1.618', '1.62'], placeholder: 'Number', explanation: '$\\phi = (1+\\sqrt{5})/2 \\approx 1.618$.' },
+    { difficulty: 'medium', question: 'The formula $F = \\frac{9}{5}C + 32$ changes degrees Celsius into degrees Fahrenheit. What is $F$ for $C = 20$?', accept: [68], placeholder: 'Number', hint: '<p>Multiply first, and add after that.</p>', explanation: '$\\frac{9}{5} \\cdot 20 = 36$, and $36 + 32 = 68$.' },
     { difficulty: 'medium', question: 'Proportion: $\\frac{3}{x} = \\frac{6}{10}$. $x =$?', accept: [5, '5'], placeholder: 'Number', explanation: '$6x = 30$. $x = 5$.' },
     { difficulty: 'hard', question: 'Harmonic mean of $a$ and $b$: $H = \\frac{2ab}{a+b}$. $H(3,6) =$?', accept: [4, '4'], placeholder: 'Number', explanation: '$H = 12/3 = 4$.' },
-    { difficulty: 'medium', question: 'Geometric mean of 4 and 9:', accept: [6, '6'], placeholder: 'Number', explanation: '$\\sqrt{4 \\times 9} = \\sqrt{36} = 6$.' },
-    { difficulty: 'hard', question: 'Matrix multiplication uses $(AB)_{ij} = \\sum_k A_{ik}B_{kj}$. Which index appears before $j$ in $B_{kj}$?', accept: ['k', 'kj'], placeholder: 'Index', explanation: 'Row-by-column multiplication pairs row $i$ of $A$ with column $j$ of $B$: $\\sum_k A_{ik} B_{kj}$.' }
+    { difficulty: 'medium', question: 'Evaluate $|x - 4| - |x + 9|$ at $x = -6$.', accept: [7], placeholder: 'Number', hint: '<p>Work out what stands between the bars first.</p>', explanation: 'Between the bars are $-6 - 4 = -10$ and $-6 + 9 = 3$. Their absolute values are 10 and 3, and $10 - 3 = 7$.' },
+    { difficulty: 'easy', question: 'Simplify: $7x + 2y - 4x + 5y$', accept: ['3x+7y'], placeholder: 'e.g. 20x+30y', hint: '<p>Only terms with the same letter can be added.</p>', explanation: 'The terms with $x$ give $7x - 4x = 3x$, and the terms with $y$ give $2y + 5y = 7y$. The result is $3x + 7y$.' }
   ],
   matching: [
     { difficulty: 'easy', instruction: 'Match each operation to its PEMDAS priority (1=first, 6=last):', pairs: [
@@ -182,7 +181,7 @@ topics: [
 {
   id: 'linear-equations-one-var',
   title: 'Solving Linear Equations in One Variable',
-  description: 'The systematic process of isolating a variable to find its value. The foundation of all equation-solving in mathematics.',
+  description: 'Methods for isolating a variable in a one-variable linear equation, checking solutions, and identifying identities and contradictions.',
   foundationRefs: [
     { moduleId: 'foundations', topicId: 'basic-arithmetic', note: 'Division by a nonzero quantity reverses multiplication; keep track of the units and what is known.' },
     { moduleId: 'foundations', topicId: 'proof-techniques', note: 'A reversible step preserves the full solution set; a one-way step needs a separate check.' }
@@ -194,13 +193,13 @@ topics: [
     { term: 'Inverse Operation', definition: 'An operation that "undoes" another. Addition and subtraction are inverses. Multiplication and division are inverses. $+5$ is undone by $-5$; $\\times 3$ is undone by $\\div 3$.' }
   ],
   whyExists: { html: `
-    <p><strong>Why solve equations?</strong> An equation encodes a real-world constraint. "If a phone costs $x$ dollars and tax is 8%, the total is $1.08x = 54$. What is $x$?" Solving the equation reveals $x = 50$.</p>
-    <p>Equations model many questions in science, engineering, and economics. Equality and solution sets remain useful in quadratic, exponential, and differential equations, but the methods and conditions for solving each type can differ.</p>
-    ${WHY('Why can we "do the same thing to both sides"?', '<p>An equation states that two expressions are equal. If $A = B$, then performing the same operation on both sides preserves equality: $A + c = B + c$, $A \\cdot c = B \\cdot c$ for any real $c$. These are the <strong>addition and multiplication properties of equality</strong>. Reversing multiplication by dividing by $c$ requires $c \\neq 0$; multiplication by zero preserves equality but loses information.</p>')}
+    <p><strong>Purpose of linear equations.</strong> An equation states an algebraic condition that an unknown value must satisfy. For example, if an item costs $x$ dollars with $8\\%$ tax and a total of $54$ dollars, the condition $1.08x = 54$ yields $x = 50$.</p>
+    <p>Equations express quantitative relationships in science, engineering, and economics. The concepts of equality and solution sets extend to quadratic, exponential, and differential equations, though each class requires its own methods and domain conditions.</p>
+    ${WHY('Operations on both sides of an equation', '<p>If $A = B$, applying the same operation to both sides preserves equality: $A + c = B + c$ and $A \\cdot c = B \\cdot c$ for any real $c$. These are the <strong>addition and multiplication properties of equality</strong>. Dividing both sides by $c$ requires $c \\neq 0$; multiplying by zero preserves equality while discarding information about the original solutions.</p>')}
   ` },
-  hook: { html: `<div class="callout callout-puzzle"><h4> Puzzle: The Balance Scale</h4>
-    <p>Imagine a balance scale perfectly balanced with $2x + 5$ grams on the left and $13$ grams on the right. To find $x$, you remove 5 grams from BOTH sides (keeping balance): $2x = 8$. Then divide both sides by 2: $x = 4$.</p>
-    <p>This "balance" metaphor is the core idea: whatever you do to one side, you MUST do to the other.</p></div>` },
+  hook: { html: `<div class="callout callout-puzzle"><h4>Example: Preserving Equality Step by Step</h4>
+    <p>Suppose two equal masses satisfy $2x + 5 = 13$ grams. Subtracting $5$ grams from both sides preserves equality and gives $2x = 8$. Dividing both sides by $2$ gives $x = 4$.</p>
+    <p>Applying the same invertible operation to both sides produces an equivalent equation with the same solution set.</p></div>` },
   formalDefinitions: [
       { term: 'Linear Equation', symbol: '$ax + b = 0$', definition: 'An equation where the variable appears only to the first power. General form: $ax + b = 0$ where $a \\neq 0$. Has exactly one solution: $x = -b/a$.' },
       { term: 'Solution Set', symbol: '$\\{x : ax + b = 0\\}$', definition: 'The set of all values of $x$ that make the equation true. For $ax+b=0$ with $a\\neq0$, it contains exactly one real value. A general equation $ax+b=cx+d$ can instead simplify to a contradiction with no solution, or an identity true for every real number.' },
@@ -212,13 +211,13 @@ topics: [
       { latex: 'y = 0.5x - 2' }
     ],
     background: {
-      title: 'Why Do We Solve Equations?',
-      content: '<p>An equation is a statement that two expressions are equal. <strong>Solving</strong> an equation means finding all values that make this statement true.</p><p><strong>Why we add/subtract to both sides:</strong> An equation is a balance. If you add the same weight to both sides of a balance scale, it stays balanced. This is the Addition Property of Equality: if $a = b$, then $a + c = b + c$.</p><p><strong>Why we multiply/divide both sides:</strong> Multiplication Property of Equality: if $a = b$, then $ac = bc$ for any real $c$. To reverse multiplication by dividing, $c$ must be nonzero. Multiplication by zero loses information: $0 \\cdot 5 = 0 \\cdot 7$ does not mean $5 = 7$.</p><p>A reversible step preserves the solution set. A non-reversible step, such as squaring both sides, can introduce extra solutions, so check each candidate in the original equation.</p>'
+      title: 'Equality and Solution Sets',
+      content: '<p>An equation states that two expressions are equal. <strong>Solving</strong> an equation means finding all values of the variable that make the statement true.</p><p><strong>Addition Property of Equality:</strong> If $a = b$, then $a + c = b + c$ for any real number $c$. Subtracting $c$ is equivalent to adding $-c$, so adding or subtracting the same quantity on both sides preserves the solution set.</p><p><strong>Multiplication Property of Equality:</strong> If $a = b$, then $ac = bc$ for any real $c$. Dividing by $c$ reverses multiplication only when $c \\neq 0$. Multiplying by zero loses information because $0 \\cdot 5 = 0 \\cdot 7$ does not imply $5 = 7$.</p><p>Reversible steps preserve the exact solution set. Non-reversible steps, such as squaring both sides, can introduce extraneous candidates that must be checked in the original equation.</p>'
     },
     mathGrammar: [
-      { question: 'Why do we "do the same thing to both sides"?', answer: 'An equation is a balance scale. The left side weighs the same as the right. If you add 5 kg to just one side, the scale tips. You must add 5 kg to BOTH sides to keep it balanced. This is the golden rule. Everything in equation-solving comes back to this idea.' },
-      { question: 'How do I decide which operation to use?', answer: 'Look at what is happening TO the variable and do the OPPOSITE. If $x$ is being added to ($x + 3 = 7$), subtract. If $x$ is being multiplied ($3x = 12$), divide. If $x$ is being subtracted from ($x - 5 = 2$), add. You are peeling away layers. Whatever was done to the variable, do the opposite to undo it.' },
-      { question: 'What does "isolate the variable" mean?', answer: 'Get the variable alone on one side of the equation. Everything else goes to the other side using inverse operations. $3x + 5 = 14$ becomes $3x = 9$ (subtract 5), then $x = 3$ (divide by 3). Each step peels away one layer.' },
+      { question: 'Why do we "do the same thing to both sides"?', answer: 'If two expressions are equal, applying the same operation to both sides keeps them equal. For example, adding $5$ to both sides of $x - 5 = 12$ preserves equality and yields $x = 17$. Applying an operation to only one side changes the equation and alters its solutions.' },
+      { question: 'How do I decide which operation to use?', answer: 'Identify the operations applied to the variable and apply their inverse operations. Addition ($x + 3 = 7$) is undone by subtraction, subtraction ($x - 5 = 2$) is undone by addition, multiplication ($3x = 12$) is undone by division, and division ($x/4 = 3$) is undone by multiplication.' },
+      { question: 'What does "isolate the variable" mean?', answer: 'Isolating the variable means rewriting the equation so the variable stands alone on one side and a constant stands on the other. In $3x + 5 = 14$, subtracting $5$ gives $3x = 9$, and dividing by $3$ gives $x = 3$.' },
       { question: 'When is an equation unsolvable?', answer: 'When simplification leads to a false statement like $0 = 5$. This means no value of $x$ makes the equation true. Example: $2x + 1 = 2x + 5$ simplifies to $1 = 5$, which is never true.' },
       { question: 'What does a variable represent?', answer: 'A variable can represent an unknown, a changing quantity, or a general input. Its meaning depends on the problem. In the particular equation $3x+2=11$, the solution is the specific value $x=3$.' }
     ],
@@ -257,13 +256,13 @@ topics: [
     </ol></div>
     <div class="callout callout-key"><h4>Special Cases</h4>
     <ul>
-      <li><strong>Identity:</strong> Simplifying gives $0 = 0$ or $x = x$. The equation is true for ALL values. Infinitely many solutions.</li>
-      <li><strong>Contradiction:</strong> Simplifying gives $0 = 5$ or similar impossibility. NO solution exists.</li>
+      <li><strong>Identity:</strong> Simplifying gives $0 = 0$ or $x = x$. The equation is true for all values, yielding infinitely many solutions.</li>
+      <li><strong>Contradiction:</strong> Simplifying gives $0 = 5$ or another false equality. No solution exists.</li>
     </ul>
-    ${WHY('Why check for special cases?', '<p>A linear equation $ax + b = cx + d$ has exactly one solution when $a \\neq c$. When $a = c$ AND $b = d$, the equation is an identity. When $a = c$ AND $b \\neq d$, it is a contradiction. Recognizing these cases prevents wasted effort.</p>')}</div>
+    ${WHY('Special cases of linear equations', '<p>A linear equation $ax + b = cx + d$ has a unique solution when $a \\neq c$. When $a = c$ and $b = d$, every real number satisfies the equation (an identity). When $a = c$ and $b \\neq d$, no real number satisfies it (a contradiction).</p>')}</div>
   
-    ${WHY('Why do we "undo" operations in reverse order?', '<p>Operations are applied in PEMDAS order. To undo them, reverse the order: undo addition/subtraction first, then multiplication/division. In 3x + 5 = 14: first undo +5 (subtract 5), then undo 3* (divide by 3). Like removing layers of clothing: last on, first off.</p>')}
-    ${WHY('What does "no solution" mean for an equation?', '<p>Some equations simplify to a false statement like 0 = 5. This means no value of x makes the equation true. Example: 2(x+1) = 2x + 5 simplifies to 2 = 5, which is never true. The lines are parallel and never intersect.</p>')}` },
+    ${WHY('Reversing the order of operations', '<p>Expressions are evaluated in PEMDAS order, so solving reverses that sequence: undo addition or subtraction first, then multiplication or division. In $3x + 5 = 14$, subtract $5$ first to obtain $3x = 9$, then divide by $3$ to obtain $x = 3$.</p>')}
+    ${WHY('Meaning of no solution', '<p>An equation has no solution when valid algebraic steps reduce it to a false statement such as $0 = 5$. For example, $2(x + 1) = 2x + 5$ simplifies to $2 = 5$, showing that no real value of $x$ satisfies the equation. Graphically, $y = 2x + 2$ and $y = 2x + 5$ are parallel lines that never intersect.</p>')}` },
   definition: { html: `
     <p><strong>Linear Equation in One Variable:</strong> An equation that can be written as $ax + b = 0$ where $a \\neq 0$. The solution is $x = -\\frac{b}{a}$.</p>
     <p><strong>Solution:</strong> A value of the variable that makes the equation a true statement.</p>
@@ -288,8 +287,8 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What makes an equation linear?', back: 'Variable to the first power only. No x^2, sqrt(x). Graph is a straight line. Form: ax + b = c.' },
-      { type: 'how', front: 'When multiply vs divide to solve?', back: 'Variable multiplied (3x=12): divide. Variable divided (x/4=3): multiply. Use the inverse operation.' },
+      { type: 'define', front: 'What makes an equation linear?', back: 'Variable to the first power only. No $x^2$, $\\sqrt{x}$. Graph is a straight line. Form: $ax + b = c$.' },
+      { type: 'how', front: 'When multiply vs divide to solve?', back: 'Variable multiplied $(3x=12)$: divide. Variable divided $(x/4=3)$: multiply. Use the inverse operation.' },
       { type: 'why', front: 'Why do opposite operations?', back: 'Each operation has an inverse: +/- cancel, */div cancel. Applying the inverse isolates the variable.' },
       { type: 'why', front: 'Why isolate the variable?', back: 'To find what number the letter represents. Undo operations until x = [answer].' }
     ],
@@ -298,7 +297,7 @@ topics: [
     { difficulty: 'easy', question: 'Solve: $3x = -18$', options: ['$x = -6$', '$x = 6$', '$x = -15$', '$x = -54$'], correctIndex: 0, hint: '<p>Divide both sides by 3.</p>', correctExplanation: '$x = \\frac{-18}{3} = -6$. Check: $3(-6) = -18$ .', wrongExplanations: { 1: '$3(6) = 18 \\neq -18$. The sign must be negative.', 2: 'You subtracted 3 instead of dividing. $\\frac{-18}{3} = -6$.', 3: 'You multiplied instead of dividing: $-18 \\times 3 = -54$.' } },
     { difficulty: 'medium', question: 'Solve: $\\frac{x}{4} - 3 = 5$', options: ['$x = 2$', '$x = 32$', '$x = 8$', '$x = 20$'], correctIndex: 1, hint: '<p>First add 3 to both sides, then multiply by 4.</p>', correctExplanation: '$\\frac{x}{4} = 8$, so $x = 32$. Check: $\\frac{32}{4} - 3 = 8 - 3 = 5$ .', wrongExplanations: { 0: 'You divided $8 \\div 4 = 2$ but should have multiplied: $8 \\times 4 = 32$.', 2: '$\\frac{8}{4} - 3 = -1 \\neq 5$. You solved $\\frac{x}{4} = 8$ incorrectly.', 3: 'You computed $5 \\times 4 = 20$ but forgot to add 3 first.' } },
     { difficulty: 'medium', question: 'Solve: $5(x - 2) = 3(x + 4)$', options: ['$x = 11$', '$x = -11$', '$x = 1$', '$x = 7$'], correctIndex: 0, hint: '<p>Distribute both sides, collect $x$ terms on one side.</p>', correctExplanation: '$5x - 10 = 3x + 12$. $2x = 22$. $x = 11$. Check: $5(9) = 45$, $3(15) = 45$ .', wrongExplanations: { 1: 'Sign error. $-10 - 12 = -22$, and dividing by $+2$ gives $+11$.', 2: 'Recheck distribution: $5(-2) = -10$ and $3(4) = 12$, giving $2x = 22$, not $2x = 2$.', 3: 'You may have computed $\\frac{22 - 8}{2} = 7$. The correct subtraction is $-10 - 12 = -22$ moved: $2x = 22$.' } },
-    { difficulty: 'hard', question: 'Classify and solve: $2(3x + 1) = 6x + 2$', options: ['$x = 0$', 'No solution', 'All real numbers (identity)', '$x = 1$'], correctIndex: 2, hint: '<p>Distribute and simplify both sides. What happens?</p>', correctExplanation: '$6x + 2 = 6x + 2$. Subtracting $6x$ from both sides: $2 = 2$. This is always true, so EVERY real number is a solution. This is an identity.', wrongExplanations: { 0: '$x = 0$ is ONE solution, but ALL values of $x$ satisfy this equation.', 1: 'It is the opposite: every $x$ works, not zero. "No solution" would mean $0 = 5$ or similar.', 3: '$x = 1$ is one correct value, but so is $x = 2$, $x = -100$, etc. Every number works.' } },
+    { difficulty: 'hard', question: 'Classify and solve: $2(3x + 1) = 6x + 2$', options: ['$x = 0$', 'No solution', 'All real numbers (identity)', '$x = 1$'], correctIndex: 2, hint: '<p>Distribute and simplify both sides to compare the resulting expressions.</p>', correctExplanation: '$6x + 2 = 6x + 2$. Subtracting $6x$ from both sides leaves $2 = 2$, which holds for every real number $x$. This equation is an identity.', wrongExplanations: { 0: '$x = 0$ satisfies the equation, as does every other real number.', 1: 'Because simplification yields the true statement $2 = 2$, every real number is a solution; a contradiction such as $0 = 5$ would indicate no solution.', 3: '$x = 1$ is one correct value, but so is $x = 2$, $x = -100$, etc. Every number works.' } },
     { difficulty: 'hard', question: 'Solve: $\\frac{x}{3} + \\frac{x}{6} = 5$', options: ['$x = 10$', '$x = 15$', '$x = 6$', '$x = 30$'], correctIndex: 0, hint: '<p>Multiply every term by the LCD (6) to clear fractions.</p>', correctExplanation: 'LCD = 6. $6 \\cdot \\frac{x}{3} + 6 \\cdot \\frac{x}{6} = 6 \\cdot 5$. $2x + x = 30$. $3x = 30$. $x = 10$. Check: $\\frac{10}{3} + \\frac{10}{6} = \\frac{20}{6} + \\frac{10}{6} = \\frac{30}{6} = 5$ .', wrongExplanations: { 1: '$3(15) = 45 \\neq 30$. Recheck your LCD multiplication.', 2: '$2(6) + 6 = 18 \\neq 30$.', 3: 'You multiplied 5 by 6 but then forgot to divide: $3x = 30 \\Rightarrow x = 10$.' } }
   ],
   freeResponse: [
@@ -307,31 +306,31 @@ topics: [
     { difficulty: 'medium', question: 'Solve: $3x - 9 = 0$. $x =$?', accept: [3, '3'], placeholder: 'x = ?', explanation: '$3x = 9 \\Rightarrow x = 3$.' },
     { difficulty: 'medium', question: 'Solve: $5x + 2 = 3x + 10$. $x =$?', accept: [4, '4'], placeholder: 'x = ?', hint: '<p>Get all $x$ terms on one side.</p>', explanation: '$5x - 3x = 10 - 2 \\Rightarrow 2x = 8 \\Rightarrow x = 4$.' },
     { difficulty: 'hard', question: 'Solve: $\\frac{x}{3} + \\frac{x}{4} = 7$. $x =$?', accept: [12, '12'], placeholder: 'x = ?', hint: '<p>Multiply everything by 12 to clear fractions.</p>', explanation: '$4x + 3x = 84 \\Rightarrow 7x = 84 \\Rightarrow x = 12$.' },
-    { difficulty: 'easy', question: 'The y-intercept of $y = 3x + 7$ is:', accept: [7, '7'], placeholder: 'Number', explanation: 'Set $x = 0$: $y = 7$.' },
-    { difficulty: 'medium', question: 'Find slope of line through $(1, 2)$ and $(3, 8)$:', accept: [3, '3'], placeholder: 'm = ?', explanation: '$m = (8-2)/(3-1) = 6/2 = 3$.' },
-    { difficulty: 'hard', question: 'Write equation of line perpendicular to $y = 2x + 1$ through $(0, 3)$:', accept: ['y=-x/2+3', 'y=-0.5x+3'], placeholder: 'y = ?', explanation: 'Perpendicular slope: $-1/2$. $y = -x/2 + 3$.' },
-    { difficulty: 'hard', question: 'Equation of line with slope $-2$ through $(3, 1)$:', accept: ['y=-2x+7', 'y = -2x + 7'], placeholder: 'y = ?', explanation: '$y - 1 = -2(x - 3)$. $y = -2x + 7$.' },
-    { difficulty: 'easy', question: 'The origin has coordinates:', accept: ['(0,0)'], placeholder: 'Point', explanation: 'Origin: $(0, 0)$.' },
-    { difficulty: 'medium', question: 'Slope of horizontal line:', accept: [0, '0'], placeholder: 'Number', explanation: 'Horizontal line: $\\Delta y = 0$. Slope $= 0$.' },
-    { difficulty: 'medium', question: 'Slope of line through $(1,2)$ and $(4,8)$:', accept: [2, '2'], placeholder: 'Number', explanation: '$m = \\frac{8-2}{4-1} = \\frac{6}{3} = 2$.' },
-    { difficulty: 'hard', question: 'Distance from point $(3,4)$ to line $y = 0$:', accept: [4, '4'], placeholder: 'Number', explanation: 'Distance to $x$-axis is the absolute $y$-coordinate: $|4| = 4$.' },
-    { difficulty: 'medium', question: 'y-intercept of $3x + 2y = 12$:', accept: [6, '6', '(0,6)'], placeholder: 'Number', explanation: 'Set $x = 0$: $2y = 12$. $y = 6$.' },
-    { difficulty: 'hard', question: 'Parallel lines have _____ slopes.', accept: ['equal', 'the same', 'identical'], placeholder: 'Property', explanation: 'Parallel: same slope. Perpendicular: negative reciprocal slopes.' },
-    { difficulty: 'medium', question: 'x-intercept of $y = 2x - 6$:', accept: [3, '3', '(3,0)'], placeholder: 'Number', explanation: 'Set $y = 0$: $2x = 6$. $x = 3$.' },
-    { difficulty: 'medium', question: 'Line $y = 3x - 2$ and $y = 3x + 5$ are:', accept: ['parallel'], placeholder: 'Relation', explanation: 'Same slope ($m = 3$): parallel lines.' },
-    { difficulty: 'hard', question: 'Perpendicular to $y = 2x + 1$: slope is:', accept: ['-1/2', '-0.5'], placeholder: 'Number', explanation: 'Perpendicular: negative reciprocal. $-1/2$.' },
-    { difficulty: 'easy', question: 'Slope of vertical line:', accept: ['undefined'], placeholder: 'Value', explanation: 'Vertical: $\\Delta x = 0$. Division by zero: undefined.' },
-    { difficulty: 'hard', question: 'Distance between $(1,2)$ and $(4,6)$:', accept: [5, '5'], placeholder: 'Number', explanation: '$\\sqrt{(4-1)^2 + (6-2)^2} = \\sqrt{9+16} = \\sqrt{25} = 5$.' },
-    { difficulty: 'easy', question: 'Midpoint of $(2, 4)$ and $(6, 8)$:', accept: ['(4,6)', '(4, 6)'], placeholder: 'Point', explanation: '$(\\frac{2+6}{2}, \\frac{4+8}{2}) = (4, 6)$.' },
-    { difficulty: 'hard', question: 'Line through $(0,0)$ and $(3,4)$: equation:', accept: ['y=4x/3', 'y = (4/3)x'], placeholder: 'Equation', explanation: '$m = 4/3$. $y = (4/3)x$.' },
-    { difficulty: 'easy', question: 'Standard form of line: $Ax + By = C$. Slope $= -A/$ ?', accept: ['B'], placeholder: 'Variable', explanation: 'Slope $= -A/B$.' },
-    { difficulty: 'hard', question: 'Area of triangle with vertices $(0,0), (4,0), (0,3)$:', accept: [6, '6'], placeholder: 'Number', explanation: '$\\frac{1}{2}(4)(3) = 6$.' },
-    { difficulty: 'easy', question: 'Point-slope form: $y - y_1 = m(x - $ ? $)$', accept: ['x_1', 'x1'], placeholder: 'Variable', explanation: '$y - y_1 = m(x - x_1)$.' },
-    { difficulty: 'hard', question: 'Equation of circle: $(x-h)^2 + (y-k)^2 = r^2$. Center:', accept: ['(h,k)', '(h, k)'], placeholder: 'Point', explanation: 'Center $(h,k)$, radius $r$.' },
-    { difficulty: 'medium', question: 'Slope-intercept form: $y = mx + b$. $b$ is the:', accept: ['y-intercept'], placeholder: 'What?', explanation: '$b$: the $y$-intercept (where line crosses $y$-axis).' },
-    { difficulty: 'hard', question: 'Collinear points: three points lie on the same:', accept: ['line'], placeholder: 'What?', explanation: 'Collinear: on the same line. Check via equal slopes.' },
-    { difficulty: 'medium', question: 'Two lines intersect at a _____ if they have different slopes.', accept: ['point'], placeholder: 'What?', explanation: 'Non-parallel lines intersect at exactly one point.' },
-    { difficulty: 'hard', question: '3D distance: $d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2 + (z_2-z_1)^2}$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: 'Euclidean distance in 3D: extend Pythagorean theorem.' }
+    { difficulty: 'easy', question: 'Solve: $x - 4 = 9$. $x =$?', accept: [13, '13'], placeholder: 'Number', explanation: 'Add $4$ to both sides: $x = 13$. Check: $13 - 4 = 9$.' },
+    { difficulty: 'medium', question: 'Solve: $4(x - 3) = 20$. $x =$?', accept: [8, '8'], placeholder: 'Number', explanation: 'Divide by $4$: $x - 3 = 5$, so $x = 8$.' },
+    { difficulty: 'hard', question: 'After a $15\\%$ increase, a price is $69$ dollars. What was the original price in dollars?', accept: [60, '60'], placeholder: 'Number', explanation: '$1.15p = 69$, so $p = 60$. The $15\\%$ is taken on the original price, so subtracting $15\\%$ of $69$ would be wrong.' },
+    { difficulty: 'hard', question: 'Solve: $\\frac{2x - 1}{3} = \\frac{x + 4}{2}$. $x =$?', accept: [14, '14'], placeholder: 'Number', explanation: 'Multiply by $6$: $2(2x - 1) = 3(x + 4)$, so $4x - 2 = 3x + 12$ and $x = 14$.' },
+    { difficulty: 'easy', question: 'Solve: $6x = 42$. $x =$?', accept: [7, '7'], placeholder: 'Number', explanation: 'Divide both sides by $6$: $x = 7$.' },
+    { difficulty: 'medium', question: 'Solve: $7 - 2x = 1$. $x =$?', accept: [3, '3'], placeholder: 'Number', explanation: '$-2x = -6$, so $x = 3$. Check: $7 - 6 = 1$.' },
+    { difficulty: 'medium', question: 'Solve: $2x + 5 = 5x - 10$. $x =$?', accept: [5, '5'], placeholder: 'Number', explanation: '$15 = 3x$, so $x = 5$.' },
+    { difficulty: 'hard', question: 'How many liters of a $40\\%$ acid solution must you add to $6$ liters of a $10\\%$ solution to get a $20\\%$ solution?', accept: [3, '3'], placeholder: 'Number', explanation: 'Count pure acid: $0.6 + 0.4v = 0.2(6 + v)$, so $0.2v = 0.6$ and $v = 3$ liters.' },
+    { difficulty: 'medium', question: '$30\\%$ of a number is $27$. What is the number?', accept: [90, '90'], placeholder: 'Number', explanation: '$0.3n = 27$, so $n = 90$.' },
+    { difficulty: 'hard', question: 'One hose fills a pool in $12$ hours. With a second hose also open, filling takes $4$ hours. How many hours would the second hose need alone?', accept: [6, '6'], placeholder: 'Number', explanation: 'Rates add: $\\frac{1}{12} + \\frac{1}{t} = \\frac14$, so $\\frac1t = \\frac16$ and $t = 6$.' },
+    { difficulty: 'medium', question: 'Two numbers are in the ratio $4:7$ and add to $66$. What is the smaller number?', accept: [24, '24'], placeholder: 'Number', explanation: 'Write them as $4k$ and $7k$. Then $11k = 66$, so $k = 6$ and the smaller is $24$.' },
+    { difficulty: 'medium', question: 'Solve: $\\frac{x}{5} + 3 = 8$. $x =$?', accept: [25, '25'], placeholder: 'Number', explanation: '$\\frac{x}{5} = 5$, so $x = 25$.' },
+    { difficulty: 'hard', question: 'Solve: $3(x - 2) - 2(x + 1) = 4x + 1$. $x =$?', accept: [-3, '-3'], placeholder: 'Number', explanation: 'The left side is $x - 8$. Then $x - 8 = 4x + 1$ gives $-9 = 3x$, so $x = -3$.' },
+    { difficulty: 'easy', question: 'Solve: $\\frac{x}{3} = 9$. $x =$?', accept: [27, '27'], placeholder: 'Number', explanation: 'Multiply both sides by $3$: $x = 27$.' },
+    { difficulty: 'hard', question: 'Three consecutive integers add to $96$. What is the smallest?', accept: [31, '31'], placeholder: 'Number', explanation: '$n + (n+1) + (n+2) = 96$ gives $3n = 93$, so $n = 31$.' },
+    { difficulty: 'easy', question: 'Solve: $2x + 1 = 15$. $x =$?', accept: [7, '7'], placeholder: 'Number', explanation: '$2x = 14$, so $x = 7$.' },
+    { difficulty: 'hard', question: 'Solve: $0.2(x - 5) + 0.5x = 6$. $x =$?', accept: [10, '10'], placeholder: 'Number', explanation: '$0.2x - 1 + 0.5x = 6$, so $0.7x = 7$ and $x = 10$.' },
+    { difficulty: 'easy', question: 'Solve: $5 + x = 2$. $x =$?', accept: [-3, '-3'], placeholder: 'Number', explanation: 'Subtract $5$: $x = -3$.' },
+    { difficulty: 'hard', question: 'Plan A costs $20$ dollars plus $0.15$ dollars per minute. Plan B costs $35$ dollars plus $0.10$ dollars per minute. After how many minutes do they cost the same?', accept: [300, '300'], placeholder: 'Number', explanation: '$20 + 0.15m = 35 + 0.10m$ gives $0.05m = 15$, so $m = 300$.' },
+    { difficulty: 'easy', question: 'Solve: $-4x = 28$. $x =$?', accept: [-7, '-7'], placeholder: 'Number', explanation: 'Divide both sides by $-4$: $x = -7$.' },
+    { difficulty: 'hard', question: 'Ana is $3$ times as old as Ben. In $12$ years, Ana will be twice as old as Ben. How old is Ben now?', accept: [12, '12'], placeholder: 'Number', explanation: '$3b + 12 = 2(b + 12)$ gives $b = 12$. Check: ages $36$ and $12$ become $48$ and $24$.' },
+    { difficulty: 'medium', question: 'Solve: $8x - 3 = 5x + 12$. $x =$?', accept: [5, '5'], placeholder: 'Number', explanation: '$3x = 15$, so $x = 5$.' },
+    { difficulty: 'hard', question: 'A price rises by $25\\%$. By what percent must the new price fall to return to the start?', accept: [20, '20'], placeholder: 'Number', explanation: 'With $f$ the fraction removed, $1.25(1 - f) = 1$, so $f = 0.2$, which is $20\\%$.' },
+    { difficulty: 'medium', question: 'Solve: $0.25x + 2 = 5$. $x =$?', accept: [12, '12'], placeholder: 'Number', explanation: '$0.25x = 3$, so $x = 12$.' },
+    { difficulty: 'hard', question: 'How many solutions does $2(x + 3) = 2x + 5$ have? Enter a number.', accept: [0, '0', 'none', 'no solution'], placeholder: 'Number', explanation: 'Expanding gives $2x + 6 = 2x + 5$, so $6 = 5$. That is false for every $x$, so there are $0$ solutions.' }
   ],
   stepBuilder: [
     { difficulty: 'medium', question: 'Solve $2(x + 3) = 14$ step by step.', steps: [
@@ -362,15 +361,15 @@ topics: [
     { difficulty: 'hard', question: 'Classify and solve: $4(x-2) = 4x + 3$.', parts: [
       { question: 'After distributing: $4x - 8 = 4x + 3$. Subtract $4x$:', accept: ['-8 = 3', '-8=3'], placeholder: 'What remains?', explanation: '$-8 = 3$ (contradiction).' },
       { question: 'How many solutions?', accept: [0, '0', 'none', 'no solution'], placeholder: 'Number', explanation: 'A false statement means no solution.' },
-      { question: 'This equation is a (identity/contradiction/conditional):', accept: ['contradiction'], placeholder: 'Type', explanation: 'A false statement like $-8 = 3$ is a contradiction.' }
+      { question: 'Which kind of equation is it: identity, contradiction, or conditional?', accept: ['contradiction'], placeholder: 'Kind of equation', explanation: 'A false statement like $-8 = 3$ is a contradiction.' }
     ], completionMessage: 'Three types: conditional (one solution), identity (all solutions), contradiction (no solution).' }
   ],
-  stuckGuide: { html: `<div class="callout callout-tip"><h4> Equation-Solving Strategy</h4>
+  stuckGuide: { html: `<div class="callout callout-tip"><h4>Equation-Solving Strategy</h4>
     <ol><li><strong>Clear fractions first</strong> by multiplying by the LCD.</li>
     <li><strong>Distribute</strong> any parentheses.</li>
     <li><strong>Collect</strong> variables on one side, constants on the other.</li>
     <li><strong>Divide</strong> to isolate the variable.</li>
-    <li><strong>Check</strong> by substituting back into the ORIGINAL equation.</li></ol></div>` }
+    <li><strong>Check</strong> by substituting back into the original equation.</li></ol></div>` }
 },
 
 /* ============================================================
@@ -381,13 +380,13 @@ topics: [
   title: 'Integer Operations & the Number Line',
   description: 'Addition, subtraction, multiplication, and division with positive and negative integers. The sign rules and why they work.',
   prereqRecap: [
-    { term: 'Integer', definition: 'A whole number, positive, negative, or zero: $\\mathbb{Z} = \\{\\ldots, -3, -2, -1, 0, 1, 2, 3, \\ldots\\}$ (Module 1).' },
+    { term: 'Integer', definition: 'A whole number, positive, negative, or zero: $\\mathbb{Z} = \\{\\ldots, -3, -2, -1, 0, 1, 2, 3, \\ldots\\}$.' },
     { term: 'Absolute Value', definition: 'The distance of a number from 0 on the number line. Written $|x|$. Always non-negative. $|5| = 5$ and $|-5| = 5$.' },
     { term: 'Number Line', definition: 'A straight line where each point corresponds to a real number. Numbers increase to the right and decrease to the left.' }
   ],
   whyExists: { html: `
-    <p><strong>Why negative numbers?</strong> The natural numbers $\\{0, 1, 2, \\ldots\\}$ cannot solve $x + 5 = 2$. Negative integers extend the number line to the left of zero, making subtraction always possible within the integers.</p>
-    <p>Real-world negatives: temperatures below zero, debts (negative balance), elevations below sea level, stock market losses.</p>
+    <p><strong>Purpose of negative numbers.</strong> The nonnegative integers $\\{0, 1, 2, \\ldots\\}$ contain no solution to $x + 5 = 2$. Negative integers extend the number line to the left of zero so that subtraction is closed within $\\mathbb{Z}$.</p>
+    <p>Common applications include temperatures below zero, debts, elevations below sea level, and negative net changes.</p>
     ${WHY('Negative times negative', '<p>Consider the pattern: $3 \\times (-2) = -6$, $2 \\times (-2) = -4$, $1 \\times (-2) = -2$, $0 \\times (-2) = 0$. Each step adds $+2$ to the result. Continuing: $(-1) \\times (-2) = 2$, $(-2) \\times (-2) = 4$. The pattern forces $(-)(-)=(+)$.</p><p>Formally: we need $(-1)(-1) + (-1)(1) = (-1)(-1+1) = (-1)(0) = 0$. Since $(-1)(1) = -1$, we get $(-1)(-1) = 1$.</p>')}
   ` },
   concept: { html: `
@@ -405,7 +404,7 @@ topics: [
     <div class="callout callout-key"><h4>Subtraction as Addition</h4>
     <p>$a - b = a + (-b)$. Subtraction is adding the opposite.</p>
     <p>Example: $5 - (-3) = 5 + 3 = 8$.</p>
-    ${WHY('Why does subtracting a negative give a positive?', '<p>Removing a debt is the same as gaining money. If you owe $3 ($-3$) and that debt is removed, you gain $3. Formally: $a - (-b) = a + (-(-b)) = a + b$ by double negation.</p>')}</div>
+    ${WHY('Subtracting a negative number', '<p>Subtracting a negative value increases the total, just as canceling a debt of $3$ dollars raises a balance by $3$ dollars. Algebraically, $a - (-b) = a + (-(-b)) = a + b$ by double negation.</p>')}</div>
   ` },
   definition: { html: `
     <p><strong>Absolute Value:</strong> $|a| = a$ if $a \\geq 0$, and $|a| = -a$ if $a \\lt 0$. It measures distance from zero.</p>
@@ -422,12 +421,12 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'why', front: 'Why does a negative times a negative equal a positive?', back: 'Pattern: -3*3=-9, -3*2=-6, -3*1=-3, -3*0=0, -3*(-1)=? Each step adds 3. So -3*(-1)=3. Negative*negative=positive.' },
+      { type: 'why', front: 'Why does a negative times a negative equal a positive?', back: 'Pattern: $-3 \\cdot 3=-9$, $-3 \\cdot 2=-6$, $-3 \\cdot 1=-3$, $-3 \\cdot 0=0$, $-3 \\cdot (-1) =$ ? Each step adds 3. So $-3 \\cdot (-1)=3$. Negative times negative is positive.' },
       { type: 'how', front: 'How to add negative numbers?', back: 'Same sign: add magnitudes, keep sign. Different signs: subtract smaller from larger, take sign of the larger. -5+3 = -(5-3) = -2.' },
       { type: 'why', front: 'Why is subtracting a negative the same as adding?', back: '5-(-3) = 5+3 = 8. "Taking away a debt increases your balance." Formally: a-(-b) = a+b because -(-b) = b.' }
     ],
     exercises: [
-    { difficulty: 'easy', question: '$(-5) + (-8) = $?', options: ['$-13$', '$13$', '$3$', '$-3$'], correctIndex: 0, hint: '<p>Same sign: add absolute values, keep the negative sign.</p>', correctExplanation: 'Both negative: $5 + 8 = 13$, sign is negative: $-13$.', wrongExplanations: { 1: 'Both numbers are negative, so the sum must be negative.', 2: 'You subtracted. When signs are the SAME, you ADD absolute values.', 3: 'This would be $(-5) + 8$ or $5 + (-8)$, not $(-5) + (-8)$.' } },
+    { difficulty: 'easy', question: '$(-5) + (-8) = $?', options: ['$-13$', '$13$', '$3$', '$-3$'], correctIndex: 0, hint: '<p>Same sign: add absolute values, keep the negative sign.</p>', correctExplanation: 'Both negative: $5 + 8 = 13$, sign is negative: $-13$.', wrongExplanations: { 1: 'Both numbers are negative, so the sum must be negative.', 2: 'When two integers share the same sign, add their absolute values and keep the common sign.', 3: 'This would be $(-5) + 8$ or $5 + (-8)$, not $(-5) + (-8)$.' } },
     { difficulty: 'easy', question: '$(-3)(7) = $?', options: ['$21$', '$-21$', '$-10$', '$10$'], correctIndex: 1, hint: '<p>Different signs give a negative result.</p>', correctExplanation: '$3 \\times 7 = 21$. Negative times positive gives $-21$.', wrongExplanations: { 0: 'Negative times positive gives a negative result, not a positive one.', 2: 'You added instead of multiplying: $(-3) + 7 = 4$, not $-10$.', 3: 'Multiplication, not addition. $3 \\times 7 = 21$.' } },
     { difficulty: 'medium', question: '$|(-4) - (-9)| = $?', options: ['$13$', '$-5$', '$5$', '$-13$'], correctIndex: 2, hint: '<p>First compute $(-4) - (-9) = (-4) + 9$, then take absolute value.</p>', correctExplanation: '$(-4) - (-9) = (-4) + 9 = 5$. $|5| = 5$.', wrongExplanations: { 0: '$(-4) + (-9) = -13$, but $-(-9) = +9$, not $-9$.', 1: 'Absolute value is always non-negative. $|{\\cdot}| \\geq 0$.', 3: 'Absolute value removes the sign. $|-13| = 13$, and $|-5| = 5$.' } },
     { difficulty: 'medium', question: '$\\frac{(-2)^3}{-4} = $?', options: ['$2$', '$-2$', '$-8$', '$8$'], correctIndex: 0, hint: '<p>$(-2)^3 = (-2)(-2)(-2)$. Then divide by $-4$.</p>', correctExplanation: '$(-2)^3 = -8$. $\\frac{-8}{-4} = 2$ (same signs → positive).', wrongExplanations: { 1: '$(-8) \\div (-4) = +2$, not $-2$. Same signs give positive.', 2: '$-8$ is the numerator, but you still need to divide by $-4$.', 3: '$(-2)^3 = -8$, not $+8$. An odd power preserves the negative sign.' } },
@@ -439,30 +438,30 @@ topics: [
     { difficulty: 'easy', question: '$(-4) \\times (-6) =$?', accept: [24, '24'], placeholder: 'Enter a number', explanation: 'Negative times negative: $+24$.' },
     { difficulty: 'medium', question: '$(-2)^5 =$?', accept: [-32, '-32'], placeholder: 'Enter a number', explanation: 'Odd exponent: $-32$.' },
     { difficulty: 'hard', question: '$\\frac{(-3)^3}{(-3)^2} =$?', accept: [-3, '-3'], placeholder: 'Enter a number', explanation: '$(-3)^{3-2} = -3$.' },
-    { difficulty: 'easy', question: '$(2x + 3) + (4x - 1) =$?', accept: ['6x+2', '6x + 2'], placeholder: 'Expression', explanation: '$2x + 4x = 6x$, $3 + (-1) = 2$.' },
-    { difficulty: 'medium', question: '$(x + 2)(x - 3) =$?', accept: ['x^2-x-6', 'x^2 - x - 6'], placeholder: 'Expression', explanation: 'FOIL: $x^2 - 3x + 2x - 6 = x^2 - x - 6$.' },
-    { difficulty: 'medium', question: 'Degree of $5x^2y^3$:', accept: [5, '5'], placeholder: 'Number', explanation: 'Sum of exponents: $2 + 3 = 5$.' },
-    { difficulty: 'hard', question: '$(3x + 2)^2 =$?', accept: ['9x^2+12x+4', '9x^2 + 12x + 4'], placeholder: 'Expression', explanation: '$(a+b)^2 = a^2 + 2ab + b^2 = 9x^2 + 12x + 4$.' },
-    { difficulty: 'medium', question: '$(a+b)(a-b) =$?', accept: ['a^2-b^2', 'a^2 - b^2'], placeholder: 'Expression', explanation: 'Difference of squares: $(a+b)(a-b) = a^2 - b^2$.' },
-    { difficulty: 'easy', question: '$x^2 \\cdot x^3 =$?', accept: ['x^5', 'x5'], placeholder: 'Expression', explanation: 'Product of powers: $x^{2+3} = x^5$.' },
-    { difficulty: 'hard', question: '$(x - 3)^3$ expanded: $x^3 - 9x^2 + 27x -$ ?', accept: [27, '27'], placeholder: 'Number', explanation: '$(a-b)^3 = a^3 - 3a^2 b + 3ab^2 - b^3$. Last term: $3^3 = 27$.' },
-    { difficulty: 'medium', question: '$(x+y)^2 =$?', accept: ['x^2+2xy+y^2', 'x^2 + 2xy + y^2'], placeholder: 'Expression', explanation: '$(x+y)^2 = x^2 + 2xy + y^2$.' },
-    { difficulty: 'medium', question: '$(2x)^3 =$?', accept: ['8x^3', '8x3'], placeholder: 'Expression', explanation: '$2^3 \\cdot x^3 = 8x^3$.' },
-    { difficulty: 'hard', question: 'Pascal\'s triangle row 4: $1,$ ?, $6,$ ?, $1$', accept: ['4, 4', '1,4,6,4,1'], placeholder: 'Numbers', explanation: 'Row 4: $1, 4, 6, 4, 1$. These are $\\binom{4}{k}$.' },
-    { difficulty: 'easy', question: '$(x^3)^2 =$?', accept: ['x^6', 'x6'], placeholder: 'Expression', explanation: 'Power of a power: $x^{3 \\times 2} = x^6$.' },
-    { difficulty: 'hard', question: 'Remainder theorem: $f(x) \\div (x - c)$ has remainder:', accept: ['f(c)'], placeholder: 'Value', explanation: 'Remainder = $f(c)$.' },
-    { difficulty: 'easy', question: '$(ab)^2 =$?', accept: ['a^2b^2', 'a2b2'], placeholder: 'Expression', explanation: '$(ab)^2 = a^2 b^2$.' },
-    { difficulty: 'hard', question: 'Rational expressions: $\\frac{1}{x-1} - \\frac{1}{x+1} =$?', accept: ['2/((x-1)(x+1))', '2/(x^2-1)'], placeholder: 'Expression', explanation: '$\\frac{(x+1)-(x-1)}{(x-1)(x+1)} = \\frac{2}{x^2-1}$.' },
-    { difficulty: 'easy', question: '$x^0 =$? (for $x \\neq 0$)', accept: [1, '1'], placeholder: 'Number', explanation: '$x^0 = 1$ for all $x \\neq 0$.' },
-    { difficulty: 'hard', question: '$(a + b + c)^2$ has how many terms when fully expanded?', accept: [6, '6'], placeholder: 'Number', explanation: '$a^2 + b^2 + c^2 + 2ab + 2ac + 2bc$. Six terms.' },
-    { difficulty: 'easy', question: '$\\frac{x^5}{x^2} =$?', accept: ['x^3', 'x3'], placeholder: 'Expression', explanation: '$x^{5-2} = x^3$.' },
-    { difficulty: 'hard', question: 'Geometric series finite sum: $S_n = a\\frac{1-r^n}{1-r}$. For $a=2, r=3, n=4$:', accept: [80, '80'], placeholder: 'Number', explanation: '$2 \\cdot \\frac{1-81}{1-3} = 2 \\cdot 40 = 80$.' },
-    { difficulty: 'easy', question: '$(x^2)(x^3) =$?', accept: ['x^5'], placeholder: 'Expression', explanation: '$x^{2+3} = x^5$.' },
-    { difficulty: 'hard', question: 'Binomial theorem: $(a+b)^n = \\sum_{k=0}^n \\binom{n}{k} a^{n-k} b^k$. What exponent is on $b$?', accept: ['k', 'b^k'], placeholder: 'Exponent', explanation: 'The exponent on $b$ is $k$: $(a+b)^n = \\sum_{k=0}^n \\binom{n}{k}a^{n-k}b^k$.' },
-    { difficulty: 'medium', question: '$(-x)^2 =$?', accept: ['x^2', 'x2'], placeholder: 'Expression', explanation: '$(-x)^2 = (-1)^2 x^2 = x^2$.' },
-    { difficulty: 'hard', question: 'Sigma notation: $\\sum_{k=1}^{4} k^2 =$?', accept: [30, '30'], placeholder: 'Number', explanation: '$1 + 4 + 9 + 16 = 30$.' },
-    { difficulty: 'medium', question: 'Scientific notation: $0.003 = 3 \\times 10^{-3}$. What positive number belongs in the exponent after the minus sign?', accept: [3, '3'], placeholder: 'Exponent', explanation: 'Move the decimal 3 places right: $0.003 = 3 \\times 10^{-3}$.' },
-    { difficulty: 'hard', question: 'Determinant of $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} =$?', accept: ['ad-bc', 'ad - bc'], placeholder: 'Expression', explanation: '$\\det = ad - bc$.' }
+    { difficulty: 'easy', question: '$-9 + 4 =$?', accept: [-5], placeholder: 'Number', hint: '<p>Start at the first number and move to the right.</p>', explanation: 'The signs differ, so subtract the sizes: $9 - 4 = 5$. The larger size decides the sign, and here it is negative. So $-9 + 4 = -5$.' },
+    { difficulty: 'medium', question: '$-6 - (-11) =$?', accept: [5], placeholder: 'Number', hint: '<p>Subtracting a number is the same as adding its opposite.</p>', explanation: 'Subtracting $-11$ means adding 11: $-6 + 11 = 5$.' },
+    { difficulty: 'medium', question: 'At noon it is 6 degrees. By midnight the temperature falls by 15 degrees. What is the temperature at midnight?', accept: [-9], placeholder: 'Number', hint: '<p>Go down to 0 first, and then further.</p>', explanation: 'It falls by 6 degrees down to 0, and by another 9 degrees below 0: $6 - 15 = -9$.' },
+    { difficulty: 'hard', question: 'What do you get when you add all integers from $-10$ to $13$?', accept: [36], placeholder: 'Number', hint: '<p>Each negative number cancels with a positive one.</p>', explanation: 'The numbers from $-10$ to $10$ cancel in pairs. What remains is $11 + 12 + 13 = 36$.' },
+    { difficulty: 'medium', question: 'Which integer belongs in the gap? $-5 + \\square = -13$', accept: [-8], placeholder: 'Number', hint: '<p>What must you add to get from the first number to the result?</p>', explanation: 'The gap is the difference $-13 - (-5) = -8$. Test it: $-5 + (-8) = -13$.' },
+    { difficulty: 'easy', question: 'Which number is larger, $-17$ or $-12$?', accept: [-12], placeholder: 'Number', hint: '<p>Which of the two lies further to the right on the number line?</p>', explanation: 'On the number line, $-12$ lies to the right of $-17$, so $-12$ is larger.' },
+    { difficulty: 'hard', question: 'On five mornings the temperatures are $-4$, $-7$, $2$, $0$, and $-6$ degrees. What is their average?', accept: [-3], placeholder: 'Number', hint: '<p>Add all five numbers with their signs, and then divide.</p>', explanation: 'The sum is $-15$, and there are five numbers. The average is $\\frac{-15}{5} = -3$ degrees.' },
+    { difficulty: 'medium', question: 'An account stands at $-40$ dollars. Then 100 dollars come in, and after that 85 dollars go out. What is the new balance?', accept: [-25], placeholder: 'Number', hint: '<p>Money that comes in is added, and money that goes out is subtracted.</p>', explanation: 'After the money comes in, the balance is $-40 + 100 = 60$ dollars. Then $60 - 85 = -25$ dollars.' },
+    { difficulty: 'easy', question: '$42 \\div (-7) =$?', accept: [-6], placeholder: 'Number', hint: '<p>Divide the sizes, and then decide the sign.</p>', explanation: '$42 \\div 7 = 6$. The signs differ, so the result is negative: $42 \\div (-7) = -6$.' },
+    { difficulty: 'hard', question: 'Two integers add to $-4$ and multiply to $-45$. What is the smaller one?', accept: [-9], placeholder: 'Number', hint: '<p>The product is negative. What does that say about the signs?</p>', explanation: 'The product is negative, so the numbers have different signs. They are $-9$ and $5$, because $5 \\cdot (-9) = -45$ and $5 + (-9) = -4$. The smaller one is $-9$.' },
+    { difficulty: 'easy', question: '$8 \\cdot (-6) =$?', accept: [-48], placeholder: 'Number', hint: '<p>Multiply the sizes, and then decide the sign.</p>', explanation: '$8 \\cdot 6 = 48$. One of the factors is negative, so the product is negative: $8 \\cdot (-6) = -48$.' },
+    { difficulty: 'hard', question: 'A submarine is at $-73$ meters and rises by 8 meters every minute. After how many minutes is it at $-25$ meters?', accept: [6], placeholder: 'Number', hint: '<p>How many meters lie between the two depths?</p>', explanation: 'It rises by $-25 - (-73) = 48$ meters. That takes $\\frac{48}{8} = 6$ minutes.' },
+    { difficulty: 'medium', question: 'Find a good order: $-37 + 18 + 37 - 25$', accept: [-7], placeholder: 'Number', hint: '<p>Which two numbers cancel?</p>', explanation: '$-37$ and $37$ add to 0. What remains is $18 - 25 = -7$.' },
+    { difficulty: 'hard', question: '$-5^2 + (-3)^2 =$?', accept: [-16], placeholder: 'Number', hint: '<p>Where a bracket is missing, the square belongs only to the number.</p>', explanation: 'Without a bracket, only 5 is squared: the first term is $-25$. With the bracket, the minus sign is squared as well: $(-3)^2 = 9$. So $-25 + 9 = -16$.' },
+    { difficulty: 'easy', question: '$|-12| - |7| =$?', accept: [5], placeholder: 'Number', hint: '<p>An absolute value is the distance from 0.</p>', explanation: '$|-12| = 12$ and $|7| = 7$. So the result is $12 - 7 = 5$.' },
+    { difficulty: 'hard', question: 'How many pairs of integers $(a, b)$ have the product 12? The pairs $(1, 12)$ and $(12, 1)$ are different.', accept: [12], placeholder: 'Number', hint: '<p>Both numbers can be negative, too.</p>', explanation: 'Each of the 6 positive divisors of 12 can be $a$, and then $b$ is fixed. The same pairs with two minus signs work as well, so there are $2 \\cdot 6 = 12$ pairs.' },
+    { difficulty: 'easy', question: 'Which integer lies 7 steps to the left of $-5$ on the number line?', accept: [-12], placeholder: 'Number', hint: '<p>Left on the number line means smaller.</p>', explanation: 'Each step to the left subtracts 1: $-5 - 7 = -12$.' },
+    { difficulty: 'hard', question: 'A frog sits at $4$ on the number line. It jumps 3 to the right, then 8 to the left, then again 3 to the right, and so on. Where is it after 10 jumps?', accept: [-21], placeholder: 'Number', hint: '<p>How far does the frog get with two jumps together?</p>', explanation: 'Two jumps together change the position by $3 - 8 = -5$. The 10 jumps make 5 such pairs, so the frog is at $4 - 5 \\cdot 5 = -21$.' },
+    { difficulty: 'medium', question: '$(-2) \\cdot (-5) \\cdot (-7) =$?', accept: [-70], placeholder: 'Number', hint: '<p>Count the minus signs.</p>', explanation: 'The first two factors give $(-2) \\cdot (-5) = 10$. The third minus sign makes the product negative: $10 \\cdot (-7) = -70$.' },
+    { difficulty: 'hard', question: 'Choose two different numbers from the list $-9$, $-6$, $4$, $7$ and multiply them. What is the largest product you can get?', accept: [54], placeholder: 'Number', hint: '<p>Compare the product of the two negative numbers with the product of the two positive ones.</p>', explanation: 'A product is positive when both signs are equal. The two negative numbers give $(-9) \\cdot (-6) = 54$, and the two positive ones give $4 \\cdot 7 = 28$. The largest product is 54.' },
+    { difficulty: 'medium', question: 'Which number must you subtract from $-5$ to get $3$?', accept: [-8], placeholder: 'Number', hint: '<p>Write the sentence as an equation with a gap.</p>', explanation: 'The number is the difference $-5 - 3 = -8$. Test it: $-5 - (-8) = -5 + 8 = 3$.' },
+    { difficulty: 'medium', question: 'A golf score tells how many strokes a round is above or below par, the expected number. A player has the scores $-3$, $2$, and $-5$. Which fourth score gives a total of $-8$?', accept: [-2], placeholder: 'Number', hint: '<p>What do the first three rounds add to?</p>', explanation: 'The first three scores add to $-6$. The fourth one is the difference $-8 - (-6) = -2$.' },
+    { difficulty: 'medium', question: 'It is $-10$ degrees now, and the temperature has fallen by 3 degrees every hour. What was the temperature 4 hours ago?', accept: [2], placeholder: 'Number', hint: '<p>Go back in time. Was it warmer or colder?</p>', explanation: 'In 4 hours it has fallen by $4 \\cdot 3 = 12$ degrees. Go back up: $-10 + 12 = 2$ degrees.' },
+    { difficulty: 'hard', question: '$\\frac{4 \\cdot (-5) - 8}{-7} =$?', accept: [4], placeholder: 'Number', hint: '<p>Work out the whole numerator first.</p>', explanation: 'The numerator is $-20 - 8 = -28$. Both signs are equal, so the result is positive: $-28 \\div (-7) = 4$.' }
   ],
   stepBuilder: [
     { difficulty: 'medium', question: 'Compute $(-3)(4) + (-2)(-5) - 7$.', steps: [
@@ -498,11 +497,11 @@ topics: [
     ], completionMessage: 'FOIL: First, Outer, Inner, Last. Then combine like terms.' }
     ], completionMessage: 'Integer operations with absolute value: evaluate inside first, then apply $|\\cdot|$.' }
   ],
-  stuckGuide: { html: `<div class="callout callout-tip"><h4> Integer Operations Strategy</h4>
-    <ol><li><strong>Addition:</strong> Same signs → add absolute values, keep sign. Different signs → subtract, take sign of larger.</li>
-    <li><strong>Subtraction:</strong> Change to addition of the opposite: $a - b = a + (-b)$.</li>
-    <li><strong>Multiplication/Division:</strong> Same signs → positive. Different signs → negative.</li>
-    <li><strong>Absolute value equations:</strong> $|A| = k$ gives TWO equations: $A = k$ or $A = -k$.</li></ol></div>` }
+  stuckGuide: { html: `<div class="callout callout-tip"><h4>Integer Operations Strategy</h4>
+    <ol><li><strong>Addition:</strong> With like signs, add absolute values and keep the common sign. With unlike signs, subtract the smaller absolute value from the larger and keep the sign of the term with larger absolute value.</li>
+    <li><strong>Subtraction:</strong> Rewrite as addition of the opposite: $a - b = a + (-b)$.</li>
+    <li><strong>Multiplication and division:</strong> Like signs give a positive result; unlike signs give a negative result.</li>
+    <li><strong>Absolute value equations:</strong> For $k \\ge 0$, $|A| = k$ splits into two equations: $A = k$ or $A = -k$.</li></ol></div>` }
 },
 
 /* ============================================================
@@ -511,34 +510,34 @@ topics: [
 {
   id: 'linear-inequalities',
   title: 'Linear Inequalities',
-  description: 'Solving and graphing inequalities: finding the range of values that satisfy a condition, not just a single value.',
+  description: 'Solving and graphing linear and absolute-value inequalities to determine the interval of values satisfying a condition.',
   prereqRecap: [
     { term: 'Linear Equation', definition: 'An equation of the form $ax + b = 0$ (Topic 2.2). Its solution is a single number.' },
     { term: 'Number Line', definition: 'A line where each point represents a real number. Numbers increase to the right (Topic 2.3).' },
     { term: 'Inverse Operation', definition: 'An operation that undoes another: $+5$ is undone by $-5$ (Topic 2.2).' }
   ],
   whyExists: { html: `
-    <p><strong>Why inequalities?</strong> Equations find exact values. Inequalities find <em>ranges</em> of values. "You need at least a 70 to pass" is not $x = 70$ but $x \\geq 70$. Many real constraints are inequalities: budgets, speed limits, safety thresholds.</p>
-    ${WHY('How do inequalities differ from equations?', '<p>An equation like $2x + 1 = 7$ has one solution ($x = 3$). An inequality like $2x + 1 \\lt 7$ has infinitely many solutions ($x \\lt 3$), forming an interval on the number line. The solution is a SET of numbers, not a single number.</p>')}
+    <p><strong>Purpose of inequalities.</strong> Equations specify exact values, whereas inequalities specify intervals of permitted values. A passing score of at least $70$ is expressed by $x \\geq 70$. Budgets, speed limits, and safety bounds are modeled with inequalities.</p>
+    ${WHY('Equations versus inequalities', '<p>A linear equation such as $2x + 1 = 7$ has a single solution ($x = 3$). The corresponding inequality $2x + 1 \\lt 7$ is satisfied by all real numbers $x \\lt 3$, forming a solution interval on the number line.</p>')}
   ` },
   concept: { html: `
     <div class="callout callout-key"><h4>Solving Linear Inequalities</h4>
-    <p>The process is identical to equations with <strong>one critical exception:</strong></p>
-    <p><strong>When you multiply or divide both sides by a NEGATIVE number, you MUST REVERSE the inequality sign.</strong></p>
+    <p>Linear inequalities are solved by the same steps as linear equations, with one additional rule:</p>
+    <p><strong>Multiplying or dividing both sides by a negative number reverses the inequality sign.</strong></p>
     <p>Example: $-2x \\gt 6$. Divide by $-2$: $x < -3$ (sign flips).</p>
-    ${WHY('Why does the sign flip?', '<p>Consider $3 \\lt 5$. Multiply both sides by $-1$: $-3$ and $-5$. On the number line, $-3$ is to the RIGHT of $-5$, so $-3 > -5$. Multiplying by a negative reverses the order of numbers. This is because negation reflects the number line around 0.</p>')}</div>
+    ${WHY('Reversing the inequality sign', '<p>Start with $3 \\lt 5$ and multiply both sides by $-1$ to get $-3$ and $-5$. On the number line, $-3$ lies to the right of $-5$, so $-3 > -5$. Multiplying by a negative factor reflects the number line across $0$ and reverses order.</p>')}</div>
     <div class="callout callout-key"><h4>Interval Notation</h4>
     <ul>
       <li>$x \\gt 3$: $(3, \\infty)$ : open parenthesis at 3 (not included), extends right forever.</li>
       <li>$x \\leq -2$: $(-\\infty, -2]$ : square bracket at $-2$ (included), extends left forever.</li>
       <li>$1 < x \\leq 5$: $(1, 5]$ : open at 1, closed at 5.</li>
     </ul>
-    ${WHY('Why square vs. round brackets?', '<p>Square bracket $[$ means the endpoint IS included ($\\leq$ or $\\geq$). Round parenthesis $($ means it is NOT included ($<$ or $>$). Infinity always gets $($, because you can never reach infinity.</p>')}</div>
+    ${WHY('Brackets versus parentheses in interval notation', '<p>A square bracket $[$ or $]$ indicates an included endpoint ($\\leq$ or $\\geq$). A parenthesis $($ or $)$ indicates an excluded endpoint ($<$ or $>$). Infinity is always written with a parenthesis because $\\infty$ and $-\\infty$ are not real numbers.</p>')}</div>
   ` },
   definition: { html: `
     <p><strong>Inequality:</strong> A statement comparing two expressions: $<$, $>$, $\\leq$, $\\geq$.</p>
     <p><strong>Solution Set:</strong> The set of all values that make the inequality true.</p>
-    <p><strong>Compound Inequality:</strong> Two inequalities joined by "and" or "or." Example: $1 < x \\leq 5$ means "$x > 1$ AND $x \\leq 5$."</p>
+    <p><strong>Compound Inequality:</strong> Two inequalities joined by "and" or "or." Example: $1 < x \\leq 5$ means "$x > 1$ and $x \\leq 5$."</p>
   ` },
   examples: [{
     title: 'Solving and Graphing an Inequality',
@@ -553,15 +552,15 @@ topics: [
   flashCards: [
       { type: 'why', front: 'Why flip the inequality when multiplying by a negative?', back: '2 < 5, but multiply both by -1: -2 > -5. Negating reverses order on the number line. Every positive/negative comparison flips.' },
       { type: 'how', front: 'How to graph an inequality on a number line?', back: 'Open circle for < or > (endpoint excluded). Closed circle for <= or >= (endpoint included). Shade the direction of valid values.' },
-      { type: 'define', front: 'What does the solution set of an inequality look like?', back: 'A range of values, not a single number. x > 3 means every number greater than 3 is a solution: 3.1, 4, 100, etc.' }
+      { type: 'define', front: 'What does the solution set of an inequality look like?', back: 'The solution set of a linear inequality is typically an interval of real numbers. For example, $x > 3$ includes every number greater than $3$, such as $3.1$, $4$, and $100$.' }
     ],
     exercises: [
     { difficulty: 'easy', question: 'Solve: $x + 3 \\gt 8$', options: ['$x \\gt 5$', '$x \\gt 11$', '$x \\lt 5$', '$x > -5$'], correctIndex: 0, hint: '<p>Subtract 3 from both sides.</p>', correctExplanation: '$x \\gt 8 - 3 = 5$.', wrongExplanations: { 1: 'You added: $8 + 3 = 11$. Subtract instead.', 2: 'No sign flip needed here (we did not multiply/divide by a negative).', 3: 'Wrong sign: $8 - 3 = 5$, not $-5$.' } },
-    { difficulty: 'easy', question: 'Write $x \\leq 4$ in interval notation:', options: ['$(4, \\infty)$', '$(-\\infty, 4]$', '$(-\\infty, 4)$', '$[4, \\infty)$'], correctIndex: 1, hint: '<p>$\\leq$ means 4 IS included (square bracket). $x$ ranges from $-\\infty$ to 4.</p>', correctExplanation: '$x \\leq 4$ means all numbers up to and including 4: $(-\\infty, 4]$.', wrongExplanations: { 0: '$(4, \\infty)$ is $x \\gt 4$, the opposite direction.', 2: '$(- \\infty, 4)$ excludes 4. The $\\leq$ includes it, requiring $]$.', 3: '$[4, \\infty)$ is $x \\geq 4$, the wrong direction.' } },
+    { difficulty: 'easy', question: 'Write $x \\leq 4$ in interval notation:', options: ['$(4, \\infty)$', '$(-\\infty, 4]$', '$(-\\infty, 4)$', '$[4, \\infty)$'], correctIndex: 1, hint: '<p>The symbol $\\leq$ includes the endpoint $4$ (square bracket), covering all values from $-\\infty$ up to $4$.</p>', correctExplanation: '$x \\leq 4$ means all numbers up to and including 4: $(-\\infty, 4]$.', wrongExplanations: { 0: '$(4, \\infty)$ is $x \\gt 4$, the opposite direction.', 2: '$(- \\infty, 4)$ excludes 4. The $\\leq$ includes it, requiring $]$.', 3: '$[4, \\infty)$ is $x \\geq 4$, the wrong direction.' } },
     { difficulty: 'medium', question: 'Solve: $-2x \\lt 10$', options: ['$x < -5$', '$x > -5$', '$x \\lt 5$', '$x \\gt 5$'], correctIndex: 1, hint: '<p>Divide by $-2$. What happens to the inequality sign?</p>', correctExplanation: 'Dividing by $-2$ flips the sign: $x > -5$.', wrongExplanations: { 0: 'You divided correctly but forgot to flip the sign.', 2: '$\\frac{10}{-2} = -5$, not $5$.', 3: 'The quotient is $-5$, not $5$, and the sign flips to $>$.' } },
     { difficulty: 'medium', question: 'Solve the compound inequality: $-1 \\leq 2x + 3 \\lt 9$', options: ['$-2 \\leq x \\lt 3$', '$1 \\leq x \\lt 6$', '$-4 \\leq x \\lt 6$', '$-2 \\leq x \\lt 6$'], correctIndex: 0, hint: '<p>Subtract 3 from all three parts, then divide by 2.</p>', correctExplanation: '$-1 - 3 \\leq 2x \\lt 9 - 3 \\Rightarrow -4 \\leq 2x \\lt 6 \\Rightarrow -2 \\leq x \\lt 3$.', wrongExplanations: { 1: 'You forgot to subtract 3: $(-1-3)/2 = -2$, not $1$.', 2: 'You subtracted 3 only from the left: all three parts must be treated equally.', 3: 'You forgot to divide the right part: $6/2 = 3$.' } },
     { difficulty: 'hard', question: 'Solve: $3 - 5x \\geq 2x + 17$', options: ['$x \\leq -2$', '$x \\geq -2$', '$x \\leq 2$', '$x \\geq 2$'], correctIndex: 0, hint: '<p>Collect $x$ terms on one side, constants on the other. If you divide by a negative, flip.</p>', correctExplanation: '$3 - 17 \\geq 2x + 5x$. $-14 \\geq 7x$. $x \\leq -2$. (Dividing $-14/7 = -2$, and flipping because we switch sides: $-14 \\geq 7x$ is the same as $7x \\leq -14$, so $x \\leq -2$).', wrongExplanations: { 1: 'When dividing by a positive number, no flip. But the direction is $\\leq$, not $\\geq$.', 2: 'Check your subtraction: $3 - 17 = -14$, and $-14/7 = -2$, not $2$.', 3: 'The solution is $x \\leq -2$, not $x \\geq 2$.' } },
-    { difficulty: 'hard', question: 'Which interval represents $|x| \\lt 3$?', options: ['$(-3, 3)$', '$(-\\infty, -3) \\cup (3, \\infty)$', '$[-3, 3]$', '$(0, 3)$'], correctIndex: 0, hint: '<p>$|x| \\lt 3$ means the distance from 0 is less than 3.</p>', correctExplanation: '$|x| \\lt 3 \\iff -3 < x \\lt 3$. Open interval: $(-3, 3)$.', wrongExplanations: { 1: 'That represents $|x| \\gt 3$ (distance MORE than 3 from 0).', 2: '$[-3, 3]$ includes the endpoints. Strict inequality $<$ excludes them.', 3: 'Negative values like $x = -2$ also satisfy $|{-}2| = 2 \\lt 3$.' } }
+    { difficulty: 'hard', question: 'Which interval represents $|x| \\lt 3$?', options: ['$(-3, 3)$', '$(-\\infty, -3) \\cup (3, \\infty)$', '$[-3, 3]$', '$(0, 3)$'], correctIndex: 0, hint: '<p>$|x| \\lt 3$ means the distance from 0 is less than 3.</p>', correctExplanation: '$|x| \\lt 3 \\iff -3 < x \\lt 3$. Open interval: $(-3, 3)$.', wrongExplanations: { 1: 'That interval represents $|x| \\gt 3$, where distance from $0$ exceeds $3$.', 2: '$[-3, 3]$ includes the endpoints. Strict inequality $<$ excludes them.', 3: 'Negative values like $x = -2$ also satisfy $|{-}2| = 2 \\lt 3$.' } }
   ],
   freeResponse: [
     { difficulty: 'easy', question: 'Solve: $x + 5 \\gt 8$. Smallest integer solution:', accept: [4, '4'], placeholder: 'Number', explanation: '$x \\gt 3$, so smallest integer is 4.' },
@@ -573,7 +572,7 @@ topics: [
   stepBuilder: [
     { difficulty: 'medium', question: 'Solve $-3x + 7 \\leq 1$ step by step.', steps: [
       { content: 'Subtract 7: $-3x \\leq -6$.' },
-      { content: 'Divide by $-3$ (FLIP): $x \\geq 2$.' },
+      { content: 'Divide by $-3$ and reverse the inequality sign: $x \\geq 2$.' },
       { content: 'Interval notation: $[2, \\infty)$.' },
       { content: 'Check $x=3$: $-9+7=-2 \\leq 1$, so it works. Check $x=0$: $7 \\not\\leq 1$, so it fails.' }
     ], explanation: 'Dividing by negative flips the inequality sign.' }
@@ -592,15 +591,15 @@ topics: [
   ],
   multiPart: [
     { difficulty: 'hard', question: 'A phone plan charges 30 dollars base plus 0.10 dollars per text. Budget: 50 dollars per month.', parts: [
-      { question: 'Write the inequality (t = texts):', accept: ['30+0.1t<=50', '30+0.10t<=50'], placeholder: '30 + 0.1t <= 50', explanation: '$30 + 0.10t \\leq 50$.' },
+      { question: 'Write the inequality (t = texts):', accept: ['30+0.1t<=50', '30+0.10t<=50'], placeholder: 'e.g. 12 + 3t >= 40', explanation: '$30 + 0.10t \\leq 50$.' },
       { question: 'Max texts per month:', accept: [200, '200'], placeholder: 'Number', explanation: '$0.10t \\leq 20 \\Rightarrow t \\leq 200$.' }
     ], completionMessage: 'Budget constraints modeled as linear inequalities.' }
   ],
-  stuckGuide: { html: `<div class="callout callout-tip"><h4> Inequality Strategy</h4>
-    <ol><li><strong>Solve like an equation</strong> with one exception: <strong>flip the sign when multiplying/dividing by a negative</strong>.</li>
-    <li><strong>Interval notation:</strong> $[$ or $]$ means endpoint included ($\\leq$ or $\\geq$). $($ or $)$ means excluded ($<$ or $>$). $\\infty$ always gets $($.</li>
-    <li><strong>Compound inequalities:</strong> Apply operations to ALL parts simultaneously.</li>
-    <li><strong>Absolute value:</strong> $|x| < k$ gives $-k < x < k$. $|x| > k$ gives $x < -k$ or $x > k$.</li></ol></div>` }
+  stuckGuide: { html: `<div class="callout callout-tip"><h4>Inequality Strategy</h4>
+    <ol><li><strong>Use equation-solving steps</strong> and <strong>reverse the inequality sign when multiplying or dividing by a negative number</strong>.</li>
+    <li><strong>Interval notation:</strong> $[$ and $]$ include the endpoint ($\\leq$ or $\\geq$); $($ and $)$ exclude it ($<$ or $>$). Infinity always uses a parenthesis.</li>
+    <li><strong>Compound inequalities:</strong> Apply each operation to all three parts simultaneously.</li>
+    <li><strong>Absolute value:</strong> For $k > 0$, $|x| < k$ gives $-k < x < k$, and $|x| > k$ gives $x < -k$ or $x > k$.</li></ol></div>` }
 },
 
 /* ============================================================
@@ -616,9 +615,9 @@ topics: [
     { term: 'Substitution', definition: 'Replacing a variable with an equivalent expression.' }
   ],
   whyExists: { html: `
-    <p><strong>Why systems?</strong> One nondegenerate linear equation in two real variables has infinitely many solutions: $x + y = 10$ is satisfied by $(1,9), (5,5), (3,7), \\ldots$. A second equation adds a constraint. Depending on the two equations, the system can have one solution, none, or infinitely many.</p>
-    <p>Real-world: two products with prices and quantities, supply and demand curves crossing at equilibrium, mixing solutions of different concentrations.</p>
-    ${WHY('Why does this work geometrically?', '<p>Each linear equation in two variables represents a LINE in the coordinate plane. Two lines can: (1) intersect at one point = one solution, (2) be parallel = no solution, (3) be the same line = infinitely many solutions. The algebraic methods find the intersection point.</p>')}
+    <p><strong>Purpose of linear systems.</strong> One nondegenerate linear equation in two real variables has infinitely many solutions; for instance, $x + y = 10$ is satisfied by $(1,9)$, $(5,5)$, and $(3,7)$. Adding a second equation imposes a second constraint, so the system can have one solution, no solution, or infinitely many solutions.</p>
+    <p>Applications include pricing two products, finding market equilibrium where supply meets demand, and mixing solutions of different concentrations.</p>
+    ${WHY('Geometric interpretation of a two-variable system', '<p>Each linear equation in two variables defines a line in the coordinate plane. Two lines either intersect at one point (one solution), are parallel with distinct intercepts (no solution), or coincide (infinitely many solutions). Algebraic elimination and substitution locate any intersection point.</p>')}
   ` },
   concept: { html: `
 
@@ -660,7 +659,7 @@ topics: [
       <li><strong>Infinitely many solutions:</strong> Lines are identical. The system is <strong>consistent and dependent</strong>. Algebra yields an identity like $0 = 0$.</li>
     </ul></div>
   ` },
-  definition: { html: `<p><strong>System of Equations:</strong> Two or more equations involving the same variables, solved simultaneously.</p><p><strong>Solution:</strong> An ordered pair $(x, y)$ that satisfies ALL equations in the system.</p>` },
+  definition: { html: `<p><strong>System of Equations:</strong> Two or more equations involving the same variables, solved simultaneously.</p><p><strong>Solution:</strong> An ordered pair $(x, y)$ that satisfies every equation in the system.</p>` },
   examples: [{
     title: 'Solving by Substitution',
     problem: 'Solve the system: $y = 2x - 1$ and $3x + y = 9$.',
@@ -668,7 +667,7 @@ topics: [
       { title: 'Substitute $y = 2x - 1$ into the second equation', content: '$3x + (2x - 1) = 9$.', why: 'The first equation gives $y$ in terms of $x$, so replace $y$ in the second equation.' },
       { title: 'Solve for $x$', content: '$5x - 1 = 9 \\Rightarrow 5x = 10 \\Rightarrow x = 2$.', why: 'Combine like terms and isolate $x$.' },
       { title: 'Find $y$', content: '$y = 2(2) - 1 = 3$.', why: 'Back-substitute $x = 2$ into $y = 2x - 1$.' },
-      { title: 'Verify', content: 'Check in equation 2: $3(2) + 3 = 9$, so the solution satisfies both equations.', why: 'Always verify the solution in BOTH original equations.' }
+      { title: 'Verify', content: 'Check in equation 2: $3(2) + 3 = 9$, so the solution satisfies both equations.', why: 'Verify the ordered pair in both original equations.' }
     ]
   },
   {
@@ -688,7 +687,7 @@ topics: [
     ],
     exercises: [
     { difficulty: 'easy', question: 'Solve by substitution: $y = x + 1$, $x + y = 5$. Solution:', options: ['$(2, 3)$', '$(3, 2)$', '$(1, 4)$', '$(4, 1)$'], correctIndex: 0, hint: '<p>Replace $y$ with $x + 1$ in the second equation.</p>', correctExplanation: '$x + (x + 1) = 5 \\Rightarrow 2x + 1 = 5 \\Rightarrow x = 2$. $y = 3$. Solution: $(2, 3)$.', wrongExplanations: { 1: 'Check: $3 + 2 = 5$, but $y = x + 1$: $2 \\neq 3 + 1 = 4$. Wrong.', 2: 'Check: $1 + 4 = 5$, but $y = x + 1$: $4 \\neq 1 + 1 = 2$. Wrong.', 3: '$4 + 1 = 5$, but $y = x + 1$: $1 \\neq 5$. Wrong.' } },
-    { difficulty: 'easy', question: 'If two lines have the same slope but different y-intercepts, the system has:', options: ['One solution', 'No solution', 'Infinitely many solutions', 'Two solutions'], correctIndex: 1, hint: '<p>Same slope = parallel lines.</p>', correctExplanation: 'Parallel lines never intersect. No solution (inconsistent system).', wrongExplanations: { 0: 'One solution requires lines to intersect (different slopes).', 2: 'Infinitely many requires identical lines (same slope AND same intercept).', 3: 'Two straight lines can intersect at most once.' } },
+    { difficulty: 'easy', question: 'If two lines have the same slope but different y-intercepts, the system has:', options: ['One solution', 'No solution', 'Infinitely many solutions', 'Two solutions'], correctIndex: 1, hint: '<p>Same slope = parallel lines.</p>', correctExplanation: 'Parallel lines never intersect. No solution (inconsistent system).', wrongExplanations: { 0: 'One solution requires lines to intersect (different slopes).', 2: 'Infinitely many solutions occur only when the two equations represent the same line, with equal slope and equal intercept.', 3: 'Two straight lines can intersect at most once.' } },
     { difficulty: 'medium', question: 'Solve: $x + y = 7$, $x - y = 3$. Find $x$:', options: ['$5$', '$2$', '$4$', '$10$'], correctIndex: 0, hint: '<p>Add the two equations to eliminate $y$.</p>', correctExplanation: 'Adding: $2x = 10 \\Rightarrow x = 5$. Then $y = 7 - 5 = 2$.', wrongExplanations: { 1: 'That is $y$, not $x$. $x = 5$ and $y = 2$.', 2: '$x = 4$: $4 + y = 7 \\Rightarrow y = 3$. Check: $4 - 3 = 1 \\neq 3$. Wrong.', 3: '$2x = 10$, so $x = 5$, not 10.' } },
     { difficulty: 'medium', question: 'Solve: $2x + y = 10$, $x = 3$. Find $y$:', options: ['$7$', '$4$', '$3$', '$13$'], correctIndex: 1, hint: '<p>Substitute $x = 3$ directly.</p>', correctExplanation: '$2(3) + y = 10 \\Rightarrow 6 + y = 10 \\Rightarrow y = 4$.', wrongExplanations: { 0: '$10 - 3 = 7$, but you need $10 - 2(3) = 4$.', 2: '$2(3) = 6$, not $7$. $y = 10 - 6 = 4$.', 3: 'You added instead of subtracting.' } },
     { difficulty: 'hard', question: 'Classify: $2x + 4y = 8$ and $x + 2y = 4$:', options: ['One solution', 'No solution', 'Infinitely many', 'Cannot determine'], correctIndex: 2, hint: '<p>Is the first equation a multiple of the second?</p>', correctExplanation: '$2(x + 2y) = 2(4) \\Rightarrow 2x + 4y = 8$. The equations are identical. Infinitely many solutions.', wrongExplanations: { 0: 'The equations are multiples of each other. They represent the same line.', 1: 'The equations are consistent (same line), not inconsistent.', 3: 'We can determine the relationship by inspection.' } },
@@ -727,11 +726,11 @@ topics: [
   fillBlanks: [
     { difficulty: 'easy', context: 'System classification:', expression: 'If solving a system gives $0 = 5$, the system has {{0}} solution(s). If it gives $0 = 0$, there are {{1}} solutions.', blanks: [ { accept: ['no', '0', 'zero'], size: 4 }, { accept: ['infinitely many', 'infinite'], size: 16 } ], explanation: 'Contradiction = no solution. Identity = infinitely many.' }
   ],
-  stuckGuide: { html: `<div class="callout callout-tip"><h4> Systems Strategy</h4>
-    <ol><li><strong>Substitution:</strong> Use when one variable is already isolated ($y = ...$).</li>
-    <li><strong>Elimination:</strong> Use when both equations are in standard form ($ax + by = c$).</li>
-    <li><strong>Check result type:</strong> Variable found = one solution. $0 = 5$ = no solution. $0 = 0$ = infinitely many.</li>
-    <li><strong>Always verify</strong> in BOTH original equations.</li></ol></div>` }
+  stuckGuide: { html: `<div class="callout callout-tip"><h4>Systems Strategy</h4>
+    <ol><li><strong>Substitution:</strong> Use when one variable is already isolated, as in $y = mx + b$.</li>
+    <li><strong>Elimination:</strong> Use when both equations are in standard form $ax + by = c$.</li>
+    <li><strong>Classify the result:</strong> A single pair $(x, y)$ gives one solution; a false statement such as $0 = 5$ indicates no solution; an identity such as $0 = 0$ indicates infinitely many solutions.</li>
+    <li><strong>Check:</strong> Substitute the ordered pair into both original equations.</li></ol></div>` }
 }
 
 ] // end topics array

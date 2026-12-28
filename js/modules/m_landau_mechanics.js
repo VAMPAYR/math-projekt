@@ -164,12 +164,12 @@
         examples: [
           worked('Derive the spring equation',R`A mass $m$ moves horizontally on a frictionless line while an ideal spring of constant $k$ is stretched by $x$. Derive its equation.`,[
             ['Choose the coordinate',R`$L=\tfrac12m\dot x^2-\tfrac12kx^2$. Here $x$ measures displacement from the spring’s natural length.`,'The coordinate incorporates the one-dimensional constraint.'],
-            ['Differentiate',R`$\partial L/\partial\dot x=m\dot x$ and $\partial L/\partial x=-kx$. Thus $m\ddot x+kx=0$.`,'Treat x and its velocity as independent inputs while taking partial derivatives.'],
+            ['Differentiate',R`$\partial L/\partial\dot x=m\dot x$ and $\partial L/\partial x=-kx$. So $m\ddot x+kx=0$.`,'Treat x and its velocity as independent inputs while taking partial derivatives.'],
             ['Check',R`The acceleration is opposite the displacement, agreeing with the restoring force $-kx$.`,'Compare with Newton’s law as an independent check.']
           ]),
           worked('A conserved momentum',R`For $L=\tfrac12m(\dot x^2+\dot y^2)-mgy$, identify the conserved momentum and equation for vertical motion.`,[
             ['Use symmetry',R`Because $L$ has no explicit $x$, $p_x=m\dot x$ is constant.`,'x is a cyclic coordinate.'],
-            ['Apply the equation',R`For $y$, $d(m\dot y)/dt=-mg$, hence $\ddot y=-g$.`,'The sign follows from y increasing upward.']
+            ['Apply the equation',R`For $y$, $d(m\dot y)/dt=-mg$, so $\ddot y=-g$.`,'The sign follows from y increasing upward.']
           ])
         ],
         exercises: [mc(R`For $L=\tfrac12m\dot x^2-U(x)$, which equation follows from the Euler–Lagrange equation?`,
@@ -189,7 +189,7 @@
         concept: { html: R`
           <p>For a regular Lagrangian, define $p_i=\partial L/\partial\dot q_i$ and solve for velocities in terms of $(q,p,t)$. Its Legendre transform is $H(q,p,t)=\sum_i p_i\dot q_i-L$, evaluated after that substitution. Regularity means the velocity-to-momentum map is locally invertible; constrained systems can require a different treatment.</p>
           <p>Hamilton’s equations are $\dot q_i=\partial H/\partial p_i$ and $\dot p_i=-\partial H/\partial q_i$. They turn a second-order equation into coupled first-order equations on phase space. For $H=p^2/(2m)+U(q)$, the equations recover $\dot q=p/m$ and $\dot p=-U'(q)$.</p>
-          <p>Along solutions, $dH/dt=\partial H/\partial t$ when Hamilton’s equations apply. Thus an autonomous Hamiltonian is conserved. Do not assume every Hamiltonian equals ordinary kinetic plus potential energy without checking the model and coordinates. Canonical momentum can differ from mechanical momentum, for example when velocity-dependent electromagnetic terms are present.</p>
+          <p>Along solutions, $dH/dt=\partial H/\partial t$ when Hamilton’s equations apply. So an autonomous Hamiltonian is conserved. Do not assume every Hamiltonian equals ordinary kinetic plus potential energy without checking the model and coordinates. Canonical momentum can differ from mechanical momentum, for example when velocity-dependent electromagnetic terms are present.</p>
           <p>A phase-space point contains both position and momentum. In the ideal harmonic oscillator, curves of constant positive energy are closed ellipses. Phase portraits support qualitative analysis before an explicit solution is available; dissipation generally changes the phase portrait and is not represented by that isolated conservative Hamiltonian.</p>` },
         abstraction: { html: R`<p>The Legendre transform exchanges a slope-like variable for its conjugate variable. Similar transforms appear in thermodynamics and convex optimization, but their domains, signs, and invertibility assumptions must be checked in each setting.</p>` },
         examples: [
@@ -258,7 +258,7 @@
           ['Check work and energy',R`The angular displacement is $\tfrac12\alpha t^2=18\,\mathrm{rad}$. Torque does $18\,\mathrm J$ of work, matching $\tfrac12I\omega^2=18\,\mathrm J$.`,'A second method checks both the coefficient and units.']
         ]),
         worked('Change the axis',R`For the same disk, find the moment of inertia about an axis perpendicular to its plane through a point on its rim.`,[
-          ['Use the theorem',R`The new axis is parallel to the central axis, at distance $d=0.5\,\mathrm m$. Thus $I=0.25+2(0.5)^2=0.75\,\mathrm{kg\,m^2}$.`,'Check both the center-of-mass starting axis and the parallel-axis condition.']
+          ['Use the theorem',R`The new axis is parallel to the central axis, at distance $d=0.5\,\mathrm m$. So $I=0.25+2(0.5)^2=0.75\,\mathrm{kg\,m^2}$.`,'Check both the center-of-mass starting axis and the parallel-axis condition.']
         ])
       ],
       exercises: [mc(R`A rigid body’s angular momentum and angular velocity need not point in the same direction because:`,

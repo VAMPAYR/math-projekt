@@ -15,13 +15,15 @@ function load() {
 test('quotient-rule answer accepts the derivative and rejects its negative', () => {
   const { module, checker } = load();
   const topic = module.topics.find(t => t.id === 'derivatives');
-  const problem = topic.freeResponse.find(p => p.question.startsWith('Quotient rule:'));
+  const problem = topic.freeResponse.find(p => p.question.includes('\\left(\\frac{f}{g}\\right)\''));
   assert.ok(problem);
-  assert.equal(checker.checkAnswer("(gf'-fg')/g^2", problem.accept, 'freeResponse'), true);
-  assert.equal(checker.checkAnswer("(fg'-gf')/g^2", problem.accept, 'freeResponse'), false);
-  // f=x and g=x+1 give derivative 1/(x+1)^2, not its negative.
-  const x = 2;
-  assert.ok(((x + 1) - x) / (x + 1) ** 2 > 0);
+  // Two lines with the values and slopes of the question: f(2) = 3, f'(2) = 1, g(2) = 2, g'(2) = -1.
+  const [f, slopeF, g, slopeG] = [...problem.question.matchAll(/\(2\) = (-?\d+)/g)].map(m => Number(m[1]));
+  const quotient = x => (f + slopeF * (x - 2)) / (g + slopeG * (x - 2));
+  const slope = (quotient(2 + 1e-6) - quotient(2 - 1e-6)) / 2e-6;
+  assert.ok(Math.abs(slope - 5 / 4) < 1e-6);
+  assert.equal(checker.checkAnswer('5/4', problem.accept, 'freeResponse'), true);
+  assert.equal(checker.checkAnswer('-5/4', problem.accept, 'freeResponse'), false);
 });
 
 test('closed-box exercise selects the actual surface-area minimizer', () => {

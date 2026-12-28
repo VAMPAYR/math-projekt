@@ -1,21 +1,56 @@
-MIT License
+Math Projekt
+Copyright (c) 2026 Albaraa Mesawi (VAMPAYR)
 
-Copyright (c) 2026 VAMPAYR
+Math Projekt is free to use, study, share, and change for noncommercial
+purposes. Commercial use needs written permission from the copyright holder.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Required Notice: Copyright (c) 2026 Albaraa Mesawi (https://github.com/VAMPAYR/math-projekt)
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+1. SOFTWARE
+
+The program code is licensed under the PolyForm Noncommercial License 1.0.0:
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+This covers every file that sections 2 to 4 do not name.
+
+
+2. LEARNING CONTENT
+
+The lessons, explanations, problems, solutions, figures, illustrations, and
+documentation are licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License:
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+This covers the content of js/lessons/, js/modules/, and docs/, the texts and
+problems in the other files of js/, and the artwork that the site draws.
+Credit it as "Math Projekt by Albaraa Mesawi", with a link to the project, and say
+whether you changed it.
+
+
+3. LIBRARIES AND FONTS
+
+The files in vendor/ belong to their authors and keep their own licenses.
+DEPENDENCIES.md lists them.
+
+
+4. EARLIER VERSIONS
+
+Versions that were published with the MIT License stay available under that
+license, and their copies contain its text. Commit 58faca9 of the main branch is
+the last of them on that branch. The terms above apply to the versions that
+contain this file.
+
+
+5. COMMERCIAL USE
+
+This includes selling the work, charging for access to it, and using it in a
+paid product. The copyright holder sets the price or the share for each case.
+To ask for permission, open an issue at
+https://github.com/VAMPAYR/math-projekt/issues
+
+
+6. NO WARRANTY
+
+As far as the law allows, everything here comes as is, without any warranty,
+and the copyright holder is not liable for damages that arise from its use.

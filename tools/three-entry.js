@@ -1,0 +1,10 @@
+export * from 'three';
+export { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+export { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+export { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
+export { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
+export { Line2 } from 'three/addons/lines/Line2.js';
+export { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+export { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+export { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+export { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';

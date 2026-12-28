@@ -93,7 +93,7 @@
       ]
     },
     cliffhanger: {
-      question: 'When a physical property is represented by a self-adjoint operator rather than a basis label, what sets the minimum spread between two incompatible observables?',
+      question: 'What lower bound constrains the product of standard deviations for two incompatible self-adjoint observables?',
       targetModuleId: 'landau-quantum-statistical',
       targetTopicId: 'quantum-observables-uncertainty',
       label: 'Open Observables and Uncertainty'
@@ -104,7 +104,7 @@
         question: S`A normalized state is $|\psi\rangle=(3|0\rangle+4i|1\rangle)/5$ in an orthonormal basis. Enter the probability of outcome $1$ as a decimal.`,
         accept: [0.64, '16/25'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.64',
+        placeholder: 'e.g. 0.37',
         hint: S`<p>Compute the squared modulus of the complex coefficient $4i/5$.</p>`,
         explanation: S`$|4i/5|^2=16/25=0.64$. The imaginary unit contributes magnitude $1$, leaving a positive real probability.`,
         solution: S`$P(1)=|4i/5|^2=16/25=0.64$.`
@@ -135,10 +135,10 @@
         problem: S`Normalize $|\psi\rangle=A(|0\rangle+2i|1\rangle+2|2\rangle)$ with $A>0$ in an orthonormal basis and find $P(1)$.`,
         steps: [
           { given: S`Sum the squared moduli of the unnormalized components: $|1|^2+|2i|^2+|2|^2=1+4+4=9$.` },
-          { prompt: S`Enter the positive normalization constant $A$.`, accept: [0.3333, '1/3'], tolerance: 1e-3, placeholder: 'e.g. 1/3', explanation: S`$A^2\cdot 9=1\implies A=1/3$.`, wrongHint: S`Solve $9A^2=1$ for $A>0$.` },
-          { prompt: S`Enter the probability $P(1)=|2iA|^2$.`, accept: [0.4444, '4/9'], tolerance: 1e-3, placeholder: 'e.g. 4/9', explanation: S`$|2i/3|^2=4/9\approx 0.4444$.`, wrongHint: S`Multiply $A$ by $|2i|=2$ and square.` }
+          { prompt: S`Enter the positive normalization constant $A$.`, accept: [0.3333, '1/3'], tolerance: 1e-3, placeholder: 'e.g. 3/7', explanation: S`$A^2\cdot 9=1\implies A=1/3$.`, wrongHint: S`Solve $9A^2=1$ for $A>0$.` },
+          { prompt: S`Enter the probability $P(1)=|2iA|^2$.`, accept: [0.4444, '4/9'], tolerance: 1e-3, placeholder: 'e.g. 3/7', explanation: S`$|2i/3|^2=4/9\approx 0.4444$.`, wrongHint: S`Multiply $A$ by $|2i|=2$ and square.` }
         ],
-        completionMessage: S`Normalized cleanly: $A=1/3$ and $P(1)=4/9$.`
+        completionMessage: S`Normalized: $A=1/3$ and $P(1)=4/9$.`
       }
     ],
     stepBuilder: [
@@ -157,12 +157,12 @@
     flashCards: [
       { type: 'define', front: S`What is the Born rule for a normalized state $|\psi\rangle$ and orthonormal basis state $|n\rangle$?`, back: S`$P(n)=|\langle n|\psi\rangle|^2$, a dimensionless probability between $0$ and $1$ summing to $1$ over the complete basis.` },
       { type: 'why', front: S`Why does global phase vanish while relative phase changes measurement statistics?`, back: S`Multiplying the whole state by $e^{i\phi}$ multiplies every inner product by $e^{i\phi}$, which cancels in $|\langle m|\psi\rangle|^2$. A relative phase modifies the cross term $2\operatorname{Re}(a^*b)$.` },
-      { type: 'how', front: S`How do you compute the probability of finding a continuous 1D particle in $[a,b]$?`, back: S`Ensure $\int_{-\infty}^\infty |\psi(x)|^2\,dx=1$, then integrate the density: $P=\int_a^b |\psi(x)|^2\,dx$.` }
+      { type: 'how', front: S`How do you compute the probability of finding a continuous 1D particle in $[a,b]$?`, back: S`Check that $\int_{-\infty}^\infty |\psi(x)|^2\,dx=1$, then integrate the density: $P=\int_a^b |\psi(x)|^2\,dx$.` }
     ]
   });
 
   applyEnrichment('landau-quantum-statistical', 'quantum-observables-uncertainty', {
-    hook: { html: S`<p>Prepare identical copies of a spin state and measure $S_z$ repeatedly: every single trial returns $+\hbar/2$ or $-\hbar/2$. Yet the expectation value $\langle S_z\rangle$ can equal $0$, a value that never appears in any individual readout.</p>` },
+    hook: { html: S`<p>Repeated measurements of $S_z$ on identically prepared spin-$1/2$ states each return $+\hbar/2$ or $-\hbar/2$. When both outcomes occur with probability $1/2$, the expectation value $\langle S_z\rangle$ equals $0$, which is absent from the eigenvalue spectrum.</p>` },
     definition: { html: S`<p>An observable is a self-adjoint operator $A$ on a Hilbert space $\mathcal{H}$. For a normalized state $|\psi\rangle$ in the operator domain, its ensemble mean is $\langle A\rangle=\langle\psi|A|\psi\rangle$ and its variance is $(\Delta A)^2=\langle A^2\rangle-\langle A\rangle^2\ge 0$, carrying the units of $A$ and $A^2$ respectively.</p>` },
     formalDefinitions: [
       { term: 'Robertson Uncertainty Relation', symbol: S`\Delta A\,\Delta B \ge \tfrac12 |\langle [A,B]\rangle|`, definition: S`Holds for self-adjoint operators $A,B$ when $|\psi\rangle$ lies in the domains of $AB$ and $BA$. Bounds the product of preparation standard deviations.` },
@@ -184,7 +184,7 @@
       intro: 'Connect the variance formula to operator geometry in Hilbert space.',
       sections: [
         { title: 'Core Argument', content: S`Define the shifted operator $\delta A = A-\langle A\rangle I$, which is self-adjoint whenever $A$ is. Then $(\Delta A)^2=\langle\psi|(\delta A)^2|\psi\rangle=\|\delta A|\psi\rangle\|^2\ge 0$.` },
-        { title: 'Worked Transfer Chain', content: S`Because a Hilbert-space norm vanishes strictly for the zero vector, $\Delta A=0$ holds if and only if $(A-\langle A\rangle I)|\psi\rangle=0$, meaning $|\psi\rangle$ is an eigenstate with eigenvalue $\langle A\rangle$. Applying Cauchy–Schwarz to $\|\delta A|\psi\rangle\|\,\|\delta B|\psi\rangle\|$ immediately produces $\Delta A\,\Delta B\ge \frac12|\langle [A,B]\rangle|$.` },
+        { title: 'Worked Transfer Chain', content: S`Because a Hilbert-space norm vanishes for the zero vector, $\Delta A=0$ holds if and only if $(A-\langle A\rangle I)|\psi\rangle=0$, meaning $|\psi\rangle$ is an eigenstate with eigenvalue $\langle A\rangle$. Applying Cauchy–Schwarz to $\|\delta A|\psi\rangle\|\,\|\delta B|\psi\rangle\|$ immediately produces $\Delta A\,\Delta B\ge \frac12|\langle [A,B]\rangle|$.` },
         { title: 'Check for Understanding', content: S`Suppose $A$ returns $+1$ with probability $1/2$ and $-1$ with probability $1/2$. Then $\langle A\rangle=0$, $\langle A^2\rangle=1$, and $\Delta A=1>0$, confirming that $|\psi\rangle$ is a superposition rather than an eigenstate of $A$.` }
       ]
     },
@@ -231,9 +231,9 @@
         problem: S`An observable takes values $0$, $2$, and $4$ with probabilities $1/2$, $1/4$, and $1/4$. Find its mean and variance.`,
         steps: [
           { given: S`Confirm normalization: $1/2+1/4+1/4=1$.` },
-          { prompt: S`Enter the expectation value $\langle A\rangle$.`, accept: [1.5, '3/2'], tolerance: 1e-6, placeholder: 'e.g. 1.5', explanation: S`$\langle A\rangle=0(1/2)+2(1/4)+4(1/4)=1.5$.`, wrongHint: 'Weight each outcome by its probability and sum.' },
+          { prompt: S`Enter the expectation value $\langle A\rangle$.`, accept: [1.5, '3/2'], tolerance: 1e-6, placeholder: 'e.g. 7.4', explanation: S`$\langle A\rangle=0(1/2)+2(1/4)+4(1/4)=1.5$.`, wrongHint: 'Weight each outcome by its probability and sum.' },
           { given: S`Compute the second moment: $\langle A^2\rangle=0^2(1/2)+2^2(1/4)+4^2(1/4)=0+1+4=5$.` },
-          { prompt: S`Enter the variance $(\Delta A)^2=\langle A^2\rangle-\langle A\rangle^2$.`, accept: [2.75, '11/4'], tolerance: 1e-6, placeholder: 'e.g. 2.75', explanation: S`$5-(1.5)^2=5-2.25=2.75$.`, wrongHint: S`Subtract $1.5^2$ from $5$.` }
+          { prompt: S`Enter the variance $(\Delta A)^2=\langle A^2\rangle-\langle A\rangle^2$.`, accept: [2.75, '11/4'], tolerance: 1e-6, placeholder: 'e.g. 6.38', explanation: S`$5-(1.5)^2=5-2.25=2.75$.`, wrongHint: S`Subtract $1.5^2$ from $5$.` }
         ],
         completionMessage: S`Complete: $\langle A\rangle=1.5$ and $(\Delta A)^2=2.75$.`
       }
@@ -259,11 +259,11 @@
   });
 
   applyEnrichment('landau-quantum-statistical', 'quantum-dynamics', {
-    hook: { html: S`<p>Shifting every energy level by the same constant $V_0$ changes the time phase of every eigenstate, yet zero observable probabilities move. Physical clocks tick at frequencies set strictly by energy differences divided by $\hbar$.</p>` },
+    hook: { html: S`<p>Shifting every energy level by the same constant $V_0$ changes the time phase of every eigenstate, yet zero observable probabilities move. Physical clocks tick at frequencies set by energy differences divided by $\hbar$.</p>` },
     definition: { html: S`<p>Closed nonrelativistic quantum evolution satisfies $i\hbar\partial_t|\psi(t)\rangle=H|\psi(t)\rangle$. For a time-independent self-adjoint Hamiltonian $H$, the unitary propagator $U(t)=e^{-iHt/\hbar}$ preserves inner products, norms, and transition probabilities.</p>` },
     formalDefinitions: [
       { term: 'Stationary-State Expansion', symbol: S`|\psi(t)\rangle = \sum_n c_n e^{-iE_nt/\hbar}|n\rangle`, definition: S`Valid for time-independent $H$ with discrete eigenbasis $H|n\rangle=E_n|n\rangle$ and initial coefficients $c_n=\langle n|\psi(0)\rangle$. Units of $E_nt/\hbar$ are dimensionless radians.` },
-      { term: 'Nonrelativistic 1D Hamiltonian', symbol: S`H = -\frac{\hbar^2}{2m}\frac{\partial^2}{\partial x^2}+V(x)`, definition: S`Applies to a single particle of mass $m>0$ at speeds much smaller than $c$, with domain and boundary conditions ensuring self-adjointness.` }
+      { term: 'Nonrelativistic 1D Hamiltonian', symbol: S`H = -\frac{\hbar^2}{2m}\frac{\partial^2}{\partial x^2}+V(x)`, definition: S`Applies to a single particle of mass $m>0$ at speeds much smaller than $c$, with domain and boundary conditions that make the operator self-adjoint.` }
     ],
     stuckGuide: { html: S`<ol><li>Check whether $H$ depends on time before writing $e^{-iHt/\hbar}$.</li><li>Expand $|\psi(0)\rangle$ in the eigenbasis of $H$, never in an incompatible basis.</li><li>Attach $e^{-iE_nt/\hbar}$ separately to each energy eigencomponent.</li><li>Project onto the target observable basis at time $t$ and square the magnitude.</li></ol>` },
     selfStudyGuide: {
@@ -282,7 +282,7 @@
       sections: [
         { title: 'Core Argument', content: S`Let $|\psi(0)\rangle=(|0\rangle+|1\rangle)/\sqrt2$ with $H|0\rangle=E_0|0\rangle$ and $H|1\rangle=E_1|1\rangle$. At time $t$, factoring out $e^{-iE_0t/\hbar}$ yields $|\psi(t)\rangle=e^{-iE_0t/\hbar}(|0\rangle+e^{-i\Delta E t/\hbar}|1\rangle)/\sqrt2$, where $\Delta E=E_1-E_0$.` },
         { title: 'Worked Transfer Chain', content: S`Project onto $|+x\rangle=(|0\rangle+|1\rangle)/\sqrt2$: $\langle +x|\psi(t)\rangle=e^{-iE_0t/\hbar}(1+e^{-i\Delta E t/\hbar})/2$. Taking the squared modulus gives $P(+x,t)=\frac12(1+\cos(\Delta E t/\hbar))=\cos^2(\Delta E t/(2\hbar))$.` },
-        { title: 'Check for Understanding', content: S`The probability returns to $1$ whenever $\Delta E t/\hbar=2\pi k$ for integer $k$. Thus the full oscillation period is $T=2\pi\hbar/|\Delta E|$, independent of any uniform energy offset.` }
+        { title: 'Check for Understanding', content: S`The probability returns to $1$ whenever $\Delta E t/\hbar=2\pi k$ for integer $k$. So the full oscillation period is $T=2\pi\hbar/|\Delta E|$, independent of any uniform energy offset.` }
       ]
     },
     cliffhanger: {
@@ -329,7 +329,7 @@
         steps: [
           { given: S`The relative factor is $e^{-i(E_1-E_0)t/\hbar}=e^{-i\omega t}$.` },
           { prompt: S`Enter the angular frequency $\omega=|E_1-E_0|/\hbar$.`, accept: [4], tolerance: 0, placeholder: 'Number', explanation: S`$\omega=(6-2)/1=4$.`, wrongHint: S`Subtract $E_0$ from $E_1$ and divide by $\hbar=1$.` },
-          { prompt: S`The full period is $T=2\pi/\omega=c\pi$. Enter $c$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$T=2\pi/4=\pi/2$, so $c=1/2$.`, wrongHint: S`Divide $2$ by $\omega=4$.` }
+          { prompt: S`The full period is $T=2\pi/\omega=c\pi$. Enter $c$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$T=2\pi/4=\pi/2$, so $c=1/2$.`, wrongHint: S`Divide $2$ by $\omega=4$.` }
         ],
         completionMessage: S`Verified: $\omega=4$ and $T=\pi/2$.`
       }
@@ -376,13 +376,13 @@
       title: 'Zero-Point Energy from Confinement',
       intro: 'Link the positive ground energy both to boundary conditions and to uncertainty.',
       sections: [
-        { title: 'Core Argument', content: S`Setting $E=0$ yields $\psi''=0$, whose general solution $\psi(x)=ax+b$ satisfies $\psi(0)=\psi(L)=0$ only when $a=b=0$. Thus no nonzero normalized $E=0$ state exists.` },
+        { title: 'Core Argument', content: S`Setting $E=0$ yields $\psi''=0$, whose general solution $\psi(x)=ax+b$ satisfies $\psi(0)=\psi(L)=0$ only when $a=b=0$. So no nonzero normalized $E=0$ state exists.` },
         { title: 'Worked Transfer Chain', content: S`For $E>0$, $\psi(x)=A\sin(kx)+B\cos(kx)$ requires $B=0$ at $x=0$ and $\sin(kL)=0$ at $x=L$. The smallest positive solution is $k_1=\pi/L$, giving $E_1=\pi^2\hbar^2/(2mL^2)$ and $\Delta p\sim \hbar/L$ consistent with $\Delta x\Delta p\ge \hbar/2$.` },
         { title: 'Check for Understanding', content: S`Double $L$ while holding $m$ and $n$ fixed. The allowed wavevector halves ($k_n\to k_n/2$), so $E_n\propto k_n^2$ falls to one quarter of its original value.` }
       ]
     },
     cliffhanger: {
-      question: S`What happens when a quantum state lives in an abstract two-dimensional complex space with no spatial coordinate $x$ at all?`,
+      question: S`How are spin-$1/2$ states and measurements represented in a two-dimensional complex Hilbert space without spatial coordinates?`,
       targetModuleId: 'landau-quantum-statistical',
       targetTopicId: 'quantum-spin',
       label: 'Open Spin and Entanglement'
@@ -426,7 +426,7 @@
           { given: S`Check boundary conditions: $\sin(0)=0$ and $\sin(2\pi)=0$.` },
           { given: S`Evaluate the integral: $\int_0^2 \sin^2(\pi x)\,dx=L/2=1\,\mathrm{nm}$.` },
           { prompt: S`Enter the positive normalization constant $A$ in $\mathrm{nm}^{-1/2}$.`, accept: [1], tolerance: 0, placeholder: 'Number', explanation: S`$A^2\cdot 1=1\implies A=1\,\mathrm{nm}^{-1/2}$.`, wrongHint: S`Use $A=\sqrt{2/L}$ with $L=2$.` },
-          { prompt: S`Enter the probability $P(0< x<1\,\mathrm{nm})$ of finding the particle in the left half.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$|\psi_2(x)|^2$ is symmetric around $x=1\,\mathrm{nm}$, so half the total probability lies in $(0,1)$.`, wrongHint: S`Integrate $\sin^2(\pi x)$ from $0$ to $1$.` }
+          { prompt: S`Enter the probability $P(0< x<1\,\mathrm{nm})$ of finding the particle in the left half.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$|\psi_2(x)|^2$ is symmetric around $x=1\,\mathrm{nm}$, so half the total probability lies in $(0,1)$.`, wrongHint: S`Integrate $\sin^2(\pi x)$ from $0$ to $1$.` }
         ],
         completionMessage: S`Verified: $A=1\,\mathrm{nm}^{-1/2}$ and $P(0< x<1)=1/2$.`
       }
@@ -452,7 +452,7 @@
   });
 
   applyEnrichment('landau-quantum-statistical', 'quantum-spin', {
-    hook: { html: S`<p>Prepare a beam of spins strictly in $|+z\rangle$. Measure $S_x$, discard $-x$, and immediately measure $S_z$ again: half the surviving spins flip to $|-z\rangle$, showing that the intermediate $x$-measurement erased the definite $z$-preparation.</p>` },
+    hook: { html: S`<p>Prepare a beam of spins in $|+z\rangle$. Measure $S_x$, discard $-x$, and immediately measure $S_z$ again: half the surviving spins flip to $|-z\rangle$, showing that the intermediate $x$-measurement erased the definite $z$-preparation.</p>` },
     definition: { html: S`<p>A spin-$1/2$ particle resides in a two-dimensional complex Hilbert space $\mathbb{C}^2$ with spin operators $S_i=(\hbar/2)\sigma_i$ ($i=x,y,z$), where $\sigma_i$ are the Hermitian, unitary Pauli matrices satisfying $[\sigma_x,\sigma_y]=2i\sigma_z$ cyclically.</p>` },
     formalDefinitions: [
       { term: 'x-Basis in the z-Basis', symbol: S`|\pm x\rangle = \frac{|+z\rangle \pm |-z\rangle}{\sqrt2}`, definition: S`Normalized eigenvectors of $S_x$ with eigenvalues $\pm\hbar/2$. Demonstrates unitary basis change preserving inner products.` },
@@ -479,7 +479,7 @@
       ]
     },
     cliffhanger: {
-      question: 'When a system exchanges energy with a macroscopic bath rather than staying isolated in a pure state, how do state variables like entropy constrain allowed changes?',
+      question: 'How do state functions such as internal energy and entropy constrain a system exchanging heat and work with a reservoir?',
       targetModuleId: 'landau-quantum-statistical',
       targetTopicId: 'thermodynamics-entropy',
       label: 'Open Thermodynamics and Entropy'
@@ -490,7 +490,7 @@
         question: S`Start in $|+z\rangle$, measure $S_x$, then measure $S_z$. Enter the joint probability of obtaining $+x$ followed by $-z$.`,
         accept: [0.25, '1/4'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.25',
+        placeholder: 'e.g. 0.37',
         hint: S`<p>Multiply $P(+x|+z)$ by the conditional probability $P(-z|+x)$.</p>`,
         explanation: S`$P(+x|+z)=1/2$ and $P(-z|+x)=1/2$, so the joint probability is $(1/2)(1/2)=1/4=0.25$.`,
         solution: S`$P(+x,-z)=|\langle +x|+z\rangle|^2|\langle -z|+x\rangle|^2=1/4$.`
@@ -521,9 +521,9 @@
         problem: S`For $|\psi\rangle=(3|+z\rangle+4|-z\rangle)/5$, find $P(+z)$ and the dimensionless expectation $\langle S_z\rangle/\hbar$.`,
         steps: [
           { given: S`Check normalization: $(3^2+4^2)/25=25/25=1$.` },
-          { prompt: S`Enter $P(+z)=|\langle +z|\psi\rangle|^2$.`, accept: [0.36, '9/25'], tolerance: 1e-6, placeholder: 'e.g. 0.36', explanation: S`$(3/5)^2=9/25=0.36$.`, wrongHint: S`Square $3/5$.` },
+          { prompt: S`Enter $P(+z)=|\langle +z|\psi\rangle|^2$.`, accept: [0.36, '9/25'], tolerance: 1e-6, placeholder: 'e.g. 0.37', explanation: S`$(3/5)^2=9/25=0.36$.`, wrongHint: S`Square $3/5$.` },
           { given: S`Therefore $P(-z)=1-0.36=0.64$.` },
-          { prompt: S`Enter $\langle S_z\rangle/\hbar=\frac12[P(+z)-P(-z)]$.`, accept: [-0.14, '-7/50'], tolerance: 1e-6, placeholder: 'e.g. -0.14', explanation: S`$\frac12(0.36-0.64)=-0.14$.`, wrongHint: S`Compute $(0.36-0.64)/2$.` }
+          { prompt: S`Enter $\langle S_z\rangle/\hbar=\frac12[P(+z)-P(-z)]$.`, accept: [-0.14, '-7/50'], tolerance: 1e-6, placeholder: 'e.g. -0.37', explanation: S`$\frac12(0.36-0.64)=-0.14$.`, wrongHint: S`Compute $(0.36-0.64)/2$.` }
         ],
         completionMessage: S`Verified: $P(+z)=0.36$ and $\langle S_z\rangle/\hbar=-0.14$.`
       }
@@ -544,7 +544,7 @@
     flashCards: [
       { type: 'define', front: S`What distinguishes an entangled two-spin state from a product state?`, back: S`An entangled state in $\mathbb{C}^2\otimes\mathbb{C}^2$ cannot be written as $|\psi_1\rangle\otimes|\psi_2\rangle$ for any single-spin vectors $|\psi_1\rangle,|\psi_2\rangle$.` },
       { type: 'why', front: S`Why does measuring $S_x$ between two $S_z$ measurements randomize the second $S_z$ result?`, back: S`Each $S_x$ eigenstate is an equal superposition of $|+z\rangle$ and $|-z\rangle$, giving probability $1/2$ for either $S_z$ outcome.` },
-      { type: 'how', front: S`How do you compute the probability of observing $+x$ on the singlet's first spin?`, back: S`Note that the singlet has identical form in the $x$ basis, giving $P_1(+x)=1/2$.` }
+      { type: 'how', front: S`How do you compute the probability of observing $+x$ on the singlet's first spin?`, back: S`The singlet has identical form in the $x$ basis, giving $P_1(+x)=1/2$.` }
     ]
   });
 
@@ -576,7 +576,7 @@
       ]
     },
     cliffhanger: {
-      question: S`How does the Helmholtz free energy $F=-k_BT\ln Z$ emerge directly from summing Boltzmann weights over microscopic states?`,
+      question: S`How is the Helmholtz free energy $F=-k_BT\ln Z$ derived from the canonical partition function $Z$?`,
       targetModuleId: 'landau-quantum-statistical',
       targetTopicId: 'statistical-ensembles',
       label: 'Open Statistical Ensembles'
@@ -639,7 +639,7 @@
     ],
     flashCards: [
       { type: 'define', front: S`Write the fundamental thermodynamic identity for a simple fixed-$N$ system.`, back: S`$dU=T\,dS-p\,dV$, linking state functions $U,S,V$ with intensive variables $T,p$.` },
-      { type: 'why', front: S`Why can $\Delta S$ of a system be computed along a different reversible path?`, back: S`Entropy is a state function whose change depends strictly on the initial and final equilibrium states.` },
+      { type: 'why', front: S`Why can $\Delta S$ of a system be computed along a different reversible path?`, back: S`Entropy is a state function whose change depends on the initial and final equilibrium states.` },
       { type: 'how', front: S`How do you recover entropy from $F(T,V)$?`, back: S`Differentiate with respect to temperature at fixed volume and particle number: $S=-(\partial F/\partial T)_{V,N}$.` }
     ]
   });
@@ -672,7 +672,7 @@
       ]
     },
     cliffhanger: {
-      question: 'When multiple identical particles share a set of single-particle energy levels, why does exchange symmetry prevent classical counting?',
+      question: 'How does exchange symmetry change the counting of multiparticle states for identical bosons and fermions?',
       targetModuleId: 'landau-quantum-statistical',
       targetTopicId: 'quantum-statistics',
       label: 'Open Quantum Statistics'
@@ -683,7 +683,7 @@
         question: S`A system has one ground microstate at energy $0$ and two degenerate excited microstates at energy $\epsilon$. If $e^{-\beta\epsilon}=1/2$, enter the ground-state probability.`,
         accept: [0.5, '1/2'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.5',
+        placeholder: 'e.g. 0.7',
         hint: S`<p>Compute $Z=1+2e^{-\beta\epsilon}$ and divide the ground weight by $Z$.</p>`,
         explanation: S`$Z=1+2(1/2)=2$, so $p_0=1/2=0.5$.`,
         solution: S`$p_0=1/(1+2\cdot 0.5)=0.5$.`
@@ -704,7 +704,7 @@
         wrongExplanations: {
           1: S`Omitting degeneracy undercounts the excited probability by a factor of $3$ in the numerator and changes $Z$.`,
           2: S`A single molecule sits in one state of energy $\Delta$, not three simultaneous states of total energy $3\Delta$.`,
-          3: S`Equal weighting occurs strictly in the $T\to\infty$ limit.`
+          3: S`Equal weighting occurs in the $T\to\infty$ limit.`
         }
       }
     ],
@@ -715,7 +715,7 @@
         steps: [
           { given: S`Sum over all four microstates: $Z=1\cdot e^0+3\cdot q=1+3q$.` },
           { prompt: S`Enter the numerical value of $Z$.`, accept: [2], tolerance: 0, placeholder: 'Number', explanation: S`$Z=1+3(1/3)=2$.`, wrongHint: S`Evaluate $1+3(1/3)$.` },
-          { prompt: S`Enter the total excited probability $P(E_1)=3q/Z$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$P(E_1)=1/2=0.5$.`, wrongHint: S`Divide $3(1/3)=1$ by $Z=2$.` }
+          { prompt: S`Enter the total excited probability $P(E_1)=3q/Z$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$P(E_1)=1/2=0.5$.`, wrongHint: S`Divide $3(1/3)=1$ by $Z=2$.` }
         ],
         completionMessage: S`Verified: $Z=2$ and $P(E_1)=1/2$.`
       }
@@ -747,7 +747,7 @@
       { term: 'Fermi–Dirac Occupation', symbol: S`\bar n_F(\epsilon) = \frac{1}{e^{\beta(\epsilon-\mu)}+1}`, definition: S`Mean occupancy of one complete noninteracting fermionic mode at energy $\epsilon$, chemical potential $\mu$, and $\beta=1/(k_BT)>0$. Always satisfies $0<\bar n_F<1$.` },
       { term: 'Bose–Einstein Occupation', symbol: S`\bar n_B(\epsilon) = \frac{1}{e^{\beta(\epsilon-\mu)}-1}`, definition: S`Mean occupancy of one noninteracting bosonic mode. Requires $\mu<\epsilon$ so the geometric sum converges to a positive finite mean.` }
     ],
-    stuckGuide: { html: S`<ol><li>Verify whether particles are identical bosons, identical fermions, or distinguishable.</li><li>Include all quantum numbers (spatial and spin) when defining one-particle states.</li><li>Check the sign of $\epsilon-\mu$ before applying the Bose–Einstein formula.</li><li>Use Maxwell–Boltzmann $e^{-\beta(\epsilon-\mu)}$ strictly when $e^{\beta(\epsilon-\mu)}\gg 1$.</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Verify whether particles are identical bosons, identical fermions, or distinguishable.</li><li>Include all quantum numbers (spatial and spin) when defining one-particle states.</li><li>Check the sign of $\epsilon-\mu$ before applying the Bose–Einstein formula.</li><li>Use Maxwell–Boltzmann $e^{-\beta(\epsilon-\mu)}$ when $e^{\beta(\epsilon-\mu)}\gg 1$.</li></ol>` },
     selfStudyGuide: {
       title: 'Quantum Statistics Study Notes',
       intro: 'Match particle exchange symmetry to the exact counting rule and occupation factor.',
@@ -763,12 +763,12 @@
       intro: S`Compare how exchange statistics alter the occupancy of one mode at fixed $(\epsilon,\mu,T)$.`,
       sections: [
         { title: 'Core Argument', content: S`Let $x=e^{\beta(\epsilon-\mu)}>0$. For fermions, summing over $n\in\{0,1\}$ gives $\Xi_F=1+x^{-1}$, yielding $\bar n_F=x^{-1}/(1+x^{-1})=1/(x+1)$.` },
-        { title: 'Worked Transfer Chain', content: S`For bosons, summing over $n=0,1,2,\ldots$ gives a geometric series $\Xi_B=\sum_{n=0}^\infty x^{-n}=1/(1-x^{-1})$ strictly for $x>1$ (equivalently $\mu<\epsilon$). Differentiating $\ln\Xi_B$ yields $\bar n_B=1/(x-1)$. Thus $\bar n_F < e^{-\beta(\epsilon-\mu)} < \bar n_B$ whenever $x>1$.` },
+        { title: 'Worked Transfer Chain', content: S`For bosons, summing over $n=0,1,2,\ldots$ gives a geometric series $\Xi_B=\sum_{n=0}^\infty x^{-n}=1/(1-x^{-1})$ for $x>1$ (equivalently $\mu<\epsilon$). Differentiating $\ln\Xi_B$ yields $\bar n_B=1/(x-1)$. So $\bar n_F < e^{-\beta(\epsilon-\mu)} < \bar n_B$ whenever $x>1$.` },
         { title: 'Check for Understanding', content: S`At $x=10$, $\bar n_F=1/11\approx 0.091$, Maxwell–Boltzmann gives $0.100$, and $\bar n_B=1/9\approx 0.111$. By $x=1000$, all three agree within $0.1\%$.` }
       ]
     },
     cliffhanger: {
-      question: 'How does factoring a quadratic Hamiltonian into ladder operators yield exact equally spaced levels and a geometric partition function?',
+      question: 'How do ladder operators determine the energy eigenvalues and canonical partition function of a harmonic oscillator?',
       targetModuleId: 'landau-quantum-statistical',
       targetTopicId: 'quantum-oscillator',
       label: 'Open Quantum Harmonic Oscillator'
@@ -800,7 +800,7 @@
         wrongExplanations: {
           1: S`The $\pm 1$ terms produce opposite behaviors near $x=1$.`,
           2: 'Negative occupation indicates the formula left its domain of validity.',
-          3: S`A dilute approximation fails completely when $x=0.5\not\gg 1$.`
+          3: S`A dilute approximation fails when $x=0.5\not\gg 1$.`
         }
       }
     ],
@@ -810,8 +810,8 @@
         problem: S`An independent single-particle mode has $e^{\beta(\epsilon-\mu)}=4$. Compute both $\bar n_F$ and $\bar n_B$.`,
         steps: [
           { given: S`Since $e^{\beta(\epsilon-\mu)}=4>1$, both the Fermi and noncondensed Bose formulas are valid.` },
-          { prompt: S`Enter the fermionic mean occupation $\bar n_F=1/(4+1)$.`, accept: [0.2, '1/5'], tolerance: 1e-6, placeholder: 'e.g. 0.2', explanation: S`$\bar n_F=1/5=0.2$.`, wrongHint: S`Evaluate $1/(4+1)$.` },
-          { prompt: S`Enter the bosonic mean occupation $\bar n_B=1/(4-1)$.`, accept: [0.3333, '1/3'], tolerance: 1e-3, placeholder: 'e.g. 1/3', explanation: S`$\bar n_B=1/3\approx 0.3333$.`, wrongHint: S`Evaluate $1/(4-1)$.` }
+          { prompt: S`Enter the fermionic mean occupation $\bar n_F=1/(4+1)$.`, accept: [0.2, '1/5'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$\bar n_F=1/5=0.2$.`, wrongHint: S`Evaluate $1/(4+1)$.` },
+          { prompt: S`Enter the bosonic mean occupation $\bar n_B=1/(4-1)$.`, accept: [0.3333, '1/3'], tolerance: 1e-3, placeholder: 'e.g. 3/7', explanation: S`$\bar n_B=1/3\approx 0.3333$.`, wrongHint: S`Evaluate $1/(4-1)$.` }
         ],
         completionMessage: S`Verified: $\bar n_F=0.2 < 0.25 < \bar n_B=1/3$.`
       }
@@ -906,7 +906,7 @@
         problem: S`A quantum oscillator sits in thermal equilibrium with $\beta\hbar\omega=\ln 3$. Find $\langle n\rangle$ and $U/(\hbar\omega)$.`,
         steps: [
           { given: S`Compute $e^{\beta\hbar\omega}=3$.` },
-          { prompt: S`Enter the mean excitation number $\langle n\rangle=1/(e^{\beta\hbar\omega}-1)$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$1/(3-1)=1/2=0.5$.`, wrongHint: S`Evaluate $1/(3-1)$.` },
+          { prompt: S`Enter the mean excitation number $\langle n\rangle=1/(e^{\beta\hbar\omega}-1)$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$1/(3-1)=1/2=0.5$.`, wrongHint: S`Evaluate $1/(3-1)$.` },
           { prompt: S`Enter the dimensionless mean energy $U/(\hbar\omega)=\langle n\rangle+1/2$.`, accept: [1], tolerance: 0, placeholder: 'Number', explanation: S`$0.5+0.5=1$.`, wrongHint: S`Add the zero-point energy $1/2$ to $\langle n\rangle$.` }
         ],
         completionMessage: S`Verified: $\langle n\rangle=0.5$ and $U=\hbar\omega$.`
@@ -936,7 +936,7 @@
     hook: { html: S`<p>In the $z$ basis, the pure state $|+x\rangle$ and a $50/50$ coin-flip mixture of $|+z\rangle$ and $|-z\rangle$ share identical diagonal populations $(1/2,1/2)$. Only the off-diagonal coherence terms distinguish a quantum superposition from classical ignorance.</p>` },
     definition: { html: S`<p>A density operator $\rho$ on a Hilbert space $\mathcal{H}$ is self-adjoint ($\rho^\dagger=\rho$), positive semidefinite ($\rho\ge 0$), and normalized ($\operatorname{Tr}\rho=1$). Expectation values satisfy $\langle A\rangle=\operatorname{Tr}(\rho A)$.</p>` },
     formalDefinitions: [
-      { term: 'Purity Diagnostic', symbol: S`\operatorname{Tr}(\rho^2) \le 1`, definition: S`Basis-independent scalar invariant. Equals $1$ strictly for pure states ($\rho^2=\rho$) and falls strictly below $1$ for mixed states (minimum $1/d$ on $\mathbb{C}^d$).` },
+      { term: 'Purity Diagnostic', symbol: S`\operatorname{Tr}(\rho^2) \le 1`, definition: S`Basis-independent scalar invariant. Equals $1$ for pure states ($\rho^2=\rho$) and falls strictly below $1$ for mixed states (minimum $1/d$ on $\mathbb{C}^d$).` },
       { term: 'Reduced Density Operator', symbol: S`\rho_A = \operatorname{Tr}_B(\rho_{AB})`, definition: S`Obtained by summing diagonal blocks over an orthonormal basis of subsystem $B$. Captures all measurement statistics accessible locally on $A$.` }
     ],
     stuckGuide: { html: S`<ol><li>Verify all three density-matrix axioms: Hermitian, nonnegative eigenvalues, and trace $1$.</li><li>Never judge purity from diagonal entries alone; compute $\operatorname{Tr}(\rho^2)$.</li><li>Remember that off-diagonal coherences depend on the basis while trace invariants do not.</li><li>For bipartite pure entangled states, take the partial trace over $B$ to explain mixed local statistics on $A$.</li></ol>` },
@@ -971,7 +971,7 @@
         question: S`Enter the difference in purity $\operatorname{Tr}(\rho_{\mathrm{pure}}^2)-\operatorname{Tr}(\rho_{\mathrm{mix}}^2)$ between the pure state $|+x\rangle\langle +x|$ and the equal incoherent mixture $I/2$.`,
         accept: [0.5, '1/2'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.5',
+        placeholder: 'e.g. 0.7',
         hint: S`<p>Evaluate purity of a pure state and purity of $\operatorname{diag}(1/2,1/2)$.</p>`,
         explanation: S`$\operatorname{Tr}(\rho_{\mathrm{pure}}^2)=1$ and $\operatorname{Tr}((I/2)^2)=1/4+1/4=1/2$, so their difference is $0.5$.`,
         solution: S`$1-0.5=0.5$.`
@@ -1002,8 +1002,8 @@
         problem: S`A qubit has density matrix $\rho=\operatorname{diag}(0.8,0.2)$ in the $z$ basis. Compute its purity $\operatorname{Tr}(\rho^2)$ and $\langle\sigma_z\rangle=\operatorname{Tr}(\rho\sigma_z)$.`,
         steps: [
           { given: S`With $\sigma_z=\operatorname{diag}(1,-1)$, multiply diagonal entries elementwise.` },
-          { prompt: S`Enter the purity $\operatorname{Tr}(\rho^2)=0.8^2+0.2^2$.`, accept: [0.68, '17/25'], tolerance: 1e-6, placeholder: 'e.g. 0.68', explanation: S`$0.64+0.04=0.68<1$, confirming a mixed state.`, wrongHint: S`Add $0.64$ and $0.04$.` },
-          { prompt: S`Enter $\langle\sigma_z\rangle=0.8(1)+0.2(-1)$.`, accept: [0.6, '3/5'], tolerance: 1e-6, placeholder: 'e.g. 0.6', explanation: S`$0.8-0.2=0.6$.`, wrongHint: S`Subtract $0.2$ from $0.8$.` }
+          { prompt: S`Enter the purity $\operatorname{Tr}(\rho^2)=0.8^2+0.2^2$.`, accept: [0.68, '17/25'], tolerance: 1e-6, placeholder: 'e.g. 0.37', explanation: S`$0.64+0.04=0.68<1$, confirming a mixed state.`, wrongHint: S`Add $0.64$ and $0.04$.` },
+          { prompt: S`Enter $\langle\sigma_z\rangle=0.8(1)+0.2(-1)$.`, accept: [0.6, '3/5'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$0.8-0.2=0.6$.`, wrongHint: S`Subtract $0.2$ from $0.8$.` }
         ],
         completionMessage: S`Verified: purity is $0.68$ and $\langle\sigma_z\rangle=0.6$.`
       }
@@ -1043,7 +1043,7 @@
         { title: 'Core Task', content: S`Compute grand partition functions $\Xi$, mean particle number $\langle N\rangle$, grand potential $\Omega$, and variance $\operatorname{Var}(N)$ for open systems.` },
         { title: 'Method', content: S`Sum $\Xi=\sum_N e^{\beta\mu N}Z_N$, compute $\Omega=-k_BT\ln\Xi$, and differentiate with respect to $\mu$ at fixed $(T,V)$ for $\langle N\rangle$ and $\operatorname{Var}(N)$.` },
         { title: 'Contrasting / Limiting Case', content: S`At $\mu=\epsilon$, a single fermionic mode has equal empty and occupied weights ($1$ and $1$), giving $\langle n\rangle=1/2$ and maximal variance $\operatorname{Var}(n)=1/4$.` },
-        { title: 'When This Method Fails', content: S`Small isolated systems with strictly conserved $N$ show no particle fluctuations and require the canonical ensemble. At phase coexistence or Bose condensation, $\mu$ pins near a boundary and fluctuations can become macroscopic.` }
+        { title: 'When This Method Fails', content: S`Small closed systems with conserved $N$ in a heat bath show no particle fluctuations and require the canonical ensemble. At phase coexistence or Bose condensation, $\mu$ pins near a boundary and fluctuations can become macroscopic.` }
       ]
     },
     universityWalkthrough: {
@@ -1056,7 +1056,7 @@
       ]
     },
     cliffhanger: {
-      question: S`Why does a finite partition function stay completely smooth in $T$ and $h$, while a macroscopic system can exhibit a sharp phase transition?`,
+      question: S`Why is the free energy of a finite spin system analytic in $T$ and $h$, while nonanalytic phase transitions arise in the thermodynamic limit?`,
       targetModuleId: 'landau-quantum-statistical',
       targetTopicId: 'phase-transitions',
       label: 'Open Phase Transitions'
@@ -1067,7 +1067,7 @@
         question: S`A single fermionic mode has $\beta(\epsilon-\mu)=-\ln 4$. Enter its mean occupation $\langle n\rangle$ as a decimal.`,
         accept: [0.8, '4/5'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.8',
+        placeholder: 'e.g. 0.7',
         hint: S`<p>Compute $e^{\beta(\epsilon-\mu)}=e^{-\ln 4}=1/4$ and substitute into $1/[e^{\beta(\epsilon-\mu)}+1]$.</p>`,
         explanation: S`$\langle n\rangle=1/(1/4+1)=4/5=0.8$. Because $\mu>\epsilon$, occupancy exceeds $1/2$.`,
         solution: S`$\langle n\rangle=4/5=0.8$.`
@@ -1076,9 +1076,9 @@
     strategySelect: [
       {
         difficulty: 'medium',
-        scenario: S`You are studying a small trapped gas of strictly fixed $N=5$ particles inside a closed box with a thermal bath at temperature $T$.`,
+        scenario: S`You are studying a small trapped gas of fixed $N=5$ particles inside a closed box with a thermal bath at temperature $T$.`,
         options: [
-          S`Use the canonical ensemble because energy exchanges while $N$ is strictly fixed`,
+          S`Use the canonical ensemble because energy exchanges while $N$ is fixed`,
           S`Use the grand canonical ensemble and report $\operatorname{Var}(N)>0$ as exact`,
           S`Set $\mu=0$ regardless of density`,
           S`Replace $e^{-\beta E}$ with $e^{-\beta(E-\mu N)}$ and drop the fixed-$N$ constraint`
@@ -1086,7 +1086,7 @@
         correctIndex: 0,
         explanation: S`Exact fixed particle number in a small system matches the canonical ensemble; grand-canonical equivalence requires the thermodynamic limit.`,
         wrongExplanations: {
-          1: S`Grand-canonical particle variance is unphysical when $N$ cannot actually fluctuate in a tiny closed box.`,
+          1: S`Grand-canonical particle variance is unphysical when $N$ is fixed in a small closed box.`,
           2: S`Setting $\mu=0$ is valid only for nonconserved species such as photons.`,
           3: 'Dropping the constraint changes the physical system being modeled.'
         }
@@ -1098,8 +1098,8 @@
         problem: S`A single fermionic mode at $\beta=4\,\mathrm{eV}^{-1}$ has mean occupancy $\langle n\rangle=0.25$. Find $\operatorname{Var}(n)$ and $\partial_\mu\langle n\rangle$.`,
         steps: [
           { given: S`Since $n\in\{0,1\}$, we have $n^2=n$, so $\operatorname{Var}(n)=\langle n\rangle(1-\langle n\rangle)$.` },
-          { prompt: S`Enter $\operatorname{Var}(n)=0.25(0.75)$.`, accept: [0.1875, '3/16'], tolerance: 1e-6, placeholder: 'e.g. 0.1875', explanation: S`$0.25\times 0.75=3/16=0.1875$.`, wrongHint: S`Multiply $1/4$ by $3/4$.` },
-          { prompt: S`Enter $\partial_\mu\langle n\rangle=\beta\operatorname{Var}(n)$ in $\mathrm{eV}^{-1}$.`, accept: [0.75, '3/4'], tolerance: 1e-6, placeholder: 'e.g. 0.75', explanation: S`$4\times 0.1875=0.75\,\mathrm{eV}^{-1}$.`, wrongHint: S`Multiply $\operatorname{Var}(n)$ by $\beta=4$.` }
+          { prompt: S`Enter $\operatorname{Var}(n)=0.25(0.75)$.`, accept: [0.1875, '3/16'], tolerance: 1e-6, placeholder: 'e.g. 0.0142', explanation: S`$0.25\times 0.75=3/16=0.1875$.`, wrongHint: S`Multiply $1/4$ by $3/4$.` },
+          { prompt: S`Enter $\partial_\mu\langle n\rangle=\beta\operatorname{Var}(n)$ in $\mathrm{eV}^{-1}$.`, accept: [0.75, '3/4'], tolerance: 1e-6, placeholder: 'e.g. 0.37', explanation: S`$4\times 0.1875=0.75\,\mathrm{eV}^{-1}$.`, wrongHint: S`Multiply $\operatorname{Var}(n)$ by $\beta=4$.` }
         ],
         completionMessage: S`Verified: $\operatorname{Var}(n)=0.1875$ and $\partial_\mu\langle n\rangle=0.75\,\mathrm{eV}^{-1}$.`
       }
@@ -1126,12 +1126,12 @@
 
   applyEnrichment('landau-quantum-statistical', 'phase-transitions', {
     hook: { html: S`<p>A finite set of $100$ interacting spins can show an arbitrarily steep magnetization curve near $T_c$, yet its exact partition function $Z(T,h)$ is a finite sum of positive exponentials and never develops a mathematical kink.</p>` },
-    definition: { html: S`<p>An equilibrium phase transition is a nonanalyticity in the free energy density $f(T,h)=-\lim_{N\to\infty}(k_BT/N)\ln Z_N$ arising strictly in the thermodynamic limit. Spontaneous symmetry breaking uses a noncommuting order of limits: take $N\to\infty$ before sending symmetry-breaking field $h\to 0$.</p>` },
+    definition: { html: S`<p>An equilibrium phase transition is a nonanalyticity in the free energy density $f(T,h)=-\lim_{N\to\infty}(k_BT/N)\ln Z_N$ arising in the thermodynamic limit. Spontaneous symmetry breaking uses a noncommuting order of limits: take $N\to\infty$ before sending symmetry-breaking field $h\to 0$.</p>` },
     formalDefinitions: [
       { term: 'Mean-Field Ising Free Energy', symbol: S`f(m) = \tfrac12 Jm^2 - k_BT\ln[2\cosh(\beta(Jm+h))]`, definition: S`Phenomenological/variational model per spin with coupling $J>0$, energy field $h$, and order parameter $m\in[-1,1]$. Stationary points obey $m=\tanh[\beta(Jm+h)]$.` },
       { term: 'Order-of-Limits Criterion', symbol: S`\lim_{h\to 0^+}\lim_{N\to\infty}\langle m\rangle \ne \lim_{N\to\infty}\lim_{h\to 0^+}\langle m\rangle`, definition: S`Distinguishes spontaneous symmetry breaking ($m_s\ne 0$ for $T< T_c$) from finite-system spin-reversal averaging ($\langle m\rangle=0$ at exact $h=0$).` }
     ],
-    stuckGuide: { html: S`<ol><li>Check system size: finite sums of analytic positive terms stay analytic at $T>0$.</li><li>Identify the order parameter and its symmetry transformation (e.g. $m\to -m$).</li><li>Expand $f(m)$ near $m=0$ to locate where the quadratic stability coefficient changes sign.</li><li>State whether the result uses mean-field theory and note that fluctuations can modify low-dimensional transitions.</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Check system size: finite sums of analytic positive terms stay analytic at $T>0$.</li><li>Identify the order parameter and its symmetry transformation (e.g. $m\to -m$).</li><li>Expand $f(m)$ near $m=0$ to locate where the quadratic stability coefficient changes sign.</li><li>State whether the result uses mean-field theory and whether fluctuations can modify low-dimensional transitions.</li></ol>` },
     selfStudyGuide: {
       title: 'Phase Transitions and Symmetry Study Notes',
       intro: 'Treat sharp transitions as limiting phenomena governed by order of limits and symmetry.',
@@ -1225,13 +1225,13 @@
      ============================================================ */
 
   applyEnrichment('landau-advanced-quantum', 'nondegenerate-perturbation', {
-    hook: { html: S`<p>Adding a tiny off-diagonal coupling $\lambda=0.01$ between two levels separated by energy $4$ shifts the energy by only $\lambda^2/4=2.5\times 10^{-5}$. Shrink the gap from $4$ to $0.001$ and the exact same formula blows up by a factor of $4000$, signaling breakdown of the isolated-level expansion.</p>` },
+    hook: { html: S`<p>An off-diagonal coupling $\lambda=0.01$ between two levels separated by energy $4$ produces a second-order shift of $\lambda^2/4=2.5\times 10^{-5}$. Reducing the level gap to $0.001$ multiplies that term by $4000$, showing that the isolated-level expansion fails when the coupling exceeds the gap.</p>` },
     definition: { html: S`<p>For $H(\lambda)=H_0+\lambda V$ with real dimensionless $\lambda$, Hermitian $V$, and an isolated nondegenerate eigenstate $H_0|n\rangle=E_n^{(0)}|n\rangle$, Rayleigh–Schrödinger perturbation theory expands $E_n(\lambda)=E_n^{(0)}+\lambda E_n^{(1)}+\lambda^2 E_n^{(2)}+O(\lambda^3)$ whenever $|\lambda V_{mn}|\ll |E_n^{(0)}-E_m^{(0)}|$ for every $m\ne n$.</p>` },
     formalDefinitions: [
       { term: 'First- and Second-Order Energy Shifts', symbol: S`E_n^{(1)}=\langle n|V|n\rangle,\quad E_n^{(2)}=\sum_{m\ne n}\frac{|\langle m|V|n\rangle|^2}{E_n^{(0)}-E_m^{(0)}}`, definition: S`Valid for isolated nondegenerate eigenstates of $H_0$. Ground-state $E_0^{(2)}$ is always nonpositive because every denominator $E_0^{(0)}-E_m^{(0)}$ is negative.` },
       { term: 'Validity Ratio', symbol: S`\left|\frac{\lambda\langle m|V|n\rangle}{E_n^{(0)}-E_m^{(0)}}\right| \ll 1`, definition: S`Dimensionless control parameter required for the first-order state correction to remain small across every $m\ne n$.` }
     ],
-    stuckGuide: { html: S`<ol><li>Confirm the unperturbed eigenvalue $E_n^{(0)}$ is strictly nondegenerate and well separated from neighboring levels.</li><li>Keep track of the sign in the denominator: $E_n^{(0)}-E_m^{(0)}$ puts the perturbed state first.</li><li>Verify that the perturbation parameter $\lambda$ multiplies $E_n^{(1)}$ linearly and $E_n^{(2)}$ quadratically.</li><li>If any gap is comparable to or smaller than $|\lambda V_{mn}|$, switch to exact diagonalization inside the near-degenerate subspace.</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Confirm the unperturbed eigenvalue $E_n^{(0)}$ is nondegenerate and well separated from neighboring levels.</li><li>Keep track of the sign in the denominator: $E_n^{(0)}-E_m^{(0)}$ puts the perturbed state first.</li><li>Verify that the perturbation parameter $\lambda$ multiplies $E_n^{(1)}$ linearly and $E_n^{(2)}$ quadratically.</li><li>If any gap is comparable to or smaller than $|\lambda V_{mn}|$, switch to exact diagonalization inside the near-degenerate subspace.</li></ol>` },
     selfStudyGuide: {
       title: 'Nondegenerate Perturbation Study Notes',
       intro: 'Control every term by the ratio of coupling matrix element to energy gap.',
@@ -1239,7 +1239,7 @@
         { title: 'Core Task', content: S`Calculate first- and second-order energy shifts and judge when the nondegenerate series remains trustworthy.` },
         { title: 'Method', content: S`Compute $E_n^{(1)}=V_{nn}$ directly from the unperturbed eigenstate. Sum $|V_{mn}|^2/(E_n^{(0)}-E_m^{(0)})$ over all $m\ne n$ for $E_n^{(2)}$.` },
         { title: 'Contrasting / Limiting Case', content: S`For the ground state $n=0$, every term in $E_0^{(2)}$ is nonpositive, guaranteeing that second-order level repulsion pushes the ground energy downward. For a two-level system, exact eigenvalues confirm the series to $O(\lambda^2)$.` },
-        { title: 'When This Method Fails', content: S`Vanishing or tiny gaps ($E_n^{(0)}\approx E_m^{(0)}$) cause denominators to explode. Strong couplings ($\lambda\sim 1$ relative to gaps) or singular potentials invalidate low-order truncations.` }
+        { title: 'When This Method Fails', content: S`Vanishing or small gaps ($E_n^{(0)}\approx E_m^{(0)}$) cause denominators to approach zero. Strong couplings ($\lambda\sim 1$ relative to gaps) or singular potentials invalidate low-order truncations.` }
       ]
     },
     universityWalkthrough: {
@@ -1252,7 +1252,7 @@
       ]
     },
     cliffhanger: {
-      question: S`When two unperturbed levels share the exact same energy $E_0$, how do you resolve the vanishing denominator at first order?`,
+      question: S`How is first-order perturbation theory formulated when two unperturbed eigenstates share the energy $E_0$?`,
       targetModuleId: 'landau-advanced-quantum',
       targetTopicId: 'degenerate-perturbation',
       label: 'Open Degenerate Perturbation'
@@ -1263,7 +1263,7 @@
         question: S`Let $H_0=\operatorname{diag}(1,6)$ and $V=\begin{pmatrix}0&2\\2&3\end{pmatrix}$ in energy units. Enter the second-order energy coefficient $E_0^{(2)}$ for the lower level ($E_0^{(0)}=1$).`,
         accept: [-0.8, '-4/5'],
         tolerance: 1e-6,
-        placeholder: 'e.g. -0.8',
+        placeholder: 'e.g. -0.7',
         hint: S`<p>Evaluate $|V_{10}|^2/(E_0^{(0)}-E_1^{(0)})$.</p>`,
         explanation: S`$E_0^{(2)}=2^2/(1-6)=4/(-5)=-0.8$.`,
         solution: S`$E_0^{(2)}=-4/5=-0.8$.`
@@ -1282,8 +1282,8 @@
         correctIndex: 0,
         explanation: S`Coupling $0.20\,\mathrm{eV}$ is $20$ times the gap $0.01\,\mathrm{eV}$, making the nondegenerate expansion invalid.`,
         wrongExplanations: {
-          1: S`The ratio $|V_{12}/\Delta E|=20$ causes the perturbative series to diverge catastrophically.`,
-          2: 'What matters is coupling relative to the level gap, not relative to absolute energy zero.',
+          1: S`The ratio $|V_{12}/\Delta E|=20$ causes the perturbative series to diverge.`,
+          2: 'The expansion parameter is the ratio of coupling to level gap, independent of the absolute energy zero.',
           3: 'Off-diagonal coupling dominates when it far exceeds the gap.'
         }
       }
@@ -1295,7 +1295,7 @@
         steps: [
           { given: S`The lower unperturbed state is $(1,0)^T$ with $E_0^{(0)}=0$, coupled to $(0,1)^T$ with $E_1^{(0)}=5$.` },
           { prompt: S`Enter the first-order coefficient $E_0^{(1)}=\langle 0|V|0\rangle$.`, accept: [3], tolerance: 0, placeholder: 'Number', explanation: S`$V_{00}=3$.`, wrongHint: S`Read the upper-left entry of $V$.` },
-          { prompt: S`Enter the second-order coefficient $E_0^{(2)}=|V_{10}|^2/(E_0^{(0)}-E_1^{(0)})$.`, accept: [-0.8, '-4/5'], tolerance: 1e-6, placeholder: 'e.g. -0.8', explanation: S`$2^2/(0-5)=-4/5=-0.8$.`, wrongHint: S`Divide $2^2$ by $(0-5)$.` }
+          { prompt: S`Enter the second-order coefficient $E_0^{(2)}=|V_{10}|^2/(E_0^{(0)}-E_1^{(0)})$.`, accept: [-0.8, '-4/5'], tolerance: 1e-6, placeholder: 'e.g. -0.7', explanation: S`$2^2/(0-5)=-4/5=-0.8$.`, wrongHint: S`Divide $2^2$ by $(0-5)$.` }
         ],
         completionMessage: S`Verified: $E_0(\lambda)=3\lambda-0.8\lambda^2+O(\lambda^3)$.`
       }
@@ -1348,7 +1348,7 @@
       ]
     },
     cliffhanger: {
-      question: 'How does switching between uncoupled and coupled angular-momentum bases diagonalize a rotationally invariant spin interaction?',
+      question: 'How does the coupled angular-momentum basis diagonalize an isotropic spin-spin interaction?',
       targetModuleId: 'landau-advanced-quantum',
       targetTopicId: 'angular-momentum-coupling',
       label: 'Open Angular Momentum Coupling'
@@ -1417,7 +1417,7 @@
   });
 
   applyEnrichment('landau-advanced-quantum', 'angular-momentum-coupling', {
-    hook: { html: S`<p>Two spin-$1/2$ particles have four independent product states $|\uparrow\uparrow\rangle,|\uparrow\downarrow\rangle,|\downarrow\uparrow\rangle,|\downarrow\downarrow\rangle$. Coupling them through an isotropic exchange term $J\mathbf S_1\cdot\mathbf S_2/\hbar^2$ splits them cleanly into one singlet ($-3J/4$) and three degenerate triplets ($+J/4$).</p>` },
+    hook: { html: S`<p>Two spin-$1/2$ particles have four independent product states $|\uparrow\uparrow\rangle,|\uparrow\downarrow\rangle,|\downarrow\uparrow\rangle,|\downarrow\downarrow\rangle$. Coupling them through an isotropic exchange term $J\mathbf S_1\cdot\mathbf S_2/\hbar^2$ splits them into one singlet ($-3J/4$) and three degenerate triplets ($+J/4$).</p>` },
     definition: { html: S`<p>Combining two angular momenta $\mathbf J_1$ and $\mathbf J_2$ into $\mathbf J=\mathbf J_1+\mathbf J_2$ decomposes the tensor-product space into total angular momentum multiplets $j=|j_1-j_2|,|j_1-j_2|+1,\ldots,j_1+j_2$, each of dimension $2j+1$.</p>` },
     formalDefinitions: [
       { term: 'Dimension Conservation', symbol: S`(2j_1+1)(2j_2+1) = \sum_{j=|j_1-j_2|}^{j_1+j_2} (2j+1)`, definition: S`Exact counting check confirming the coupled basis spans the same Hilbert space as the uncoupled product basis.` },
@@ -1431,7 +1431,7 @@
         { title: 'Core Task', content: S`Determine allowed total-$j$ multiplets, verify Hilbert-space dimensions, and evaluate eigenvalues of $\mathbf J_1\cdot\mathbf J_2$.` },
         { title: 'Method', content: S`Apply the triangle rule for $j$, expand $\mathbf J^2=(\mathbf J_1+\mathbf J_2)^2$, and insert $\mathbf J^2\to j(j+1)\hbar^2$ in the coupled basis.` },
         { title: 'Contrasting / Limiting Case', content: S`The stretched state $|j_1+j_2, j_1+j_2\rangle$ equals the single product state $|j_1,j_1\rangle|j_2,j_2\rangle$. In contrast, $|1,0\rangle$ and $|0,0\rangle$ are symmetric and antisymmetric superpositions of $|\uparrow\downarrow\rangle$ and $|\downarrow\uparrow\rangle$.` },
-        { title: 'When This Method Fails', content: S`Applying $\mathbf S_1\cdot\mathbf S_2$ directly to $|\uparrow\downarrow\rangle$ gives neither eigenvalue because $|\uparrow\downarrow\rangle$ mixes $s=1$ and $s=0$. Anisotropic interactions (e.g. $S_{1z}S_{2z}$ alone or external $B_z$) break rotational invariance and mix different $s$ values.` }
+        { title: 'When This Method Fails', content: S`Applying $\mathbf S_1\cdot\mathbf S_2$ directly to $|\uparrow\downarrow\rangle$ gives neither eigenvalue because $|\uparrow\downarrow\rangle$ mixes $s=1$ and $s=0$. A magnetic field that acts on the two spins with different strengths breaks rotational invariance and mixes $s=0$ with $s=1$ at $m=0$. A uniform field on two equal spins does not mix them.` }
       ]
     },
     universityWalkthrough: {
@@ -1440,7 +1440,7 @@
       sections: [
         { title: 'Core Argument', content: S`Because $\mathbf S_1$ and $\mathbf S_2$ act on distinct particles, they commute, so $\mathbf S^2=\mathbf S_1^2+\mathbf S_2^2+2\mathbf S_1\cdot\mathbf S_2$.` },
         { title: 'Worked Transfer Chain', content: S`For two spin-$1/2$ particles, each $\mathbf S_i^2=\frac34\hbar^2$, so $\mathbf S_1\cdot\mathbf S_2=\frac12[s(s+1)-\frac32]\hbar^2$. Inserting $s=0$ gives $-\frac34\hbar^2$ (singlet), and $s=1$ gives $+\frac14\hbar^2$ (triplet). The triplet–singlet gap equals $J/4-(-3J/4)=J$.` },
-        { title: 'Check for Understanding', content: S`Notice the trace check: one singlet times $(-3/4)$ plus three triplets times $(+1/4)$ equals $0$, matching $\operatorname{Tr}(\mathbf S_1\cdot\mathbf S_2)=0$.` }
+        { title: 'Check for Understanding', content: S`Trace check: one singlet with eigenvalue $-3/4$ plus three triplets with eigenvalue $+1/4$ sums to $0$, matching $\operatorname{Tr}(\mathbf S_1\cdot\mathbf S_2)=0$.` }
       ]
     },
     cliffhanger: {
@@ -1522,7 +1522,7 @@
     stuckGuide: { html: S`<ol><li>Verify units: $f$ has length units, so $|f|^2$ and $\sigma$ have area units.</li><li>Include the spherical Jacobian $\sin\theta\,d\theta\,d\phi$ before integrating over angles.</li><li>Test whether the first Born approximation is justified (weak potential, away from resonance).</li><li>For inelastic processes, account for unequal incident and outgoing wave numbers.</li></ol>` },
     selfStudyGuide: {
       title: 'Scattering Amplitudes and Cross Sections Study Notes',
-      intro: 'Move cleanly from asymptotic wave amplitudes to integrated angular rates.',
+      intro: 'Move from asymptotic wave amplitudes to integrated angular rates.',
       cards: [
         { title: 'Core Task', content: S`Compute $d\sigma/d\Omega=|f|^2$, integrate over solid angle (including $\sin\theta$) to obtain $\sigma$, and evaluate low-energy $s$-wave scattering.` },
         { title: 'Method', content: S`Square $|f(\theta,\phi)|$ first (never discard relative phase across coherent paths), then integrate $\int_0^{2\pi}d\phi\int_0^\pi |f|^2\sin\theta\,d\theta$.` },
@@ -1583,7 +1583,7 @@
         steps: [
           { given: S`Square the amplitude: $d\sigma/d\Omega=b^2\cos^2\theta=4\cos^2\theta\,\mathrm{nm}^2/\mathrm{sr}$.` },
           { prompt: S`Enter $d\sigma/d\Omega$ at $\theta=0$ in $\mathrm{nm}^2/\mathrm{sr}$.`, accept: [4], tolerance: 0, placeholder: 'Number', explanation: S`$4\cos^2(0)=4\,\mathrm{nm}^2/\mathrm{sr}$.`, wrongHint: S`Substitute $\theta=0$ into $4\cos^2\theta$.` },
-          { prompt: S`Enter $c$ in $\sigma=c\pi=4\pi b^2/3\,\mathrm{nm}^2$.`, accept: [5.3333, '16/3'], tolerance: 1e-3, placeholder: 'e.g. 16/3', explanation: S`$4(2^2)/3=16/3\approx 5.3333$.`, wrongHint: S`Compute $4b^2/3$ with $b=2$.` }
+          { prompt: S`Enter $c$ in $\sigma=c\pi=4\pi b^2/3\,\mathrm{nm}^2$.`, accept: [5.3333, '16/3'], tolerance: 1e-3, placeholder: 'e.g. 3/7', explanation: S`$4(2^2)/3=16/3\approx 5.3333$.`, wrongHint: S`Compute $4b^2/3$ with $b=2$.` }
         ],
         completionMessage: S`Verified: forward peak is $4\,\mathrm{nm}^2/\mathrm{sr}$ and $\sigma=(16/3)\pi\,\mathrm{nm}^2$.`
       }
@@ -1609,7 +1609,7 @@
   });
 
   applyEnrichment('landau-advanced-quantum', 'exchange-and-identical-particles', {
-    hook: { html: S`<p>Two electrons can sit in the exact same spatial orbital $a(1)a(2)$, seemingly violating Pauli exclusion. They succeed strictly because their spin state forms the antisymmetric singlet, keeping the complete space-plus-spin wavefunction antisymmetric.</p>` },
+    hook: { html: S`<p>Two electrons can occupy the same spatial orbital $a(1)a(2)$ while satisfying Pauli exclusion when their spin factor is the antisymmetric singlet, because the full space-spin state remains antisymmetric under particle exchange.</p>` },
     definition: { html: S`<p>Under exchange of two identical particles ($1\leftrightarrow 2$), the complete state (including spatial and spin coordinates) obeys $P_{12}\Psi=+\Psi$ for bosons and $P_{12}\Psi=-\Psi$ for fermions. Normalization must be recomputed after symmetrizing or antisymmetrizing.</p>` },
     formalDefinitions: [
       { term: S`Two-Particle Symmetrization (Orthonormal $a,b$)`, symbol: S`\Psi_\pm(1,2) = \frac{a(1)b(2)\pm b(1)a(2)}{\sqrt2}`, definition: S`Valid only when $\langle a|b\rangle=0$. For $a=b$, $\Psi_-=0$ (exclusion) and the properly normalized bosonic state is $\Psi_+=a(1)a(2)$, without $\sqrt2$.` },
@@ -1632,11 +1632,11 @@
       sections: [
         { title: 'Core Argument', content: S`Two orthonormal spatial orbitals $a,b$ combined with two spin states $\uparrow,\downarrow$ create $4$ complete single-particle spin-orbitals.` },
         { title: 'Worked Transfer Chain', content: S`Pauli exclusion lets two electrons choose any $2$ distinct spin-orbitals: $\binom{4}{2}=6$ states. Equivalently, symmetric spatial combinations ($aa, bb, (ab+ba)/\sqrt2$: $3$ states) pair with the antisymmetric spin singlet ($1$ state), while the antisymmetric spatial combination ($(ab-ba)/\sqrt2$: $1$ state) pairs with the symmetric spin triplet ($3$ states), yielding $3\cdot 1 + 1\cdot 3 = 6$.` },
-        { title: 'Check for Understanding', content: S`Notice that for the same spatial setup, two spin-$1/2$ bosons would have $\binom{4+2-1}{2}=10$ complete states ($3\cdot 3 + 1\cdot 1 = 10$).` }
+        { title: 'Check for Understanding', content: S`For the same two spatial orbitals, two spin-$1/2$ bosons have $\binom{4+2-1}{2}=10$ complete states ($3\cdot 3 + 1\cdot 1 = 10$).` }
       ]
     },
     cliffhanger: {
-      question: S`When trillions of interacting degrees of freedom align collectively, how does a phenomenological free energy $f(m)$ predict ordered phases and susceptibility?`,
+      question: S`How does a Landau free-energy density $f(m)$ determine equilibrium order parameters and zero-field susceptibility near $T_c$?`,
       targetModuleId: 'landau-advanced-quantum',
       targetTopicId: 'mean-field-criticality',
       label: 'Open Mean-Field Criticality'
@@ -1705,10 +1705,10 @@
   });
 
   applyEnrichment('landau-advanced-quantum', 'mean-field-criticality', {
-    hook: { html: S`<p>Right below $T_c$, the susceptibility $\chi=1/[2a(T_c-T)]$ is strictly half the value obtained at the same distance $|T-T_c|$ above $T_c$: ordering stiffens the system against an external field by a universal factor of $2$ in mean-field theory.</p>` },
+    hook: { html: S`<p>Right below $T_c$, the susceptibility $\chi=1/[2a(T_c-T)]$ is half the value obtained at the same distance $|T-T_c|$ above $T_c$: ordering stiffens the system against an external field by a universal factor of $2$ in mean-field theory.</p>` },
     definition: { html: S`<p>The quartic Landau mean-field free-energy density is $f(m,T,h)=f_0+\frac12 a(T-T_c)m^2+\frac14 bm^4-hm$ with $a,b>0$, real order parameter $m$, and conjugate field $h$. Uniform equilibrium selects the global minimum of $f$ over $m$.</p>` },
     formalDefinitions: [
-      { term: 'Equation of State & Curvature', symbol: S`a(T-T_c)m + bm^3 = h,\quad f''(m)=a(T-T_c)+3bm^2`, definition: S`Stationarity yields candidate extrema; strict local stability requires $f''(m)>0$. Quartic $b>0$ ensures $f(m)\to +\infty$ as $|m|\to\infty$.` },
+      { term: 'Equation of State & Curvature', symbol: S`a(T-T_c)m + bm^3 = h,\quad f''(m)=a(T-T_c)+3bm^2`, definition: S`Stationarity yields candidate extrema; strict local stability requires $f''(m)>0$. Quartic $b>0$ makes $f(m)\to +\infty$ as $|m|\to\infty$.` },
       { term: 'Mean-Field Susceptibility', symbol: S`\chi = \left(\frac{\partial m}{\partial h}\right)_{h=0} = \begin{cases}[a(T-T_c)]^{-1}, & T>T_c,\\ [2a(T_c-T)]^{-1}, & T<T_c.\end{cases}`, definition: S`Diverges as $|T-T_c|^{-1}$ in the thermodynamic-limit mean-field model. Real low-dimensional systems display fluctuation-modified critical exponents.` }
     ],
     stuckGuide: { html: S`<ol><li>Verify $b>0$ so the free energy is bounded below.</li><li>Differentiate $f(m)$ to find all real stationary roots.</li><li>Evaluate $f''(m)$ at every root to separate local minima from maxima.</li><li>Compare $f(m)$ values among local minima when $h\ne 0$ to select the global equilibrium.</li></ol>` },
@@ -1743,7 +1743,7 @@
         question: S`With $a=4$, $T_c=10$, and $T=8$ in consistent units ($h=0$), enter the stable-branch susceptibility $\chi=[2a(T_c-T)]^{-1}$ as a decimal.`,
         accept: [0.0625, '1/16'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.0625',
+        placeholder: 'e.g. 0.0142',
         hint: S`<p>Evaluate $1/[2a(T_c-T)]$ with $T_c-T=2$.</p>`,
         explanation: S`$\chi=1/[2(4)(2)]=1/16=0.0625$.`,
         solution: S`$\chi=1/16=0.0625$.`
@@ -1794,20 +1794,20 @@
       }
     ],
     flashCards: [
-      { type: 'define', front: S`What parameter requirement ensures $f(m)=\frac12 a(T-T_c)m^2+\frac14 bm^4-hm$ is bounded below?`, back: S`$b>0$, so the positive quartic term dominates as $|m|\to\infty$.` },
+      { type: 'define', front: S`Which parameter condition keeps $f(m)=\frac12 a(T-T_c)m^2+\frac14 bm^4-hm$ bounded below?`, back: S`$b>0$, so the positive quartic term dominates as $|m|\to\infty$.` },
       { type: 'why', front: S`Why is $m=0$ unstable below $T_c$ at $h=0$?`, back: S`Its second derivative $f''(0)=a(T-T_c)$ is strictly negative for $T< T_c$, making it a local maximum.` },
       { type: 'how', front: S`How does mean-field susceptibility compare at equal $|T-T_c|$ above and below $T_c$?`, back: S`$\chi(T_c+\Delta T)=2\chi(T_c-\Delta T)$ because curvature jumps from $a\Delta T$ above $T_c$ to $2a\Delta T$ below $T_c$.` }
     ]
   });
 
   applyEnrichment('landau-advanced-quantum', 'ising-mean-field', {
-    hook: { html: S`<p>In 1D, an exact Ising chain never orders at any positive temperature $T>0$. Yet mean-field theory with $z=2$ predicts $k_BT_c=2J>0$, illustrating dramatically what happens when site-to-site fluctuation correlations are neglected.</p>` },
+    hook: { html: S`<p>In 1D, an exact Ising chain never orders at any positive temperature $T>0$. Yet mean-field theory with $z=2$ predicts $k_BT_c=2J>0$, illustrating what happens when site-to-site fluctuation correlations are neglected.</p>` },
     definition: { html: S`<p>For classical spins $s_i=\pm 1$ on a lattice of coordination number $z$ with $H=-J\sum_{\langle i,j\rangle}s_i s_j-h\sum_i s_i$ ($J>0$), mean-field theory replaces each neighbor $s_j$ by the uniform mean $m=\langle s_i\rangle$, giving the self-consistency equation $m=\tanh[\beta(zJm+h)]$.</p>` },
     formalDefinitions: [
       { term: 'Mean-Field Critical Scale', symbol: S`k_B T_c = zJ`, definition: S`Follows from linearizing $\tanh(\beta zJm)\approx \beta zJm$ at $h=0$. Increases linearly with neighbor count $z$; predicts wrong existence/exponents in low dimensions.` },
       { term: 'Mean-Field Free Energy per Spin', symbol: S`f_{\mathrm{mf}} = \tfrac12 zJm^2 - k_BT\ln[2\cosh(\beta(zJm+h))]`, definition: S`The $+\frac12 zJm^2$ counterterm prevents double counting pair interactions. Stationarity $\partial_m f_{\mathrm{mf}}=0$ reproduces $m=\tanh[\beta(zJm+h)]$.` }
     ],
-    stuckGuide: { html: S`<ol><li>Count unique nearest neighbors $z$ for the specified lattice ($z=2$ chain, $z=4$ square, $z=6$ cubic).</li><li>Keep the double-counting counterterm $+\frac12 zJm^2$ in $f_{\mathrm{mf}}$.</li><li>Check whether $T>T_c$ (linear susceptibility $1/(k_BT-zJ)$) or $T< T_c$ (solve fixed-point equation numerically/graphically).</li><li>State clearly that fluctuations between neighboring spins are omitted.</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Count unique nearest neighbors $z$ for the specified lattice ($z=2$ chain, $z=4$ square, $z=6$ cubic).</li><li>Keep the double-counting counterterm $+\frac12 zJm^2$ in $f_{\mathrm{mf}}$.</li><li>Check whether $T>T_c$ (linear susceptibility $1/(k_BT-zJ)$) or $T< T_c$ (solve fixed-point equation numerically/graphically).</li><li>State explicitly that fluctuations between neighboring spins are omitted.</li></ol>` },
     selfStudyGuide: {
       title: 'Ising Mean-Field Study Notes',
       intro: 'Convert a coupled lattice into a self-consistent single-spin problem.',
@@ -1815,7 +1815,7 @@
         { title: 'Core Task', content: S`Derive $m=\tanh[\beta(zJm+h)]$, compute $k_BT_c=zJ$, evaluate high-temperature susceptibility $\chi=1/(k_BT-zJ)$, and verify the double-counting correction.` },
         { title: 'Method', content: S`Write $s_i s_j = m^2 + m(\delta s_i+\delta s_j) + \delta s_i\delta s_j$, drop $\delta s_i\delta s_j$, solve the 1-spin partition function $Z_1=2\cosh[\beta(zJm+h)]$, and enforce $\langle s\rangle=m$.` },
         { title: 'Contrasting / Limiting Case', content: S`For $J=0$ (noninteracting paramagnet), $T_c=0$ and $\chi=\beta=1/(k_BT)$ (Curie law). For $J>0$ above $T_c$, interaction amplifies susceptibility to $1/(k_BT-zJ)$ (Curie–Weiss law).` },
-        { title: 'When This Method Fails', content: S`Dropping $\delta s_i\delta s_j$ fails catastrophically in 1D (predicts a nonexistent transition) and alters critical exponents in 2D and 3D. Even when accurate for large $z$, finite-size systems smooth out singularities.` }
+        { title: 'When This Method Fails', content: S`Dropping $\delta s_i\delta s_j$ fails in 1D (predicting a transition that does not exist) and gives inaccurate critical exponents in 2D and 3D. Even for large $z$, finite-size systems smooth out singularities.` }
       ]
     },
     universityWalkthrough: {
@@ -1839,7 +1839,7 @@
         question: S`On a simple cubic lattice ($z=6$) with $J=2\,\mathrm{meV}$ and $k_BT=16\,\mathrm{meV}$, enter the zero-field mean-field susceptibility $\chi=1/(k_BT-zJ)$ in $\mathrm{meV}^{-1}$.`,
         accept: [0.25, '1/4'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.25',
+        placeholder: 'e.g. 0.37',
         hint: S`<p>Compute $zJ=12\,\mathrm{meV}$ and evaluate $1/(k_BT-zJ)$.</p>`,
         explanation: S`$\chi=1/(16-12)=1/4=0.25\,\mathrm{meV}^{-1}$.`,
         solution: S`$\chi=0.25\,\mathrm{meV}^{-1}$.`
@@ -1859,7 +1859,7 @@
         explanation: S`Without $+\frac12 zJm^2$, differentiating with respect to $m$ fails to reproduce $m=\tanh[\beta(zJm+h)]$ and double-counts pair energy at $T=0$.`,
         wrongExplanations: {
           1: S`Doubling the log changes entropy per spin from $\ln 2$ to $2\ln 2$.`,
-          2: S`Each spin truly interacts with all $z$ nearest neighbors.`,
+          2: S`Each spin interacts with all $z$ nearest neighbors.`,
           3: S`The term $\frac12 zJm^2$ depends directly on the order parameter $m$.`
         }
       }
@@ -1871,7 +1871,7 @@
         steps: [
           { given: S`Linearizing $m=\tanh(\beta zJm)$ at $m=0$ sets $\beta_c zJ=1$.` },
           { prompt: S`Enter the critical energy scale $k_BT_c=zJ$ in meV.`, accept: [6], tolerance: 0, placeholder: 'Number', explanation: S`$k_BT_c=6(1)=6\,\mathrm{meV}$.`, wrongHint: S`Multiply $z=6$ by $J=1$.` },
-          { prompt: S`Enter $\chi=1/(k_BT-zJ)$ at $k_BT=10\,\mathrm{meV}$ in $\mathrm{meV}^{-1}$.`, accept: [0.25, '1/4'], tolerance: 1e-6, placeholder: 'e.g. 0.25', explanation: S`$1/(10-6)=0.25\,\mathrm{meV}^{-1}$.`, wrongHint: S`Compute $1/(10-6)$.` }
+          { prompt: S`Enter $\chi=1/(k_BT-zJ)$ at $k_BT=10\,\mathrm{meV}$ in $\mathrm{meV}^{-1}$.`, accept: [0.25, '1/4'], tolerance: 1e-6, placeholder: 'e.g. 0.37', explanation: S`$1/(10-6)=0.25\,\mathrm{meV}^{-1}$.`, wrongHint: S`Compute $1/(10-6)$.` }
         ],
         completionMessage: S`Verified: $k_BT_c=6\,\mathrm{meV}$ and $\chi=0.25\,\mathrm{meV}^{-1}$.`
       }
@@ -1970,7 +1970,7 @@
         problem: S`For $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ (eigenvalues $3,1$ with $|\pm\rangle=(1,\pm 1)^T/\sqrt2$) and $|\psi\rangle=(1,0)^T$, find $P(3)$ and $(\Delta A)^2$.`,
         steps: [
           { given: S`Project onto $|+\rangle$: $\langle +|\psi\rangle=1/\sqrt2$.` },
-          { prompt: S`Enter the probability $P(3)$ of measuring eigenvalue $3$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$|\langle +|\psi\rangle|^2=1/2=0.5$.`, wrongHint: S`Square $1/\sqrt2$.` },
+          { prompt: S`Enter the probability $P(3)$ of measuring eigenvalue $3$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$|\langle +|\psi\rangle|^2=1/2=0.5$.`, wrongHint: S`Square $1/\sqrt2$.` },
           { given: S`Mean is $\langle A\rangle=2$ and $(A^2)_{11}=2^2+1^2=5$.` },
           { prompt: S`Enter the variance $(\Delta A)^2=(A^2)_{11}-\langle A\rangle^2$.`, accept: [1], tolerance: 0, placeholder: 'Number', explanation: S`$5-4=1$.`, wrongHint: S`Subtract $2^2$ from $5$.` }
         ],
@@ -1991,7 +1991,7 @@
       }
     ],
     flashCards: [
-      { type: 'define', front: S`What extra condition separates a self-adjoint unbounded operator from a merely symmetric one?`, back: S`Equality of domains: $\mathcal{D}(A)=\mathcal{D}(A^\dagger)$, enforced by matching boundary conditions.` },
+      { type: 'define', front: S`What extra condition separates a self-adjoint unbounded operator from a symmetric one?`, back: S`Equality of domains: $\mathcal{D}(A)=\mathcal{D}(A^\dagger)$, enforced by matching boundary conditions.` },
       { type: 'why', front: S`Why is an ideal position eigenstate $\delta(x-x_0)$ not a normalized state vector in $L^2(\mathbb{R})$?`, back: S`Its squared integral $\int |\delta(x-x_0)|^2\,dx$ diverges; it acts as a generalized distribution.` },
       { type: 'how', front: S`How do you compute the variance of a Hermitian matrix $A$ without finding its eigenvalues?`, back: S`Evaluate $(\Delta A)^2=\langle\psi|A^2|\psi\rangle-\langle\psi|A|\psi\rangle^2$ directly.` }
     ]
@@ -2025,7 +2025,7 @@
       ]
     },
     cliffhanger: {
-      question: S`When a potential has no exact analytical radial solution, how can a trial function still deliver a rigorous upper bound on $E_0$?`,
+      question: S`How does the Rayleigh–Ritz variational principle give an upper bound on the ground-state energy $E_0$ using a trial state?`,
       targetModuleId: 'landau-quantum-methods',
       targetTopicId: 'variational-bounds',
       label: 'Open Variational Bounds'
@@ -2036,7 +2036,7 @@
         question: S`Using $E_n=-13.6\,Z^2/n^2\,\mathrm{eV}$ for a $\mathrm{He}^+$ ion ($Z=2$) in the same reduced-mass approximation, enter the energy $E_2$ in eV.`,
         accept: [-13.6],
         tolerance: 1e-4,
-        placeholder: 'e.g. -13.6',
+        placeholder: 'e.g. -7.4',
         hint: S`<p>Substitute $Z=2$ and $n=2$ into $-13.6\,Z^2/n^2$.</p>`,
         explanation: S`$E_2=-13.6(2^2/2^2)=-13.6\,\mathrm{eV}$, matching the hydrogen $n=1$ level.`,
         solution: S`$E_2=-13.6\,\mathrm{eV}$.`
@@ -2067,8 +2067,8 @@
         problem: S`Using $E_n=-13.6/n^2\,\mathrm{eV}$ for hydrogen, find $E_3$ and the emitted photon energy in the $3\to 1$ transition.`,
         steps: [
           { given: S`The ground-state energy is $E_1=-13.6\,\mathrm{eV}$.` },
-          { prompt: S`Enter $E_3$ in eV (to two decimal places).`, accept: [-1.51, -1.5111], tolerance: 0.02, placeholder: 'e.g. -1.51', explanation: S`$E_3=-13.6/9\approx -1.511\,\mathrm{eV}$.`, wrongHint: S`Divide $-13.6$ by $3^2=9$.` },
-          { prompt: S`Enter the emitted photon energy $E_3-E_1$ in eV.`, accept: [12.09, 12.0889], tolerance: 0.02, placeholder: 'e.g. 12.09', explanation: S`$-1.511-(-13.6)\approx 12.089\,\mathrm{eV}$.`, wrongHint: S`Subtract $E_1=-13.6$ from $E_3$.` }
+          { prompt: S`Enter $E_3$ in eV (to two decimal places).`, accept: [-1.51, -1.5111], tolerance: 0.02, placeholder: 'e.g. -6.38', explanation: S`$E_3=-13.6/9\approx -1.511\,\mathrm{eV}$.`, wrongHint: S`Divide $-13.6$ by $3^2=9$.` },
+          { prompt: S`Enter the emitted photon energy $E_3-E_1$ in eV.`, accept: [12.09, 12.0889], tolerance: 0.02, placeholder: 'e.g. 8.35', explanation: S`$-1.511-(-13.6)\approx 12.089\,\mathrm{eV}$.`, wrongHint: S`Subtract $E_1=-13.6$ from $E_3$.` }
         ],
         completionMessage: S`Verified: $E_3\approx -1.51\,\mathrm{eV}$ and photon energy is $\approx 12.09\,\mathrm{eV}$.`
       }
@@ -2088,13 +2088,13 @@
     ],
     flashCards: [
       { type: 'define', front: S`What is the effective radial potential for angular momentum quantum number $\ell$?`, back: S`$V_{\mathrm{eff}}(r)=V(r)+\hbar^2\ell(\ell+1)/(2\mu r^2)$ for reduced mass $\mu$.` },
-      { type: 'why', front: S`Why does $P(r<a)$ use $|R(r)|^2 r^2\,dr$ rather than $|R(r)|^2\,dr$?`, back: S`The 3D spherical volume element is $r^2\sin\theta\,dr\,d\theta\,d\phi$; integrating out normalized $Y_{\ell m}$ leaves $r^2\,dr$.` },
+      { type: 'why', front: S`Why does $P(r < a)$ use $|R(r)|^2 r^2\,dr$ rather than $|R(r)|^2\,dr$?`, back: S`The 3D spherical volume element is $r^2\sin\theta\,dr\,d\theta\,d\phi$; integrating out normalized $Y_{\ell m}$ leaves $r^2\,dr$.` },
       { type: 'how', front: S`How does the hydrogenic bound spectrum scale with nuclear charge $Z$ and level $n$?`, back: S`$E_n\propto -Z^2/n^2$ in the nonrelativistic point-nucleus approximation.` }
     ]
   });
 
   applyEnrichment('landau-quantum-methods', 'variational-bounds', {
-    hook: { html: S`<p>Compute $\langle\psi|H|\psi\rangle=0.52$ for a normalized trial wavefunction whose exact ground energy is $0.50$. You instantly know $E_0\le 0.52$, yet the trial value alone never tells you whether the true ground energy is $0.50$ or $-500$.</p>` },
+    hook: { html: S`<p>If a normalized trial wavefunction gives $\langle\psi|H|\psi\rangle=0.52$ for a Hamiltonian with exact ground energy $0.50$, the variational bound establishes $E_0\le 0.52$, while leaving open whether $E_0$ is $0.50$ or $-500$.</p>` },
     definition: { html: S`<p>For a self-adjoint Hamiltonian $H$ bounded below with ground-state infimum $E_0$, the Rayleigh–Ritz variational principle guarantees $E_0\le \langle\psi|H|\psi\rangle/\langle\psi|\psi\rangle$ for every nonzero trial state $\psi$ in the energy form domain.</p>` },
     formalDefinitions: [
       { term: 'Rayleigh Quotient', symbol: S`E[\psi] = \frac{\langle\psi|H|\psi\rangle}{\langle\psi|\psi\rangle} \ge E_0`, definition: S`Scale-invariant functional giving a strict upper bound on $E_0$. Requires $\psi$ to satisfy essential boundary conditions (e.g. vanishing at infinite walls).` },
@@ -2117,11 +2117,11 @@
       sections: [
         { title: 'Core Argument', content: S`Assume a discrete spectrum $E_0\le E_1\le E_2\le\cdots$ and expand normalized $|\psi\rangle=\sum_n c_n|n\rangle$ with $\sum_n|c_n|^2=1$.` },
         { title: 'Worked Transfer Chain', content: S`Compute $\langle\psi|H|\psi\rangle=\sum_n E_n|c_n|^2 = E_0 + \sum_n(E_n-E_0)|c_n|^2$. Because every $(E_n-E_0)\ge 0$ and $|c_n|^2\ge 0$, the sum is nonnegative, proving $\langle\psi|H|\psi\rangle\ge E_0$.` },
-        { title: 'Check for Understanding', content: S`For a first-order error $\epsilon$ in $|\psi\rangle$, the missing weight sits in $|c_n|^2\sim\epsilon^2$, making the energy error second order ($O(\epsilon^2)$), which explains why variational energies are surprisingly accurate.` }
+        { title: 'Check for Understanding', content: S`For a first-order error $\epsilon$ in $|\psi\rangle$, the missing weight sits in $|c_n|^2\sim\epsilon^2$, making the energy error second order ($O(\epsilon^2)$), which explains why variational energies are more accurate than the trial state itself.` }
       ]
     },
     cliffhanger: {
-      question: 'When a potential varies slowly on the scale of the local de Broglie wavelength, how does WKB turn phase integrals into approximate spectra?',
+      question: 'How does the WKB approximation use phase integrals between turning points to estimate bound-state energies?',
       targetModuleId: 'landau-quantum-methods',
       targetTopicId: 'wkb-turning-points',
       label: 'Open WKB and Tunneling'
@@ -2132,7 +2132,7 @@
         question: S`For the Gaussian oscillator trial energy $E(a)=(a+1/a)/4$ ($\hbar=m=\omega=1$), enter the upper bound obtained at $a=4$.`,
         accept: [1.0625, '17/16'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 1.0625',
+        placeholder: 'e.g. 1.385',
         hint: S`<p>Substitute $a=4$ into $(a+1/a)/4$.</p>`,
         explanation: S`$E(4)=(4+0.25)/4=17/16=1.0625\ge 0.5$.`,
         solution: S`$E(4)=1.0625$.`
@@ -2146,7 +2146,7 @@
           S`Reject it because $\psi(0)=\psi(L)=1\ne 0$ violates the infinite-well boundary conditions`,
           S`Accept it as proof that the infinite-well ground energy is $0$`,
           S`Average $0$ with $E_1$ to get a tighter bound`,
-          S`Keep $\psi(x)=1$ and simply drop the walls`
+          S`Keep $\psi(x)=1$ and drop the walls`
         ],
         correctIndex: 0,
         explanation: S`The variational theorem requires trial functions to lie in the Hamiltonian's form domain, meaning $\psi(0)=\psi(L)=0$ for infinite walls.`,
@@ -2163,7 +2163,7 @@
         problem: S`For $H=(p^2+x^2)/2$ ($\hbar=m=\omega=1$), a shifted Gaussian gives $E(d)=0.5+d^2/2$. Find $E(2)$ and the optimal shift $d^*$.`,
         steps: [
           { given: S`The kinetic term stays $1/2$ while the shift adds $d^2/2$ to $\langle x^2\rangle/2$.` },
-          { prompt: S`Enter the upper bound $E(2)$ at $d=2$.`, accept: [2.5, '5/2'], tolerance: 1e-6, placeholder: 'e.g. 2.5', explanation: S`$E(2)=0.5+4/2=2.5$.`, wrongHint: S`Substitute $d=2$ into $0.5+d^2/2$.` },
+          { prompt: S`Enter the upper bound $E(2)$ at $d=2$.`, accept: [2.5, '5/2'], tolerance: 1e-6, placeholder: 'e.g. 7.4', explanation: S`$E(2)=0.5+4/2=2.5$.`, wrongHint: S`Substitute $d=2$ into $0.5+d^2/2$.` },
           { prompt: S`Enter the real shift $d^*$ that minimizes $E(d)$.`, accept: [0], tolerance: 0, placeholder: 'Number', explanation: S`$d^2/2\ge 0$ attains its unique minimum at $d^*=0$, giving $E(0)=0.5$.`, wrongHint: S`Minimize $d^2/2$ over real $d$.` }
         ],
         completionMessage: S`Verified: $E(2)=2.5$ and optimal shift is $d^*=0$.`
@@ -2177,20 +2177,20 @@
           { content: S`Verify the Hamiltonian is self-adjoint and bounded below, and choose a parametric trial family meeting all boundary conditions.` },
           { content: S`Normalize $\psi_\alpha$ (or set up the Rayleigh quotient $\langle\psi_\alpha|H|\psi_\alpha\rangle/\langle\psi_\alpha|\psi_\alpha\rangle$).` },
           { content: S`Evaluate $E(\alpha)$ and minimize over all admissible parameter values $\alpha$.` },
-          { content: S`Report $E_0\le E(\alpha^*)$ strictly as an upper bound (equality only if $\psi_{\alpha^*}$ is an exact ground state).` }
+          { content: S`Report $E_0\le E(\alpha^*)$ as an upper bound (equality only if $\psi_{\alpha^*}$ is an exact ground state).` }
         ],
-        explanation: S`Admissibility, normalization, minimization, and proper inequality direction ensure a rigorous bound.`
+        explanation: S`Admissibility, normalization, minimization, and the direction of the inequality make the bound valid.`
       }
     ],
     flashCards: [
       { type: 'define', front: S`What inequality does the Rayleigh–Ritz variational principle guarantee?`, back: S`$E_0\le \langle\psi|H|\psi\rangle/\langle\psi|\psi\rangle$ for any nonzero admissible trial state $\psi$ in the energy form domain.` },
-      { type: 'why', front: S`Why does a trial energy of $4$ fail to prove that $E_0$ is close to $4$?`, back: S`The bound is strictly one-sided from above; without a lower bound or overlap estimate, the exact error $E_{\mathrm{trial}}-E_0$ remains unknown.` },
+      { type: 'why', front: S`Why does a trial energy of $4$ fail to prove that $E_0$ is close to $4$?`, back: S`The bound is one-sided from above; without a lower bound or overlap estimate, the exact error $E_{\mathrm{trial}}-E_0$ remains unknown.` },
       { type: 'how', front: S`How can you obtain a variational upper bound for the first excited energy $E_1$?`, back: S`Minimize the Rayleigh quotient over trial states orthogonal to the exact ground state $\psi_0$.` }
     ]
   });
 
   applyEnrichment('landau-quantum-methods', 'wkb-turning-points', {
-    hook: { html: S`<p>In a 1D harmonic oscillator, leading WKB quantization happens to reproduce every single energy level $\hbar\omega(n+1/2)$ identically. Try the same $n+1/2$ rule on an infinite square well and every level shifts off by $1/2$, because hard walls change the boundary phase from $\pi/2$ to $\pi$.</p>` },
+    hook: { html: S`<p>For a 1D harmonic oscillator, leading WKB quantization with two smooth turning points reproduces the spectrum $\hbar\omega(n+1/2)$ for all $n\ge 0$. Applying the same $n+1/2$ rule to an infinite square well shifts every level by $1/2$, because hard walls change the connection phase shift from $\pi/2$ to $\pi$.</p>` },
     definition: { html: S`<p>The WKB semiclassical approximation applies when the local de Broglie wavelength varies slowly away from turning points. For two smooth simple turning points $x_1< x_2$ with $p(x)=\sqrt{2m(E-V(x))}$, Bohr–Sommerfeld quantization gives $\int_{x_1}^{x_2}p(x)\,dx\approx\pi\hbar(n+1/2)$ ($n=0,1,2,\ldots$).</p>` },
     formalDefinitions: [
       { term: 'WKB Smooth-Turning-Point Quantization', symbol: S`\int_{x_1}^{x_2}\sqrt{2m(E-V(x))}\,dx \approx \pi\hbar\left(n+\tfrac12\right)`, definition: S`Assumes two smooth linear turning points ($V'(x_{1,2})\ne 0$). Hard walls require replacing $1/2$ by a different Maslov offset (e.g. $n+1$ for two infinite walls).` },
@@ -2203,7 +2203,7 @@
       cards: [
         { title: 'Core Task', content: S`Evaluate WKB action integrals for bound spectra and compute exponential tunneling suppression factors across potential barriers.` },
         { title: 'Method', content: S`Locate classical turning points $V(x)=E$, integrate $p(x)$ inside the allowed region (equating to $\pi\hbar(n+1/2)$ for two smooth turning points), or integrate $\kappa(x)$ inside the forbidden region for $e^{-2\int\kappa\,dx}$.` },
-        { title: 'Contrasting / Limiting Case', content: S`Two infinite walls impose zero wavefunction at both ends, giving $\int_0^L p\,dx=\pi\hbar n$ ($n=1,2,\ldots$, exact!). One hard wall plus one smooth turning point yields $\pi\hbar(n+3/4)$.` },
+        { title: 'Contrasting / Limiting Case', content: S`Two infinite walls impose zero wavefunction at both ends, giving the exact condition $\int_0^L p\,dx=\pi\hbar n$ ($n=1,2,\ldots$). One hard wall plus one smooth turning point yields $\pi\hbar(n+3/4)$.` },
         { title: 'When This Method Fails', content: S`Right at a turning point $p(x)\to 0$, so the local wavelength diverges and the naive WKB wave diverges unless Airy connection formulas match both sides. Thin barriers ($\int\kappa\,dx\lesssim 1$) and double-well resonances require full matching.` }
       ]
     },
@@ -2217,7 +2217,7 @@
       ]
     },
     cliffhanger: {
-      question: 'Stepping up from single particles to macroscopic matter, how do local conservation laws turn boundary fluxes into fluid PDEs?',
+      question: 'How does the divergence theorem convert an integral mass balance over a control volume into the local continuity equation?',
       targetModuleId: 'landau-continuum-kinetics',
       targetTopicId: 'continuum-conservation',
       label: 'Open Continuum Conservation'
@@ -2275,7 +2275,7 @@
           { content: S`Evaluate the classical action integral $I(E)=\int_{x_1}^{x_2}\sqrt{2m(E-V(x))}\,dx$.` },
           { content: S`Set $I(E)=\pi\hbar(n+1/2)$ ($n=0,1,2,\ldots$) and invert for the approximate energies $E_n$.` }
         ],
-        explanation: S`Checking turning-point type and slow variation first ensures the $+1/2$ quantization rule applies.`
+        explanation: S`Checking turning-point type and slow variation first shows that the $+1/2$ quantization rule applies.`
       }
     ],
     flashCards: [
@@ -2290,13 +2290,13 @@
      ============================================================ */
 
   applyEnrichment('landau-continuum-kinetics', 'continuum-conservation', {
-    hook: { html: S`<p>A fluid field $\mathbf v=(2x,-2y,0)$ is nonzero everywhere except the origin, stretching fluid elements horizontally while squeezing them vertically. Yet $\nabla\cdot\mathbf v=0$ identically, proving zero divergence forbids net expansion rather than motion itself.</p>` },
+    hook: { html: S`<p>The velocity field $\mathbf v=(2x,-2y,0)$ is nonzero away from the $z$ axis, stretching fluid elements along $x$ and compressing them along $y$, while satisfying $\nabla\cdot\mathbf v=0$. Zero divergence indicates zero local net volume expansion while still permitting motion and shear.</p>` },
     definition: { html: S`<p>For a smooth density field $\rho(\mathbf x,t)$ ($\mathrm{kg/m^3}$) and velocity field $\mathbf v(\mathbf x,t)$ ($\mathrm{m/s}$), mass flux is $\mathbf j=\rho\mathbf v$ ($\mathrm{kg/(m^2 s)}$). Local mass conservation with source density $s$ ($\mathrm{kg/(m^3 s)}$) takes the continuity form $\partial_t\rho+\nabla\cdot(\rho\mathbf v)=s$.</p>` },
     formalDefinitions: [
       { term: 'Integral Balance Law', symbol: S`\frac{d}{dt}\int_V \rho\,dV = -\oint_{\partial V}\rho\mathbf v\cdot\mathbf n\,dA + \int_V s\,dV`, definition: S`Applies to any fixed control volume $V$ with outward unit normal $\mathbf n$. Minus sign converts outward boundary flux into interior mass loss.` },
-      { term: 'Incompressibility Condition', symbol: S`\nabla\cdot\mathbf v = 0`, definition: S`Equivalent to $\partial_t\rho+\nabla\cdot(\rho\mathbf v)=0$ strictly when $\rho$ is constant and $s=0$. Allows shear, rotation, and volume-preserving stretching.` }
+      { term: 'Incompressibility Condition', symbol: S`\nabla\cdot\mathbf v = 0`, definition: S`Equivalent to $\partial_t\rho+\nabla\cdot(\rho\mathbf v)=0$ when $\rho$ is constant and $s=0$. Allows shear, rotation, and volume-preserving stretching.` }
     ],
-    stuckGuide: { html: S`<ol><li>Verify continuum validity: observation scale must far exceed molecular spacing.</li><li>Check whether density $\rho$ is truly constant before simplifying $\nabla\cdot(\rho\mathbf v)$ to $\rho\nabla\cdot\mathbf v$.</li><li>Use the outward unit normal $\mathbf n$ so outflow enters with a negative sign inside $dM/dt$.</li><li>Match units of every term ($\partial_t\rho$, $\nabla\cdot(\rho\mathbf v)$, and $s$) to $\mathrm{kg/(m^3 s)}$.</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Verify continuum validity: observation scale must far exceed molecular spacing.</li><li>Check whether density $\rho$ is constant before simplifying $\nabla\cdot(\rho\mathbf v)$ to $\rho\nabla\cdot\mathbf v$.</li><li>Use the outward unit normal $\mathbf n$ so outflow enters with a negative sign inside $dM/dt$.</li><li>Match units of every term ($\partial_t\rho$, $\nabla\cdot(\rho\mathbf v)$, and $s$) to $\mathrm{kg/(m^3 s)}$.</li></ol>` },
     selfStudyGuide: {
       title: 'Continuum Conservation Study Notes',
       intro: 'Translate integral boundary accounting into local partial differential equations.',
@@ -2336,7 +2336,7 @@
         hint: S`<p>Set $\partial_t\rho=0$ and $s=0$ in the general continuity equation without pulling $\rho$ outside the divergence.</p>`,
         correctExplanation: S`With $\partial_t\rho=0$ and $s=0$, $\nabla\cdot(\rho\mathbf v)=\mathbf v\cdot\nabla\rho+\rho\nabla\cdot\mathbf v=0$.`,
         wrongExplanations: {
-          1: S`Dropping $\mathbf v\cdot\nabla\rho$ is valid strictly when density is uniform or perpendicular to velocity.`,
+          1: S`Dropping $\mathbf v\cdot\nabla\rho$ is valid when density is uniform or perpendicular to velocity.`,
           2: S`Steady flow allows nonzero motion whenever flux divergence vanishes.`,
           3: S`Density may vary spatially so long as $\rho\nabla\cdot\mathbf v=-\mathbf v\cdot\nabla\rho$.`
         }
@@ -2356,7 +2356,7 @@
         wrongExplanations: {
           1: S`Solid-body rotation has zero divergence and satisfies the PDE smoothly.`,
           2: S`Equal stretching and compression gives $\nabla\cdot\mathbf v=0$, obeying the PDE.`,
-          3: S`Charge conservation obeys the exact same PDE with charge density and current density.`
+          3: S`Charge conservation obeys the same PDE with charge density and current density.`
         }
       }
     ],
@@ -2385,7 +2385,7 @@
         correctIndex: 0,
         explanation: S`Pure rotation has nonzero curl yet identically zero divergence, preserving density everywhere.`,
         wrongExplanations: {
-          1: 'Circular motion transports mass cleanly with zero net outflow from any fixed region.',
+          1: 'Circular motion transports mass with zero net outflow from any fixed region.',
           2: 'Stagnation points do not test conservation elsewhere in the domain.',
           3: 'Curl measures local rotation rather than expansion or compression.'
         }
@@ -2424,11 +2424,11 @@
   });
 
   applyEnrichment('landau-continuum-kinetics', 'fluid-flow-energy', {
-    hook: { html: S`<p>Water accelerates through a level constriction in a garden nozzle, and its static pressure drops even as the fluid rushes forward. No paradox occurs: the upstream higher pressure pushes harder than the downstream lower pressure, doing positive net work to raise kinetic energy.</p>` },
+    hook: { html: S`<p>In steady inviscid flow through a horizontal constriction, speed increases while static pressure decreases. Higher upstream pressure exceeds lower downstream pressure, so the pressure gradient does positive net work that increases kinetic energy density.</p>` },
     definition: { html: S`<p>For steady incompressible inviscid flow with constant density $\rho$ along a streamline in uniform gravity $g$, Bernoulli's equation states $p+\frac12\rho v^2+\rho gh=\text{const}$ (each term in Pa), paired with cross-sectional continuity $A_1v_1=A_2v_2$ ($\mathrm{m^3/s}$).</p>` },
     formalDefinitions: [
       { term: 'Steady Incompressible Continuity', symbol: S`A_1 v_1 = A_2 v_2`, definition: S`Uses cross-section average speeds $v_1,v_2$ in a rigid non-leaking pipe with constant density $\rho$.` },
-      { term: 'Bernoulli Streamline Invariant', symbol: S`p + \tfrac12\rho v^2 + \rho gh = \mathrm{const}`, definition: S`Valid strictly for steady, incompressible, inviscid, shaft-work-free flow along a single streamline. Adding pumps or friction requires explicit head-gain or head-loss terms.` }
+      { term: 'Bernoulli Streamline Invariant', symbol: S`p + \tfrac12\rho v^2 + \rho gh = \mathrm{const}`, definition: S`Valid for steady, incompressible, inviscid, shaft-work-free flow along a single streamline. Adding pumps or friction requires explicit head-gain or head-loss terms.` }
     ],
     stuckGuide: { html: S`<ol><li>Verify all four Bernoulli conditions: steady, incompressible, inviscid, and same streamline (no pump).</li><li>Use $A_1v_1=A_2v_2$ first to find the unknown speed (consistent area units cancel in ratios).</li><li>Convert density to $\mathrm{kg/m^3}$, speeds to $\mathrm{m/s}$, and heights to m before computing pressure in Pa.</li><li>Interpret pressure drops in constrictions as acceleration driven by pressure gradients rather than backward flow.</li></ol>` },
     selfStudyGuide: {
@@ -2489,7 +2489,7 @@
         correctExplanation: S`Friction dissipates mechanical energy into heat, and pumps inject shaft work; both break the ideal invariant.`,
         wrongExplanations: {
           1: S`Any constant density fits Bernoulli's equation.`,
-          2: S`Equal elevation simply cancels $\rho gh$ from both sides.`,
+          2: S`Equal elevation cancels $\rho gh$ from both sides.`,
           3: S`Points on one steady streamline satisfy the ideal hypothesis.`
         }
       }
@@ -2517,9 +2517,9 @@
           'Assume honey compresses like an ideal gas'
         ],
         correctIndex: 0,
-        explanation: S`Constant speed and height leave Bernoulli predicting $\Delta p=0$, completely missing the dominant viscous pressure drop.`,
+        explanation: S`Constant speed and height leave Bernoulli predicting $\Delta p=0$, omitting the dominant viscous pressure drop.`,
         wrongExplanations: {
-          1: 'Pushing honey through a capillary requires substantial pressure strictly to overcome viscous drag.',
+          1: 'Pushing honey through a capillary requires substantial pressure to overcome viscous drag.',
           2: 'Narrowing the pipe increases viscous loss rather than removing it.',
           3: 'Liquid honey is nearly incompressible.'
         }
@@ -2558,7 +2558,7 @@
   });
 
   applyEnrichment('landau-continuum-kinetics', 'elasticity-and-tensors', {
-    hook: { html: S`<p>Hang the same $1000\,\mathrm{N}$ weight from a thick short bar and a thin long wire made of identical steel. The thin wire stretches enormously more even though force and material match: stress and strain factor out geometry so constitutive laws compare materials fairly.</p>` },
+    hook: { html: S`<p>Applying a $1000\,\mathrm{N}$ axial load to a short thick bar and a long thin wire of the same steel produces different extensions because length and cross-sectional area enter $\Delta L=FL/(AE)$. Defining stress $\sigma=F/A$ and strain $\epsilon=\Delta L/L$ separates geometry from material stiffness.</p>` },
     definition: { html: S`<p>For a uniform bar under axial force $F$ (N), normal stress is $\sigma=F/A$ (Pa) and small axial strain is $\epsilon=\Delta L/L$ (dimensionless). In the linear elastic uniaxial regime, $\sigma=E\epsilon$, where Young's modulus $E$ has units of Pa. In 3D, stress $\sigma_{ij}$ and infinitesimal strain $\epsilon_{ij}=\frac12(\partial_i u_j+\partial_j u_i)$ are rank-2 tensors.</p>` },
     formalDefinitions: [
       { term: 'Uniaxial Linear Elasticity', symbol: S`\sigma = E\epsilon \implies \Delta L = \frac{FL}{AE}`, definition: S`Holds for small elastic strains on a uniform bar free to contract laterally without buckling or plastic yield.` },
@@ -2580,7 +2580,7 @@
       intro: 'Separate stretching from rigid rotation explicitly.',
       sections: [
         { title: 'Core Argument', content: S`Any displacement gradient matrix $\partial_i u_j$ decomposes uniquely into its symmetric part $\epsilon_{ij}=\frac12(\partial_i u_j+\partial_j u_i)$ and antisymmetric part $\omega_{ij}=\frac12(\partial_i u_j-\partial_j u_i)$.` },
-        { title: 'Worked Transfer Chain', content: S`Take $\mathbf u=(-\theta y,\theta x,0)$ for small angle $\theta$. Its gradient is $\begin{pmatrix}0&-\theta&0\\\theta&0&0\\0&0&0\end{pmatrix}$, purely antisymmetric. Thus $\epsilon_{ij}=0$ identically, reflecting that rotating a rigid solid stores zero elastic energy.` },
+        { title: 'Worked Transfer Chain', content: S`Take $\mathbf u=(-\theta y,\theta x,0)$ for small angle $\theta$. Its gradient is $\begin{pmatrix}0&-\theta&0\\\theta&0&0\\0&0&0\end{pmatrix}$, purely antisymmetric. So $\epsilon_{ij}=0$ identically, reflecting that rotating a rigid solid stores zero elastic energy.` },
         { title: 'Check for Understanding', content: S`Now take pure shear $\mathbf u=(\gamma y,0,0)$. Then $\epsilon_{xy}=\epsilon_{yx}=\gamma/2\ne 0$: shear strain measures angle distortion rather than rotation.` }
       ]
     },
@@ -2666,7 +2666,7 @@
         steps: [
           { given: S`Compute $\sigma=F/A$ in pascals, remembering $1\,\mathrm{MPa}=10^6\,\mathrm{Pa}$.` },
           { prompt: S`Enter the normal stress $\sigma$ in MPa.`, accept: [20], tolerance: 0, placeholder: 'Number', explanation: S`$2000/10^{-4}=2\times 10^7\,\mathrm{Pa}=20\,\mathrm{MPa}$.`, wrongHint: S`Divide $2000$ by $10^{-4}$ and divide by $10^6$.` },
-          { prompt: S`Enter the extension $\Delta L=(\sigma/E)L$ in mm.`, accept: [0.4, '2/5'], tolerance: 1e-6, placeholder: 'e.g. 0.4', explanation: S`$\epsilon=2\times 10^7/10^{11}=2\times 10^{-4}$, so $\Delta L=4\times 10^{-4}\,\mathrm{m}=0.4\,\mathrm{mm}$.`, wrongHint: S`Multiply strain by $2000\,\mathrm{mm}$.` }
+          { prompt: S`Enter the extension $\Delta L=(\sigma/E)L$ in mm.`, accept: [0.4, '2/5'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$\epsilon=2\times 10^7/10^{11}=2\times 10^{-4}$, so $\Delta L=4\times 10^{-4}\,\mathrm{m}=0.4\,\mathrm{mm}$.`, wrongHint: S`Multiply strain by $2000\,\mathrm{mm}$.` }
         ],
         completionMessage: S`Verified: $\sigma=20\,\mathrm{MPa}$ and $\Delta L=0.4\,\mathrm{mm}$.`
       }
@@ -2800,7 +2800,7 @@
         steps: [
           { given: S`The Fourier amplitude obeys $A(t)=A(0)e^{-Dk^2 t}=A(0)e^{-t/\tau}$.` },
           { prompt: S`Enter the decay rate $\gamma=Dk^2$ in $\mathrm{s}^{-1}$.`, accept: [8], tolerance: 0, placeholder: 'Number', explanation: S`$0.5(4^2)=0.5(16)=8\,\mathrm{s}^{-1}$.`, wrongHint: S`Square $k=4$ before multiplying by $0.5$.` },
-          { prompt: S`Enter the characteristic decay time $\tau=1/\gamma$ in seconds.`, accept: [0.125, '1/8'], tolerance: 1e-6, placeholder: 'e.g. 0.125', explanation: S`$\tau=1/8=0.125\,\mathrm{s}$.`, wrongHint: S`Take the reciprocal of $8$.` }
+          { prompt: S`Enter the characteristic decay time $\tau=1/\gamma$ in seconds.`, accept: [0.125, '1/8'], tolerance: 1e-6, placeholder: 'e.g. 0.274', explanation: S`$\tau=1/8=0.125\,\mathrm{s}$.`, wrongHint: S`Take the reciprocal of $8$.` }
         ],
         completionMessage: S`Verified: $\gamma=8\,\mathrm{s}^{-1}$ and $\tau=0.125\,\mathrm{s}$.`
       }
@@ -2826,7 +2826,7 @@
   });
 
   applyEnrichment('landau-continuum-kinetics', 'viscosity-and-reynolds', {
-    hook: { html: S`<p>A microbe swimming in water feels water as thick as molasses to a human swimmer, even though $\rho$ and $\eta$ are identical. Shrink the length scale $L$ and speed $U$ enough and the dimensionless Reynolds number $\mathrm{Re}=\rho UL/\eta$ plunges far below $1$.</p>` },
+    hook: { html: S`<p>A microorganism and a larger swimmer moving in the same water share identical $\rho$ and $\eta$, yet experience different flow regimes because small length $L$ and speed $U$ make the Reynolds number $\mathrm{Re}=\rho UL/\eta$ much less than $1$, where viscous forces dominate inertia.</p>` },
     definition: { html: S`<p>In simple shear of a Newtonian fluid, shear stress obeys $\tau=\eta\,du/dy$ where dynamic viscosity $\eta$ has units of $\mathrm{Pa\,s}$. The dimensionless Reynolds number $\mathrm{Re}=\rho UL/\eta$ compares characteristic inertial forces ($\sim \rho U^2/L$) to viscous forces ($\sim \eta U/L^2$).</p>` },
     formalDefinitions: [
       { term: 'Newtonian Shear Law', symbol: S`\tau = \eta\,\frac{du}{dy}`, definition: S`Linear constitutive relation with constant $\eta$ independent of shear rate $du/dy$ (fails for shear-thinning or yield-stress fluids).` },
@@ -2853,7 +2853,7 @@
       ]
     },
     cliffhanger: {
-      question: 'When a solid experiences elastic restoring stress alongside inertia, how do longitudinal and transverse waves emerge at different speeds?',
+      question: 'How do the Navier–Lamé equations determine distinct longitudinal and transverse wave speeds in an isotropic elastic solid?',
       targetModuleId: 'landau-continuum-kinetics',
       targetTopicId: 'elastic-waves',
       label: 'Open Elastic Waves'
@@ -2870,7 +2870,7 @@
         ],
         correctIndex: 0,
         hint: S`<p>Divide $\rho U^2/L$ by $\eta U/L^2$ and simplify exponents.</p>`,
-        correctExplanation: S`$(\rho U^2/L)/(\eta U/L^2)=\rho UL/\eta=\mathrm{Re}$, strictly dimensionless.`,
+        correctExplanation: S`$(\rho U^2/L)/(\eta U/L^2)=\rho UL/\eta=\mathrm{Re}$, dimensionless.`,
         wrongExplanations: {
           1: S`That computes viscous-to-inertial ratio ($1/\mathrm{Re}$).`,
           2: S`The extra power of $U$ carries units of $\mathrm{m/s}$.`,
@@ -2879,7 +2879,7 @@
       },
       {
         difficulty: 'hard',
-        question: S`Two flows share the exact same Reynolds number $\mathrm{Re}=5000$. When can their behavior still differ substantially?`,
+        question: S`Two flows share the same Reynolds number $\mathrm{Re}=5000$. When can their behavior still differ substantially?`,
         options: [
           S`When their geometries, surface roughness, inlet disturbances, or Mach/Froude numbers differ`,
           S`Never, because $\mathrm{Re}$ uniquely determines every flow in physics`,
@@ -2960,7 +2960,7 @@
   });
 
   applyEnrichment('landau-continuum-kinetics', 'elastic-waves', {
-    hook: { html: S`<p>Earthquakes generate two distinct seismic arrivals from the exact same rupture. Because the longitudinal modulus $\lambda+2\mu$ always exceeds the shear modulus $\mu$ (for $\lambda>0$), compressional waves strictly outrun transverse shear waves through identical rock.</p>` },
+    hook: { html: S`<p>Earthquakes generate two distinct seismic arrivals from the same rupture. Because the longitudinal modulus $\lambda+2\mu$ always exceeds the shear modulus $\mu$ (for $\lambda>0$), compressional waves outrun transverse shear waves through identical rock.</p>` },
     definition: { html: S`<p>In a homogeneous isotropic linearly elastic solid of constant density $\rho$ ($\mathrm{kg/m^3}$) and Lamé moduli $\lambda,\mu$ (Pa), small displacement $\mathbf u$ obeys $\rho\partial_t^2\mathbf u=(\lambda+\mu)\nabla(\nabla\cdot\mathbf u)+\mu\nabla^2\mathbf u$. Plane waves separate into longitudinal ($\mathbf a\parallel\mathbf k$) and transverse ($\mathbf a\perp\mathbf k$) modes.</p>` },
     formalDefinitions: [
       { term: 'Longitudinal Wave Speed', symbol: S`c_L = \sqrt{\frac{\lambda+2\mu}{\rho}}`, definition: S`Speed of compressional waves ($\mathbf a\parallel\mathbf k$) in an unbounded isotropic elastic solid. Requires $\lambda+2\mu>0$.` },
@@ -2987,7 +2987,7 @@
       ]
     },
     cliffhanger: {
-      question: 'Stepping back to phase space, how does a kinetic collision operator drive a nonequilibrium distribution toward equilibrium?',
+      question: 'How does a collision operator drive a phase-space distribution toward local equilibrium in kinetic theory?',
       targetModuleId: 'landau-continuum-kinetics',
       targetTopicId: 'kinetic-relaxation',
       label: 'Open Kinetic Relaxation'
@@ -3007,7 +3007,7 @@
         correctExplanation: S`Zero divergence kills the $(\lambda+\mu)\nabla(\nabla\cdot\mathbf u)$ term, leaving $\rho\omega^2=\mu k^2$.`,
         wrongExplanations: {
           1: S`That describes longitudinal compression waves ($\mathbf a\parallel\mathbf k$).`,
-          2: S`Shear waves depend strictly on the shear modulus $\mu$, never $\lambda$ alone.`,
+          2: S`Shear waves depend on the shear modulus $\mu$, never $\lambda$ alone.`,
           3: S`That omits the factor of $2$ and belongs to neither polarization.`
         }
       },
@@ -3094,13 +3094,13 @@
   });
 
   applyEnrichment('landau-continuum-kinetics', 'kinetic-relaxation', {
-    hook: { html: S`<p>Replace a complex collision operator with $\partial_t f=-(f-f_{\mathrm{eq}})/\tau$, choosing $f_{\mathrm{eq}}$ carelessly with the wrong particle density. Every velocity moment relaxes smoothly, while total mass silently leaks out of the container.</p>` },
+    hook: { html: S`<p>In the relaxation model $\partial_t f=-(f-f_{\mathrm{eq}})/\tau$, selecting a target $f_{\mathrm{eq}}$ whose density differs from $\int f\,d^3v$ violates particle-number conservation, causing total mass to change over time.</p>` },
     definition: { html: S`<p>The kinetic equation $\partial_t f+\mathbf v\cdot\nabla_x f+(\mathbf F/m)\cdot\nabla_v f=C[f]$ tracks the one-particle phase-space density $f(\mathbf x,\mathbf v,t)$. In homogeneous relaxation toward a fixed target $f_{\mathrm{eq}}$ with constant $\tau>0$ (s), $C[f]=-(f-f_{\mathrm{eq}})/\tau$ yields $f(t)=f_{\mathrm{eq}}+[f(0)-f_{\mathrm{eq}}]e^{-t/\tau}$.</p>` },
     formalDefinitions: [
       { term: 'Collision Number Conservation', symbol: S`\int C[f]\,d^3v = 0`, definition: S`Required for collisions to conserve total particle number. Integrating the kinetic equation (with velocity-independent $\mathbf F$) yields $\partial_t n+\nabla\cdot\mathbf J=0$.` },
       { term: 'Relaxation-Time Solution', symbol: S`f(t) = f_{\mathrm{eq}} + [f(0)-f_{\mathrm{eq}}]e^{-t/\tau}`, definition: S`Exact solution for spatially uniform $\partial_t f=-(f-f_{\mathrm{eq}})/\tau$ with constant $\tau>0$ and time-independent $f_{\mathrm{eq}}$.` }
     ],
-    stuckGuide: { html: S`<ol><li>Verify whether the force $\mathbf F$ is independent of velocity before dropping the $\nabla_v\cdot(\mathbf F f)$ boundary term.</li><li>Check moment matching ($\int f_{\mathrm{eq}}\psi\,d^3v=\int f\psi\,d^3v$) for every quantity ($\psi=1,m\mathbf v,mv^2/2$) that collisions must conserve.</li><li>Use $-t/\tau$ (dimensionless) inside the exponential; note $t=\tau$ reduces deviations to $1/e\approx 0.368$, never zero.</li><li>For half-life, solve $e^{-t/\tau}=1/2$ to obtain $t_{1/2}=\tau\ln 2$.</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Verify whether the force $\mathbf F$ is independent of velocity before dropping the $\nabla_v\cdot(\mathbf F f)$ boundary term.</li><li>Check moment matching ($\int f_{\mathrm{eq}}\psi\,d^3v=\int f\psi\,d^3v$) for every quantity ($\psi=1,m\mathbf v,mv^2/2$) that collisions must conserve.</li><li>Use the dimensionless ratio $-t/\tau$ in the exponential; at $t=\tau$ the deviation falls to $1/e\approx 0.368$ and remains nonzero.</li><li>For half-life, solve $e^{-t/\tau}=1/2$ to obtain $t_{1/2}=\tau\ln 2$.</li></ol>` },
     selfStudyGuide: {
       title: 'Kinetic Equations and Relaxation Study Notes',
       intro: 'Match microscopic target moments to macroscopic conservation laws.',
@@ -3116,12 +3116,12 @@
       intro: 'Test each moment independently in the relaxation-time model.',
       sections: [
         { title: 'Core Argument', content: S`For $C[f]=-(f-f_{\mathrm{eq}})/\tau$, multiplying by $\psi(\mathbf v)$ and integrating gives $-\tau^{-1}(\int\psi f\,d^3v - \int\psi f_{\mathrm{eq}}\,d^3v)$.` },
-        { title: 'Worked Transfer Chain', content: S`Suppose $f_{\mathrm{eq}}$ shares the exact same density $n$ as $f$ ($\psi=1$ gives $0$), yet carries a lower temperature $T_{\mathrm{eq}}< T$. Then $\int\frac12 mv^2 C[f]\,d^3v<0$: particle number is conserved while kinetic energy relaxes downward, modeling cooling to an external bath rather than isolated gas collisions.` },
+        { title: 'Worked Transfer Chain', content: S`Suppose $f_{\mathrm{eq}}$ has the same density $n$ as $f$ ($\psi=1$ gives $0$), yet carries a lower temperature $T_{\mathrm{eq}}< T$. Then $\int\frac12 mv^2 C[f]\,d^3v<0$: particle number is conserved while kinetic energy relaxes downward, modeling cooling to an external bath rather than isolated gas collisions.` },
         { title: 'Check for Understanding', content: S`To model isolated elastic collisions, $f_{\mathrm{eq}}$ must simultaneously match density, mean velocity, and temperature of $f$.` }
       ]
     },
     cliffhanger: {
-      question: 'When pressure forces and viscous drag compete inside a pipe, how does Navier–Stokes produce the parabolic Poiseuille profile?',
+      question: 'How do the incompressible Navier–Stokes equations and no-slip boundary conditions yield the parabolic Poiseuille velocity profile in a circular pipe?',
       targetModuleId: 'landau-continuum-kinetics',
       targetTopicId: 'viscous-pipe-flow',
       label: 'Open Viscous Pipe Flow'
@@ -3140,7 +3140,7 @@
         hint: S`<p>Evaluate $e^{-t/\tau}$ at $t=\tau$.</p>`,
         correctExplanation: S`Setting $t=\tau$ gives $e^{-1}\approx 0.368$ remaining (and $1-e^{-1}$ decayed away).`,
         wrongExplanations: {
-          1: S`Exponential decay never reaches zero strictly at finite time.`,
+          1: S`Exponential decay never reaches zero at finite time.`,
           2: S`Half the deviation remains at $t=\tau\ln 2\approx 0.693\tau$.`,
           3: S`That is the fraction decayed away rather than remaining.`
         }
@@ -3201,7 +3201,7 @@
         problem: S`A homogeneous deviation starts at $g(0)=10$ and relaxes with $\tau=5\,\mathrm{s}$. Find $e^{-t/\tau}$ and $g(t)$ at $t=5\ln 2\,\mathrm{s}$.`,
         steps: [
           { given: S`Substitute $t=5\ln 2$ and $\tau=5$ into $g(t)=10e^{-t/\tau}$.` },
-          { prompt: S`Enter the decay factor $e^{-t/\tau}$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.5', explanation: S`$e^{-(5\ln 2)/5}=e^{-\ln 2}=1/2=0.5$.`, wrongHint: S`Simplify $e^{-\ln 2}$.` },
+          { prompt: S`Enter the decay factor $e^{-t/\tau}$.`, accept: [0.5, '1/2'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$e^{-(5\ln 2)/5}=e^{-\ln 2}=1/2=0.5$.`, wrongHint: S`Simplify $e^{-\ln 2}$.` },
           { prompt: S`Enter the remaining deviation $g(t)$.`, accept: [5], tolerance: 0, placeholder: 'Number', explanation: S`$10(0.5)=5$.`, wrongHint: S`Multiply $g(0)=10$ by $0.5$.` }
         ],
         completionMessage: S`Verified: decay factor is $0.5$ and $g(5\ln 2)=5$.`
@@ -3222,13 +3222,13 @@
     ],
     flashCards: [
       { type: 'define', front: S`What condition guarantees a collision operator $C[f]$ conserves particle number?`, back: S`$\int C[f]\,d^3v=0$ for every admissible distribution $f$.` },
-      { type: 'why', front: S`Why is $f(t)=f_{\mathrm{eq}}$ never strictly reached in finite time under $\partial_t f=-(f-f_{\mathrm{eq}})/\tau$?`, back: S`The exponential $e^{-t/\tau}$ stays strictly positive for every finite $t$.` },
+      { type: 'why', front: S`Why is $f(t)=f_{\mathrm{eq}}$ never reached in finite time under $\partial_t f=-(f-f_{\mathrm{eq}})/\tau$?`, back: S`The exponential $e^{-t/\tau}$ stays strictly positive for every finite $t$.` },
       { type: 'how', front: S`How do you compute macroscopic density and flux from $f(\mathbf x,\mathbf v,t)$?`, back: S`Integrate $n=\int f\,d^3v$ and $\mathbf J=\int \mathbf v f\,d^3v$.` }
     ]
   });
 
   applyEnrichment('landau-continuum-kinetics', 'viscous-pipe-flow', {
-    hook: { html: S`<p>Cut the radius of a laminar blood vessel in half while keeping driving pressure drop, length, and viscosity constant. The flow rate does not halve or quarter: it collapses by a factor of $16$ because Poiseuille discharge scales as $R^4$.</p>` },
+    hook: { html: S`<p>Halving the radius of a circular pipe in steady laminar flow at fixed pressure drop, length, and viscosity reduces the volume flow rate by a factor of $16$, because Hagen–Poiseuille discharge scales as $R^4$.</p>` },
     definition: { html: S`<p>For steady, fully developed, axisymmetric laminar flow of a constant-$\rho$, constant-$\eta$ Newtonian fluid through a straight circular pipe of radius $R$ and length $L$ with no-slip walls $v(R)=0$ and pressure drop $\Delta p>0$, the profile is $v(r)=\frac{\Delta p(R^2-r^2)}{4\eta L}$ and volume flow rate is $Q=\frac{\pi\Delta p R^4}{8\eta L}$.</p>` },
     formalDefinitions: [
       { term: 'Poiseuille Velocity Profile', symbol: S`v(r) = \frac{\Delta p}{4\eta L}(R^2 - r^2)`, definition: S`Exact solution to the incompressible Navier–Stokes equation in a rigid circular pipe with zero axial body force, finite $v(0)$, and no slip $v(R)=0$.` },
@@ -3241,7 +3241,7 @@
       cards: [
         { title: 'Core Task', content: S`Apply the parabolic Poiseuille profile, integrate $Q=\int_0^R v(r)2\pi r\,dr$, compare $v_{\max}$ with $v_{\mathrm{avg}}$, and scale $Q$ with $R^4$.` },
         { title: 'Method', content: S`Reduce Navier–Stokes to $\frac{\Delta p}{L}+\frac{\eta}{r}\frac{d}{dr}(r\frac{dv}{dr})=0$, integrate twice, set $C_1=0$ (finite axis) and $v(R)=0$ (no slip), then integrate over annuli.` },
-        { title: 'Contrasting / Limiting Case', content: S`With radius doubled ($R\to 2R$) at fixed $\Delta p,\eta,L$, discharge climbs $2^4=16\times$. At fixed flow rate $Q$, required pressure drop plunges by $16\times$.` },
+        { title: 'Contrasting / Limiting Case', content: S`With radius doubled ($R\to 2R$) at fixed $\Delta p,\eta,L$, discharge increases by a factor of $2^4=16$. At fixed flow rate $Q$, the required pressure drop decreases by a factor of $16$.` },
         { title: 'When This Method Fails', content: S`Turbulence at high $\mathrm{Re}$, short entrance regions, non-Newtonian fluids, wall slip, or elastic/non-circular conduits break the exact $R^4$ formula.` }
       ]
     },
@@ -3255,7 +3255,7 @@
       ]
     },
     cliffhanger: {
-      question: 'How does the exact same linear relaxation balance turn an applied electric field into macroscopic Ohm conductivity?',
+      question: 'How does the Drude momentum-relaxation equation yield steady electrical conductivity in a uniform electric field?',
       targetModuleId: 'landau-continuum-kinetics',
       targetTopicId: 'drude-transport',
       label: 'Open Drude Transport'
@@ -3304,7 +3304,7 @@
         question: S`In steady laminar Poiseuille pipe flow, the centerline speed is $v_{\max}=0.8\,\mathrm{m/s}$. Enter the cross-section average speed $v_{\mathrm{avg}}$ in $\mathrm{m/s}$.`,
         accept: [0.4, '2/5'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.4',
+        placeholder: 'e.g. 0.7',
         hint: S`<p>Use $v_{\mathrm{avg}}=v_{\max}/2$ for a parabolic pipe profile.</p>`,
         explanation: S`$v_{\mathrm{avg}}=0.8/2=0.4\,\mathrm{m/s}$.`,
         solution: S`$v_{\mathrm{avg}}=0.4\,\mathrm{m/s}$.`
@@ -3381,7 +3381,7 @@
     },
     universityWalkthrough: {
       title: 'Why Steady Current Is a Nonequilibrium State',
-      intro: 'Separate constant drift from zero-entropy thermal equilibrium.',
+      intro: 'Separate constant drift from thermal equilibrium, where no entropy is produced.',
       sections: [
         { title: 'Core Argument', content: S`In steady state ($d\mathbf v/dt=0$), the electric force $q\mathbf E$ equals the resistive damping force $m\mathbf v/\tau$ on average.` },
         { title: 'Worked Transfer Chain', content: S`The field continuously supplies Joule power per unit volume $\mathbf j\cdot\mathbf E = \sigma|\mathbf E|^2 > 0$. The relaxation term removes that exact power via microscopic collisions, transferring it into heat rather than accelerating carriers endlessly.` },
@@ -3389,7 +3389,7 @@
       ]
     },
     cliffhanger: {
-      question: 'Stepping inside the collision integral itself, which microscopic invariants force exact macroscopic conservation laws?',
+      question: 'Which pairwise collision invariants of the elastic Boltzmann operator yield macroscopic conservation laws?',
       targetModuleId: 'landau-advanced-kinetics',
       targetTopicId: 'collision-invariants',
       label: 'Open Collision Invariants'
@@ -3468,9 +3468,9 @@
         difficulty: 'medium',
         problem: S`In consistent units, Drude carriers have $n=2$, $q=-3$, $m=6$, and $\tau=2$. Compute $\sigma=nq^2\tau/m$ and the startup fraction $v(\tau)/v(\infty)=1-e^{-1}$.`,
         steps: [
-          { given: S`Note $(-3)^2=9$, ensuring positive conductivity despite negative charge.` },
+          { given: S`Squaring gives $(-3)^2=9$, so conductivity remains positive for negative charge.` },
           { prompt: S`Enter the DC conductivity $\sigma=nq^2\tau/m$.`, accept: [6], tolerance: 0, placeholder: 'Number', explanation: S`$2(9)(2)/6=36/6=6$.`, wrongHint: S`Evaluate $2\times 9\times 2/6$.` },
-          { prompt: S`Enter the startup fraction $1-e^{-1}$ (to three decimal places).`, accept: [0.632, 0.6321], tolerance: 0.005, placeholder: 'e.g. 0.632', explanation: S`$1-e^{-1}\approx 1-0.3679=0.6321$.`, wrongHint: S`Compute $1-0.3679$.` }
+          { prompt: S`Enter the startup fraction $1-e^{-1}$ (to three decimal places).`, accept: [0.632, 0.6321], tolerance: 0.005, placeholder: 'e.g. 0.274', explanation: S`$1-e^{-1}\approx 1-0.3679=0.6321$.`, wrongHint: S`Compute $1-0.3679$.` }
         ],
         completionMessage: S`Verified: $\sigma=6$ and $v(\tau)/v(\infty)\approx 0.632$.`
       }
@@ -3500,13 +3500,13 @@
      ============================================================ */
 
   applyEnrichment('landau-advanced-kinetics', 'collision-invariants', {
-    hook: { html: S`<p>Binary collisions scramble individual particle speeds at every velocity $\mathbf v$, so $C[f](\mathbf v)$ is rarely zero pointwise. Yet integrating $C[f]$ against $1$, $m\mathbf v$, or $\frac12 m|\mathbf v|^2$ always collapses identically to zero.</p>` },
+    hook: { html: S`<p>Binary collisions redistribute particle speeds at every velocity $\mathbf v$, so $C[f](\mathbf v)$ is generally nonzero pointwise. Integrating $C[f]$ against $1$, $m\mathbf v$, or $\frac12 m|\mathbf v|^2$ equals zero identically.</p>` },
     definition: { html: S`<p>For a dilute single-species classical gas obeying molecular chaos, the elastic Boltzmann collision operator $C[f]$ satisfies $\int \psi(\mathbf v)C[f](\mathbf v)\,d^3v=0$ for every collision invariant obeying $\psi+\psi_1=\psi'+\psi_1'$: specifically $\psi\in\{1,\,m\mathbf v,\,\frac12 m|\mathbf v|^2\}$.</p>` },
     formalDefinitions: [
       { term: 'Collision Invariant Identity', symbol: S`\psi(\mathbf v)+\psi(\mathbf v_1)=\psi(\mathbf v')+\psi(\mathbf v_1') \implies \int\psi C[f]\,d^3v=0`, definition: S`Uses nonnegative forward/reverse-symmetric collision kernel $B$ and exchange symmetry between collision partners.` },
       { term: 'Boltzmann Streaming Balance', symbol: S`\partial_t f + \mathbf v\cdot\nabla_x f + \frac{\mathbf F}{m}\cdot\nabla_v f = C[f]`, definition: S`Relates phase-space drift to net binary gain/loss. External force $\mathbf F$ assumed velocity-independent in standard moment derivations.` }
     ],
-    stuckGuide: { html: S`<ol><li>Verify molecular chaos and elastic same-species collisions before claiming all five invariants vanish.</li><li>Distinguish pointwise vanishing ($C[f](\mathbf v)=0$, equilibrium) from integrated moment vanishing ($\int\psi C[f]\,d^3v=0$, always).</li><li>Remember that zero collision moment does NOT mean local density is constant if spatial flux or external force acts.</li><li>Check both total momentum and total kinetic energy before classifying a pair event as elastic.</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Verify molecular chaos and elastic same-species collisions before claiming all five invariants vanish.</li><li>Distinguish pointwise vanishing ($C[f](\mathbf v)=0$, equilibrium) from integrated moment vanishing ($\int\psi C[f]\,d^3v=0$, always).</li><li>Zero collision moment does not imply constant local density when spatial flux or an external force acts.</li><li>Check both total momentum and total kinetic energy before classifying a pair event as elastic.</li></ol>` },
     selfStudyGuide: {
       title: 'Boltzmann Collision Invariants Study Notes',
       intro: 'Turn microscopic pairwise conservation rules into macroscopic moment equations.',
@@ -3527,7 +3527,7 @@
       ]
     },
     cliffhanger: {
-      question: S`Setting $\psi=\ln(f/f_*)$ inside that exact symmetrized integral delivers Boltzmann’s H theorem: why must its sign always be nonpositive?`,
+      question: S`How does setting $\psi=\ln(f/f_*)$ in the symmetrized Boltzmann collision integral prove $dH/dt\le 0$?`,
       targetModuleId: 'landau-advanced-kinetics',
       targetTopicId: 'h-theorem-equilibrium',
       label: 'Open H Theorem and Equilibrium'
@@ -3538,7 +3538,7 @@
         question: S`Suppose a gas obeys the standard elastic Boltzmann equation while experiencing a uniform external electric field $\mathbf E\ne\mathbf 0$. Which statement is valid?`,
         options: [
           S`$\int m\mathbf v\,C[f]\,d^3v=0$ still holds, while total momentum density can change due to the field force density $nq\mathbf E$`,
-          S`Total momentum density must stay strictly constant in time`,
+          S`Total momentum density must stay constant in time`,
           S`$C[f](\mathbf v)$ must equal zero at every velocity`,
           S`Kinetic energy conservation fails inside binary collisions`
         ],
@@ -3569,7 +3569,7 @@
         difficulty: 'medium',
         scenario: S`You are testing whether a proposed binary collision $(2,0,0)+(-2,0,0)\to(1,1,0)+(-1,-1,0)\,\mathrm{m/s}$ for equal-mass particles is elastic.`,
         options: [
-          'Check both total momentum sum AND total squared speed sum before and after',
+          'Check both total momentum and total squared speed before and after',
           'Check total momentum alone because momentum conservation guarantees elasticity',
           'Check only the direction change of the first particle',
           S`Check whether $v_x^4$ is unchanged`
@@ -3616,10 +3616,10 @@
   });
 
   applyEnrichment('landau-advanced-kinetics', 'h-theorem-equilibrium', {
-    hook: { html: S`<p>Individual Newtonian collisions are completely time-reversible: swap velocities back and the pair retraces its trajectory. Yet Boltzmann’s kinetic functional $H=\int f\ln(f/f_*)\,d^3v$ decreases monotonically toward equilibrium because molecular chaos drops pre-collision correlations.</p>` },
+    hook: { html: S`<p>Individual Newtonian collisions are time-reversible: reversing velocities retraces the pair trajectory. Boltzmann’s kinetic functional $H=\int f\ln(f/f_*)\,d^3v$ still decreases monotonically toward equilibrium because molecular chaos drops pre-collision correlations.</p>` },
     definition: { html: S`<p>For a spatially uniform, closed classical gas evolving strictly under elastic Boltzmann collisions, $H(t)=\int f\ln(f/f_*)\,d^3v$ (with positive reference $f_*$) satisfies $dH/dt=-\frac14\int B(X-Y)\ln(X/Y)\,d\Omega\,d^3v_1\,d^3v\le 0$, where $X=f'f_1'$ and $Y=ff_1$. Kinetic entropy is $S=-k_B H$ up to a constant.</p>` },
     formalDefinitions: [
-      { term: 'Monotonicity Inequality', symbol: S`(X-Y)\ln(X/Y) \ge 0 \quad (X,Y>0)`, definition: S`Holds because $\ln$ is strictly increasing: $X-Y$ and $\ln(X/Y)$ always share the same sign, vanishing strictly at detailed balance $X=Y$.` },
+      { term: 'Monotonicity Inequality', symbol: S`(X-Y)\ln(X/Y) \ge 0 \quad (X,Y>0)`, definition: S`Holds because $\ln$ is strictly increasing: $X-Y$ and $\ln(X/Y)$ always share the same sign, vanishing at detailed balance $X=Y$.` },
       { term: 'Drifting Maxwellian Equilibrium', symbol: S`f_M = n\left(\frac{m}{2\pi k_BT}\right)^{3/2}\exp\!\left[-\frac{m|\mathbf v-\mathbf u|^2}{2k_BT}\right]`, definition: S`Unique ergodic equilibrium at $T>0$. Parameters $(n,\mathbf u,T)$ are fixed by the five conserved moments.` }
     ],
     stuckGuide: { html: S`<ol><li>Include a positive reference constant $f_*$ inside $\ln(f/f_*)$ so the logarithm argument stays dimensionless.</li><li>Recall the sign flip between $H$ ($dH/dt\le 0$) and entropy $S=-k_BH$ ($dS/dt\ge 0$).</li><li>Identify all assumptions required: spatially uniform, closed, dilute molecular chaos, classical elastic collisions.</li><li>Separate bulk kinetic energy $\frac12 m|\mathbf u|^2$ from thermal random kinetic energy $\frac32 k_BT$.</li></ol>` },
@@ -3638,7 +3638,7 @@
       intro: S`Trace the exact bridge from $(X-Y)\ln(X/Y)=0$ to $f_M(\mathbf v)$.`,
       sections: [
         { title: 'Core Argument', content: S`With nonnegative $B>0$ on active encounters, $dH/dt=0$ forces $f'f_1'=ff_1$ everywhere, equivalently $\ln f'+\ln f_1'=\ln f+\ln f_1$.` },
-        { title: 'Worked Transfer Chain', content: S`Thus $\ln f(\mathbf v)$ must itself be a collision invariant: $\ln f(\mathbf v)=a+\mathbf b\cdot\mathbf v+c|\mathbf v|^2$. Completing the square gives $f_M(\mathbf v)=C\exp[-\alpha|\mathbf v-\mathbf u|^2]$ with $\alpha>0$ required for finite density. Matching $\int f_M\,d^3v=n$ and $\operatorname{Var}(v_i)=k_BT/m$ fixes $\alpha=m/(2k_BT)$.` },
+        { title: 'Worked Transfer Chain', content: S`So $\ln f(\mathbf v)$ must itself be a collision invariant: $\ln f(\mathbf v)=a+\mathbf b\cdot\mathbf v+c|\mathbf v|^2$. Completing the square gives $f_M(\mathbf v)=C\exp[-\alpha|\mathbf v-\mathbf u|^2]$ with $\alpha>0$ required for finite density. Matching $\int f_M\,d^3v=n$ and $\operatorname{Var}(v_i)=k_BT/m$ fixes $\alpha=m/(2k_BT)$.` },
         { title: 'Check for Understanding', content: S`For $X=e^2$ and $Y=1$, $(X-Y)\ln(X/Y)=(e^2-1)(2)>0$; swapping to $X=1, Y=e^2$ gives $(1-e^2)(-2)>0$, still strictly positive.` }
       ]
     },
@@ -3651,7 +3651,7 @@
     addExercises: [
       {
         difficulty: 'hard',
-        question: S`Why does the classical H theorem ($dH/dt\le 0$) NOT prove that every individual microscopic mechanical trajectory is irreversible?`,
+        question: S`Why does the classical H theorem ($dH/dt\le 0$) not prove that individual microscopic mechanical trajectories are irreversible?`,
         options: [
           S`The theorem relies on statistical kinetic assumptions (such as molecular chaos) rather than breaking time-reversal symmetry of individual elastic collisions`,
           S`Individual binary elastic collisions have no reverse partners`,
@@ -3733,12 +3733,12 @@
 
   applyEnrichment('landau-advanced-kinetics', 'relaxation-and-transport', {
     hook: { html: S`<p>Track one particle whose velocity autocorrelation decays as $\sigma_v^2 e^{-|t|/\tau}$. For $t\ll\tau$, mean-squared displacement grows ballistically as $t^2$; only for $t\gg\tau$ does random scattering bend the curve into diffusive $2Dt$ scaling.</p>` },
-    definition: { html: S`<p>The BGK relaxation model $C_{\mathrm{BGK}}=-(f-f_M)/\tau$ ($\tau>0$) conserves number, momentum, and energy strictly when $f_M$ shares those exact local moments with $f$. The Knudsen number $\mathrm{Kn}=\ell/L$ compares mean free path $\ell$ with actual gradient length $L$.</p>` },
+    definition: { html: S`<p>The BGK relaxation model $C_{\mathrm{BGK}}=-(f-f_M)/\tau$ ($\tau>0$) conserves number, momentum, and energy when $f_M$ shares those exact local moments with $f$. The Knudsen number $\mathrm{Kn}=\ell/L$ compares mean free path $\ell$ with actual gradient length $L$.</p>` },
     formalDefinitions: [
       { term: 'Knudsen Number', symbol: S`\mathrm{Kn} = \frac{\ell}{L}`, definition: S`Dimensionless ratio governing continuum validity: $\mathrm{Kn}\ll 1$ supports local hydrodynamic equations; $\mathrm{Kn}\gtrsim 1$ demands kinetic treatment.` },
       { term: 'Exponential-Correlation Diffusion', symbol: S`\langle[\Delta x(t)]^2\rangle = 2\sigma_v^2\tau\left[t-\tau(1-e^{-t/\tau})\right]`, definition: S`Gives ballistic $\sigma_v^2 t^2$ for $t\ll\tau$ and diffusive $2Dt$ with $D=\sigma_v^2\tau$ ($\mathrm{m^2/s}$) for $t\gg\tau$.` }
     ],
-    stuckGuide: { html: S`<ol><li>Choose $L$ in $\mathrm{Kn}=\ell/L$ as the scale of actual macroscopic gradients (not just total vessel size).</li><li>Verify $f_M$ matches density, mean velocity, and energy of $f$ before claiming BGK conservation.</li><li>Compare observation time $t$ with correlation time $\tau$ before replacing ballistic $t^2$ by diffusive $2Dt$.</li><li>Keep half-time ($\tau\ln 2$) distinct from relaxation time ($\tau$).</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Choose $L$ in $\mathrm{Kn}=\ell/L$ as the length scale of macroscopic gradients instead of overall vessel size.</li><li>Verify $f_M$ matches density, mean velocity, and energy of $f$ before claiming BGK conservation.</li><li>Compare observation time $t$ with correlation time $\tau$ before replacing ballistic $t^2$ by diffusive $2Dt$.</li><li>Keep half-time ($\tau\ln 2$) distinct from relaxation time ($\tau$).</li></ol>` },
     selfStudyGuide: {
       title: 'Relaxation, Mean Free Paths, and Transport Study Notes',
       intro: S`Compare microscopic scales ($\ell,\tau$) directly against observation scales ($L,t$).`,
@@ -3759,7 +3759,7 @@
       ]
     },
     cliffhanger: {
-      question: S`In canonical equilibrium, how does differentiating the partition function turn spontaneous fluctuations directly into linear response $\chi$?`,
+      question: S`In canonical equilibrium, how does differentiating $\ln Z(h)$ relate static linear susceptibility $\chi$ to equilibrium variance?`,
       targetModuleId: 'landau-advanced-kinetics',
       targetTopicId: 'fluctuation-response',
       label: 'Open Fluctuation-Response'
@@ -3790,7 +3790,7 @@
         question: S`A gas has mean free path $\ell=0.05\,\mathrm{mm}$ and macroscopic gradient length $L=2\,\mathrm{mm}$. Enter the dimensionless Knudsen number $\mathrm{Kn}=\ell/L$.`,
         accept: [0.025, '1/40'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.025',
+        placeholder: 'e.g. 0.274',
         hint: S`<p>Divide $\ell$ by $L$ in matching length units.</p>`,
         explanation: S`$\mathrm{Kn}=0.05/2=0.025\ll 1$, supporting a local continuum model.`,
         solution: S`$\mathrm{Kn}=0.025$.`
@@ -3807,7 +3807,7 @@
           'Assume the BGK target is zero inside the shock'
         ],
         correctIndex: 0,
-        explanation: S`The relevant scale $L$ is where fields actually vary sharply; $\mathrm{Kn}=0.5$ signals breakdown of local hydrodynamics inside the shock layer.`,
+        explanation: S`The relevant scale $L$ is the length over which fields vary sharply; $\mathrm{Kn}=0.5$ signals breakdown of local hydrodynamics inside the shock layer.`,
         wrongExplanations: {
           1: 'Chamber width misses the steep local density gradient across the thin shock.',
           2: 'Global size never guarantees small local Knudsen number.',
@@ -3848,7 +3848,7 @@
   });
 
   applyEnrichment('landau-advanced-kinetics', 'fluctuation-response', {
-    hook: { html: S`<p>Positive correlations between two spins double their cooperative susceptibility; negative (antiferromagnetic) correlations cancel fluctuations and suppress the exact same response to a fraction of the independent value.</p>` },
+    hook: { html: S`<p>Positive correlations between two spins double their cooperative susceptibility; negative (antiferromagnetic) correlations cancel fluctuations and suppress the same response to a fraction of the independent value.</p>` },
     definition: { html: S`<p>In classical canonical equilibrium at $\beta=1/(k_BT)>0$ with $H=H_0-hA$ (differentiable finite-system $Z(h)$), the static equilibrium response satisfies $\chi=(\partial\langle A\rangle/\partial h)_T=\beta\operatorname{Var}(A)=\beta[\langle A^2\rangle-\langle A\rangle^2]\ge 0$.</p>` },
     formalDefinitions: [
       { term: 'Static Fluctuation-Response Identity', symbol: S`\chi = \frac{\partial\langle A\rangle}{\partial h} = \beta\operatorname{Var}(A)`, definition: S`Exact for classical commuting coupling $H=H_0-hA$ at fixed $T>0$. Noncommuting quantum observables require Kubo response formulas.` },
@@ -3862,7 +3862,7 @@
         { title: 'Core Task', content: S`Derive $\chi=\beta\operatorname{Var}(A)$ from $\ln Z(h)$ and compute collective responses including positive or negative covariances.` },
         { title: 'Method', content: S`Compute $\langle A\rangle=\beta^{-1}\partial_h\ln Z$, differentiate once more for $\beta\operatorname{Var}(A)$, and expand $\operatorname{Var}(\sum A_i)$ explicitly.` },
         { title: 'Contrasting / Limiting Case', content: S`Independent identical spins have $\operatorname{Cov}=0$, so $\chi_N=N\chi_1$. Positively correlated spins yield $\chi_N>N\chi_1$ (diverging near critical points); anticorrelated spins yield $\chi_N< N\chi_1$.` },
-        { title: 'When This Method Fails', content: S`Applying $\chi=\beta\operatorname{Var}(A)$ to a frequency-dependent AC drive misses dissipation/retardation. Applying it blindly to a quantum operator $[A,H_0]\ne 0$ (like transverse spin $\sigma_x$ in a $z$-field) gives incorrect results.` }
+        { title: 'When This Method Fails', content: S`Applying $\chi=\beta\operatorname{Var}(A)$ to a frequency-dependent AC drive misses dissipation/retardation. Applying it directly to a quantum operator $[A,H_0]\ne 0$ (like transverse spin $\sigma_x$ in a $z$-field) gives incorrect results.` }
       ]
     },
     universityWalkthrough: {
@@ -3871,7 +3871,7 @@
       sections: [
         { title: 'Core Argument', content: S`Let $A=s_1+s_2$ with $\operatorname{Var}(s_1)=\operatorname{Var}(s_2)=1$. Then $\operatorname{Var}(A)=2+2\operatorname{Cov}(s_1,s_2)$.` },
         { title: 'Worked Transfer Chain', content: S`For independent spins ($\operatorname{Cov}=0$), $\chi=2\beta$. With positive correlation $\operatorname{Cov}=+0.5$, $\operatorname{Var}(A)=3$ and $\chi=3\beta$. With negative correlation $\operatorname{Cov}=-0.5$, $\operatorname{Var}(A)=1$ and $\chi=\beta$, half the independent response.` },
-        { title: 'Check for Understanding', content: S`Notice $\operatorname{Var}(A)\ge 0$ restricts $\operatorname{Cov}(s_1,s_2)\ge -1$; perfect anti-alignment ($\operatorname{Cov}=-1$) locks $s_1+s_2=0$ identically, giving $\chi=0$.` }
+        { title: 'Check for Understanding', content: S`Nonnegativity $\operatorname{Var}(A)\ge 0$ requires $\operatorname{Cov}(s_1,s_2)\ge -1$; exact anti-alignment ($\operatorname{Cov}=-1$) forces $s_1+s_2=0$ and $\chi=0$.` }
       ]
     },
     cliffhanger: {
@@ -3895,7 +3895,7 @@
         correctExplanation: S`Noncommuting quantum operators require the imaginary-time Kubo integral, and dynamic drives require frequency-dependent response.`,
         wrongExplanations: {
           1: S`Independent classical spins obey $\chi=\beta\sum\operatorname{Var}(A_i)$ identically.`,
-          2: S`Positive finite $T$ ensures finite $\beta>0$.`,
+          2: S`Positive finite $T$ gives finite $\beta>0$.`,
           3: S`Differentiability of $Z(h)$ is the exact condition enabling the identity.`
         }
       }
@@ -3964,13 +3964,13 @@
   });
 
   applyEnrichment('landau-advanced-kinetics', 'quantum-occupations', {
-    hook: { html: S`<p>Plug $e^{\beta(\epsilon-\mu)}=1/4$ into both formulas side by side: Fermi–Dirac cleanly gives $\bar n_F=0.8$, Maxwell–Boltzmann absurdly claims $4$ particles in a single state, and noncondensed Bose–Einstein crashes into a negative number $-4/3$.</p>` },
+    hook: { html: S`<p>Evaluating the occupation formulas at $e^{\beta(\epsilon-\mu)}=1/4$ gives $\bar n_F=0.8$ for Fermi–Dirac, $e^{-\beta(\epsilon-\mu)}=4$ for the classical dilute expression, and $-4/3$ for the noncondensed Bose–Einstein formula, showing that the classical and noncondensed Bose formulas lie outside their domains when $\mu>\epsilon$.</p>` },
     definition: { html: S`<p>For independent single-particle modes in grand-canonical equilibrium at $T>0$ ($\beta=1/(k_BT)$), mean occupations are $\bar n_F=1/[e^{\beta(\epsilon-\mu)}+1]$ (fermions, valid for all real $\epsilon-\mu$) and $\bar n_B=1/[e^{\beta(\epsilon-\mu)}-1]$ (noncondensed bosons, requiring $\mu<\epsilon$).</p>` },
     formalDefinitions: [
       { term: S`Convergence Domain of $\bar n_B$`, symbol: S`\mu < \epsilon \iff e^{\beta(\epsilon-\mu)} > 1`, definition: S`Required so the geometric occupation series $\sum_{n=0}^\infty e^{-n\beta(\epsilon-\mu)}$ converges to a positive finite occupation.` },
       { term: 'Classical Dilute Limit', symbol: S`e^{\beta(\epsilon-\mu)} \gg 1 \implies \bar n_{F,B} \approx e^{-\beta(\epsilon-\mu)}`, definition: S`Uniform asymptotic regime where the $\pm 1$ denominator offsets become negligible relative to the exponential.` }
     ],
-    stuckGuide: { html: S`<ol><li>Evaluate $x=e^{\beta(\epsilon-\mu)}$ first before picking any occupation formula.</li><li>Check particle statistics: fermions allow $x>0$ (always $0<\bar n_F<1$); noncondensed bosons strictly require $x>1$.</li><li>Use the classical dilute form $1/x$ strictly when $x\gg 1$.</li><li>In quantum kinetics, include Pauli blocking $(1-n)$ or Bose enhancement $(1+n)$ factors rather than reusing classical collision products blindly.</li></ol>` },
+    stuckGuide: { html: S`<ol><li>Evaluate $x=e^{\beta(\epsilon-\mu)}$ first before picking any occupation formula.</li><li>Check particle statistics: fermions allow $x>0$ (always $0<\bar n_F<1$); noncondensed bosons require $x>1$.</li><li>Use the classical dilute form $1/x$ when $x\gg 1$.</li><li>In quantum kinetics, include Pauli blocking $(1-n)$ or Bose enhancement $(1+n)$ factors instead of using classical collision products.</li></ol>` },
     selfStudyGuide: {
       title: 'Quantum Occupations Study Notes',
       intro: 'Test domain bounds before trusting a denominator or its classical limit.',
@@ -3986,7 +3986,7 @@
       intro: S`Compare all three formulas at $x=e^{\beta(\epsilon-\mu)}=1/4$.`,
       sections: [
         { title: 'Core Argument', content: S`Let $\epsilon<\mu$ such that $x=e^{\beta(\epsilon-\mu)}=1/4<1$.` },
-        { title: 'Worked Transfer Chain', content: S`For fermions, $\bar n_F=1/(1/4+1)=4/5=0.8\in(0,1)$ is completely physical. For bosons, $x-1=-3/4<0$ violates convergence of $\sum_{n=0}^\infty x^{-n}$, so the formula fails rather than predicting $-4/3$. Meanwhile classical $1/x=4$ ignores Pauli exclusion entirely.` },
+        { title: 'Worked Transfer Chain', content: S`For fermions, $\bar n_F=1/(1/4+1)=4/5=0.8\in(0,1)$ is physical. For bosons, $x-1=-3/4<0$ violates convergence of $\sum_{n=0}^\infty x^{-n}$, so the formula fails rather than predicting $-4/3$. Meanwhile classical $1/x=4$ ignores Pauli exclusion entirely.` },
         { title: 'Check for Understanding', content: S`At $x=5$, both formulas are valid and satisfy $\bar n_F=1/6 < 1/x=1/5 < \bar n_B=1/4$.` }
       ]
     },
@@ -4010,7 +4010,7 @@
         hint: S`<p>Check the sign of $e^{\beta(\epsilon-\mu)}-1$ and bound $0<\bar n_F<1$.</p>`,
         correctExplanation: S`Fermion formula stays valid for all $x>0$ giving $1/(1.5)=2/3$, whereas $x=1/2<1$ breaks the Bose geometric sum.`,
         wrongExplanations: {
-          1: S`Mean particle occupations are strictly nonnegative; $\bar n_F=2/3>0$.`,
+          1: S`Mean particle occupations are nonnegative; $\bar n_F=2/3>0$.`,
           2: S`A fermion occupation can never exceed $1$, so $2$ is unphysical.`,
           3: S`Quantum kinetics requires blocking/enhancement factors absent from classical $ff_1$.`
         }
@@ -4022,7 +4022,7 @@
         question: S`For an ideal noncondensed bosonic mode with $e^{\beta(\epsilon-\mu)}=5$, enter its mean occupation $\bar n_B$ as a decimal.`,
         accept: [0.25, '1/4'],
         tolerance: 1e-6,
-        placeholder: 'e.g. 0.25',
+        placeholder: 'e.g. 0.37',
         hint: S`<p>Use $\bar n_B=1/[e^{\beta(\epsilon-\mu)}-1]$.</p>`,
         explanation: S`$\bar n_B=1/(5-1)=1/4=0.25$.`,
         solution: S`$\bar n_B=0.25$.`
@@ -4031,7 +4031,7 @@
     strategySelect: [
       {
         difficulty: 'medium',
-        scenario: S`You are writing a quantum Boltzmann collision integral and a peer suggests simply replacing $f$ by the equilibrium Fermi–Dirac function inside the classical product $f'f_1'-ff_1$.`,
+        scenario: S`You are writing a quantum Boltzmann collision integral and a peer suggests replacing $f$ by the equilibrium Fermi–Dirac function inside the classical product $f'f_1'-ff_1$.`,
         options: [
           S`Include Pauli blocking factors $(1-f)(1-f_1)$ for outgoing states (and $(1+f)$ for bosons) and re-derive the H theorem`,
           S`Keep the classical product $f'f_1'-ff_1$ unchanged`,
@@ -4053,10 +4053,10 @@
         problem: S`For a mode with $e^{\beta(\epsilon-\mu)}=1/4$, evaluate the valid fermionic occupation $\bar n_F$ and the naive classical factor $e^{-\beta(\epsilon-\mu)}$.`,
         steps: [
           { given: S`Check $\epsilon<\mu$ since $x=e^{\beta(\epsilon-\mu)}=1/4<1$ (noncondensed $\bar n_B$ is invalid here).` },
-          { prompt: S`Enter the exact fermionic occupation $\bar n_F=1/(1/4+1)$.`, accept: [0.8, '4/5'], tolerance: 1e-6, placeholder: 'e.g. 0.8', explanation: S`$1/(5/4)=4/5=0.8$.`, wrongHint: S`Simplify $1/(1.25)$.` },
-          { prompt: S`Enter the naive classical value $e^{-\beta(\epsilon-\mu)}=1/x$.`, accept: [4], tolerance: 0, placeholder: 'Number', explanation: S`$1/(1/4)=4>1$, clearly violating the Pauli limit $\bar n_F\le 1$.`, wrongHint: S`Take the reciprocal of $1/4$.` }
+          { prompt: S`Enter the exact fermionic occupation $\bar n_F=1/(1/4+1)$.`, accept: [0.8, '4/5'], tolerance: 1e-6, placeholder: 'e.g. 0.7', explanation: S`$1/(5/4)=4/5=0.8$.`, wrongHint: S`Simplify $1/(1.25)$.` },
+          { prompt: S`Enter the naive classical value $e^{-\beta(\epsilon-\mu)}=1/x$.`, accept: [4], tolerance: 0, placeholder: 'Number', explanation: S`$1/(1/4)=4>1$, violating the Pauli limit $\bar n_F\le 1$.`, wrongHint: S`Take the reciprocal of $1/4$.` }
         ],
-        completionMessage: S`Verified: $\bar n_F=0.8$ stays valid while naive classical $4$ fails completely.`
+        completionMessage: S`Verified: $\bar n_F=0.8$ satisfies $0 < \bar n_F < 1$, and the classical estimate $1/x=4$ exceeds $1$.`
       }
     ],
     stepBuilder: [

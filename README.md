@@ -1,145 +1,116 @@
 # Math Projekt
 
-Interactive mathematics and theoretical physics, from first principles to worked applications.
+Math Projekt is a browser-based study site for mathematics, theoretical physics, quantitative finance, and Python programming.
 
-An interactive math learning platform covering foundations through multivariable calculus, with puzzles, visualizations, and step-by-step solutions. Runs entirely in the browser with zero dependencies to install.
+Each topic provides an interactive card lesson, practice problems, and a reference page. The site runs in the browser with no account and no installation, and study progress stays in local browser storage.
 
-## Live Features
+## Play online (desktop and mobile)
 
-- **28 modules**: Foundations, mathematical meaning, algebra, geometry, precalculus, trigonometry, calculus, probability and statistics, GRE Quant, and mathematical and physics preparation for the Landau theoretical minimum
-- **Connected Landau preparation**: A guided path links arithmetic, calculus, mathematical methods, mechanics, fields, quantum and statistical physics, and continuous media. It includes written explanations and practice; it does not administer an oral examination. The [Landau Institute chair](https://chair.itp.ac.ru/index.php?lang=en&sub=minimum) describes the official examination scope. These lessons are preparation and do not certify examination readiness.
-- **Transparent coverage**: The [Landau coverage map](docs/landau-coverage.md) connects the official subjects to available lessons and identifies topics that need further depth.
-- **GRE prep layer**: Ten topics with original problems in all four GRE Quant formats, strategy limits, worked examples, and links to foundational lessons. Chart questions include their data in Practice mode. Test guidance links to official ETS pages; this is independent practice, not an official test simulation
-- **2,000+ practice items**: Flashcards, worked examples, and procedural practice problems
-- **Ten interaction types**: Multiple choice, quantitative comparison, multi-select, numeric entry, fill-in-the-blank, step builder, matching, multi-part problems, strategy selection, and faded worked examples
-- **Four study modes**: Learn, Practice, Challenge, and Speed Drill (including a GRE Quant drill category)
-- **Desmos integration**: Interactive graphing embedded directly in lessons
-- **KaTeX rendering**: Publication-quality math notation throughout
-- **Responsive figures**: Canvas charts and SVG diagrams retain their proportions on narrow screens. Function plots separate discontinuities, and theme changes preserve answers and interactive figure controls
-- **Sound effects**: Answer feedback chimes synthesized with the Web Audio API; no audio files, can be muted from the header
-- **Progress tracking**: Completion state saved in the browser through localStorage, with JSON export and import
-- **Mini-games**: Timed drills and game mechanics to reinforce core skills
-- **No backend**: No server, no accounts, no telemetry
+Open [Math Projekt](https://vampayr.github.io/math-projekt/) in any desktop or mobile browser, or jump directly to one of these pages:
 
-## Getting Started
+- [Roadmap](https://vampayr.github.io/math-projekt/#/map)
+- [Special Relativity 3D light cone](https://vampayr.github.io/math-projekt/#/learn/landau-fields-relativity/special-relativity/now)
+- [Vector Calculus 3D Stokes membrane](https://vampayr.github.io/math-projekt/#/learn/calculus3/stokes-divergence-theorems/membrane)
+- [Python live frame stepper](https://vampayr.github.io/math-projekt/#/learn/python/objects-names/write-backup)
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/VAMPAYR/math-projekt.git
-   cd math-projekt
-   ```
+![The start page with the next lesson, a plan for today, and the week](docs/screenshots/studio-home.png)
 
-2. **Open `index.html` in any modern browser**
-   - Double-click the file, or
-   - Use a local server for the best experience:
-     ```bash
-     # Python
-     python -m http.server 8000
+| A lesson card | A 3D lab in the dark theme |
+|---|---|
+| ![A card that asks the reader to drag a point on the unit circle](docs/screenshots/studio-lesson.png) | ![A card with a membrane that the reader stretches while the flux of the curl stays equal to the circulation](docs/screenshots/studio-lab.png) |
 
-     # Node.js (npx, no install needed)
-     npx serve .
-     ```
-   - Then visit `http://localhost:8000`
+## Contents
 
-3. **Start learning**
-   - Pick a module from the sidebar (organized by difficulty).
-   - Read the lesson, then switch to Practice or Challenge mode.
-   - Use the Speed Drill button for timed sessions.
-   - Progress saves automatically in the browser.
-   - Use the Progress button to export or import saved progress.
+- **Curriculum:** 32 courses covering 235 topics across core mathematics, calculus, linear algebra, probability and statistics, theoretical physics (Landau's Theoretical Minimum), quantitative finance, and Python programming.
+- **Card lessons:** 235 authored card lessons built from 9 card types and 7 answer kinds, including figure manipulation, formula slots, proof ordering, numeric entry, and estimation.
+- **Interactive widgets:** 317 widgets in total, comprising 275 2D figures, 40 3D labs, and 2 Python code widgets. Each widget supports keyboard input and text descriptions, and 3D labs provide 2D fallbacks for browsers without WebGL.
+- **Practice and review:** 5,499 practice items with hints and worked explanations, plus 1,136 flash cards. Answer options shuffle on each visit, and 1,971 typed problems across 15 core mathematics, calculus, and linear algebra courses generate new numbers on each visit.
+- **Stepwise help:** Learners can skip any problem or open its strategy, hint, first steps, or worked solution on demand. Wrong answers also open the hint, first steps, and worked solution in sequence.
+- **Study modes:** Topic practice, challenge sets, flash cards, spaced review, a speed drill, and three short games.
+- **Reference pages:** Every topic includes a reference page with full explanations, formal definitions, worked examples, and links to prerequisite and follow-up topics.
+- **In-browser Python:** Python lessons run a local interpreter in the browser so learners can edit code, run tests, and step through execution line by line without installing software or sending code to a server.
+- **Audio narration:** Lessons can be read aloud in the browser using local recordings or the device speech engine, with selectable speed and no external account or AI service.
+- **Optional tutor:** The built-in tutor provides scripted hints without setup and can optionally connect to a local model or a user-supplied API key. See [what it sends](docs/tutor.md) before connecting a remote service.
+- **Accessibility and offline use:** The interface supports light and dark themes, reduced motion, and viewport widths from 320 pixels upward. It can be installed on a phone for offline use.
 
-## Learn to choose a method
+The site runs with no backend server, no analytics, and no leaderboards.
 
-Before calculating, state what the problem asks for and list the constraints:
-units, domains, signs, and any geometric assumptions. Choose a representation
-that makes the relationship visible, such as an equation, a diagram, a table,
-or a graph. Explain why the method applies before using its formula.
+## Lesson coverage
 
-After solving, check the result in the original conditions. Check units and
-signs, then use another representation or a simple limiting case where useful.
-Change one assumption and ask whether the same method still works. The study
-guides and walkthroughs pair worked applications with contrasting cases and
-independent variations so you can practice this transfer.
+Every topic includes a card lesson, practice items, and a reference page. Card lessons come from two sources:
 
-For example, a height problem needs a perpendicular height, a percentage
-change needs a stated baseline, and an inverse-trig value needs a branch and
-angle unit. Similar-looking questions can require different models when one
-of these conditions changes.
+- **Authored** lessons are written card by card with figures chosen for each step.
+- **Compiled** lessons are generated from the topic text and practice items and pass the same format checks.
 
-## Project Structure
+| Subject | Courses | Topics | Authored lessons | Compiled lessons |
+|---|---|---|---|---|
+| Core mathematics | 8 | 60 | 60 | 0 |
+| Calculus, linear algebra, and statistics | 9 | 62 | 62 | 0 |
+| Theoretical physics | 12 | 85 | 85 | 0 |
+| Quantitative finance | 2 | 11 | 11 | 0 |
+| Programming | 1 | 17 | 17 | 0 |
+| **Total** | **32** | **235** | **235** | **0** |
 
-```
-index.html              Main entry point
-css/
-  styles.css            Layout and theming
-  game.css              Game mode styles
-js/
-  engine.js             Core engine: rendering, navigation, progress
-  game_state.js         XP, streaks, and achievement tracking
-  problem_engine.js     Interactive answer checking and practice rendering
-  speed_drill.js        Timed drill mode
-  visualizations.js     Desmos and custom visualization helpers
-  mini_games.js         Interactive math mini-games
-  self_study_guides.js  Topic study guides
-  university_walkthroughs.js  Extended reasoning walkthroughs
-  learning_paths.js      Linked routes through mathematics and physics
-  modules/              Curriculum modules and extension files
-```
+The last line of `node tools/check_lessons.cjs` prints the current count of authored lessons.
 
-## Requirements
+The physics courses provide preparation material. They do not replace the oral examinations of the [Landau Institute](https://chair.itp.ac.ru/index.php?lang=en&sub=minimum) and do not certify readiness. The [coverage map](docs/landau-coverage.md) lists remaining gaps by subject.
 
-- A modern browser (Chrome, Firefox, Edge, Safari)
-- Internet access for first load of KaTeX, Desmos, and Google Fonts CDN assets
-
-## Dependencies
-
-Runtime dependencies and browser API usage are listed in [`DEPENDENCIES.md`](DEPENDENCIES.md).
-
-## Validation
-
-Run the dependency-free regression checks with Node.js:
+## Running locally
 
 ```bash
-node --test tests/*.test.cjs
+git clone https://github.com/VAMPAYR/math-projekt.git
+cd math-projekt
+npm start
 ```
 
-These checks cover curriculum registration, foundation links, answer formats,
-module-specific grading and review schedules, canvas rendering, and interactive
-figure geometry. They do not require local reference books.
+Open `http://localhost:8777`. Running the site requires Node.js and no `npm install`. Any static HTTP server works, and opening `index.html` directly also works for standard study; connecting a local tutor server requires HTTP.
 
-GitHub Actions runs the regression suite, JavaScript syntax checks, and the
-reference-book exclusion check on pushes and pull requests. The browser smoke
-remains a separate local check because it exercises the external math assets.
+### On a phone
 
-For browser checks, start the static site and run the smoke script in an
-environment that already provides Playwright and Chromium:
+Open `https://vampayr.github.io/math-projekt/` on Android or iPhone. Choose **More tools -> Use as an app** (or Safari **Add to Home Screen** on iPhone) to install the site, then press **Save all lessons** to cache the curriculum for offline study. Installing and offline caching require an `https` address, except on localhost.
 
-```bash
-python -m http.server 8765 --bind 127.0.0.1
-# In a second terminal:
-node tests/browser-smoke.cjs
-```
+To test a local copy on a phone over the same Wi-Fi network, run `npm run phone` and open the printed address. In that mode, the server exposes only the site files.
 
-The browser script checks every lesson and its mobile figures,
-mathematical notation, and preservation of answers when switching themes.
-Set `MATH_TEST_URL` to test a different local URL. Browser screenshots go to
-the ignored `tmp/` directory.
+### Saved progress
 
-[Figure examples](docs/figures.md) show repaired geometry, trigonometry,
-calculus, and GRE diagrams.
+Browsers isolate local storage by origin. `localhost:8777`, `127.0.0.1:8777`, and a different port are separate origins, so use the same address consistently. To move progress between addresses, browsers, or devices, open **More tools**, choose **Save or restore progress**, export the JSON file, and import it at the destination.
 
-## Reference material
+The site makes no requests to third-party servers unless you configure a remote tutor provider. Bundled libraries and fonts live in the repository, and the graphing calculator is part of the codebase. [DEPENDENCIES.md](DEPENDENCIES.md) lists versions and licenses.
 
-The public lessons and GRE examples are original writing. Keep reference books
-in the ignored `sources/`, `books/`, or `references/` directories. PDF, EPUB,
-MOBI, AZW, and DjVu files are ignored to prevent accidental book commits.
+## Study workflow
+
+Before calculating, state what the problem asks and list the units, domains, signs, and assumptions. Select a diagram, table, or equation that models the relationship, and verify that the hypotheses of a method hold before applying its formula.
+
+After calculating, verify the result against the original conditions by checking units, testing a limiting case, and perturbing one assumption to see where the method fails.
 
 ## Contributing
 
-Contributions are welcome when they improve mathematical accuracy, learner feedback, accessibility, or browser reliability. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). The [contributor blueprint](docs/contributor-blueprint.md) gives step-by-step recipes for each contribution type, and [`templates/`](templates/README.md) contains working starter files. AI agents should also read the [agent playbook](docs/agent-playbook.md).
 
-Good first contributions include typo fixes, clearer explanations, additional accepted answers for free-response problems, and new practice problems for existing topics. Large curriculum changes should begin with an issue.
+```bash
+node tools/validate.cjs --quick   # syntax, assets, privacy, media, contrast, content, lessons, catalog
+node tools/validate.cjs           # the same checks plus all regression tests
+```
+
+GitHub Actions runs `node tools/validate.cjs` on every push and pull request without installing packages. Browser checks are separate: run `npm install`, start the local server, and run `node tools/visual_qa.cjs`, or run `tests/browser-smoke.cjs` and `tests/browser-grapher.cjs` with `MATH_TEST_URL=http://127.0.0.1:8777`.
+
+| Document | Content |
+|---|---|
+| [Architecture](docs/architecture.md) | Load order, globals, routes, and storage |
+| [Widget SDK](docs/widget-sdk.md) | Contracts for figures, 3D labs, and card lessons |
+| [Widget catalog](docs/widget-catalog.md) | Every figure with its parameters and goals |
+| [Design system](docs/design-system.md) | Color, type, motion, and illustration |
+| [Tutor](docs/tutor.md) | Providers, voice, privacy, and interfaces |
+| [Lesson films](docs/films.md) | When a card gets a film, and how to make one |
+
+Recorded voice clips, sound files, and rendered films are kept off the repository. Reference books stay out of the repository, and all lessons, problems, and figures are original.
 
 ## License
 
-This project is licensed under the MIT License. See [`LICENSE`](LICENSE).
+Math Projekt is free for learners, teachers, schools, and other noncommercial use. Commercial use needs permission from the copyright holder, Albaraa Mesawi, who sets the price or the share for each case.
+
+- The code uses the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0).
+- The lessons, problems, figures, and documentation use [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+- Versions that were published with the MIT License keep it.
+
+[LICENSE](LICENSE) has the details. The bundled libraries and fonts keep their own licenses, which [DEPENDENCIES.md](DEPENDENCIES.md) lists.

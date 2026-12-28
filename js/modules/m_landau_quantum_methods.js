@@ -67,9 +67,9 @@
             S`The atom loses $10.2$ eV. Energy conservation gives an emitted photon of energy $10.2$ eV, neglecting recoil and fine-structure corrections.`,
             S`The reverse transition requires absorption of that energy. Negative bound-state energies are measured relative to a separated electron and nucleus at rest.`
           ]),
-          example('Separate radius from probability density', S`For the normalized hydrogenic ground-state radial function $R_{10}=2a^{-3/2}e^{-r/a}$, find the probability that $r<a$.`, [
-            S`Include the spherical volume factor: $P(r<a)=\int_0^a |R_{10}|^2r^2\,dr=4\int_0^1 t^2e^{-2t}\,dt$ with $t=r/a$.`,
-            S`Integrating gives $P(r<a)=1-5e^{-2}\approx0.3233$. It is a probability between 0 and 1.`,
+          example('Separate radius from probability density', S`For the normalized hydrogenic ground-state radial function $R_{10}=2a^{-3/2}e^{-r/a}$, find the probability that $r < a$.`, [
+            S`Include the spherical volume factor: $P(r < a)=\int_0^a |R_{10}|^2r^2\,dr=4\int_0^1 t^2e^{-2t}\,dt$ with $t=r/a$.`,
+            S`Integrating gives $P(r < a)=1-5e^{-2}\approx0.3233$. It is a probability between 0 and 1.`,
             S`The scale $a$ sets the length; it cancels from this dimensionless probability. Replacing $a$ by a different Bohr scale does not change the probability at the same scaled radius.`
           ])
         ],
@@ -102,7 +102,7 @@
           ]),
           example('Shift a trial state', S`Use $\psi_d(x)=\pi^{-1/4}e^{-(x-d)^2/2}$ for the same oscillator. Find its energy as a function of real $d$.`, [
             S`The shifted Gaussian has $\langle x\rangle=d$, $\langle x^2\rangle=d^2+1/2$, and $\langle p^2\rangle=1/2$.`,
-            S`Thus $E(d)=[1/2+d^2+1/2]/2=1/2+d^2/2$.`,
+            S`So $E(d)=[1/2+d^2+1/2]/2=1/2+d^2/2$.`,
             S`The minimum is at $d=0$; at $d=2$ the bound is $5/2$. A trial family constrained away from the minimum still gives an upper bound but may be less informative.`
           ])
         ],

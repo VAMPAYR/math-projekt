@@ -35,7 +35,7 @@
           ]),
           example('Rolling down an incline', S`For a uniform disk on a fixed incline with $g=10\,\mathrm{m/s^2}$ and $\sin\alpha=0.3$, find acceleration if static friction enforces rolling.`, [
             S`Along the slope, $Mg\sin\alpha-f=Ma$ and the torque about the center gives $fR=I(a/R)$. These equations use $a=R\dot\omega$ with consistent signs.`,
-            S`Thus $a=g\sin\alpha/[1+I/(MR^2)]=(2/3)g\sin\alpha=2\,\mathrm{m/s^2}$. Verify afterward that the required static friction does not exceed its available bound.`
+            S`So $a=g\sin\alpha/[1+I/(MR^2)]=(2/3)g\sin\alpha=2\,\mathrm{m/s^2}$. Verify afterward that the required static friction does not exceed its available bound.`
           ])
         ],
         exercises: [
@@ -65,7 +65,7 @@
         exercises: [
           choice('For a torque-free symmetric top, what follows from the third Euler equation?', ['The body-axis component ω₃ is constant', 'The angular velocity must point along the symmetry axis', 'All three body-frame components must be constant', 'The rotational kinetic energy must vanish'], 0, 'Use I₁ = I₂ in the third equation.', 'The torque and the coefficient of ω₁ω₂ both vanish, so I₃ dω₃/dt = 0.', {1:'Transverse components can be nonzero.',2:'The transverse components can rotate in the body frame.',3:'A torque-free body can have nonzero rotational energy.'})
         ],
-        freeResponse: [number('For I = 2, I₃ = 4 and Ω = 3 in consistent units, enter α = (I₃ − I)Ω/I in radians per second.', 3, 'Substitute into the signed body-frame rotation rate.', 'α = (4 − 2) × 3 / 2 = 3 rad/s.')]
+        freeResponse: [number('For I = 2, I₃ = 4 and Ω = 3 in consistent units, enter α = (I₃ − I)Ω/I in radians per second.', 3, 'Substitute into the signed body-frame rotation rate.', '$\\alpha = (4 - 2) \\times 3 / 2 = 3$ rad/s.')]
       },
       {
         id: 'canonical-transformations', title: 'Canonical Transformations',
@@ -83,13 +83,13 @@
           ]),
           example('Transform a Hamiltonian', S`On $q>0$, transform $H=p^2/(2m)+kq^2/2$ using the same time-independent map, with $m,k>0$.`, [
             S`The inverse gives $q^2=2Q$ and $p^2=2QP^2$.`,
-            S`Thus $K(Q,P)=QP^2/m+kQ$. It describes the original oscillator only while the trajectory remains in $q>0$; the coordinate chart does not extend through $q=0$.`
+            S`So $K(Q,P)=QP^2/m+kQ$. It describes the original oscillator only while the trajectory remains in $q>0$; the coordinate chart does not extend through $q=0$.`
           ])
         ],
         exercises: [
           choice('Which condition is sufficient for a differentiable invertible time-independent transformation in one degree of freedom to be canonical?', ['Its Poisson bracket {Q,P} equals 1', 'Q and P have the same dimensions', 'Its Jacobian is zero', 'The original Hamiltonian is conserved'], 0, 'Use the one-degree-of-freedom bracket.', 'A unit Poisson bracket preserves the symplectic form in one degree of freedom.', {1:'Canonical coordinates need not have the same units.',2:'A zero Jacobian makes the map singular.',3:'Conservation does not establish that a coordinate map is canonical.'})
         ],
-        freeResponse: [number('For Q = q²/2 and P = p/q on q > 0, enter their Poisson bracket {Q,P}.', 1, 'Differentiate Q and P with respect to q and p.', 'The bracket is q(1/q) − 0 = 1.')]
+        freeResponse: [number('For $Q = q^{2}/2$ and $P = p/q$ on $q > 0$, enter their Poisson bracket $\\{Q,P\\}$.', 1, 'Differentiate Q and P with respect to q and p.', 'The bracket is $q(1/q) - 0 = 1$.')]
       },
       {
         id: 'hamilton-jacobi-actions', title: 'Hamilton–Jacobi Theory and Action-Angle Variables',
@@ -98,7 +98,7 @@
           ref('landau-mechanics', 'mechanics-hamilton', 'Hamiltonian mechanics connects coordinates, momenta, and trajectories.'),
           ref('landau-math', 'variational-calculus', 'Stationary-action reasoning motivates the generating function.')
         ],
-        concept: { html: S`<p>A Hamilton principal function $S(q,t)$ satisfies the Hamilton–Jacobi equation $\partial S/\partial t+H(q,\partial S/\partial q,t)=0$. A complete solution with an appropriate parameter can generate a canonical transformation to constants. The method is local when a single-valued generating function or coordinate chart fails, and initial conditions select the trajectory.</p><p>For a free particle of mass $m>0$, $S(q,t;p_0)=p_0q-p_0^2t/(2m)$ solves the equation. Differentiating with respect to $p_0$ gives the constant $\beta=q-p_0t/m$, hence $q(t)=\beta+p_0t/m$. Here $p_0$ is a parameter, not an operator.</p><p>For a periodic one-degree-of-freedom orbit, define the action $J=(2\pi)^{-1}\oint p\,dq$. It has units of action. When $H=H(J)$, the derivative $\partial H/\partial J$ gives the conjugate angle's frequency. For a harmonic oscillator $H=p^2/(2m)+m\omega^2q^2/2$, $m,\omega>0$, the phase-space orbit is an ellipse of area $2\pi E/\omega$, so $J=E/\omega$ and $\dot\theta=\partial H/\partial J=\omega$. The angle chart is singular at the zero-energy fixed point.</p>` },
+        concept: { html: S`<p>A Hamilton principal function $S(q,t)$ satisfies the Hamilton–Jacobi equation $\partial S/\partial t+H(q,\partial S/\partial q,t)=0$. A complete solution with an appropriate parameter can generate a canonical transformation to constants. The method is local when a single-valued generating function or coordinate chart fails, and initial conditions select the trajectory.</p><p>For a free particle of mass $m>0$, $S(q,t;p_0)=p_0q-p_0^2t/(2m)$ solves the equation. Differentiating with respect to $p_0$ gives the constant $\beta=q-p_0t/m$, so $q(t)=\beta+p_0t/m$. Here $p_0$ is a parameter, not an operator.</p><p>For a periodic one-degree-of-freedom orbit, define the action $J=(2\pi)^{-1}\oint p\,dq$. It has units of action. When $H=H(J)$, the derivative $\partial H/\partial J$ gives the conjugate angle's frequency. For a harmonic oscillator $H=p^2/(2m)+m\omega^2q^2/2$, $m,\omega>0$, the phase-space orbit is an ellipse of area $2\pi E/\omega$, so $J=E/\omega$ and $\dot\theta=\partial H/\partial J=\omega$. The angle chart is singular at the zero-energy fixed point.</p>` },
         abstraction: { html: S`<p>The same oscillator has several descriptions: a second-order differential equation, an ellipse in phase space, and a uniformly advancing angle. Choose the representation that simplifies the question. The classical action variable is not automatically an allowed quantum energy; quantization requires additional quantum assumptions.</p>` },
         examples: [
           example('Free-particle trajectory', S`For $m=2\,\mathrm{kg}$, $p_0=6\,\mathrm{kg\,m/s}$ and $\beta=1\,\mathrm m$, recover $q(t)$.`, [
@@ -111,9 +111,9 @@
           ])
         ],
         exercises: [
-          choice('For a positive-energy harmonic oscillator, what does J = (1/2π)∮p dq measure?', ['Phase-space area divided by 2π', 'The ordinary spatial distance travelled in a period', 'The oscillator mass', 'The instantaneous kinetic energy'], 0, 'Visualize the closed orbit in the q–p plane.', 'The integral encloses phase-space area; dividing by 2π defines J.', {1:'The momentum factor gives the integral units of action.',2:'J varies with energy and frequency, not just mass.',3:'J is constant on the orbit while kinetic energy varies.'})
+          choice('For a positive-energy harmonic oscillator, what does $J = \\frac{1}{2\\pi}\\oint p\\,dq$ measure?', ['Phase-space area divided by 2π', 'The ordinary spatial distance traveled in a period', 'The oscillator mass', 'The instantaneous kinetic energy'], 0, 'Visualize the closed orbit in the q–p plane.', 'The integral encloses phase-space area; dividing by 2π defines J.', {1:'The momentum factor gives the integral units of action.',2:'J depends on energy and frequency; mass alone does not determine J.',3:'J is constant on the orbit while kinetic energy varies.'})
         ],
-        freeResponse: [number('For a harmonic oscillator with energy 12 J and angular frequency 4 rad/s, enter J in J·s.', 3, 'Divide the energy by the angular frequency.', 'J = E/ω = 12/4 = 3 J·s.')]
+        freeResponse: [number('For a harmonic oscillator with energy 12 J and angular frequency 4 rad/s, enter J in J·s.', 3, 'Divide the energy by the angular frequency.', '$J = E/\\omega = 12/4 = 3$ J·s.')]
       },
       {
         id: 'central-force-scattering', title: 'Central-Force Scattering',
@@ -127,7 +127,7 @@
         examples: [
           example('Find a deflection', S`Take $E=2$ energy units, $\kappa=4$ energy-length units, and $b=1$ length unit for repulsive scattering. Find $\chi$.`, [
             S`$\tan(\chi/2)=4/[2(2)(1)]=1$. The physical deflection is in $(0,\pi)$.`,
-            S`Thus $\chi=\pi/2$. A larger impact parameter reduces the deflection in this model.`
+            S`So $\chi=\pi/2$. A larger impact parameter reduces the deflection in this model.`
           ]),
           example('Compare angular counts', S`For the same $E$ and $\kappa$, evaluate $d\sigma/d\Omega$ at $\chi=\pi/2$.`, [
             S`$\sin^4(\pi/4)=1/4$, and $\kappa^2/(16E^2)=16/64=1/4$ in square-length units.`,
@@ -135,9 +135,9 @@
           ])
         ],
         exercises: [
-          choice('For the ideal repulsive inverse-distance model at fixed energy, what happens when the impact parameter increases?', ['The deflection angle decreases', 'The deflection angle must increase', 'The force changes from repulsive to attractive', 'The reduced mass becomes zero'], 0, 'Inspect tan(χ/2) = κ/(2Eb).', 'At fixed positive κ and E, increasing b decreases tan(χ/2), and hence χ on its physical range.', {1:'The positive inverse relation goes in the opposite direction.',2:'Changing b does not change the sign of κ.',3:'Reduced mass depends on the bodies, not the impact parameter.'})
+          choice('For the ideal repulsive inverse-distance model at fixed energy, what happens when the impact parameter increases?', ['The deflection angle decreases', 'The deflection angle must increase', 'The force changes from repulsive to attractive', 'The reduced mass becomes zero'], 0, 'Inspect tan(χ/2) = κ/(2Eb).', 'At fixed positive κ and E, increasing b decreases tan(χ/2), so χ decreases on its physical range.', {1:'The positive inverse relation goes in the opposite direction.',2:'Changing b does not change the sign of κ.',3:'Reduced mass depends on the bodies, not the impact parameter.'})
         ],
-        freeResponse: [number('For E = 1, κ = 2 and b = 1 in consistent units, enter tan(χ/2).', 1, 'Use the repulsive-scattering relation.', 'tan(χ/2) = κ/(2Eb) = 2/(2 × 1 × 1) = 1.')]
+        freeResponse: [number('For E = 1, κ = 2 and b = 1 in consistent units, enter tan(χ/2).', 1, 'Use the repulsive-scattering relation.', '$\\tan(\\chi/2) = \\kappa/(2Eb) = 2/(2 \\times 1 \\times 1) = 1$.')]
       }
     ]
   });

@@ -57,7 +57,7 @@ window.MATH_MODULES.push({
 id: 'trigonometry',
 order: 7,
 title: 'Trigonometry',
-description: 'Angles in radians, the unit circle, and trigonometric identities. Connects geometry to algebra. Requires: geometry (Module 3) and precalculus (Module 6).',
+description: 'Angles in radians, the unit circle, and trigonometric identities. Connects geometry to algebra. Requires: geometry and precalculus.',
 topics: [
 
 /* TOPIC 5.1: Angles, Radians & the Unit Circle */
@@ -86,9 +86,9 @@ topics: [
       { term: 'Radian', symbol: '', definition: 'The angle subtended by an arc equal in length to the radius. $2\\pi$ radians = $360^\\circ$. $1$ radian $\\approx 57.3^\\circ$. Radians are dimensionless.' }
     ],
     graphExplorer: [
-      { latex: 'y = \\sin(x)', color: '#3b82f6' },
-      { latex: 'y = \\cos(x)', color: '#10b981' },
-      { latex: 'y = \\tan(x)', color: '#f59e0b' }
+      { latex: 'y = \\sin(x)' },
+      { latex: 'y = \\cos(x)' },
+      { latex: 'y = \\tan(x)' }
     ],
     background: {
       title: 'Trigonometry Background',
@@ -248,7 +248,7 @@ topics: [
     title: 'Right Triangle Trigonometry',
     problem: 'A ladder 13 ft long leans against a wall. Its base is 5 ft from the wall. Find the angle the ladder makes with the ground.',
     steps: [
-      { title: 'Identify sides', content: 'Hypotenuse = 13, Adjacent = 5. Use $\\cos\\theta = \\frac{\\text{adj}}{\\text{hyp}}$.', why: 'SOH-CAH-TOA: Cosine = Adjacent / Hypotenuse.' },
+      { title: 'Identify sides', content: 'Hypotenuse = 13, Adjacent = 5. Use $\\cos\\theta = \\frac{\\text{adj}}{\\text{hyp}}$.', why: 'SOH-CAH-TOA: $\\cos\\theta = \\frac{\\text{adjacent}}{\\text{hypotenuse}}$.' },
       { title: 'Compute', content: '$\\cos\\theta = \\frac{5}{13} \\approx 0.3846$. $\\theta = \\arccos(0.3846) \\approx 67.4°$.', why: 'The inverse cosine (arccos) reverses the cosine function to find the angle.' },
       { title: 'Height up the wall', content: '$\\sin(67.4°) = \\frac{h}{13}$, so $h = 13\\sin(67.4°) \\approx 12$ ft.', why: 'Pythagorean verification: $5^2 + 12^2 = 25 + 144 = 169 = 13^2$. This is a 5-12-13 right triangle.' }
     ]
@@ -283,10 +283,10 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What is a radian?', back: 'Angle subtended by arc equal to radius. 2*pi radians = 360 degrees. Connects angle to arc length: arc = r*theta.' },
-      { type: 'why', front: 'Why radians instead of degrees?', back: 'Radians define an angle as arc length divided by radius. This gives s = r theta and d/dx sin(x) = cos(x). A degree-valued input adds a pi/180 factor to the derivative.' },
-      { type: 'define', front: 'Sin and cos on unit circle?', back: 'At angle theta, the point on the unit circle is (cos theta, sin theta). Cosine = x, sine = y.' },
-      { type: 'how', front: 'Why does sin^2 + cos^2 = 1?', back: 'The point (cos, sin) is ON the circle x^2+y^2=1. Substituting gives the identity. True for all angles.' }
+      { type: 'define', front: 'What is a radian?', back: 'Angle subtended by arc equal to radius. $2 \\pi$ radians = 360 degrees. Connects angle to arc length: arc = $r \\theta$.' },
+      { type: 'why', front: 'Why radians instead of degrees?', back: 'Radians define an angle as arc length divided by radius. This gives $s = r \\theta$ and $d/dx \\sin(x) = \\cos(x)$. A degree-valued input adds a $\\pi/180$ factor to the derivative.' },
+      { type: 'define', front: 'Sin and cos on unit circle?', back: 'At angle $\\theta$, the point on the unit circle is $(\\cos \\theta, \\sin \\theta)$. Cosine = x, sine = y.' },
+      { type: 'how', front: 'Why does $\\sin^2 \\theta + \\cos^2 \\theta = 1$?', back: 'The point $(\\cos \\theta, \\sin \\theta)$ is ON the circle $x^2+y^2=1$. Substituting gives the identity. True for all angles.' }
     ],
     exercises: [
     { difficulty: 'easy', question: 'Convert $90°$ to radians:', options: ['$\\pi$', '$\\frac{\\pi}{2}$', '$\\frac{\\pi}{4}$', '$2\\pi$'], correctIndex: 1, hint: '<p>$180° = \\pi$ radians.</p>', correctExplanation: '$90° = 90 \\cdot \\frac{\\pi}{180} = \\frac{\\pi}{2}$.', wrongExplanations: { 0: '$\\pi$ radians $= 180°$, not $90°$.', 2: '$\\frac{\\pi}{4} = 45°$, not $90°$.', 3: '$2\\pi = 360°$.' } },
@@ -298,66 +298,66 @@ topics: [
   ,
 
     {
-      question: 'sin(pi/6) = ?',
+      question: '$\\sin(\\pi/6)$ = ?',
       type: 'mc',
-      options: ['1/2', 'sqrt(3)/2', 'sqrt(2)/2', '1'],
+      options: ['$1/2$', '$\\sqrt{3}/2$', '$\\sqrt{2}/2$', '1'],
       correctIndex: 0,
-      solution: { steps: ['pi/6 = 30 degrees.', 'In a 30-60-90 triangle: sides are 1, sqrt(3), 2.', 'sin(30) = opposite/hypotenuse = 1/2.'] }
+      solution: { steps: ['$\\pi/6 = 30$ degrees.', 'In a 30-60-90 triangle: sides are 1, $\\sqrt{3}$, 2.', '$\\sin 30^\\circ = \\text{opposite}/\\text{hypotenuse} = 1/2$.'] }
     },
     {
-      question: 'cos(pi/4) = ?',
+      question: '$\\cos(\\pi/4)$ = ?',
       type: 'mc',
-      options: ['sqrt(2)/2', '1/2', 'sqrt(3)/2', '0'],
+      options: ['$\\sqrt{2}/2$', '$1/2$', '$\\sqrt{3}/2$', '0'],
       correctIndex: 0,
-      solution: { steps: ['pi/4 = 45 degrees.', 'In a 45-45-90 triangle: sides are 1, 1, sqrt(2).', 'cos(45) = adjacent/hypotenuse = 1/sqrt(2) = sqrt(2)/2.'] }
+      solution: { steps: ['$\\pi/4 = 45$ degrees.', 'In a 45-45-90 triangle: sides are 1, 1, $\\sqrt{2}$.', '$\\cos 45^\\circ = \\text{adjacent}/\\text{hypotenuse} = 1/\\sqrt{2} = \\sqrt{2}/2$.'] }
     },
     {
-      question: 'What quadrant is 5*pi/4 in?',
+      question: 'What quadrant is $5 \\pi/4$ in?',
       type: 'mc',
       options: ['Quadrant III (third)', 'Quadrant II', 'Quadrant IV', 'Quadrant I'],
       correctIndex: 0,
-      solution: { steps: ['5*pi/4 = 225 degrees (5/4 of 180).', 'Between 180 and 270: that is Quadrant III.', 'In Q3, both sin and cos are negative.'] }
+      solution: { steps: ['$5 \\pi/4 = 225$ degrees ($5/4$ of 180).', 'Between 180 and 270: that is Quadrant III.', 'In Q3, both sin and cos are negative.'] }
     }
     ],
   freeResponse: [
     { difficulty: 'medium', question: 'A right triangle has an opposite leg of 6 cm and a hypotenuse of 10 cm for angle $\\theta$. A similar triangle has the corresponding hypotenuse 25 cm. Find the corresponding opposite leg in centimeters.', accept: [15], placeholder: 'Length in centimeters', hint: '<p>Keep the ratio of corresponding opposite side to hypotenuse the same.</p>', explanation: '$x/25=6/10$, so $x=25(6/10)=15$ cm. Both triangles have the same sine for the corresponding angle.' },
-    { difficulty: 'easy', question: '$\\sin(\\frac{\\pi}{6}) =$?', accept: ['1/2', '0.5'], placeholder: 'e.g. 1/2', explanation: '$\\sin(30°) = \\frac{1}{2}$.' },
+    { difficulty: 'easy', question: '$\\sin(\\frac{\\pi}{6}) =$?', accept: ['1/2', '0.5'], placeholder: 'e.g. 3/7', explanation: '$\\sin(30°) = \\frac{1}{2}$.' },
     { difficulty: 'easy', question: '$\\cos(0) =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Point $(1,0)$ on unit circle.' },
     { difficulty: 'easy', question: '$\\tan(\\frac{\\pi}{4}) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\sin/\\cos = 1$.' },
-    { difficulty: 'easy', question: 'Convert $45°$ to radians:', accept: ['pi/4', '\\pi/4'], placeholder: 'e.g. pi/4', explanation: '$45 \\cdot \\frac{\\pi}{180} = \\frac{\\pi}{4}$.' },
-    { difficulty: 'medium', question: 'Convert 150° to radians:', accept: ['5pi/6', '5\\pi/6'], placeholder: 'e.g. 5pi/6', explanation: '$150 \\cdot \\frac{\\pi}{180} = \\frac{5\\pi}{6}$.' },
-    { difficulty: 'medium', question: 'If $\\sin\\theta = \\frac{5}{13}$ and $\\theta$ is in Q1, find $\\cos\\theta$:', accept: ['12/13'], placeholder: 'e.g. 12/13', explanation: '$\\cos^2\\theta = 1 - 25/169 = 144/169$. $\\cos\\theta = 12/13$.' },
+    { difficulty: 'easy', question: 'Convert $45°$ to radians:', accept: ['pi/4', '\\pi/4'], placeholder: 'e.g. pi/7', explanation: '$45 \\cdot \\frac{\\pi}{180} = \\frac{\\pi}{4}$.' },
+    { difficulty: 'medium', question: 'Convert 150° to radians:', accept: ['5pi/6', '5\\pi/6'], placeholder: 'e.g. 3pi/7', explanation: '$150 \\cdot \\frac{\\pi}{180} = \\frac{5\\pi}{6}$.' },
+    { difficulty: 'medium', question: 'If $\\sin\\theta = \\frac{5}{13}$ and $\\theta$ is in Q1, find $\\cos\\theta$:', accept: ['12/13'], placeholder: 'e.g. 3/7', explanation: '$\\cos^2\\theta = 1 - 25/169 = 144/169$. $\\cos\\theta = 12/13$.' },
     { difficulty: 'medium', question: 'A circle has $r = 8$ cm and central angle $\\frac{\\pi}{4}$. Arc length?', accept: ['2pi', '2\\pi', '6.28'], placeholder: 'cm', explanation: '$s = r\\theta = 8 \\cdot \\frac{\\pi}{4} = 2\\pi \\approx 6.28$ cm.' },
     { difficulty: 'hard', question: 'Convert $\\frac{5\\pi}{4}$ to degrees:', accept: [225, '225'], placeholder: 'degrees', explanation: '$\\frac{5\\pi}{4} \\cdot \\frac{180}{\\pi} = 225°$.' },
-    { difficulty: 'hard', question: '$\\sin(\\frac{7\\pi}{6}) =$?', accept: ['-1/2', '-0.5'], placeholder: 'e.g. -1/2', explanation: 'Q3, ref angle $\\frac{\\pi}{6}$. Sin negative: $-1/2$.' },
+    { difficulty: 'hard', question: '$\\sin(\\frac{7\\pi}{6}) =$?', accept: ['-1/2', '-0.5'], placeholder: 'e.g. -3/4', explanation: 'Q3, ref angle $\\frac{\\pi}{6}$. Sin negative: $-1/2$.' },
     { difficulty: 'hard', question: 'A right triangle has hyp = 10, one angle = 30°. Find the opposite side:', accept: [5, '5'], placeholder: 'Length', explanation: '$\\sin(30°) = \\frac{\\text{opp}}{10}$. $\\text{opp} = 10 \\cdot \\frac{1}{2} = 5$.' },
     { difficulty: 'easy', question: '$\\sin(0) =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$\\sin(0) = 0$.' },
-    { difficulty: 'medium', question: '$\\tan(45°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\tan(45°) = \\sin(45°)/\\cos(45°) = 1$.' },
+    { difficulty: 'medium', question: 'Which angle from $0^\\circ$ to $360^\\circ$ ends at the same place on the unit circle as $770^\\circ$?', accept: [50], placeholder: 'degrees', hint: '<p>Add or subtract full turns.</p>', explanation: 'Subtract 2 full turns: $770 - 2 \\cdot 360 = 50$ degrees.' },
     { difficulty: 'hard', question: '$\\csc(30°) =$?', accept: [2, '2'], placeholder: 'Number', explanation: '$\\csc(30°) = 1/\\sin(30°) = 1/0.5 = 2$.' },
     { difficulty: 'medium', question: 'In which quadrant is $\\sin\\theta \\gt 0$ and $\\cos\\theta \\lt 0$?', accept: ['2', 'II', 'second', 'quadrant 2'], placeholder: 'Quadrant', explanation: 'Quadrant II: $\\sin\\theta \\gt 0$, $\\cos\\theta \\lt 0$.' },
     { difficulty: 'hard', question: 'Period of $f(x) = \\sin(3x)$:', accept: ['2pi/3', '2\\pi/3'], placeholder: 'Period', explanation: 'Period = $2\\pi / |B| = 2\\pi / 3$.' },
     { difficulty: 'easy', question: 'Convert $180°$ to radians:', accept: ['pi', '3.14'], placeholder: 'Radians', explanation: '$180° = \\pi$ radians.' },
-    { difficulty: 'medium', question: '$\\tan(45°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\tan(45°) = \\sin(45°)/\\cos(45°) = 1$.' },
-    { difficulty: 'easy', question: '$\\cos(0°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\cos(0°) = 1$.' },
+    { difficulty: 'medium', question: '$\\tan(225°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$225° = 180° + 45°$ and tangent has period $180°$, so $\\tan 225° = \\tan 45° = 1$.' },
+    { difficulty: 'medium', question: 'A sector has a radius of 8 cm and a central angle of 1.5 radians. What is its area in square centimeters?', accept: [48], placeholder: 'Number', hint: '<p>The area is $\\frac{1}{2}r^2\\theta$ when the angle is in radians.</p>', explanation: '$A = \\frac{1}{2} \\cdot 8^2 \\cdot 1.5 = \\frac{1}{2} \\cdot 64 \\cdot 1.5 = 48$ square centimeters.' },
     { difficulty: 'easy', question: '$\\sin(90°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\sin(90°) = 1$.' },
     { difficulty: 'medium', question: 'Reference angle for $240°$:', accept: [60, '60'], placeholder: 'Degrees', explanation: '$240° - 180° = 60°$.' },
     { difficulty: 'hard', question: 'Amplitude of $y = 3\\sin(2x + \\pi)$:', accept: [3, '3'], placeholder: 'Number', explanation: 'Amplitude = $|A| = 3$.' },
     { difficulty: 'medium', question: 'Phase shift of $y = \\sin(x - \\pi/4)$:', accept: ['pi/4 right', 'pi/4', '\\pi/4'], placeholder: 'Shift', explanation: 'Phase shift: $h = \\pi/4$ units right.' },
-    { difficulty: 'easy', question: '$\\sin(0°) =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$\\sin(0°) = 0$.' },
+    { difficulty: 'easy', question: 'An arc of 10 cm lies on a circle with a radius of 4 cm. How large is its central angle, in radians?', accept: [2.5], placeholder: 'Number', hint: '<p>A radian measures how many radii fit along the arc.</p>', explanation: '$\\theta = \\frac{s}{r} = \\frac{10}{4} = 2.5$ radians.' },
     { difficulty: 'hard', question: 'Unit circle: coordinates at $\\theta = 2\\pi/3$:', accept: ['(-1/2, sqrt(3)/2)', '(-0.5, 0.866)'], placeholder: 'Point', explanation: '$\\cos(120°) = -1/2$, $\\sin(120°) = \\sqrt{3}/2$.' },
     { difficulty: 'medium', question: 'Convert $\\pi/3$ rad to degrees:', accept: [60, '60'], placeholder: 'Degrees', explanation: '$\\pi/3 \\times 180/\\pi = 60°$.' },
     { difficulty: 'hard', question: 'Exact value: $\\sin(\\pi/4) =$?', accept: ['sqrt(2)/2', '\\sqrt{2}/2'], placeholder: 'Exact value', explanation: '$\\sin(45°) = \\sqrt{2}/2$. The decimal $0.707$ is an approximation.' },
-    { difficulty: 'easy', question: 'Reciprocal of sine:', accept: ['csc', 'cosecant', 'csc(x)'], placeholder: 'Function', explanation: '$\\csc x = 1/\\sin x$.' },
-    { difficulty: 'hard', question: 'DeMoivre\'s theorem: $(\\cos\\theta + i\\sin\\theta)^n =$?', accept: ['cos(ntheta)+isin(ntheta)'], placeholder: 'Expression', explanation: '$\\cos(n\\theta) + i\\sin(n\\theta)$.' },
-    { difficulty: 'easy', question: 'Cotangent = cos / ?', accept: ['sin', 'sine'], placeholder: 'Function', explanation: '$\\cot x = \\cos x / \\sin x$.' },
-    { difficulty: 'hard', question: 'Arc length in radians: $s = r$ times what angle measure?', accept: ['theta', '\\theta'], placeholder: 'Angle measure', explanation: '$s = r\\theta$, with $\\theta$ in radians.' },
-    { difficulty: 'easy', question: 'SOHCAHTOA: $\\tan = $ opposite / ?', accept: ['adjacent'], placeholder: 'Side', explanation: '$\\tan \\theta = \\frac{\\text{opposite}}{\\text{adjacent}}$.' },
-    { difficulty: 'hard', question: 'Euler\'s formula: $e^{i\\theta} = \\cos\\theta + i$ ?', accept: ['sin(theta)', 'sin theta', '\\sin\\theta'], placeholder: 'Term', explanation: '$e^{i\\theta} = \\cos\\theta + i\\sin\\theta$.' },
-    { difficulty: 'easy', question: 'SOH: $\\sin = $ opposite / ?', accept: ['hypotenuse'], placeholder: 'Side', explanation: '$\\sin \\theta = \\frac{\\text{opposite}}{\\text{hypotenuse}}$.' },
+    { difficulty: 'easy', question: 'In which quadrant does an angle of $565^\\circ$ end? Enter 1, 2, 3, or 4.', accept: [3], placeholder: '1, 2, 3, or 4', hint: '<p>The quadrants are counted counterclockwise from the top right.</p>', explanation: 'Full turns do not matter, so take $205^\\circ$. It lies between $180^\\circ$ and $270^\\circ$, and that is quadrant 3.' },
+    { difficulty: 'medium', question: 'A point on the unit circle lies in quadrant 2 and has the $x$-coordinate $-0.6$. What is its $y$-coordinate?', accept: [0.8], placeholder: 'Number', hint: '<p>Every point of the unit circle satisfies $x^2 + y^2 = 1$.</p>', explanation: '$y^2 = 1 - 0.6^2 = 0.64$, so the size of $y$ is $\\sqrt{0.64} = 0.8$. Quadrant 2 lies above the horizontal axis, so $y = 0.8$.' },
+    { difficulty: 'medium', question: 'You know that $\\sin 20^\\circ \\approx 0.342$. What is $\\sin 200^\\circ$, to three decimals?', accept: [-0.342], placeholder: 'Number', hint: '<p>Draw both angles and compare the heights of their points.</p>', explanation: '$200^\\circ = 180^\\circ + 20^\\circ$. The points at $20^\\circ$ and $200^\\circ$ have the opposite height, so the sine changes its sign: $\\sin 200^\\circ \\approx -0.342$.' },
+    { difficulty: 'medium', question: 'A wheel makes 45 turns per minute. Through how many radians does it turn in one second? Give a multiple of $\\pi$.', accept: ['3pi/2', '4.71'], placeholder: 'e.g. 5pi/2', hint: '<p>One full turn is $2\\pi$ radians, and one minute has 60 seconds.</p>', explanation: 'In one minute the wheel turns through $45 \\cdot 2\\pi = 90\\pi$ radians. In one second it turns through $\\frac{90\\pi}{60} = \\frac{3\\pi}{2}$ radians.' },
+    { difficulty: 'easy', question: 'The minute hand of a clock moves for 25 minutes. Through how many radians does it turn? Give a multiple of $\\pi$.', accept: ['5pi/6', '2.62'], placeholder: 'e.g. 3pi/4', hint: '<p>The hand makes a full turn in 60 minutes.</p>', explanation: 'The hand makes $\\frac{25}{60}$ of a full turn, and a full turn is $2\\pi$. So the angle is $\\frac{25}{60} \\cdot 2\\pi = \\frac{5\\pi}{6}$ radians.' },
+    { difficulty: 'medium', question: '$\\cos 50^\\circ = \\cos n^\\circ$, and $n$ lies between 180 and 360. Which number is $n$?', accept: [310], placeholder: 'degrees', hint: '<p>Points with the same $x$-coordinate lie straight above and below each other.</p>', explanation: 'The cosine is the $x$-coordinate. The point straight below or above $50^\\circ$ belongs to $360 - 50 = 310$ degrees.' },
+    { difficulty: 'easy', question: 'A wheel with a radius of 0.4 m rolls 12 m without slipping. Through how many radians does it turn?', accept: [30], placeholder: 'Number', hint: '<p>For each radian, the wheel rolls as far as its radius.</p>', explanation: '$\\theta = \\frac{s}{r} = \\frac{12}{0.4} = 30$ radians.' },
     { difficulty: 'hard', question: '$\\cos(60°) =$?', accept: ['1/2', '0.5'], placeholder: 'Value', explanation: '$\\cos(60°) = 1/2$.' },
-    { difficulty: 'medium', question: 'CAH: $\\cos = $ adjacent / ?', accept: ['hypotenuse'], placeholder: 'Side', explanation: '$\\cos \\theta = \\frac{\\text{adjacent}}{\\text{hypotenuse}}$.' },
+    { difficulty: 'hard', question: 'Two towns lie on the same circle through the poles, and the angle between them at the center of the Earth is $9^\\circ$. The Earth has a radius of about 6400 km. How far apart are the towns along the surface, to the nearest kilometer?', accept: [1005], tolerance: 1, placeholder: 'Number', hint: '<p>Change the angle to radians first.</p>', explanation: '$9^\\circ$ is $\\frac{9\\pi}{180} \\approx 0.1571$ radians. The arc is $6400 \\cdot \\frac{9\\pi}{180} \\approx 1005$ km.' },
     { difficulty: 'hard', question: 'Exact: $\\tan(\\pi/3) =$?', accept: ['sqrt(3)', '\\sqrt{3}'], placeholder: 'Exact value', explanation: '$\\tan(60°) = \\sqrt{3}$. The decimal $1.732$ is an approximation.' },
-    { difficulty: 'medium', question: 'Reference angle for $240°$:', accept: [60, '60'], placeholder: 'Degrees', explanation: '$240 - 180 = 60°$.' },
+    { difficulty: 'medium', question: 'Reference angle for $315°$:', accept: [45, '45'], placeholder: 'Degrees', explanation: '$360° - 315° = 45°$.' },
     { difficulty: 'hard', question: 'Exact: $\\sin(75°) = \\sin(45° + 30°) =$?', accept: ['(sqrt(6)+sqrt(2))/4'], placeholder: 'Value', explanation: '$\\frac{\\sqrt{6} + \\sqrt{2}}{4}$. Sum formula.' },
     { difficulty: 'medium', question: 'What is the smallest positive vertical asymptote of $y=\\tan(2x)$, in radians?', accept: ['pi/4', '\\pi/4'], placeholder: 'Radians', explanation: 'Set $2x=\\pi/2+k\\pi$. The smallest positive solution is $x=\\pi/4$.' },
     { difficulty: 'medium', question: 'A sinusoidal model has maximum $14$ and minimum $6$. What is its midline value?', accept: [10, '10'], placeholder: 'Number', explanation: 'The midline is the average: $(14+6)/2=10$. The amplitude is half the difference, $4$.' }
@@ -396,13 +396,13 @@ topics: [
     ], completionMessage: 'Sinusoidal model: $h(t) = A\\sin(\\frac{2\\pi}{T}t + \\phi) + D$.' },
     { difficulty: 'hard', question: 'In triangle ABC, angle A = 30°, side a = 5.', parts: [
       { question: 'Which law do you use to find side b if angle B = 60°?', accept: ['law of sines', 'sine rule'], placeholder: 'Law name', explanation: 'Law of sines: $a/\\sin A = b/\\sin B$.' },
-      { question: 'Find $b$ (round to 1 decimal):', accept: ['8.7'], placeholder: 'Number', explanation: '$b = 5 \\sin(60°)/\\sin(30°) = 5(0.866)/0.5 = 8.66 \\approx 8.7$.' }
+      { question: 'Find $b$ (round to 1 decimal):', accept: ['8.7'], placeholder: 'Number', explanation: '$b = 5 \\sin(60°)/\\sin(30°) \\approx 5(0.866)/0.5 = 8.66 \\approx 8.7$.' }
     ], completionMessage: 'Law of sines: $a/\\sin A = b/\\sin B = c/\\sin C$.' },
     { difficulty: 'medium', question: 'Right triangle: adjacent = 4, opposite = 3.', parts: [
       { question: 'Hypotenuse:', accept: [5, '5'], placeholder: 'Number', explanation: '$\\sqrt{16 + 9} = 5$.' },
       { question: '$\\sin(\\theta) =$?', accept: ['3/5', '0.6'], placeholder: 'Ratio', explanation: '$\\sin = \\text{opp}/\\text{hyp} = 3/5$.' },
       { question: '$\\cos(\\theta) =$?', accept: ['4/5', '0.8'], placeholder: 'Ratio', explanation: '$\\cos = \\text{adj}/\\text{hyp} = 4/5$.' }
-    ], completionMessage: 'SOH-CAH-TOA: Sine=O/H, Cosine=A/H, Tangent=O/A.' },
+    ], completionMessage: 'SOH-CAH-TOA: sine is $O/H$, cosine is $A/H$, tangent is $O/A$.' },
     { difficulty: 'hard', question: 'Geometry: A regular hexagon has side length 6. Find its area using trig.', parts: [
       { question: 'A regular hexagon has how many equilateral triangles?', accept: [6, '6'], placeholder: 'Number', explanation: 'A regular hexagon divides into 6 equilateral triangles from center.' },
       { question: 'Each equilateral triangle has side 6. Area of one triangle using $\\frac{1}{2}ab\\sin C$:', accept: ['9sqrt(3)', '9\\sqrt{3}', '15.59'], placeholder: 'Area', explanation: '$\\frac{1}{2}(6)(6)\\sin(60°) = 18 \\cdot \\frac{\\sqrt{3}}{2} = 9\\sqrt{3}$.' },
@@ -413,8 +413,8 @@ topics: [
     { difficulty: 'easy', context: 'Pythagorean identity:', expression: '$\\sin^2\\theta +$ {{0}} $= 1$', blanks: [ { accept: ['cos^2\\theta', 'cos^2(theta)'], size: 12 } ], explanation: '$\\sin^2\\theta + \\cos^2\\theta = 1$.' },
     { difficulty: 'medium', context: 'ASTC rule:', expression: 'In Q2, {{0}} is positive. In Q3, {{1}} is positive.', blanks: [ { accept: ['sin', 'sine'], size: 6 }, { accept: ['tan', 'tangent'], size: 6 } ], explanation: 'All (Q1), Sin (Q2), Tan (Q3), Cos (Q4).' },
     { difficulty: 'medium', context: 'Arc length:', expression: '$s = r \\cdot$ {{0}}', blanks: [ { accept: ['theta', '\\theta'], size: 6 } ], explanation: 'Arc length = radius times angle (in radians).' },
-    { difficulty: 'easy', context: 'SOH-CAH-TOA:', expression: 'Sine equals opposite divided by {{0}}.', blanks: [ { accept: ['hypotenuse', 'hyp'], size: 12 } ], explanation: 'Sine = Opposite / Hypotenuse.' },
-    { difficulty: 'easy', context: 'Trig ratios:', expression: 'In a right triangle, $\\sin(\\theta) =$ opposite $/$ {{0}}.', blanks: [ { accept: ['hypotenuse', 'hyp'], size: 10 } ], explanation: 'SOH: Sine = Opposite / Hypotenuse.' }
+    { difficulty: 'easy', context: 'SOH-CAH-TOA:', expression: 'Sine equals opposite divided by {{0}}.', blanks: [ { accept: ['hypotenuse', 'hyp'], size: 12 } ], explanation: '$\\sin\\theta = \\frac{\\text{opposite}}{\\text{hypotenuse}}$.' },
+    { difficulty: 'easy', context: 'Trig ratios:', expression: 'In a right triangle, $\\sin(\\theta)$ is the opposite side divided by the {{0}}.', blanks: [ { accept: ['hypotenuse', 'hyp'], size: 10 } ], explanation: 'SOH: $\\sin\\theta = \\frac{\\text{opposite}}{\\text{hypotenuse}}$.' }
   ],
   matching: [
     { difficulty: 'easy', instruction: 'Match each angle to its sine value:', pairs: [
@@ -425,15 +425,15 @@ topics: [
       { left: '$\\pi/2$', right: '$1$' }
     ] },
     { difficulty: 'medium', instruction: 'Match each right-triangle ratio:', pairs: [
-      { left: '$\\sin\\theta$', right: 'Opposite / Hypotenuse' },
-      { left: '$\\cos\\theta$', right: 'Adjacent / Hypotenuse' },
-      { left: '$\\tan\\theta$', right: 'Opposite / Adjacent' }
+      { left: '$\\sin\\theta$', right: '$\\dfrac{\\text{opposite}}{\\text{hypotenuse}}$' },
+      { left: '$\\cos\\theta$', right: '$\\dfrac{\\text{adjacent}}{\\text{hypotenuse}}$' },
+      { left: '$\\tan\\theta$', right: '$\\dfrac{\\text{opposite}}{\\text{adjacent}}$' }
     ] }
   ],
   stuckGuide: { html: `<div class="callout callout-tip"><h4> Trig Strategy</h4>
     <ol><li><strong>ASTC:</strong> All (Q1), Sine (Q2), Tangent (Q3), Cosine (Q4).</li>
     <li><strong>Reference angle:</strong> Acute angle between terminal side and x-axis.</li>
-    <li><strong>SOH-CAH-TOA:</strong> sin=opp/hyp, cos=adj/hyp, tan=opp/adj.</li>
+    <li><strong>SOH-CAH-TOA:</strong> $\\sin\\theta = \\frac{\\text{opp}}{\\text{hyp}}$, $\\cos\\theta = \\frac{\\text{adj}}{\\text{hyp}}$, $\\tan\\theta = \\frac{\\text{opp}}{\\text{adj}}$.</li>
     <li><strong>Arc length:</strong> $s = r\\theta$. Sector area: $A = \\frac{1}{2}r^2\\theta$.</li>
     <li><strong>Triangle area:</strong> $A = \\frac{1}{2}ab\\sin C$ for two sides and included angle.</li></ol></div>` }
 },
@@ -507,7 +507,7 @@ topics: [
     <p>Factor an equation before dividing by a trig expression. Dividing by $\\sin x$ loses solutions with $\\sin x=0$. Squaring can add solutions, so check the original equation afterward. Cancellation simplifies a formula only on its original domain; it does not make an undefined input valid.</p>
     <p>To prove an identity, transform one side into the other or reduce both sides independently to the same expression. State any excluded angles first. Reversible algebra is also valid, but starting by assuming the desired equality without justifying each reversal can produce a circular proof.</p></div>
     ${WHY('Why are double-angle formulas useful?', '<p>They connect powers of a trig function to multiples of its angle. For example, $\\sin^2x=(1-\\cos2x)/2$ separates a constant from an oscillation. Over a full period, the cosine contribution averages to zero, so the mean squared sine is $1/2$.</p>')}
-    ${WHY('Why does tan = sin/cos?', '<p>The unit-circle point has coordinates $(\\cos\\theta,\\sin\\theta)$. Its terminal ray has slope $y/x=\\sin\\theta/\\cos\\theta$ whenever $x\\ne0$. For an acute angle this equals the opposite-to-adjacent side ratio; the coordinate definition also covers other quadrants.</p>')}` },
+    ${WHY('Why is tangent equal to sine over cosine?', '<p>The unit-circle point has coordinates $(\\cos\\theta,\\sin\\theta)$. Its terminal ray has slope $y/x=\\sin\\theta/\\cos\\theta$ whenever $x\\ne0$. For an acute angle this equals the opposite-to-adjacent side ratio; the coordinate definition also covers other quadrants.</p>')}` },
   definition: { html: `<p><strong>Identity:</strong> An equation true for ALL values in its domain (not just specific solutions).</p><p><strong>Trig Equation:</strong> An equation involving trig functions of an unknown angle. May have infinitely many solutions due to periodicity.</p>` },
   examples: [{
     title: 'Solving a Trig Equation',
@@ -557,7 +557,7 @@ topics: [
   flashCards: [
       { type: 'why', front: 'Why do trig identities matter?', back: 'They simplify complex expressions and solve equations. Convert between forms for integration and analysis.' },
       { type: 'how', front: 'How to prove a trig identity?', back: 'State the common domain. Transform one side into the other, or simplify both sides independently to the same expression. Justify division and cancellation by checking denominators.' },
-      { type: 'define', front: 'Reciprocal trig functions?', back: 'sec = 1/cos, csc = 1/sin, cot = cos/sin. They exist because division by trig values is common in applications.' }
+      { type: 'define', front: 'Reciprocal trig functions?', back: '$\\sec \\theta = \\frac{1}{\\cos \\theta}$, $\\csc \\theta = \\frac{1}{\\sin \\theta}$, $\\cot \\theta = \\frac{\\cos \\theta}{\\sin \\theta}$. They exist because division by trig values is common in applications.' }
     ],
     exercises: [
     { difficulty: 'easy', question: '$1 + \\tan^2\\theta = $?', options: ['$\\csc^2\\theta$', '$\\sec^2\\theta$', '$\\cos^2\\theta$', '$\\sin^2\\theta$'], correctIndex: 1, hint: '<p>Pythagorean identity involving tangent.</p>', correctExplanation: 'Divide $\\sin^2\\theta + \\cos^2\\theta = 1$ by $\\cos^2\\theta$: $\\tan^2\\theta + 1 = \\sec^2\\theta$.', wrongExplanations: { 0: '$1 + \\cot^2\\theta = \\csc^2\\theta$, not $1 + \\tan^2\\theta$.', 2: '$\\cos^2\\theta \\lt 1$ for most angles, while $1 + \\tan^2\\theta \\geq 1$.', 3: 'This would require $\\tan^2\\theta = \\sin^2\\theta - 1$, which is generally false.' } },
@@ -569,36 +569,36 @@ topics: [
   ],
   freeResponse: [
     { difficulty: 'easy', question: 'Simplify: $\\sin^2\\theta + \\cos^2\\theta =$?', accept: [1, '1'], placeholder: 'Enter a number', explanation: 'Fundamental Pythagorean identity.' },
-    { difficulty: 'easy', question: '$\\sin(2\\theta) = 2\\sin\\theta$ {{?}} (fill the missing part)', accept: ['cos(theta)', 'costheta', 'cos\\theta'], placeholder: 'what multiplies?', explanation: '$\\sin(2\\theta) = 2\\sin\\theta\\cos\\theta$.' },
-    { difficulty: 'medium', question: '$\\sin(2 \\cdot \\frac{\\pi}{6}) = \\sin(\\frac{\\pi}{3}) =$?', accept: ['sqrt(3)/2', 'root3/2'], placeholder: 'e.g. sqrt(3)/2', explanation: '$\\sin(\\frac{\\pi}{3}) = \\frac{\\sqrt{3}}{2}$.' },
+    { difficulty: 'easy', question: 'For some angle $x$, $\\sin^2 x = 0.36$. What is $\\cos^2 x$?', accept: [0.64], placeholder: 'Number', hint: '<p>The two squares add to 1.</p>', explanation: '$\\sin^2 x + \\cos^2 x = 1$, so $\\cos^2 x = 1 - 0.36 = 0.64$.' },
+    { difficulty: 'medium', question: '$\\sin(2 \\cdot \\frac{\\pi}{6}) = \\sin(\\frac{\\pi}{3}) =$?', accept: ['sqrt(3)/2', 'root3/2'], placeholder: 'e.g. sqrt(5)/3', explanation: '$\\sin(\\frac{\\pi}{3}) = \\frac{\\sqrt{3}}{2}$.' },
     { difficulty: 'medium', question: 'How many solutions does $\\sin\\theta = \\frac{1}{2}$ have on $[0, 2\\pi)$?', accept: [2, '2'], placeholder: 'Number', explanation: '$\\theta = \\frac{\\pi}{6}$ and $\\theta = \\frac{5\\pi}{6}$ (Q1 and Q2).' },
-    { difficulty: 'hard', question: '$\\cos(2 \\cdot 60\u00b0) = \\cos(120\u00b0) =$?', accept: ['-1/2', '-0.5'], placeholder: 'e.g. -1/2', explanation: '$2\\cos^2(60\u00b0) - 1 = 2(1/4) - 1 = -1/2$.' },
+    { difficulty: 'hard', question: '$\\cos(2 \\cdot 60\u00b0) = \\cos(120\u00b0) =$?', accept: ['-1/2', '-0.5'], placeholder: 'e.g. -3/4', explanation: '$2\\cos^2(60\u00b0) - 1 = 2(1/4) - 1 = -1/2$.' },
     { difficulty: 'hard', question: 'Solve $2\\sin^2\\theta - 1 = 0$ on $[0, 2\\pi)$. How many solutions?', accept: [4, '4'], placeholder: 'Number', explanation: '$\\sin^2\\theta = 1/2 \\Rightarrow \\sin\\theta = \\pm \\frac{\\sqrt{2}}{2}$. Four angles: $\\frac{\\pi}{4}, \\frac{3\\pi}{4}, \\frac{5\\pi}{4}, \\frac{7\\pi}{4}$.' },
-    { difficulty: 'easy', question: '$\\sin^2 x + \\cos^2 x =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Pythagorean identity: always 1.' },
-    { difficulty: 'medium', question: '$\\cos(2 \\cdot 0) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\cos(0) = 1$.' },
+    { difficulty: 'medium', question: '$\\sin\\theta = 0.6$, and $\\theta$ lies in quadrant 2. What is $\\cos\\theta$?', accept: [-0.8], placeholder: 'Number', hint: '<p>Find the size from the Pythagorean identity and the sign from the quadrant.</p>', explanation: '$\\cos^2\\theta = 1 - 0.6^2 = 0.64$, so the size of $\\cos\\theta$ is $0.8$. In quadrant 2 the cosine is negative, so $\\cos\\theta = -0.8$.' },
+    { difficulty: 'medium', question: '$\\sin x = 0.6$ and $\\cos x = 0.8$. What is $\\sin 2x$?', accept: [0.96], placeholder: 'Number', hint: '<p>Use $\\sin 2x = 2\\sin x\\cos x$.</p>', explanation: '$\\sin 2x = 2\\sin x\\cos x = 2 \\cdot 0.6 \\cdot 0.8 = 0.96$.' },
     { difficulty: 'hard', question: 'Double angle: $\\sin(2 \\cdot 30°) =$?', accept: ['sqrt(3)/2', '0.866'], placeholder: 'Value', explanation: '$\\sin(60°) = \\sqrt{3}/2$.' },
-    { difficulty: 'hard', question: '$\\cos(\\pi/3) =$?', accept: ['1/2', '0.5'], placeholder: 'Value', explanation: '$\\cos(60°) = 1/2$.' },
-    { difficulty: 'medium', question: 'Pythagorean identity: $\\sin^2 x + \\cos^2 x = 1$. What term is missing after $\\sin^2 x$?', accept: ['cos^2(x)', '\\cos^2 x', 'cos^2x'], placeholder: 'Term', explanation: '$\\sin^2 x + \\cos^2 x = 1$.' },
-    { difficulty: 'medium', question: 'Power reduction: $\\cos^2(x) = \\frac{1 + \\cos(2x)}{2}$. What is the denominator?', accept: [2, '2'], placeholder: 'Number', explanation: 'Power reduction: $\\cos^2 x = \\frac{1 + \\cos(2x)}{2}$.' },
-    { difficulty: 'easy', question: '$\\sin^2(x) + \\cos^2(x) =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Pythagorean identity: always 1.' },
+    { difficulty: 'medium', question: '$\\cos x = 0.3$. What is $\\cos 2x$?', accept: [-0.82], placeholder: 'Number', hint: '<p>One form of $\\cos 2x$ uses the cosine alone.</p>', explanation: '$\\cos 2x = 2\\cos^2 x - 1 = 2 \\cdot 0.3^2 - 1 = -0.82$.' },
+    { difficulty: 'medium', question: '$\\sin x = 0.4$. What is $\\cos 2x$?', accept: [0.68], placeholder: 'Number', hint: '<p>One form of $\\cos 2x$ uses the sine alone.</p>', explanation: '$\\cos 2x = 1 - 2\\sin^2 x = 1 - 2 \\cdot 0.4^2 = 0.68$.' },
+    { difficulty: 'easy', question: '$\\tan x = 3$. What is $\\sec^2 x$?', accept: [10], placeholder: 'Number', hint: '<p>One Pythagorean identity links the tangent and the secant.</p>', explanation: '$\\sec^2 x = 1 + \\tan^2 x = 1 + 3^2 = 10$.' },
+    { difficulty: 'medium', question: '$\\sin^2 x = 0.3$. What is $5\\sin^2 x + 2\\cos^2 x$?', accept: [2.9], placeholder: 'Number', hint: '<p>First find $\\cos^2 x$.</p>', explanation: '$\\cos^2 x = 1 - 0.3 = 0.7$, so the value is $5 \\cdot 0.3 + 2 \\cdot 0.7 = 2.9$.' },
     { difficulty: 'hard', question: '$\\tan^2 x + 1 =$?', accept: ['sec^2(x)', '\\sec^2 x'], placeholder: 'Identity', explanation: 'Divide Pythagorean identity by $\\cos^2 x$: $\\tan^2 x + 1 = \\sec^2 x$.' },
     { difficulty: 'medium', question: '$1 + \\cot^2 x =$?', accept: ['csc^2(x)', '\\csc^2 x'], placeholder: 'Identity', explanation: 'Divide Pythagorean identity by $\\sin^2 x$: $1 + \\cot^2 x = \\csc^2 x$.' },
-    { difficulty: 'easy', question: '$\\cos(90°) =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$\\cos(90°) = 0$.' },
-    { difficulty: 'hard', question: 'Sum-to-product: $\\sin A + \\sin B = 2\\sin(\\frac{A+B}{2})\\cos(\\frac{A-B}{2})$. What denominator appears in each half-angle?', accept: [2, '2'], placeholder: 'Number', explanation: '$2\\sin(\\frac{A+B}{2})\\cos(\\frac{A-B}{2})$.' },
-    { difficulty: 'medium', question: 'Double angle: $\\sin(2x) = 2\\sin(x)$ ?', accept: ['cos(x)', '\\cos x'], placeholder: 'Factor', explanation: '$\\sin(2x) = 2\\sin x \\cos x$.' },
-    { difficulty: 'hard', question: '$\\cos(A + B) = \\cos A \\cos B - \\sin A$ ?', accept: ['sin B', '\\sin B'], placeholder: 'Term', explanation: 'Cosine sum: $\\cos A \\cos B - \\sin A \\sin B$.' },
-    { difficulty: 'easy', question: '$\\cos(2\\pi) =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Full rotation: $\\cos(360°) = 1$.' },
-    { difficulty: 'hard', question: 'For $\\cos x\\ne0$, is $\\frac{\\sin2x}{1+\\cos2x}=\\tan x$ true?', accept: ['yes', 'true'], placeholder: 'True?', explanation: '$\\frac{2\\sin x\\cos x}{2\\cos^2x}=\\frac{\\sin x}{\\cos x}=\\tan x$ on the stated domain.' },
-    { difficulty: 'easy', question: '$\\sin(\\pi) =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$\\sin(180°) = 0$.' },
-    { difficulty: 'hard', question: 'Triple angle: $\\sin(3x) = 3\\sin x - 4\\sin^3 x$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: '$\\sin(3x) = 3\\sin x - 4\\sin^3 x$. Verified via sum formulas.' },
-    { difficulty: 'easy', question: '$\\tan(45°) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\sin(45°)/\\cos(45°) = 1$.' },
-    { difficulty: 'hard', question: 'Product-to-sum: $2\\cos A \\cos B = \\cos(A-B) + \\cos(A+B)$. What is the second angle in the final cosine term?', accept: ['B'], placeholder: 'Variable', explanation: '$2\\cos A \\cos B = \\cos(A-B) + \\cos(A+B)$.' },
-    { difficulty: 'easy', question: 'Odd sine identity: $\\sin(-x) = -\\sin(x)$. What argument belongs in the final sine?', accept: ['x'], placeholder: 'Argument', explanation: 'Sine is odd: $\\sin(-x) = -\\sin(x)$.' },
-    { difficulty: 'hard', question: 'Half-angle: $\\cos(x/2) = \\pm \\sqrt{\\frac{1 + \\cos x}{2}}$. What denominator appears under $1 + \\cos x$?', accept: [2, '2'], placeholder: 'Number', explanation: '$\\cos(x/2) = \\pm \\sqrt{\\frac{1+\\cos x}{2}}$.' },
-    { difficulty: 'medium', question: 'Even cosine identity: $\\cos(-x) = \\cos(x)$. What argument belongs in the final cosine?', accept: ['x'], placeholder: 'Argument', explanation: 'Cosine is even: $\\cos(-x) = \\cos(x)$.' },
+    { difficulty: 'hard', question: '$\\sin x + \\cos x = 1.2$. What is $\\sin 2x$?', accept: [0.44], placeholder: 'Number', hint: '<p>Square both sides.</p>', explanation: 'Squaring gives $\\sin^2 x + 2\\sin x\\cos x + \\cos^2 x = 1.44$. The squares add to 1, and the middle term is $\\sin 2x$. So $\\sin 2x = 1.44 - 1 = 0.44$.' },
+    { difficulty: 'medium', question: 'One solution of $\\sin x = 0.423$ is $x \\approx 25^\\circ$. What is the other solution between $0^\\circ$ and $360^\\circ$, in degrees?', accept: [155], placeholder: 'degrees', hint: '<p>Two angles with the same sine add to 180°.</p>', explanation: 'The sine is a height, and two points of the circle share it. The other angle is about $180 - 25 = 155$ degrees.' },
+    { difficulty: 'medium', question: 'One solution of $\\tan x = 0.7$ is $x \\approx 35^\\circ$. What is the next larger solution, in degrees?', accept: [215], placeholder: 'degrees', hint: '<p>How long is one period of the tangent?</p>', explanation: 'The tangent repeats every $180^\\circ$, so the next solution is about $35 + 180 = 215$ degrees.' },
+    { difficulty: 'hard', question: 'How many solutions does $\\cos(3x) = 0.4$ have on $[0, 2\\pi)$?', accept: [6], placeholder: 'Number', hint: '<p>How often does the inner angle pass through a full turn?</p>', explanation: 'As $x$ runs through one full turn, $3x$ runs through 3 full turns. Each of them holds 2 solutions, so there are $2 \\cdot 3 = 6$.' },
+    { difficulty: 'hard', question: '$2\\sin^2 x - 7\\sin x + 3 = 0$ has two candidates for $\\sin x$. Which one can a sine have?', accept: ['1/2', '0.5'], placeholder: 'Number', hint: '<p>Treat $\\sin x$ as one unknown, and factor.</p>', explanation: 'The left side factors into $(2\\sin x - 1)(\\sin x - 3)$. This gives $\\sin x = \\frac{1}{2}$ or $\\sin x = 3$. A sine never exceeds 1, so only $\\frac{1}{2}$ is possible.' },
+    { difficulty: 'medium', question: '$\\sin 25^\\circ\\cos 40^\\circ + \\cos 25^\\circ\\sin 40^\\circ = \\sin n^\\circ$ with $n$ between 0 and 90. Which number is $n$?', accept: [65], placeholder: 'degrees', hint: '<p>Which formula has this pattern of sines and cosines?</p>', explanation: 'This is the sum formula $\\sin(A + B) = \\sin A\\cos B + \\cos A\\sin B$. So the angle is $25 + 40 = 65$ degrees.' },
+    { difficulty: 'medium', question: '$\\cos 70^\\circ\\cos 25^\\circ + \\sin 70^\\circ\\sin 25^\\circ = \\cos n^\\circ$ with $n$ between 0 and 90. Which number is $n$?', accept: [45], placeholder: 'degrees', hint: '<p>Which cosine formula has a plus sign between the products?</p>', explanation: 'This is the difference formula $\\cos(A - B) = \\cos A\\cos B + \\sin A\\sin B$. So the angle is $70 - 25 = 45$ degrees.' },
+    { difficulty: 'hard', question: '$A$ and $B$ are acute angles with $\\sin A = \\frac{3}{5}$ and $\\sin B = \\frac{5}{13}$. Find $\\sin(A + B)$ as a fraction.', accept: ['56/65'], placeholder: 'e.g. 33/65', hint: '<p>Use $\\sin(A + B) = \\sin A\\cos B + \\cos A\\sin B$.</p>', explanation: 'The other sides give $\\cos A = \\frac{4}{5}$ and $\\cos B = \\frac{12}{13}$. So $\\sin(A + B) = \\frac{3}{5} \\cdot \\frac{12}{13} + \\frac{4}{5} \\cdot \\frac{5}{13} = \\frac{56}{65}$.' },
+    { difficulty: 'easy', question: '$2\\sin 20^\\circ\\cos 20^\\circ = \\sin n^\\circ$ with $n$ between 0 and 90. Which number is $n$?', accept: [40], placeholder: 'degrees', hint: '<p>Compare it with $\\sin 2x = 2\\sin x\\cos x$.</p>', explanation: 'This is the double-angle formula with $x = 20^\\circ$. So the angle is $2 \\cdot 20 = 40$ degrees.' },
+    { difficulty: 'medium', question: '$\\cos^2 35^\\circ - \\sin^2 35^\\circ = \\cos n^\\circ$ with $n$ between 0 and 90. Which number is $n$?', accept: [70], placeholder: 'degrees', hint: '<p>Which double-angle formula subtracts the squares?</p>', explanation: '$\\cos 2x = \\cos^2 x - \\sin^2 x$. With $x = 35^\\circ$ the angle is $2 \\cdot 35 = 70$ degrees.' },
+    { difficulty: 'easy', question: '$\\sin 27^\\circ = \\cos n^\\circ$ with $n$ between 0 and 90. Which number is $n$?', accept: [63], placeholder: 'degrees', hint: '<p>The two acute angles of a right triangle swap sine and cosine.</p>', explanation: 'In a right triangle the leg opposite one acute angle is adjacent to the other. The two angles add to $90^\\circ$, so $n = 90 - 27 = 63$.' },
+    { difficulty: 'medium', question: '$\\sin x = 0.6$ and $\\cos x = 0.8$. What is $\\sin(-x) + \\cos(-x)$?', accept: [0.2], placeholder: 'Number', hint: '<p>One of the two functions keeps its value when the angle changes its sign.</p>', explanation: 'The sine changes its sign, so $\\sin(-x) = -0.6$. The cosine keeps its value, so $\\cos(-x) = 0.8$. The sum is $0.8 - 0.6 = 0.2$.' },
+    { difficulty: 'medium', question: '$\\cos x = 0.28$. What is $\\cos^2 \\frac{x}{2}$?', accept: [0.64], placeholder: 'Number', hint: '<p>Solve $\\cos x = 2\\cos^2\\frac{x}{2} - 1$ for the square.</p>', explanation: '$\\cos^2 \\frac{x}{2} = \\frac{1 + \\cos x}{2} = \\frac{1 + 0.28}{2} = 0.64$.' },
     { difficulty: 'hard', question: 'Solve $2\\sin(x) = 1$ on $[0, 2\\pi)$. Give radians.', accept: ['pi/6, 5pi/6'], placeholder: 'Angles in radians', explanation: '$\\sin x = 1/2$. $x = \\pi/6, 5\\pi/6$. The degree values are $30^\\circ$ and $150^\\circ$, which use a different unit.' },
-    { difficulty: 'medium', question: 'Pythagorean identity: $1 + \\tan^2 x =$?', accept: ['sec^2(x)', '\\sec^2 x'], placeholder: 'Expression', explanation: '$1 + \\tan^2 x = \\sec^2 x$.' },
-    { difficulty: 'hard', question: 'For $x\\in[-1,1]$, let $\\theta=\\arcsin x$. In $\\cos\\theta=\\sqrt{1-x^2}$, what term is subtracted from $1$?', accept: ['x^2', 'x2'], placeholder: 'Term', explanation: '$\\theta\\in[-\\pi/2,\\pi/2]$, so cosine is nonnegative and the positive square root applies.' },
+    { difficulty: 'medium', question: '$\\sin x = 0.35$. What is $\\frac{4(1 - \\cos^2 x)}{\\sin x}$?', accept: [1.4], placeholder: 'Number', hint: '<p>Replace $1 - \\cos^2 x$ by a square of the sine.</p>', explanation: '$1 - \\cos^2 x = \\sin^2 x$, so the fraction is $4\\sin x = 4 \\cdot 0.35 = 1.4$.' },
+    { difficulty: 'easy', question: 'What is the value of $7\\sec^2 x - 7\\tan^2 x + 3$ for every $x$ at which both functions exist?', accept: [10], placeholder: 'Number', hint: '<p>Start from $1 + \\tan^2 x = \\sec^2 x$.</p>', explanation: '$\\sec^2 x - \\tan^2 x = 1$, so the value is $7 \\cdot 1 + 3 = 10$.' },
     { difficulty: 'hard', question: 'Does $(1-\\cos^2x)/\\sin x$ have a value at $x=0$? Answer yes or no.', accept: ['no'], placeholder: 'yes or no', explanation: 'The original denominator is $\\sin0=0$. Simplifying to $\\sin x$ does not restore excluded inputs.' },
     { difficulty: 'hard', question: 'How many solutions does $\\sin(2x)=1/2$ have on $[0,2\\pi)$?', accept: [4, '4'], placeholder: 'Number', explanation: 'The argument $2x$ covers two sine periods. Each period gives two solutions, for four in total.' }
   ],
@@ -625,8 +625,8 @@ topics: [
   ],
   multiPart: [
     { difficulty: 'hard', question: 'Prove and apply the double angle identity for cosine.', parts: [
-      { question: 'Write $\\cos(2\\theta)$ in terms of $\\cos\\theta$ only:', accept: ['2cos^2(theta)-1', '2cos^2theta-1', '2cos^2\\theta - 1'], placeholder: 'e.g. 2cos^2(theta)-1', explanation: '$\\cos(2\\theta) = 2\\cos^2\\theta - 1$.' },
-      { question: 'Solve for $\\cos^2\\theta$ (power reduction formula):', accept: ['(1+cos(2theta))/2', '(1+cos2theta)/2'], placeholder: 'e.g. (1+cos(2theta))/2', explanation: '$\\cos^2\\theta = \\frac{1+\\cos(2\\theta)}{2}$.' },
+      { question: 'Write $\\cos(2\\theta)$ in terms of $\\cos\\theta$ only:', accept: ['2cos^2(theta)-1', '2cos^2theta-1', '2cos^2\\theta - 1'], placeholder: 'e.g. 3cos(theta)+2', explanation: '$\\cos(2\\theta) = 2\\cos^2\\theta - 1$.' },
+      { question: 'Solve for $\\cos^2\\theta$ (power reduction formula):', accept: ['(1+cos(2theta))/2', '(1+cos2theta)/2'], placeholder: 'e.g. (3-sin(2theta))/4', explanation: '$\\cos^2\\theta = \\frac{1+\\cos(2\\theta)}{2}$.' },
       { question: 'Evaluate $\\cos^2(\\frac{\\pi}{8})$ using this formula:', accept: ['(1+sqrt(2)/2)/2', '(2+sqrt(2))/4'], placeholder: 'Exact value', explanation: '$\\frac{1+\\cos(\\pi/4)}{2} = \\frac{1+\\sqrt{2}/2}{2} = \\frac{2+\\sqrt{2}}{4}$.' }
     ], completionMessage: 'Power reduction formulas convert $\\sin^2$ and $\\cos^2$ to expressions without squares.' }
   ],
@@ -689,7 +689,7 @@ topics: [
     ${WHY('Why the Law of Cosines works', '<p>Place $C$ at $(0,0)$, $B$ at $(a,0)$, and $A$ at $(b\\cos C,b\\sin C)$. The squared distance between $A$ and $B$ is $c^2=(a-b\\cos C)^2+(b\\sin C)^2$. Expand and use $\\sin^2C+\\cos^2C=1$ to obtain $c^2=a^2+b^2-2ab\\cos C$. The projection $b\\cos C$ becomes negative for an obtuse $C$, so the correction adds to $a^2+b^2$.</p>')}</div>
     <div class="callout callout-key"><h4>SSA can produce zero, one, or two triangles</h4>
     <p>Given $A$, its opposite side $a$, and another side $b$, compute $q=b\\sin A/a$. If $q>1$, no triangle exists. If $0< q\\le1$, find $B_1=\\arcsin q$ and consider $B_2=180^\\circ-B_1$. Keep a candidate only if $A+B<180^\\circ$. When $B_1=B_2=90^\\circ$, count it once.</p>
-    <p>For an <strong>acute</strong> angle $A$, let $h=b\\sin A$: $a< h$ gives no triangle; $a=h$ gives one right triangle; $h<a< b$ gives two triangles; $a\\ge b$ gives one triangle. For a <strong>right or obtuse</strong> angle $A$, a triangle exists only when $a>b$, and that triangle is unique. At $a=b$ in this latter case, the remaining angle would be zero or negative.</p>
+    <p>For an <strong>acute</strong> angle $A$, let $h=b\\sin A$: $a < h$ gives no triangle; $a=h$ gives one right triangle; $h < a < b$ gives two triangles; $a\\ge b$ gives one triangle. For a <strong>right or obtuse</strong> angle $A$, a triangle exists only when $a>b$, and that triangle is unique. At $a=b$ in this latter case, the remaining angle would be zero or negative.</p>
     <p>The second candidate matters because $\\sin B=\\sin(180^\\circ-B)$. A calculator returns the acute candidate, so it cannot decide triangle uniqueness by itself.</p></div>
     <div class="callout callout-key"><h4>When to Use Which Law</h4>
     <ul>
@@ -715,8 +715,8 @@ topics: [
     problem: 'Triangle with $A = 40°$, $B = 75°$, $a = 10$. Find $b$ and $c$.',
     steps: [
       { title: 'Find angle C', content: '$C = 180° - 40° - 75° = 65°$.', why: 'Angles of a triangle sum to $180°$.' },
-      { title: 'Law of Sines for b', content: '$\\frac{b}{\\sin 75°} = \\frac{10}{\\sin 40°}$. $b = \\frac{10 \\cdot \\sin 75°}{\\sin 40°} = \\frac{10(0.9659)}{0.6428} \\approx 15.03$.', why: 'Cross-multiply the Law of Sines ratio.' },
-      { title: 'Law of Sines for c', content: '$c = \\frac{10 \\cdot \\sin 65°}{\\sin 40°} = \\frac{10(0.9063)}{0.6428} \\approx 14.10$.', why: 'Same ratio applied with angle $C$.' }
+      { title: 'Law of Sines for b', content: '$\\frac{b}{\\sin 75°} = \\frac{10}{\\sin 40°}$. $b = \\frac{10 \\cdot \\sin 75°}{\\sin 40°} \\approx \\frac{10(0.9659)}{0.6428} \\approx 15.03$.', why: 'Cross-multiply the Law of Sines ratio.' },
+      { title: 'Law of Sines for c', content: '$c = \\frac{10 \\cdot \\sin 65°}{\\sin 40°} \\approx \\frac{10(0.9063)}{0.6428} \\approx 14.10$.', why: 'Same ratio applied with angle $C$.' }
     ]
   },
   {
@@ -724,7 +724,7 @@ topics: [
     problem: 'A ship sails 12 km on bearing 040°, then 8 km on bearing 120°. Find the distance from start.',
     steps: [
       { title: 'Find the included angle', content: 'Turn from 040° to 120° = 80°. The included angle in our triangle is $180° - 80° = 100°$.', why: 'Bearings are measured from north. The exterior angle at the turn point is 80°, so the interior triangle angle is its supplement.' },
-      { title: 'Apply Law of Cosines', content: '$d^2 = 12^2 + 8^2 - 2(12)(8)\\cos 100° = 144 + 64 - 192(-0.1736) = 208 + 33.33 = 241.33$.', why: '$\\cos 100°$ is negative (obtuse angle), so the $-2ab\\cos C$ term adds to the sum.' },
+      { title: 'Apply Law of Cosines', content: '$d^2 = 12^2 + 8^2 - 2(12)(8)\\cos 100° \\approx 144 + 64 - 192(-0.1736) \\approx 208 + 33.33 = 241.33$.', why: '$\\cos 100°$ is negative (obtuse angle), so the $-2ab\\cos C$ term adds to the sum.' },
       { title: 'Result', content: '$d = \\sqrt{241.33} \\approx 15.54$ km from start.', why: 'The interior triangle angle is obtuse, so its opposite side is the longest. This calculation treats the legs as straight displacements in a plane.' }
     ]
   },
@@ -754,7 +754,7 @@ topics: [
       { title: 'Check that the triangle exists', content: '$7+8=15>12$. The two shorter sides exceed the longest, so the strict triangle inequality holds.', why: 'Angle classification applies only after confirming a nondegenerate triangle.' },
       { title: 'Compare squared lengths', content: '$12^2=144>7^2+8^2=113$, so the angle opposite $12$ is obtuse.', why: 'In $c^2=a^2+b^2-2ab\\cos C$, this inequality requires $\\cos C<0$.' },
       { title: 'Find the angle', content: '$\\cos C=(49+64-144)/(2\\cdot7\\cdot8)=-31/112$, so $C\\approx106.07^\\circ$.', why: 'The inverse cosine range includes obtuse angles and returns the unique interior angle.' },
-      { title: 'Transfer the comparison', content: 'For the longest side $c$, $c^2<a^2+b^2$ means acute, equality means right, and $c^2>a^2+b^2$ means obtuse.', why: 'The largest angle determines whether the entire triangle is acute, right, or obtuse.' }
+      { title: 'Transfer the comparison', content: 'For the longest side $c$, $c^2 < a^2+b^2$ means acute, equality means right, and $c^2>a^2+b^2$ means obtuse.', why: 'The largest angle determines whether the entire triangle is acute, right, or obtuse.' }
     ]
   }],
   exercises: [
@@ -767,32 +767,32 @@ topics: [
     { difficulty: 'easy', question: 'In triangle ABC, $A = 50°$, $B = 60°$. What is $C$?', accept: [70, '70'], placeholder: 'degrees', explanation: '$180 - 50 - 60 = 70°$.' },
     { difficulty: 'medium', question: 'Law of Cosines: $c^2 = 9 + 16 - 2(3)(4)\\cos 90° = $?', accept: [25, '25'], placeholder: 'Number', explanation: '$\\cos 90° = 0$. $c^2 = 25$. Reduces to Pythagorean theorem: $3^2 + 4^2 = 5^2$.' },
     { difficulty: 'medium', question: 'Using Law of Sines: $\\frac{a}{\\sin 30°} = \\frac{10}{\\sin 90°}$. Find $a$:', accept: [5, '5'], placeholder: 'Number', explanation: '$a = \\frac{10 \\sin 30°}{\\sin 90°} = \\frac{10(0.5)}{1} = 5$.' },
-    { difficulty: 'hard', question: 'Triangle with all sides 6 (equilateral). What is each angle?', accept: [60, '60'], placeholder: 'degrees', explanation: 'Equilateral triangle: all angles = $60°$. Verify: $\\cos C = \\frac{36 + 36 - 36}{2(36)} = \\frac{36}{72} = 0.5$. $C = 60°$.' },
+    { difficulty: 'hard', question: 'In triangle ABC, angle $A$ is acute with $\\sin A = 0.4$, and $b = 15$ cm. What is the shortest length of side $a$ for which a triangle exists, in cm?', accept: [6], placeholder: 'Number', hint: '<p>Side $a$ has to reach the line on the other side of the angle.</p>', explanation: 'The distance from C to the opposite line is $h = b \\sin A = 15 \\cdot 0.4 = 6$ cm. A shorter side $a$ never reaches that line.' },
     { difficulty: 'hard', question: 'Triangle with $a = 5$, $b = 7$, $c = 10$. Is this triangle obtuse? (yes/no)', accept: ['yes', 'Yes'], placeholder: 'yes or no', explanation: '$c^2 = 100 > a^2 + b^2 = 74$. Since $c^2 > a^2 + b^2$, the triangle is obtuse.' },
     { difficulty: 'easy', question: 'In a right triangle, if opposite = 3 and hypotenuse = 5, then $\\sin \\theta =$?', accept: ['3/5', '0.6'], placeholder: 'Value', explanation: '$\\sin \\theta = \\text{opposite}/\\text{hypotenuse} = 3/5$.' },
-    { difficulty: 'medium', question: 'Period of $\\sin(2x)$:', accept: ['pi', '3.14'], placeholder: 'Period', explanation: 'Period = $2\\pi / 2 = \\pi$.' },
-    { difficulty: 'hard', question: 'Solve $\\cos(x) = 0$ for $x \\in [0, 2\\pi)$. Give radians.', accept: ['pi/2, 3pi/2'], placeholder: 'Solutions in radians', explanation: '$x = \\pi/2, 3\\pi/2$.' },
-    { difficulty: 'medium', question: 'Law of cosines: $c^2 = a^2 + b^2 - 2ab\\cos C$. Which angle appears inside cosine?', accept: ['C', 'gamma', 'angle C'], placeholder: 'Angle', explanation: '$c^2 = a^2 + b^2 - 2ab\\cos C$.' },
+    { difficulty: 'easy', question: 'In triangle ABC, $A = 48^\\circ$ and $B = 67^\\circ$. You extend side BC beyond C. How large is the exterior angle at C, in degrees?', accept: [115], placeholder: 'degrees', hint: '<p>An exterior angle and the angle next to it form a straight line.</p>', explanation: 'The angle inside the triangle is $180 - 48 - 67 = 65$ degrees. The exterior angle is $180 - 65 = 115$ degrees, and that is also $A + B$.' },
+    { difficulty: 'easy', question: 'In triangle ABC, $A = 40^\\circ$ and $B = 65^\\circ$. Write the sides $a$, $b$, and $c$ in order, from the shortest to the longest.', accept: ['a, b, c', 'a < b < c'], placeholder: 'e.g. c, a, b', hint: '<p>Find the third angle first.</p>', explanation: '$C = 180^\\circ - 40^\\circ - 65^\\circ = 75^\\circ$. The angles in order are $40^\\circ \\lt 65^\\circ \\lt 75^\\circ$, and a longer side lies opposite a larger angle. The order is a, b, c.' },
+    { difficulty: 'medium', question: 'In triangle ABC, $\\frac{a}{\\sin A} = 20$ cm and $\\sin B = 0.6$. How long is side $b$, in cm?', accept: [12], placeholder: 'Number', hint: '<p>All three ratios of a side to the sine of its opposite angle are equal.</p>', explanation: 'The ratio is the same for every side, so $\\frac{b}{\\sin B} = 20$. This gives $b = 20 \\cdot 0.6 = 12$ cm.' },
     { difficulty: 'hard', question: 'Area of triangle using trig: $A = \\frac{1}{2}ab\\sin(C)$. If $a=5, b=8, C=30°$, area $=$?', accept: [10, '10'], placeholder: 'Area', explanation: '$A = \\frac{1}{2}(5)(8)\\sin(30°) = 20 \\times 0.5 = 10$.' },
-    { difficulty: 'hard', question: 'In triangle: $a/\\sin A = b/\\sin B$. This is the law of:', accept: ['sines', 'law of sines'], placeholder: 'Name', explanation: 'Law of Sines: $\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C}$.' },
-    { difficulty: 'easy', question: 'Inverse of $\\sin$:', accept: ['arcsin', 'sin^(-1)', 'asin'], placeholder: 'Function', explanation: '$\\arcsin$ or $\\sin^{-1}$.' },
-    { difficulty: 'medium', question: 'In navigation, a bearing is measured from:', accept: ['north', 'due north'], placeholder: 'Direction', explanation: 'Bearings: measured clockwise from due north.' },
-    { difficulty: 'easy', question: 'Period of $\\cos(x)$ in radians:', accept: ['2pi', '2\\pi'], placeholder: 'Radians', explanation: '$\\cos x$ repeats every $2\\pi$ radians, equivalent to $360^\\circ$ when using degrees.' },
-    { difficulty: 'hard', question: 'Damped oscillation: $y = e^{-t}\\cos(t)$ approaches what as $t \\to \\infty$?', accept: [0, '0'], placeholder: 'Value', explanation: '$e^{-t} \\to 0$, so the oscillation decays to 0.' },
-    { difficulty: 'easy', question: 'Tangent function is undefined when $\\cos(\\theta) =$?', accept: [0, '0'], placeholder: 'Value', explanation: '$\\tan = \\sin/\\cos$. Undefined when $\\cos = 0$.' },
-    { difficulty: 'hard', question: 'Heron\'s formula: $A = \\sqrt{s(s-a)(s-b)(s-c)}$ where $s =$?', accept: ['(a+b+c)/2', 'semiperimeter'], placeholder: 'Formula', explanation: '$s = (a + b + c)/2$: the semi-perimeter.' },
-    { difficulty: 'easy', question: 'Amplitude of $y = \\cos(x)$:', accept: [1, '1'], placeholder: 'Number', explanation: 'Amplitude = 1 (coefficient of $\\cos$).' },
-    { difficulty: 'hard', question: 'Polar form of $1 + i$: $r =$?', accept: ['sqrt(2)', '1.414'], placeholder: 'Modulus', explanation: '$r = \\sqrt{1^2 + 1^2} = \\sqrt{2}$.' },
-    { difficulty: 'easy', question: 'Secant = 1 / ?', accept: ['cos', 'cos(x)', 'cosine'], placeholder: 'Function', explanation: '$\\sec x = 1/\\cos x$.' },
-    { difficulty: 'hard', question: 'Complex number $re^{i\\theta}$: modulus is $r$, argument is:', accept: ['theta', '\\theta'], placeholder: 'What?', explanation: 'Euler form: $re^{i\\theta}$. $r$ = modulus, $\\theta$ = argument.' },
-    { difficulty: 'easy', question: 'For uniform rotation through $\\theta$ radians in time $t$, angular speed is $\\omega=\\theta/$ what?', accept: ['t', 'time'], placeholder: 'Variable', explanation: 'For a nonnegative angle traveled, $\\omega=\\theta/t$ has units of radians per unit time.' },
-    { difficulty: 'hard', question: 'For real $\\omega$ and real $s>0$, is $\\mathcal{L}\\{\\sin(\\omega t)\\}=\\frac{\\omega}{s^2+\\omega^2}$?', accept: ['yes', 'true'], placeholder: 'True?', explanation: 'Yes. The assumption $s>0$ ensures convergence of the defining integral from $t=0$ to infinity.' },
-    { difficulty: 'easy', question: 'Period of $\\tan(x)$ in radians:', accept: ['pi', '\\pi'], placeholder: 'Radians', explanation: '$\\tan x$ repeats every $\\pi$ radians, equivalent to $180^\\circ$ when using degrees.' },
-    { difficulty: 'hard', question: 'A Fourier series uses which functions at integer multiples of a fundamental frequency?', accept: ['sines and cosines', 'sin and cos'], placeholder: 'Functions', explanation: 'A real Fourier series uses a constant plus terms $a_n\\cos(n\\omega_0t)+b_n\\sin(n\\omega_0t)$, where $\\omega_0$ is the fundamental angular frequency. Convergence depends on the signal and the meaning of convergence.' },
-    { difficulty: 'medium', question: 'Vertical shift of $y = \\sin(x) + 3$: midline is $y =$?', accept: [3, '3'], placeholder: 'Number', explanation: 'Midline: $y = 3$.' },
-    { difficulty: 'hard', question: 'Simple harmonic motion: $x(t) = A\\cos(\\omega t + \\phi)$. What is $\\omega$ called?', accept: ['angular frequency'], placeholder: 'Name', explanation: '$\\omega = 2\\pi f$ is angular frequency. It measures the rate of change of oscillation phase.' },
-    { difficulty: 'medium', question: 'Phase shift of $y = \\sin(x - \\pi/4)$: shift right by how many radians?', accept: ['pi/4', '\\pi/4'], placeholder: 'Radians', explanation: '$y = \\sin(x - c)$ shifts right by $c$. Here $c=\\pi/4$ radians.' },
-    { difficulty: 'hard', question: 'Bessel functions can arise in wave problems with _____ symmetry.', accept: ['cylindrical', 'circular'], placeholder: 'Symmetry', explanation: 'Separating a wave equation in cylindrical coordinates can lead to a Bessel equation for the radial part.' },
+    { difficulty: 'medium', question: 'In triangle ABC, $\\sin A = 0.6$, $\\sin B = 0.8$, and $a = 12$. How long is side $b$?', accept: [16], placeholder: 'Number', hint: '<p>Write the Law of Sines with $b$ on top of its fraction.</p>', explanation: '$\\frac{b}{0.8} = \\frac{12}{0.6} = 20$, so $b = 20 \\cdot 0.8 = 16$.' },
+    { difficulty: 'medium', question: 'A triangle has $a = 20$, $b = 12$, and $\\sin A = 0.5$. What is $\\sin B$?', accept: [0.3], placeholder: 'Number', hint: '<p>Compare the sides first: the longer side has the larger sine.</p>', explanation: '$\\frac{\\sin B}{b} = \\frac{\\sin A}{a}$, so $\\sin B = \\frac{12 \\cdot 0.5}{20} = 0.3$.' },
+    { difficulty: 'medium', question: 'Two sides of a triangle are 5 cm and 8 cm long, and the angle between them is $60^\\circ$. How long is the third side, in cm?', accept: [7], placeholder: 'Number', hint: '<p>You know two sides and the angle between them.</p>', explanation: '$c^2 = 5^2 + 8^2 - 2 \\cdot 5 \\cdot 8 \\cdot \\cos 60^\\circ = 49$, so $c = \\sqrt{49} = 7$ cm.' },
+    { difficulty: 'hard', question: 'A triangle has sides of 5 m, 7 m, and 8 m. How large is the angle opposite the side of 8 m? Round to the nearest degree.', accept: [82], tolerance: 0.5, placeholder: 'degrees', hint: '<p>Solve the Law of Cosines for the cosine.</p>', explanation: '$\\cos C = \\frac{5^2 + 7^2 - 8^2}{2 \\cdot 5 \\cdot 7} \\approx 0.1429$, so $C \\approx 82^\\circ$.' },
+    { difficulty: 'medium', question: 'A triangle has sides $a = 4$, $b = 5$, and $c = 6$. Find $\\cos C$ as a fraction.', accept: ['1/8', '0.125'], placeholder: 'e.g. 3/7', hint: '<p>The side $c$ lies opposite the angle $C$.</p>', explanation: '$\\cos C = \\frac{4^2 + 5^2 - 6^2}{2 \\cdot 4 \\cdot 5} = \\frac{5}{40} = \\frac{1}{8}$.' },
+    { difficulty: 'medium', question: 'In triangle ABC, $a = 6$, $b = 10$, and $C = 120^\\circ$. By how much is $c^2$ larger than $a^2 + b^2$?', accept: [60], placeholder: 'Number', hint: '<p>Work out the term $-2ab\\cos C$.</p>', explanation: '$-2ab\\cos C = -2 \\cdot 6 \\cdot 10 \\cdot \\left(-\\frac{1}{2}\\right) = 60$. The cosine of an obtuse angle is negative, so this term makes $c^2$ larger.' },
+    { difficulty: 'hard', question: 'A triangular garden has sides of 13 m, 14 m, and 15 m. What is its area in square meters?', accept: [84], placeholder: 'Number', hint: '<p>Heron’s formula is $K = \\sqrt{s(s-a)(s-b)(s-c)}$, where $s$ is half the perimeter.</p>', explanation: 'Half the perimeter is $s = \\frac{13 + 14 + 15}{2} = 21$. Heron\'s formula gives $K = \\sqrt{21 \\cdot 8 \\cdot 7 \\cdot 6} = \\sqrt{7056} = 84$ square meters.' },
+    { difficulty: 'medium', question: 'A triangle has an area of $30$ square centimeters. Sides $a$ and $b$ meet at an angle of $30^\\circ$, and $a = 12$ cm. How long is $b$, in cm?', accept: [10], placeholder: 'Number', hint: '<p>Use $K = \\frac{1}{2}ab\\sin C$ and solve for $b$.</p>', explanation: '$\\frac{1}{2} \\cdot 12 \\cdot \\sin 30^\\circ = 3$, so $30 = 3 b$. This gives $b = 30 / 3 = 10$ cm.' },
+    { difficulty: 'hard', question: 'In triangle ABC, $A = 30^\\circ$ and $b = 12$. Side $a$ is a whole number. For how many lengths of $a$ do two different triangles fit the data?', accept: [5], placeholder: 'Number', hint: '<p>Two triangles need $b \\sin A \\lt a \\lt b$.</p>', explanation: 'The height is $b \\sin A = 12 \\cdot \\frac{1}{2} = 6$, so $a$ must lie between 6 and 12. The whole numbers from 7 to 11 fit, and there are $11 - 7 + 1 = 5$ of them.' },
+    { difficulty: 'medium', question: 'You know two sides of a triangle and the angle opposite one of them. The inverse sine on your calculator gives $B = 48^\\circ$. Which second angle must you test as well, in degrees?', accept: [132], placeholder: 'degrees', hint: '<p>Two angles between 0° and 180° share each sine.</p>', explanation: '$\\sin B = \\sin(180^\\circ - B)$, so the second angle is $180 - 48 = 132$ degrees. Keep it only if a positive third angle is left.' },
+    { difficulty: 'medium', question: 'A ship sails on a bearing of $040^\\circ$ and then on a bearing of $120^\\circ$. A bearing is the angle measured clockwise from north. How large is the angle between the two parts of its path at the turning point, in degrees?', accept: [100], placeholder: 'degrees', hint: '<p>Draw both directions at the turning point.</p>', explanation: 'The ship turns by $120 - 40 = 80$ degrees. A path without a turn has an angle of $180^\\circ$, so the angle at the turning point is $180 - 80 = 100$ degrees.' },
+    { difficulty: 'hard', question: 'A ship sails 3 km in a straight line, turns by $60^\\circ$, and sails another 5 km. How far is it from its starting point, in km?', accept: [7], placeholder: 'Number', hint: '<p>First find the angle inside the triangle at the turning point.</p>', explanation: 'The angle inside the triangle is $180^\\circ - 60^\\circ = 120^\\circ$. So $d^2 = 3^2 + 5^2 - 2 \\cdot 3 \\cdot 5 \\cdot \\cos 120^\\circ = 49$, and $d = \\sqrt{49} = 7$ km.' },
+    { difficulty: 'hard', question: 'Points P and Q on a straight shore are 100 m apart. A boat is at B. In triangle PQB, the angle at P is $60^\\circ$ and the angle at Q is $75^\\circ$. How far is the boat from P, to the nearest meter?', accept: [137], tolerance: 0.5, placeholder: 'Number', hint: '<p>The distance PB lies opposite the angle at Q.</p>', explanation: 'The angle at B is $180^\\circ - 60^\\circ - 75^\\circ = 45^\\circ$. The Law of Sines gives $PB = \\frac{100 \\cdot \\sin 75^\\circ}{\\sin 45^\\circ} \\approx 137$ m.' },
+    { difficulty: 'easy', question: 'Two sides of a triangle are 6 cm and 9 cm long. The third side has a whole number of centimeters. What is the greatest length it can have, in cm?', accept: [14], placeholder: 'Number', hint: '<p>The third side must be shorter than the other two together.</p>', explanation: 'The third side must be shorter than $6 + 9 = 15$ cm. The greatest whole number below that is $15 - 1 = 14$.' },
+    { difficulty: 'hard', question: 'Two ropes pull on a hook with forces of 7 kN and 8 kN. The angle between the ropes is $60^\\circ$. How large is the total force, in kN?', accept: [13], placeholder: 'Number', hint: '<p>Put the two arrows head to tail and find the angle between them.</p>', explanation: 'Place the second arrow at the tip of the first. The angle inside the triangle is then $180^\\circ - 60^\\circ = 120^\\circ$. So $F^2 = 7^2 + 8^2 - 2 \\cdot 7 \\cdot 8 \\cdot \\cos 120^\\circ = 169$, and $F = \\sqrt{169} = 13$ kN.' },
+    { difficulty: 'medium', question: 'A parallelogram has sides of 8 cm and 15 cm that meet at an angle of $60^\\circ$. How long is its shorter diagonal, in cm?', accept: [13], placeholder: 'Number', hint: '<p>The shorter diagonal lies opposite the smaller angle.</p>', explanation: 'The shorter diagonal lies opposite the angle of $60^\\circ$, so $d^2 = 8^2 + 15^2 - 2 \\cdot 8 \\cdot 15 \\cdot \\cos 60^\\circ = 169$ and $d = \\sqrt{169} = 13$ cm.' },
+    { difficulty: 'hard', question: 'A triangle has $C = 120^\\circ$, $a = 3$, and $c = 7$. How long is side $b$?', accept: [5], placeholder: 'Number', hint: '<p>Write the Law of Cosines and solve the quadratic equation for $b$.</p>', explanation: 'Since $\\cos 120^\\circ = -\\frac{1}{2}$, the law reads $7^2 = 3^2 + b^2 + 3b$. So $b^2 + 3b - 40 = 0$, which factors into $(b - 5)(b + 8) = 0$. A length is positive, so $b = 5$.' },
+    { difficulty: 'medium', question: 'The hands of a clock are 5 cm and 8 cm long. How far apart are their tips at 2 o\'clock, in cm?', accept: [7], placeholder: 'Number', hint: '<p>How many degrees lie between two numbers on a clock?</p>', explanation: 'At 2 o\'clock the angle between the hands is $60^\\circ$. So $d^2 = 5^2 + 8^2 - 2 \\cdot 5 \\cdot 8 \\cdot \\cos 60^\\circ = 49$, and $d = \\sqrt{49} = 7$ cm.' },
+    { difficulty: 'hard', question: 'You look up at the top of a tower, and your line of sight makes an angle of $25^\\circ$ with the level ground. You walk 60 m toward the tower, and the angle is now $40^\\circ$. How high is the tower above your eyes, to the nearest meter?', accept: [63], tolerance: 0.5, placeholder: 'Number', hint: '<p>Look at the thin triangle between your two positions and the top.</p>', explanation: 'The third angle of the thin triangle is $40^\\circ - 25^\\circ = 15^\\circ$. Your second line of sight has the length $\\frac{60 \\cdot \\sin 25^\\circ}{\\sin 15^\\circ} \\approx 98$ m. The height is $98 \\cdot \\sin 40^\\circ \\approx 63$ m.' },
     { difficulty: 'hard', question: 'How many triangles satisfy $A=120^\\circ$, $a=10$, and $b=10$?', accept: [0, '0', 'none'], placeholder: 'Number of triangles', explanation: 'The candidate angles $B=60^\\circ$ and $120^\\circ$ leave no positive third angle. An obtuse known angle requires $a>b$.' },
     { difficulty: 'medium', question: 'Can lengths $4$, $7$, and $11$ form a nondegenerate triangle? Answer yes or no.', accept: ['no'], placeholder: 'yes or no', explanation: '$4+7=11$. The strict triangle inequality requires a sum greater than the longest side; equality produces a straight segment.' }
   ],
@@ -800,8 +800,8 @@ topics: [
     { difficulty: 'medium', question: 'Solve: $A = 42°$, $B = 63°$, $c = 12$. Find sides $a$ and $b$.', steps: [
       { content: '$C = 180° - 42° - 63° = 75°$.' },
       { content: 'Law of Sines: $\\frac{a}{\\sin 42°} = \\frac{12}{\\sin 75°}$.' },
-      { content: '$a = \\frac{12 \\sin 42°}{\\sin 75°} = \\frac{12(0.6691)}{0.9659} \\approx 8.31$.' },
-      { content: '$b = \\frac{12 \\sin 63°}{\\sin 75°} = \\frac{12(0.8910)}{0.9659} \\approx 11.07$.' }
+      { content: '$a = \\frac{12 \\sin 42°}{\\sin 75°} \\approx \\frac{12(0.6691)}{0.9659} \\approx 8.31$.' },
+      { content: '$b = \\frac{12 \\sin 63°}{\\sin 75°} \\approx \\frac{12(0.8910)}{0.9659} \\approx 11.07$.' }
     ], explanation: 'AAS/ASA: find the third angle, then use Law of Sines for each side.' },
     { difficulty: 'hard', question: 'A surveyor measures two sides of a plot: 150m and 200m, with included angle 110°. Find the third side.', steps: [
       { content: 'SAS: Use Law of Cosines. $c^2 = 150^2 + 200^2 - 2(150)(200)\\cos 110°$.' },

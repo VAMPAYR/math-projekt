@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Widget gallery</title>
+  <!-- Contributor page. Query: ?id=reasoning.sum-of-odds  ?tag=proof  ?kind=2d  ?w=340  ?theme=dark  ?eager=1 -->
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/figures.css">
+  <link rel="stylesheet" href="../css/code.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+    .bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4); border-bottom: var(--line-w) solid var(--line); background: var(--surface); }
+    .bar h1 { margin: 0 auto 0 0; font: 700 var(--text-xl)/1.1 var(--font-display); }
+    .bar input, .bar select, .bar button { min-height: 44px; padding: 0 var(--s3); border: var(--line-w) solid var(--line-strong); border-radius: var(--r-md); background: var(--raised); color: var(--ink); font: 600 var(--text-sm) var(--font-body); }
+    .bar input { width: 190px; }
+    .bar button[aria-pressed='true'] { border-color: var(--hue-edge); background: var(--hue); color: var(--on-hue); }
+    .bar :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .grid { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: var(--s5); padding: var(--s5) var(--s3); }
+    .card { width: calc(var(--w, 560px) + 2 * var(--card-pad)); max-width: 100%; --card-pad: 20px; padding: var(--card-pad); border: var(--line-w) solid var(--line); border-radius: var(--r-xl); background: var(--surface); }
+    .card h2 { margin: 0; font: 650 var(--text-lg)/1.2 var(--font-display); }
+    .card .id { margin: 2px 0 var(--s3); color: var(--ink-3); font: var(--text-xs) var(--font-mono); overflow-wrap: anywhere; }
+    .card .slot { min-height: 220px; }
+    .card .notes { margin: var(--s3) 0 0; padding: 0; color: var(--ink-3); font-size: var(--text-xs); list-style: none; }
+    .card .notes b { color: var(--persimmon); }
+    @media (max-width: 480px) { .grid { padding: var(--s3) 0; } .card { --card-pad: 14px; border-radius: 0; border-width: var(--line-w) 0; } }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <h1>Widget gallery</h1>
+    <input id="search" type="search" placeholder="Filter by id or title" aria-label="Filter by id or title">
+    <select id="tag" aria-label="Tag"><option value="">All tags</option></select>
+    <button type="button" data-width="340">340</button>
+    <button type="button" data-width="560">560</button>
+    <button type="button" data-width="700">700</button>
+    <button type="button" id="theme">Dark</button>
+    <button type="button" id="audit">Audit</button>
+  </header>
+  <main class="grid" id="grid"></main>
+
+  <script src="../vendor/katex/katex.min.js"></script>
+  <script src="../vendor/motion.min.js"></script>
+  <script src="../js/sdk/motion_kit.js"></script>
+  <script src="../js/sdk/figure.js"></script>
+  <script src="../js/sdk/widgets.js"></script>
+  <script src="../js/sdk/lab3d.js"></script>
+  <script src="../js/sdk/mini_python.js"></script>
+  <script src="../js/sdk/code_lab.js"></script>
+  <script src="../js/widgets/numbers.js"></script>
+  <script src="../js/widgets/geometry.js"></script>
+  <script src="../js/widgets/functions.js"></script>
+  <script src="../js/widgets/calculus.js"></script>
+  <script src="../js/widgets/multivariable.js"></script>
+  <script src="../js/widgets/probability.js"></script>
+  <script src="../js/widgets/studies.js"></script>
+  <script src="../js/widgets/models.js"></script>
+  <script src="../js/widgets/mechanics.js"></script>
+  <script src="../js/widgets/waves_fields.js"></script>
+  <script src="../js/widgets/quantum_stat.js"></script>
+  <script src="../js/widgets/finance.js"></script>
+  <script src="../js/widgets/reasoning.js"></script>
+  <script src="../js/widgets/fields_relativity.js"></script>
+  <script src="../js/widgets/lines.js"></script>
+  <script src="../js/widgets/logic.js"></script>
+  <script src="../js/widgets/python.js"></script>
+  <script src="../js/labs/geometry_labs.js"></script>
+  <script src="../js/labs/linear_labs.js"></script>
+  <script src="../js/labs/calculus_labs.js"></script>
+  <script src="../js/labs/field_labs.js"></script>
+  <script src="../js/labs/mechanics_labs.js"></script>
+  <script src="../js/labs/relativity_labs.js"></script>
+  <script src="../js/labs/quantum_labs.js"></script>
+  <script src="../js/labs/finance_labs.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const query = new URLSearchParams(location.search);
+      const grid = document.getElementById('grid');
+      const search = document.getElementById('search');
+      const tag = document.getElementById('tag');
+      const themeButton = document.getElementById('theme');
+      const mounted = new Map();
+      const eager = query.has('eager') || query.has('id');
+
+      function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeButton.textContent = theme === 'dark' ? 'Light' : 'Dark';
+        try { localStorage.setItem('math_projekt_theme', theme); } catch (error) { /* storage can be blocked */ }
+      }
+      let saved = null;
+      try { saved = localStorage.getItem('math_projekt_theme'); } catch (error) { /* storage can be blocked */ }
+      setTheme(query.get('theme') || (saved === 'dark' ? 'dark' : 'light'));
+      themeButton.addEventListener('click', () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+      function setWidth(width) {
+        document.documentElement.style.setProperty('--w', `${width}px`);
+        document.querySelectorAll('[data-width]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.width === String(width))));
+      }
+      setWidth(query.get('w') || 560);
+      document.querySelectorAll('[data-width]').forEach(b => b.addEventListener('click', () => setWidth(b.dataset.width)));
+
+      const all = MathWidgets.list({ kind: query.get('kind') || undefined });
+      Array.from(new Set([].concat(...all.map(d => d.tags || [])))).sort().forEach(name => tag.add(new Option(name, name)));
+      tag.value = query.get('tag') || '';
+
+      function report(def) {
+        const entry = mounted.get(def.id);
+        if (!entry) return;
+        const issues = entry.handle.audit ? entry.handle.audit() : [];
+        entry.notes.replaceChildren(...issues.map(issue => {
+          const li = document.createElement('li');
+          const b = document.createElement('b');
+          b.textContent = `${issue.type || 'issue'}: `;
+          li.append(b, issue.message || String(issue));
+          return li;
+        }));
+      }
+      const watcher = new IntersectionObserver(entries => entries.forEach(entry => {
+        const card = entry.target;
+        if (entry.isIntersecting) show(card);
+        else if (card.def.kind === '3d') hide(card);
+      }), { rootMargin: '300px' });
+
+      function show(card) {
+        if (mounted.has(card.def.id)) return;
+        const handle = MathWidgets.mount(card.querySelector('.slot'), card.def.id, {
+          onGoal: () => handle.celebrate(),
+          goal: query.get('goal') ? { named: query.get('goal') } : undefined
+        });
+        mounted.set(card.def.id, { handle, notes: card.querySelector('.notes') });
+      }
+      function hide(card) {
+        const entry = mounted.get(card.def.id);
+        if (!entry) return;
+        entry.handle.destroy();
+        mounted.delete(card.def.id);
+      }
+      function render() {
+        watcher.disconnect();
+        MathWidgets.destroyAll();
+        mounted.clear();
+        const words = search.value.trim().toLowerCase();
+        const only = query.get('id');
+        const shown = all.filter(d => (!only || d.id === only) && (!tag.value || (d.tags || []).includes(tag.value)) && (!words || `${d.id} ${d.title}`.toLowerCase().includes(words)));
+        grid.replaceChildren(...shown.map(def => {
+          const card = document.createElement('article');
+          card.className = 'card';
+          card.def = def;
+          const title = document.createElement('h2');
+          title.textContent = def.title;
+          const id = document.createElement('p');
+          id.className = 'id';
+          id.textContent = [def.id, def.kind === '3d' ? '3D' : null, ...Object.keys(def.goals || {}).map(g => `goal:${g}`)].filter(Boolean).join('  ');
+          const slot = document.createElement('div');
+          slot.className = 'slot';
+          const notes = document.createElement('ul');
+          notes.className = 'notes';
+          card.append(title, id, slot, notes);
+          return card;
+        }));
+        Array.from(grid.children).forEach(card => { if (eager && (card.def.kind !== '3d' || query.has('id'))) show(card); else watcher.observe(card); });
+      }
+      search.addEventListener('input', render);
+      tag.addEventListener('change', render);
+      document.getElementById('audit').addEventListener('click', () => all.forEach(report));
+      render();
+      window.gallery = { mounted, setTheme, setWidth, render };
+    })();
+  </script>
+</body>
+</html>

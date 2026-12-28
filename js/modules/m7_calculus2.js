@@ -8,8 +8,8 @@ const WHY = (title, body) => `<div class="why-box"><div class="why-box-header" o
 window.MATH_MODULES.push({
 id: 'calculus2',
 order: 11,
-title: 'Calculus 2B: Sequences \u0026 Series',
-description: 'Sequences, infinite series, and convergence tests. When does adding infinitely many numbers give a finite answer? Requires: integration (Module 10).',
+title: 'Calculus 2B: Series, Applications, and Differential Equations',
+description: 'Cover integration by parts, sequences, series convergence, applications of integrals, parametric and polar curves, and first-order differential equations, building on Calculus 2A: Integration Techniques and Taylor Series.',
 topics: [
 
 /* TOPIC 7.1: Integration by Parts */
@@ -18,9 +18,9 @@ topics: [
   title: 'Integration by Parts',
   description: 'The product rule in reverse: integrating products of functions.',
   prereqRecap: [
-    { term: 'Product Rule', definition: '$(fg)\' = f\'g + fg\'$ (Module 6).' },
-    { term: 'Integral', definition: '$\\int f(x)\\,dx = F(x) + C$ where $F\' = f$ (Module 6).' },
-    { term: 'U-Substitution', definition: 'Let $u = g(x)$ to simplify $\\int f(g(x))g\'(x)\\,dx$ (Module 6).' }
+    { term: 'Product Rule', definition: '$(fg)\' = f\'g + fg\'$.' },
+    { term: 'Integral', definition: '$\\int f(x)\\,dx = F(x) + C$ where $F\' = f$.' },
+    { term: 'U-Substitution', definition: 'Let $u = g(x)$ to simplify $\\int f(g(x))g\'(x)\\,dx$.' }
   ],
   whyExists: { html: `
     <p><strong>Why integration by parts?</strong> U-substitution handles compositions. Integration by parts handles products: $\\int x e^x\\,dx$, $\\int x \\sin x\\,dx$, $\\int \\ln x\\,dx$. It comes from integrating the product rule.</p>
@@ -28,24 +28,7 @@ topics: [
   ` },
   concept: { html: `
 
-<div class="math-diagram">
-<svg viewBox="0 0 400 200" width="400" height="200" xmlns="http://www.w3.org/2000/svg">
-  <line x1="40" y1="170" x2="380" y2="170" stroke="#94a3b8" stroke-width="1"/>
-  <line x1="60" y1="20" x2="60" y2="180" stroke="#94a3b8" stroke-width="1"/>
-  <line x1="40" y1="80" x2="380" y2="80" stroke="#f59e0b" stroke-width="1" stroke-dasharray="5,5"/>
-  <text x="385" y="83" fill="#f59e0b" font-size="10" font-family="Inter,sans-serif">L</text>
-  <circle cx="80" cy="150" r="3" fill="#3b82f6"/><circle cx="105" cy="31" r="3" fill="#3b82f6"/><circle cx="130" cy="114.3" r="3" fill="#3b82f6"/><circle cx="155" cy="55.99000000000001" r="3" fill="#3b82f6"/><circle cx="180" cy="96.80699999999999" r="3" fill="#3b82f6"/><circle cx="205" cy="68.2351" r="3" fill="#3b82f6"/><circle cx="230" cy="88.23543" r="3" fill="#3b82f6"/><circle cx="255" cy="74.23519900000001" r="3" fill="#3b82f6"/><circle cx="280" cy="84.0353607" r="3" fill="#3b82f6"/><circle cx="305" cy="77.17524751" r="3" fill="#3b82f6"/><circle cx="330" cy="81.97732674299999" r="3" fill="#3b82f6"/><circle cx="355" cy="78.6158712799" r="3" fill="#3b82f6"/>
-  <text x="200" y="18" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">Sequence converging to limit L</text>
-  <text x="200" y="38" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="Inter,sans-serif">Terms oscillate but approach L as n → ∞</text>
-  <text x="80" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₁</text>
-  <text x="105" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₂</text>
-  <text x="130" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₃</text>
-  <text x="310" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">aₙ</text>
-</svg>
-</div>
-<p class="math-diagram-label">A converging sequence: each term gets closer to the limit L</p>
-
-    <div class="callout callout-key"><h4>Integration by Parts Formula</h4>
+<div class="callout callout-key"><h4>Integration by Parts Formula</h4>
     <p>$$\\int u\\,dv = uv - \\int v\\,du$$</p>
     <p>Choose $u$ and $dv$ from the integrand. Then compute $du$ and $v$.</p></div>
     <div class="callout callout-key"><h4>LIATE Rule (choosing $u$)</h4>
@@ -87,7 +70,7 @@ topics: [
     { difficulty: 'easy', question: 'In $\\int x\\cos x\\,dx$, the best choice for $u$ is:', options: ['$\\cos x$', '$x$', '$x\\cos x$', '$dx$'], correctIndex: 1, hint: '<p>LIATE: Algebraic before Trigonometric.</p>', correctExplanation: '$u = x$ (algebraic). $dv = \\cos x\\,dx$. Then $du = dx$, $v = \\sin x$.', wrongExplanations: { 0: 'Choosing $u = \\cos x$ makes $du = -\\sin x\\,dx$ and $v = x^2/2$, creating a harder integral.', 2: 'You must split the integrand into $u$ and $dv$.', 3: '$dx$ is part of $dv$, not $u$.' } },
     { difficulty: 'medium', question: '$\\int \\ln x\\,dx = $?', options: ['$\\frac{1}{x} + C$', '$x\\ln x - x + C$', '$x\\ln x + C$', '$\\frac{(\\ln x)^2}{2} + C$'], correctIndex: 1, hint: '<p>$u = \\ln x$, $dv = dx$.</p>', correctExplanation: '$u = \\ln x, du = \\frac{1}{x}dx, v = x$. $x\\ln x - \\int x \\cdot \\frac{1}{x}\\,dx = x\\ln x - x + C$.', wrongExplanations: { 0: 'That is the derivative of $\\ln x$, not its integral.', 2: 'Missing the $-x$ term from $-\\int 1\\,dx$.', 3: 'That would be $\\int \\frac{\\ln x}{x}\\,dx$, not $\\int \\ln x\\,dx$.' } },
     { difficulty: 'medium', question: '$\\int x^2 e^x\\,dx$ requires IBP how many times?', options: ['0', '1', '2', '3'], correctIndex: 2, hint: '<p>Each application reduces the power of $x$ by 1.</p>', correctExplanation: 'First IBP: $x^2 e^x - 2\\int xe^x\\,dx$. Second IBP on $\\int xe^x\\,dx$.', wrongExplanations: { 0: 'This is not a basic integral; IBP is required.', 1: 'One application leaves $\\int xe^x\\,dx$, which still needs IBP.', 3: 'Two applications reduce $x^2 \\to x \\to 1$, and $\\int e^x\\,dx = e^x$ is basic.' } },
-    { difficulty: 'hard', question: '$\\int e^x \\sin x\\,dx$ requires:', options: ['One IBP', 'Two IBPs + solving for the integral', 'U-substitution', 'Cannot be integrated'], correctIndex: 1, hint: '<p>After two IBPs, the original integral reappears.</p>', correctExplanation: 'After two applications, you get $\\int e^x\\sin x\\,dx = e^x\\sin x - e^x\\cos x - \\int e^x\\sin x\\,dx$. Move the integral to the left: $2\\int e^x\\sin x\\,dx = e^x(\\sin x - \\cos x)$.', wrongExplanations: { 0: 'One IBP leaves another integral that requires IBP again.', 2: 'No obvious substitution simplifies this.', 3: 'It is integrable; the trick is solving the algebraic equation for the integral.' } },
+    { difficulty: 'hard', question: '$\\int e^x \\sin x\\,dx$ requires:', options: ['One IBP', 'Two IBPs + solving for the integral', 'U-substitution', 'Cannot be integrated'], correctIndex: 1, hint: '<p>After two IBPs, the original integral reappears.</p>', correctExplanation: 'After two applications, you get $\\int e^x\\sin x\\,dx = e^x\\sin x - e^x\\cos x - \\int e^x\\sin x\\,dx$. Move the integral to the left: $2\\int e^x\\sin x\\,dx = e^x(\\sin x - \\cos x)$.', wrongExplanations: { 0: 'One IBP leaves another integral that requires IBP again.', 2: 'No obvious substitution simplifies this.', 3: 'It is integrable. Solve the algebraic equation for the integral.' } },
     { difficulty: 'hard', question: 'Evaluate $\\int_0^1 x e^{-x}\\,dx$ (to 3 decimal places):', options: ['$0.264$', '$0.368$', '$0.632$', '$1.000$'], correctIndex: 0, hint: '<p>IBP: $u = x, dv = e^{-x}dx$. Then evaluate at bounds.</p>', correctExplanation: '$u=x, v=-e^{-x}$. $[-xe^{-x}]_0^1 + \\int_0^1 e^{-x}\\,dx = -e^{-1} + [-e^{-x}]_0^1 = -e^{-1} + (-e^{-1}+1) = 1-2e^{-1} \\approx 0.264$.', wrongExplanations: { 1: '$e^{-1} \\approx 0.368$, but that is not the full computation.', 2: '$1 - e^{-1} \\approx 0.632$. The correct answer is $1 - 2e^{-1} \\approx 0.264$.', 3: 'The integral is less than the area of the unit square.' } },
     { difficulty: 'easy', question: 'The IBP formula $\\int u\\,dv = uv - \\int v\\,du$ is derived from which rule?', options: ['Chain rule', 'Product rule', 'Quotient rule', 'Power rule'], correctIndex: 1, hint: '<p>Which differentiation rule involves products?</p>', correctExplanation: 'IBP comes from integrating the product rule: $(uv)\' = u\'v + uv\'$.', wrongExplanations: { 0: 'The chain rule gives u-substitution, not IBP.', 2: 'The quotient rule is not directly integrated in standard techniques.', 3: 'The power rule gives the power rule for integration.' } }
   ],
@@ -96,40 +79,40 @@ topics: [
     { difficulty: 'easy', question: 'The IBP formula is $\\int u\\,dv = uv -$ ?', accept: ['int v du', '\\int v du', 'integral of v du'], placeholder: 'What is subtracted?', explanation: '$\\int u\\,dv = uv - \\int v\\,du$.' },
     { difficulty: 'medium', question: '$\\int \\ln x\\,dx = x\\ln x - $ ?$+ C$', accept: ['x'], placeholder: 'What term?', explanation: '$\\int \\ln x\\,dx = x\\ln x - x + C$.' },
     { difficulty: 'hard', question: '$\\int x^2 e^x\\,dx$ requires how many rounds of IBP?', accept: [2, '2'], placeholder: 'Number', explanation: 'Each round reduces $x^n$ by 1. $x^2 \\to x \\to$ constant: 2 rounds.' },
-    { difficulty: 'medium', question: 'In tabular integration of $\\int x^2 e^x\\,dx$, how many derivative rows until zero?', accept: [3, '3'], placeholder: 'Number', explanation: '$x^2 \\to 2x \\to 2 \\to 0$. Three derivative rows.' },
+    { difficulty: 'medium', question: '$f$ has a continuous derivative, $f(1) = 7$, and $\\int_0^1 f(x)\\,dx = 3$. What is $\\int_0^1 x f\'(x)\\,dx$?', accept: [4], placeholder: 'Number', hint: '<p>Take $u = x$ and $dv = f\'(x)\\,dx$.</p>', explanation: 'With $u = x$ and $dv = f\'(x)\\,dx$ you have $du = dx$ and $v = f(x)$. So $\\int_0^1 x f\'(x)\\,dx = [x f(x)]_0^1 - \\int_0^1 f(x)\\,dx$. This is $7 - 3 = 4$.' },
     { difficulty: 'hard', question: '$\\int_0^{\\pi} x \\sin x\\, dx =$? (exact)', accept: ['pi', '3.14'], placeholder: 'Value', explanation: '$u=x, dv=\\sin x\\,dx$. $[-x\\cos x + \\sin x]_0^{\\pi} = \\pi$.' },
-    { difficulty: 'easy', question: '$\\int x\\,dx =$?', accept: ['x^2/2+C', 'x^2/2 + C'], placeholder: 'Expression', explanation: '$x^{1+1}/(1+1) + C = x^2/2 + C$.' },
-    { difficulty: 'hard', question: '$\\int x^2 \\sin x\\,dx$ requires integration by parts how many times?', accept: [2, '2'], placeholder: 'Number', explanation: 'Differentiate $x^2$ twice to reach a constant: $x^2 \\to 2x \\to 2$. Two applications.' },
-    { difficulty: 'easy', question: '$\\int 5\\,dx =$?', accept: ['5x+C', '5x + C'], placeholder: 'Expression', explanation: '$5x + C$.' },
-    { difficulty: 'hard', question: 'Integral of $\\ln(x)$ using IBP: final answer?', accept: ['xln(x)-x+C', 'x ln(x) - x + C'], placeholder: 'Expression', explanation: 'Let $u = \\ln x, dv = dx$. $\\int \\ln x\\,dx = x\\ln x - x + C$.' },
-    { difficulty: 'medium', question: 'When using IBP, what is the LIATE rule order?', accept: ['logs, inverse trig, algebraic, trig, exponential'], placeholder: 'Order', explanation: 'LIATE: Logarithmic, Inverse trig, Algebraic, Trigonometric, Exponential. Choose $u$ from left.' },
+    { difficulty: 'easy', question: 'For $\\int x e^{4x}\\,dx$ take $u = x$ and $dv = e^{4x}\\,dx$. What is $v$, with constant $0$?', accept: ['e^(4x)/4', '(1/4)e^(4x)'], placeholder: 'Expression', hint: '<p>Integrate dv to get v.</p>', explanation: '$v = \\int e^{4x}\\,dx = \\frac{1}{4} e^{4x}$, because the derivative of the exponent is $4$.' },
+    { difficulty: 'hard', question: 'Find $\\int_0^1 5x^2 e^x\\,dx$. Give 3 decimals.', accept: [3.591], tolerance: 0.0006, placeholder: 'Number', hint: '<p>Integrate by parts twice, with the power of x as u each time.</p>', explanation: 'Two rounds of parts give $\\int x^2 e^x\\,dx = (x^2 - 2x + 2)e^x + C$. So the value is $5(e - 2) \\approx 3.591$.' },
+    { difficulty: 'easy', question: 'In an integration by parts, $u = f(x)$ and $dv = dx$ give $uv = x f(x)$. If $f(2) = 3$ and $f(5) = 4$, what is $\\left[x f(x)\\right]_{2}^{5}$?', accept: [14], placeholder: 'Number', hint: '<p>Put each limit in for x, then subtract.</p>', explanation: 'The bracket is the value at the upper limit minus the value at the lower limit: $5 \\cdot 4 - 2 \\cdot 3 = 14$.' },
+    { difficulty: 'hard', question: 'Find $\\int x e^{3x}\\,dx$.', accept: ['xe^(3x)/3 - e^(3x)/9 + C', '(x/3 - 1/9)e^(3x) + C', '(3x - 1)e^(3x)/9 + C'], placeholder: 'Expression', hint: '<p>Take u = x, so that du = dx.</p>', explanation: 'With $u = x$ and $dv = e^{3x}\\,dx$ you get $v = \\frac{1}{3} e^{3x}$. The integral is $uv$ minus the integral of $v$, which gives $\\frac{x}{3}e^{3x} - \\frac{1}{9} e^{3x} + C$.' },
+    { difficulty: 'medium', question: 'Find $\\int_1^{4} \\ln x\\,dx$. Give 3 decimals.', accept: [2.545], tolerance: 0.0006, placeholder: 'Number', hint: '<p>Take $u = \\ln x$ and $dv = dx$.</p>', explanation: 'An antiderivative is $x\\ln x - x$. From 1 to 4 this gives $4\\ln 4 - 3 \\approx 2.545$.' },
     { difficulty: 'hard', question: 'Reduction formula relates $\\int \\sin^n x\\,dx$ to $\\int \\sin^{n-2} x\\,dx$. For $n = 2$: $\\int \\sin^2 x\\,dx =$?', accept: ['x/2-sin(2x)/4+C', '(x-sin(x)cos(x))/2+C'], placeholder: 'Expression', explanation: 'Using $\\sin^2 x = \\frac{1-\\cos(2x)}{2}$: $\\frac{x}{2} - \\frac{\\sin(2x)}{4} + C$.' },
-    { difficulty: 'medium', question: 'For $\\int x\\cos x\\,dx$: what should $u$ be?', accept: ['x'], placeholder: 'u = ?', explanation: 'LIATE: $x$ is algebraic (higher priority than $\\cos x$). Choose $u = x$, $dv = \\cos x\\,dx$.' },
-    { difficulty: 'hard', question: '$\\int x e^x\\,dx =$?', accept: ['xe^x-e^x+C', '(x-1)e^x+C'], placeholder: 'Expression', explanation: 'IBP: $u = x, dv = e^x dx$. $xe^x - e^x + C = (x-1)e^x + C$.' },
-    { difficulty: 'medium', question: 'Tabular method works best for $\\int P(x) \\cdot$ ? $\\,dx$', accept: ['e^x', 'sin(x)', 'cos(x)'], placeholder: 'Function', explanation: 'Tabular IBP: polynomial times $e^x$, $\\sin x$, or $\\cos x$.' },
-    { difficulty: 'easy', question: '$\\int e^x\\,dx =$?', accept: ['e^x+C', 'e^x + C'], placeholder: 'Expression', explanation: '$e^x$ is its own antiderivative.' },
-    { difficulty: 'hard', question: '$\\int e^x \\sin x\\,dx$ requires IBP:', accept: ['twice', '2 times', 'two times'], placeholder: 'How many?', explanation: 'Apply IBP twice, then solve for the integral algebraically.' },
-    { difficulty: 'medium', question: 'Wallis\'s formula gives $\\int_0^{\\pi/2} \\sin^n x\\,dx$ for even/odd $n$. For $n=2$:', accept: ['pi/4', '0.785'], placeholder: 'Value', explanation: '$\\int_0^{\\pi/2} \\sin^2 x\\,dx = \\pi/4$.' },
+    { difficulty: 'medium', question: 'Find $\\int (x + 5)e^x\\,dx$. Write the factor in front of $e^x$ as one sum.', accept: ['(x + 4)e^x + C', 'xe^x + 4e^x + C'], placeholder: 'Expression', hint: '<p>Take $u$ as the factor with $x$ and $dv = e^x\\,dx$.</p>', explanation: 'With $u = x + 5$ and $dv = e^x\\,dx$: $(x + 5)e^x - \\int e^x\\,dx = (x + 4)e^x + C$.' },
+    { difficulty: 'hard', question: 'Find $\\int_1^{3} x \\ln x\\,dx$. Give 3 decimals.', accept: [2.944], tolerance: 0.0006, placeholder: 'Number', hint: '<p>Let the logarithm be u.</p>', explanation: 'With $u = \\ln x$ and $dv = x\\,dx$, an antiderivative is $\\frac{x^2}{2}\\ln x - \\frac{x^2}{4}$. From 1 to 3 this gives $\\frac{9}{2}\\ln 3 - 2 \\approx 2.944$.' },
+    { difficulty: 'medium', question: 'Find $\\int_0^{\\pi/2} 4x \\cos x\\,dx$. Give 3 decimals.', accept: [2.283], tolerance: 0.0006, placeholder: 'Number', hint: '<p>Take $u$ as the factor with $x$ and $dv = \\cos x\\,dx$.</p>', explanation: 'An antiderivative of $x\\cos x$ is $x\\sin x + \\cos x$. So the value is $4\\left(\\frac{\\pi}{2} - 1\\right) \\approx 2.283$.' },
+    { difficulty: 'easy', question: 'For $\\int x \\cos(3x)\\,dx$ take $u = x$ and $dv = \\cos(3x)\\,dx$. What is $v$, with constant $0$?', accept: ['sin(3x)/3', '(1/3)sin(3x)'], placeholder: 'Expression', hint: '<p>Integrate dv to get v.</p>', explanation: '$v = \\int \\cos(3x)\\,dx = \\frac{1}{3}\\sin(3x)$, because the derivative of $3x$ is 3.' },
+    { difficulty: 'hard', question: 'Find $\\int_0^{\\pi} 3 e^x \\sin x\\,dx$. Give 2 decimals.', accept: [36.21], tolerance: 0.006, placeholder: 'Number', hint: '<p>After two rounds the first integral comes back.</p>', explanation: 'Two rounds of parts give $\\int e^x \\sin x\\,dx = \\frac{1}{2}e^x(\\sin x - \\cos x) + C$. So the value is $3 \\cdot \\frac{e^{\\pi} + 1}{2} \\approx 36.21$.' },
+    { difficulty: 'medium', question: 'Let $I_n = \\int_0^{\\pi/2} \\sin^n x\\,dx$. Integration by parts gives $I_n = \\frac{n-1}{n} I_{n-2}$ for $n \\ge 2$. What is $\\frac{I_{8}}{I_{4}}$?', accept: ['35/48'], placeholder: 'e.g. 5/9', hint: '<p>Apply the formula twice.</p>', explanation: '$I_{8} = \\frac{7}{8} I_{6}$ and $I_{6} = \\frac{5}{6} I_{4}$. So the ratio is $\\frac{7}{8} \\cdot \\frac{5}{6} = \\frac{35}{48}$.' },
     { difficulty: 'hard', question: '$\\int_0^1 \\ln(x)\\,dx =$?', accept: [-1, '-1'], placeholder: 'Number', explanation: 'IBP: $[x\\ln x - x]_0^1 = (0 - 1) - \\lim_{x \\to 0^+}(x\\ln x - x) = -1$.' },
-    { difficulty: 'medium', question: 'Trig integrals: $\\int \\sin^2 x\\,dx$ uses the identity $\\sin^2 x =$?', accept: ['(1-cos(2x))/2', '(1 - cos 2x)/2'], placeholder: 'Identity', explanation: 'Power reduction: $\\sin^2 x = \\frac{1 - \\cos 2x}{2}$.' },
-    { difficulty: 'easy', question: '$\\int \\cos(x)\\,dx =$?', accept: ['sin(x)+C', 'sinx+C'], placeholder: 'Expression', explanation: '$\\sin x + C$.' },
-    { difficulty: 'hard', question: '$\\int \\frac{\\ln x}{x}\\,dx =$?', accept: ['(ln x)^2/2+C', '(lnx)^2/2+C'], placeholder: 'Expression', explanation: 'Let $u = \\ln x$: $\\int u\\,du = u^2/2 + C$.' },
-    { difficulty: 'medium', question: '$\\int \\sin(x)\\cos(x)\\,dx =$?', accept: ['sin^2(x)/2+C', '-cos^2(x)/2+C', '(sinx)^2/2+C'], placeholder: 'Expression', explanation: 'Let $u = \\sin x$: $u^2/2 + C$. Or use $\\sin(2x)/2$.' },
-    { difficulty: 'hard', question: 'Partial fractions for integration: $\\frac{1}{x^2 - 1} = \\frac{1}{2}\\left(\\frac{1}{x-1} - \\frac{1}{x+1}\\right)$. True?', accept: ['yes', 'true'], placeholder: 'True/false', explanation: 'Verified: $\\frac{1}{2} \\cdot \\frac{(x+1)-(x-1)}{(x-1)(x+1)} = \\frac{1}{x^2-1}$.' },
-    { difficulty: 'easy', question: '$\\int x^{-1}\\,dx =$?', accept: ['ln|x|+C', 'ln(x)+C'], placeholder: 'Expression', explanation: '$\\ln|x| + C$.' },
-    { difficulty: 'hard', question: '$\\int \\sec x \\tan x\\,dx =$?', accept: ['sec(x)+C', 'secx+C'], placeholder: 'Expression', explanation: '$\\sec x + C$.' },
-    { difficulty: 'easy', question: '$\\int x^2\\,dx =$?', accept: ['x^3/3+C', 'x^3/3 + C'], placeholder: 'Expression', explanation: '$x^3/3 + C$.' },
-    { difficulty: 'hard', question: 'Improper integral: $\\int_0^{\\infty} e^{-x}\\,dx =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$[-e^{-x}]_0^{\\infty} = 0 - (-1) = 1$.' },
-    { difficulty: 'easy', question: '$\\int e^x\\,dx =$?', accept: ['e^x+C', 'e^x + C'], placeholder: 'Expression', explanation: '$e^x + C$.' },
-    { difficulty: 'hard', question: 'Tabular integration applies when one factor _____ to zero under repeated differentiation.', accept: ['reduces', 'differentiates'], placeholder: 'What?', explanation: 'Tabular method works when $f^{(n)}(x) = 0$ for some $n$ (e.g. polynomials).' },
-    { difficulty: 'easy', question: '$\\int \\frac{1}{x^2}\\,dx =$?', accept: ['-1/x+C', '-x^(-1)+C'], placeholder: 'Expression', explanation: '$-x^{-1} + C = -1/x + C$.' },
+    { difficulty: 'medium', question: 'Find $\\int_0^{2} x e^{-x}\\,dx$. Give 4 decimals.', accept: [0.594], tolerance: 0.00006, placeholder: 'Number', hint: '<p>Take $u = x$ and $dv = e^{-x}\\,dx$.</p>', explanation: 'An antiderivative is $-(x + 1)e^{-x}$. From 0 to 2 this gives $1 - 3e^{-2} \\approx 0.594$.' },
+    { difficulty: 'easy', question: 'For an integration by parts you choose $u = 3x + 7$. Then $du = k\\,dx$. What is $k$?', accept: [3], placeholder: 'Number', hint: '<p>Differentiate u.</p>', explanation: '$du$ is the derivative of $u$ times $dx$. The derivative of $3x + 7$ is $3$, so $k = 3$.' },
+    { difficulty: 'hard', question: 'Find $\\int_0^1 6 \\arctan x\\,dx$. Give 3 decimals.', accept: [2.633], tolerance: 0.0006, placeholder: 'Number', hint: '<p>Take $u = \\arctan x$ and $dv = dx$.</p>', explanation: 'An antiderivative of $\\arctan x$ is $x\\arctan x - \\frac{1}{2}\\ln(1 + x^2)$. So the value is $6\\left(\\frac{\\pi}{4} - \\frac{\\ln 2}{2}\\right) \\approx 2.633$.' },
+    { difficulty: 'medium', question: 'Find $\\int x \\sin(2x)\\,dx$.', accept: ['-xcos(2x)/2 + sin(2x)/4 + C', '(sin(2x) - 2xcos(2x))/4 + C'], placeholder: 'Expression', hint: '<p>Take u = x and dv as the sine factor.</p>', explanation: 'With $u = x$ and $v = -\\frac{1}{2}\\cos(2x)$ the integral is $-\\frac{x}{2}\\cos(2x) + \\frac{1}{4}\\sin(2x) + C$.' },
+    { difficulty: 'hard', question: '$\\int (x^2 + 5x)e^x\\,dx = (x^2 + Ax + B)e^x + C$. What is $B$?', accept: [-3], placeholder: 'Number', hint: '<p>Differentiate the right side and compare.</p>', explanation: 'The derivative of the right side is $(x^2 + (A + 2)x + A + B)e^x$. So $A + 2 = 5$ and $A + B = 0$. This gives $A = 3$ and $B = -3$.' },
+    { difficulty: 'easy', question: 'In an integration by parts, $\\left[uv\\right]_a^b = 12$ and $\\int_a^b v\\,du = 5$. What is $\\int_a^b u\\,dv$?', accept: [7], placeholder: 'Number', hint: '<p>Use the formula for integration by parts.</p>', explanation: 'The formula is $\\int_a^b u\\,dv = \\left[uv\\right]_a^b - \\int_a^b v\\,du$. So the value is $12 - 5 = 7$.' },
+    { difficulty: 'hard', question: 'A business receives income at the rate of $1000t$ dollars per year, where $t$ is the time in years. With a continuous interest rate of 5% per year, the present value of the income of the first 10 years is $\\int_0^{10} 1000t e^{-0.05 t}\\,dt$. Find it in dollars, to 2 decimals.', accept: [36081.6], tolerance: 0.006, placeholder: 'Number', hint: '<p>Take u = t and let dv be the exponential part.</p>', explanation: 'Integration by parts gives $\\frac{1000}{0.0025}\\left(1 - 1.5e^{-0.5}\\right) \\approx 36081.6$ dollars.' },
+    { difficulty: 'easy', question: 'For $\\int x^{4} \\ln x\\,dx$ take $u = \\ln x$ and $dv = x^{4}\\,dx$. What is $v$, with constant $0$?', accept: ['x^5/5', '(1/5)x^5'], placeholder: 'Expression', hint: '<p>Integrate dv to get v.</p>', explanation: '$v = \\int x^{4}\\,dx = \\frac{x^{5}}{5}$.' },
+    { difficulty: 'hard', question: 'Find $\\int_0^{\\infty} 5x^2 e^{-3x}\\,dx$.', accept: ['10/27'], placeholder: 'e.g. 5/7', hint: '<p>Integrate by parts twice. The boundary terms vanish at infinity.</p>', explanation: 'Two rounds of parts give $\\int_0^{\\infty} x^2 e^{-3x}\\,dx = \\frac{2}{27}$. So the value is $5 \\cdot \\frac{2}{27} = \\frac{10}{27}$.' },
+    { difficulty: 'easy', question: 'For $\\int x\\sin x\\,dx$ take $u = x$ and $dv = \\sin x\\,dx$. What is $v$, with constant $0$?', accept: ['-cos(x)', '-cosx'], placeholder: 'Expression', explanation: '$v = \\int \\sin x\\,dx = -\\cos x$.' },
+    { difficulty: 'hard', question: 'Find $\\int_0^1 x(1 - x)^{5}\\,dx$.', accept: ['1/42'], placeholder: 'e.g. 1/17', hint: '<p>Let u = x, so that the other factor is integrated.</p>', explanation: 'With $u = x$ and $v = -\\frac{(1 - x)^{6}}{6}$ the boundary term is 0. What remains is $\\frac{1}{6} \\cdot \\frac{1}{7} = \\frac{1}{42}$.' },
+    { difficulty: 'hard', question: 'Find $\\int_1^e 7 x^2 \\ln x\\,dx$. Give 3 decimals.', accept: [32.022], tolerance: 0.0006, placeholder: 'Number', hint: '<p>Take u = ln x, so that the power of x is integrated.</p>', explanation: 'With $u = \\ln x$ an antiderivative of $x^2\\ln x$ is $\\frac{x^3\\ln x}{3} - \\frac{x^3}{9}$. It equals $\\frac{2e^3}{9}$ at $e$ and $-\\frac{1}{9}$ at 1. So the value is $7 \\cdot \\frac{2e^3 + 1}{9} \\approx 32.022$.' },
     { difficulty: 'hard', question: '$\\int_0^{\\pi/2} \\cos^3 x\\,dx =$?', accept: ['2/3'], placeholder: 'Number', explanation: 'Use $\\cos^2 x = 1 - \\sin^2 x$: $\\int (1-\\sin^2 x)\\cos x\\,dx = 2/3$.' },
-    { difficulty: 'medium', question: '$\\int \\tan(x)\\,dx =$?', accept: ['-ln|cos(x)|+C', 'ln|sec(x)|+C'], placeholder: 'Expression', explanation: '$-\\ln|\\cos x| + C = \\ln|\\sec x| + C$.' },
-    { difficulty: 'hard', question: '$\\int \\frac{dx}{\\sqrt{x^2-1}} =$?', accept: ['arcsec(x)+C', 'ln|x+sqrt(x^2-1)|+C'], placeholder: 'Expression', explanation: '$\\text{arcsec}|x| + C$ (or $\\cosh^{-1} x$).' },
-    { difficulty: 'medium', question: '$\\int \\sec^2 x\\,dx =$?', accept: ['tan(x)+C', 'tanx+C'], placeholder: 'Expression', explanation: '$\\tan x + C$.' },
-    { difficulty: 'hard', question: 'Wallis integral: $\\int_0^{\\pi/2} \\sin^n x\\,dx$ for even $n$ involves factor of $\\pi/$ ?', accept: [2, '2'], placeholder: 'Number', explanation: 'Wallis: even $n$ gives $\\frac{(n-1)!!}{n!!} \\cdot \\frac{\\pi}{2}$.' },
-    { difficulty: 'medium', question: '$\\int \\csc^2 x\\,dx =$?', accept: ['-cot(x)+C', '-cotx+C'], placeholder: 'Expression', explanation: '$-\\cot x + C$.' },
-    { difficulty: 'hard', question: '$\\int_0^1 (-\\ln x)\\,dx =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'IBP or direct: $[-x\\ln x + x]_0^1 = 1$.' }
+    { difficulty: 'medium', question: 'Find $\\int \\ln(5x)\\,dx$ for $x \\gt 0$.', accept: ['xln(5x) - x + C', 'x(ln(5x) - 1) + C'], placeholder: 'Expression', hint: '<p>Take $u$ as the logarithm and $dv = dx$.</p>', explanation: 'With $u = \\ln(5x)$ you have $du = \\frac{1}{x}\\,dx$. So the integral is $x\\ln(5x) - \\int 1\\,dx$, which is $x\\ln(5x) - x + C$.' },
+    { difficulty: 'hard', question: '$f$ has a continuous second derivative, $f(0) = 1$, $f(2) = 7$, and $f\'(2) = 5$. What is $\\int_0^2 x f\'\'(x)\\,dx$?', accept: [4], placeholder: 'Number', hint: '<p>Take $u = x$ and $dv = f\'\'(x)\\,dx$.</p>', explanation: 'Parts give $[x f\'(x)]_0^2 - \\int_0^2 f\'(x)\\,dx = 2f\'(2) - (f(2) - f(0))$. This is $2 \\cdot 5 - (7 - 1) = 4$.' },
+    { difficulty: 'medium', question: 'Find $\\int_0^1 3x e^{2x}\\,dx$. Give 3 decimals.', accept: [6.292], tolerance: 0.0006, placeholder: 'Number', hint: '<p>Take u as the factor with x, and let dv hold the exponential.</p>', explanation: 'An antiderivative of $x e^{2x}$ is $\\frac{x}{2}e^{2x} - \\frac{1}{4}e^{2x}$. So the value is $3 \\cdot \\frac{e^2 + 1}{4} \\approx 6.292$.' },
+    { difficulty: 'hard', question: 'A cart rolls with velocity $v(t) = 5t^2 e^{-t}$ m/s, with $t$ in seconds. How far does it travel in the first 3 seconds? Give the distance in meters to 3 decimals.', accept: [5.768], tolerance: 0.0006, placeholder: 'Number', hint: '<p>Distance is the integral of the velocity. Integrate by parts twice.</p>', explanation: 'An antiderivative of $t^2 e^{-t}$ is $-(t^2 + 2t + 2)e^{-t}$. From 0 to 3 this gives the distance $5\\left(2 - 17e^{-3}\\right) \\approx 5.768$ meters.' },
+    { difficulty: 'medium', question: 'Find $\\int_0^1 (2x + 5)e^x\\,dx$. Give 3 decimals.', accept: [10.591], tolerance: 0.0006, placeholder: 'Number', hint: '<p>Take the linear factor as u.</p>', explanation: 'An antiderivative is $(2x + 3)e^x$. From 0 to 1 this gives $5e - 3 \\approx 10.591$.' },
+    { difficulty: 'hard', question: 'Find $\\int_1^{3} (\\ln x)^2\\,dx$. Give 3 decimals.', accept: [1.029], tolerance: 0.0006, placeholder: 'Number', hint: '<p>Take $u$ as the square of the logarithm and $dv = dx$.</p>', explanation: 'Two rounds of parts give the antiderivative $x(\\ln x)^2 - 2x\\ln x + 2x$. From 1 to 3 this gives $3(\\ln 3)^2 - 6\\ln 3 + 4 \\approx 1.029$.' }
   ],
   stepBuilder: [
     { difficulty: 'medium', question: 'Evaluate $\\int x \\cos x\\,dx$ by integration by parts.', steps: [
@@ -167,9 +150,9 @@ topics: [
   title: 'Sequences: Arithmetic, Geometric \u0026 Convergence',
   description: 'Ordered lists of numbers defined by rules. The foundation of series: before summing infinitely many terms, understand the terms themselves.',
   prereqRecap: [
-    { term: 'Function', definition: 'A rule assigning each input one output. $f(n)$ gives the $n$th value (Module 4).' },
-    { term: 'Limit', definition: '$\\lim_{x \\to a} f(x) = L$ means $f(x) \\to L$ as $x \\to a$ (Module 6).' },
-    { term: 'Exponent Rules', definition: '$a^m \\cdot a^n = a^{m+n}$, $(a^m)^n = a^{mn}$ (Module 3).' }
+    { term: 'Function', definition: 'A rule assigning each input one output. $f(n)$ gives the $n$th value.' },
+    { term: 'Limit', definition: '$\\lim_{x \\to a} f(x) = L$ means $f(x) \\to L$ as $x \\to a$.' },
+    { term: 'Exponent Rules', definition: '$a^m \\cdot a^n = a^{m+n}$, $(a^m)^n = a^{mn}$.' }
   ],
   whyExists: { html: `
     <p><strong>Why sequences?</strong> A sequence $a_1, a_2, a_3, \\ldots$ is the raw material for series ($\\sum a_n$). Knowing whether $a_n \\to 0$ is the first test for series convergence. Sequences model growth patterns: population growth (geometric), even spacing (arithmetic), and decay ($1/n$).</p>
@@ -202,6 +185,22 @@ topics: [
       <li>$a_n = n^2$ grows without bound (diverges)</li>
       <li><strong>Monotone Convergence Theorem:</strong> A bounded, monotone sequence converges.</li>
     </ul></div>
+<div class="math-diagram">
+<svg viewBox="0 0 400 200" width="400" height="200" xmlns="http://www.w3.org/2000/svg">
+  <line x1="40" y1="170" x2="380" y2="170" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="60" y1="20" x2="60" y2="180" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="40" y1="80" x2="380" y2="80" stroke="#f59e0b" stroke-width="1" stroke-dasharray="5,5"/>
+  <text x="385" y="83" fill="#f59e0b" font-size="10" font-family="Inter,sans-serif">L</text>
+  <circle cx="80" cy="150" r="3" fill="#3b82f6"/><circle cx="105" cy="31" r="3" fill="#3b82f6"/><circle cx="130" cy="114.3" r="3" fill="#3b82f6"/><circle cx="155" cy="55.99000000000001" r="3" fill="#3b82f6"/><circle cx="180" cy="96.80699999999999" r="3" fill="#3b82f6"/><circle cx="205" cy="68.2351" r="3" fill="#3b82f6"/><circle cx="230" cy="88.23543" r="3" fill="#3b82f6"/><circle cx="255" cy="74.23519900000001" r="3" fill="#3b82f6"/><circle cx="280" cy="84.0353607" r="3" fill="#3b82f6"/><circle cx="305" cy="77.17524751" r="3" fill="#3b82f6"/><circle cx="330" cy="81.97732674299999" r="3" fill="#3b82f6"/><circle cx="355" cy="78.6158712799" r="3" fill="#3b82f6"/>
+  <text x="200" y="18" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">Sequence converging to limit L</text>
+  <text x="200" y="38" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="Inter,sans-serif">Terms oscillate but approach L as n → ∞</text>
+  <text x="80" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₁</text>
+  <text x="105" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₂</text>
+  <text x="130" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">a₃</text>
+  <text x="310" y="185" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">aₙ</text>
+</svg>
+</div>
+<p class="math-diagram-label">A converging sequence: each term gets closer to the limit L</p>
   ` },
   definition: { html: '<p><strong>Sequence:</strong> A function from $\\mathbb{N}$ to $\\mathbb{R}$: $a: n \\mapsto a_n$. Written $\\{a_n\\}_{n=1}^{\\infty}$ or $a_1, a_2, a_3, \\ldots$</p><p><strong>Monotone:</strong> Increasing ($a_{n+1} \\geq a_n$ for all $n$) or decreasing ($a_{n+1} \\leq a_n$).</p>' },
   examples: [{
@@ -223,8 +222,8 @@ topics: [
     ]
   }],
   flashCards: [
-      { type: 'define', front: 'What is a sequence?', back: 'An ordered list of numbers: a_1, a_2, a_3, ... Each number is a term. A sequence converges if its terms approach a limit L.' },
-      { type: 'how', front: 'How to determine if a sequence converges?', back: 'Compute lim a_n as n -> infinity. If the limit exists and is finite, the sequence converges. Common techniques include L Hopital, squeeze theorem, and dominant term comparison.' },
+      { type: 'define', front: 'What is a sequence?', back: 'An ordered list of numbers: $a_1, a_2, a_3, \\ldots$ Each number is a term. A sequence converges if its terms approach a limit L.' },
+      { type: 'how', front: 'How to determine if a sequence converges?', back: 'Compute $\\lim_{n \\to \\infty} a_n$. If the limit exists and is finite, the sequence converges. Common techniques include L Hopital, squeeze theorem, and dominant term comparison.' },
       { type: 'why', front: 'Why study sequences before series?', back: 'A series is a sum of sequence terms. If the terms do not approach 0, the series diverges (nth term test). Understanding sequences is prerequisite to series.' }
     ],
     exercises: [
@@ -245,31 +244,31 @@ topics: [
     { difficulty: 'medium', question: 'Is the sequence $a_n = (-1)^n$ convergent?', accept: ['no', 'divergent'], placeholder: 'yes/no', explanation: 'Alternates between $-1$ and $1$. Never settles. Divergent.' },
     { difficulty: 'easy', question: 'First 4 terms of $a_n = 2^n$:', accept: ['2,4,8,16', '2, 4, 8, 16'], placeholder: 'Terms', explanation: '$2^1=2, 2^2=4, 2^3=8, 2^4=16$.' },
     { difficulty: 'hard', question: 'Sum of first 5 terms of $a_n = 3(0.5)^{n-1}$:', accept: ['5.8125', '93/16'], placeholder: 'Number', explanation: '$S_5 = 3 \\cdot \\frac{1 - 0.5^5}{1 - 0.5} = 3 \\cdot \\frac{0.96875}{0.5} = 5.8125$.' },
-    { difficulty: 'medium', question: 'What is an arithmetic sequence?', accept: ['constant difference', 'common difference'], placeholder: 'Definition', explanation: 'Each term differs from the previous by a constant $d$: $a_n = a_1 + (n-1)d$.' },
+    { difficulty: 'medium', question: 'In an arithmetic sequence, $a_{3} = 12$ and $a_{7} = 32$. What is the common difference?', accept: [5], placeholder: 'Number', hint: '<p>Count the steps between the two terms.</p>', explanation: 'From term 3 to term 7 there are 4 steps. So $d = \\frac{a_{7} - a_{3}}{4} = 5$.' },
     { difficulty: 'hard', question: 'Telescoping sum: $\\sum_{n=1}^{N} (\\frac{1}{n} - \\frac{1}{n+1})$ simplifies to:', accept: ['1-1/(N+1)'], placeholder: 'Expression', explanation: 'Most terms cancel: $1 - \\frac{1}{N+1}$.' },
-    { difficulty: 'hard', question: 'Monotone convergence theorem: a bounded, monotone sequence must:', accept: ['converge'], placeholder: 'Behavior', explanation: 'Bounded + monotone implies convergent.' },
+    { difficulty: 'hard', question: 'The sequence with $a_1 = 1$ and $a_{n+1} = \\sqrt{a_n + 6}$ converges. What is its limit?', accept: [3], placeholder: 'Number', hint: '<p>A limit L satisfies the same equation as the terms.</p>', explanation: 'The limit satisfies $L = \\sqrt{L + 6}$, so $L^2 - L - 6 = 0$ and $(L - 3)(L + 2) = 0$. The terms are positive, so $L = 3$.' },
     { difficulty: 'medium', question: 'Geometric series $\\sum ar^n$ converges when $|r|$ is:', accept: ['< 1', 'less than 1'], placeholder: 'Condition', explanation: 'Convergence: $|r| < 1$. Sum: $\\frac{a}{1-r}$.' },
     { difficulty: 'easy', question: 'First 3 terms of $a_n = 1/n$:', accept: ['1, 1/2, 1/3'], placeholder: 'Terms', explanation: '$a_1 = 1, a_2 = 1/2, a_3 = 1/3$.' },
     { difficulty: 'medium', question: 'Harmonic series $\\sum 1/n$ converges or diverges?', accept: ['diverges'], placeholder: 'Result', explanation: 'Harmonic series diverges (p-series with $p = 1$).' },
-    { difficulty: 'easy', question: 'Fibonacci sequence: 1, 1, 2, 3, 5, next term:', accept: [8, '8'], placeholder: 'Number', explanation: '$5 + 3 = 8$. Each term is sum of two previous.' },
-    { difficulty: 'hard', question: 'Absolute convergence implies:', accept: ['convergence', 'conditional convergence'], placeholder: 'Property', explanation: 'If $\\sum |a_n|$ converges, then $\\sum a_n$ converges.' },
-    { difficulty: 'hard', question: 'Limit comparison test: compare $\\sum 1/(n^2+1)$ with $\\sum 1/n^2$. Ratio $\\to$?', accept: [1, '1'], placeholder: 'Limit', explanation: '$\\lim n^2/(n^2+1) = 1 > 0$. Since $\\sum 1/n^2$ converges, so does the original.' },
+    { difficulty: 'easy', question: 'In this sequence each term is the sum of the two terms before it: $2, 5, 7, 12, 19, \\ldots$ What is the next term?', accept: [31], placeholder: 'Number', hint: '<p>Look at how each term comes from the terms before it.</p>', explanation: 'The next term is the sum of the last two: $12 + 19 = 31$.' },
+    { difficulty: 'hard', question: 'Find $\\lim_{n \\to \\infty} \\left(1 + \\frac{3}{n}\\right)^n$. Give 3 decimals.', accept: [20.086], tolerance: 0.0006, placeholder: 'Number', hint: '<p>The limit is a power of e.</p>', explanation: '$\\left(1 + \\frac{a}{n}\\right)^n$ tends to $e^a$. Here $a = 3$, so the limit is $e^{3} \\approx 20.086$.' },
+    { difficulty: 'hard', question: 'Find $\\lim_{n \\to \\infty} \\left(\\sqrt{n^2 + 6n} - n\\right)$.', accept: ['3', '3'], placeholder: 'Number', hint: '<p>Multiply by the conjugate.</p>', explanation: 'Multiply and divide by $\\sqrt{n^2 + 6n} + n$. This gives $\\frac{6n}{\\sqrt{n^2 + 6n} + n}$, which tends to $\\frac{6}{2} = 3$.' },
     { difficulty: 'easy', question: 'Recursive sequence: $a_1 = 1, a_{n+1} = a_n + 3$. $a_4 =$?', accept: [10, '10'], placeholder: 'Number', explanation: '$a_2 = 4, a_3 = 7, a_4 = 10$.' },
-    { difficulty: 'medium', question: 'Does $\\sum_{n=1}^{\\infty} \\frac{1}{n^3}$ converge?', accept: ['yes', 'converges'], placeholder: 'Result', explanation: 'p-series with $p = 3 > 1$: converges.' },
-    { difficulty: 'medium', question: 'Alternating series test: $a_n > 0$, $a_n$ decreasing, $a_n \\to 0$. The series:', accept: ['converges'], placeholder: 'Result', explanation: 'Alternating series test (Leibniz): all three conditions met implies convergence.' },
-    { difficulty: 'hard', question: 'Root test: $\\lim \\sqrt[n]{|a_n|} = L$. If $L < 1$:', accept: ['converges', 'converges absolutely'], placeholder: 'Result', explanation: 'Root test: $L < 1$ convergence, $L > 1$ divergence.' },
-    { difficulty: 'easy', question: 'Arithmetic sequence: $a, a+d, a+2d, \\ldots$ Common difference $d$ is:', accept: ['constant', 'fixed'], placeholder: 'Property', explanation: 'Arithmetic: constant difference between terms.' },
-    { difficulty: 'hard', question: 'Telescoping series: $\\sum_{n=1}^N \\frac{1}{n(n+1)}$ collapses to:', accept: ['1-1/(N+1)', 'N/(N+1)'], placeholder: 'Result', explanation: 'Partial fractions: $1/n - 1/(n+1)$. Most terms cancel.' },
-    { difficulty: 'easy', question: 'Geometric sequence: $a, ar, ar^2, \\ldots$ Common ratio $r$ is:', accept: ['constant', 'fixed'], placeholder: 'Property', explanation: 'Geometric: constant ratio between consecutive terms.' },
-    { difficulty: 'hard', question: 'p-series $\\sum 1/n^p$ converges when $p >$?', accept: [1, '1'], placeholder: 'Value', explanation: '$p > 1$: converges. $p \\leq 1$: diverges.' },
+    { difficulty: 'medium', question: 'Find $\\lim_{n \\to \\infty} \\frac{6n^2 + 5}{4n^2 + 7n}$.', accept: ['3/2'], placeholder: 'e.g. 5/7', hint: '<p>Divide by the highest power of n.</p>', explanation: 'Divide top and bottom by $n^2$. The other terms tend to 0, so the limit is $\\frac{3}{2}$.' },
+    { difficulty: 'medium', question: 'In the arithmetic sequence $4, 11, 18, \\ldots$, which term equals 207? Give its position $n$.', accept: [30], placeholder: 'Number', hint: '<p>Use the formula for the nth term and solve for n.</p>', explanation: 'The difference is 7, so $4 + (n - 1) \\cdot 7 = 207$. This gives $n - 1 = 29$ and $n = 30$.' },
+    { difficulty: 'hard', question: '$a_n = 3 + \\frac{2}{n}$. Find the smallest whole number $N$ such that every term after $a_N$ is closer to 3 than 0.01.', accept: [200], placeholder: 'Number', hint: '<p>Find the distance between a term and the limit.</p>', explanation: 'The distance from 3 is $\\frac{2}{n}$. It is smaller than 0.01 when $n \\gt \\frac{2}{0.01} = 200$. So $N = 200$.' },
+    { difficulty: 'easy', question: 'A geometric sequence has first term 5 and common ratio 2. What is its 6th term?', accept: [160], placeholder: 'Number', hint: '<p>Each step multiplies by the ratio.</p>', explanation: '$a_{6} = 5 \\cdot 2^{5} = 160$.' },
+    { difficulty: 'hard', question: 'The sum of the first $n$ terms of a sequence is $S_n = n^2 + 3n$ for every $n \\ge 1$. What is the single term $a_{10}$?', accept: [22], placeholder: 'Number', hint: '<p>A term is the difference of two neighboring sums.</p>', explanation: '$a_{10} = S_{10} - S_{9} = 130 - 108 = 22$.' },
+    { difficulty: 'easy', question: 'Two neighboring terms of a geometric sequence are $8$ and then $12$. What is the common ratio?', accept: ['3/2'], placeholder: 'e.g. 7/9', hint: '<p>Divide a term by the term before it.</p>', explanation: 'Divide the later term by the earlier one: $\\frac{12}{8} = \\frac{3}{2}$.' },
+    { difficulty: 'hard', question: 'Find $\\lim_{n \\to \\infty} 3n \\sin\\left(\\frac{5}{n}\\right)$.', accept: [15], placeholder: 'Number', hint: '<p>For a small angle, the sine is close to the angle.</p>', explanation: 'Write the product as $3 \\cdot 5 \\cdot \\frac{\\sin(5/n)}{5/n}$. The last factor tends to 1, so the limit is $3 \\cdot 5 = 15$.' },
     { difficulty: 'easy', question: 'nth term test: if $a_n \\not\\to 0$, then $\\sum a_n$:', accept: ['diverges'], placeholder: 'Result', explanation: 'If $\\lim a_n \\neq 0$: series diverges.' },
-    { difficulty: 'hard', question: 'Riemann rearrangement theorem: a conditionally convergent series can be rearranged to sum to:', accept: ['any value', 'anything'], placeholder: 'What?', explanation: 'Rearrangement theorem: conditionally convergent can sum to any value or $\\pm \\infty$.' },
+    { difficulty: 'hard', question: 'Let $a_n = 2 + 5(-1)^n + \\frac{1}{n}$. A subsequence takes some of the terms in order. What is the largest limit that a subsequence of $a_n$ can have?', accept: [7], placeholder: 'Number', hint: '<p>Look at the even terms and the odd terms separately.</p>', explanation: 'The even terms and the odd terms approach $2 + 5$ and $2 - 5$ in one order or the other. The larger limit is $2 + 5 = 7$.' },
     { difficulty: 'easy', question: '$a_n = 1/n$ is: increasing, decreasing, or constant?', accept: ['decreasing'], placeholder: 'Behavior', explanation: '$1/1 > 1/2 > 1/3 > \\ldots$: decreasing.' },
-    { difficulty: 'hard', question: 'Basel problem: $\\sum_{n=1}^{\\infty} \\frac{1}{n^2} =$?', accept: ['pi^2/6', '\\pi^2/6', '1.645'], placeholder: 'Sum', explanation: 'Euler proved: $\\sum 1/n^2 = \\pi^2/6$.' },
-    { difficulty: 'medium', question: 'Bounded monotone sequence _____.', accept: ['converges'], placeholder: 'Result', explanation: 'Monotone convergence theorem: bounded monotone sequences converge.' },
-    { difficulty: 'hard', question: 'Cauchy criterion: $\\sum a_n$ converges iff partial sums form a _____ sequence.', accept: ['Cauchy'], placeholder: 'Type', explanation: 'Cauchy criterion: $|S_m - S_n| < \\epsilon$ for large $m, n$.' },
-    { difficulty: 'medium', question: 'Harmonic series $\\sum 1/n$: converges or diverges?', accept: ['diverges'], placeholder: 'Result', explanation: 'Harmonic series diverges ($p = 1$).' },
-    { difficulty: 'hard', question: 'Euler-Mascheroni constant: $\\gamma = \\lim_{n \\to \\infty}(H_n - \\ln n) \\approx$?', accept: ['0.5772', '0.577'], placeholder: 'Value', explanation: '$\\gamma \\approx 0.5772$. Unknown if rational or irrational.' }
+    { difficulty: 'hard', question: '$a_n = 5 \\cdot 2^n$ for $n \\ge 1$. What is the first $n$ for which $a_n \\gt 448$?', accept: [7], placeholder: 'Number', hint: '<p>Divide by the factor in front, then compare powers.</p>', explanation: '$a_{6} = 320$ is not larger than 448, and $a_{7} = 640$ is larger. So the first such $n$ is 7.' },
+    { difficulty: 'medium', question: 'The sequence $a_n = \\frac{7n}{n + 3}$ rises. What is the smallest number that no term ever passes?', accept: [7], placeholder: 'Number', hint: '<p>The terms rise toward their limit.</p>', explanation: 'The terms rise toward the limit of $\\frac{7n}{n + 3}$, which is 7. So no term passes 7, and every smaller number is passed.' },
+    { difficulty: 'hard', question: 'A savings account holds 2000 dollars. At the end of each year the bank adds 5% interest, and then you deposit 300 dollars. What is the balance after 3 years, in dollars to 2 decimals?', accept: [3261], tolerance: 0.006, placeholder: 'Number', hint: '<p>Update the balance one year at a time.</p>', explanation: 'Each year the balance is multiplied by 1.05 and then 300 is added. After 3 years it is $2000 \\cdot 1.05^3 + 300(1.05^2 + 1.05 + 1) \\approx 3261$ dollars.' },
+    { difficulty: 'medium', question: 'How many terms of $1 + \\frac{1}{2} + \\frac{1}{3} + \\cdots$ must you add before the partial sum first exceeds $2$?', accept: [4], verify: () => { let n = 0; let sum = 0; while (sum <= 2) { n++; sum += 1 / n; } return n; }, placeholder: 'Whole number', explanation: 'Three terms give $\\frac{11}{6} \\approx 1.83$. The fourth adds $\\frac{1}{4}$, giving $\\frac{25}{12} \\approx 2.08$. The partial sums pass every bound, although each new term is smaller.' },
+    { difficulty: 'hard', question: 'Find $\\lim_{n \\to \\infty} \\left(7^n + 4^n\\right)^{1/n}$.', accept: [7], placeholder: 'Number', hint: '<p>Factor out the larger power.</p>', explanation: 'Write it as $7\\left(1 + \\left(\\frac{4}{7}\\right)^n\\right)^{1/n}$. The second factor tends to 1, so the limit is 7.' }
   ],
   stepBuilder: [
     { difficulty: 'medium', question: 'Find the sum $S = 2 + 6 + 18 + 54 + \\cdots + 2(3)^9$.', steps: [
@@ -291,7 +290,7 @@ topics: [
     ] }
   ],
   fillBlanks: [
-    { difficulty: 'easy', context: 'Geometric series convergence:', expression: 'A geometric series $\\sum ar^n$ converges when $|r|$ {{0}} $1$.', blanks: [ { accept: ['<', 'is less than'], size: 3 } ], explanation: '$|r| \\lt 1$ ensures terms shrink to zero.' },
+    { difficulty: 'easy', context: 'Geometric series convergence:', expression: 'A geometric series $\\sum ar^n$ converges when $|r|$ {{0}} $1$.', blanks: [ { accept: ['<', 'is less than'], size: 3 } ], explanation: '$|r| \\lt 1$ makes the terms shrink to zero.' },
     { difficulty: 'medium', context: 'Arithmetic sum:', expression: '$1 + 2 + 3 + \\cdots + n = \\frac{n(n+{{0}})}{2}$', blanks: [ { accept: ['1'], size: 3 } ], explanation: '$\\frac{n(n+1)}{2}$ follows by pairing first and last terms.' }
   ],
   stuckGuide: { html: `<div class="callout callout-tip"><h4> Sequence Strategy</h4>
@@ -308,11 +307,11 @@ topics: [
   description: 'Can an infinite sum have a finite value? Convergence tests determine when this happens.',
   prereqRecap: [
     { term: 'Sequence', definition: 'An ordered list of numbers: $a_1, a_2, a_3, \\ldots$ Often defined by a formula: $a_n = \\frac{1}{n}$.' },
-    { term: 'Limit', definition: '$\\lim_{n \\to \\infty} a_n = L$ if $a_n$ gets arbitrarily close to $L$ (Module 6).' },
+    { term: 'Limit', definition: '$\\lim_{n \\to \\infty} a_n = L$ if $a_n$ gets arbitrarily close to $L$.' },
     { term: 'Geometric Series', definition: '$\\sum_{n=0}^{\\infty} ar^n = \\frac{a}{1-r}$ when $|r| \\lt 1$.' }
   ],
   whyExists: { html: `
-    <p><strong>Why series?</strong> Many functions are DEFINED by infinite sums: $e^x = \\sum_{n=0}^{\\infty} \\frac{x^n}{n!}$, $\\sin x = \\sum_{n=0}^{\\infty} \\frac{(-1)^n x^{2n+1}}{(2n+1)!}$. Taylor series let us approximate ANY smooth function with polynomials. Convergence tests ensure these sums make sense.</p>
+    <p><strong>Why series?</strong> Many functions are DEFINED by infinite sums: $e^x = \\sum_{n=0}^{\\infty} \\frac{x^n}{n!}$, $\\sin x = \\sum_{n=0}^{\\infty} \\frac{(-1)^n x^{2n+1}}{(2n+1)!}$. Taylor series let us approximate ANY smooth function with polynomials. Convergence tests tell you when these sums make sense.</p>
     ${WHY('Why can an infinite sum be finite?', '<p>$\\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\cdots = 1$. Each term fills half the remaining gap to 1. The partial sums $S_n = 1 - (1/2)^n$ approach 1 as $n \\to \\infty$.</p>')}
   ` },
   concept: { html: `
@@ -343,18 +342,18 @@ topics: [
   <text x="168" y="168" fill="#94a3b8" font-size="9" font-family="Inter,sans-serif">S₅</text>
 </svg>
 </div>
-<p class="math-diagram-label">A convergent series: partial sums S_n approach the total sum S as n increases</p>
+<p class="math-diagram-label">A convergent series: partial sums $S_n$ approach the total sum $S$ as $n$ increases</p>
 
     <div class="callout callout-key"><h4>Key Convergence Tests</h4>
     <ol>
       <li><strong>Divergence Test:</strong> If $\\lim_{n\\to\\infty} a_n \\neq 0$, the series DIVERGES. (Converse is FALSE.)</li>
       <li><strong>Geometric Series:</strong> $\\sum ar^n$ converges iff $|r| \\lt 1$. Sum = $\\frac{a}{1-r}$.</li>
       <li><strong>p-Series:</strong> $\\sum \\frac{1}{n^p}$ converges iff $p \\gt 1$.</li>
-      <li><strong>Ratio Test:</strong> $L = \\lim \\frac{|a_{n+1}|}{|a_n|}$. $L \\lt 1$: converges. $L \\gt 1$: diverges. $L = 1$: inconclusive.</li>
+      <li><strong>Ratio Test:</strong> for nonzero terms, $L = \\lim \\frac{|a_{n+1}|}{|a_n|}$. $L \\lt 1$: converges absolutely. $L \\gt 1$: diverges. $L = 1$: inconclusive.</li>
       <li><strong>Root Test:</strong> $L = \\lim \\sqrt[n]{|a_n|}$. Same thresholds as ratio test.</li>
       <li><strong>Integral Test:</strong> If $f$ is positive, continuous, decreasing, and $a_n = f(n)$, then $\\sum a_n$ and $\\int_1^\\infty f(x)\\,dx$ both converge or both diverge.</li>
       <li><strong>Comparison Test:</strong> If $0 \\leq a_n \\leq b_n$ and $\\sum b_n$ converges, then $\\sum a_n$ converges.</li>
-      <li><strong>Limit Comparison:</strong> If $\\lim \\frac{a_n}{b_n} = c > 0$, then $\\sum a_n$ and $\\sum b_n$ converge or diverge together.</li>
+      <li><strong>Limit Comparison:</strong> For positive terms $a_n, b_n$, if $\\lim \\frac{a_n}{b_n} = c$ with $0 < c < \\infty$, then $\\sum a_n$ and $\\sum b_n$ converge or diverge together.</li>
     </ol></div>
     <div class="callout callout-key"><h4>Alternating Series Test</h4>
     <p>$\\sum (-1)^n b_n$ converges if: (1) $b_n \\gt 0$, (2) $b_{n+1} \\leq b_n$ (decreasing), (3) $\\lim b_n = 0$.</p>
@@ -364,7 +363,7 @@ topics: [
     <p>Example: $\\sum (-1)^n / n$ converges conditionally. $\\sum 1/n$ diverges, so convergence is conditional.</p></div>
     <div class="callout callout-key"><h4>Power Series & Radius of Convergence</h4>
     <p>$\\sum c_n (x-a)^n$ converges on $(a-R, a+R)$ where $R$ = radius of convergence.</p>
-    <p>Find $R$ using ratio test: $R = \\lim \\frac{|c_n|}{|c_{n+1}|}$ or $R = 1/\\lim\\sqrt[n]{|c_n|}$.</p>
+    <p>Find $R$ using ratio test: $R = \\lim \\frac{|c_n|}{|c_{n+1}|}$ or $R = \\frac{1}{\\lim\\sqrt[n]{|c_n|}}$.</p>
     <p>Must check endpoints ($x = a \\pm R$) separately.</p></div>
     <div class="callout callout-key"><h4>Taylor & Maclaurin Series</h4>
     <p>$$f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x-a)^n$$</p>
@@ -389,7 +388,7 @@ topics: [
   }],
   flashCards: [
       { type: 'define', front: 'What is an infinite series?', back: 'Sum a1+a2+a3+... Its value is the limit of partial sums. Converges if this limit exists and is finite.' },
-      { type: 'why', front: 'Why does the harmonic series diverge?', back: 'Group terms to show each group exceeds 1/2. Infinitely many groups of 1/2 = infinity.' },
+      { type: 'why', front: 'Why does the harmonic series diverge?', back: 'Group terms to show each group exceeds $1/2$. Infinitely many groups of $1/2$ add up without bound.' },
       { type: 'how', front: 'How to choose a convergence test?', back: 'Geometric? Ratio test. Terms not going to 0? Divergence test. Alternating? Alternating series test. Compare to known series.' }
     ],
     exercises: [
@@ -403,37 +402,37 @@ topics: [
   freeResponse: [
     { difficulty: 'easy', question: '$\\sum_{n=0}^{\\infty} (\\frac{1}{2})^n =$?', accept: [2, '2'], placeholder: 'Enter a number', explanation: 'Geometric: $\\frac{1}{1-1/2} = 2$.' },
     { difficulty: 'easy', question: 'Does $\\sum \\frac{1}{n}$ converge? (yes/no)', accept: ['no'], placeholder: 'yes or no', explanation: 'Harmonic series diverges ($p = 1$).' },
-    { difficulty: 'medium', question: 'For what values of $p$ does $\\sum 1/n^p$ converge?', accept: ['p \\gt 1', 'p > 1'], placeholder: 'e.g. p > 1', explanation: 'p-series: converges when $p \\gt 1$.' },
+    { difficulty: 'medium', question: 'For what values of $p$ does $\\sum 1/n^p$ converge?', accept: ['p \\gt 1', 'p > 1'], placeholder: 'e.g. p < 3', explanation: 'p-series: converges when $p \\gt 1$.' },
     { difficulty: 'medium', question: 'What is the radius of convergence of $\\sum x^n/n!$?', accept: ['infinity', 'inf', '\\infty'], placeholder: 'R = ?', explanation: 'This is $e^x$. Ratio test: $|x|/(n+1) \\to 0 \\lt 1$ for all $x$. $R = \\infty$.' },
-    { difficulty: 'hard', question: 'The Maclaurin series for $e^x$ at $x=1$ gives $e \\approx$?', accept: ['2.7', '2.718', '2.72'], placeholder: 'e.g. 2.7', explanation: '$e \\approx 2.718$.' },
-    { difficulty: 'hard', question: 'The first 3 terms of the Taylor series for $\\sin x$ around $x=0$:', accept: ['x-x^3/6+x^5/120', 'x - x^3/6 + x^5/120'], placeholder: 'e.g. x-x^3/6+x^5/120', explanation: '$\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\cdots$' },
+    { difficulty: 'hard', question: 'Find $\\sum_{n=0}^{\\infty} \\frac{2^n + 3^n}{5^n}$.', accept: ['25/6'], placeholder: 'e.g. 17/7', hint: '<p>Split it into two geometric series.</p>', explanation: 'The series of $\\left(\\frac{2}{5}\\right)^n$ has the sum $\\frac{5}{3}$, and the series of $\\left(\\frac{3}{5}\\right)^n$ has the sum $\\frac{5}{2}$. Together this is $\\frac{25}{6}$.' },
+    { difficulty: 'hard', question: 'The first 3 terms of the Taylor series for $\\sin x$ around $x=0$:', accept: ['x-x^3/6+x^5/120', 'x - x^3/6 + x^5/120'], placeholder: 'e.g. 1+x/3+x^2/5', explanation: '$\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\cdots$' },
     { difficulty: 'easy', question: '$\\sum_{n=1}^{4} n =$?', accept: [10, '10'], placeholder: 'Number', explanation: '$1 + 2 + 3 + 4 = 10$.' },
-    { difficulty: 'medium', question: 'Does $\\sum_{n=1}^{\\infty} \\frac{1}{n}$ converge?', accept: ['no', 'diverge', 'diverges'], placeholder: 'yes/no', explanation: 'Harmonic series diverges. $p = 1 \\leq 1$.' },
+    { difficulty: 'medium', question: 'Find $\\sum_{n=1}^{\\infty} 6\\left(\\frac{1}{3}\\right)^n$.', accept: ['3'], placeholder: 'e.g. 17/7', hint: '<p>Find the first term and the ratio.</p>', explanation: 'The first term is $2$ and the ratio is $\\frac{1}{3}$. So the sum is $\\frac{2}{1 - 1/3} = 3$.' },
     { difficulty: 'easy', question: '$\\sum_{n=0}^{3} 2^n =$?', accept: [15, '15'], placeholder: 'Number', explanation: '$1 + 2 + 4 + 8 = 15$.' },
-    { difficulty: 'medium', question: 'For the p-series $\\sum 1/n^2$: does it converge?', accept: ['yes', 'converges'], placeholder: 'yes/no', explanation: '$p = 2 > 1$. p-series converges when $p > 1$.' },
-    { difficulty: 'hard', question: 'Alternating series $\\sum (-1)^n/n$ converges. What is the name of this series?', accept: ['alternating harmonic', 'alternating harmonic series'], placeholder: 'Name', explanation: 'Alternating harmonic series converges to $\\ln 2$.' },
+    { difficulty: 'medium', question: 'A geometric series has the first term 4 and the sum 6. What is its common ratio?', accept: ['1/3'], placeholder: 'e.g. 7/9', hint: '<p>Put both values into the formula for the sum.</p>', explanation: 'From $\\frac{4}{1 - r} = 6$ you get $1 - r = \\frac{4}{6}$. So the ratio is $1 - \\frac{4}{6} = \\frac{1}{3}$.' },
+    { difficulty: 'hard', question: 'For $\\sum_{n=1}^{\\infty} \\frac{1}{n^3}$, the tail after $N$ terms is at most $\\frac{1}{2N^2}$. What is the smallest $N$ for which this bound is at most 0.005?', accept: [10], placeholder: 'Number', hint: '<p>Set the bound less than or equal to the given size.</p>', explanation: '$\\frac{1}{2N^2} \\le 0.005$ means $N^2 \\ge 100$. The smallest whole number that works is $N = 10$.' },
     { difficulty: 'medium', question: 'Ratio test: if $\\lim |a_{n+1}/a_n| = L < 1$, the series:', accept: ['converges', 'converges absolutely'], placeholder: 'Result', explanation: 'Ratio test: $L < 1$ implies absolute convergence.' },
-    { difficulty: 'hard', question: 'Maclaurin series for $e^x$: first 3 terms:', accept: ['1+x+x^2/2', '1 + x + x^2/2'], placeholder: 'Terms', explanation: '$e^x = 1 + x + x^2/2! + x^3/3! + \\cdots$' },
+    { difficulty: 'hard', question: 'For $|r| \\lt 1$ you have $\\sum_{n=1}^{\\infty} n r^n = \\frac{r}{(1 - r)^2}$. Use this to find $\\sum_{n=1}^{\\infty} \\frac{n}{4^n}$.', accept: ['4/9'], placeholder: 'e.g. 7/9', hint: '<p>Read off r, then use the formula.</p>', explanation: 'Here $r = \\frac{1}{4}$. So the sum is $\\frac{1/4}{(1 - 1/4)^2} = \\frac{4}{9}$.' },
     { difficulty: 'easy', question: '$\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1-x}$ when $|x| <$ ?', accept: [1, '1'], placeholder: 'Number', explanation: 'Geometric series converges for $|x| < 1$.' },
-    { difficulty: 'medium', question: 'Taylor series centered at $a$ vs Maclaurin centered at:', accept: [0, '0', 'a=0'], placeholder: 'Center', explanation: 'Maclaurin = Taylor with $a = 0$.' },
-    { difficulty: 'hard', question: 'Radius of convergence of $\\sum x^n/n!$:', accept: ['infinity', 'inf'], placeholder: 'Radius', explanation: 'Ratio: $\\lim |x/(n+1)| = 0 < 1$ for all $x$. $R = \\infty$.' },
-    { difficulty: 'medium', question: 'Power series: $\\sum a_n(x-c)^n$. The value $c$ is the:', accept: ['center'], placeholder: 'Name', explanation: 'Power series centered at $c$.' },
-    { difficulty: 'easy', question: 'Geometric series with $a = 1, r = 1/2$: $S = \\frac{a}{1-r} =$?', accept: [2, '2'], placeholder: 'Sum', explanation: '$1/(1 - 1/2) = 1/(1/2) = 2$.' },
-    { difficulty: 'hard', question: 'Integral test: $\\sum a_n$ and $\\int f(x)\\,dx$ have the same:', accept: ['convergence behavior', 'convergence'], placeholder: 'Property', explanation: 'Integral test: series and integral simultaneously converge or diverge.' },
-    { difficulty: 'medium', question: 'MacLaurin series for $\\cos x$ starts: $1 - x^2/2! + x^4/4! -$ ...', accept: ['yes', 'correct', 'true'], placeholder: 'Correct?', explanation: '$\\cos x = \\sum_{n=0}^{\\infty} \\frac{(-1)^n x^{2n}}{(2n)!}$.' },
-    { difficulty: 'hard', question: 'Interval of convergence may differ from radius by:', accept: ['endpoints', 'boundary behavior'], placeholder: 'What?', explanation: 'Radius gives open interval. Endpoints must be tested separately.' },
-    { difficulty: 'easy', question: 'Taylor polynomial of degree $n$ approximates $f$ near $x =$?', accept: ['a', 'center', 'c'], placeholder: 'Point', explanation: '$T_n(x) \\approx f(x)$ near the center $a$.' },
-    { difficulty: 'hard', question: 'Lagrange remainder: $R_n(x) = \\frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}$. This bounds:', accept: ['the error', 'truncation error'], placeholder: 'What?', explanation: 'Maximum error when approximating $f$ by its degree-$n$ Taylor polynomial.' },
-    { difficulty: 'easy', question: 'Taylor polynomial of degree 1 is called:', accept: ['linearization', 'linear approximation'], placeholder: 'Name', explanation: 'Degree 1 Taylor: $f(a) + f\'(a)(x-a)$. Linearization.' },
-    { difficulty: 'hard', question: 'Analytic function: equals its Taylor series on some:', accept: ['interval', 'neighborhood'], placeholder: 'Where?', explanation: 'Analytic: $f(x) = \\sum a_n(x-a)^n$ on an interval around $a$.' },
-    { difficulty: 'easy', question: 'MacLaurin series for $e^x = 1 + x + x^2/2! + x^3/3! + \\ldots$', accept: ['yes', 'true', 'correct'], placeholder: 'Correct?', explanation: '$e^x = \\sum_{n=0}^{\\infty} x^n/n!$.' },
-    { difficulty: 'hard', question: 'Binomial series: $(1+x)^k = \\sum \\binom{k}{n}x^n$. Converges for $|x| <$ ?', accept: [1, '1'], placeholder: 'Value', explanation: 'Binomial series: $|x| < 1$.' },
-    { difficulty: 'easy', question: '$e^x$ Maclaurin: first 4 terms: $1 + x + x^2/2 + x^3/$ ?', accept: [6, '6', '3!'], placeholder: 'Denominator', explanation: '$x^3/3! = x^3/6$.' },
-    { difficulty: 'hard', question: 'Euler\'s product formula: $\\sin(\\pi x) = \\pi x \\prod_{n=1}^{\\infty}(1-x^2/n^2)$. True?', accept: ['yes', 'true'], placeholder: 'True?', explanation: 'Infinite product representation of $\\sin(\\pi x)$.' },
-    { difficulty: 'medium', question: 'MacLaurin for $\\sin x = x - x^3/3! + x^5/5! - \\ldots$', accept: ['yes', 'true', 'correct'], placeholder: 'Correct?', explanation: '$\\sin x = \\sum_{n=0}^{\\infty} \\frac{(-1)^n x^{2n+1}}{(2n+1)!}$.' },
-    { difficulty: 'hard', question: 'Power series can be differentiated _____ within radius of convergence.', accept: ['term by term', 'termwise'], placeholder: 'How?', explanation: 'Differentiation term-by-term: same radius of convergence.' },
-    { difficulty: 'medium', question: 'Generation of $1/(1-x) = 1 + x + x^2 + x^3 + \\ldots$ for $|x| <$ ?', accept: [1, '1'], placeholder: 'Value', explanation: 'Geometric series: $\\sum x^n = 1/(1-x)$ for $|x| < 1$.' },
-    { difficulty: 'hard', question: 'Abel\'s theorem: if $\\sum a_n$ converges, then $\\lim_{x \\to 1^-} \\sum a_n x^n =$?', accept: ['sum a_n', 'the sum'], placeholder: 'Limit', explanation: 'Abel: power series continuity at boundary when series converges.' }
+    { difficulty: 'medium', question: 'The terms of a series are $a_n = \\frac{3n}{4n + 1}$. Which number do the terms approach?', accept: ['3/4'], placeholder: 'e.g. 7/9', hint: '<p>What does the limit of the terms say about the series?</p>', explanation: 'Divide top and bottom by $n$: the terms approach $\\frac{3}{4}$. This is not 0, so the series diverges.' },
+    { difficulty: 'hard', question: 'Find $\\sum_{n=1}^{\\infty} \\frac{1}{n(n + 2)}$.', accept: ['3/4'], placeholder: 'e.g. 7/9', hint: '<p>Partial fractions make the sum collapse.</p>', explanation: 'The term equals $\\frac{1}{2}\\left(\\frac{1}{n} - \\frac{1}{n + 2}\\right)$. The first 2 of the fractions $\\frac{1}{n}$ survive, with the total $\\frac{3}{2}$. So the sum is $\\frac{1}{2} \\cdot \\frac{3}{2} = \\frac{3}{4}$.' },
+    { difficulty: 'medium', question: 'The partial sums of a series are $s_N = \\frac{5N}{N + 2}$. What is the sum of the series?', accept: [5], placeholder: 'Number', hint: '<p>The sum of a series is the limit of its partial sums.</p>', explanation: 'The sum is the limit of $\\frac{5N}{N + 2}$ as $N$ grows, which is 5.' },
+    { difficulty: 'medium', question: 'Write $0.2777\\ldots$ as a fraction. The last digit repeats forever.', accept: ['5/18'], placeholder: 'e.g. 5/11', hint: '<p>Split off the first digit. The rest is a geometric series.</p>', explanation: 'Split the number into $0.2$ and $0.0777\\ldots$. The second part is a geometric series with first term $0.07$ and ratio $\\frac{1}{10}$, so its sum is $\\frac{0.07}{0.9} = \\frac{7}{90}$. Together they give $\\frac{2}{10} + \\frac{7}{90} = \\frac{5}{18}$.' },
+    { difficulty: 'hard', question: 'You add the first $N$ terms of $\\sum_{n=1}^{\\infty} \\frac{(-1)^{n+1}}{n^2}$. What is the smallest $N$ for which the first term left out is smaller in size than 0.01?', accept: [10], placeholder: 'Number', hint: '<p>Find the first term that is small enough.</p>', explanation: 'The first term left out has the size $\\frac{1}{(N + 1)^2}$. It is smaller than 0.01 when $(N + 1)^2 \\gt 100$. The smallest such $N$ is 10.' },
+    { difficulty: 'medium', question: 'What is the smallest whole number $p$ for which $\\sum_{n=1}^{\\infty} \\frac{n^{3}}{n^p}$ converges?', accept: [5], placeholder: 'Number', hint: '<p>Compare with a p-series.</p>', explanation: 'The term is $\\frac{1}{n^{p - 3}}$. It converges when $p - 3 \\gt 1$. The smallest whole number is $p = 3 + 2 = 5$.' },
+    { difficulty: 'medium', question: 'The series $\\sum_{n=0}^{\\infty} \\left(\\frac{x}{4}\\right)^n$ has the sum 3. What is $x$?', accept: ['8/3'], placeholder: 'e.g. 7/9', hint: '<p>Set the formula for the sum equal to the value.</p>', explanation: '$\\frac{1}{1 - x/4} = 3$ gives $\\frac{x}{4} = \\frac{2}{3}$. So $x = 4 \\cdot \\frac{2}{3} = \\frac{8}{3}$.' },
+    { difficulty: 'easy', question: 'Find the third partial sum $s_3$ of $\\sum_{n=1}^{\\infty} \\frac{3}{2^n}$.', accept: ['21/8'], placeholder: 'e.g. 7/9', hint: '<p>Add the first three terms.</p>', explanation: '$s_3 = \\frac{3}{2} + \\frac{3}{4} + \\frac{3}{8} = \\frac{21}{8}$.' },
+    { difficulty: 'hard', question: 'Write $0.\\overline{27}$ as a fraction in lowest terms. The bar marks digits that repeat forever.', accept: ['3/11'], placeholder: 'e.g. 5/13', hint: '<p>A block of two digits repeats, so the ratio is one hundredth.</p>', explanation: 'This is a geometric series with first term $\\frac{27}{100}$ and ratio $\\frac{1}{100}$. Its sum is $\\frac{27}{99} = \\frac{3}{11}$.' },
+    { difficulty: 'easy', question: 'A series has the partial sums $s_{7} = 20$ and $s_{8} = 23$. What is the term $a_{8}$?', accept: [3], placeholder: 'Number', hint: '<p>A partial sum is the one before it plus one term.</p>', explanation: '$a_{8} = s_{8} - s_{7} = 23 - 20 = 3$.' },
+    { difficulty: 'hard', question: 'A visitor spends 600 dollars in a town. Everyone who receives money from this spends 80% of it again in the town, and this goes on without end. What is the total spending in dollars, counting the first amount?', accept: [3000], placeholder: 'Number', hint: '<p>The rounds of spending form a geometric series.</p>', explanation: 'The rounds are a geometric series with ratio $0.8$: the total is $\\frac{600}{1 - 0.8} = 3000$ dollars.' },
+    { difficulty: 'easy', question: 'Find the sum of the first 6 terms of the geometric series $5 + 10 + 20 + \\cdots$.', accept: [315], placeholder: 'Number', hint: '<p>Use the formula for a finite geometric sum.</p>', explanation: 'The ratio is 2. The sum is $5 \\cdot \\frac{2^{6} - 1}{2 - 1} = 315$.' },
+    { difficulty: 'hard', question: 'Find the limit that the root test uses for $\\sum \\left(\\frac{3n + 1}{5n + 3}\\right)^n$.', accept: ['3/5'], placeholder: 'e.g. 7/9', hint: '<p>Take the nth root of the term.</p>', explanation: 'The $n$th root of the term is $\\frac{3n + 1}{5n + 3}$, which tends to $\\frac{3}{5}$.' },
+    { difficulty: 'easy', question: 'Suppose $\\sum a_n = 7$ and $\\sum b_n = 4$. What is $\\sum (2a_n - b_n)$?', accept: [10], placeholder: 'Number', hint: '<p>Convergent series can be added term by term.</p>', explanation: 'Sums and constant factors pass through: $2 \\cdot 7 - 4 = 10$.' },
+    { difficulty: 'hard', question: 'Find $\\sum_{n=0}^{\\infty} 6\\left(-\\frac{1}{2}\\right)^n$.', accept: ['4'], placeholder: 'e.g. 17/7', hint: '<p>The ratio is negative.</p>', explanation: 'The first term is 6 and the ratio is $-\\frac{1}{2}$. So the sum is $\\frac{6}{1 + 1/2} = 4$.' },
+    { difficulty: 'medium', question: 'Find $\\sum_{n=4}^{\\infty} \\left(\\frac{1}{2}\\right)^n$.', accept: ['1/8'], placeholder: 'e.g. 7/9', hint: '<p>Find the first term of this series.</p>', explanation: 'The first term is $\\frac{1}{16}$ and the ratio is $\\frac{1}{2}$. So the sum is $\\frac{1/16}{1 - 1/2} = \\frac{1}{8}$.' },
+    { difficulty: 'hard', question: 'Find the limit of the ratio $\\frac{a_{n+1}}{a_n}$ for $a_n = \\frac{2^n\\,n!}{n^n}$. Give 3 decimals.', accept: [0.736], tolerance: 0.0006, placeholder: 'Number', hint: '<p>Simplify the ratio of two neighboring terms.</p>', explanation: 'The ratio is $2\\left(\\frac{n}{n + 1}\\right)^n$, which tends to $\\frac{2}{e} \\approx 0.736$. This is below 1, so the series converges.' },
+    { difficulty: 'medium', question: 'For $a_n = \\frac{4n + 1}{2n^3 + 7}$, find $\\lim_{n \\to \\infty} \\frac{a_n}{1/n^2}$.', accept: ['2'], placeholder: 'e.g. 7/9', hint: '<p>Multiply the term by n squared.</p>', explanation: '$\\frac{a_n}{1/n^2} = \\frac{4n^3 + n^2}{2n^3 + 7}$, which tends to $2$. This limit is positive and $\\sum \\frac{1}{n^2}$ converges, so $\\sum a_n$ converges too.' },
+    { difficulty: 'hard', question: 'How many terms of $\\sum_{n=0}^{\\infty} \\left(\\frac{1}{2}\\right)^n$ must you add, at least, so that the part still missing from the full sum is smaller than $\\frac{1}{100}$?', accept: [8], placeholder: 'Number', hint: '<p>The missing part is itself a geometric series.</p>', explanation: 'After $N$ terms the missing part is the sum from $n = N$ on, which is $\\frac{1}{2^{N-1} \\cdot 1}$. It is smaller than $\\frac{1}{100}$ first when $N = 8$.' }
   ],
   stepBuilder: [
     { difficulty: 'medium', question: 'Determine if $\\sum_{n=1}^{\\infty} \\frac{n}{2^n}$ converges using the ratio test.', steps: [

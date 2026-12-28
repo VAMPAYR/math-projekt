@@ -31,15 +31,15 @@
           }
         ],
         hook: {
-          html: S`<div class="callout callout-puzzle"><h4>Puzzle: Twenty Tests and One Lucky Pattern</h4><p>A researcher evaluates $20$ independent noise series against a null hypothesis of zero mean at significance level $\alpha = 0.05$. Even when every true mean equals zero, the probability of observing at least one p-value below $0.05$ is $1 - 0.95^{20} \approx 0.642$. Reporting only the single surviving test turns random fluctuation into an apparent discovery.</p></div>`
+          html: S`<div class="callout callout-puzzle"><h4>Example: False Positives Across Twenty Tests</h4><p>Evaluating $20$ independent zero-mean noise series at significance level $\alpha = 0.05$ produces at least one $p$-value below $0.05$ with probability $1 - 0.95^{20} \approx 0.642$. Reporting only the smallest $p$-value without multiplicity adjustment misstates the false-positive rate.</p></div>`
         },
         whyExists: {
-          html: S`<p>Statistical parameters govern stochastic models, yet real datasets provide finite samples corrupted by noise. Maximum likelihood supplies a principled estimation rule, Fisher information sets a fundamental variance floor for unbiased estimators, and multiplicity adjustments preserve error control when many hypotheses share one dataset. <em>Scope note: these lessons teach mathematical modeling concepts and do not constitute investment advice.</em></p>`
+          html: S`<p>Model parameters must be estimated from finite noisy samples. Maximum likelihood provides a systematic estimation rule, and Fisher information bounds the variance of unbiased estimators. When multiple hypotheses are tested on one dataset, multiplicity adjustments control the false-positive rate. <em>Scope note: these lessons teach mathematical modeling concepts and do not constitute investment advice.</em></p>`
         },
         concept: {
           html: S`
             <p>Suppose observations $x_1, \dots, x_n$ are drawn independently from a density family $f(x \mid \theta)$. The <strong>likelihood function</strong> $L(\theta) = \prod_{i=1}^n f(x_i \mid \theta)$ evaluates how probable the observed data appear as a function of $\theta$. Because the logarithm is strictly increasing, maximizing the <strong>log-likelihood</strong> $\ell(\theta) = \sum_{i=1}^n \ln f(x_i \mid \theta)$ produces the same maximizer $\hat{\theta}_{\mathrm{MLE}}$ while converting products into sums.</p>
-            <p>For an exponential waiting-time model $f(x \mid \lambda) = \lambda e^{-\lambda x}$ on $x > 0$, the log-likelihood is $\ell(\lambda) = n\ln\lambda - \lambda \sum_{i=1}^n x_i$. Setting $\ell'(\lambda) = n/\lambda - \sum_{i=1}^n x_i = 0$ yields $\hat{\lambda} = n / \sum_{i=1}^n x_i = 1/\bar{x}$, and $\ell''(\lambda) = -n/\lambda^2 < 0$ confirms a unique global maximum.</p>
+            <p>For an exponential waiting-time model $f(x \mid \lambda) = \lambda e^{-\lambda x}$ on $x > 0$, the log-likelihood is $\ell(\lambda) = n\ln\lambda - \lambda \sum_{i=1}^n x_i$. Setting $\ell'(\lambda) = n/\lambda - \sum_{i=1}^n x_i = 0$ yields $\hat{\lambda} = \frac{n}{\sum_{i=1}^n x_i} = 1/\bar{x}$, and $\ell''(\lambda) = -n/\lambda^2 < 0$ confirms a unique global maximum.</p>
             <p>The <strong>Fisher information</strong> $I_n(\theta) = \mathbb{E}[-\ell''(\theta)]$ measures the expected curvature of the log-likelihood. Sharp peaks carry large information and tight precision. Under regularity conditions, every unbiased estimator $\tilde{\theta}$ obeys the <strong>Cramér–Rao lower bound</strong> $\mathrm{Var}(\tilde{\theta}) \ge 1/I_n(\theta)$. For $n$ exponential observations, $I_n(\lambda) = n/\lambda^2$, so the asymptotic variance floor is $\lambda^2/n$.</p>
             <p><strong>Multiple testing</strong> breaks nominal error rates. Testing $m$ hypotheses simultaneously at threshold $\alpha$ allows false positives to accumulate. The <strong>Bonferroni correction</strong> replaces $\alpha$ with $\alpha/m$ to bound the family-wise error rate (FWER), the probability of even one false rejection. When moderate power matters more than zero tolerance for false alarms, the <strong>Benjamini–Hochberg (BH) procedure</strong> controls the expected <strong>false discovery rate (FDR)</strong> at level $q$: sort $p_{(1)} \le \dots \le p_{(m)}$, find the largest $k$ such that $p_{(k)} \le (k/m)q$, and reject hypotheses $1, \dots, k$.</p>
             <p><strong>Model misspecification</strong> alters estimator efficiency and robustness. Gaussian likelihood corresponds to squared-error loss, giving outliers quadratic leverage. When data follow heavy-tailed distributions such as Laplace noise $f(x \mid \mu) \propto e^{-|x-\mu|/b}$, the MLE is the sample median, which resists extreme spikes that destabilize the sample mean.</p>
@@ -171,7 +171,7 @@
             accept: [0.25, '1/4'],
             tolerance: 0.001,
             placeholder: 'Enter a decimal or fraction',
-            hint: S`<p>Use $\hat{\lambda} = n / \sum_{i=1}^n x_i$.</p>`,
+            hint: S`<p>Use $\hat{\lambda} = \frac{n}{\sum_{i=1}^n x_i}$.</p>`,
             explanation: S`Setting $\ell'(\lambda) = 6/\lambda - 24 = 0$ yields $\hat{\lambda} = 6/24 = 0.25$.`,
             solution: S`$\hat{\lambda} = \dfrac{6}{24} = 0.25$.`
           },
@@ -245,13 +245,13 @@
         flashCards: [
           { type: 'define', front: 'What does Fisher information measure?', back: 'The expected negative second derivative of the log-likelihood, measuring curvature at the parameter value and setting the reciprocal Cramér–Rao variance floor.' },
           { type: 'why', front: 'Why does optional stopping inflate false-positive rates?', back: 'Repeatedly checking and stopping when p drops below 0.05 evaluates the union of rejection events across looks, raising Type I error above the single-look threshold.' },
-          { type: 'how', front: 'How do you apply Benjamini–Hochberg FDR control at level q?', back: 'Sort m p-values in ascending order, find the largest rank k with p_(k) <= (k/m)q, and reject all hypotheses ranked 1 through k.' }
+          { type: 'how', front: 'How do you apply Benjamini–Hochberg FDR control at level q?', back: 'Sort m p-values in ascending order, find the largest rank k with $p_{(k)} \\le (k/m)q$, and reject all hypotheses ranked 1 through k.' }
         ],
         stuckGuide: {
-          html: S`<div class="callout callout-tip"><h4>Verify Tails and Looks First</h4><p>Before computing a test statistic, ask two questions: does the likelihood match heavy tails, and was the stopping sample size fixed in advance?</p></div><div class="callout callout-warning"><h4>Do Not Invert Information Twice</h4><p>Fisher information is $I_n(\theta) = n/\lambda^2$ for $\mathrm{Exp}(\lambda)$; the variance floor is its reciprocal $\lambda^2/n$.</p></div>`
+          html: S`<div class="callout callout-tip"><h4>Check Tail Assumptions and Stopping Rules</h4><p>Before computing a test statistic, verify that the chosen likelihood reflects the tail behavior of the data and that the sample size was fixed before testing.</p></div><div class="callout callout-warning"><h4>Fisher Information and the Variance Bound</h4><p>For $\mathrm{Exp}(\lambda)$, the Fisher information is $I_n(\theta) = n/\lambda^2$, and the Cramér–Rao variance lower bound is its reciprocal $\lambda^2/n$.</p></div>`
         },
         cliffhanger: {
-          question: 'When observations arrive in time order and depend on their own past values, how do independence assumptions fail and what replaces variance as the test of stability?',
+          question: 'How do serial dependence and unit roots affect estimation and stability in time-ordered data?',
           targetModuleId: 'quant-stochastic',
           targetTopicId: 'time-series-stationarity',
           label: 'Continue to Time Series and Stationarity'
@@ -269,7 +269,7 @@
           {
             moduleId: 'probability-statistics',
             topicId: 'correlation-regression',
-            note: 'Covariance, correlation, and least-squares regression underpin autocorrelation diagnostics and trend estimation.'
+            note: 'Covariance, correlation, and least-squares regression form the basis for autocorrelation diagnostics and trend estimation.'
           },
           {
             moduleId: 'landau-math',
@@ -278,10 +278,10 @@
           }
         ],
         hook: {
-          html: S`<div class="callout callout-puzzle"><h4>Puzzle: High $R^2$ Between Two Coin-Flip Walks</h4><p>Generate two completely independent random walks $X_t = X_{t-1} + \varepsilon_t$ and $Y_t = Y_{t-1} + \eta_t$ over $T = 500$ steps. Regress $Y_t$ on $X_t$ and you routinely obtain $|t| > 10$ and $R^2 > 0.6$, even though the two series share zero causal connection.</p></div>`
+          html: S`<div class="callout callout-puzzle"><h4>Example: Spurious Regression Between Independent Random Walks</h4><p>If two independent random walks $X_t = X_{t-1} + \varepsilon_t$ and $Y_t = Y_{t-1} + \eta_t$ are simulated over $T = 500$ steps, regressing $Y_t$ on $X_t$ frequently yields $|t| > 10$ and $R^2 > 0.6$ despite the absence of any relationship between the two series.</p></div>`
         },
         whyExists: {
-          html: S`<p>Sequential observations violate independence. ARMA models separate predictable persistence from unpredictable shocks, unit-root diagnostics prevent spurious regression illusions, and ARCH/GARCH processes capture volatility clustering where calm periods follow calm periods and turbulent shocks arrive in bursts.</p>`
+          html: S`<p>Time-ordered observations are often serially dependent. ARMA models represent linear persistence and innovation shocks, unit-root tests identify non-stationary trends before regression, and ARCH/GARCH models describe time-varying conditional variance.</p>`
         },
         concept: {
           html: S`
@@ -332,12 +332,12 @@
               {
                 title: 'Compute long-run variance',
                 content: S`Since $\alpha + \beta = 0.1 + 0.8 = 0.9 < 1$, the variance process is stationary with $\bar{\sigma}^2 = 0.2 / (1 - 0.9) = 2.0$.`,
-                why: S`Persistence below $1$ ensures volatility shocks eventually revert toward $\bar{\sigma}^2$.`
+                why: S`Persistence below $1$ makes volatility shocks revert toward $\bar{\sigma}^2$.`
               },
               {
                 title: 'Update one step forward',
                 content: S`Substituting $\varepsilon_{t-1}^2 = 4$ and $\sigma_{t-1}^2 = 2$ gives $\sigma_t^2 = 0.2 + 0.1(4) + 0.8(2) = 0.2 + 0.4 + 1.6 = 2.2$.`,
-                why: S`Because $\alpha$ weights the squared innovation and $\beta$ weights prior variance, large shocks elevate future conditional variance.`
+                why: S`Because $\alpha$ weights the squared innovation and $\beta$ weights prior variance, large shocks raise future conditional variance.`
               }
             ]
           }
@@ -349,7 +349,7 @@
             { title: 'Core Task', content: S`Determine whether a time series is stationary, quantify its variance and autocorrelation decay, and model time-varying dispersion.` },
             { title: 'Method', content: S`Verify $|\phi| < 1$ (or companion eigenvalue magnitudes $< 1$) for ARMA, inspect unit roots via differencing tests, and check squared residuals for ARCH/GARCH clustering with $\alpha + \beta < 1$.` },
             { title: 'Contrasting/Limiting Case', content: S`A trend-stationary series $Y_t = a + bt + \varepsilon_t$ reverts to the line $a + bt$ after detrending. A random walk with drift $Y_t = Y_{t-1} + c + \varepsilon_t$ absorbs every shock permanently and requires first-differencing $\Delta Y_t$.` },
-            { title: 'When This Method Fails', content: S`Standard OLS regression fails on non-stationary random walks by producing spurious high $R^2$ and divergent $t$-statistics. Constant-variance ARMA fails to warn of elevated risk during clustered volatility bursts.` }
+            { title: 'When This Method Fails', content: S`Standard OLS regression fails on non-stationary random walks by producing spurious high $R^2$ and divergent $t$-statistics. Constant-variance ARMA fails to warn of higher risk during clustered volatility bursts.` }
           ]
         },
         universityWalkthrough: {
@@ -479,14 +479,14 @@
         ],
         flashCards: [
           { type: 'define', front: 'What defines weak (covariance) stationarity?', back: 'Constant finite mean, constant finite variance, and autocovariances that depend solely on time lag k rather than calendar time t.' },
-          { type: 'why', front: 'Why do regressions between independent random walks appear strongly significant?', back: 'Non-stationary variance grows with time t, causing OLS t-statistics and R^2 values to diverge even when true correlation is zero.' },
-          { type: 'how', front: 'How do you check whether a GARCH(1,1) model has a finite long-run variance?', back: 'Verify alpha >= 0, beta >= 0, omega > 0, and alpha + beta < 1; then compute omega / (1 - alpha - beta).' }
+          { type: 'why', front: 'Why do regressions between independent random walks appear strongly significant?', back: 'Non-stationary variance grows with time t, causing OLS t-statistics and $R^2$ values to diverge even when true correlation is zero.' },
+          { type: 'how', front: 'How do you check whether a GARCH(1,1) model has a finite long-run variance?', back: 'Verify $\\alpha \\ge 0$, $\\beta \\ge 0$, $\\omega > 0$, and $\\alpha + \\beta < 1$; then compute $\\omega / (1 - \\alpha - \\beta)$.' }
         ],
         stuckGuide: {
-          html: S`<div class="callout callout-tip"><h4>Square $\phi$ Inside the Denominator</h4><p>For AR(1) variance $\sigma^2/(1 - \phi^2)$, square $\phi$ before subtracting from $1$. Using $1 - \phi$ is the GARCH-like mistake for linear persistence.</p></div><div class="callout callout-warning"><h4>Zero Autocorrelation Does Not Imply Independence</h4><p>GARCH innovations have zero linear correlation across lags yet strong correlation in squared magnitudes $\varepsilon_t^2$.</p></div>`
+          html: S`<div class="callout callout-tip"><h4>AR(1) Variance Denominator</h4><p>The stationary AR(1) variance is $\sigma^2/(1 - \phi^2)$, so the denominator subtracts $\phi^2$ from $1$.</p></div><div class="callout callout-warning"><h4>Uncorrelated Innovations Can Remain Dependent</h4><p>GARCH innovations have zero linear autocorrelation across lags while their squared values $\varepsilon_t^2$ remain positively correlated.</p></div>`
         },
         cliffhanger: {
-          question: 'Once you estimate means and covariances from stationary series, how do you turn those matrices into optimal allocations without magnifying tiny estimation errors?',
+          question: 'How do convex optimization and regularization determine constrained portfolio weights from estimated covariance matrices?',
           targetModuleId: 'quant-stochastic',
           targetTopicId: 'applied-convex-optimization',
           label: 'Continue to Convex Optimization and Portfolios'
@@ -499,7 +499,7 @@
       {
         id: 'applied-convex-optimization',
         title: 'Convex Optimization, KKT Conditions, and Mean-Variance Portfolios',
-        description: 'Solve constrained quadratic programs using Lagrange multipliers and KKT active constraints, contrast convex global optima with non-convex traps, and diagnose ill-conditioned covariance amplification.',
+        description: 'Solve constrained quadratic programs with Lagrange multipliers and KKT conditions, distinguish convex global optima from non-convex stationary points, and diagnose ill-conditioned covariance matrices.',
         foundationRefs: [
           {
             moduleId: 'calculus3',
@@ -518,7 +518,7 @@
           }
         ],
         hook: {
-          html: S`<div class="callout callout-puzzle"><h4>Puzzle: Why the Noisier Asset Gets Zero Penalty</h4><p>Suppose two uncorrelated assets have variances $\sigma_1^2 = 1$ and $\sigma_2^2 = 3$. Putting $100\%$ into the safer asset gives portfolio variance $1.00$. Shifting $25\%$ into the riskier asset lowers total portfolio variance to $(0.75)^2(1) + (0.25)^2(3) = 0.75$. Diversification strictly beats choosing the safest single asset.</p></div>`
+          html: S`<div class="callout callout-puzzle"><h4>Example: Minimum Variance With Two Uncorrelated Assets</h4><p>Consider two uncorrelated assets with variances $\sigma_1^2 = 1$ and $\sigma_2^2 = 3$. Holding $100\%$ of asset 1 produces portfolio variance $1.00$, while allocating $75\%$ to asset 1 and $25\%$ to asset 2 lowers portfolio variance to $(0.75)^2(1) + (0.25)^2(3) = 0.75$, which is smaller than either individual variance.</p></div>`
         },
         whyExists: {
           html: S`<p>Allocation and calibration problems minimize quadratic objectives subject to budgets and bounds. Convexity guarantees that every Karush–Kuhn–Tucker (KKT) stationary point is globally optimal, whereas non-convex objectives trap local solvers and ill-conditioned covariance matrices turn small data noise into extreme, unstable weights.</p>`
@@ -540,7 +540,7 @@
           {
             term: 'Complementary Slackness',
             symbol: S`$\lambda_i \ge 0,\; g_i(w^*) \le 0,\; \lambda_i g_i(w^*) = 0$`,
-            definition: S`For each inequality constraint $g_i(w) \le 0$, either the constraint is strictly inactive ($g_i(w^*) < 0$) and its multiplier vanishes ($\lambda_i = 0$), or the constraint binds actively ($g_i(w^*) = 0$) with a nonnegative shadow multiplier $\lambda_i \ge 0$.`
+            definition: S`For each inequality constraint $g_i(w) \le 0$, either the constraint is inactive ($g_i(w^*) < 0$) and its multiplier vanishes ($\lambda_i = 0$), or the constraint binds actively ($g_i(w^*) = 0$) with a nonnegative shadow multiplier $\lambda_i \ge 0$.`
           },
           {
             term: 'Spectral Condition Number',
@@ -590,7 +590,7 @@
             { title: 'Core Task', content: S`Minimize portfolio variance or quadratic loss subject to linear budget and inequality constraints.` },
             { title: 'Method', content: S`Write the Lagrangian, verify KKT primal/dual feasibility and complementary slackness, and compute $\kappa(\Sigma) = \lambda_{\max}/\lambda_{\min}$ before inverting $\Sigma$.` },
             { title: 'Contrasting/Limiting Case', content: S`Unconstrained variance minimization allows short weights ($w_i < 0$) that cancel correlated exposures, whereas long-only KKT bounds ($w_i \ge 0$) clamp negative allocations onto the boundary and act as implicit regularization.` },
-            { title: 'When This Method Fails', content: S`Non-convex objectives allow KKT points to be local traps rather than global minima. Ill-conditioned sample covariance matrices ($\kappa(\Sigma) \gg 1$) invert estimation noise into extreme, fragile portfolio weights.` }
+            { title: 'When This Method Fails', content: S`Non-convex objectives allow KKT points to be local extrema instead of global minima. Ill-conditioned sample covariance matrices ($\kappa(\Sigma) \gg 1$) invert estimation noise into extreme, fragile portfolio weights.` }
           ]
         },
         universityWalkthrough: {
@@ -598,7 +598,7 @@
           intro: 'Connect positive-definite Hessians to stable inverse-variance weights.',
           sections: [
             { title: 'Core Argument', content: S`In eigen-coordinates of $\Sigma = Q \Lambda Q^T$, the quadratic form $w^T \Sigma w = \sum_k \lambda_k y_k^2$ stretches directions by $\lambda_k$. The inverse $\Sigma^{-1} = Q \Lambda^{-1} Q^T$ flips those scales to $1/\lambda_k$, concentrating sensitivity onto the smallest eigenvalue direction $\lambda_{\min}$.` },
-            { title: 'Worked Transfer Chain', content: S`When two assets correlate at $\rho = 0.99$, the difference direction $y_- = (w_1 - w_2)/\sqrt{2}$ has tiny variance $\lambda_{\min} \approx 0.01 \sigma^2$. Inverting $\Sigma$ multiplies tiny mean estimation error along $y_-$ by $100$, producing huge offsetting long-short weights. Adding diagonal ridge $\tau I$ shifts every eigenvalue to $\lambda_k + \tau$, lowering $\kappa(\Sigma + \tau I)$ dramatically.` },
+            { title: 'Worked Transfer Chain', content: S`When two assets correlate at $\rho = 0.99$, the difference direction $y_- = (w_1 - w_2)/\sqrt{2}$ has small variance $\lambda_{\min} \approx 0.01 \sigma^2$. Inverting $\Sigma$ multiplies small mean estimation error along $y_-$ by $100$, producing large offsetting long-short weights. Adding diagonal ridge $\tau I$ shifts every eigenvalue to $\lambda_k + \tau$, lowering $\kappa(\Sigma + \tau I)$.` },
             { title: 'Check for Understanding', content: S`For a convex quadratic program with $w_i \ge 0$, if the unconstrained optimum gives $w_2 = -0.3$ and the constrained KKT optimum gives $w_2^* = 0$, what sign must the multiplier $\lambda_2$ for $g_2(w) = -w_2 \le 0$ carry?` }
           ]
         },
@@ -632,7 +632,7 @@
             ],
             correctIndex: 0,
             hint: S`<p>Think about how $\Sigma^{-1}$ acts on tiny-eigenvalue difference directions $(w_1 - w_2)$.</p>`,
-            correctExplanation: S`Ill-conditioned inversions explode estimation noise by assigning massive positive weight to one asset and massive negative weight to a near-duplicate. Nonnegativity clips those extreme offsetting bets.`,
+            correctExplanation: S`Inverting an ill-conditioned covariance matrix amplifies estimation error into large opposing long and short weights on nearly collinear assets. Nonnegativity bounds ($w_i \ge 0$) prevent those offsetting short positions.`,
             wrongExplanations: {
               1: S`Portfolio constraints restrict the feasible set $w$; they leave the matrix $\Sigma$ unchanged.`,
               2: S`The minimum-variance objective with positive-definite $\Sigma$ is already convex and has a unique feasible minimizer.`,
@@ -675,7 +675,7 @@
             correctIndex: 0,
             explanation: S`Near-collinear assets create tiny eigenvalues $\lambda_{\min} \approx 0$ that amplify estimation error into extreme offsetting weights. Regularization lifts $\lambda_{\min}$ and stabilizes the solution.`,
             wrongExplanations: {
-              1: S`Algebraic exactness on a noisy sample matrix can still yield catastrophically fragile out-of-sample allocations.`,
+              1: S`An exact solution on a noisy sample matrix can still produce highly unstable out-of-sample weights.`,
               2: S`Changing step sizes leaves the ill-conditioned minimizer unchanged and risks divergence.`,
               3: S`Removing the budget constraint leaves an unconstrained minimum at $w = 0$ rather than resolving collinearity.`
             }
@@ -719,7 +719,7 @@
           }
         ],
         flashCards: [
-          { type: 'define', front: 'What does complementary slackness require in KKT conditions?', back: 'For every inequality constraint g_i(w) <= 0, the product lambda_i * g_i(w*) = 0, so inactive constraints have zero multiplier.' },
+          { type: 'define', front: 'What does complementary slackness require in KKT conditions?', back: 'For every inequality constraint $g_i(w) \\le 0$, the product $\\lambda_i g_i(w^*) = 0$, so inactive constraints have zero multiplier.' },
           { type: 'why', front: 'Why do non-convex optimization problems resist simple gradient guarantees?', back: 'Zero-gradient stationary points can be local minima, maxima, or saddle points, so stopping there does not certify global optimality.' },
           { type: 'how', front: 'How do you stabilize an ill-conditioned sample covariance matrix?', back: 'Measure the condition number kappa(Sigma) = lambda_max / lambda_min and apply regularization such as ridge shrinkage Sigma + tau I to lift small eigenvalues.' }
         ],
@@ -727,7 +727,7 @@
           html: S`<div class="callout callout-tip"><h4>Invert the Variances</h4><p>In an uncorrelated two-asset minimum-variance problem, the weight $w_1^*$ has $\sigma_2^2$ (the other asset's variance) in the numerator.</p></div><div class="callout callout-warning"><h4>Check Dual Sign Convention</h4><p>For minimizing $f(w)$ with constraint $g(w) \le 0$, the Lagrangian is $f + \lambda g$ with $\lambda \ge 0$. Flipping $g$ to $h \ge 0$ reverses the sign convention.</p></div>`
         },
         cliffhanger: {
-          question: 'When closed-form integrals and matrix formulas disappear for nonlinear path-dependent payoffs, how fast does random simulation converge and how can symmetry accelerate it?',
+          question: 'How do Monte Carlo convergence rates and variance-reduction methods apply when expectations lack closed-form integrals?',
           targetModuleId: 'quant-stochastic',
           targetTopicId: 'monte-carlo-variance-reduction',
           label: 'Continue to Monte Carlo and Variance Reduction'
@@ -754,10 +754,10 @@
           }
         ],
         hook: {
-          html: S`<div class="callout callout-puzzle"><h4>Puzzle: Four Times the Work for Half the Error</h4><p>A simulation using $N = 1{,}000$ independent paths produces a standard error of $\$0.40$. Cutting that error to $\$0.20$ requires $4{,}000$ paths; cutting it to $\$0.04$ demands $100{,}000$ paths. Brute force converges slowly, yet smart pairing cuts variance dramatically at zero extra sampling cost.</p></div>`
+          html: S`<div class="callout callout-puzzle"><h4>Example: Square-Root Sample Scaling in Monte Carlo</h4><p>A Monte Carlo simulation with $N = 1{,}000$ independent paths has standard error $\$0.40$. Reducing the standard error to $\$0.20$ requires $4{,}000$ paths, and reducing it to $\$0.04$ requires $100{,}000$ paths because standard error scales as $N^{-1/2}$. Variance-reduction methods lower the numerator constant $\sigma$ for the same evaluation count.</p></div>`
         },
         whyExists: {
-          html: S`<p>High-dimensional integrals and path-dependent expectations rarely admit closed-form formulas. Monte Carlo turns expectation evaluation into sample averaging whose error scales cleanly as $\sigma / \sqrt{N}$, independent of dimension, while variance-reduction techniques exploit structure such as monotonicity to achieve higher precision per compute budget.</p>`
+          html: S`<p>High-dimensional integrals and path-dependent expectations rarely admit closed-form formulas. Monte Carlo turns expectation evaluation into sample averaging whose error scales as $\sigma / \sqrt{N}$, independent of dimension, while variance-reduction techniques exploit structure such as monotonicity to achieve higher precision per compute budget.</p>`
         },
         concept: {
           html: S`
@@ -810,7 +810,7 @@
             steps: [
               {
                 title: S`Evaluate antithetic pair variance for $g$`,
-                content: S`Here $\rho = -12/16 = -0.75$. Thus $\mathrm{Var}(\bar{Y}_{\mathrm{anti}}) = \frac{16}{2}(1 - 0.75) = 8(0.25) = 2$. Two independent draws give variance $16/2 = 8$, so antithetic pairing achieves a $4\times$ variance reduction.`,
+                content: S`Here $\rho = -12/16 = -0.75$. So $\mathrm{Var}(\bar{Y}_{\mathrm{anti}}) = \frac{16}{2}(1 - 0.75) = 8(0.25) = 2$. Two independent draws give variance $16/2 = 8$, so antithetic pairing achieves a $4\times$ variance reduction.`,
                 why: 'Negative covariance cancels random upward and downward excursions inside each pair.'
               },
               {
@@ -913,7 +913,7 @@
             correctIndex: 0,
             explanation: S`For any monotone function $g$, $g(Z)$ and $g(-Z)$ move in opposite directions ($\rho < 0$), guaranteeing strictly lower variance per evaluation.`,
             wrongExplanations: {
-              1: S`Squaring the payoff computes a different expectation and destroys the target problem.`,
+              1: S`Squaring the payoff evaluates $\mathbb{E}[|g(Z)|^2]$ instead of $\mathbb{E}[g(Z)]$, changing the target quantity.`,
               2: S`Duplicating draws sets $\rho = +1$ and wastes half of the computational budget.`,
               3: S`Adaptive stopping introduces bias into the Monte Carlo estimator.`
             }
@@ -957,15 +957,15 @@
           }
         ],
         flashCards: [
-          { type: 'define', front: 'What is the standard error scaling of independent Monte Carlo?', back: 'sigma / sqrt(N), so halving the error requires four times as many independent samples.' },
-          { type: 'why', front: 'Why do antithetic variates fail on symmetric even payoffs like Z^2?', back: 'Because g(-Z) = g(Z), the correlation equals +1, which doubles variance relative to using the same number of independent draws.' },
-          { type: 'how', front: 'How does quasi-Monte Carlo error trade off with dimension d?', back: 'Low-discrepancy error scales as O((ln N)^d / N), outperforming O(N^{-1/2}) in low dimension while degrading when d is very large.' }
+          { type: 'define', front: 'What is the standard error scaling of independent Monte Carlo?', back: '$\\sigma/ \\sqrt{N}$, so halving the error requires four times as many independent samples.' },
+          { type: 'why', front: 'Why do antithetic variates fail on symmetric even payoffs like $Z^2$?', back: 'Because g(-Z) = g(Z), the correlation equals +1, which doubles variance relative to using the same number of independent draws.' },
+          { type: 'how', front: 'How does quasi-Monte Carlo error trade off with dimension d?', back: 'Low-discrepancy error scales as $O((\\ln N)^d / N)$, outperforming $O(N^{-1/2})$ in low dimension while degrading when $d$ is very large.' }
         ],
         stuckGuide: {
-          html: S`<div class="callout callout-tip"><h4>Check Equal Compute Budgets</h4><p>Always compare one antithetic pair $(Z, -Z)$ against <em>two</em> independent draws ($\sigma^2/2$), ensuring you account for both payoff evaluations.</p></div><div class="callout callout-warning"><h4>Do Not Forget the Square</h4><p>Standard error shrinks with $\sqrt{N}$, so cutting error by factor $k$ requires $k^2$ times the sample count.</p></div>`
+          html: S`<div class="callout callout-tip"><h4>Check Equal Compute Budgets</h4><p>Always compare one antithetic pair $(Z, -Z)$ against <em>two</em> independent draws ($\sigma^2/2$), so that you account for both payoff evaluations.</p></div><div class="callout callout-warning"><h4>Quadratic Sample-Size Scaling</h4><p>Because standard error scales as $\sigma / \sqrt{N}$, reducing the standard error by a factor $k$ requires $k^2$ times as many independent samples.</p></div>`
         },
         cliffhanger: {
-          question: 'When a contract can be replicated exactly across two discrete market outcomes, why does the true probability $p$ vanish completely from its fair price?',
+          question: 'How does one-step replication determine the no-arbitrage price of a derivative independently of the physical probability $p$?',
           targetModuleId: 'quant-stochastic',
           targetTopicId: 'binomial-risk-neutral-pricing',
           label: 'Continue to Binomial Risk-Neutral Valuation'
@@ -992,10 +992,10 @@
           }
         ],
         hook: {
-          html: S`<div class="callout callout-puzzle"><h4>Puzzle: Two Analysts Disagree on $p$ Yet Agree on Price</h4><p>Suppose a stock worth $\$100$ either rises to $\$120$ or falls to $\$80$. Analyst A thinks an up-move has $90\%$ probability; Analyst B thinks it has only $10\%$ probability. With a $5\%$ risk-free rate, both analysts must price a $\$100$-strike call option at the exact same value, $\$11.90$. How can beliefs vanish from valuation?</p></div>`
+          html: S`<div class="callout callout-puzzle"><h4>Example: Probability-Free Binomial Pricing</h4><p>Consider a stock at $\$100$ that moves to either $\$120$ or $\$80$ in one period with a $5\%$ risk-free rate. Whether the physical probability of an up-move is $90\%$ or $10\%$, the no-arbitrage price of a $\$100$-strike call option is $\$11.90$, because the payoff can be replicated by holding shares and borrowing cash.</p></div>`
         },
         whyExists: {
-          html: S`<p>Replication replaces subjective forecasting with linear algebra. If a portfolio of the underlying asset and cash reproduces every possible future payoff of a derivative, the law of one price locks its present cost to the cost of the hedge. The resulting algebra produces an artificial probability $q$ that prices every claim cleanly by discounted expectation.</p>`
+          html: S`<p>Replication replaces subjective forecasting with linear algebra. If a portfolio of the underlying asset and cash reproduces every possible future payoff of a derivative, the law of one price locks its present cost to the cost of the hedge. The resulting algebra produces an artificial probability $q$ that prices every claim by discounted expectation.</p>`
         },
         concept: {
           html: S`
@@ -1023,7 +1023,7 @@
             $$\Delta = \frac{V_u - V_d}{(u - d)S_0}, \qquad B = \frac{u V_d - d V_u}{(u - d)R}.$$
             <p>By no-arbitrage, the derivative's fair value at $t = 0$ must equal the portfolio setup cost $V_0 = \Delta S_0 + B$. Rearranging algebraically yields <strong>risk-neutral valuation</strong>:</p>
             $$V_0 = \frac{1}{R}\bigl[q V_u + (1 - q)V_d\bigr], \qquad q = \frac{R - d}{u - d}.$$
-            <p>The <strong>no-arbitrage condition</strong> is strictly <strong>$d < R < u$</strong>, which guarantees $0 < q < 1$. If $R \le d$, borrowing at $R$ to buy the asset earns riskless profit in every state. If $R \ge u$, shorting the asset and lending at $R$ earns riskless profit in every state.</p>
+            <p>The <strong>no-arbitrage condition</strong> is strictly <strong>$d < R < u$</strong>, which guarantees $0 < q < 1$. If $R \le d$, borrowing at $R$ to buy the asset never loses and gains in at least one state. If $R \ge u$, shorting the asset and lending at $R$ never loses and gains in at least one state. Either is an arbitrage.</p>
             <p><strong>Real-world $p$ vs. risk-neutral $q$:</strong> The physical probability $p$ describes how often outcomes happen in reality and governs risk premiums and expected returns. The number $q$ is a pure pricing weight determined by $(u, d, R)$ so that $\mathbb{E}_q[S_1] = R S_0$. Because the replicating portfolio matches every outcome state-by-state, $p$ cancels completely from $V_0$.</p>
           `
         },
@@ -1066,7 +1066,7 @@
             steps: [
               {
                 title: 'Identify the dominated asset',
-                content: S`Even the worst stock outcome ($105$) strictly beats the risk-free bond return ($102$), violating $d < R$.`,
+                content: S`Even the worst stock outcome ($105$) beats the risk-free bond return ($102$), violating $d < R$.`,
                 why: 'Riskless borrowing costs less than the guaranteed minimum return of the stock.'
               },
               {
@@ -1108,7 +1108,7 @@
             ],
             correctIndex: 0,
             hint: S`<p>Determine when $q = (R - d)/(u - d)$ lies strictly between $0$ and $1$.</p>`,
-            correctExplanation: S`With $u > d$, $0 < q < 1$ holds precisely when $d < R < u$, ensuring the risk-free bond neither dominates nor is dominated by the stock.`,
+            correctExplanation: S`With $u > d$, $0 < q < 1$ holds precisely when $d < R < u$. The risk-free bond then neither dominates the stock nor is dominated by it.`,
             wrongExplanations: {
               1: S`When $R < d$, borrowing at $R$ to buy the asset creates a guaranteed profit in both states.`,
               2: S`When $R > u$, shorting the asset to lend at $R$ creates a guaranteed profit in both states.`,
@@ -1213,7 +1213,7 @@
           }
         ],
         flashCards: [
-          { type: 'define', front: 'What is the risk-neutral probability q in a one-step binomial model?', back: 'q = (R - d) / (u - d), the unique weight making the discounted expected asset price equal its current price S_0.' },
+          { type: 'define', front: 'What is the risk-neutral probability q in a one-step binomial model?', back: '$q = (R - d) / (u - d)$, the unique weight making the discounted expected asset price equal its current price $S_0$.' },
           { type: 'why', front: 'Why does the physical probability p disappear from binomial option prices?', back: 'Because a replicating portfolio (Delta, B) reproduces every future payoff exactly, locking the fair price to the setup cost independent of beliefs about p.' },
           { type: 'how', front: 'How do you check whether a binomial market permits arbitrage?', back: 'Compare the gross risk-free factor R against d and u: arbitrage is ruled out if and only if d < R < u.' }
         ],
@@ -1221,7 +1221,7 @@
           html: S`<div class="callout callout-tip"><h4>Keep Sign of $\Delta$ Explicit</h4><p>Calls satisfy $V_u \ge V_d$ giving $\Delta \ge 0$; puts satisfy $V_u \le V_d$ giving $\Delta \le 0$.</p></div><div class="callout callout-warning"><h4>Consistent Factor Convention</h4><p>Always compare $d < R < u$ using matching compounding periods: $R = 1 + r$ for discrete step return or $R = e^{r\Delta t}$ for continuous rate $r$ over step $\Delta t$.</p></div>`
         },
         cliffhanger: {
-          question: S`When the discrete time step $\Delta t$ shrinks to zero, why does the ordinary chain rule miss a crucial $-\frac{1}{2}\sigma^2 t$ drift term?`,
+          question: S`In the continuous-time limit $\Delta t \to 0$, how does quadratic variation introduce the $-\frac{1}{2}\sigma^2 t$ drift term in geometric Brownian motion?`,
           targetModuleId: 'quant-stochastic',
           targetTopicId: 'ito-diffusion-black-scholes',
           label: 'Continue to Ito Calculus and Black-Scholes Scaling'
@@ -1253,7 +1253,7 @@
           }
         ],
         hook: {
-          html: S`<div class="callout callout-puzzle"><h4>Puzzle: Why $+20\%$ Followed by $-20\%$ Leaves You Behind</h4><p>An asset gaining $+20\%$ and then losing $-20\%$ ends at $1.20 \times 0.80 = 0.96$, losing $4\%$ despite zero average arithmetic return. In continuous time, Brownian motion repeats infinitesimal up-and-down moves relentlessly, creating a permanent $-\frac{1}{2}\sigma^2 t$ convexity drag inside $\ln S_t$.</p></div>`
+          html: S`<div class="callout callout-puzzle"><h4>Example: Variance Drag in Compound Returns</h4><p>A $+20\%$ return followed by a $-20\%$ return gives $1.20 \times 0.80 = 0.96$, a $4\%$ net loss despite a $0\%$ average arithmetic return. In continuous-time geometric Brownian motion, nonzero quadratic variation produces the analogous $-\frac{1}{2}\sigma^2 t$ drift reduction in $\ln S_t$.</p></div>`
         },
         whyExists: {
           html: S`<p>Smooth deterministic paths have zero quadratic variation, so $(dx)^2 = O((dt)^2)$ disappears in ordinary calculus. Brownian paths fluctuate at scale $\sqrt{dt}$, forcing $(dW_t)^2 = dt$ to survive at first order in $dt$. Itô's lemma handles this curvature rigorously and converts dynamic delta hedging into a tractable parabolic PDE.</p>`
@@ -1264,7 +1264,7 @@
             $$(dW_t)^2 = dt, \qquad dt\,dW_t = 0, \qquad (dt)^2 = 0.$$
             <p>Expanding a smooth function $f(t, X_t)$ of an Itô diffusion $dX_t = \mu\,dt + \sigma\,dW_t$ to second order in Taylor series retains the $\frac{1}{2}f_{xx}(dX_t)^2 = \frac{1}{2}\sigma^2 f_{xx}\,dt$ term, producing <strong>Itô's lemma</strong>:</p>
             $$df(t, X_t) = \left(\frac{\partial f}{\partial t} + \mu \frac{\partial f}{\partial x} + \frac{1}{2}\sigma^2 \frac{\partial^2 f}{\partial x^2}\right)dt + \sigma \frac{\partial f}{\partial x}\,dW_t.$$
-            <p><strong>Failure of ordinary chain rule:</strong> For $f(W_t) = W_t^2$, ordinary calculus would guess $2W_t\,dW_t$, which has zero expectation! Itô's lemma correctly gives $d(W_t^2) = 2W_t\,dW_t + dt$, whose expectation integrates to $\mathbb{E}[W_t^2] = t$.</p>
+            <p><strong>Failure of ordinary chain rule:</strong> For $f(W_t) = W_t^2$, the ordinary chain rule would give $2W_t\,dW_t$, which has zero expectation. Itô's lemma adds the second-order term, yielding $d(W_t^2) = 2W_t\,dW_t + dt$, whose expectation integrates to $\mathbb{E}[W_t^2] = t$.</p>
             <p><strong>Convexity drag in geometric Brownian motion (GBM):</strong> Suppose $dS_t = \mu S_t\,dt + \sigma S_t\,dW_t$. Setting $f(S) = \ln S$ gives $f'(S) = 1/S$ and $f''(S) = -1/S^2$. Substituting into Itô's lemma yields:</p>
             $$d(\ln S_t) = \left(\mu - \frac{1}{2}\sigma^2\right)dt + \sigma\,dW_t \implies S_t = S_0 \exp\!\left[\left(\mu - \frac{1}{2}\sigma^2\right)t + \sigma W_t\right].$$
             <p>The negative correction $-\frac{1}{2}\sigma^2 t$ causes the <strong>median</strong> price $S_0 e^{(\mu - \frac{1}{2}\sigma^2)t}$ to grow more slowly than the <strong>mean</strong> price $\mathbb{E}[S_t] = S_0 e^{\mu t}$.</p>
@@ -1302,7 +1302,7 @@
               },
               {
                 title: 'Compute numerical drift difference',
-                content: S`With $\sigma = 0.20$, $\frac{1}{2}\sigma^2 = 0.5(0.04) = 0.02$. Hence log-drift is $0.08 - 0.02 = 0.06$ per year, so median price grows as $e^{0.06t}$ while mean price grows as $e^{0.08t}$.`,
+                content: S`With $\sigma = 0.20$, $\frac{1}{2}\sigma^2 = 0.5(0.04) = 0.02$. So log-drift is $0.08 - 0.02 = 0.06$ per year, so median price grows as $e^{0.06t}$ while mean price grows as $e^{0.08t}$.`,
                 why: 'Positive right-skewness in the lognormal distribution lifts the mean above the median.'
               }
             ]
@@ -1460,15 +1460,15 @@
           }
         ],
         flashCards: [
-          { type: 'define', front: 'What is the core differentiation rule added by Ito calculus?', back: 'Because Brownian motion has (dW_t)^2 = dt, Taylor expansion keeps the curvature term (1/2) sigma^2 f_xx dt inside df.' },
-          { type: 'why', front: 'Why does the median of geometric Brownian motion grow slower than its mean?', back: 'Concavity of ln(S) introduces a -1/2 sigma^2 t convexity drag, pushing the typical path below the positively skewed expected value e^{mu t}.' },
-          { type: 'how', front: 'How does the Black-Scholes PDE reduce to the heat equation?', back: 'Change to log-price x = ln(S), reverse time tau = T - t, factor out e^{-r tau}, and shift out the drift (r - 1/2 sigma^2) tau.' }
+          { type: 'define', front: 'What is the core differentiation rule added by Ito calculus?', back: 'Because Brownian motion has $(dW_t)^2 = dt$, Taylor expansion keeps the curvature term $\\frac{1}{2}\\sigma^2 f_{xx}\\,dt$ inside $df$.' },
+          { type: 'why', front: 'Why does the median of geometric Brownian motion grow slower than its mean?', back: 'Concavity of $\\ln S$ introduces a $-\\frac{1}{2}\\sigma^2 t$ convexity drag, pushing the typical path below the positively skewed expected value $e^{\\mu t}$.' },
+          { type: 'how', front: 'How does the Black-Scholes PDE reduce to the heat equation?', back: 'Change to log-price $x = \\ln S$, reverse time $\\tau = T - t$, factor out $e^{-r\\tau}$, and shift out the drift $(r - \\frac{1}{2}\\sigma^2)\\tau$.' }
         ],
         stuckGuide: {
-          html: S`<div class="callout callout-tip"><h4>Carry Second Derivatives Immediately</h4><p>Whenever transforming a stochastic process $X_t$ by $f(X_t)$, write $f'(x)$ and $f''(x)$ side by side before expanding.</p></div><div class="callout callout-warning"><h4>Mean vs. Median Are Distinct</h4><p>Remember $\mathbb{E}[S_t] = S_0 e^{\mu t}$, whereas $\mathrm{Median}(S_t) = S_0 e^{(\mu - \frac{1}{2}\sigma^2)t}$. Never mix the two rates.</p></div>`
+          html: S`<div class="callout callout-tip"><h4>Compute First and Second Derivatives Together</h4><p>When applying Itô's lemma to $f(X_t)$, compute both $f'(x)$ and $f''(x)$ before forming the differential $df(X_t)$.</p></div><div class="callout callout-warning"><h4>Distinguishing Mean and Median Growth Rates</h4><p>For geometric Brownian motion, $\mathbb{E}[S_t] = S_0 e^{\mu t}$, whereas $\mathrm{Median}(S_t) = S_0 e^{(\mu - \frac{1}{2}\sigma^2)t}$.</p></div>`
         },
         cliffhanger: {
-          question: S`Every diffusion parameter $\mu$ and $\sigma$ in Black-Scholes must still be estimated from finite, noisy, time-ordered data. How do estimation uncertainty and multiple testing affect your calibrated model?`,
+          question: S`How do finite-sample estimation uncertainty and multiple testing affect calibrated diffusion parameters $\mu$ and $\sigma$?`,
           targetModuleId: 'probability-statistics',
           targetTopicId: 'sampling-inference',
           label: 'Revisit Sampling and Inference Foundations'

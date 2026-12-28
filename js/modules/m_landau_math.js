@@ -4,7 +4,7 @@
   window.MATH_MODULES.push({
     id: 'landau-math', order: 20,
     title: 'Mathematical Bridges to Theoretical Physics',
-    description: 'Build models with complex numbers, linear maps, differential equations, vector integral theorems, Fourier analysis, PDEs, variational calculus, and tensors.',
+    description: "First course of Landau's Theoretical Minimum: complex numbers, linear maps, differential equations, vector integral theorems, Fourier analysis, PDEs, variational calculus, and tensors.",
     topics: [
 {
   id: 'complex-phase',
@@ -15,6 +15,7 @@
     { moduleId: 'precalculus', topicId: 'exponentials-logarithms', note: 'Exponential laws motivate the complex exponential, with additional care for branches.' }
   ],
   concept: String.raw`
+    <p><strong>Landau's Theoretical Minimum.</strong> In the 1930s, physicist Lev Landau defined the Theoretical Minimum as the irreducible core of mathematics and physics required to begin independent research in theoretical physics. Studying these shared tools from first principles, including phase, operators, symmetries, variational principles, and limiting-case checks, builds understanding deep enough to transfer across mechanics, fields, quantum theory, and other quantitative domains. This self-study track follows that method with original material and does not administer or certify official Landau Institute examinations.</p>
     <div class="math-diagram">
       <svg viewBox="0 0 400 230" width="400" height="230" role="img" aria-labelledby="lm-complex-title lm-complex-desc" xmlns="http://www.w3.org/2000/svg">
         <title id="lm-complex-title">A complex number as a point and vector</title>
@@ -317,7 +318,7 @@
       title: 'Transform a localized profile',
       problem: String.raw`Find $\widehat f(k)$ for $f(x)=e^{-a|x|}$ with $a>0$ using $\widehat f(k)=\int_{-\infty}^{\infty}f(x)e^{-ikx}\,dx$.`,
       steps: [
-        { title: 'Use the even symmetry', content: String.raw`The odd sine contribution cancels. Thus $\widehat f(k)=2\int_0^\infty e^{-ax}\cos(kx)\,dx$.` },
+        { title: 'Use the even symmetry', content: String.raw`The odd sine contribution cancels. So $\widehat f(k)=2\int_0^\infty e^{-ax}\cos(kx)\,dx$.` },
         { title: 'Evaluate and check', content: String.raw`The integral is the real part of $\int_0^\infty e^{-(a+ik)x}\,dx=1/(a+ik)$, giving $\widehat f(k)=2a/(a^2+k^2)$. At $k=0$ this equals $2/a$, the area under the original profile.` },
         { title: 'Transfer with units', content: String.raw`If $x$ is a length, then $a$ and $k$ have units of inverse length, while the transform has the original amplitude times length. A wider profile corresponds to smaller $a$ and a narrower frequency response.` }
       ]
@@ -370,7 +371,7 @@
       problem: String.raw`For $-u''=f$ on $0< x<1$ with $u(0)=u(1)=0$, find $G(x,\xi)$ for a source at $0<\xi<1$.`,
       steps: [
         { title: 'Solve away from the source', content: String.raw`For $x\ne\xi$, $G''=0$. The endpoints give $G=Ax$ for $x<\xi$ and $G=B(1-x)$ for $x>\xi$.` },
-        { title: 'Match at the source', content: String.raw`Continuity gives $A\xi=B(1-\xi)$. The derivative jump gives $A+B=1$. Hence $A=1-\xi$ and $B=\xi$.` },
+        { title: 'Match at the source', content: String.raw`Continuity gives $A\xi=B(1-\xi)$. The derivative jump gives $A+B=1$. So $A=1-\xi$ and $B=\xi$.` },
         { title: 'State and check the kernel', content: String.raw`$G=x(1-\xi)$ for $x\le\xi$ and $G=\xi(1-x)$ for $x\ge\xi$. It vanishes at both boundaries and is symmetric in $x,\xi$. For suitable $f$, $u(x)=\int_0^1G(x,\xi)f(\xi)\,d\xi$.` }
       ]
     }
@@ -445,7 +446,7 @@
       problem: String.raw`A one-dimensional particle has constant mass $m=2$ kg and potential $V(x)=-6x$ joules, with $x$ in meters. For paths with fixed endpoint positions at times $0$ and $1$ seconds, derive the equation of motion from $L=\tfrac12m\dot x^2-V(x)$.`,
       steps: [
         { title: 'Form the action density', content: String.raw`$L=\tfrac12(2)\dot x^2+6x=\dot x^2+6x$. This model treats the force as constant and uses fixed endpoint positions.`, why: 'The force and sign convention must be specified before the variation.' },
-        { title: 'Differentiate the arguments', content: String.raw`$L_x=6$ and $L_{\dot x}=2\dot x$, so $L_x-\frac{d}{dt}L_{\dot x}=6-2\ddot x=0$. Thus $\ddot x=3$.`, why: 'Treat position and velocity as separate arguments of L when taking partial derivatives.' },
+        { title: 'Differentiate the arguments', content: String.raw`$L_x=6$ and $L_{\dot x}=2\dot x$, so $L_x-\frac{d}{dt}L_{\dot x}=6-2\ddot x=0$. So $\ddot x=3$.`, why: 'Treat position and velocity as separate arguments of L when taking partial derivatives.' },
         { title: 'Check the physical law', content: String.raw`$F=-dV/dx=6$ N, and Newton's law gives $m\ddot x=(2\,\text{kg})(3\,\text{m/s}^2)=6$ N. Endpoint positions determine the two constants when the equation is solved; the result is a stationary action, not automatically a minimum.` }
       ]
     },
@@ -466,7 +467,7 @@
       options: [String.raw`$L_{y'}(b)=0$`, String.raw`$y(b)=0$`, String.raw`$\eta(b)=0$`, String.raw`$L_y(b)=1$`],
       correctIndex: 0,
       hint: '<p>Inspect the boundary term after integration by parts and ask which endpoint variation is arbitrary.</p>',
-      correctExplanation: String.raw`Since $\eta(b)$ can vary freely, $L_{y'}(b)\eta(b)$ must vanish for every choice of $\eta(b)$. Thus $L_{y'}(b)=0$ under the stated conditions.`,
+      correctExplanation: String.raw`Since $\eta(b)$ can vary freely, $L_{y'}(b)\eta(b)$ must vanish for every choice of $\eta(b)$. So $L_{y'}(b)=0$ under the stated conditions.`,
       wrongExplanations: {
         1: 'A free final value is not prescribed to be zero.',
         2: 'Setting this variation to zero would incorrectly impose a fixed final value.',

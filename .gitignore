@@ -22,6 +22,31 @@ references/
 *.azw3
 *.djvu
 
+# Courses for this computer only; tools/serve.cjs adds them to the site
+local/
+
+# Recorded voice, sounds, and films stay on this computer
+audio/
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.opus
+*.flac
+*.aac
+*.pt
+*.pth
+*.onnx
+*.mp4
+*.webm
+*.mov
+*.mkv
+*.avi
+films/media/
+films/scenes/media/
+films/*.jpg
+films/**/__pycache__/
+
 # Local scratch scripts
 .claude/launch.json
 fix_m1.js

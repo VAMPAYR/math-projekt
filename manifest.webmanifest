@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Math Projekt",
+  "short_name": "Math Projekt",
+  "description": "Interactive lessons from arithmetic to calculus, linear algebra, and theoretical physics.",
+  "lang": "en",
+  "categories": ["education"],
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#302f2b",
+  "theme_color": "#302f2b",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Practice", "url": "./#/practice", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Review", "url": "./#/review", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

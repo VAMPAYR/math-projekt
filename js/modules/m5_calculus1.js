@@ -37,28 +37,28 @@
   window.MATH_MODULES.push({
     id: 'calculus-1',
     order: 8,
-    title: 'Calculus 1A: Limits \u0026 Continuity',
-    description: 'Limits, continuity, and the epsilon-delta definition. The rigorous foundation everything in calculus rests on. Requires: precalculus (Module 6).',
+    title: 'Calculus 1A: Limits and Derivatives',
+    description: 'Study limits and continuity, derivatives, and applications of derivatives, building on Precalculus: Functions & Graphs and Trigonometry.',
     topics: [
       {
         id: 'limits-continuity',
         title: 'Limits and Continuity',
-        description: 'The rigorous foundation of calculus. When can we trust that nearby inputs give nearby outputs?',
+        description: 'Limits, one-sided limits, continuity, and asymptotic behavior of real functions.',
         prereqRecap: [
           { term: 'Function', definition: 'A rule $f$ assigning each input $x$ exactly one output $f(x)$. Example: $f(x) = x^2$.' },
           { term: 'Substitution', definition: 'To evaluate $f(3)$, replace $x$ with 3: $f(3) = 9$.' },
-          { term: 'Infinity', definition: '$\\infty$ is not a number. It means "growing without bound." $x \\to \\infty$ means $x$ increases past every finite value.' }
+          { term: 'Infinity', definition: 'The symbol $\\infty$ denotes unbounded growth. Writing $x \\to \\infty$ means that $x$ eventually exceeds every finite real number.' }
         ],
         whyExists: { html: `
-          <p><strong>Why do limits exist?</strong> The derivative asks: what is the slope of a curve at a single point? The average slope $\\frac{\\Delta y}{\\Delta x}$ is defined when $\\Delta x\\ne0$. The derivative is the limit of those quotients as $\\Delta x$ approaches zero; the limit may or may not exist.</p>
-          <p><strong>Why the epsilon-delta definition?</strong> "Approaches" is vague. Cauchy and Weierstrass made it precise: for every tolerance $\\epsilon \\gt 0$ (no matter how small), there exists a distance $\\delta \\gt 0$ such that if $0 \\lt |x - a| \\lt \\delta$, then $|f(x) - L| \\lt \\epsilon$. This eliminates all ambiguity. It says: "you name the accuracy, I guarantee it by staying close enough."</p>
-          <p><strong>Practical application:</strong> Limits are the foundation of all of calculus. Every derivative, every integral, every series convergence test rests on limits. Engineers use limits to model instantaneous velocity (speedometers), instantaneous rates of chemical reactions, and the behavior of signals at boundary frequencies.</p>
-          ${WHY('Why does the limit not care about the value AT the point?', '<p>Consider a function with a hole: $f(x) = \\frac{x^2 - 4}{x - 2}$ is undefined at $x = 2$. But for all $x \\neq 2$, $f(x) = x + 2$, so $\\lim_{x \\to 2} f(x) = 4$. The limit describes behavior <strong>near</strong> a point, not <strong>at</strong> it. This separation is essential because the derivative formula $\\frac{f(a+h)-f(a)}{h}$ is undefined at $h = 0$, yet we need its limit as $h \\to 0$.</p>')}
+          <p><strong>Role of limits.</strong> The average slope $\\frac{\\Delta y}{\\Delta x}$ of a curve is defined only when $\\Delta x \\ne 0$. Defining the slope at a single point requires taking the limit of these difference quotients as $\\Delta x$ approaches zero, when that limit exists.</p>
+          <p><strong>The epsilon-delta definition.</strong> Cauchy and Weierstrass replaced informal talk of "approaching" with an inequality condition: for every $\\epsilon \\gt 0$, there exists $\\delta \\gt 0$ such that $0 \\lt |x - a| \\lt \\delta$ implies $|f(x) - L| \\lt \\epsilon$. Any desired output tolerance $\\epsilon$ can be met by keeping $x$ within distance $\\delta$ of $a$.</p>
+          <p><strong>Applications.</strong> Derivatives, definite integrals, and convergence tests for infinite series are all defined using limits. In science and engineering, limits define instantaneous velocity, reaction rates, and signal behavior near boundary frequencies.</p>
+          ${WHY('Behavior near a point vs. at the point', '<p>The function $f(x) = \\frac{x^2 - 4}{x - 2}$ is undefined at $x = 2$. For every $x \\neq 2$, algebraic simplification gives $f(x) = x + 2$, so $\\lim_{x \\to 2} f(x) = 4$. Because the definition requires $0 \\lt |x - a| \\lt \\delta$, a limit depends solely on values of $f(x)$ near $a$. This property allows derivatives to be defined as the limit of $\\frac{f(a+h)-f(a)}{h}$ as $h \\to 0$ even though the quotient is undefined at $h = 0$.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: The Teleporting Function</h4>
-          <p>Consider: $f(x) = \\begin{cases} x^2 & x \\neq 2 \\\\ 10 & x = 2 \\end{cases}$</p>
-          <p>As $x \\to 2$, $f(x) \\to 4$. But $f(2) = 10$. The function "teleports" to 10 at $x = 2$. The limit exists ($L = 4$), but the function is <strong>not continuous</strong> at $x = 2$ because $\\lim_{x \\to 2} f(x) \\neq f(2)$.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Removable Discontinuity</h4>
+          <p>Consider the piecewise function $f(x) = \\begin{cases} x^2 & x \\neq 2 \\\\ 10 & x = 2 \\end{cases}$.</p>
+          <p>As $x \\to 2$, the values $f(x)$ approach $4$, while the value at the point is $f(2) = 10$. The limit exists and equals $4$, yet $f$ is discontinuous at $x = 2$ because $\\lim_{x \\to 2} f(x) \\neq f(2)$.</p></div>` },
         formalDefinitions: [
       { term: 'Limit (Epsilon-Delta)', symbol: '$\\lim_{x \\to a} f(x) = L$', definition: 'For every $\\epsilon > 0$, there exists $\\delta > 0$ such that $0 < |x - a| < \\delta \\implies |f(x) - L| < \\epsilon$. The function value approaches $L$ as $x$ approaches $a$.' },
       { term: 'Continuity at a Point', symbol: '', definition: '$f$ is continuous at $a$ if: (1) $f(a)$ exists, (2) $\\lim_{x\\to a} f(x)$ exists, and (3) $\\lim_{x\\to a} f(x) = f(a)$. All three conditions must hold.' },
@@ -69,21 +69,21 @@
       { latex: 'y = \\frac{\\sin(x)}{x}' }
     ],
     background: {
-      title: 'Why Limits? The Foundation of Calculus',
-      content: '<p>Calculus was invented in the 1600s by <strong>Newton</strong> and <strong>Leibniz</strong> independently. Both needed to solve the same problem: how to compute instantaneous rates of change (derivatives) and accumulated quantities (integrals).</p><p>The concept of a <strong>limit</strong> was not rigorously defined until the 1800s, by <strong>Cauchy</strong> and <strong>Weierstrass</strong>. Before that, Newton used "fluxions" and Leibniz used "infinitesimals," both of which were logically shaky.</p><p>The epsilon-delta definition ($\\forall \\epsilon > 0, \\exists \\delta > 0$) was Weierstrass\'s contribution. It replaced vague notions of "approaching" with a precise logical statement. This is how every calculus theorem is proven today.</p><p><strong>Why limits matter in practice:</strong> The speed of a car at an instant is the limit of average speeds over shorter and shorter intervals. The area under a curve is the limit of sums of thinner and thinner rectangles. Without limits, these concepts have no rigorous meaning.</p>'
+      title: 'Historical Development of Limits',
+      content: '<p>Newton and Leibniz developed calculus independently in the seventeenth century to compute instantaneous rates of change (derivatives) and accumulated quantities (integrals).</p><p>Early arguments relied on Newton\'s fluxions and Leibniz\'s infinitesimals, which lacked formal definitions. In the nineteenth century, Cauchy and Weierstrass formalized calculus through the limit concept and the epsilon-delta definition ($\\forall \\epsilon \\gt 0, \\exists \\delta \\gt 0$), replacing informal geometric reasoning with explicit inequality statements.</p><p><strong>Physical interpretation:</strong> Instantaneous speed is the limit of average speeds over shrinking time intervals, and the area under a curve is the limit of Riemann sums using narrower subintervals.</p>'
     },
     mathGrammar: [
-      { question: 'What does $\\lim_{x \\to a} f(x) = L$ mean in plain language?', answer: 'As $x$ gets closer and closer to $a$ (from both sides), $f(x)$ gets closer and closer to $L$. You never actually plug in $x = a$; you approach it. The limit cares about the journey. You are asking: where is this heading? You are not asking where it lands.' },
-      { question: 'Why can\'t I just plug in the value?', answer: 'Direct substitution works when $f$ is continuous at $a$, because $\\lim_{x \\to a} f(x) = f(a)$. For $\\frac{x^2 - 1}{x - 1}$ at $x = 1$, substitution gives $\\frac{0}{0}$, which is undefined. The limit still exists ($= 2$) because factoring and canceling gives $\\frac{(x+1)(x-1)}{x-1} = x + 1 \\to 2$.' },
-      { question: 'What is $\\frac{0}{0}$? Is it 0 or undefined?', answer: '$\\frac{0}{0}$ is called an "indeterminate form." It does not have a single fixed value. Depending on HOW both numerator and denominator approach zero, the limit could be any number, infinity, or nothing. You must simplify further to find the actual answer.' }
+      { question: 'What does $\\lim_{x \\to a} f(x) = L$ mean in plain language?', answer: 'As $x$ approaches $a$ from both sides while staying different from $a$, the outputs $f(x)$ approach $L$. Evaluating the limit does not require substituting $x = a$, and the value $f(a)$ has no effect on the limit.' },
+      { question: 'When does direct substitution fail?', answer: 'Direct substitution works when $f$ is continuous at $a$, because $\\lim_{x \\to a} f(x) = f(a)$. For $\\frac{x^2 - 1}{x - 1}$ at $x = 1$, substitution yields the undefined expression $\\frac{0}{0}$. Factoring and canceling for $x \\neq 1$ gives $\\frac{(x+1)(x-1)}{x-1} = x + 1$, so the limit equals $2$.' },
+      { question: 'What is $\\frac{0}{0}$? Is it 0 or undefined?', answer: 'The expression $\\frac{0}{0}$ is an indeterminate form, meaning the limit cannot be determined from the form alone. Depending on the rates at which the numerator and denominator approach zero, the limit may be any finite number, infinite, or nonexistent. Algebraic rewriting or L\'H\u00f4pital\'s rule is required to evaluate it.' }
     ],
     concept: { html: `
           <div class="callout callout-key"><h4>Intuitive Definition of a Limit</h4>
-          <p>We write $\\lim_{x \\to a} f(x) = L$ and say "the limit of $f(x)$ as $x$ approaches $a$ equals $L$" if we can make $f(x)$ as close to $L$ as we wish by restricting $x$ sufficiently close to $a$ (but $x \\neq a$). The value $f(a)$ is irrelevant; limits describe behavior <em>near</em> a point, not <em>at</em> that point.</p></div>
+          <p>We write $\\lim_{x \\to a} f(x) = L$, read as "the limit of $f(x)$ as $x$ approaches $a$ equals $L$," if $f(x)$ can be made arbitrarily close to $L$ by taking $x$ sufficiently close to $a$ with $x \\neq a$. The limit depends on values of $f$ in a punctured neighborhood of $a$, independent of $f(a)$.</p></div>
 
           <div class="callout callout-key"><h4>Precise (Epsilon-Delta) Definition</h4>
           <p>$\\lim_{x \\to a} f(x) = L$ means: for every $\\varepsilon \\gt 0$, there exists $\\delta \\gt 0$ such that $0 < |x - a| < \\delta \\Rightarrow |f(x) - L| < \\varepsilon$.</p>
-          <p>Translation: no matter how tight a tolerance ($\\varepsilon$) you demand around $L$, there exists a sufficiently small neighborhood ($\\delta$) around $a$ that guarantees $f(x)$ stays within that tolerance. This is the rigorous foundation upon which all of calculus rests.</p></div>
+          <p>For any positive tolerance $\\varepsilon$ around $L$, there exists a positive radius $\\delta$ around $a$ such that every $x$ satisfying $0 < |x - a| < \\delta$ maps within distance $\\varepsilon$ of $L$.</p></div>
 
           <div class="callout callout-key"><h4>Limit Laws (Algebraic Rules)</h4>
           <p>If $\\lim_{x\\to a} f(x) = L$ and $\\lim_{x\\to a} g(x) = M$, then:</p>
@@ -116,10 +116,10 @@
 
           <p><strong>Types of discontinuity:</strong></p>
           <ul>
-            <li><strong>Removable:</strong> Limit exists but doesn't equal $f(a)$ (a "hole"). Can be "fixed" by redefining $f(a) = \\lim f(x)$.</li>
+            <li><strong>Removable:</strong> The limit exists, while $f(a)$ is either undefined or differs from the limit. Redefining $f(a) = \\lim_{x\\to a} f(x)$ makes the function continuous at $a$.</li>
             <li><strong>Jump:</strong> Left and right limits exist but differ: $\\lim_{x\\to a^-} f(x) \\neq \\lim_{x\\to a^+} f(x)$. Common in piecewise functions.</li>
             <li><strong>Infinite:</strong> Function approaches $\\pm\\infty$ (vertical asymptote). Example: $\\frac{1}{x}$ at $x = 0$.</li>
-            <li><strong>Oscillatory:</strong> $\\sin(1/x)$ as $x \\to 0$ oscillates infinitely fast; limit DNE.</li>
+            <li><strong>Oscillatory:</strong> $\\sin(1/x)$ as $x \\to 0$ oscillates between $-1$ and $1$ infinitely often, so the limit does not exist.</li>
           </ul>
 
           <div class="callout callout-key"><h4>Important Theorems</h4>
@@ -172,15 +172,15 @@
         flashCards: [
       { type: 'define', front: 'What is a limit?', back: 'lim f(x) as x approaches a = L means f(x) gets close to L near a. The value f(a) does not matter.' },
       { type: 'why', front: 'Why do limits exist in calculus?', back: 'Difference quotients use nonzero increments. A derivative is their limit as the increment approaches zero, when that limit exists.' },
-      { type: 'define', front: 'What is continuity?', back: 'f continuous at a means: f(a) exists, limit exists, and they are equal. You can draw the graph without lifting your pen.' },
-      { type: 'why', front: 'Why does the limit ignore the value AT the point?', back: 'f(x) = (x^2-4)/(x-2) is undefined at x=2, but near x=2, f(x) is near 4. Limits describe nearby behavior.' }
+      { type: 'define', front: 'What is continuity?', back: 'A function $f$ is continuous at $a$ when $f(a)$ is defined, $\\lim_{x \\to a} f(x)$ exists, and $\\lim_{x \\to a} f(x) = f(a)$.' },
+      { type: 'why', front: 'Why does $\\lim_{x \\to a} f(x)$ not depend on $f(a)$?', back: 'The function $f(x) = \\frac{x^2-4}{x-2}$ is undefined at $x=2$, yet its values approach $4$ for $x$ near $2$. The definition of a limit inspects only $x \\neq a$.' }
     ],
     exercises: [{
           difficulty: 'easy',
           question: '$\\lim_{x \\to 3} (2x + 1) = $?',
           options: ['$5$', '$7$', '$6$', '$\\infty$'],
           correctIndex: 1,
-          hint: '<p>For polynomials, just substitute the value.</p>',
+          hint: '<p>Polynomials are continuous, so evaluate by direct substitution.</p>',
           correctExplanation: 'Direct substitution: $2(3) + 1 = 7$.',
           wrongExplanations: { 0: '$2(3) = 6$, then $+1 = 7$.', 2: '$2(3) = 6$, but you forgot the $+1$.', 3: 'Polynomials have finite limits at finite points.' }
         },{
@@ -210,23 +210,23 @@
         },
 
     {
-      question: 'What is the limit of (x^2 - 9)/(x - 3) as x approaches 3?',
+      question: 'What is the limit of $(x^2 - 9)/(x - 3)$ as x approaches 3?',
       type: 'mc',
       options: ['6', '0', '9', 'undefined'],
       correctIndex: 0,
-      solution: { steps: ['Factor numerator: x^2-9 = (x+3)(x-3).', '(x+3)(x-3)/(x-3) = x+3 for x not equal to 3.', 'lim as x->3 of (x+3) = 6.'] }
+      solution: { steps: ['Factor numerator: $x^2-9 = (x+3)(x-3)$.', '$(x+3)(x-3)/(x-3) = x+3$ for x not equal to 3.', '$\\lim_{x \\to 3} (x+3) = 6$.'] }
     },
     {
-      question: 'lim(x->0) sin(x)/x = ?',
+      question: '$\\lim_{x \\to 0} \\frac{\\sin x}{x}$ = ?',
       type: 'mc',
       options: ['1', '0', 'infinity', 'undefined'],
       correctIndex: 0,
-      solution: { steps: ['This is a fundamental limit.', 'As x->0, sin(x) and x are approximately equal.', 'The limit equals 1.', 'This result is essential for deriving the derivative of sin(x).'] }
+      solution: { steps: ['This is a fundamental limit.', 'As $x \\to 0$, $\\sin x$ and $x$ are approximately equal.', 'The limit equals 1.', 'This result is essential for deriving the derivative of sin(x).'] }
     }
     ],
         freeResponse: [
           { difficulty: 'easy', question: '$\\lim_{x \\to 2} (x^2 - 1) =$?', accept: [3, '3'], placeholder: 'Number', explanation: '$2^2 - 1 = 3$.' },
-          { difficulty: 'easy', question: '$\\lim_{x \\to 0} \\cos x =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$\\cos(0) = 1$.' },
+          { difficulty: 'easy', question: '$\\lim_{x \\to 0} (5\\cos x + 2) =$?', accept: [7], placeholder: 'Number', hint: '<p>Put the value of $x$ into the formula.</p>', explanation: 'Cosine is continuous and $\\cos 0 = 1$, so the limit is $5 \\cdot 1 + 2 = 7$.' },
           { difficulty: 'medium', question: '$\\lim_{x \\to 1} \\frac{x^2 - 1}{x - 1} =$?', accept: [2, '2'], placeholder: 'Number', explanation: 'Factor: $\\frac{(x-1)(x+1)}{x-1} = x+1 \\to 2$.' },
           { difficulty: 'medium', question: '$\\lim_{x \\to 0} \\frac{\\sin(2x)}{x} =$?', accept: [2, '2'], placeholder: 'Number', explanation: '$\\frac{\\sin(2x)}{x} = 2 \\cdot \\frac{\\sin(2x)}{2x} \\to 2 \\cdot 1 = 2$.' },
           { difficulty: 'hard', question: '$\\lim_{x \\to \\infty} \\frac{5x}{x+3} =$?', accept: [5, '5'], placeholder: 'Number', explanation: 'Divide by $x$: $\\frac{5}{1+3/x} \\to 5$.' },
@@ -234,33 +234,33 @@
     { difficulty: 'easy', question: '$\\lim_{x \\to 2} (3x + 1) =$?', accept: [7, '7'], placeholder: 'Number', explanation: 'Direct substitution: $3(2) + 1 = 7$.' },
     { difficulty: 'medium', question: '$\\lim_{x \\to 0} \\frac{\\sin x}{x} =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Famous limit: $\\lim_{x \\to 0} \\sin x / x = 1$.' },
     { difficulty: 'medium', question: '$\\lim_{x \\to \\infty} \\frac{3x^2 + 1}{x^2 - 5} =$?', accept: [3, '3'], placeholder: 'Number', explanation: 'Divide by $x^2$: $\\frac{3 + 1/x^2}{1 - 5/x^2} \\to 3$.' },
-    { difficulty: 'hard', question: '$\\lim_{x \\to 0} \\frac{e^x - 1}{x} =$?', accept: [1, '1'], placeholder: 'Number', explanation: "L'Hopital: $\\frac{e^x}{1} \\to e^0 = 1$." },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 0} \\frac{e^{3x} - 1}{2x} =$?', accept: ['3/2'], placeholder: 'e.g. 7/4', hint: '<p>Compare the expression with the limit of $\\frac{e^u - 1}{u}$ as $u$ goes to zero.</p>', explanation: 'Write it as $\\frac{3}{2} \\cdot \\frac{e^{3x} - 1}{3x}$. The second fraction goes to $1$, so the limit is $\\frac{3}{2}$.' },
     { difficulty: 'easy', question: '$\\lim_{x \\to 5} 7 =$?', accept: [7, '7'], placeholder: 'Number', explanation: 'Limit of a constant is the constant: $7$.' },
-    { difficulty: 'hard', question: 'A function continuous on $[a,b]$ attains every value between $f(a)$ and $f(b)$. This is the:', accept: ['IVT', 'intermediate value theorem'], placeholder: 'Theorem', explanation: 'Intermediate Value Theorem: continuity guarantees all intermediate values are achieved.' },
-    { difficulty: 'hard', question: 'Squeeze theorem: if $g(x) \\leq f(x) \\leq h(x)$ and $\\lim g = \\lim h = L$, then $\\lim f =$?', accept: ['L'], placeholder: 'Value', explanation: 'Squeeze theorem: $f$ is squeezed to limit $L$.' },
-    { difficulty: 'medium', question: 'Left-hand limit: $\\lim_{x \\to 2^-} f(x) = 3$ and $\\lim_{x \\to 2^+} f(x) = 5$. Does $\\lim_{x \\to 2} f(x)$ exist?', accept: ['no'], placeholder: 'yes/no', explanation: 'Left and right limits differ ($3 \\neq 5$). The two-sided limit does not exist.' },
-    { difficulty: 'easy', question: 'A function continuous at $x = a$ means $\\lim_{x \\to a} f(x) = $ ?', accept: ['f(a)'], placeholder: 'Value', explanation: 'Continuity: $\\lim_{x \\to a} f(x) = f(a)$.' },
+    { difficulty: 'hard', question: 'A function $f$ is continuous on $[1, 5]$ with $f(1) = -2$ and $f(5) = 7$. How many of the numbers $-4, 0, 3, 8, 10$ must $f(x)$ equal at some $x$ between $1$ and $5$?', accept: [2], placeholder: 'Number', hint: '<p>The theorem covers the values between the two end values.</p>', explanation: 'The intermediate value theorem guarantees every number between $-2$ and $7$. From the list these are $0, 3$, so the count is 2.' },
+    { difficulty: 'hard', question: 'For every $x$, $|f(x) - 7| \\le 3(x - 2)^2$. Find $\\lim_{x \\to 2} f(x)$.', accept: [7], placeholder: 'Number', hint: '<p>Trap $f(x)$ between two functions that meet at the point.</p>', explanation: 'The bound $3(x - 2)^2$ goes to $0$ as $x \\to 2$. So the distance from $f(x)$ to $7$ goes to $0$, and the limit is $7$.' },
+    { difficulty: 'medium', question: '$f(x) = 2x + 1$ for $x \\lt 3$, and $f(x) = x^2 + 4$ for $x \\ge 3$. What is $\\lim_{x \\to 3^+} f(x) - \\lim_{x \\to 3^-} f(x)$?', accept: [6], placeholder: 'Number', hint: '<p>Find each one-sided limit with its own formula.</p>', explanation: 'From the right: $3^2 + 4 = 13$. From the left: $2 \\cdot 3 + 1 = 7$. The difference is $13 - 7 = 6$.' },
+    { difficulty: 'easy', question: '$f$ is continuous at $x = 4$, and $\\lim_{x \\to 4} (3f(x) + 2) = 17$. What is $f(4)$?', accept: [5], placeholder: 'Number', hint: '<p>Continuity turns the limit into the value at the point.</p>', explanation: 'Continuity gives $\\lim f(x) = f(4)$, so $3f(4) + 2 = 17$. Then $3f(4) = 15$ and $f(4) = 5$.' },
     { difficulty: 'easy', question: '$\\lim_{x \\to 3} x^2 =$?', accept: [9, '9'], placeholder: 'Number', explanation: 'Direct substitution: $3^2 = 9$.' },
-    { difficulty: 'medium', question: '$\\lim_{x \\to 0} \\frac{\\sin x}{x} =$?', accept: [1, '1'], placeholder: 'Number', explanation: 'Famous limit: $\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$.' },
-    { difficulty: 'hard', question: 'Type of discontinuity at a hole:', accept: ['removable'], placeholder: 'Type', explanation: 'Hole: removable discontinuity ($\\lim$ exists but $f(a)$ is undefined or differs).' },
+    { difficulty: 'medium', question: '$\\lim_{x \\to 0} \\frac{\\tan(3x)}{7x} =$?', accept: ['3/7'], placeholder: 'e.g. 7/13', hint: '<p>The tangent is the sine divided by the cosine.</p>', explanation: 'Write it as $\\frac{3}{7} \\cdot \\frac{\\sin(3x)}{3x} \\cdot \\frac{1}{\\cos(3x)}$. The last two factors go to $1$, so the limit is $\\frac{3}{7}$.' },
+    { difficulty: 'hard', question: 'The graph of $f(x) = \\frac{x^2 - 5x + 6}{x - 2}$ has a hole at $x = 2$. What is the $y$ value of the hole?', accept: [-1], placeholder: 'Number', hint: '<p>Factor the top and cancel the common factor.</p>', explanation: 'Factor: $\\frac{(x - 2)(x - 3)}{x - 2} = x - 3$. At $x = 2$ this gives $2 - 3 = -1$.' },
     { difficulty: 'hard', question: '$\\lim_{x \\to 0^+} \\ln x =$?', accept: ['-inf', '-infinity'], placeholder: 'Value', explanation: '$\\ln x \\to -\\infty$ as $x \\to 0^+$.' },
-    { difficulty: 'medium', question: 'A function with a vertical asymptote at $x = 2$: $\\lim_{x \\to 2}$ is:', accept: ['infinity', '+/- infinity', 'undefined'], placeholder: 'Value', explanation: 'Vertical asymptote: function approaches $\\pm \\infty$.' },
-    { difficulty: 'medium', question: 'One-sided limit: $\\lim_{x \\to 0^+} 1/x =$?', accept: ['+inf', 'infinity', '+infinity'], placeholder: 'Value', explanation: 'As $x \\to 0^+$: $1/x \\to +\\infty$.' },
-    { difficulty: 'hard', question: 'Epsilon-delta: $|f(x) - L| < \\epsilon$ whenever $0 < |x - a| < $ ?', accept: ['delta', '\\delta'], placeholder: 'Symbol', explanation: 'Definition: $\\forall \\epsilon > 0, \\exists \\delta > 0: 0 < |x-a| < \\delta \\Rightarrow |f(x)-L| < \\epsilon$.' },
-    { difficulty: 'medium', question: 'Squeeze theorem: if $g \\leq f \\leq h$ and $\\lim g = \\lim h = L$, then $\\lim f =$?', accept: ['L'], placeholder: 'Value', explanation: 'Squeeze (Sandwich) theorem: limits agree, so middle function converges to $L$.' },
-    { difficulty: 'hard', question: '$\\lim_{x \\to \\infty} \\frac{3x^2 + 1}{x^2 - 5} =$?', accept: [3, '3'], placeholder: 'Number', explanation: 'Same degree: ratio of leading coefficients: $3/1 = 3$.' },
-    { difficulty: 'easy', question: '$\\lim_{x \\to \\infty} 1/x =$?', accept: [0, '0'], placeholder: 'Number', explanation: '$1/x \\to 0$ as $x \\to \\infty$.' },
-    { difficulty: 'hard', question: 'Limit does not exist when left and right limits:', accept: ['differ', 'are not equal', 'disagree'], placeholder: 'Condition', explanation: 'DNE: $\\lim_{x \\to a^-} \\neq \\lim_{x \\to a^+}$.' },
-    { difficulty: 'easy', question: '$\\lim_{x \\to 5} 7 =$?', accept: [7, '7'], placeholder: 'Number', explanation: 'Limit of a constant is the constant.' },
-    { difficulty: 'hard', question: 'IVT requires the function to be _____ on $[a,b]$.', accept: ['continuous'], placeholder: 'Property', explanation: 'Intermediate Value Theorem requires continuity.' },
-    { difficulty: 'easy', question: 'Continuous function: no breaks, jumps, or:', accept: ['holes', 'gaps'], placeholder: 'What?', explanation: 'Continuous: $\\lim_{x \\to a} f(x) = f(a)$.' },
-    { difficulty: 'hard', question: 'L\'Hopital\'s rule applies to _____ forms.', accept: ['indeterminate', '0/0 or inf/inf'], placeholder: 'Type', explanation: 'L\'Hopital: $0/0$ or $\\infty/\\infty$.' },
-    { difficulty: 'easy', question: '$\\lim_{x \\to 3} (2x + 1) =$?', accept: [7, '7'], placeholder: 'Number', explanation: 'Direct substitution: $2(3)+1 = 7$.' },
-    { difficulty: 'hard', question: 'A cusp is where the derivative:', accept: ['is undefined', 'does not exist'], placeholder: 'Behavior', explanation: 'Cusp: left and right derivatives approach different infinities.' },
-    { difficulty: 'medium', question: 'Piecewise limit: check left and right limits separately.', accept: ['yes', 'true', 'correct'], placeholder: 'Correct?', explanation: 'At boundary points of piecewise functions, check both sides.' },
-    { difficulty: 'hard', question: 'Order of a pole: $f(x) = 1/(x-2)^3$ has a pole of order:', accept: [3, '3'], placeholder: 'Order', explanation: 'Denominator $(x-2)^3$: pole of order 3 at $x = 2$.' },
-    { difficulty: 'medium', question: 'Type of discontinuity: limit exists but $\\neq f(a)$:', accept: ['removable'], placeholder: 'Type', explanation: 'Removable: limit exists, function either undefined or different at $a$.' },
-    { difficulty: 'hard', question: 'Limit inferior and limit superior: $\\liminf \\leq \\limsup$. Equality implies limit:', accept: ['exists'], placeholder: 'Conclusion', explanation: '$\\liminf = \\limsup \\Rightarrow$ limit exists and equals their common value.' }
+    { difficulty: 'medium', question: 'At which $x$ does the graph of $f(x) = \\frac{x - 2}{x^2 - 7x + 10}$ have a vertical asymptote?', accept: [5], placeholder: 'Number', hint: '<p>Factor the bottom and see which factor cancels.</p>', explanation: '$f(x) = \\frac{x - 2}{(x - 2)(x - 5)}$. The factor $x - 2$ cancels and leaves a hole. The factor $x - 5$ stays, so the asymptote is at $x = 5$.' },
+    { difficulty: 'medium', question: '$\\lim_{x \\to 3^-} \\frac{5|x - 3|}{x - 3} =$?', accept: [-5], placeholder: 'Number', hint: '<p>Decide the sign of the expression inside the bars on that side.</p>', explanation: 'For $x \\lt 3$, $|x - 3| = -(x - 3)$. The fraction equals $-5$ there, so the limit is $-5$.' },
+    { difficulty: 'hard', question: 'Let $f(x) = 4x + 1$, so that $\\lim_{x \\to 2} f(x) = 9$. What is the largest $\\delta$ such that $|f(x) - 9| \\lt 0.2$ whenever $0 \\lt |x - 2| \\lt \\delta$?', accept: [0.05], placeholder: 'e.g. 0.75', hint: '<p>Write the distance between $f(x)$ and the limit with a factor of $|x - c|$.</p>', explanation: '$|f(x) - 9| = 4|x - 2|$. This is less than $0.2$ exactly when $|x - 2| \\lt \\frac{0.2}{4}$, so $\\delta = \\frac{0.2}{4} = 0.05$.' },
+    { difficulty: 'medium', question: 'Suppose $4x - 1 \\leq f(x) \\leq x^2 + 3$ for every $x$. Find $\\lim_{x \\to 2} f(x)$.', accept: [7], verify: () => (4 * 2 - 1 + 2 ** 2 + 3) / 2, placeholder: 'Number', explanation: 'Both bounds approach $7$ as $x \\to 2$: $4(2) - 1 = 7$ and $2^2 + 3 = 7$. The squeeze theorem gives the same limit for $f$, even though its formula is unknown.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to -\\infty} \\frac{x - 5}{\\sqrt{4x^2 + 1}} =$?', accept: ['-1/2', -0.5], placeholder: 'Number', explanation: 'For negative $x$, $\\sqrt{4x^2 + 1} = -x\\sqrt{4 + 1/x^2}$. Divide by $x$: the limit is $\\frac{1}{-2} = -\\frac{1}{2}$.' },
+    { difficulty: 'easy', question: '$\\lim_{x \\to \\infty} \\left(4 + \\frac{9}{x}\\right) =$?', accept: [4], placeholder: 'Number', hint: '<p>Decide what the fraction does when the bottom grows.</p>', explanation: '$\\frac{9}{x}$ goes to $0$, so the limit is $4$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 0} \\frac{\\sqrt{x + 9} - 3}{x} =$?', accept: ['1/6'], placeholder: 'e.g. 2/7', hint: '<p>Multiply the top and the bottom by the conjugate.</p>', explanation: 'Multiply by $\\sqrt{x + 9} + 3$. The top becomes $x$, so the fraction equals $\\frac{1}{\\sqrt{x + 9} + 3}$. It goes to $\\frac{1}{3 + 3} = \\frac{1}{6}$.' },
+    { difficulty: 'easy', question: '$f(x) = x + 1$ for $x \\ne 8$, and $f(8) = 0$. Find $\\lim_{x \\to 8} f(x)$.', accept: [9], placeholder: 'Number', explanation: 'Near $8$, but not at $8$, the values are $x + 1$, which tends to $9$. The value $f(8) = 0$ does not matter.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 5} \\frac{x^2 - 25}{x^2 - 7x + 10} =$?', accept: ['10/3'], placeholder: 'e.g. 7/4', hint: '<p>Factor the top and the bottom, then cancel.</p>', explanation: '$\\frac{(x - 5)(x + 5)}{(x - 5)(x - 2)} = \\frac{x + 5}{x - 2}$. At $x = 5$ this gives $\\frac{10}{3}$.' },
+    { difficulty: 'easy', question: 'A parking garage charges 6 dollars for a stay of up to 2 hours, and 10 dollars for a longer stay of up to 4 hours. $P(t)$ is the price in dollars for $t$ hours. What is $\\lim_{t \\to 2^+} P(t) - \\lim_{t \\to 2^-} P(t)$?', accept: [4], placeholder: 'Number', hint: '<p>Read the price just before and just after the jump.</p>', explanation: 'Just before $2$ hours the price is 6 dollars, and just after it is 10 dollars. The difference is $10 - 6 = 4$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 0} \\frac{1 - \\cos(3x)}{x^2} =$?', accept: ['9/2', '4.5'], placeholder: 'e.g. 7/3', hint: '<p>Multiply by $1 + \\cos$ of the same angle to get a sine squared.</p>', explanation: 'The fraction equals $\\frac{\\sin^2(3x)}{x^2} \\cdot \\frac{1}{1 + \\cos(3x)}$. The first part goes to $3^2 = 9$ and the second to $\\frac{1}{2}$, so the limit is $\\frac{9}{2}$.' },
+    { difficulty: 'easy', question: '$\\lim_{x \\to 3} \\frac{x + 1}{x + 4} =$?', accept: ['4/7'], placeholder: 'e.g. 2/19', hint: '<p>Is the bottom zero at that point?</p>', explanation: 'The bottom is $7$ at $x = 3$, so you can substitute directly. The top is $4$, and the limit is $\\frac{4}{7}$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 0} \\frac{\\sin(5x)}{\\sin(3x)} =$?', accept: ['5/3'], placeholder: 'e.g. 7/4', hint: '<p>Divide the top and the bottom by $x$.</p>', explanation: 'Divide both by $x$. The top $\\frac{\\sin(5x)}{x}$ goes to $5$, and the bottom $\\frac{\\sin(3x)}{x}$ goes to $3$. The limit is $\\frac{5}{3}$.' },
+    { difficulty: 'medium', question: '$f(x) = kx + 3$ for $x \\lt 2$, and $f(x) = x^2 + 7$ for $x \\ge 2$. For which number $k$ are the two one-sided limits at $x = 2$ equal?', accept: [4], placeholder: 'Number', hint: '<p>Set the limit from the left equal to the limit from the right.</p>', explanation: 'From the left the limit is $2k + 3$. From the right it is $2^2 + 7 = 11$. So $2k = 8$ and $k = 4$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 2} \\frac{x^3 - 8}{x - 2} =$?', accept: [12], placeholder: 'Number', hint: '<p>Factor the difference of two cubes.</p>', explanation: '$x^3 - 8 = (x - 2)(x^2 + 2x + 4)$. After you cancel, put in $x = 2$: $4 + 4 + 4 = 12$.' },
+    { difficulty: 'medium', question: '$\\lim_{x \\to 4} \\frac{\\frac{1}{x} - \\frac{1}{4}}{x - 4} =$?', accept: ['-1/16'], placeholder: 'e.g. 3/8', hint: '<p>Combine the two fractions on top into one.</p>', explanation: 'The top equals $\\frac{4 - x}{4x}$. Dividing by $x - 4$ leaves $\\frac{-1}{4x}$, which goes to $-\\frac{1}{16}$.' },
+    { difficulty: 'hard', question: '$\\lim_{x \\to 0} \\left(6 + 3x\\sin\\frac{1}{x}\\right) =$?', accept: [6], placeholder: 'Number', hint: '<p>A sine always stays between minus one and one.</p>', explanation: 'Since $-1 \\le \\sin\\frac{1}{x} \\le 1$, the second term has a size of at most $3|x|$, which goes to $0$. The limit is $6$.' }
         ],
         stepBuilder: [
           { difficulty: 'medium', question: 'Evaluate $\\lim_{x \\to 4} \\frac{\\sqrt{x} - 2}{x - 4}$.', steps: [
@@ -291,7 +291,7 @@
         fillBlanks: [
           { difficulty: 'easy', context: 'Continuity at $x = a$:', expression: '$f$ is continuous at $a$ if $\\lim_{x \\to a} f(x) =$ {{0}}.', blanks: [ { accept: ['f(a)'], size: 6 } ], explanation: 'The limit must equal the function value.' },
           { difficulty: 'medium', context: 'Fundamental limit:', expression: '$\\lim_{x \\to 0} \\frac{\\sin x}{x} =$ {{0}}.', blanks: [ { accept: ['1'], size: 3 } ], explanation: 'This limit equals 1.' },
-    { difficulty: 'medium', context: 'Limit laws:', expression: '$\\lim [f(x) + g(x)] = \\lim f(x)$ {{0}} $\\lim g(x)$.', blanks: [ { accept: ['+', 'plus'], size: 3 } ], explanation: 'Sum law: limit of a sum equals the sum of the limits.' }
+    { difficulty: 'medium', context: 'Limit laws:', expression: '$\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\frac{\\lim f(x)}{\\lim g(x)}$ holds when both limits exist and $\\lim g(x) \\ne$ {{0}}.', blanks: [ { accept: ['0', 'zero'], size: 4 } ], explanation: 'A fraction needs a denominator that is not $0$. When the limit below is $0$, this law says nothing, so rewrite the fraction first.' }
         ],
         multiPart: [
           { difficulty: 'hard', question: 'Analyze $f(x) = \\frac{x^2 - 4}{x - 2}$ at $x = 2$.', parts: [
@@ -305,26 +305,26 @@
       {
         id: 'derivatives',
         title: 'Derivatives',
-        description: 'The instantaneous rate of change. How fast is a quantity changing at this exact moment?',
+        description: 'Instantaneous rates of change, tangent slopes, differentiation rules, and implicit differentiation.',
         prereqRecap: [
           { term: 'Limit', definition: '$\\lim_{x \\to a} f(x) = L$ means $f(x)$ gets arbitrarily close to $L$ as $x$ approaches $a$.' },
           { term: 'Slope', definition: 'Rise over run: $m = \\frac{y_2 - y_1}{x_2 - x_1}$. For a line, slope is constant.' },
-          { term: 'Tangent Line', definition: 'The line that just touches a curve at one point, matching the curve\'s direction there.' }
+          { term: 'Tangent Line', definition: 'The line through $(a, f(a))$ whose slope equals the derivative $f\'(a)$.' }
         ],
         whyExists: { html: `
-          <p><strong>Why do derivatives exist?</strong> Speed is distance divided by time. But that gives <strong>average</strong> speed. What if you want speed at one exact instant? You cannot divide zero distance by zero time. The derivative solves this: $f'(a) = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$. It takes the average rate over a shrinking interval and finds what it approaches.</p>
-          <p><strong>Why is the derivative defined as a limit?</strong> Because instantaneous rate of change cannot be computed by division alone; it is the <strong>limit</strong> of average rates as the interval collapses to zero width. This is the precise meaning of "instantaneous."</p>
-          <p><strong>Practical application:</strong> Velocity ($v = dx/dt$), acceleration ($a = dv/dt$), marginal cost in economics ($dC/dq$), rate of drug absorption in pharmacology ($dC/dt$), and current in electrical circuits ($I = dQ/dt$) are all derivatives.</p>
-          ${WHY('Why does the power rule $d/dx[x^n] = nx^{n-1}$ work?', '<p>Expand $(x+h)^n$ using the binomial theorem: $(x+h)^n = x^n + nx^{n-1}h + \\binom{n}{2}x^{n-2}h^2 + \\cdots$. Subtract $x^n$ and divide by $h$: $\\frac{(x+h)^n - x^n}{h} = nx^{n-1} + \\text{terms with } h$. As $h \\to 0$, all terms with $h$ vanish, leaving $nx^{n-1}$. For a positive integer exponent, the binomial theorem (a consequence of the distributive axiom) is the mechanism.</p>')}
-          ${WHY('Why does the chain rule work?', '<p>If $y = f(g(x))$, imagine a sequence of gears. $x$ turns the inner gear $g$, which turns the outer gear $f$. The total rate of turning is the product: $\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}$ where $u = g(x)$. Each gear multiplies the rate. When both functions are differentiable, the change in $g$ is $g^{\\prime}(x)h+o(h)$, and the change in $f$ is its derivative at $g(x)$ times that input change plus a smaller error. Dividing by nonzero $h$ and taking the limit gives the product. This argument also covers cases where $g(x+h)=g(x)$ for some increments, without dividing by that zero change.</p>')}
+          <p><strong>Instantaneous rate of change.</strong> Dividing distance by elapsed time yields an average speed over an interval. Computing speed at a single instant requires taking the limit of average rates over shrinking intervals: $f'(a) = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$.</p>
+          <p><strong>Limit definition.</strong> Direct division at zero elapsed time gives the indeterminate form $\\frac{0}{0}$. Defining the derivative as the limit of difference quotients as $h \\to 0$ gives an exact value for the instantaneous rate whenever the limit exists.</p>
+          <p><strong>Applications.</strong> Velocity ($v = \\frac{dx}{dt}$), acceleration ($a = \\frac{dv}{dt}$), marginal cost in economics ($\\frac{dC}{dq}$), drug absorption rate in pharmacology ($\\frac{dC}{dt}$), and electric current ($I = \\frac{dQ}{dt}$) are all defined as derivatives.</p>
+          ${WHY('Derivation of the power rule', '<p>For a positive integer $n$, expand $(x+h)^n$ by the binomial theorem: $(x+h)^n = x^n + nx^{n-1}h + \\binom{n}{2}x^{n-2}h^2 + \\cdots + h^n$. Subtracting $x^n$ and dividing by $h \\neq 0$ gives $\\frac{(x+h)^n - x^n}{h} = nx^{n-1} + \\binom{n}{2}x^{n-2}h + \\cdots + h^{n-1}$. Letting $h \\to 0$ removes every term containing $h$, leaving $nx^{n-1}$.</p>')}
+          ${WHY('Derivation of the chain rule', '<p>Let $y = f(g(x))$ and $u = g(x)$, where $g$ is differentiable at $x$ and $f$ is differentiable at $g(x)$. For a small increment $h$, the change in the inner function is $g(x+h) - g(x) = g^{\\prime}(x)h + o(h)$. Applying differentiability of $f$ at $g(x)$ expresses $f(g(x+h)) - f(g(x))$ as $f^{\\prime}(g(x))(g(x+h) - g(x))$ plus a smaller error term. Dividing by $h \\neq 0$ and letting $h \\to 0$ yields $\\frac{dy}{dx} = f^{\\prime}(g(x))g^{\\prime}(x) = \\frac{dy}{du} \\cdot \\frac{du}{dx}$. This proof remains valid even when $g(x+h) = g(x)$ for arbitrarily small $h$, because it avoids dividing by $g(x+h) - g(x)$.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: The Slope at a Point</h4>
-          <p>A straight line has a constant slope. But what is the "slope" of $f(x) = x^2$ at $x = 3$? The curve is bending; there is no single slope.</p>
-          <p>Solution: draw the <strong>tangent line</strong> (the line that just touches the curve at that point). Its slope IS the derivative: $f'(3) = 6$.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Tangent Slope of a Parabola</h4>
+          <p>A line has the same slope at every point, whereas the steepness of $f(x) = x^2$ varies with $x$.</p>
+          <p>At $x = 3$, the <strong>tangent line</strong> gives the local linear approximation to the curve, and its slope equals the derivative $f'(3) = 6$.</p></div>` },
         formalDefinitions: [
       { term: 'Derivative', symbol: "$f'(a) = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$", definition: 'The instantaneous rate of change of $f$ at $x = a$. Geometrically: the slope of the tangent line to the graph at $(a, f(a))$.' },
-      { term: 'Differentiable', symbol: '', definition: '$f$ is differentiable at $a$ if $f\\prime(a)$ exists. Differentiability implies continuity, but continuity does NOT imply differentiability (e.g., $|x|$ at $x=0$).' },
+      { term: 'Differentiable', symbol: '', definition: '$f$ is differentiable at $a$ if $f\\prime(a)$ exists. Differentiability at $a$ implies continuity at $a$; the converse fails, as shown by $f(x) = |x|$ at $x = 0$.' },
       { term: 'Chain Rule', symbol: '$(f \\circ g)\\prime(x) = f\\prime(g(x)) \\cdot g\\prime(x)$', definition: 'The derivative of a composition. Outer derivative evaluated at the inner function, multiplied by the inner derivative.' }
     ],
     graphExplorer: [
@@ -332,13 +332,13 @@
       { latex: "g(x) = f'(x)" }
     ],
     background: {
-      title: 'Why Derivatives? Instantaneous Change',
-      content: '<p>The derivative answers: "How fast is this quantity changing <em>right now</em>?" Average speed is $\\frac{\\Delta\\text{distance}}{\\Delta\\text{time}}$. Instantaneous speed is the limit as $\\Delta t \\to 0$.</p><p>Leibniz wrote it as $\\frac{dy}{dx}$, suggesting an infinitely small ratio. Newton wrote it as $\\dot{y}$ (a dot above the variable). Both notations are still used: Leibniz notation in most math and physics, Newton\'s in mechanics.</p><p><strong>Why the chain rule works:</strong> If $y$ depends on $u$ which depends on $x$, then a small change in $x$ causes a small change in $u$, which causes a small change in $y$. The chain rule $\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}$ captures this cascading effect. Leibniz notation makes this look like fraction cancellation, which is intentional.</p>'
+      title: 'Notation and Interpretation of Derivatives',
+      content: '<p>The derivative measures the instantaneous rate of change of a quantity. Average speed is $\\frac{\\Delta\\text{distance}}{\\Delta\\text{time}}$, and instantaneous speed is the limit of this ratio as $\\Delta t \\to 0$.</p><p>Leibniz introduced the notation $\\frac{dy}{dx}$ to evoke a ratio of differentials, while Newton wrote $\\dot{y}$ for time derivatives. Both notations remain standard across mathematics, physics, and mechanics.</p><p><strong>Composition and the chain rule:</strong> When $y$ depends on $u$ and $u$ depends on $x$, a small change in $x$ changes $u$, which in turn changes $y$. The chain rule $\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}$ expresses the composite rate as the product of the two rates.</p>'
     },
     mathGrammar: [
-      { question: 'What does $\\frac{d}{dx}$ mean?', answer: 'Read it as "the derivative with respect to $x$ of..." It is an operator: you apply it to a function. $\\frac{d}{dx}[x^2] = 2x$. It asks: "How fast does this function change as $x$ changes?"' },
+      { question: 'What does $\\frac{d}{dx}$ mean?', answer: 'Read $\\frac{d}{dx}$ as "the derivative with respect to $x$ of." It acts as an operator on a function, as in $\\frac{d}{dx}[x^2] = 2x$, returning the rate of change of the function with respect to $x$.' },
       { question: 'Why is the power rule $\\frac{d}{dx}[x^n] = nx^{n-1}$?', answer: 'For a positive integer $n$, start from the definition: $\\frac{(x+h)^n - x^n}{h}$ with $h\\ne 0$ as $h \\to 0$. Expanding $(x+h)^n$ using the binomial theorem, the first term after $x^n$ is $nx^{n-1}h$. Dividing by $h$ gives $nx^{n-1}$ plus terms that vanish as $h \\to 0$. The reason you multiply by $n$ comes from the binomial theorem, which counts how many ways the product can change.' },
-      { question: 'Why do we multiply by the exponent AND reduce it by one?', answer: 'For a positive integer exponent, it tells you how many copies of $x$ are multiplied together. The derivative counts how much the product changes when $x$ changes. Each of the $n$ copies contributes to the change, giving factor $n$. One copy gets "used up" by differentiation, dropping the power to $n-1$.' },
+      { question: 'How does the power rule produce the factor $n$ and the exponent $n - 1$?', answer: 'For a positive integer $n$, $x^n$ is a product of $n$ factors of $x$. Applying the product rule differentiates one factor at a time while leaving the other $n-1$ factors intact. Each of the $n$ terms equals $x^{n-1}$, so their sum is $nx^{n-1}$.' },
       { question: 'When do I use the chain rule?', answer: 'Whenever you have a function inside another function. $\\sin(x^2)$ is $\\sin(\\text{something})$ where the something is $x^2$. The chain rule says: differentiate the outer ($\\cos(x^2)$), then multiply by the derivative of the inner ($2x$). Result: $2x\\cos(x^2)$.' }
     ],
     concept: { html: `
@@ -350,7 +350,7 @@ ${derivativeFigure}
 
           <div class="callout callout-key"><h4>The Derivative: From Secant to Tangent</h4>
           <p>The <strong>average rate of change</strong> of $f$ over $[a, a+h]$ is the slope of the <strong>secant line</strong>: $\\frac{f(a+h) - f(a)}{h}$.</p>
-          <p>As $h \\to 0$, the secant line rotates toward the <strong>tangent line</strong>. The limit of the secant slopes IS the derivative:</p>
+          <p>As $h \\to 0$, the secant line approaches the <strong>tangent line</strong>, and the limit of the secant slopes defines the derivative:</p>
           <div class="math-block">$$f'(a) = \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h}$$</div>
           <p>This limit, when it exists, gives the <strong>instantaneous rate of change</strong> of $f$ at $x = a$.</p></div>
 
@@ -369,25 +369,25 @@ ${derivativeFigure}
             <li><strong>Sum/Difference:</strong> $[f \\pm g]' = f' \\pm g'$</li>
             <li><strong>Product Rule:</strong> $[fg]' = f'g + fg'$ (Leibniz rule). Mnemonic: "first times derivative of second plus second times derivative of first."</li>
             <li><strong>Quotient Rule:</strong> $\\left[\\frac{f}{g}\\right]' = \\frac{f'g - fg'}{g^2}$. Mnemonic: "lo dee-hi minus hi dee-lo over lo-lo."</li>
-            <li><strong>Chain Rule:</strong> $\\frac{d}{dx}[f(g(x))] = f'(g(x)) \\cdot g'(x)$. The most important rule: the derivative of a composition is the outer derivative evaluated at the inner function, times the inner derivative.</li>
+            <li><strong>Chain Rule:</strong> $\\frac{d}{dx}[f(g(x))] = f'(g(x)) \\cdot g'(x)$. The derivative of a composition equals the outer derivative evaluated at the inner function multiplied by the inner derivative.</li>
           </ul></div>
 
           <div class="callout callout-key"><h4>Derivatives of Transcendental Functions</h4>
           <ul>
-            <li>$\\frac{d}{dx}[\\sin x] = \\cos x$, \\ $\\frac{d}{dx}[\\cos x] = -\\sin x$</li>
-            <li>$\\frac{d}{dx}[\\tan x] = \\sec^2 x$, \\ $\\frac{d}{dx}[\\sec x] = \\sec x \\tan x$</li>
-            <li>$\\frac{d}{dx}[\\cot x] = -\\csc^2 x$, \\ $\\frac{d}{dx}[\\csc x] = -\\csc x \\cot x$</li>
+            <li>$\\frac{d}{dx}[\\sin x] = \\cos x$, $\\frac{d}{dx}[\\cos x] = -\\sin x$</li>
+            <li>$\\frac{d}{dx}[\\tan x] = \\sec^2 x$, $\\frac{d}{dx}[\\sec x] = \\sec x \\tan x$</li>
+            <li>$\\frac{d}{dx}[\\cot x] = -\\csc^2 x$, $\\frac{d}{dx}[\\csc x] = -\\csc x \\cot x$</li>
             <li>$\\frac{d}{dx}[e^x] = e^x$ ($e^x$ is its own derivative; this property defines $e$)</li>
             <li>$\\frac{d}{dx}[a^x] = a^x \\ln a$ (general exponential)</li>
-            <li>$\\frac{d}{dx}[\\ln x] = \\frac{1}{x}$, \\ $\\frac{d}{dx}[\\log_a x] = \\frac{1}{x \\ln a}$</li>
-            <li>$\\frac{d}{dx}[\\sin^{-1} x] = \\frac{1}{\\sqrt{1-x^2}}$, \\ $\\frac{d}{dx}[\\tan^{-1} x] = \\frac{1}{1+x^2}$</li>
+            <li>$\\frac{d}{dx}[\\ln x] = \\frac{1}{x}$, $\\frac{d}{dx}[\\log_a x] = \\frac{1}{x \\ln a}$</li>
+            <li>$\\frac{d}{dx}[\\sin^{-1} x] = \\frac{1}{\\sqrt{1-x^2}}$, $\\frac{d}{dx}[\\tan^{-1} x] = \\frac{1}{1+x^2}$</li>
           </ul></div>
 
           <div class="callout callout-key"><h4>Higher-Order Derivatives</h4>
           <p>The second derivative $f''(x)$ is the derivative of $f'(x)$. It measures <strong>concavity</strong>:</p>
           <ul>
-            <li>$f''(x) \\gt 0$: concave up (graph curves upward like a bowl)</li>
-            <li>$f''(x) \\lt 0$: concave down (graph curves downward like a cap)</li>
+            <li>$f''(x) \\gt 0$: concave up ($f'$ is increasing)</li>
+            <li>$f''(x) \\lt 0$: concave down ($f'$ is decreasing)</li>
             <li>$f''(x) = 0$ (with sign change): <strong>inflection point</strong> (concavity reversal)</li>
           </ul>
           <p>Physical interpretation: if $s(t)$ = position, then $s'(t)$ = velocity, $s''(t)$ = acceleration.</p></div>
@@ -472,40 +472,40 @@ ${derivativeFigure}
           { difficulty: 'easy', question: '$\\frac{d}{dx}[x^3] =$?', accept: ['3x^2', '3x2'], placeholder: 'Expression', explanation: 'Power rule: $3x^2$.' },
           { difficulty: 'easy', question: '$\\frac{d}{dx}[7x] =$?', accept: [7, '7'], placeholder: 'Number', explanation: 'Constant multiple: $7$.' },
           { difficulty: 'medium', question: '$\\frac{d}{dx}[\\sin(3x)] =$?', accept: ['3cos(3x)', '3\\cos(3x)'], placeholder: 'Expression', explanation: 'Chain rule: $\\cos(3x) \\cdot 3 = 3\\cos(3x)$.' },
-          { difficulty: 'medium', question: '$\\frac{d}{dx}[x^2 \\cdot e^x]$ at $x = 0$ equals:', accept: [0, '0'], placeholder: 'Number', explanation: 'Product rule: $2xe^x + x^2e^x$. At $x=0$: $0 + 0 = 0$.' },
+          { difficulty: 'medium', question: 'What is the slope of the graph of $y = (3x + 5)e^x$ at $x = 0$?', accept: [8], placeholder: 'Number', hint: '<p>Use the product rule, then put in zero.</p>', explanation: 'Product rule: $y\' = 3e^x + (3x + 5)e^x$. At $x = 0$ this is $3 + 5 = 8$.' },
           { difficulty: 'hard', question: 'Find $f\'(2)$ if $f(x) = x^3 - 4x$:', accept: [8, '8'], placeholder: 'Number', explanation: '$f\'(x) = 3x^2 - 4$. $f\'(2) = 12 - 4 = 8$.' },
           { difficulty: 'hard', question: '$\\frac{d}{dx}[\\ln(x^2)] =$?', accept: ['2/x', '2x^{-1}'], placeholder: 'Expression', explanation: 'Chain rule: $\\frac{2x}{x^2} = \\frac{2}{x}$. Alternatively, $\\ln(x^2) = 2\\ln|x|$ for $x\\ne0$, so the derivative is $2/x$ on both sides of zero.' },
     { difficulty: 'easy', question: '$\\frac{d}{dx}(5x^3) =$?', accept: ['15x^2', '15x2'], placeholder: 'Expression', explanation: 'Power rule: $5 \\cdot 3x^2 = 15x^2$.' },
     { difficulty: 'medium', question: '$\\frac{d}{dx}(e^{3x}) =$?', accept: ['3e^(3x)', '3e^{3x}'], placeholder: 'Expression', explanation: 'Chain rule: $e^{3x} \\cdot 3 = 3e^{3x}$.' },
     { difficulty: 'easy', question: '$\\frac{d}{dx}(\\sin x) =$?', accept: ['cos(x)', 'cosx', '\\cos x'], placeholder: 'Expression', explanation: 'Derivative of $\\sin x$ is $\\cos x$.' },
     { difficulty: 'hard', question: '$\\frac{d}{dx}(\\arctan x) =$?', accept: ['1/(1+x^2)', '1/(x^2+1)'], placeholder: 'Expression', explanation: '$\\frac{d}{dx}\\arctan x = \\frac{1}{1+x^2}$.' },
-    { difficulty: 'easy', question: '$\\frac{d}{dx}(x^{10}) =$?', accept: ['10x^9', '10x9'], placeholder: 'Expression', explanation: '$10x^9$ by the power rule.' },
+    { difficulty: 'easy', question: '$\\frac{d}{dx}(3x^2 + 5x + 2) =$?', accept: ['6x + 5'], placeholder: 'Expression', hint: '<p>Differentiate one term at a time.</p>', explanation: 'Term by term: $3x^2$ gives $6x$, $5x$ gives $5$, and the constant gives $0$. The derivative is $6x + 5$.' },
     { difficulty: 'medium', question: 'Product rule: $\\frac{d}{dx}(x \\cdot e^x) =$?', accept: ['e^x+xe^x', 'e^x + xe^x', '(1+x)e^x'], placeholder: 'Expression', explanation: '$f\'g + fg\' = 1 \\cdot e^x + x \\cdot e^x = (1+x)e^x$.' },
-    { difficulty: 'medium', question: 'Quotient rule: $\\frac{d}{dx}\\frac{f}{g} =$?', accept: ['(gf\'-fg\')/(g^2)', '(gf\'-fg\')/g^2', '(f\'g-fg\')/g^2'], placeholder: 'Formula', explanation: '$\\frac{gf\' - fg\'}{g^2}$ where $g\\ne 0$.' },
-    { difficulty: 'hard', question: 'Implicit differentiation: if $x^2 + y^2 = 25$, then $dy/dx =$?', accept: ['-x/y'], placeholder: 'Expression', explanation: '$2x + 2y(dy/dx) = 0$. $dy/dx = -x/y$.' },
+    { difficulty: 'medium', question: 'Let $f(x) = \\frac{3x}{x + 2}$. What is $f\'(1)$?', accept: ['2/3'], placeholder: 'e.g. 7/9', hint: '<p>Use the quotient rule, then put in the number.</p>', explanation: 'Quotient rule: $f\'(x) = \\frac{3(x + 2) - 3x}{(x + 2)^2} = \\frac{6}{(x + 2)^2}$. At $x = 1$ the bottom is $3^2 = 9$, so $f\'(1) = \\frac{2}{3}$.' },
+    { difficulty: 'hard', question: 'If $x^2 + 4y^2 = 20$, what is $dy/dx$ in terms of $x$ and $y$?', accept: ['-x/(4y)', '-(x/(4y))'], placeholder: 'Expression', hint: '<p>Differentiate both sides, and treat $y$ as a function of $x$.</p>', explanation: 'Differentiate: $2x + 8y\\,y\' = 0$. So $y\' = -\\frac{x}{4y}$.' },
     { difficulty: 'hard', question: 'Chain rule: $\\frac{d}{dx}\\sqrt{x^2+1} =$?', accept: ['x/sqrt(x^2+1)', 'x/(x^2+1)^(1/2)'], placeholder: 'Expression', explanation: '$\\frac{1}{2}(x^2+1)^{-1/2} \\cdot 2x = \\frac{x}{\\sqrt{x^2+1}}$.' },
-    { difficulty: 'easy', question: '$\\frac{d}{dx}(7) =$?', accept: [0, '0'], placeholder: 'Number', explanation: 'Derivative of a constant is 0.' },
+    { difficulty: 'easy', question: '$\\frac{d}{dx}(9 - 4x) =$?', accept: [-4], placeholder: 'Number', hint: '<p>The derivative of a line is its slope.</p>', explanation: 'The constant $9$ has derivative $0$, and $-4x$ has derivative $-4$. The derivative is $-4$.' },
     { difficulty: 'easy', question: '$\\frac{d}{dx}(\\ln x) =$?', accept: ['1/x'], placeholder: 'Expression', explanation: '$\\frac{d}{dx}\\ln x = 1/x$.' },
-    { difficulty: 'medium', question: '$\\frac{d}{dx}(e^{2x}) =$?', accept: ['2e^(2x)', '2e^{2x}'], placeholder: 'Expression', explanation: 'Chain rule: $e^{2x} \\cdot 2 = 2e^{2x}$.' },
+    { difficulty: 'medium', question: '$\\frac{d}{dx}(4e^{3x}) =$?', accept: ['12e^(3x)', '12e^{3x}'], placeholder: 'Expression', hint: '<p>The exponent has its own derivative.</p>', explanation: 'Chain rule: $4 \\cdot 3 = 12$, so the derivative is $12e^{3x}$.' },
     { difficulty: 'medium', question: '$\\frac{d}{dx}\\cos(x) =$?', accept: ['-sin(x)', '-sinx', '-\\sin x'], placeholder: 'Expression', explanation: '$\\frac{d}{dx}\\cos x = -\\sin x$.' },
     { difficulty: 'hard', question: '$\\frac{d}{dx} \\tan(x) =$?', accept: ['sec^2(x)', '\\sec^2 x'], placeholder: 'Expression', explanation: '$\\frac{d}{dx}\\tan x = \\sec^2 x$.' },
     { difficulty: 'hard', question: 'Logarithmic differentiation: $\\frac{d}{dx}x^x =$?', accept: ['x^x(ln(x)+1)', 'x^x(lnx+1)'], placeholder: 'Expression', explanation: '$y = x^x$. $\\ln y = x\\ln x$. $y\'/y = \\ln x + 1$. $y\' = x^x(\\ln x + 1)$.' },
-    { difficulty: 'easy', question: '$\\frac{d}{dx}(5x^3) =$?', accept: ['15x^2', '15x2'], placeholder: 'Expression', explanation: '$5 \\cdot 3x^2 = 15x^2$.' },
+    { difficulty: 'easy', question: 'At which positive $x$ does the tangent to $y = x^3$ have slope $12$?', accept: [2], placeholder: 'x', explanation: 'Solve $3x^2 = 12$. The positive solution is $x = 2$.' },
     { difficulty: 'hard', question: '$\\frac{d}{dx}(\\sec x) =$?', accept: ['sec(x)tan(x)', '\\sec x \\tan x'], placeholder: 'Expression', explanation: '$\\frac{d}{dx}\\sec x = \\sec x \\tan x$.' },
-    { difficulty: 'medium', question: 'Quotient rule: $\\frac{d}{dx}\\frac{f}{g} = \\frac{gf\' - fg\'}{$ ? $}$', accept: ['g^2', 'g2'], placeholder: 'Denominator', explanation: 'Quotient rule: $\\frac{gf\' - fg\'}{g^2}$.' },
-    { difficulty: 'hard', question: 'Implicit differentiation: $x^2 + y^2 = 25$. $dy/dx =$?', accept: ['-x/y'], placeholder: 'Expression', explanation: '$2x + 2y(dy/dx) = 0$. $dy/dx = -x/y$.' },
-    { difficulty: 'easy', question: '$\\frac{d}{dx}(x^{10}) =$?', accept: ['10x^9', '10x9'], placeholder: 'Expression', explanation: 'Power rule: $10x^9$.' },
-    { difficulty: 'hard', question: '$\\frac{d}{dx}(\\arctan x) =$?', accept: ['1/(1+x^2)', '1/(x^2+1)'], placeholder: 'Expression', explanation: '$\\frac{d}{dx}\\arctan x = \\frac{1}{1+x^2}$.' },
-    { difficulty: 'easy', question: '$\\frac{d}{dx}(x) =$?', accept: [1, '1'], placeholder: 'Number', explanation: '$d/dx(x) = 1$.' },
-    { difficulty: 'hard', question: '$\\frac{d}{dx}(\\csc x) =$?', accept: ['-csc(x)cot(x)', '-\\csc x \\cot x'], placeholder: 'Expression', explanation: '$-\\csc x \\cot x$.' },
-    { difficulty: 'easy', question: 'Product rule: $\\frac{d}{dx}(fg) = f\'g +$ ?', accept: ['fg\'', "fg'"], placeholder: 'Term', explanation: '$fg\' + f\'g$.' },
+    { difficulty: 'medium', question: '$f(2) = 3$, $f\'(2) = 1$, $g(2) = 2$, and $g\'(2) = -1$. Find $\\left(\\frac{f}{g}\\right)\'(2)$.', accept: ['5/4', 1.25], placeholder: 'Number', explanation: '$\\frac{gf\' - fg\'}{g^2} = \\frac{2(1) - 3(-1)}{4} = \\frac{5}{4}$.' },
+    { difficulty: 'hard', question: 'Find the slope of the curve $x^2 + xy + y^2 = 7$ at the point $(1, 2)$.', accept: [-0.8], verify: () => -(2 * 1 + 2) / (1 + 2 * 2), placeholder: 'Number', explanation: 'Differentiate each term: $2x + y + x y\' + 2y y\' = 0$. At $(1, 2)$ this reads $4 + 5y\' = 0$, so $y\' = -\\frac{4}{5}$.' },
+    { difficulty: 'easy', question: '$\\frac{d}{dx}(x^{-3}) =$?', accept: ['-3x^(-4)', '-3/x^4'], placeholder: 'Expression', explanation: 'The power rule also covers negative exponents when $x \\ne 0$: $-3x^{-4}$.' },
+    { difficulty: 'hard', question: '$\\frac{d}{dx}\\ln(\\sin x) =$? for $0 < x < \\pi$', accept: ['cos(x)/sin(x)', 'cot(x)'], placeholder: 'Expression', explanation: 'Chain rule: $\\frac{1}{\\sin x} \\cdot \\cos x = \\cot x$.' },
+    { difficulty: 'easy', question: '$\\frac{d}{dx}\\left(x + \\frac{6}{x}\\right) =$?', accept: ['1 - 6/x^2', '1 - 6x^(-2)', '(x^2 - 6)/x^2'], placeholder: 'Expression', hint: '<p>Write the fraction as a power of $x$.</p>', explanation: 'The term $x$ gives $1$. The term $\\frac{6}{x} = 6x^{-1}$ gives $-6x^{-2}$. The derivative is $1 - \\frac{6}{x^2}$.' },
+    { difficulty: 'hard', question: '$\\frac{d}{dx}(\\tan(3x)) =$?', accept: ['3sec^2(3x)', '3/cos^2(3x)'], placeholder: 'Expression', hint: '<p>Use the derivative of tangent, then the chain rule.</p>', explanation: 'The derivative of $\\tan u$ is $\\sec^2 u$. With $u = 3x$, the chain rule adds the factor $3$, which gives $3\\sec^2(3x)$.' },
+    { difficulty: 'easy', question: '$f(3) = 2$, $f\'(3) = 5$, $g(3) = 4$, and $g\'(3) = 3$. What is $(fg)\'(3)$?', accept: [26], placeholder: 'Number', hint: '<p>Write the product rule before you put in numbers.</p>', explanation: 'Product rule: $f\'g + fg\' = 5 \\cdot 4 + 2 \\cdot 3 = 26$.' },
     { difficulty: 'hard', question: '$\\frac{d}{dx}(\\arcsin x) =$?', accept: ['1/sqrt(1-x^2)'], placeholder: 'Expression', explanation: '$\\frac{1}{\\sqrt{1-x^2}}$.' },
     { difficulty: 'easy', question: '$\\frac{d}{dx}(e^x) =$?', accept: ['e^x', 'e^x'], placeholder: 'Expression', explanation: '$e^x$ is its own derivative.' },
-    { difficulty: 'hard', question: '$\\frac{d}{dx}(a^x) = a^x \\ln($ ? $)$', accept: ['a'], placeholder: 'Value', explanation: '$\\frac{d}{dx}a^x = a^x \\ln a$.' },
-    { difficulty: 'medium', question: 'Chain rule: $\\frac{d}{dx} f(g(x)) = f\'(g(x)) \\cdot $ ?', accept: ["g'(x)", 'g prime(x)'], placeholder: 'Factor', explanation: '$f\'(g(x)) \\cdot g\'(x)$.' },
-    { difficulty: 'hard', question: 'Antiderivative of $2x\\cos(x^2)$:', accept: ['sin(x^2)+C'], placeholder: 'Expression', explanation: 'Let $u = x^2$: $\\int \\cos u\\,du = \\sin(x^2) + C$.' },
-    { difficulty: 'medium', question: 'Logarithmic differentiation: take $\\ln$ of both sides, then differentiate. Useful for:', accept: ['products', 'x^x', 'complicated products'], placeholder: 'When?', explanation: '$\\ln y = \\ldots$, then $y\'/y = \\ldots$ Simplifies products and variable exponents.' },
-    { difficulty: 'hard', question: '$\\frac{d}{dx}(x^x) = x^x(\\ln x + $ ? $)$', accept: [1, '1'], placeholder: 'Number', explanation: 'Log diff: $\\ln y = x\\ln x$. $y\'/y = \\ln x + 1$. $y\' = x^x(\\ln x + 1)$.' }
+    { difficulty: 'hard', question: 'Let $f(x) = 5^x$. What is $f\'(0)$, to 3 decimal places?', accept: [1.609], tolerance: 0.0006, placeholder: 'e.g. 1.234', hint: '<p>Write the exponential with base $e$.</p>', explanation: '$f\'(x) = 5^x \\ln 5$, so $f\'(0) = \\ln 5 \\approx 1.609$.' },
+    { difficulty: 'medium', question: 'Let $h(x) = (g(x))^3$, with $g(2) = 2$ and $g\'(2) = 5$. What is $h\'(2)$?', accept: [60], placeholder: 'Number', hint: '<p>Use the chain rule with the outer power.</p>', explanation: '$h\'(x) = 3(g(x))^{2}g\'(x)$, so $h\'(2) = 3 \\cdot 2^2 \\cdot 5 = 60$.' },
+    { difficulty: 'hard', question: '$\\frac{d}{dx}\\cos(2x^3) =$?', accept: ['-6x^2sin(2x^3)', '-6x^2*sin(2x^3)'], placeholder: 'Expression', hint: '<p>Differentiate the cosine first, then its inside.</p>', explanation: 'The outer derivative is $-\\sin(2x^3)$, and the inner one is $6x^2$. The result is $-6x^2\\sin(2x^3)$.' },
+    { difficulty: 'medium', question: 'Let $f(x) = 2x^3 + 5x^2$. What is $f\'\'(3)$?', accept: [46], placeholder: 'Number', hint: '<p>Differentiate twice, then put in the number.</p>', explanation: '$f\'\'(x) = 12x + 10$, so $f\'\'(3) = 12 \\cdot 3 + 10 = 46$.' },
+    { difficulty: 'hard', question: '$f(x) = x^{1/x}$ for $x > 0$. At which $x$ is $f\'(x) = 0$? Enter e or 3 decimals.', accept: ['e', 2.718], tolerance: 0.0005, placeholder: 'x', explanation: 'Take logarithms: $\\ln f = \\frac{\\ln x}{x}$, so $\\frac{f\'}{f} = \\frac{1 - \\ln x}{x^2}$. This is zero when $\\ln x = 1$.' }
         ],
         stepBuilder: [
           { difficulty: 'medium', question: 'Differentiate $f(x) = (2x+1)^5$ using the chain rule.', steps: [
@@ -543,7 +543,7 @@ ${derivativeFigure}
           render: (containerId) => {
             Viz.derivativeVisualizer(containerId, x => x*x, x => 2*x, {
               xMin: -4, xMax: 4, yMin: -2, yMax: 10,
-              title: 'f(x) = x\u00b2 \u2014 Move cursor to see tangent line',
+              title: 'f(x) = x\u00b2: Move cursor to see tangent line',
               width: 600, height: 380
             });
           }
@@ -564,29 +564,29 @@ ${derivativeFigure}
           { term: 'Continuous', definition: 'No jumps, holes, or breaks. $\\lim_{x \\to a} f(x) = f(a)$.' }
         ],
         whyExists: { html: `
-          <p><strong>Why use derivatives for optimization?</strong> At a maximum or minimum, the function momentarily stops increasing or decreasing. That means the rate of change is zero: $f'(c) = 0$. This is Fermat's theorem: if $f$ has a local extremum at $c$ and $f'(c)$ exists, then $f'(c) = 0$. Finding where $f' = 0$ locates all potential extrema.</p>
-          <p><strong>Why does the second derivative test work?</strong> $f''(c) \\gt 0$ means $f'$ is increasing at $c$. Since $f'(c) = 0$ and $f'$ is increasing, $f'$ goes from negative to positive, which means $f$ goes from decreasing to increasing: a local minimum. The reverse holds for $f''(c) \\lt 0$.</p>
-          <p><strong>Practical application:</strong> Maximizing profit, minimizing material costs, optimizing drug dosage timing, designing minimal-surface-area containers, finding the fastest route (Snell's law derives from optimization), and training neural networks (gradient descent finds the loss function minimum).</p>
-          ${WHY('Why do related rates work?', '<p>If multiple quantities are connected by an equation and all change over time, differentiating the equation with respect to $t$ (using the chain rule) relates their rates of change. For example, if $x^2 + y^2 = r^2$ describes a constraint, then $2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 0$ connects the rates. The chain rule is the bridge from static equations to dynamic relationships.</p>')}
+          <p><strong>Optimization and critical points.</strong> By Fermat's theorem, if $f$ has a local extremum at an interior point $c$ and $f'(c)$ exists, then $f'(c) = 0$. Solving $f'(x) = 0$ and checking where $f'$ is undefined identifies all interior candidates for local extrema.</p>
+          <p><strong>Basis of the second derivative test.</strong> When $f'(c) = 0$ and $f''(c) \\gt 0$, the derivative $f'$ increases through zero from negative to positive, so $f$ changes from decreasing to increasing and has a local minimum at $c$. When $f'(c) = 0$ and $f''(c) \\lt 0$, $f'$ changes from positive to negative, giving a local maximum.</p>
+          <p><strong>Applications.</strong> Derivative-based optimization solves problems in economics (maximizing profit and minimizing cost), geometry and engineering (minimizing container surface area and deriving Snell's law), pharmacology (dosing schedules), and machine learning (minimizing loss functions by gradient descent).</p>
+          ${WHY('Related rates via the chain rule', '<p>When several time-dependent quantities satisfy an equation, differentiating both sides with respect to $t$ via the chain rule produces an equation linking their rates of change. For example, differentiating $x^2 + y^2 = r^2$ (with constant $r$) with respect to $t$ gives $2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 0$, directly relating $\\frac{dx}{dt}$ and $\\frac{dy}{dt}$.</p>')}
         ` },
         hook: { html: `
-          <div class="callout callout-puzzle"><h4> Puzzle: The Optimal Box</h4>
-          <p>You have a 20 cm by 20 cm sheet of cardboard. Cut squares from each corner, fold up the sides to make a box. What size squares maximize the volume?</p>
-          <p>If the cut square has side $x$: volume $V(x) = x(20-2x)^2$. Find $V'(x) = 0$, verify it is a maximum. Calculus gives the exact optimal cut: $x = \\frac{10}{3}$ cm.</p></div>` },
+          <div class="callout callout-puzzle"><h4>Example: Maximizing Box Volume</h4>
+          <p>Cutting equal squares of side $x$ from the four corners of a 20 cm by 20 cm cardboard sheet and folding up the sides forms an open box with volume $V(x) = x(20 - 2x)^2$ for $0 \\lt x \\lt 10$.</p>
+          <p>Setting $V'(x) = 0$ and verifying the maximum gives the optimal cut size $x = \\frac{10}{3}$ cm.</p></div>` },
         concept: { html: `
           <div class="callout callout-key"><h4>Finding Max/Min Values</h4>
           <ol>
             <li><strong>Find critical points:</strong> Solve $f'(x) = 0$ and find where $f'$ is undefined.</li>
-            <li><strong>First Derivative Test:</strong> If $f'$ changes from $+$ to $-$ at $c$, then $f(c)$ is a local maximum. If $-$ to $+$, local minimum.</li>
+            <li><strong>First Derivative Test:</strong> If $f$ is continuous at the critical point $c$ and $f'$ changes from $+$ to $-$ at $c$, then $f(c)$ is a local maximum. If $-$ to $+$, local minimum.</li>
             <li><strong>Second Derivative Test:</strong> If $f'(c) = 0$ and $f''(c) \\lt 0$, local max. If $f''(c) \\gt 0$, local min.</li>
-            <li><strong>Absolute extrema on $[a,b]$:</strong> Evaluate $f$ at all critical points AND at the endpoints $a$ and $b$. The largest value is the absolute max; the smallest is the absolute min.</li>
+            <li><strong>Absolute extrema on $[a,b]$:</strong> If $f$ is continuous on $[a,b]$, evaluate $f$ at all critical points in $(a,b)$ and at both endpoints $a$ and $b$. The largest value is the absolute maximum, and the smallest is the absolute minimum.</li>
           </ol></div>
-          <div class="callout callout-key"><h4>What Derivatives Tell Us</h4>
+          <div class="callout callout-key"><h4>Sign of the First and Second Derivatives</h4>
           <ul>
-            <li>$f' > 0$: function is increasing</li>
-            <li>$f' < 0$: function is decreasing</li>
-            <li>$f'' > 0$: concave up (bowl shape ∪)</li>
-            <li>$f'' < 0$: concave down (dome shape ∩)</li>
+            <li>$f' > 0$ on an interval: function is increasing on that interval</li>
+            <li>$f' < 0$ on an interval: function is decreasing on that interval</li>
+            <li>$f'' > 0$: concave up ($f'$ is increasing)</li>
+            <li>$f'' < 0$: concave down ($f'$ is decreasing)</li>
             <li>$f'' = 0$ (with sign change): inflection point</li>
           </ul></div>` },
         definition: { html: `
@@ -600,7 +600,7 @@ ${derivativeFigure}
             { title: 'Set up variables', content: 'Let $x$ = width (perpendicular to river), $y$ = length (along river). Constraint: $2x + y = 200$, so $y = 200 - 2x$.', why: 'Three sides of fencing: two widths and one length.' },
             { title: 'Write the objective function', content: '$A(x) = x \\cdot y = x(200 - 2x) = 200x - 2x^2$', why: 'Area = length times width. Substitute the constraint to get a function of one variable.' },
             { title: 'Differentiate and find critical points', content: '$A\'(x) = 200 - 4x = 0 \\Rightarrow x = 50$', why: 'Setting the derivative to zero finds where the rate of change of area is zero: a potential maximum or minimum.' },
-            { title: 'Verify maximum', content: '$A\'\'(x) = -4 \\lt 0$, so $x = 50$ gives a maximum. $y = 200 - 2(50) = 100$. Area = $50 \\times 100 = 5000$ m².', why: 'Negative second derivative confirms upward-facing tangent, indicating a local (and absolute) maximum.' }
+            { title: 'Verify maximum', content: '$A\'\'(x) = -4 \\lt 0$, so $x = 50$ gives a maximum. $y = 200 - 2(50) = 100$. Area = $50 \\times 100 = 5000$ m².', why: 'Negative second derivative confirms concavity downward, so $x = 50$ gives a local (and on $(0, 100)$, global) maximum.' }
           ]
         }],
         exercises: [{
@@ -631,37 +631,37 @@ ${derivativeFigure}
         freeResponse: [
           { difficulty: 'easy', question: '$f(x) = x^2 - 6x + 5$. Find the x-coordinate of the vertex (minimum):', accept: [3, '3'], placeholder: 'Number', explanation: '$f\'(x) = 2x - 6 = 0 \\Rightarrow x = 3$.' },
           { difficulty: 'easy', question: 'If $f\'(x) > 0$ on $(a, b)$, is $f$ increasing or decreasing?', accept: ['increasing'], placeholder: 'increasing/decreasing', explanation: 'Positive derivative = function is increasing.' },
-          { difficulty: 'medium', question: '$f(x) = x^3 - 12x$. How many critical points?', accept: [2, '2'], placeholder: 'Number', explanation: '$f\'(x) = 3x^2 - 12 = 0$. $x^2 = 4$. $x = \\pm 2$. Two critical points.' },
-          { difficulty: 'medium', question: 'Find the inflection point of $f(x) = x^3$:', accept: [0, '0', 'x=0'], placeholder: 'x value', explanation: '$f\'\'(x) = 6x = 0 \\Rightarrow x = 0$. Sign changes: inflection point.' },
+          { difficulty: 'medium', question: 'At which $x$ does $f(x) = 2x^3 - 9x^2 + 12x$ have its local maximum?', accept: [1], placeholder: 'Number', hint: '<p>A local maximum is where the derivative changes from positive to negative.</p>', explanation: '$f\'(x) = 6(x - 1)(x - 2)$. It is positive before $1$ and negative between $1$ and $2$, so the local maximum is at $x = 1$.' },
+          { difficulty: 'medium', question: 'At which $x$ does the graph of $f(x) = x^3 - 6x^2 + 5$ have its inflection point?', accept: [2], placeholder: 'Number', hint: '<p>An inflection point is where the second derivative changes sign.</p>', explanation: '$f\'\'(x) = 6x - 12$. It is $0$ when $6x = 12$, so $x = 2$, and the sign changes there.' },
           { difficulty: 'hard', question: 'Find the absolute max of $f(x) = -x^2 + 4x$ on $[0, 5]$:', accept: [4, '4'], placeholder: 'Max value', explanation: '$f\'(x) = -2x + 4 = 0 \\Rightarrow x = 2$. $f(0) = 0, f(2) = 4, f(5) = -5$. Max = 4.' },
     { difficulty: 'easy', question: 'If $f(x) = x^2$, the tangent slope at $x = 3$ is:', accept: [6, '6'], placeholder: 'Number', explanation: '$f\'(x) = 2x$. $f\'(3) = 6$.' },
     { difficulty: 'medium', question: '$f(x) = x^3 - 3x$. Find the critical points:', accept: ['1, -1', '-1, 1', '1,-1'], placeholder: 'x values', explanation: '$f\'(x) = 3x^2 - 3 = 0$. $x^2 = 1$. $x = \\pm 1$.' },
-    { difficulty: 'easy', question: 'If $f\'(x) > 0$ on $(a,b)$, then $f$ is:', accept: ['increasing'], placeholder: 'Behavior', explanation: 'Positive derivative means the function is increasing.' },
+    { difficulty: 'easy', question: 'A car drives 240 km in 3 hours, and its distance changes smoothly. Which speed, in km/h, does the mean value theorem guarantee that the speedometer shows at some moment?', accept: [80], placeholder: 'Number', hint: '<p>Which rate does the theorem compare with the instantaneous one?</p>', explanation: 'The average speed is $\\frac{240}{3} = 80$ km/h. The theorem says the instantaneous speed equals this average at some moment.' },
     { difficulty: 'hard', question: '$f(x) = x^4 - 4x^3$. Find inflection points:', accept: ['0, 2', '0,2', 'x=0 and x=2'], placeholder: 'x values', explanation: '$f\'\'(x) = 12x^2 - 24x = 12x(x-2) = 0$. $x = 0, 2$.' },
     { difficulty: 'medium', question: 'If $f\'\'(x) > 0$, the function is:', accept: ['concave up', 'convex'], placeholder: 'Shape', explanation: 'Positive second derivative: concave up (holds water).' },
-    { difficulty: 'hard', question: 'L\'Hopital applies to which forms?', accept: ['0/0 and inf/inf', '0/0, infinity/infinity'], placeholder: 'Forms', explanation: 'Indeterminate forms $0/0$ and $\\infty/\\infty$.' },
-    { difficulty: 'medium', question: 'For optimization: candidates for extrema include critical points and:', accept: ['endpoints'], placeholder: 'What else?', explanation: 'Closed interval method: check critical points and endpoints.' },
-    { difficulty: 'medium', question: 'MVT guarantees $f\'(c) = \\frac{f(b) - f(a)}{b - a}$ for some $c$ in:', accept: ['(a,b)', 'a,b'], placeholder: 'Interval', explanation: 'Mean Value Theorem: $c \\in (a, b)$.' },
-    { difficulty: 'hard', question: 'Rolle\'s theorem requires continuity on $[a,b]$, differentiability on $(a,b)$, and $f(a) =$ ?', accept: ['f(b)'], placeholder: 'Condition', explanation: '$f(a) = f(b)$. Then there exists $c \\in (a,b)$ with $f\'(c) = 0$.' },
-    { difficulty: 'hard', question: 'Newton\'s method: $x_{n+1} = x_n - \\frac{f(x_n)}{$ ? $}$', accept: ["f'(x_n)", 'f prime(x_n)'], placeholder: 'Denominator', explanation: '$x_{n+1} = x_n - \\frac{f(x_n)}{f\'(x_n)}$.' },
+    { difficulty: 'hard', question: 'A box without a lid is made from a square sheet with side 30 cm. Equal squares are cut from the four corners, and the sides are folded up. Which side length of the cut squares, in cm, gives the largest volume?', accept: [5], placeholder: 'Number', hint: '<p>Write the volume as a function of the side of the cut square.</p>', explanation: '$V(x) = x(30 - 2x)^2$, and $V\'(x) = (30 - 2x)(30 - 6x)$. The root inside the range that gives a box is $x = \\frac{30}{6} = 5$.' },
+    { difficulty: 'medium', question: 'What is the absolute maximum value of $f(x) = x^2 - 6x + 2$ on $[0, 8]$?', accept: [18], placeholder: 'Number', hint: '<p>Compare the values at the critical point and at both ends.</p>', explanation: 'The only critical point $x = 3$ is a minimum, so check the ends. $f(0) = 2$ and $f(8) = 18$. The larger value is $18$.' },
+    { difficulty: 'medium', question: 'Find the number $c$ that the mean value theorem gives for $f(x) = x^2 + 3x$ on $[1, 5]$.', accept: ['3', '3'], placeholder: 'e.g. 7/4', hint: '<p>Set the derivative equal to the average rate of change.</p>', explanation: 'The average rate of change is $\\frac{f(5) - f(1)}{5 - 1} = 9$. Set $2c + 3 = 9$, which gives $c = 3$.' },
+    { difficulty: 'hard', question: 'Rolle\'s theorem applies to $f(x) = x^3 - 9x$ on $[0, 3]$. Find the number $c$ that it gives, to 3 decimal places.', accept: [1.732], tolerance: 0.0006, placeholder: 'e.g. 1.234', hint: '<p>Solve $f\'(c) = 0$ and keep the root inside the interval.</p>', explanation: '$f\'(c) = 3c^2 - 9 = 0$ gives $c = \\sqrt{\\frac{9}{3}} \\approx 1.732$.' },
+    { difficulty: 'hard', question: 'Making $x$ items costs $C(x) = 2x^2 + 8x + 200$ dollars. For which $x$ is the average cost per item, $\\frac{C(x)}{x}$, smallest?', accept: [10], placeholder: 'Number', hint: '<p>Divide the cost by the number of items, then differentiate.</p>', explanation: '$\\frac{C(x)}{x} = 2x + 8 + \\frac{200}{x}$. Its derivative $2 - \\frac{200}{x^2}$ is $0$ when $x^2 = 100$, so $x = 10$.' },
     { difficulty: 'easy', question: 'At a local max, $f\'$ changes from _____ to negative.', accept: ['positive'], placeholder: 'Sign', explanation: '$f\' > 0$ then $f\' < 0$: increasing then decreasing. Local max.' },
     { difficulty: 'medium', question: 'Second derivative test: $f\'\'(c) > 0$ at critical point means:', accept: ['local min', 'local minimum'], placeholder: 'Classification', explanation: 'Concave up at critical point: local minimum.' },
-    { difficulty: 'medium', question: 'Concave down means $f\'\'(x)$ is:', accept: ['negative', '< 0'], placeholder: 'Sign', explanation: '$f\'\'(x) < 0$: concave down.' },
-    { difficulty: 'hard', question: 'Linearization of $f$ at $a$: $L(x) = f(a) + f\'(a)(x -$ ?$)$', accept: ['a'], placeholder: 'Value', explanation: '$L(x) = f(a) + f\'(a)(x - a)$.' },
-    { difficulty: 'medium', question: 'Inflection point: where $f\'\'$ changes:', accept: ['sign'], placeholder: 'What?', explanation: 'Inflection: concavity changes. $f\'\'$ crosses zero/changes sign.' },
-    { difficulty: 'hard', question: 'IVT: if $f$ is continuous on $[a,b]$ and $f(a) < 0 < f(b)$, then $f(c) = 0$ for some $c$ in:', accept: ['(a,b)', '[a,b]'], placeholder: 'Interval', explanation: 'Intermediate Value Theorem: continuous function achieves every intermediate value.' },
-    { difficulty: 'easy', question: 'Critical number: where $f\'(x) =$?', accept: ['0 or undefined', '0'], placeholder: 'Value', explanation: 'Critical: $f\'(c) = 0$ or $f\'(c)$ DNE.' },
-    { difficulty: 'hard', question: 'EVT: continuous function on $[a,b]$ attains its _____ and minimum.', accept: ['maximum'], placeholder: 'What?', explanation: 'Extreme Value Theorem: continuous on closed interval achieves max and min.' },
-    { difficulty: 'easy', question: 'Local minimum: $f\' $ changes from negative to:', accept: ['positive'], placeholder: 'Sign', explanation: 'Decreasing then increasing: local min.' },
-    { difficulty: 'hard', question: 'Absolute max on $[a,b]$: compare critical point values and _____ values.', accept: ['endpoint'], placeholder: 'What?', explanation: 'Closed interval method: check critical points and endpoints.' },
-    { difficulty: 'easy', question: 'MVT: there exists $c$ in $(a,b)$ where $f\'(c) = $ average rate.', accept: ['yes', 'true'], placeholder: 'True?', explanation: '$f\'(c) = \\frac{f(b)-f(a)}{b-a}$.' },
-    { difficulty: 'hard', question: 'Related rates: if $V = \\frac{4}{3}\\pi r^3$, then $\\frac{dV}{dt} = 4\\pi r^2 \\frac{dr}{$ ? $}$', accept: ['dt'], placeholder: 'Variable', explanation: 'Chain rule: $\\frac{dV}{dt} = 4\\pi r^2 \\frac{dr}{dt}$.' },
-    { difficulty: 'easy', question: 'Optimization: set $f\' = 0$ and solve for critical values.', accept: ['yes', 'true', 'correct'], placeholder: 'Correct?', explanation: 'Optimization: find critical points, test for max/min.' },
-    { difficulty: 'hard', question: 'Global max on open interval: might not exist because of:', accept: ['no boundary', 'open endpoints', 'no closed interval'], placeholder: 'Why?', explanation: 'EVT requires closed interval. Open intervals may not achieve extremes.' },
-    { difficulty: 'medium', question: 'If $f\'(x) > 0$ on interval, $f$ is:', accept: ['increasing'], placeholder: 'Behavior', explanation: 'Positive derivative: function increasing.' },
-    { difficulty: 'hard', question: 'Mean value theorem: there exists $c$ with $f\'(c) = \\frac{f(b)-f(a)}{b-$ ?$}$', accept: ['a'], placeholder: 'Value', explanation: 'MVT: $f\'(c) = \\frac{f(b)-f(a)}{b-a}$.' },
-    { difficulty: 'medium', question: 'Newton\'s method: $x_{n+1} = x_n - \\frac{f(x_n)}{f\'($ ? $)}$', accept: ['x_n', 'xn'], placeholder: 'Argument', explanation: '$x_{n+1} = x_n - f(x_n)/f\'(x_n)$.' },
-    { difficulty: 'hard', question: 'Rolle\'s theorem: if $f(a) = f(b)$, there exists $c$ with $f\'(c) =$?', accept: [0, '0'], placeholder: 'Value', explanation: 'Rolle: special case of MVT when $f(a) = f(b)$. Tangent line is horizontal.' }
+    { difficulty: 'medium', question: 'A particle has position $s(t) = t^3 - 6t^2 + 5t$ meters after $t$ seconds. After how many seconds is its acceleration zero?', accept: [2], placeholder: 'Number', hint: '<p>Acceleration is the second derivative of position.</p>', explanation: '$v(t) = 3t^2 - 12t + 5$ and $a(t) = 6t - 12$. The acceleration is $0$ when $t = 2$.' },
+    { difficulty: 'hard', question: 'A café sells $200 - 40p$ cups of coffee a day at a price of $p$ dollars per cup. Which price, in dollars, gives the largest revenue?', accept: [2.5], placeholder: 'Number', hint: '<p>Revenue is the price times the number of cups sold.</p>', explanation: 'The revenue is $R(p) = p(200 - 40p)$, and $R\'(p) = 200 - 80p$. This is $0$ at $p = 2.5$.' },
+    { difficulty: 'medium', question: 'A function has $f\'\'(x) = (x - 2)^2(x + 1)$. At which $x$ does its graph have its only inflection point?', accept: [-1], placeholder: 'Number', hint: '<p>The second derivative must change its sign.</p>', explanation: 'The squared factor keeps the sign around $2$. Only the factor $x + 1$ gives a change of sign, so the inflection point is at $x = -1$.' },
+    { difficulty: 'hard', question: 'What is the smallest value of $x + \\frac{36}{x}$ for $x \\gt 0$?', accept: [12], placeholder: 'Number', hint: '<p>Find where the derivative is zero, then put that number back.</p>', explanation: 'The derivative $1 - \\frac{36}{x^2}$ is $0$ at $x = 6$. The value there is $6 + 6 = 12$.' },
+    { difficulty: 'easy', question: '$f(x) = |x - 4| + 7$. Find the critical number of $f$, where $f\'$ does not exist.', accept: [4], placeholder: 'Number', hint: '<p>Look for the corner in the graph.</p>', explanation: 'The graph has a corner where the expression inside the bars is $0$, so the critical number is $x = 4$.' },
+    { difficulty: 'hard', question: 'The function $f(x) = x^2 - 4x$ is given on $[0, 6]$. What is its absolute maximum minus its absolute minimum?', accept: [16], placeholder: 'Number', hint: '<p>Check the critical point and both ends.</p>', explanation: '$f(0) = 0$, $f(2) = -4$, and $f(6) = 12$. The largest value is $12$ and the smallest is $-4$, so the difference is $12 + 4 = 16$.' },
+    { difficulty: 'easy', question: '$f$ is continuous, and $f\'(x)$ is positive for $x \\lt -2$, negative for $-2 \\lt x \\lt 3$, and positive for $x \\gt 3$. At which $x$ does $f$ have its local minimum?', accept: [3], placeholder: 'Number', hint: '<p>A local minimum is where the sign changes from negative to positive.</p>', explanation: 'A local minimum needs a change from negative to positive. This change happens at $x = 3$.' },
+    { difficulty: 'hard', question: 'What is the largest value of $f(x) = 3\\sin x + 4\\cos x$?', accept: [5], placeholder: 'Number', hint: '<p>Write the sum as one sine wave with a shift.</p>', explanation: 'Take the angle $\\varphi$ with $\\cos\\varphi = \\frac{3}{5}$ and $\\sin\\varphi = \\frac{4}{5}$, where $5 = \\sqrt{3^2 + 4^2}$. Then $f(x) = 5\\sin(x + \\varphi)$. A sine is at most $1$, so the largest value is $5$.' },
+    { difficulty: 'easy', question: 'A ball has height $h(t) = 20t - 5t^2$ meters after $t$ seconds. After how many seconds is it highest?', accept: [2], placeholder: 'Number', hint: '<p>The height stops rising when the velocity is zero.</p>', explanation: '$h\'(t) = 20 - 10t$. This is $0$ when $t = \\frac{20}{10} = 2$.' },
+    { difficulty: 'hard', question: 'What is the x-coordinate of the point on the graph of $y = \\sqrt{x}$ that is closest to the point $(4, 0)$?', accept: ['7/2', '3.5'], placeholder: 'e.g. 7/4', hint: '<p>Minimize the square of the distance.</p>', explanation: 'The squared distance is $D(x) = (x - 4)^2 + x$. Its derivative $2(x - 4) + 1$ is $0$ at $x = \\frac{7}{2}$.' },
+    { difficulty: 'easy', question: '$f$ is differentiable and has a local maximum at $x = 3$, with $f(3) = 7$. The tangent line at that point is $y =$ which number?', accept: [7], placeholder: 'Number', hint: '<p>At a smooth local maximum, the derivative equals zero.</p>', explanation: 'At a smooth local maximum $f\'(3) = 0$, so the tangent line is horizontal: $y = 7$.' },
+    { difficulty: 'hard', question: 'At which $x$ does $f(x) = xe^{-x/4}$ have its maximum?', accept: [4], placeholder: 'Number', hint: '<p>Use the product rule and factor out the exponential.</p>', explanation: '$f\'(x) = e^{-x/4}\\left(1 - \\frac{x}{4}\\right)$. The factor in parentheses is $0$ at $x = 4$, and $f\'$ changes from positive to negative there.' },
+    { difficulty: 'medium', question: 'A function has $f\'(x) = (x + 1)(x - 3)$. How long is the interval on which $f$ decreases?', accept: [4], placeholder: 'Number', hint: '<p>A function decreases where its derivative is negative.</p>', explanation: 'The product is negative between the roots $-1$ and $3$. The length is $3 - (-1) = 4$.' },
+    { difficulty: 'hard', question: '$f$ is continuous on $[2, 6]$ with $f(2) = 3$, and $f\'(x) \\le 4$ for every $x$ in $(2, 6)$. What is the largest value $f(6)$ can have?', accept: [19], placeholder: 'Number', explanation: 'The Mean Value Theorem gives $f(6) - f(2) = f\'(c) \\cdot 4 \\le 16$, so $f(6) \\le 19$. The line $f(x) = 4x - 5$ reaches it.' },
+    { difficulty: 'medium', question: '$f\'(x) = (x + 2)(x - 3)^2$. At which $x$ does $f$ have its only local extremum?', accept: [-2], placeholder: 'x', explanation: '$f\'$ changes from negative to positive at $-2$. At $3$ the factor is squared, so the sign does not change.' },
+    { difficulty: 'hard', question: '$f$ is continuous on $[a,b]$, differentiable on $(a,b)$, and $f(a) = f(b)$. Rolle\'s theorem gives a $c$ in $(a,b)$ with $f\'(c) =$?', accept: [0, '0'], placeholder: 'Value', explanation: 'Rolle: special case of MVT when $f(a) = f(b)$. The tangent line is horizontal.' }
         ],
         stepBuilder: [
           { difficulty: 'hard', question: 'A farmer has 200m of fencing for a rectangular field along a river (no fence on river side). Maximize area.', steps: [
@@ -683,7 +683,7 @@ ${derivativeFigure}
         fillBlanks: [
           { difficulty: 'easy', context: 'Critical points:', expression: 'Critical points occur where $f\'(x) =$ {{0}} or $f\'$ is undefined.', blanks: [ { accept: ['0'], size: 3 } ], explanation: 'Set derivative to zero.' },
           { difficulty: 'medium', context: 'Second derivative test:', expression: 'If $f\'(c) = 0$ and $f\'\' (c) \\gt 0$, then $c$ is a local {{0}}.', blanks: [ { accept: ['minimum', 'min'], size: 8 } ], explanation: 'Positive second derivative = concave up = minimum.' },
-    { difficulty: 'medium', context: 'Critical points:', expression: 'A critical point occurs where $f\'(x) =$ {{0}} or $f\'(x)$ is undefined.', blanks: [ { accept: ['0', 'zero'], size: 4 } ], explanation: 'Critical points: $f\'(x) = 0$ or $f\'(x)$ DNE.' }
+    { difficulty: 'medium', context: 'Concavity:', expression: '$f$ is continuous at $c$, and $f\'\'$ changes its sign there. The graph has an {{0}} point at $x = c$.', blanks: [ { accept: ['inflection'], size: 10 } ], explanation: 'The sign of $f\'\'$ tells which way the graph bends. Where it changes, the graph starts to bend the other way. That place is an inflection point.' }
         ],
         multiPart: [
           { difficulty: 'hard', question: 'Analyze $f(x) = x^3 - 3x$ completely.', parts: [

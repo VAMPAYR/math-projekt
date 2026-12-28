@@ -11,7 +11,7 @@ function fixture() {
   const root = { dataset: { theme: 'light' } };
   class Canvas {
     constructor() {
-      this.style = {};
+      this.style = { setProperty(k, v) { this[k] = v; } };
       this.attributes = new Map();
       this.listeners = new Map();
       this.isConnected = true;
@@ -67,7 +67,14 @@ function fixture() {
       getElementById: id => containers.get(id),
       createElement: () => new Canvas()
     },
-    getComputedStyle: () => ({ getPropertyValue: name => name === '--accent-blue' ? (root.dataset.theme === 'dark' ? '#5b8def' : '#2563eb') : '' })
+    getComputedStyle: () => ({
+      paddingLeft: '0',
+      paddingRight: '0',
+      getPropertyValue: name => {
+        if (name === '--accent-blue' || name === '--cobalt') return root.dataset.theme === 'dark' ? '#5b8def' : '#2563eb';
+        return '';
+      }
+    })
   });
   const source = fs.readFileSync(path.join(__dirname, '../js/visualizations.js'), 'utf8');
   vm.runInContext(`${source}\nglobalThis.viz = Viz;`, context);
@@ -111,7 +118,7 @@ test('REGRESSION: redraw and canvas reuse preserve state without accumulating ha
   f.root.dataset.theme = 'dark';
   f.viz.redrawAll();
   assert.equal(first.getAngle(), Math.PI);
-  assert.equal(container.canvas.ctx.commands.filter(c => c.name === 'fillRect').at(-1).color, '#1a2035');
+  assert.equal(container.canvas.ctx.commands.filter(c => c.name === 'fillRect').at(-1).color, '#3b3a35');
   f.viz.unitCircle('circle');
   assert.equal(container.canvas.listeners.get('pointermove').size, 1);
   assert.equal(container.canvas.listeners.get('keydown').size, 1);
@@ -211,7 +218,32 @@ test('REGRESSION: theme redraw repaints static charts and RGB segment colors ret
   assert.ok(container.canvas.ctx.commands.some(c => c.name === 'fillRect' && c.color === 'rgb(12, 34, 56)' && c.alpha === 0.4));
   f.root.dataset.theme = 'dark';
   f.viz.redrawAll();
-  assert.ok(container.canvas.ctx.commands.some(c => c.name === 'fillRect' && c.color === '#1a2035'));
+  assert.ok(container.canvas.ctx.commands.some(c => c.name === 'fillRect' && c.color === '#3b3a35'));
+});
+
+test('REGRESSION: tapeDiagram fits narrow phone containers, keeps titles inside width, and aligns non-overlapping labels', () => {
+  const f = fixture();
+  const container = f.add('tape-phone');
+  container.clientWidth = 342;
+  f.viz.tapeDiagram('tape-phone', [
+    { label: 'cranberry: 3 parts', value: 3 },
+    { label: 'apple: 5 parts', value: 5 }
+  ], { title: 'A 3 : 5 ratio is 8 equal parts. Every ratio problem is a tape diagram.', totalLabel: 'total = 8 parts' });
+  const canvas = container.canvas;
+  assert.equal(canvas.style.width, '342px');
+  assert.ok(canvas.width <= 342 * 2);
+  assert.equal(canvas.style['--viz-readable-width'], '0px');
+  const texts = canvas.ctx.commands.filter(c => c.name === 'fillText');
+  const titleLines = texts.filter(c => c.text !== 'total = 8 parts' && c.y <= 44);
+  const titleMaxW = 342 - 24;
+  assert.ok(titleLines.length >= 2, 'long title should wrap onto two lines on phone width');
+  for (const line of titleLines) {
+    assert.ok(canvas.ctx.measureText(line.text).width <= titleMaxW, `title line exceeds ${titleMaxW}px: ${line.text}`);
+  }
+  const labelA = texts.find(c => c.text === 'cranberry: 3 parts');
+  const labelB = texts.find(c => c.text === 'apple: 5 parts');
+  assert.ok(labelA && labelB);
+  assert.equal(labelA.y, labelB.y, 'non-overlapping labels should share one baseline');
 });
 
 test('REGRESSION: invalid graph ranges and distribution inputs stop before drawing', () => {
@@ -235,7 +267,7 @@ test('REGRESSION: axes finish when a tick step is smaller than floating-point sp
 });
 
 test('REGRESSION: quantitative bars expose their units, scale, and exact values', () => {
-  // A chart used in GRE data questions lacked a named vertical scale.
+  // A chart used in data questions lacked a named vertical scale.
   const f = fixture();
   const container = f.add('sales');
   f.viz.barChart('sales', [{ label: 'Jan', value: 40 }, { label: 'Feb', value: 55 }], { yLabel: 'Sales (thousands of dollars)' });

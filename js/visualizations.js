@@ -34,19 +34,19 @@ const Viz = (() => {
       const v = (css.getPropertyValue(name) || '').trim();
       return v || fallback;
     };
-    COLORS.bg = dark ? '#1a2035' : '#f8fafc';
-    COLORS.grid = dark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(71, 85, 105, 0.12)';
-    COLORS.axis = dark ? 'rgba(148, 163, 184, 0.4)' : 'rgba(71, 85, 105, 0.5)';
-    COLORS.axisLabel = dark ? '#94a3b8' : '#64748b';
-    COLORS.text = dark ? '#f1f5f9' : '#1e293b';
-    COLORS.textMuted = pick('--text-muted', dark ? '#8793a8' : '#64748b');
-    COLORS.blue = pick('--accent-blue', '#3b82f6');
-    COLORS.purple = pick('--accent-purple', '#8b5cf6');
-    COLORS.cyan = pick('--accent-cyan', '#06b6d4');
-    COLORS.green = pick('--accent-green', '#10b981');
-    COLORS.amber = pick('--accent-amber', '#f59e0b');
-    COLORS.red = pick('--accent-red', '#ef4444');
-    COLORS.pink = pick('--accent-pink', '#ec4899');
+    COLORS.bg = pick('--fig-bg', dark ? '#3b3a35' : '#fcf7ea');
+    COLORS.grid = pick('--fig-grid', dark ? '#47453f' : '#eee5cf');
+    COLORS.axis = pick('--fig-axis', dark ? '#a89f8c' : '#81775f');
+    COLORS.axisLabel = pick('--ink-3', dark ? '#bfb7a6' : '#665e4c');
+    COLORS.text = pick('--fig-ink', dark ? '#e4ded1' : '#2d2a23');
+    COLORS.textMuted = pick('--ink-3', dark ? '#bfb7a6' : '#665e4c');
+    COLORS.blue = pick('--cobalt', dark ? '#aec1f8' : '#2a50cf');
+    COLORS.purple = pick('--iris', dark ? '#cdbcf6' : '#683ec8');
+    COLORS.cyan = pick('--teal', dark ? '#7dd0d8' : '#08626e');
+    COLORS.green = pick('--jade', dark ? '#83d5b0' : '#0b6848');
+    COLORS.amber = pick('--marigold', dark ? '#f2bd4c' : '#e69c00');
+    COLORS.red = pick('--persimmon', dark ? '#f6b099' : '#a63313');
+    COLORS.pink = pick('--rose', dark ? '#f4afc7' : '#ab245b');
     PALETTE[0] = COLORS.blue;
     PALETTE[1] = COLORS.purple;
     PALETTE[2] = COLORS.cyan;
@@ -130,7 +130,7 @@ const Viz = (() => {
     canvas.style.touchAction = '';
   }
 
-  function getCanvas(containerId, width, height, redraw) {
+  function getCanvas(containerId, width, height, redraw, opts = {}) {
     refreshThemeColors();
     cleanupDetached();
     if (!Number.isFinite(width) || !Number.isFinite(height) || width < 100 || height < 60) return null;
@@ -151,7 +151,9 @@ const Viz = (() => {
     canvas.style.maxWidth = '100%';
     canvas.style.height = 'auto';
     canvas.style.aspectRatio = `${width} / ${height}`;
-    if (canvas.style.setProperty) canvas.style.setProperty('--viz-readable-width', `${Math.min(width, 600)}px`);
+    if (canvas.style.setProperty) {
+      canvas.style.setProperty('--viz-readable-width', opts.responsive ? '0px' : `${Math.min(width, 600)}px`);
+    }
     configureScrollRegion(container, canvas);
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
@@ -1127,7 +1129,8 @@ const Viz = (() => {
       ctx.font = '600 11px Inter, sans-serif';
       bands.forEach(b => {
         const mid = (b.from + b.to) / 2;
-        ctx.fillText(b.label, toX(mid), pad.top + plotH - 12);
+        /* The outer bands are lower than their labels, so those stand above the curve. */
+        ctx.fillText(b.label, toX(mid), Math.abs(mid) > 2 ? toY(2) - 8 : pad.top + plotH - 12);
       });
       ctx.fillStyle = COLORS.axisLabel;
       ctx.font = '11px Inter, sans-serif';
@@ -1160,12 +1163,38 @@ const Viz = (() => {
      problems. segments: [{label, value, color?}]
      Options: title, totalLabel, width, height
      ============================================================ */
-  function tapeDiagram(containerId, segments, options = {}) {
-    const w = options.width || 620;
-    const h = options.height || (options.title ? 190 : 160);
-    const title = options.title || '';
+  function wrapCanvasLines(ctx, text, maxWidth) {
+    const words = String(text).split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const lines = [];
+    let current = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const next = `${current} ${words[i]}`;
+      if (ctx.measureText(next).width <= maxWidth) {
+        current = next;
+      } else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
+    return lines;
+  }
 
-    const r = getCanvas(containerId, w, h, () => tapeDiagram(containerId, segments, options));
+  function tapeDiagram(containerId, segments, options = {}) {
+    const container = document.getElementById(containerId);
+    const containerStyle = container && typeof getComputedStyle === 'function' ? getComputedStyle(container) : null;
+    const padX = containerStyle ? (parseFloat(containerStyle.paddingLeft) || 0) + (parseFloat(containerStyle.paddingRight) || 0) : 0;
+    const containerW = container && Number.isFinite(container.clientWidth) && container.clientWidth > 0 ? Math.floor(container.clientWidth - padX) : 0;
+    const baseW = options.width || 560;
+    const w = Math.max(280, Math.min(baseW, containerW || baseW));
+    const title = options.title || '';
+    const titleMaxW = Math.max(120, w - 24);
+    const titleLinesCount = title && title.length * 7.8 > titleMaxW ? 2 : title ? 1 : 0;
+    const extraTitleH = titleLinesCount > 1 ? 18 : 0;
+    const h = options.height || (title ? 168 + extraTitleH : 138);
+
+    const r = getCanvas(containerId, w, h, () => tapeDiagram(containerId, segments, options), { responsive: true });
     if (!r) return;
     const { ctx } = r;
 
@@ -1174,21 +1203,30 @@ const Viz = (() => {
     if (!Array.isArray(segments) || !segments.length || segments.some(s => !s || !Number.isFinite(s.value) || s.value < 0)) return;
     r.canvas.setAttribute('aria-label', `${title || 'Tape diagram'}. ${segments.map(s => `${s.label}: ${s.value}`).join('; ')}`);
 
+    const textFont = 'Atkinson Next, Segoe UI, system-ui, sans-serif';
+    let titleBottom = 0;
     if (title) {
       ctx.fillStyle = COLORS.text;
-      ctx.font = '600 15px Inter, sans-serif';
+      ctx.font = `600 14px ${textFont}`;
       ctx.textAlign = 'center';
-      ctx.fillText(title, w / 2, 26);
+      const lines = wrapCanvasLines(ctx, title, titleMaxW).slice(0, 2);
+      lines.forEach((line, i) => {
+        const y = 24 + i * 18;
+        ctx.fillText(line, w / 2, y, titleMaxW);
+        titleBottom = y;
+      });
     }
 
     const total = segments.reduce((sum, s) => sum + s.value, 0);
     if (!Number.isFinite(total) || total <= 0) return;
 
-    const pad = 40;
-    const barY = title ? 62 : 40;
-    const barH = 52;
+    const pad = Math.min(28, Math.max(14, Math.round(w * 0.05)));
+    const barY = title ? Math.max(58, titleBottom + 32) : 38;
+    const barH = 44;
     const barW = w - pad * 2;
     let x = pad;
+    let prevLabelRight = -Infinity;
+    let prevRow = 0;
 
     segments.forEach((seg, i) => {
       const segW = (seg.value / total) * barW;
@@ -1203,20 +1241,32 @@ const Viz = (() => {
       ctx.strokeRect(x, barY, segW, barH);
 
       ctx.fillStyle = COLORS.text;
-      ctx.font = '600 13px Inter, sans-serif';
+      ctx.font = `600 13px ${textFont}`;
       ctx.textAlign = 'center';
-      if (segW > 34) {
+      if (segW > 30) {
         ctx.fillText(formatNum(seg.value), x + segW / 2, barY + barH / 2 + 5);
       }
-      /* Label below, alternating offset to avoid overlap on thin segments */
+      /* Label below; stagger vertically only when adjacent labels would collide. */
       ctx.fillStyle = COLORS.axisLabel;
-      ctx.font = '12px Inter, sans-serif';
-      if (segW > 8) ctx.fillText(String(seg.label), x + segW / 2, barY + barH + (i % 2 === 0 ? 20 : 36), segW - 6);
+      ctx.font = `12px ${textFont}`;
+      if (segW > 8) {
+        const label = String(seg.label);
+        const maxLabelW = Math.max(12, segW - 6);
+        const centerX = x + segW / 2;
+        const drawnW = Math.min(ctx.measureText(label).width, maxLabelW);
+        const left = centerX - drawnW / 2;
+        const collides = left < prevLabelRight + 6;
+        const row = collides && prevRow === 0 ? 1 : 0;
+        const y = barY + barH + (row === 0 ? 19 : 34);
+        ctx.fillText(label, centerX, y, maxLabelW);
+        prevLabelRight = centerX + drawnW / 2;
+        prevRow = row;
+      }
       x += segW;
     });
 
     /* Total bracket */
-    const bracketY = barY - 12;
+    const bracketY = barY - 10;
     ctx.strokeStyle = COLORS.axis;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1226,9 +1276,9 @@ const Viz = (() => {
     ctx.lineTo(pad + barW, bracketY + 6);
     ctx.stroke();
     ctx.fillStyle = COLORS.textMuted;
-    ctx.font = '12px Inter, sans-serif';
+    ctx.font = `12px ${textFont}`;
     ctx.textAlign = 'center';
-    ctx.fillText(options.totalLabel || `total = ${formatNum(total)}`, w / 2, bracketY - 6);
+    ctx.fillText(options.totalLabel || `total = ${formatNum(total)}`, w / 2, bracketY - 5, Math.max(80, barW));
   }
 
   /* ============================================================

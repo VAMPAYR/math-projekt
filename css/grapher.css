@@ -1,0 +1,91 @@
+/* ---------- Graphing calculator (js/grapher.js) ---------- */
+.graph-explorer-container { container-type: inline-size; }
+.gr { display: grid; grid-template-columns: minmax(260px, 40%) minmax(0, 1fr); height: 500px; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); color: var(--ink); box-shadow: 0 0 0 var(--line-w) var(--line); font-size: var(--text-md); }
+.gr-stage { position: relative; grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; overflow: hidden; background: var(--fig-bg); }
+.gr-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.gr-canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.gr-tag { position: absolute; left: 0; top: 0; padding: 4px 10px; border-radius: var(--r-sm); background: var(--ink); color: var(--surface); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+.gr-tools { position: absolute; right: var(--s3); top: var(--s3); display: grid; gap: var(--s1); }
+.gr-tool { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-md); background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 var(--line-w) var(--line); cursor: pointer; }
+.gr-tool:hover:not(:disabled) { color: var(--ink); background: var(--surface-sunk); }
+.gr-tool:active:not(:disabled) { transform: scale(0.94); }
+.gr-tool:disabled { opacity: 0.4; cursor: default; }
+.gr-tool[aria-expanded='true'] { background: var(--ink); color: var(--surface); }
+.gr-icon { display: grid; place-items: center; }
+.gr-panel { position: absolute; right: calc(var(--s3) + 44px + var(--s2)); top: var(--s3); display: grid; gap: var(--s4); width: min(320px, calc(100% - 44px - var(--s6))); max-height: calc(100% - 2 * var(--s3)); overflow-y: auto; padding: var(--s4); border-radius: var(--r-md); background: var(--raised); box-shadow: var(--shadow-float); }
+.gr-panel[hidden], .gr-style[hidden], .gr-range[hidden], .gr-tag[hidden] { display: none; }
+.gr-field-row { display: grid; gap: var(--s2); }
+.gr-field-name { font-size: var(--text-sm); font-weight: 600; }
+.gr-help { font-size: var(--text-sm); line-height: 1.5; color: var(--ink-3); }
+
+.gr-side { display: flex; flex-direction: column; grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; border-right: var(--line-w) solid var(--line); }
+.gr-rows { flex: 1; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.gr-row { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr) 44px; align-items: start; padding: var(--s1) 0; border-bottom: var(--line-w) solid var(--line); }
+.gr-row.is-selected { background: color-mix(in oklab, var(--hue-soft, var(--surface-sunk)) 55%, transparent); }
+.gr-row.is-selected::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--hue); }
+.gr-dot, .gr-remove { display: grid; place-items: center; width: 44px; height: 48px; padding: 0; border: 0; background: none; color: var(--ink-3); cursor: pointer; }
+.gr-dot { width: 48px; }
+.gr-dot-face { width: 20px; height: 20px; border-radius: var(--r-pill); background: var(--hue); box-shadow: 0 0 0 3px var(--surface), 0 0 0 4.5px var(--line-strong); }
+.is-hidden .gr-dot-face { background: transparent; box-shadow: inset 0 0 0 3px var(--hue); }
+.gr-dot:disabled { cursor: default; }
+.gr-dot:disabled .gr-dot-face { width: 8px; height: 8px; background: var(--line-strong); box-shadow: none; }
+.gr-remove:hover { color: var(--ink); }
+.gr-cell { min-width: 0; padding-bottom: var(--s1); }
+
+/* A row shows typeset mathematics. While the learner types, the text stands above it. */
+.gr-field { position: relative; display: grid; align-items: center; min-height: 48px; }
+.gr-input { width: 100%; height: 48px; margin: 0; padding: 0 var(--s1); border: 0; border-radius: var(--r-sm); outline: 0; background: none; color: var(--ink); font-family: var(--font-mono); font-size: 1.0625rem; }
+.gr-input::placeholder { color: var(--ink-3); opacity: 0.75; }
+.gr-face { padding: var(--s2) var(--s1); overflow-x: auto; overflow-y: hidden; font-size: 1.05rem; pointer-events: none; scrollbar-width: none; }
+.gr-face::-webkit-scrollbar { display: none; }
+.gr-row:not(.has-face) .gr-face { display: none; }
+.has-face .gr-input:not(:focus) { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: text; }
+.has-face .gr-input:focus + .gr-face { padding-top: 0; color: var(--ink-3); }
+.gr-input:focus { box-shadow: inset 0 -2.5px 0 var(--hue); border-radius: 0; }
+.gr-error { padding: 0 var(--s1) var(--s2); font-size: var(--text-sm); line-height: 1.45; color: var(--retry); }
+.gr-value { padding: 0 var(--s1) var(--s2); overflow-wrap: anywhere; font-size: var(--text-sm); font-variant-numeric: tabular-nums; line-height: 1.5; color: var(--ink-2); }
+
+.gr-chips { display: flex; flex-wrap: wrap; gap: var(--s2); padding: 0 0 var(--s2); }
+.gr-chip { min-height: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--r-md); background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 var(--line-w) var(--line-strong); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.gr-chip:hover { background: var(--surface-sunk); }
+.gr-chip[aria-pressed='true'] { background: var(--ink); color: var(--surface); box-shadow: none; }
+.gr-style { display: grid; gap: var(--s2); padding: var(--s2) 0; }
+.gr-colors { display: flex; flex-wrap: wrap; }
+.gr-color { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.gr-color::before { content: ''; position: absolute; inset: 9px; border-radius: var(--r-pill); background: var(--hue); }
+.gr-color[aria-pressed='true']::before { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5.5px var(--ink); }
+
+.gr-slider { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: var(--s2); padding-right: var(--s1); }
+.gr-play { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-pill); background: none; color: var(--hue); cursor: pointer; }
+.gr-play:hover { background: var(--surface-sunk); }
+.gr-limits { min-height: 44px; margin-left: 52px; padding: 0 var(--s2) 0 0; border: 0; background: none; color: var(--ink-3); font-family: var(--font-body); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.gr-range { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: var(--s2); padding-bottom: var(--s2); }
+.gr-label { display: grid; gap: 2px; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+.gr-small { width: 100%; min-width: 0; height: 44px; margin: 0; padding: 0 var(--s2); border: 0; border-radius: var(--r-sm); background: var(--surface-sunk); color: var(--ink); font-family: var(--font-mono); font-size: 1rem; }
+
+.gr-scroll { overflow-x: auto; padding: var(--s1) 0 var(--s2); }
+.gr-table { width: 100%; border-collapse: collapse; background: var(--surface); }
+.gr-table th, .gr-table td { min-width: 76px; padding: 0; border: var(--line-w) solid var(--line); background: none; text-align: left; }
+.gr-td { width: 100%; height: 44px; margin: 0; padding: 0 var(--s2); border: 0; border-radius: 0; background: none; color: var(--ink); font-family: var(--font-mono); font-size: 1rem; }
+.gr-table th .gr-td { background: var(--surface-sunk); font-weight: 700; }
+.gr-td:read-only { color: var(--ink-3); }
+
+.gr-keys { display: none; flex: none; gap: 2px; overflow-x: auto; padding: var(--s1); border-top: var(--line-w) solid var(--line); background: var(--surface-sunk); scrollbar-width: thin; }
+.gr-side:has(input[type='text']:focus) .gr-keys { display: flex; }
+.gr-key { flex: none; min-width: 44px; height: 44px; padding: 0 var(--s2); border: 0; border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font-family: var(--font-body); font-size: 1rem; font-weight: 600; cursor: pointer; }
+.gr-key:active { background: var(--line); }
+.gr-add { display: flex; flex: none; align-items: center; gap: var(--s1); padding: var(--s2); border-top: var(--line-w) solid var(--line); }
+.gr-gap { flex: 1; }
+.gr-text { display: inline-flex; align-items: center; gap: var(--s1); min-height: 44px; padding: 0 var(--s3) 0 var(--s2); border: 0; border-radius: var(--r-md); background: none; color: var(--ink); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.gr-text:hover { background: var(--surface-sunk); }
+.gr-add .gr-tool { background: none; box-shadow: none; }
+.gr :is(button, .gr-small, .gr-td):focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+/* On a phone the graph comes first, and the rows grow with the page. */
+@container (max-width: 620px) {
+  .gr { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .gr-stage { grid-column: 1; height: 340px; }
+  .gr-side { grid-row: 2; border-right: 0; border-top: var(--line-w) solid var(--line); }
+  .gr-rows { overflow: visible; }
+  .gr-panel { max-height: calc(100% - 2 * var(--s2)); top: var(--s2); }
+}

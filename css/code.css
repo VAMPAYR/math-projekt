@@ -1,0 +1,181 @@
+/* Python code: listings in the text, the step-through viewer, and the editor.
+   Markup comes from js/sdk/code_lab.js and from PyText in js/modules/m_python.js. */
+
+/* ---------- Colors of the code ---------- */
+.py-keyword { color: var(--iris); font-weight: 700; }
+.py-string { color: var(--teal); }
+.py-number { color: var(--persimmon); }
+.py-builtin, .py-define { color: var(--cobalt); }
+.py-comment { color: var(--ink-3); }
+
+/* ---------- Listings in the text ---------- */
+pre.py {
+  max-width: 100%;
+  margin: var(--s4) 0;
+  padding: var(--s3) var(--s4);
+  overflow-x: auto;
+  border-radius: var(--r-md);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  text-align: left;
+  tab-size: 4;
+}
+pre.py code { display: block; padding: 0; background: none; font-family: var(--font-mono); font-size: 0.9375rem; line-height: 1.55; white-space: pre; }
+/* A short expression moves to the next line as a whole. A long one still breaks inside. */
+code.py { display: inline-block; max-width: 100%; padding: 0.08em 0.32em; border-radius: 6px; background: var(--surface-sunk); font-family: var(--font-mono); font-size: 0.92em; line-height: 1.35; overflow-wrap: break-word; }
+/* The page spaces the blocks of a section. Code inside a sentence is no block. */
+.ref .ref-text code.py { margin-top: 0 !important; }
+.option-btn code.py, .lr-opt code.py { background: none; padding: 0; }
+
+/* ---------- Viewer and editor ---------- */
+.cl { container-type: inline-size; }
+.cl [hidden] { display: none !important; }
+.cl-body { display: grid; gap: var(--s3); }
+.cl-code, .cl-editor { border: var(--line-w) solid var(--line); border-radius: var(--r-lg); background: var(--fig-bg); overflow: hidden; }
+.cl-lines { margin: 0; padding: var(--s3) 0; list-style: none; }
+.cl-row {
+  display: grid;
+  grid-template-columns: 38px max-content;
+  align-items: baseline;
+  position: relative;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-family: var(--font-mono);
+  /* The longest line sets the size, down to 12 px, so that a program fits a phone. A digit is 0.6 em wide. */
+  font-size: clamp(0.75rem, calc((100cqw - 54px) / var(--chars, 1) / 0.605), var(--most, 0.9375rem));
+  line-height: 1.6;
+}
+.cl-row code { padding-right: var(--s3); font: inherit; white-space: pre; }
+.cl-num { padding-right: 10px; color: var(--ink-3); font-size: 0.8125rem; text-align: right; user-select: none; -webkit-user-select: none; }
+/* The bar marks the line that runs next. Lines that wait for a call to return keep a hollow bar. */
+.cl-row[data-now], .cl-row[data-waits] { box-shadow: inset 4px 0 0 var(--hue); }
+.cl-row[data-now] { background: var(--hue-soft); }
+.cl-row[data-now] .cl-num { color: var(--ink); font-weight: 700; }
+.cl-row[data-now='error'] { background: var(--retry-soft); box-shadow: inset 4px 0 0 var(--retry); }
+.cl-row[data-waits] { box-shadow: inset 2px 0 0 var(--hue); }
+.cl-row[data-added] { border-top: 1px dashed var(--line-strong); }
+
+.cl-side { display: grid; align-content: start; gap: var(--s3); min-width: 0; }
+.cl-memory { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--s3) 34px; min-width: 0; }
+.cl-memory[data-objects='true'] { grid-template-columns: minmax(104px, max-content) minmax(0, 1fr); }
+.cl-names, .cl-objects { display: grid; justify-items: start; gap: var(--s2); min-width: 0; }
+.cl-frame { min-width: 104px; max-width: 100%; padding: 6px 10px 8px; border: var(--line-w) solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.cl-frame[data-now] { border-color: var(--hue); background: var(--hue-soft); }
+.cl-frame p, .cl-object p { margin: 0; }
+.cl-frame-name, .cl-type { color: var(--ink-2); font-size: var(--text-xs); line-height: 1.5; }
+.cl-frame-name { font-weight: 700; }
+.cl-type strong { color: var(--ink); font-family: var(--font-mono); }
+.cl-state { margin-left: 6px; }
+.cl-empty { color: var(--ink-3); font-size: var(--text-xs); }
+.cl-vars { margin: 0; }
+.cl-var { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-radius: 6px; font-family: var(--font-mono); font-size: 0.9375rem; line-height: 1.6; }
+.cl-var dt { font-weight: 700; }
+.cl-var dd { margin: 0; }
+.cl-back dt { color: var(--hue); }
+.cl-outer dt span { color: var(--ink-3); font-family: var(--font-body); font-size: 0.8125rem; font-weight: 500; }
+.cl-value { overflow-wrap: anywhere; }
+.cl-value.cl-str { color: var(--teal); }
+.cl-value.cl-int, .cl-value.cl-float { color: var(--persimmon); }
+.cl-value.cl-bool, .cl-value.cl-NoneType { color: var(--iris); }
+.cl-dot { position: relative; z-index: 1; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.cl-object { max-width: 100%; margin-left: calc(var(--depth, 0) * 22px); padding: 4px 8px 8px; border: var(--line-w) solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); }
+.cl-plain { font-family: var(--font-mono); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.cl-cells { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--font-mono); font-size: 0.9375rem; }
+.cl-cell { display: grid; justify-items: center; min-width: 30px; padding: 0 6px 2px; border-radius: 6px; background: var(--surface-sunk); }
+.cl-key { color: var(--ink-3); font-size: 0.75rem; line-height: 1.4; }
+.cl-object[data-kind='pairs'] .cl-cells, .cl-object[data-kind='function'] .cl-cells { display: grid; }
+.cl-object[data-kind='pairs'] .cl-cell, .cl-object[data-kind='function'] .cl-cell { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.cl-object[data-kind='pairs'] .cl-key, .cl-object[data-kind='function'] .cl-key { color: var(--ink-2); font-size: 0.875rem; }
+.cl-more { align-self: center; color: var(--ink-3); font-family: var(--font-body); font-size: var(--text-xs); }
+.cl-arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cl-halo { fill: none; stroke: var(--surface); stroke-width: 5px; }
+.cl-line { fill: none; stroke: var(--ink); stroke-width: 1.75px; }
+.cl-head { fill: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .cl [data-fresh] { animation: cl-fresh 900ms var(--ease-out); }
+}
+@keyframes cl-fresh { from { background: var(--marigold-soft); box-shadow: 0 0 0 3px var(--marigold); } }
+
+.cl-output { display: grid; gap: 2px; min-width: 0; padding: 6px 12px 8px; border-radius: var(--r-md); background: var(--surface-sunk); }
+.cl-tag { color: var(--ink-2); font-size: var(--text-xs); }
+.cl-printed { margin: 0; overflow-x: auto; font-family: var(--font-mono); font-size: 0.9375rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cl-output[data-empty='true'] .cl-printed::before { content: 'nothing yet'; color: var(--ink-3); }
+.cl-say { min-height: 1.35em; margin: var(--s3) 0 0; color: var(--ink-2); font-size: var(--text-sm); }
+.cl-say[data-tone='error'], .cl-error { color: var(--retry); }
+.cl-advice { color: var(--ink-2); }
+
+.cl-steps, .cl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s2); }
+.cl-steps .mf-range { flex: 1 1 90px; width: auto; min-width: 0; }
+.cl-steps .mf-btn, .cl-actions .mf-btn, .cl-walk .mf-btn { font-size: 1rem; }
+.cl-view > .mf-btn { margin-top: var(--s3); }
+
+.cl-editor { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.cl-editor:focus-within { border-color: var(--focus); box-shadow: 0 0 0 2px var(--focus); }
+.cl-gutter { display: grid; align-content: start; min-width: 38px; padding: var(--s3) 10px var(--s3) 8px; color: var(--ink-3); font-family: var(--font-mono); font-size: 0.8125rem; text-align: right; user-select: none; -webkit-user-select: none; }
+.cl-gutter span { height: 26px; line-height: 26px; }
+.cl-gutter span[data-error] { border-radius: 6px; background: var(--retry); color: var(--on-hue); font-weight: 700; padding: 0 5px; margin: 0 -5px; }
+.cl-pad { position: relative; display: grid; min-width: 0; min-height: 128px; overflow: hidden; }
+.cl-ink, .cl-area { grid-area: 1 / 1; margin: 0; padding: var(--s3) var(--s3) var(--s3) 0; border: 0; font-family: var(--font-mono); font-size: 16px; line-height: 26px; letter-spacing: 0; text-align: left; white-space: pre; tab-size: 4; }
+.cl-ink { min-width: max-content; pointer-events: none; }
+.cl-area { width: 100%; height: 100%; overflow: auto hidden; background: transparent; color: transparent; caret-color: var(--ink); outline: none; resize: none; scrollbar-width: thin; }
+.cl-area::selection { background: color-mix(in srgb, var(--focus) 32%, transparent); }
+@media (forced-colors: active) { .cl-ink { display: none; } .cl-area { color: CanvasText; } }
+
+.cl-results { display: grid; gap: var(--s2); }
+.cl-results:not(:empty) { margin-top: var(--s3); }
+.cl-error { display: grid; gap: 2px; padding: var(--s2) var(--s3); border-radius: var(--r-md); background: var(--retry-soft); overflow-wrap: anywhere; }
+.cl-error strong { font-weight: 700; }
+.cl-error > span:not(.cl-advice) { color: var(--ink); font-family: var(--font-mono); font-size: 0.9375rem; }
+.cl-score { margin: 0; font-weight: 700; }
+.cl-tests { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cl-tests li { display: flex; gap: var(--s2); padding: 5px 10px; border-radius: var(--r-sm); background: var(--retry-soft); font-size: var(--text-sm); }
+.cl-tests li[data-ok='true'] { background: var(--correct-soft); }
+.cl-tests li[data-setup] { padding-left: 32px; background: none; }
+.cl-mark { flex: none; color: var(--retry); font-weight: 700; }
+.cl-tests li[data-ok='true'] .cl-mark { color: var(--correct); }
+.cl-test-text { min-width: 0; overflow-wrap: anywhere; }
+.cl-tests code { font-family: var(--font-mono); font-size: 0.9375rem; white-space: pre-wrap; }
+
+/* Side by side when the figure is wide enough. */
+@container (min-width: 660px) {
+  .cl-body { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+}
+@container (max-width: 380px) {
+  .cl-row { --most: 0.875rem; grid-template-columns: 30px max-content; }
+  .cl-row code { padding-right: 6px; }
+  .cl-num { padding-right: 8px; }
+  .cl-memory { column-gap: 28px; }
+  .cl-steps .mf-btn { padding-inline: var(--s3); }
+}
+
+/* ---------- Explain and build, on the reference page ---------- */
+.cp { display: grid; gap: var(--s8); }
+.cp > * { min-width: 0; }
+.cp-explain, .cp-task { display: grid; justify-items: start; gap: var(--s4); min-width: 0; }
+.cp-explain > *, .cp-task > * { margin: 0 !important; max-width: 100%; }
+.cp-text {
+  width: 100%;
+  min-height: 9rem;
+  padding: var(--s3) var(--s4);
+  border: var(--line-w) solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  font-size: max(1rem, 16px);
+  line-height: 1.55;
+  resize: vertical;
+}
+.cp-text::placeholder { color: var(--ink-3); opacity: 1; }
+.cp-text:focus-visible { outline: 3px solid var(--hue); outline-offset: 2px; }
+.cp-points { display: grid; gap: var(--s2); width: 100%; padding: var(--s4) var(--s5); border-radius: var(--r-lg); background: var(--hue-soft); }
+.cp-points[hidden], .cp-note:empty { display: none; }
+.cp-points label { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: var(--s3); min-height: 44px; padding: var(--s2) 0; line-height: 1.5; cursor: pointer; }
+.cp-points input { width: 22px; height: 22px; margin: 0; accent-color: var(--hue); }
+.cp-task > header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.cp-task > header h3 { margin: 0 !important; }
+.cp-state { padding: 2px 10px; border-radius: 999px; background: var(--jade-soft); color: var(--jade); font-size: var(--text-sm); font-weight: 650; }
+.cp-stage, .cp-task > .ref-folds { width: 100%; }
+
+/* A tile is already a box, so its code needs no second one. */
+.lr-tile code.py { padding: 0; background: none; font-size: 0.9375rem; white-space: nowrap; }
+/* A line with a gap grows, so that gaps in neighboring lines stay apart. */
+.lr-template:has(code.py, pre.py) .lr-hole { height: 54px; }

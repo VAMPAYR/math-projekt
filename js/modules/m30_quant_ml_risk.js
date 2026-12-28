@@ -34,7 +34,7 @@
         }
       ],
       hook: {
-        html: S`<div class="callout callout-puzzle"><h4>Puzzle: Positive Expectation, Shrinking Account</h4><p>A coin lands heads with probability $p = 0.6$ and pays even money ($+1$ on heads, $-1$ on tails). Every dollar wagered carries a positive expected profit of $\$0.20$. Yet wagering $50\%$ of your current wealth on each flip drives your median wealth toward zero as the number of flips grows. Arithmetic expectation ignores compounding volatility; logarithmic growth exposes the trap.</p></div>`
+        html: S`<div class="callout callout-puzzle"><h4>Example: Positive Expected Value With Negative Compound Growth</h4><p>A coin lands heads with probability $p = 0.6$ and pays $+1$ on heads and $-1$ on tails, giving an expected return of $\$0.20$ per dollar wagered. Risking $50\%$ of current wealth on each trial produces negative expected log-growth, driving median wealth toward zero as the number of trials grows. Expected logarithmic growth accounts for compounding variance, whereas single-trial arithmetic expectation does not.</p></div>`
       },
       whyExists: {
         html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Repeated multiplicative betting behaves differently from a single additive payoff. A sequence of gains and losses compounds as a product of growth factors $\prod_{t=1}^T (1 + f R_t)$, so taking logarithms converts compounding into an additive average governed by the law of large numbers. Standard performance ratios face an analogous compounding trap: naive $\sqrt{T}$ scaling of the Sharpe ratio assumes zero serial correlation, yet positive autocorrelation inflates the apparent ratio while drawdowns compound asymmetrically.</p>`
@@ -122,11 +122,11 @@
             },
             {
               title: 'Evaluate log-growth at f = 0.20 and predict f = 0.40',
-              content: S`At $f = 0.20$, $g(0.20) = 0.6\ln(1.2) + 0.4\ln(0.8) \approx 0.10939 - 0.08926 = +0.02014$ per trial.`,
+              content: S`At $f = 0.20$, $g(0.20) = 0.6\ln(1.2) + 0.4\ln(0.8) \approx 0.10939 - 0.08926 \approx +0.0201$ per trial.`,
               predict: S`Without computing yet, will exact $g(0.40)$ at $f = 2f^*$ be strongly positive, near zero (slightly negative), or equal to $2g(0.20)$?`
             },
             {
-              title: 'Compare exact log-growth at 2f* and 2.5f*',
+              title: 'Compare exact log-growth at $2f^*$ and $2.5f^*$',
               content: S`At $f = 0.40 = 2f^*$, $g(0.40) = 0.6\ln(1.4) + 0.4\ln(0.6) \approx 0.20188 - 0.20433 = -0.00245 < 0$. At $f = 0.50 > 2f^*$, $g(0.50) = 0.6\ln(1.5) + 0.4\ln(0.5) \approx -0.03398 < 0$, even though arithmetic expectation per trial is $0.50(0.20) = +0.10$.`
             }
           ]
@@ -142,7 +142,7 @@
             },
             {
               title: 'Compute the exact variance multiplier',
-              content: S`Evaluating $M_{12} = 1 + 2\sum_{k=1}^{11}(1 - k/12)(0.5)^k$ yields $M_{12} \approx 2.667$. Thus 12-month variance is $2.667$ times larger than the i.i.d. assumption.`
+              content: S`Evaluating $M_{12} = 1 + 2\sum_{k=1}^{11}(1 - k/12)(0.5)^k$ yields $M_{12} \approx 2.667$. So the 12-month variance is $2.667$ times larger than the i.i.d. assumption.`
             },
             {
               title: 'Compare exact and asymptotic adjusted Sharpe',
@@ -225,7 +225,7 @@
           explanation: S`Positive autocorrelation increases the variance of the 12-month sum above $12\sigma_1^2$; incorporating the covariance terms removes the upward bias caused by smoothed pricing.`,
           wrongExplanations: {
             0: S`Equal spacing alone fails to guarantee zero autocorrelation; $\sqrt{12}$ scaling severely inflates smoothed series.`,
-            2: 'Sharpe ratio is linear in mean and inverse in standard deviation, so squaring destroys its units and scale.',
+            2: 'The Sharpe ratio is linear in mean return and inverse in standard deviation, so squaring it changes its scale and breaks the ratio definition.',
             3: 'Deleting loss months fabricates return history and hides true downside risk.'
           }
         }
@@ -273,21 +273,21 @@
         {
           type: 'define',
           front: 'What is the binary Kelly fraction f*?',
-          back: 'For a wager paying +b with probability p and -1 with probability q = 1 - p, f* = p - q/b maximizes expected logarithmic wealth E[ln(1 + fR)].'
+          back: 'For a wager paying $+b$ with probability $p$ and $-1$ with probability $q = 1 - p$, $f^* = p - \\frac{q}{b}$ maximizes expected logarithmic wealth $E[\\ln(1 + fR)]$.'
         },
         {
           type: 'why',
-          front: 'Why can wagering above 2f* destroy wealth even when expected profit per bet is positive?',
-          back: 'Compounding depends on E[ln(1 + fR)], where variance deducts approximately (1/2)sigma^2 f^2 from mu f; past 2f*, the variance drag exceeds the linear return gain.'
+          front: 'Why does wagering above $2f^*$ reduce compound wealth even when expected profit per bet is positive?',
+          back: 'Compounding depends on $E[\\ln(1 + fR)]$, where variance deducts approximately $\\frac{1}{2}\\sigma^2 f^2$ from $\\mu f$; past $2f^*$, the variance drag exceeds the linear return gain.'
         },
         {
           type: 'how',
-          front: 'How does positive autocorrelation distort naive sqrt(T) Sharpe annualization?',
-          back: 'Positive lag covariances push multi-period variance above T * sigma^2, so dividing by sqrt(T) * sigma understates true volatility and overstates the Sharpe ratio.'
+          front: 'How does positive autocorrelation distort naive $\\sqrt{T}$ Sharpe annualization?',
+          back: 'Positive lag covariances push multi-period variance above $T \\cdot \\sigma^2$, so dividing by $\\sqrt{T} \\cdot \\sigma$ understates true volatility and overstates the Sharpe ratio.'
         }
       ],
       cliffhanger: {
-        question: 'Once you size a single return stream safely, how do you measure hidden shared risks when dozens of positions move together?',
+        question: 'How do factor models decompose total variance when multiple positions share common risk exposures?',
         targetModuleId: 'quant-ml-risk',
         targetTopicId: 'factor-models-risk-decomposition',
         label: 'Continue to Factor Models and Risk Decomposition'
@@ -319,17 +319,17 @@
         }
       ],
       hook: {
-        html: S`<div class="callout callout-puzzle"><h4>Puzzle: Zero Beta, Double-Digit Volatility</h4><p>A portfolio manager offsets every dollar of long equity exposure with an equal-beta short index future so that market beta equals exactly $\beta_p = 0$. During an earnings week, the portfolio still swings by $12\%$ annualized volatility. Eliminating sensitivity to one factor cancels one variance term while leaving residual and unmodeled factor variance intact.</p></div>`
+        html: S`<div class="callout callout-puzzle"><h4>Example: Zero Market Beta With Nonzero Volatility</h4><p>Offsetting a long equity portfolio with an equal-beta short index future sets market beta to $\beta_p = 0$. The hedged portfolio can still exhibit $12\%$ annualized volatility because removing sensitivity to the market factor cancels only $\beta_p^2 \sigma_m^2$, leaving idiosyncratic variance and omitted factor variance unchanged.</p></div>`
       },
       whyExists: {
-        html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Holding $N$ assets directly requires estimating $\frac{N(N+1)}{2}$ pairwise variances and covariances, a matrix that becomes statistically noisy when $N$ grows large. Factor models compress cross-sectional comovement into a low-dimensional linear structure, separating common systematic drivers from asset-specific noise. That decomposition clarifies what hedging removes, what survives a market-neutral constraint, and why calm-regime diversification fails when factor correlations spike.</p>`
+        html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Estimating the full covariance matrix of $N$ assets requires $\frac{N(N+1)}{2}$ variance and covariance parameters, which becomes noisy for large $N$. Linear factor models represent cross-sectional comovement with fewer parameters by separating common systematic factors from idiosyncratic residuals. This structure specifies which variance terms a hedge removes and how correlation spikes increase portfolio variance.</p>`
       },
       concept: {
         html: S`<p>In a single-factor linear model, the excess return of asset $i$ decomposes as:</p>
 <p>$$R_i = \alpha_i + \beta_i F_m + \varepsilon_i, \qquad \mathbb{E}[\varepsilon_i] = 0,\quad \mathrm{Cov}(F_m, \varepsilon_i) = 0.$$ </p>
 <p>Here $F_m$ is the common market factor with variance $\sigma_m^2$, $\beta_i = \mathrm{Cov}(R_i, F_m)/\sigma_m^2$ measures systematic sensitivity, and $\varepsilon_i$ is the idiosyncratic residual with variance $\sigma_{\varepsilon, i}^2$. Orthogonality between $F_m$ and $\varepsilon_i$ eliminates the cross-term, yielding the exact additive variance decomposition:</p>
 <p>$$\sigma_i^2 = \underbrace{\beta_i^2 \sigma_m^2}_{\text{systematic variance}} + \underbrace{\sigma_{\varepsilon, i}^2}_{\text{idiosyncratic variance}}.$$ </p>
-<p>The fraction of total variance explained by the factor equals $R^2 = \beta_i^2 \sigma_m^2 / \sigma_i^2$. Setting portfolio beta to zero ($\beta_p = \sum_i w_i \beta_i = 0$) makes the portfolio <em>market-neutral</em> with respect to $F_m$: its systematic variance $\beta_p^2 \sigma_m^2$ drops to zero. Market neutrality differs strictly from zero variance because $\mathrm{Var}(R_p) = \sigma_{\varepsilon, p}^2$ persists, including any omitted common factors absorbed into $\varepsilon_i$.</p>
+<p>The fraction of total variance explained by the factor equals $R^2 = \beta_i^2 \sigma_m^2 / \sigma_i^2$. Setting portfolio beta to zero ($\beta_p = \sum_i w_i \beta_i = 0$) makes the portfolio <em>market-neutral</em> with respect to $F_m$: its systematic variance $\beta_p^2 \sigma_m^2$ drops to zero. Market neutrality differs from zero variance because $\mathrm{Var}(R_p) = \sigma_{\varepsilon, p}^2$ persists, including any omitted common factors absorbed into $\varepsilon_i$.</p>
 <p>For $K$ common factors $\mathbf{F} = (F_1, \dots, F_K)^\top$ with factor covariance matrix $\boldsymbol{\Sigma}_F$ and portfolio factor-exposure vector $\mathbf{b}_p = \mathbf{B}^\top \mathbf{w}$, total portfolio variance takes the quadratic matrix form:</p>
 <p>$$\mathrm{Var}(R_p) = \mathbf{b}_p^\top \boldsymbol{\Sigma}_F \mathbf{b}_p + \sigma_{\varepsilon, p}^2.$$ </p>
 <p>For two factors with exposures $b_1, b_2$, standard deviations $\sigma_1, \sigma_2$, and correlation $\rho_{12}$, the systematic variance equals $b_1^2 \sigma_1^2 + b_2^2 \sigma_2^2 + 2 b_1 b_2 \rho_{12} \sigma_1 \sigma_2$. During calm periods where $\rho_{12} \approx 0$, the cross-term vanishes and exposures appear orthogonal. During stress regimes, correlations across supposedly distinct style factors spike sharply toward $\pm 1$, multiplying portfolio variance through the cross-term even if individual factor volatilities stay unchanged.</p>
@@ -351,7 +351,7 @@
         }
       ],
       stuckGuide: {
-        html: S`<div class="callout callout-tip"><h4>Variance Adds, Volatility Does Not</h4><p>Always combine orthogonal risk sources by summing squared standard deviations (variances) and taking a square root at the very end. Adding $\sigma_m$ and $\sigma_\varepsilon$ directly ignores orthogonality and overstates risk.</p></div><div class="callout callout-warning"><h4>Stress-Test the Off-Diagonal Entries</h4><p>Check portfolio variance with off-diagonal factor correlations shifted toward $\pm 0.8$, rather than trusting historical calm-period correlations near zero. Eigenvalue ratios reveal hidden collinearity before a crisis arrives.</p></div>`
+        html: S`<div class="callout callout-tip"><h4>Sum Variances for Orthogonal Components</h4><p>Combine orthogonal risk sources by adding their variances ($\sigma_m^2 + \sigma_\varepsilon^2$) and taking the square root of the sum. Adding standard deviations $\sigma_m + \sigma_\varepsilon$ directly overstates total volatility.</p></div><div class="callout callout-warning"><h4>Evaluate Off-Diagonal Factor Correlations</h4><p>Recompute portfolio variance under elevated off-diagonal correlations such as $\pm 0.8$ in addition to low historical correlations. Inspecting the eigenvalue ratio of $\mathbf{X}^\top \mathbf{X}$ identifies near-collinearity across factor exposures.</p></div>`
       },
       selfStudyGuide: {
         title: 'Decomposing and Stress-Testing Cross-Sectional Risk',
@@ -459,7 +459,7 @@
             'Their sampling variances collapse to zero because the factors share extra information.',
             S`The matrix $\mathbf{X}^\top \mathbf{X}$ becomes ill-conditioned with a tiny eigenvalue, inflating $\mathrm{Var}(\hat{\boldsymbol{\beta}})$ and destabilizing individual loadings.`,
             S`Estimated residuals lose orthogonality to the column space of $\mathbf{X}$.`,
-            'The total portfolio variance drops strictly to the idiosyncratic baseline.'
+            'The total portfolio variance drops to the idiosyncratic baseline.'
           ],
           correctIndex: 1,
           hint: S`<p>Inspect the eigenvalues of $(\mathbf{X}^\top \mathbf{X})^{-1}$ when two columns of $\mathbf{X}$ are almost linearly dependent.</p>`,
@@ -499,7 +499,7 @@
           scenario: S`A multi-factor portfolio appears diversified with low volatility in a quiet sample where value and momentum factors show $\rho = -0.1$. Before deploying capital, you need to assess crash-regime risk.`,
           options: [
             'Report only the historical calm-regime standard deviation because sample estimates are unbiased.',
-            S`Recompute $\mathbf{b}_p^\top \boldsymbol{\Sigma}_F \mathbf{b}_p$ with elevated stress correlations and inspect the condition number of factor exposures.`,
+            S`Recompute $\mathbf{b}_p^\top \boldsymbol{\Sigma}_F \mathbf{b}_p$ with higher stress correlations and inspect the condition number of factor exposures.`,
             S`Force all factor betas to zero by dividing weights by $\sqrt{K}$.`,
             'Drop one factor from the model so the off-diagonal covariance term disappears algebraically.'
           ],
@@ -555,21 +555,21 @@
         {
           type: 'define',
           front: 'What is the difference between a market-neutral portfolio and a zero-variance portfolio?',
-          back: 'Market neutrality sets beta_p = 0, eliminating systematic factor variance beta_p^2 * sigma_m^2, while idiosyncratic variance sigma_eps^2 and unmodeled factor risks remain positive.'
+          back: 'Market neutrality sets $\\beta_p = 0$, eliminating systematic factor variance $\\beta_p^2 \\sigma_m^2$, while idiosyncratic variance $\\sigma_\\varepsilon^2$ and unmodeled factor risks remain positive.'
         },
         {
           type: 'why',
           front: 'Why does multicollinearity across style factors destabilize regression estimates?',
-          back: 'Near-linear dependence produces a tiny eigenvalue in X^T X; inverting X^T X magnifies estimation variance sigma_eps^2 (X^T X)^(-1) and causes unstable offsetting coefficients.'
+          back: 'Near-linear dependence produces a tiny eigenvalue in $X^T X$; inverting $X^T X$ magnifies estimation variance $\\sigma_\\varepsilon^2 (X^T X)^{-1}$ and causes unstable offsetting coefficients.'
         },
         {
           type: 'how',
           front: 'How does a stress-regime correlation spike inflate a two-factor portfolio variance?',
-          back: 'It enlarges the off-diagonal cross-term 2 * b1 * b2 * rho12 * sigma1 * sigma2 inside b_p^T Sigma_F b_p even when standalone factor volatilities stay constant.'
+          back: 'It enlarges the off-diagonal cross-term $2 b_1 b_2 \\rho_{12} \\sigma_1 \\sigma_2$ inside $b_p^T \\Sigma_F b_p$ even when standalone factor volatilities stay constant.'
         }
       ],
       cliffhanger: {
-        question: 'Even with zero-beta hedges and clean covariance estimates, what happens to theoretical alpha the moment real orders hit a finite order book?',
+        question: 'How do bid-ask spreads and square-root market impact reduce net returns as order size grows?',
         targetModuleId: 'quant-ml-risk',
         targetTopicId: 'microstructure-execution-impact',
         label: 'Continue to Order Books and Market Impact Scaling'
@@ -601,7 +601,7 @@
         }
       ],
       hook: {
-        html: S`<div class="callout callout-puzzle"><h4>Puzzle: Profitable at $1\times$, Losing at $10\times$</h4><p>A trading rule earns $+50$ basis points gross per round-trip trade and nets $+26$ basis points after spreads and impact at initial capital. Scaling capital up by a factor of $10$ multiplies dollar trading volume by $10$, yet net expected return drops to $-17.25$ basis points per trade. Square-root market impact grows with $\sqrt{Q/V}$ and imposes a hard nonlinear capacity ceiling.</p></div>`
+        html: S`<div class="callout callout-puzzle"><h4>Example: Order-Size Scaling and Capacity Limits</h4><p>A strategy with $+50$ basis points gross return per round-trip trade earns $+26$ basis points net after spreads and market impact at baseline capital. Increasing order size $Q$ by a factor of $10$ leaves relative spread fixed while multiplying square-root impact by $\sqrt{10}$, reducing net expected return to $-17.25$ basis points per trade.</p></div>`
       },
       whyExists: {
         html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Paper backtests frequently assume instant, frictionless fills at the midpoint price $P_{\text{mid}} = (P_{\text{bid}} + P_{\text{ask}})/2$. Live limit order books charge a half-spread to cross each side, exhibit latency-driven adverse selection, and move against large orders as liquidity is consumed. Without an explicit execution-cost model, strategies with strong gross signals appear infinitely scalable when in reality net profit collapses at moderate capital levels.</p>`
@@ -611,7 +611,7 @@
 <p>Beyond top-of-book quotes, consuming deeper liquidity pushes the average fill price adversely. Empirical microstructure models approximate the one-way fractional execution cost per dollar traded by a spread term plus a square-root market impact law:</p>
 <p>$$c_{\text{1-way}}(Q) = s_{\text{rel}} + \eta \sigma \sqrt{\frac{Q}{V}},$$ </p>
 <p>where $Q$ is order size, $V$ is typical daily volume (same units as $Q$), $\sigma$ is daily return volatility, and $\eta > 0$ is a dimensionless impact constant. Total dollar execution cost for a one-way order of size $Q$ therefore grows superlinearly as $Q \cdot c_{\text{1-way}}(Q) = s_{\text{rel}} Q + \eta \sigma Q^{3/2} V^{-1/2}$. Assuming symmetric entry and exit, round-trip fractional cost doubles to $2 s_{\text{rel}} + 2\eta\sigma\sqrt{Q/V}$.</p>
-<p>Splitting a large parent order across a trading horizon $\tau > 0$ creates a fundamental optimization tradeoff between temporary market impact and timing risk. Executing faster (small $\tau$) concentrates liquidity demand and drives impact up roughly as $\gamma Q / \tau$, while executing slower (large $\tau$) exposes the remaining unexecuted inventory to price variance proportional to $\sigma^2 \tau$. A stylized mean-variance execution objective minimizes:</p>
+<p>Splitting a large parent order across a trading horizon $\tau > 0$ creates an optimization tradeoff between temporary market impact and timing risk. Executing faster (small $\tau$) concentrates liquidity demand and drives impact up roughly as $\gamma Q / \tau$, while executing slower (large $\tau$) exposes the remaining unexecuted inventory to price variance proportional to $\sigma^2 \tau$. A stylized mean-variance execution objective minimizes:</p>
 <p>$$J(\tau) = \frac{\gamma Q}{\tau} + \lambda \sigma^2 \tau, \qquad \gamma, \lambda > 0.$$ </p>
 <p>Setting $J'(\tau) = -\gamma Q / \tau^2 + \lambda \sigma^2 = 0$ yields the optimal horizon $\tau^* = \sqrt{\gamma Q / (\lambda \sigma^2)}$: larger orders trade more patiently, while higher volatility or higher risk aversion compresses the horizon.</p>
 <p>Mid-price backtests fail in two systematic ways. First, assuming fills at $P_{\text{mid}}$ omits the guaranteed round-trip spread $2s_{\text{rel}}$. Second, resting passive limit orders at the bid or ask exposes the trader to <em>adverse selection</em> and latency: fills occur disproportionately when informed order flow pushes the price through the quote, leaving losing trades filled and winning trades missed.</p>
@@ -837,7 +837,7 @@
         {
           type: 'define',
           front: 'What is the square-root market impact law?',
-          back: 'One-way fractional execution cost equals s_rel + eta * sigma * sqrt(Q/V), combining half-spread crossing with impact proportional to volatility and the square root of participation.'
+          back: 'One-way fractional execution cost equals $s_{\\text{rel}} + \\eta \\sigma \\sqrt{Q/V}$, combining half-spread crossing with impact proportional to volatility and the square root of participation.'
         },
         {
           type: 'why',
@@ -847,11 +847,11 @@
         {
           type: 'how',
           front: 'How do you balance execution impact against timing risk?',
-          back: 'Minimize the convex objective J(tau) = gamma*Q/tau + lambda*sigma^2*tau, yielding optimal horizon tau* = sqrt(gamma*Q / (lambda*sigma^2)).'
+          back: 'Minimize the convex objective $J(\\tau) = \\frac{\\gamma Q}{\\tau} + \\lambda \\sigma^2 \\tau$, yielding optimal horizon $\\tau^* = \\sqrt{\\frac{\\gamma Q}{\\lambda \\sigma^2}}$.'
         }
       ],
       cliffhanger: {
-        question: 'If realistic execution costs shrink real edge, how do subtle validation leaks make pure noise look like high-alpha signals in backtests?',
+        question: 'How do overlapping labels, look-ahead preprocessing, and multiple testing bias backtest validation results?',
         targetModuleId: 'quant-ml-risk',
         targetTopicId: 'financial-ml-leakage-overfitting',
         label: 'Continue to Financial ML Leakage and Overfitting'
@@ -864,7 +864,7 @@
     {
       id: 'financial-ml-leakage-overfitting',
       title: 'Financial ML Rigor: Purged Cross-Validation and Backtest Overfitting',
-      description: 'Eliminate temporal leakage, quantify multiple-testing selection bias, catch look-ahead preprocessing, and monitor distribution drift.',
+      description: 'Construct purged and embargoed time-series splits, adjust significance levels for multiple testing, avoid look-ahead preprocessing, and distinguish covariate shift from concept drift.',
       foundationRefs: [
         {
           moduleId: 'probability-statistics',
@@ -883,10 +883,10 @@
         }
       ],
       hook: {
-        html: S`<div class="callout callout-puzzle"><h4>Puzzle: 90% Accuracy on Random Walk Labels</h4><p>Suppose labels measure overlapping 5-day forward returns $y_t = (P_{t+5} - P_t)/P_t$. Run standard random 5-fold cross-validation on a feature matrix derived from recent prices: index $t = 40$ lands in validation while $t = 39$ and $t = 41$ land in training, sharing four out of five days of identical price movement. The model memorizes shared future realizations and reports impressive out-of-sample scores that collapse instantly in live trading.</p></div>`
+        html: S`<div class="callout callout-puzzle"><h4>Example: Leakage From Overlapping Forward Labels</h4><p>Consider labels defined as 5-day forward returns $y_t = (P_{t+5} - P_t)/P_t$. Under random 5-fold cross-validation, placing index $t = 40$ in validation while $t = 39$ and $t = 41$ remain in training allows training and validation labels to share four days of the same price path. This overlap inflates validation accuracy relative to out-of-sample performance.</p></div>`
       },
       whyExists: {
-        html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Standard supervised learning workflows assume i.i.d. observations. Financial time series violate that assumption through overlapping forward labels, serial correlation, regime shifts, and massive strategy search. Evaluating $M$ candidate models on the same finite history guarantees spurious winners by extreme-value chance alone. Leakage-free validation combines temporal purging, post-validation embargoes, strictly causal preprocessing, and multiple-testing adjustments.</p>`
+        html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Standard supervised learning workflows assume i.i.d. observations. Financial time series violate that assumption through overlapping forward labels, serial correlation, regime shifts, and repeated strategy search. Evaluating $M$ candidate models on the same finite history produces spurious winners by extreme-value chance alone. Leakage-free validation combines temporal purging, post-validation embargoes, causal preprocessing, and multiple-testing adjustments.</p>`
       },
       concept: {
         html: S`<p>Consider daily observations indexed $t = 0, 1, \dots, N-1$, where label $y_t$ depends on prices spanning the closed interval $[t, t+h]$ for horizon $h \ge 1$. Under random $k$-fold cross-validation, adjacent timestamps split across training and validation sets, causing direct overlap of realized future returns.</p>
@@ -917,7 +917,7 @@
         }
       ],
       stuckGuide: {
-        html: S`<div class="callout callout-tip"><h4>Audit Every Transform for Time Direction</h4><p>Fit scalers, PCA rotations, imputers, and feature selectors strictly on past training rows inside each cross-validation fold. Never compute statistics once over the full dataset before splitting.</p></div><div class="callout callout-warning"><h4>Count Every Trial, Including Discarded Ones</h4><p>The multiple-testing count $M$ includes every hyperparameter tweak, feature drop, and dead-end strategy tested during research, not solely the single model presented in the final report.</p></div>`
+        html: S`<div class="callout callout-tip"><h4>Audit Every Transform for Time Direction</h4><p>Fit scalers, PCA rotations, imputers, and feature selectors on past training rows inside each cross-validation fold. Never compute statistics once over the full dataset before splitting.</p></div><div class="callout callout-warning"><h4>Count Every Trial, Including Discarded Ones</h4><p>The multiple-testing count $M$ includes every hyperparameter tweak, feature drop, and dead-end strategy tested during research, not solely the single model presented in the final report.</p></div>`
       },
       selfStudyGuide: {
         title: 'Leakage-Free Financial ML Validation',
@@ -942,7 +942,7 @@
         ]
       },
       universityWalkthrough: {
-        title: 'Why Selection Bias Creates Phantom Alpha',
+        title: 'Selection Bias and Multiple Testing in Validation',
         intro: S`Quantify both temporal leakage and the mathematics of taking the maximum over $M$ null trials.`,
         sections: [
           {
@@ -1011,7 +1011,7 @@
           ],
           correctIndex: 0,
           hint: S`<p>Ask which timestamps contributed to $\mu_{\text{all}}$ and $\sigma_{\text{all}}$ when transforming an early row $t = 5$.</p>`,
-          correctExplanation: S`Future spikes and regime shifts alter $\mu_{\text{all}}$ and $\sigma_{\text{all}}$, silently leaking future distributional information into past features.`,
+          correctExplanation: S`Future spikes and regime shifts alter $\mu_{\text{all}}$ and $\sigma_{\text{all}}$, leaking future distributional information into past features.`,
           wrongExplanations: {
             1: 'Affine transformation preserves time order completely.',
             2: S`Component-wise $z$-scoring leaves pairwise feature correlations unchanged.`,
@@ -1043,10 +1043,10 @@
           question: S`A researcher evaluates $M = 10$ independent strategies with zero true edge, each at single-test false-positive rate $\alpha = 0.10$. Compute the probability of observing at least one false positive (round to 3 decimal places).`,
           accept: [0.651],
           tolerance: 0.002,
-          placeholder: 'e.g. 0.651',
+          placeholder: 'e.g. 0.274',
           hint: S`<p>Compute $1 - (1 - 0.10)^{10} = 1 - 0.9^{10}$.</p>`,
           explanation: S`$0.9^{10} \approx 0.3487$, so the probability of at least one false positive is $1 - 0.3487 \approx 0.651$.`,
-          solution: S`$1 - 0.9^{10} = 1 - 0.348678 = 0.651322 \approx 0.651$.`
+          solution: S`$1 - 0.9^{10} \approx 1 - 0.348678 = 0.651322 \approx 0.651$.`
         },
         {
           difficulty: 'easy',
@@ -1074,7 +1074,7 @@
           wrongExplanations: {
             0: 'Shuffling lets adjacent overlapping 10-day labels appear simultaneously in training and validation.',
             2: 'Dropping bankrupt firms introduces survivorship bias, and full-sample scaling leaks future statistics.',
-            3: S`Selecting the best of $200$ holdout runs manufactures massive multiple-testing selection bias.`
+            3: S`Selecting the best of $200$ holdout runs introduces severe multiple-testing selection bias.`
           }
         }
       ],
@@ -1114,7 +1114,7 @@
             { content: S`Fit all feature scalers, imputers, and models strictly inside each clean training split.` },
             { content: S`Log total trial count $M$ and apply multiple-testing adjustment before interpreting out-of-sample significance.` }
           ],
-          explanation: S`Eliminating survivorship, temporal overlap, preprocessing leakage, and unrecorded search protects against phantom backtest performance.`
+          explanation: S`Eliminating survivorship, temporal overlap, preprocessing leakage, and unrecorded search protects against inflated backtest performance.`
         }
       ],
       flashCards: [
@@ -1126,7 +1126,7 @@
         {
           type: 'why',
           front: 'Why is a single reported Sharpe ratio misleading after testing M strategies?',
-          back: 'Even if all M strategies have zero edge, taking the best winner raises the false-positive probability to 1 - (1 - alpha)^M, turning noise into apparent statistical significance.'
+          back: 'Even if all M strategies have zero edge, taking the best winner raises the false-positive probability to $1 - (1 - \\alpha)^M$, turning noise into apparent statistical significance.'
         },
         {
           type: 'how',
@@ -1135,7 +1135,7 @@
         }
       ],
       cliffhanger: {
-        question: 'Once validation is clean and leak-free, how do you protect capital against rare fat-tailed shocks and estimation error inside your own model?',
+        question: 'How do coherent tail-risk measures, Bayesian shrinkage, and fractional Kelly sizing account for heavy tails and parameter estimation error?',
         targetModuleId: 'quant-ml-risk',
         targetTopicId: 'model-uncertainty-regime-shifts',
         label: 'Continue to Model Uncertainty and Tail Risk'
@@ -1167,17 +1167,17 @@
         }
       ],
       hook: {
-        html: S`<div class="callout callout-puzzle"><h4>Puzzle: Combining Two "Zero-Risk" Positions Creates a Loss of 100</h4><p>Two independent credit positions each lose $100$ with probability $4\%$ and lose $0$ with probability $96\%$. Evaluated individually at the $95\%$ confidence level, each position reports $\mathrm{VaR}_{0.95} = 0$. Combine them into one portfolio and the $95\%$ Value-at-Risk jumps to $100$. Value-at-Risk fails subadditivity, penalizing diversification rather than rewarding it.</p></div>`
+        html: S`<div class="callout callout-puzzle"><h4>Example: Subadditivity Failure of Value-at-Risk</h4><p>Two independent positions each lose $100$ with probability $4\%$ and lose $0$ with probability $96\%$. At the $95\%$ confidence level, each standalone position has $\mathrm{VaR}_{0.95} = 0$, whereas the combined portfolio has $\mathrm{VaR}_{0.95} = 100$. Because $100 > 0 + 0$, Value-at-Risk violates subadditivity.</p></div>`
       },
       whyExists: {
-        html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Even a leak-free model operates with estimated parameters ($\hat{\mu}, \hat{\sigma}$) and imperfect distributional assumptions. Gaussian tail models dramatically understate extreme shocks, sample expected returns carry huge sampling error relative to volatility, and Value-at-Risk ignores tail severity beyond a quantile threshold. Robust risk engineering pairs coherent tail metrics (Expected Shortfall / CVaR) with Bayesian shrinkage, heavy-tail stress tests, and fractional Kelly sizing.</p>`
+        html: S`<p><strong>Scope Disclaimer:</strong> These lessons cover mathematical modeling concepts for educational study and do not constitute investment advice, trading guidance, or portfolio recommendations.</p><p>Even a leak-free model operates with estimated parameters ($\hat{\mu}, \hat{\sigma}$) and imperfect distributional assumptions. Gaussian tail models understate extreme shocks, sample expected returns carry large sampling error relative to volatility, and Value-at-Risk ignores tail severity beyond a quantile threshold. Risk modeling under uncertainty pairs coherent tail metrics (Expected Shortfall / CVaR) with Bayesian shrinkage, heavy-tail stress tests, and fractional Kelly sizing.</p>`
       },
       concept: {
         html: S`<p>Define loss as $L = -R$, so positive values of $L$ denote financial losses. At confidence level $\alpha \in (0, 1)$, <strong>Value-at-Risk (VaR)</strong> is the lower $\alpha$-quantile of the loss distribution:</p>
 <p>$$\mathrm{VaR}_\alpha(L) = \inf\{x \in \mathbb{R} : P(L \le x) \ge \alpha\}.$$ </p>
 <p>VaR reveals nothing about losses strictly larger than the threshold and fails <em>subadditivity</em> ($\rho(L_A + L_B) \le \rho(L_A) + \rho(L_B)$) for skewed or discrete distributions. By contrast, <strong>Expected Shortfall</strong> (Conditional Value-at-Risk, $\mathrm{CVaR}_\alpha$) averages all losses in the upper $(1 - \alpha)$ tail:</p>
 <p>$$\mathrm{CVaR}_\alpha(L) = \frac{1}{1 - \alpha}\int_\alpha^1 \mathrm{VaR}_u(L)\,du.$$ </p>
-<p>For continuous distributions, this equals $\mathbb{E}[L \mid L \ge \mathrm{VaR}_\alpha(L)]$; for discrete distributions, it weights the boundary atom accurately so the tail mass equals exactly $1 - \alpha$. Moreover, $\mathrm{CVaR}_\alpha$ is a <em>coherent</em> risk measure: it satisfies monotonicity, translation invariance, positive homogeneity, and subadditivity, ensuring diversification can never increase measured portfolio tail risk.</p>
+<p>For continuous distributions, this equals $\mathbb{E}[L \mid L \ge \mathrm{VaR}_\alpha(L)]$; for discrete distributions, it weights the boundary atom accurately so the tail mass equals exactly $1 - \alpha$. $\mathrm{CVaR}_\alpha$ is also a <em>coherent</em> risk measure: it satisfies monotonicity, translation invariance, positive homogeneity, and subadditivity. Diversification can therefore never increase measured portfolio tail risk.</p>
 <p>Expected returns carry far more estimation noise than variances. Under a conjugate Normal-Normal model with prior $\mu \sim \mathcal{N}(\mu_0, \tau_0^2)$ and observed sample mean $\bar{r} \mid \mu \sim \mathcal{N}(\mu, \sigma^2/n)$, Bayes' rule produces the <strong>shrinkage posterior mean</strong>:</p>
 <p>$$\hat{\mu}_{\text{post}} = w\,\bar{r} + (1 - w)\,\mu_0, \qquad w = \frac{\tau_0^2}{\tau_0^2 + \sigma^2/n}.$$ </p>
 <p>When sample noise $\sigma^2/n$ is large compared to prior variance $\tau_0^2$, the data weight $w$ approaches $0$ and the estimate shrinks heavily toward the skeptical prior $\mu_0$ (often $0$ for excess alpha).</p>
@@ -1202,10 +1202,10 @@
         }
       ],
       stuckGuide: {
-        html: S`<div class="callout callout-tip"><h4>Keep Tail Mass Exact on Discrete Atoms</h4><p>When computing discrete $\mathrm{CVaR}_\alpha$, accumulate probability starting from the largest losses until total tail mass equals exactly $1 - \alpha$, splitting any boundary probability mass proportionally.</p></div><div class="callout callout-warning"><h4>Do Not Plug Unshrunk Means into Full Kelly</h4><p>Full Kelly is brutally sensitive to overestimating $\mu$: if true $\mu$ equals half of $\hat{\mu}$, full Kelly hits $2f^*_{\text{true}}$ and destroys compounding. Shrink $\hat{\mu}$ first, then apply fractional Kelly.</p></div>`
+        html: S`<div class="callout callout-tip"><h4>Keep Tail Mass Exact on Discrete Atoms</h4><p>When computing discrete $\mathrm{CVaR}_\alpha$, accumulate probability starting from the largest losses until total tail mass equals exactly $1 - \alpha$, splitting any boundary probability mass proportionally.</p></div><div class="callout callout-warning"><h4>Apply Shrinkage Before Kelly Sizing</h4><p>Full Kelly sizing is highly sensitive to overestimating $\mu$: if the true mean is half of $\hat{\mu}$, full Kelly allocates $2f^*_{\text{true}}$, reducing asymptotic log-growth to zero. Shrink $\hat{\mu}$ toward a prior and use a fractional Kelly multiplier.</p></div>`
       },
       selfStudyGuide: {
-        title: 'Tail Risk, Shrinkage, and Robust Sizing',
+        title: 'Tail Risk, Shrinkage, and Fractional Sizing',
         intro: 'Replace fragile point-estimate assumptions with coherent risk bounds and uncertainty-aware sizing.',
         cards: [
           {
@@ -1222,7 +1222,7 @@
           },
           {
             title: 'When This Method Fails',
-            content: S`Conjugate shrinkage assumes fixed variance and correctly specified prior width $\tau_0^2$; historical tail simulation cannot foresee structural regime breaks or unprecedented liquidity freezes absent from past data.`
+            content: S`Conjugate shrinkage assumes fixed variance and a correctly specified prior variance $\tau_0^2$, and historical tail simulation cannot capture structural regime changes or severe liquidity freezes absent from past data.`
           }
         ]
       },
@@ -1296,7 +1296,7 @@
           ],
           correctIndex: 0,
           hint: S`<p>Compare a single quantile cutoff against the average loss across all outcomes above that cutoff.</p>`,
-          correctExplanation: S`Averaging the quantile function over $[\alpha, 1]$ measures full tail severity and preserves convexity, ensuring diversification never increases measured risk.`,
+          correctExplanation: S`Averaging the quantile function over $[\alpha, 1]$ measures full tail severity and preserves convexity, so diversification never increases measured risk.`,
           wrongExplanations: {
             1: 'CVaR coherence holds for all integrable loss distributions without requiring normality.',
             2: S`In the two-position default example, standalone VaR equals $0$ while CVaR equals $80$.`,
@@ -1328,7 +1328,7 @@
           question: S`Two independent positions each lose $100$ with probability $0.04$ and $0$ with probability $0.96$. Compute $\mathrm{CVaR}_{0.95}(L_A + L_B)$ for the combined portfolio (round to 1 decimal place).`,
           accept: [103.2],
           tolerance: 0.05,
-          placeholder: 'e.g. 103.2',
+          placeholder: 'e.g. 57.4',
           hint: S`<p>The worst $5\%$ tail contains $0.0016$ mass at loss $200$ and $0.0484$ mass at loss $100$. Divide the weighted sum by $0.05$.</p>`,
           explanation: S`$\frac{0.0016(200) + 0.0484(100)}{0.05} = \frac{0.32 + 4.84}{0.05} = \frac{5.16}{0.05} = 103.2$.`,
           solution: S`$\mathrm{CVaR}_{0.95}(L_{A+B}) = \frac{0.32 + 4.84}{0.05} = 103.2$.`
@@ -1416,11 +1416,11 @@
         {
           type: 'how',
           front: 'How do you shrink a noisy sample mean return toward a skeptical prior?',
-          back: 'Apply the Normal-Normal posterior weighted average mu_post = w * r_bar + (1 - w) * mu_0, where w = tau_0^2 / (tau_0^2 + sigma^2/n).'
+          back: 'Apply the Normal-Normal posterior weighted average $\\mu_{\\text{post}} = w \\bar{r} + (1 - w) \\mu_0$, where $w = \\frac{\\tau_0^2}{\\tau_0^2 + \\sigma^2/n}$.'
         }
       ],
       cliffhanger: {
-        question: 'Return to growth-optimal sizing with your new Bayesian shrinkage lens: how does halving an estimated edge reshape the entire risk-reward frontier?',
+        question: 'How does shrinking an estimated mean return change the growth-optimal allocation and expected log-growth rate?',
         targetModuleId: 'quant-ml-risk',
         targetTopicId: 'kelly-sharpe-drawdowns',
         label: 'Revisit Kelly Sizing and Drawdowns'
@@ -1432,7 +1432,7 @@
     id: 'quant-ml-risk',
     order: 30,
     title: 'Risk Sizing, Factors, Microstructure, and Financial ML Rigor',
-    description: 'Apply mathematical rigor to position sizing, factor decomposition, execution costs, leakage-free validation, and regime uncertainty.',
+    description: 'Analyze logarithmic position sizing, linear factor risk decomposition, market-impact scaling, time-series cross-validation, and coherent tail-risk measures.',
     topics
   });
 })();

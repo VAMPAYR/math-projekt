@@ -238,3 +238,14 @@ test('isRecoveryAttempt detects missed items and honors duplicate-topic module s
   single.review.recordAttempt({ moduleId: 'calculus-a', topicId: 'limits-continuity', field: 'exercises', index: 0, correct: false });
   assert.equal(single.review.isRecoveryAttempt(null, 'limits-continuity', 'exercises', 0), true);
 });
+
+test('a review date beyond every interval is damage, and the item comes back now', () => {
+  const now = Date.UTC(2026, 9, 6, 12);
+  const key = 'calculus-a::limits-continuity::exercises::';
+  const { review } = harness(duplicateModules(), { schemaVersion: 2, items: {
+    [`${key}0`]: legacyItem({ moduleId: 'calculus-a', due: 1e300 }),
+    [`${key}1`]: legacyItem({ moduleId: 'calculus-a', index: 1, due: now + 75 * DAY })
+  } });
+  assert.deepEqual(Array.from(review.getDueItems(), item => item.index), [0]);
+  assert.equal(review.describeDue(review.getNextDue().due, now), 'in 11 weeks');
+});

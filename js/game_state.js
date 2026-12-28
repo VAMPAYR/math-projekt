@@ -84,6 +84,7 @@ const GameState = (() => {
     miniGameCorrect: 15,
     completionCorrect: 30,
     strategyCorrect: 15,
+    figureTask: 3,
     streakBonus3: 20,
     streakBonus5: 50,
     streakBonus10: 120,
@@ -127,7 +128,7 @@ const GameState = (() => {
   /* ---- Init ---- */
   function init() {
     load();
-    updateDayStreak();
+    if (rolloverParachute(currentUtcToday())) save();
   }
 
   function load() {
@@ -300,53 +301,28 @@ const GameState = (() => {
   }
 
   /* ---- Day Streak ---- */
-  function updateDayStreak() {
-    const today = currentUtcToday();
-    const rolledOver = rolloverParachute(today);
-
-    if (state.streakPaused === true) {
-      if (rolledOver) save();
-      return;
-    }
-
-    if (state.lastActiveDate === today) {
-      if (rolledOver) save();
-      return;
-    }
-
+  /* What the days since the last study day mean today: how many were missed, and whether freezes cover them. */
+  function streakGap(today) {
     const todayMs = parseUtcDate(today);
     const lastMs = parseUtcDate(state.lastActiveDate);
+    /* No earlier day, or a date in the future from a wrong clock. */
+    if (lastMs === null || todayMs === null || lastMs > todayMs) return { kept: false, days: [] };
+    const missed = Math.max(0, Math.round((todayMs - lastMs) / 86400000) - 1);
+    const kept = state.streakDays > 0 && missed <= state.streakParachute.remaining;
+    return { kept, days: kept ? Array.from({ length: missed }, (_, i) => formatUtcDate(lastMs + (i + 1) * 86400000)) : [] };
+  }
 
-    if (lastMs !== null && todayMs !== null) {
-      const diffDays = Math.round((todayMs - lastMs) / 86400000);
-      if (diffDays === 1) {
-        state.streakDays++;
-        state.lastActiveDate = today;
-      } else if (diffDays >= 2 && state.streakDays > 0) {
-        const missedDays = diffDays - 1;
-        if (missedDays <= state.streakParachute.remaining) {
-          state.streakParachute.remaining -= missedDays;
-          for (let i = 1; i <= missedDays; i++) {
-            state.streakParachute.usedDates.push(formatUtcDate(lastMs + i * 86400000));
-          }
-          if (state.streakParachute.usedDates.length > 31) {
-            state.streakParachute.usedDates = state.streakParachute.usedDates.slice(-31);
-          }
-          state.streakDays++;
-          state.lastActiveDate = today;
-        } else {
-          state.streakDays = 1;
-          state.lastActiveDate = today;
-        }
-      } else {
-        state.streakDays = 1;
-        state.lastActiveDate = today;
-      }
-    } else {
-      state.streakDays = 1;
-      state.lastActiveDate = today;
-    }
-    save();
+  /* A day counts when the learner answers something or finishes a lesson. Opening the site is not study. */
+  function countStudyDay() {
+    const today = currentUtcToday();
+    rolloverParachute(today);
+    if (state.streakPaused === true || state.lastActiveDate === today) return;
+    const { kept, days } = streakGap(today);
+    const chute = state.streakParachute;
+    chute.remaining -= days.length;
+    chute.usedDates = chute.usedDates.concat(days).slice(-31);
+    state.streakDays = kept ? state.streakDays + 1 : 1;
+    state.lastActiveDate = today;
   }
 
   function pauseStreak() {
@@ -362,9 +338,9 @@ const GameState = (() => {
     rolloverParachute(today);
     if (state.streakPaused) {
       state.streakPaused = false;
-      if (state.streakDays > 0) {
-        state.lastActiveDate = today;
-      }
+      /* The pause ends yesterday, so study today still counts as a new day. */
+      const yesterday = formatUtcDate(parseUtcDate(today) - 86400000);
+      if (state.streakDays > 0 && !(state.lastActiveDate > yesterday)) state.lastActiveDate = yesterday;
       save();
     }
     return getStreakStatus();
@@ -373,12 +349,13 @@ const GameState = (() => {
   function getStreakStatus() {
     const today = currentUtcToday();
     if (rolloverParachute(today)) save();
-    return {
-      days: state.streakDays,
-      paused: state.streakPaused === true,
-      lastActiveDate: state.lastActiveDate,
-      parachute: copyJson(state.streakParachute)
-    };
+    const paused = state.streakPaused === true;
+    const parachute = copyJson(state.streakParachute);
+    const { kept, days } = paused ? { kept: true, days: [] } : streakGap(today);
+    /* Freezes in use since the last study day already show, although they are booked only when study goes on. */
+    parachute.remaining -= days.length;
+    parachute.usedDates = parachute.usedDates.concat(days).slice(-31);
+    return { days: kept ? state.streakDays : 0, paused, lastActiveDate: state.lastActiveDate, parachute };
   }
 
   /* ---- Conceptual Feats ---- */
@@ -431,6 +408,7 @@ const GameState = (() => {
 
   /* ---- XP & Leveling ---- */
   function addXP(amount, source, flatBonus = 0) {
+    countStudyDay();
     // Apply streak multiplier
     let multiplier = 1;
     if (state.currentStreak >= 25) multiplier = 2.0;
@@ -535,7 +513,16 @@ const GameState = (() => {
     return { xpGained, streak: state.currentStreak, bestStreak: state.bestStreak };
   }
 
+  /* A task solved by moving a figure. A slow sweep can find the target without the idea, so the
+     task pays little and says nothing about mastery, accuracy, or an answer streak. */
+  function recordFigureTask() {
+    if (window.SFX) SFX.correct();
+    const xpGained = addXP(XP_REWARDS.figureTask, 'practice');
+    return { xpGained, streak: state.currentStreak, bestStreak: state.bestStreak };
+  }
+
   function recordWrongAnswer() {
+    countStudyDay();
     state.totalProblemsAttempted++;
     state.currentSessionAttempted++;
     state.currentStreak = 0;
@@ -558,12 +545,14 @@ const GameState = (() => {
       state.modeStats.speedDrill.bestWpm = wpm;
     }
 
-    let xp = correct * XP_REWARDS.drillProblem;
+    // Per-question drill XP is already awarded in recordCorrectAnswer(..., 'drill').
+    // Award only round-completion bonuses here to avoid double counting.
+    let xp = 0;
     if (correct === total && total >= 5) xp += XP_REWARDS.drillPerfectRound;
     if (timeSeconds < 60 && correct >= 10) xp += XP_REWARDS.drillBonusSpeed;
     if (correct === total && total > 0) state.hadPerfectDrill = true;
     if (window.SFX) SFX.drillEnd();
-    addXP(xp, 'speedDrill');
+    if (xp > 0) addXP(xp, 'speedDrill');
     save();
     return { wpm, xp };
   }
@@ -657,7 +646,7 @@ const GameState = (() => {
   function getXP() { return state.xp; }
   function getStreak() { return state.currentStreak; }
   function getBestStreak() { return state.bestStreak; }
-  function getStreakDays() { return state.streakDays; }
+  function getStreakDays() { return getStreakStatus().days; }
   function getAccuracy() {
     return state.totalProblemsAttempted > 0
       ? Math.round((state.totalProblemsCorrect / state.totalProblemsAttempted) * 100)
@@ -677,7 +666,7 @@ const GameState = (() => {
   return {
     init, load, save, getState,
     addXP, getXPForNextLevel, getXPProgress,
-    recordCorrectAnswer, recordWrongAnswer, recordChallengeComplete,
+    recordCorrectAnswer, recordFigureTask, recordWrongAnswer, recordChallengeComplete,
     recordDrillComplete, recordDailyChallenge,
     checkAchievements, unlockBadge, showXPGain, showGameToast,
     pauseStreak, resumeStreak, getStreakStatus,

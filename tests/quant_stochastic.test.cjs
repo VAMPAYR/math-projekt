@@ -103,8 +103,8 @@ test('module metadata and all 6 topics meet the full completeness rubric', () =>
     htmlField(topic.definition, `${loc}.definition`);
     htmlField(topic.stuckGuide, `${loc}.stuckGuide`);
 
-    // Formal definitions (2 cards)
-    assert.ok(Array.isArray(topic.formalDefinitions) && topic.formalDefinitions.length === 2, `${loc}.formalDefinitions count`);
+    // Formal definitions (5)
+    assert.ok(Array.isArray(topic.formalDefinitions) && topic.formalDefinitions.length === 5, `${loc}.formalDefinitions count`);
     for (const [i, def] of topic.formalDefinitions.entries()) {
       nonemptyText(def.term, `${loc}.formalDefinitions[${i}].term`);
       nonemptyText(def.symbol, `${loc}.formalDefinitions[${i}].symbol`);
@@ -140,8 +140,8 @@ test('module metadata and all 6 topics meet the full completeness rubric', () =>
       nonemptyText(s.content, `${loc}.universityWalkthrough.sections[${i}].content`);
     }
 
-    // Worked examples (2 examples, >= 1 predict gate)
-    assert.equal(topic.examples.length, 2, `${loc}.examples length`);
+    // Worked examples (3 examples, >= 1 predict gate)
+    assert.equal(topic.examples.length, 3, `${loc}.examples length`);
     let predictCount = 0;
     for (const [i, ex] of topic.examples.entries()) {
       nonemptyText(ex.title, `${loc}.examples[${i}].title`);
@@ -155,8 +155,8 @@ test('module metadata and all 6 topics meet the full completeness rubric', () =>
     }
     assert.ok(predictCount >= 1, `${loc} must include at least 1 predict self-explanation gate`);
 
-    // Exercises (2 MCQs, 4 distinct options, full distractor explanations)
-    assert.equal(topic.exercises.length, 2, `${loc}.exercises length`);
+    // Exercises (6 MCQs, 4 distinct options, full distractor explanations)
+    assert.equal(topic.exercises.length, 6, `${loc}.exercises length`);
     for (const [i, ex] of topic.exercises.entries()) {
       nonemptyText(ex.question, `${loc}.exercises[${i}].question`);
       assert.equal(ex.options.length, 4, `${loc}.exercises[${i}].options length`);
@@ -172,18 +172,18 @@ test('module metadata and all 6 topics meet the full completeness rubric', () =>
       });
     }
 
-    // Free response (2 problems)
-    assert.equal(topic.freeResponse.length, 2, `${loc}.freeResponse length`);
+    // Free response (12 or more problems; the first two carry a written solution)
+    assert.ok(topic.freeResponse.length >= 12, `${loc}.freeResponse length`);
     for (const [i, fr] of topic.freeResponse.entries()) {
       nonemptyText(fr.question, `${loc}.freeResponse[${i}].question`);
       assert.ok(Array.isArray(fr.accept) && fr.accept.length > 0, `${loc}.freeResponse[${i}].accept`);
       nonemptyText(fr.hint, `${loc}.freeResponse[${i}].hint`);
       nonemptyText(fr.explanation, `${loc}.freeResponse[${i}].explanation`);
-      nonemptyText(fr.solution, `${loc}.freeResponse[${i}].solution`);
+      if (i < 2) nonemptyText(fr.solution, `${loc}.freeResponse[${i}].solution`);
     }
 
     // Strategy select (1 item, 4 distinct options, full distractor explanations)
-    assert.equal(topic.strategySelect.length, 1, `${loc}.strategySelect length`);
+    assert.equal(topic.strategySelect.length, 2, `${loc}.strategySelect length`);
     const ss = topic.strategySelect[0];
     nonemptyText(ss.scenario, `${loc}.strategySelect[0].scenario`);
     assert.equal(ss.options.length, 4, `${loc}.strategySelect[0].options length`);
@@ -225,10 +225,10 @@ test('module metadata and all 6 topics meet the full completeness rubric', () =>
     assert.ok(!/\bundefined\b/.test(html1), `${loc}.stepBuilder rendered literal undefined`);
     assert.equal(topic.stepBuilder.length, 1, `${loc}.stepBuilder mutated length on re-render`);
 
-    // Flash cards (3 cards: define, why, how)
-    assert.equal(topic.flashCards.length, 3, `${loc}.flashCards length`);
+    // Flash cards (6; the first three are define, why, how)
+    assert.equal(topic.flashCards.length, 6, `${loc}.flashCards length`);
     assert.deepEqual(
-      Array.from(topic.flashCards.map(c => c.type)).sort(),
+      Array.from(topic.flashCards.slice(0, 3).map(c => c.type)).sort(),
       ['define', 'how', 'why'],
       `${loc}.flashCards must include define, why, how`
     );
@@ -236,6 +236,14 @@ test('module metadata and all 6 topics meet the full completeness rubric', () =>
       nonemptyText(card.front, `${loc}.flashCards[${i}].front`);
       nonemptyText(card.back, `${loc}.flashCards[${i}].back`);
     }
+
+    // Depth: recap, derivation chain, habits, and claims that fail
+    assert.equal(topic.prereqRecap.length, 3, `${loc}.prereqRecap length`);
+    assert.equal(topic.multiPart.length, 1, `${loc}.multiPart length`);
+    assert.ok(topic.multiPart[0].parts.length >= 4, `${loc}.multiPart[0].parts`);
+    assert.ok(topic.verificationHabits.length >= 3, `${loc}.verificationHabits`);
+    assert.equal(topic.counterexamples.length, 2, `${loc}.counterexamples length`);
+    for (const item of [...topic.freeResponse.slice(2), ...topic.multiPart[0].parts]) assert.equal(typeof item.verify, 'function', `${loc} numeric answer without verify`);
 
     // Cliffhanger resolves and never targets quant-ml-risk
     const ch = topic.cliffhanger;
