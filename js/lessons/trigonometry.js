@@ -20,17 +20,20 @@
     return path(`M${x1} ${y1}L${x2} ${y2}`, color, `stroke-width="4" ${more}`) + path(`M${tip(0.5)}L${x2} ${y2}L${tip(-0.5)}`, color, 'stroke-width="4"');
   };
 
+  /* The water in the harbor card: 6 m deep at the height 80, 20 units to a meter, 12 hours from left to right. */
+  const tide = 'M' + Array.from({ length: 49 }, (_, i) => `${(40 + 260 * i / 48).toFixed(1)} ${(80 - 50 * Math.sin(2 * Math.PI * i / 48)).toFixed(1)}`).join('L');
+
   register('right-triangle-ratios', {
     objective: 'Explain why sine, cosine, and tangent depend only on an angle, and use them to find lengths.',
-    minutes: 8,
+    minutes: 9,
     cards: [
       {
         type: 'discover', id: 'grow',
-        title: 'Make it bigger',
-        body: S`Drag the right end of the base outward. Make the slanted side at least $8$ long while the angle stays at $35^\circ$. Watch the three divisions under the picture.`,
+        title: 'Make a bigger roof',
+        body: S`The triangle is half of a garage roof, measured in meters. The slanted side is the <strong>rafter</strong>, the beam that carries the roof. Now plan a barn with the same $35^\circ$ roof angle. Drag the right end of the base outward until the rafter is at least $8$ m long. Watch the three divisions under the picture.`,
         figure: { widget: 'trig.right-triangle', params: { angle: 35, hyp: 4, words: 'plain', showGauges: false }, controls: [], readout: true },
-        answer: { kind: 'manipulate', goal: { named: 'grow' }, prompt: 'Grow the triangle until the slanted side is at least 8.' },
-        reveal: S`Every side grew, and every ratio stayed put. The large triangle is a scaled copy of the small one, so the scale factor cancels when you divide one side by another.`
+        answer: { kind: 'manipulate', goal: { named: 'grow' }, prompt: 'Grow the roof until the slanted side is at least 8.' },
+        reveal: S`Every side grew, and every ratio stayed put. The barn roof is a scaled copy of the garage roof, so the scale factor cancels when you divide one side by another.`
       },
       {
         type: 'predict', id: 'double-angle',
@@ -148,6 +151,27 @@
         reveal: S`$h = 1.5 \tan 28^\circ \approx 0.80$ km. Astronomers have estimated lunar heights from shadow lengths this way.`
       },
       {
+        type: 'check', id: 'rafter',
+        title: 'Cut the rafter',
+        body: S`Back to the barn with the $35^\circ$ roof. The <strong>ridge</strong> is the top edge of the roof. From the wall to the point below the ridge, the flat distance is $5$ m.`,
+        question: S`How long is the rafter $L$ from the wall to the ridge, in meters, to 1 decimal place?`,
+        figure: scene('Half of a barn roof as a right triangle. The rafter L rises at 35 degrees from the top of the wall to the ridge. The flat distance from the wall to the point below the ridge is 5 meters. The other half of the roof is dashed.', 176,
+          shape('M50 144H230V18Z', 'cobalt') + path('M230 18L306 71.2', 'fig-axis', 'stroke-dasharray="6 6"') + path('M50 146V174', 'fig-axis', 'stroke-width="6"') + path('M230 144V18', 'persimmon', 'stroke-width="4"') + path('M50 144H230', 'cobalt', 'stroke-width="5"')
+          + path('M50 144L230 18', 'fig-ink', 'stroke-width="5"') + path('M218 144V132H230M90 144A40 40 0 0 0 82.8 121.1', 'fig-ink', 'stroke-width="2"')
+          + word(108, 137, '35°') + word(130, 72, 'L') + word(140, 166, '5 m') + word(242, 16, 'ridge', 'start') + word(40, 168, 'wall', 'end')),
+        answer: {
+          kind: 'number', accept: [6.1], tolerance: 0.05, unit: 'm',
+          verify: () => Math.hypot(5, 5 * Math.tan(35 * DEG)),
+          feedback: {
+            '4.1': S`That is $5 \cos 35^\circ$. The rafter is the hypotenuse, so it must be longer than the $5$ m base.`,
+            '8.7': S`That divides by the sine. The $5$ m side lies next to the $35^\circ$ angle, so it belongs with the cosine.`,
+            '3.5': S`That is $5 \tan 35^\circ$, the height of the ridge above the wall.`
+          }
+        },
+        hint: S`The $5$ m side is adjacent, and the rafter is the hypotenuse. Which ratio links them?`,
+        reveal: S`$\cos 35^\circ = \dfrac{5}{L}$, so $L = \dfrac{5}{\cos 35^\circ} \approx 6.1$ m. The unknown side is in the denominator, so you divide.`
+      },
+      {
         type: 'limits', id: 'edges',
         title: 'Push the angle',
         body: S`Keep the hypotenuse fixed and let $\theta$ approach $90^\circ$. The picture goes as far as $75^\circ$.`,
@@ -196,20 +220,20 @@
 
   register('angle-measure-radians', {
     objective: 'Measure an angle by the length of its arc, convert to degrees, and find arcs and sectors.',
-    minutes: 8,
+    minutes: 9,
     cards: [
       {
         type: 'discover', id: 'one-radius',
-        title: 'Bend the radius',
-        body: S`Drag the end of the arc. The blue radius is your ruler: make the arc along the circle exactly as long as it.`,
+        title: 'Turn a sprinkler arm',
+        body: S`Seen from above, a long sprinkler arm turns around a post in the middle of a field. The blue radius shows where the arm started, and the thin solid line shows where it is now. Drag the end of the arc until the tip of the arm has traveled exactly one arm length along the circle.`,
         figure: { widget: 'trig.radian-wrap', params: { theta: 2.4, r: 2, showArea: false }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'one' }, prompt: 'Make the arc exactly one radius long.' },
-        reveal: S`The angle you built is one <strong>radian</strong>. It is a little under $60^\circ$. At $60^\circ$ the straight line between the two ends is one radius long, and the arc that bends around it is longer.`
+        reveal: S`The arm turned through one <strong>radian</strong>. It is a little under $60^\circ$. At $60^\circ$ the straight line between the two ends is one radius long, and the arc that bends around it is longer.`
       },
       {
         type: 'predict', id: 'bigger',
         title: 'Grow the circle',
-        body: S`The arc is one radius long. Now the whole circle grows, and the new arc is again one new radius long.`,
+        body: S`The arc is one radius long. Now the sprinkler gets a longer arm. The whole circle grows, and the new arc is again one new radius long.`,
         question: 'How does the angle compare with before?',
         figure: { widget: 'trig.radian-wrap', params: { theta: 1, r: 1.25, showArea: true }, controls: [], readout: true },
         answer: {
@@ -339,6 +363,26 @@
         reveal: S`$s \approx 384\,000 \cdot 0.0090 \approx 3\,500$ km. Radians let an angle turn a distance into a size.`
       },
       {
+        type: 'check', id: 'watered',
+        title: 'Water a slice',
+        body: S`A sprinkler arm on a large farm is $400$ m long. It turns through $1.2$ radians and waters every place it passes over.`,
+        question: S`How many hectares does it water, to 1 decimal place? One hectare is $10\,000$ m².`,
+        figure: scene('A field seen from above. The sprinkler arm, 400 meters long, turns around a post at the lower left through 1.2 radians. The shaded sector is the watered part.', 176,
+          shape('M60 150H190A130 130 0 0 0 107.1 28.8Z', 'cobalt') + path('M190 150A130 130 0 0 0 107.1 28.8', 'cobalt', 'stroke-width="5"') + path('M60 150H190', 'fig-axis', 'stroke-width="3" stroke-dasharray="7 7"') + path('M60 150L107.1 28.8', 'fig-ink', 'stroke-width="5"')
+          + path('M86 150A26 26 0 0 0 69.4 125.8', 'fig-ink', 'stroke-width="2"') + spot(60, 150) + word(88, 134, '1.2 rad', 'start') + word(132, 92, 'watered') + word(125, 170, '400 m') + word(52, 154, 'post', 'end')),
+        answer: {
+          kind: 'number', accept: [9.6], tolerance: 0.05, unit: 'ha',
+          verify: () => 1.2 / (2 * Math.PI) * (Math.PI * 400 ** 2) / 10000,
+          feedback: {
+            '19.2': S`That is $r^2\theta$. A sector is half of that, because a full turn must give $\pi r^2$.`,
+            '96000': S`That is the area in square meters. Divide by $10\,000$ to get hectares.`,
+            '480': S`That is $r\theta$, the path of the tip in meters. The question asks for an area.`
+          }
+        },
+        hint: S`Find the sector area $\frac{1}{2}r^2\theta$ in square meters first.`,
+        reveal: S`$\frac{1}{2} \cdot 400^2 \cdot 1.2 = 96\,000$ m², which is $9.6$ hectares. During the same turn the tip travels $400 \cdot 1.2 = 480$ m.`
+      },
+      {
         type: 'limits', id: 'edges',
         title: 'Check the formulas',
         tests: [
@@ -362,15 +406,15 @@
 
   register('unit-circle', {
     objective: 'Read sine and cosine of any angle as the coordinates of a point on the unit circle.',
-    minutes: 8,
+    minutes: 9,
     cards: [
       {
         type: 'discover', id: 'half-high',
-        title: 'Hunt a height',
-        body: S`The circle has radius $1$. Drag the point until it is $\frac{1}{2}$ above the horizontal axis and left of the vertical axis.`,
+        title: 'Ride a Ferris wheel',
+        body: S`The circle is a Ferris wheel seen from the side, and the point is your seat. Count the radius of the wheel as $1$. Drag the seat until it is $\frac{1}{2}$ above the center, on the left side of the wheel.`,
         figure: { widget: 'trig.unit-circle', params: { theta: 40, showSigns: false }, controls: [], readout: false },
-        answer: { kind: 'manipulate', goal: { named: 'half-left' }, prompt: 'Put the point half a radius up, on the left.' },
-        reveal: S`The angle is $150^\circ$. Its mirror image at $30^\circ$ has the same height. No right triangle holds a $150^\circ$ angle beside a right angle, yet the point still has a height.`
+        answer: { kind: 'manipulate', goal: { named: 'half-left' }, prompt: 'Put the seat half a radius up, on the left.' },
+        reveal: S`The angle is $150^\circ$, measured from the right side of the wheel. Its mirror image at $30^\circ$ has the same height. No right triangle holds a $150^\circ$ angle beside a right angle, yet the seat still has a height.`
       },
       {
         type: 'predict', id: 'mirror',
@@ -516,6 +560,28 @@
         reveal: S`A circle of radius $r$ scales the point to $(r\cos\theta,\ r\sin\theta)$. Here $0.8 \cos 150^\circ \approx -0.69$ m.`
       },
       {
+        type: 'check', id: 'seat-height',
+        title: 'Board at the bottom',
+        body: S`A large Ferris wheel has a radius of $60$ m, and its center is $70$ m above the ground. You board at the lowest point. The wheel then turns $120^\circ$ counterclockwise.`,
+        question: 'How high is your seat above the ground now, in meters?',
+        figure: scene('A Ferris wheel seen from the side, with radius 60 meters and its center 70 meters above the ground. The seat starts at the lowest point and has turned 120 degrees counterclockwise. Its height above the ground is marked with a question mark.', 174,
+          '<circle cx="150" cy="80" r="66"/>' + path('M14 157H306', 'fig-axis', 'stroke-width="3"') + path('M62 80H150', 'fig-axis', 'stroke-width="2" stroke-dasharray="4 6"') + path('M150 80V146', 'fig-axis', 'stroke-width="3" stroke-dasharray="7 7"')
+          + path('M56 80H68M62 80V157', 'fig-ink', 'stroke-width="2"') + path('M150 80L207.2 47', 'fig-ink', 'stroke-width="4"') + path('M150 106A26 26 0 0 0 172.5 67', 'fig-ink', 'stroke-width="2"') + path('M207.2 47H270', 'persimmon', 'stroke-width="2" stroke-dasharray="4 6"') + path('M270 47V157', 'persimmon', 'stroke-width="5"')
+          + '<circle cx="150" cy="146" r="6" fill="var(--fig-bg)"/><circle cx="207.2" cy="47" r="7" fill="var(--persimmon)"/>' + spot(150, 80)
+          + word(188, 107, '120°') + word(172, 54, '60 m', 'end') + word(54, 123, '70 m', 'end') + word(282, 107, '?', 'start') + word(116, 152, 'start', 'end')),
+        answer: {
+          kind: 'number', accept: [100], tolerance: 0.5, unit: 'm',
+          verify: () => 70 - 60 * Math.cos(120 * DEG),
+          feedback: {
+            '122': S`That uses $\sin 120^\circ$, which measures from the right side of the wheel. You boarded at the bottom, at $-90^\circ$.`,
+            '30': S`That is the height above the center. The center itself is $70$ m up.`,
+            '40': S`That places the seat below the center. The turn passes the right side of the wheel and goes $30^\circ$ beyond it.`
+          }
+        },
+        hint: S`The bottom of the wheel is at $-90^\circ$. Add the turn.`,
+        reveal: S`You start at $-90^\circ$, so the turn ends at $-90^\circ + 120^\circ = 30^\circ$. The seat is $60 \sin 30^\circ = 30$ m above the center, which makes $70 + 30 = 100$ m above the ground.`
+      },
+      {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
@@ -529,15 +595,15 @@
 
   register('trig-identities', {
     objective: 'Explain where the main identities come from, and use them with the right domain.',
-    minutes: 8,
+    minutes: 9,
     cards: [
       {
         type: 'discover', id: 'equal-squares',
-        title: 'Balance two squares',
-        body: S`A right triangle with hypotenuse $1$ carries a square on each side. Drag its top corner along the quarter circle until the two smaller squares match.`,
+        title: 'Dim a screen',
+        body: S`Many flat screens send out <strong>polarized</strong> light, whose waves swing in one direction only. Turn polarizing sunglasses in front of one, and it goes dim. Count all of the light as $1$. After a turn of $\theta$ from the brightest position, the lenses pass the blue part, $\cos^2\theta$, and block the red part, $\sin^2\theta$. Drag the top corner of the triangle until they pass half of the light.`,
         figure: { widget: 'trig.identity-squares', params: { angle: 30 }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'equal' }, prompt: 'Make the two smaller squares equal.' },
-        reveal: S`At $45^\circ$ each leg square has area $\frac{1}{2}$. Together they fill the large square, whose area is $1$.`
+        reveal: S`At $45^\circ$ each leg square has area $\frac{1}{2}$: half of the light passes, and half is blocked. Together the two squares fill the large square, whose area is $1$. Real lenses pass slightly less than this ideal filter.`
       },
       {
         type: 'predict', id: 'unbalance',
@@ -554,7 +620,7 @@
           ]
         },
         then: { set: { angle: 65 }, animate: 'glide' },
-        reveal: S`The legs are $\cos\theta$ and $\sin\theta$, so $\cos^2\theta + \sin^2\theta = 1$. It is the Pythagorean theorem on the unit circle.`
+        reveal: S`The legs are $\cos\theta$ and $\sin\theta$, so $\cos^2\theta + \sin^2\theta = 1$. It is the Pythagorean theorem on the unit circle. For the sunglasses it says that passed light and blocked light always add to all of the light.`
       },
       {
         type: 'check', id: 'recover',
@@ -683,6 +749,28 @@
         reveal: S`$\sin 150^\circ = \sin 30^\circ$, so $2\alpha = 150^\circ$ and $\alpha = 75^\circ$. The identity $\sin(180^\circ - x) = \sin x$ pairs a low shot with a high one.`
       },
       {
+        type: 'check', id: 'third-filter',
+        title: 'Add a third filter',
+        body: S`Two polarizing filters at right angles let no light through. Now slide a third one between them, turned by $\theta$ from the first. It passes $\cos^2\theta$ of the light that leaves the first filter. The last filter passes $\sin^2\theta$ of what reaches it.`,
+        question: 'Write the part that gets through all three with a double angle.',
+        figure: scene('Three filters in a row with light passing from left to right. The line on the first filter is upright, the line on the middle one is turned by the angle theta, and the line on the last one is level.', 132,
+          path('M6 56H38M102 56H128M192 56H218', 'marigold', 'stroke-width="5"') + path('M282 56H312', 'marigold', 'stroke-width="2.5"') + path('M42 8H98V104H42ZM132 8H188V104H132ZM222 8H278V104H222Z', 'fig-axis') + shape('M42 8H98V104H42ZM132 8H188V104H132ZM222 8H278V104H222Z', 'cobalt')
+          + path('M160 28V84', 'fig-axis', 'stroke-width="2" stroke-dasharray="4 6"') + path('M70 26V86M142.8 80.6L177.2 31.4M224 56H276', 'fig-ink', 'stroke-width="5"') + path('M160 34A22 22 0 0 1 172.6 38', 'fig-ink', 'stroke-width="2"')
+          + word(168, 26, 'θ') + word(70, 124, 'first') + word(160, 124, 'third') + word(250, 124, 'last')),
+        answer: {
+          kind: 'slots',
+          template: S`$\cos^2\theta \, \sin^2\theta = {0} \, \sin^2 {1}$`,
+          tiles: [S`$\frac{1}{4}$`, S`$\frac{1}{2}$`, S`$2\theta$`, S`$\theta$`],
+          solution: [S`$\frac{1}{4}$`, S`$2\theta$`],
+          feedback: {
+            [S`0:$\frac{1}{2}$`]: S`$\sin\theta\cos\theta = \frac{1}{2}\sin 2\theta$, and here both sides are squared. The half is squared too.`,
+            [S`1:$\theta$`]: S`At $90^\circ$ the middle filter blocks everything, yet $\sin^2 90^\circ = 1$. The product needs the double angle.`
+          }
+        },
+        hint: S`Square both sides of $\sin\theta\cos\theta = \frac{1}{2}\sin 2\theta$.`,
+        reveal: S`The part is $\frac{1}{4}\sin^2 2\theta$, which is largest at $\theta = 45^\circ$. There one quarter of the light gets through, although the two outer filters alone pass none.`
+      },
+      {
         type: 'limits', id: 'testing',
         title: 'Test a formula',
         body: S`Before you trust a formula you half remember, try it on angles you know.`,
@@ -707,15 +795,15 @@
 
   register('trig-equations', {
     objective: 'Find every solution of a trigonometric equation, and say what an inverse function leaves out.',
-    minutes: 8,
+    minutes: 9,
     cards: [
       {
         type: 'discover', id: 'touch',
-        title: 'Just touch',
-        body: S`The flat line is at height $c$, and each dot marks a place where $\sin x = c$. Move the line until it only grazes the wave.`,
+        title: 'Wait for the tide',
+        body: S`The wave is the water level in a harbor as time $x$ passes, measured from its average. A ship can enter while the water stands above the flat line, at height $c$. Each dot marks a moment when the water passes the line, so $\sin x = c$. Move the line until it only grazes the wave.`,
         figure: { widget: 'trig.equation-lines', params: { c: -0.5 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'crest' }, prompt: 'Make the line just touch the wave.' },
-        reveal: S`At $c = \pm 1$ two solutions merge into one. Beyond that the line misses the wave, because $\sin x$ never leaves $[-1, 1]$.`
+        reveal: S`At $c = \pm 1$, high tide or low tide, two solutions merge into one. Beyond that the line misses the wave, because $\sin x$ never leaves $[-1, 1]$. A ship that needs more water than high tide brings can never enter.`
       },
       {
         type: 'predict', id: 'longer',
@@ -853,6 +941,27 @@
         reveal: S`$120\pi t = \frac{\pi}{6}$ gives $t = \frac{1}{720}$ s, about $1.39$ ms.`
       },
       {
+        type: 'check', id: 'harbor',
+        title: 'Enter the harbor',
+        body: S`A harbor is $d(t) = 6 + 2.5 \sin\!\left(\dfrac{\pi t}{6}\right)$ meters deep, with $t$ in hours. A ship needs at least $7.25$ m of water. The model rounds the time between high tides to $12$ hours.`,
+        question: S`For how many hours in each $12$-hour cycle can the ship enter?`,
+        figure: scene('The depth of the harbor over 12 hours. The wave starts at 6 meters, rises above the dashed level of 7.25 meters, falls below it again, and returns to 6 meters.', 172,
+          path('M40 10V146H308', 'fig-axis', 'stroke-width="2"') + path('M40 80H304', 'fig-axis', 'stroke-width="1.75" stroke-dasharray="3 6"') + path('M40 55H304', 'persimmon', 'stroke-width="3" stroke-dasharray="8 6"') + path(tide, 'cobalt', 'stroke-width="4.5"')
+          + path('M170 141V151M300 141V151', 'fig-axis', 'stroke-width="2"') + word(34, 85, '6 m', 'end') + word(306, 47, '7.25 m', 'end') + word(40, 166, '0') + word(170, 166, '6 h') + word(300, 166, '12 h')),
+        answer: {
+          kind: 'number', accept: [4], tolerance: 0.01, unit: 'h',
+          verify: () => { let wet = 0; for (let i = 0; i < 12000; i++) if (6 + 2.5 * Math.sin(Math.PI * (i + 0.5) / 6000) >= 7.25) wet++; return wet / 1000; },
+          feedback: {
+            '1': S`At $t = 1$ the water is deep enough for the first time. Find when it gets too shallow again.`,
+            '5': S`At $t = 5$ the water gets too shallow again. Subtract the time when the ship could first enter.`,
+            '8': S`That counts the hours when the water is too shallow.`,
+            '6': S`For $6$ hours the water stands above its average of $6$ m. The ship needs $7.25$ m.`
+          }
+        },
+        hint: S`Solve $\sin\!\left(\frac{\pi t}{6}\right) = \frac{1}{2}$. You need both solutions in the cycle.`,
+        reveal: S`$\frac{\pi t}{6}$ equals $\frac{\pi}{6}$ or $\frac{5\pi}{6}$, so $t = 1$ or $t = 5$. The ship can enter during the $4$ hours between them. An inverse key gives only $t = 1$. On many real coasts, high tides come about $12$ hours and $25$ minutes apart.`
+      },
+      {
         type: 'limits', id: 'edges',
         title: 'Know the edges',
         tests: [
@@ -876,20 +985,20 @@
 
   register('law-sines-cosines', {
     objective: 'Solve triangles without a right angle, and decide how many triangles fit the data.',
-    minutes: 9,
+    minutes: 10,
     cards: [
       {
         type: 'discover', id: 'open',
-        title: 'Open the hinge',
-        body: S`Two sides meet at a hinge. The bars below compare the square on the third side, $c^2$, with $a^2 + b^2$. Drag the upper corner.`,
+        title: 'Measure across a lake',
+        body: S`You stand on a lake shore at the lower left corner of the triangle. The blue sides $a$ and $b$ lead over land to two other points on the shore. The red side $c$ crosses the water, so you cannot pace it out. The bars below compare $c^2$ with $a^2 + b^2$. Drag the upper corner.`,
         figure: { widget: 'trig.cosine-law', params: { gamma: 55 }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'right' }, prompt: 'Make the lower bar exactly as long as the upper pair.' },
-        reveal: S`The bars match at $90^\circ$, which is the Pythagorean theorem. Every other angle leaves a gap.`
+        reveal: S`The bars match at $90^\circ$, which is the Pythagorean theorem. A square corner would give you the distance across the water at once. Every other angle leaves a gap, and this lesson measures that gap.`
       },
       {
         type: 'predict', id: 'wider',
         title: 'Open past square',
-        body: S`The hinge is at $90^\circ$. It is about to open to $130^\circ$.`,
+        body: S`Think of the lower left corner, $C$, as a hinge. It is at $90^\circ$, and it is about to open to $130^\circ$.`,
         question: S`How will $c^2$ compare with $a^2 + b^2$?`,
         figure: { widget: 'trig.cosine-law', params: { gamma: 90 }, controls: [], readout: true },
         answer: {
@@ -911,20 +1020,20 @@
       },
       {
         type: 'check', id: 'third-side',
-        title: 'Find the third side',
-        body: S`Two sides of $5$ m and $7$ m meet at $40^\circ$.`,
-        question: 'How long is the third side, in meters, to 2 decimal places?',
+        title: 'Find the distance across',
+        body: S`From your place on the shore, one point is $500$ m away and the other is $700$ m away. The two directions differ by $40^\circ$.`,
+        question: 'How far apart are the two points across the water, in meters, to the nearest meter?',
         answer: {
-          kind: 'number', accept: [4.51], tolerance: 0.005, unit: 'm',
-          verify: () => Math.sqrt(25 + 49 - 70 * Math.cos(40 * DEG)),
+          kind: 'number', accept: [451], tolerance: 0.5, unit: 'm',
+          verify: () => Math.hypot(700 - 500 * Math.cos(40 * DEG), 500 * Math.sin(40 * DEG)),
           feedback: {
-            '8.6': S`That is $\sqrt{25 + 49}$, which assumes a right angle. Subtract $2ab\cos 40^\circ$.`,
-            '20.38': S`That is $c^2$. Take the square root.`,
-            '11.3': S`The correction was added. At an acute angle it is subtracted.`
+            '860': S`That is $\sqrt{500^2 + 700^2}$, which assumes a right angle. Subtract $2ab\cos 40^\circ$.`,
+            '203769': S`That is $c^2$. Take the square root.`,
+            '1130': S`The correction was added. At an acute angle it is subtracted.`
           }
         },
-        hint: S`Compute $c^2 = 25 + 49 - 70\cos 40^\circ$ first.`,
-        reveal: S`$c^2 \approx 74 - 53.62 = 20.38$, so $c \approx 4.51$ m.`
+        hint: S`Compute $c^2 = 500^2 + 700^2 - 2 \cdot 500 \cdot 700 \cos 40^\circ$ first.`,
+        reveal: S`$c^2 \approx 740\,000 - 536\,231 = 203\,769$, so $c \approx 451$ m. You found the distance without crossing the water.`
       },
       {
         type: 'derive', id: 'coordinates',
@@ -1031,6 +1140,27 @@
         reveal: S`$R^2 = 900 + 1600 - 2400\cos 120^\circ = 3700$, so $R \approx 60.8$ N.`
       },
       {
+        type: 'check', id: 'rock',
+        title: 'Locate a rock',
+        body: S`A rock stands out in the lake. You mark two points $A$ and $B$, $200$ m apart on a straight shore. The angle between the shore and the rock is $62^\circ$ at $A$ and $71^\circ$ at $B$.`,
+        question: 'How far is the rock from A, in meters, to the nearest meter?',
+        figure: scene('A triangle over the water of a lake. A and B are 200 meters apart on the shore at the bottom. The rock is the top corner. The angle at A is 62 degrees and the angle at B is 71 degrees. The side from A to the rock is marked with a question mark.', 178,
+          shape('M14 10H306V152H14Z', 'cobalt') + path('M14 152H306', 'fig-axis', 'stroke-width="3"') + path('M214 152L169.2 21.9', 'fig-ink', 'stroke-width="3"') + path('M100 152L169.2 21.9', 'persimmon', 'stroke-width="5"') + path('M100 152H214', 'fig-ink', 'stroke-width="5"')
+          + path('M124 152A24 24 0 0 0 111.3 130.8M192 152A22 22 0 0 1 206.8 131.2', 'fig-ink', 'stroke-width="2"') + spot(100, 152) + spot(214, 152) + '<circle cx="169.2" cy="21.9" r="7" fill="var(--fig-ink)" stroke="none"/>'
+          + word(136, 139, '62°') + word(181, 137, '71°') + word(122, 84, '?', 'end') + word(182, 27, 'rock', 'start') + word(54, 60, 'lake') + word(90, 170, 'A') + word(224, 170, 'B') + word(157, 172, '200 m')),
+        answer: {
+          kind: 'number', accept: [259], tolerance: 0.5, unit: 'm',
+          verify: () => { const [p, q] = [Math.tan(62 * DEG), Math.tan(71 * DEG)]; const x = 200 * q / (p + q); return Math.hypot(x, x * p); },
+          feedback: {
+            '241': S`That is the distance from $B$. The side from $A$ to the rock faces the angle at $B$.`,
+            '214': S`That puts the $200$ m side across from the angle at $A$. It faces the angle at the rock.`,
+            '155': S`The ratio is upside down. The side you want faces $71^\circ$, so $\sin 71^\circ$ goes on top.`
+          }
+        },
+        hint: S`Find the angle at the rock first. The $200$ m side faces it.`,
+        reveal: S`The angle at the rock is $180^\circ - 62^\circ - 71^\circ = 47^\circ$. The sine law gives $\dfrac{200 \sin 71^\circ}{\sin 47^\circ} \approx 259$ m. Surveyors call this method <strong>triangulation</strong>.`
+      },
+      {
         type: 'limits', id: 'edges',
         title: 'Push the hinge',
         body: S`Drag the corner and compare $c$ with each case.`,
@@ -1056,20 +1186,20 @@
 
   register('trig-graphs-inverse', {
     objective: 'Read a wave from its formula, build a formula from a wave, and use arcsine within its range.',
-    minutes: 8,
+    minutes: 9,
     cards: [
       {
         type: 'discover', id: 'lift',
-        title: 'Lift the wave',
-        body: S`A point runs around the circle, and its height draws the wave. Raise the wave until its lowest points rest on the horizontal axis.`,
+        title: 'Follow a tire valve',
+        body: S`The circle is a bicycle wheel, and the point on it is the valve of the tire. The wave shows the height of the valve while the wheel turns. The horizontal axis is the road, so the wheel is half sunk. Raise the wave until its lowest points rest on the road.`,
         figure: { widget: 'trig.wave', params: { showTarget: false }, controls: ['D'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'above-axis' }, prompt: 'Raise the wave until it only touches the axis from above.' },
-        reveal: S`The circle moved up with the wave. The new center line, the <strong>midline</strong>, sits one radius above the axis.`
+        reveal: S`The wheel moved up with the wave. The new center line, the <strong>midline</strong>, sits one radius above the road, level with the center of the wheel.`
       },
       {
         type: 'predict', id: 'faster',
         title: 'Spin faster',
-        body: S`The point is about to circle twice as fast: $\sin x$ becomes $\sin 2x$.`,
+        body: S`The wheel is about to turn twice as fast: $\sin x$ becomes $\sin 2x$.`,
         question: S`What happens to the length of one cycle?`,
         figure: { widget: 'trig.wave', params: { showTarget: false }, controls: [], readout: true },
         answer: {
@@ -1203,6 +1333,29 @@
           ]
         },
         reveal: S`The sum is $\sin x - \tfrac12\sin x = \tfrac12\sin x$. Half of the noise is left.`
+      },
+      {
+        type: 'check', id: 'pedal',
+        title: 'Follow a pedal',
+        body: S`Now watch a pedal of the bicycle. Its arm is $0.17$ m long and turns around a point $0.28$ m above the road, $1.5$ times each second. At $t = 0$ the pedal is level with that point and rising.`,
+        question: S`Write the height of the pedal above the road, in meters, after $t$ seconds.`,
+        figure: scene('A pedal on an arm 0.17 meters long moves in a circle. The center of the circle is 0.28 meters above the road. The pedal is level with the center, on the left, and moves up.', 172,
+          path('M14 152H306', 'fig-axis', 'stroke-width="3"') + '<circle cx="160" cy="68" r="51" stroke="var(--fig-axis)" stroke-dasharray="4 6"/>' + path('M160 68V152', 'fig-ink', 'stroke-width="2"') + path('M160 68H109', 'cobalt', 'stroke-width="6"') + arrow(109, 58, 109, 24, 'persimmon')
+          + spot(160, 68) + '<circle cx="109" cy="68" r="7" fill="var(--persimmon)"/>' + word(134, 89, '0.17 m') + word(168, 140, '0.28 m', 'start') + word(94, 73, 'pedal', 'end') + word(290, 145, 'road')),
+        answer: {
+          kind: 'slots',
+          template: S`$h = {0} \sin({1}\, t) + {2}$`,
+          tiles: ['0.17', '0.28', '0.45', S`$3\pi$`, '1.5'],
+          solution: ['0.17', S`$3\pi$`, '0.28'],
+          feedback: {
+            '0:0.28': S`$0.28$ m is the height of the center. The amplitude is the length of the arm.`,
+            '0:0.45': S`$0.45$ m is the highest point of the pedal. The amplitude is measured from the midline.`,
+            '1:1.5': S`$1.5$ counts turns per second. Each turn adds $2\pi$ to the angle.`,
+            '2:0.45': S`$0.45$ m is the highest point of the pedal. The midline is the height of the center.`
+          }
+        },
+        hint: S`How far does the angle grow in one second, in radians?`,
+        reveal: S`The arm gives the amplitude $0.17$, and the center gives the midline $0.28$. In one second the angle grows by $1.5 \cdot 2\pi = 3\pi$. The pedal stays between $0.11$ m and $0.45$ m above the road.`
       },
       {
         type: 'limits', id: 'edges',

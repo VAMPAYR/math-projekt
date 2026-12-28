@@ -16,8 +16,26 @@
 
   register('triangles', {
     objective: S`Explain why the squares on the legs of a right triangle fill the square on its hypotenuse, and use the fact in both directions.`,
-    minutes: 11,
+    minutes: 12,
     cards: [
+      {
+        type: 'predict', id: 'square-corner',
+        title: 'Check a corner',
+        body: S`A builder joins two boards and wants a perfect right angle. One board is marked $3$ m from the corner and the other $4$ m from the corner. The tape between the two marks reads exactly $5$ m.`,
+        question: 'What does this say about the corner?',
+        figure: scene('Two boards meet at a corner. A mark on the level board is 4 meters from the corner, and a mark on the upright board is 3 meters from it. The tape between the marks is 5 meters long. The angle at the corner is marked with a question mark.', 170,
+          shape('M90 134H226V32Z', 'marigold') + path('M226 134H40', 'cobalt', 'stroke-width="9"') + path('M226 134V10', 'cobalt', 'stroke-width="9"') + path('M90 134L226 32', 'persimmon', 'stroke-width="4"')
+          + path('M90 122V146M214 32H238', 'fig-ink', 'stroke-width="3"') + word(158, 160, '4 m') + word(246, 88, '3 m', 'start') + word(146, 78, '5 m', 'end') + word(206, 122, '?')),
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`It is exactly $90^\circ$`, correct: true, feedback: S`The three lengths settle the angle.` },
+            { text: S`It is close to $90^\circ$, but the builder cannot be sure`, feedback: S`With exact lengths there is no doubt. Three fixed sides allow only one angle at the corner.` },
+            { text: 'Nothing, until someone measures the angle', feedback: S`The tape is enough. Three fixed sides leave the corner no freedom to open or close.` }
+          ]
+        },
+        reveal: S`Builders check corners with $3$, $4$, and $5$, and they need no tool for angles. This lesson shows why these lengths work.`
+      },
       {
         type: 'discover', id: 'slide',
         title: 'Slide four triangles',
@@ -189,6 +207,22 @@
         reveal: S`$\sqrt{2^2 + 3^2} = \sqrt{13} \approx 3.6$ mm. Independence plays the part of the right angle. Errors that always push the same way would add as lengths and give $5$ mm.`
       },
       {
+        type: 'check', id: 'deck-corner',
+        title: 'Square up a deck',
+        body: S`On a larger deck the builder marks $6$ m along one side and $8$ m along the other. This time the tape between the marks reads $10.1$ m.`,
+        question: 'What is true about the corner?',
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: S`It is wider than $90^\circ$`, correct: true, feedback: S`The tape is longer than the $10$ m that a right angle needs.` },
+            { text: S`It is exactly $90^\circ$`, feedback: S`A right angle needs $6^2 + 8^2 = 100$ to equal the square of the tape. Here $10.1^2 = 102.01$.` },
+            { text: S`It is narrower than $90^\circ$`, feedback: S`Closing the corner brings the two marks together, so the tape would read less than $10$ m.` }
+          ]
+        },
+        hint: S`Which length would the tape show at a right angle?`,
+        reveal: S`At $90^\circ$ the tape reads $\sqrt{36 + 64} = 10$ m. It reads more, so the corner is open too wide. The builder pushes the two sides together until the tape reads $10$ m.`
+      },
+      {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
@@ -202,15 +236,15 @@
 
   register('points-lines-angles', {
     objective: S`Find an unknown angle from crossing and parallel lines, and say which fact allows each step.`,
-    minutes: 8,
+    minutes: 9,
     cards: [
       {
         type: 'discover', id: 'two-lines',
-        title: 'Turn one line',
-        body: S`Drag the crossing line until the yellow angle reads $110^\circ$. Keep an eye on the blue angle across from it while you drag.`,
+        title: 'Open a folding table',
+        body: S`This is a folding table, seen from the side. Its two crossed supports turn around one bolt. Drag one support until the yellow angle reads $110^\circ$. Keep an eye on the blue angle across from it while you drag.`,
         figure: { widget: 'geometry.crossing-angles', params: { theta: 62 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { state: 'theta', near: 110, tolerance: 1 }, prompt: S`Make the yellow angle $110^\circ$.` },
-        reveal: S`The blue angle matched the yellow one the whole way. They sit opposite each other where the two lines cross, and turning one line changes both by the same amount.`
+        reveal: S`The blue angle matched the yellow one the whole way. They sit opposite each other where the two lines cross, and turning one support changes both by the same amount.`
       },
       {
         type: 'idea', id: 'parts',
@@ -337,6 +371,26 @@
         ]
       },
       {
+        type: 'check', id: 'level-table',
+        title: 'Level the table',
+        body: S`The folding table stands on a level floor. The blue support makes an angle of $35^\circ$ with the floor and $38^\circ$ with the table top. The two angles lie on opposite sides of the support.`,
+        question: 'By how many degrees does the top lean?',
+        figure: scene('A folding table seen from the side. One support rises from the floor on the left to the table top on the right. It makes 35 degrees with the floor and 38 degrees with the top. The second support crosses it. The top leans down to the right.', 174,
+          path('M14 150H306', 'fig-axis', 'stroke-width="3"') + path('M250 150L95 23', 'fig-axis', 'stroke-width="6"') + path('M70 150L220 45', 'cobalt', 'stroke-width="6"') + path('M42.7 13.7L298.8 58.9', 'persimmon', 'stroke-width="6"')
+          + path('M104 150A34 34 0 0 0 97.9 130.5M186.5 39.1A34 34 0 0 0 192.1 64.5', 'fig-ink', 'stroke-width="2"') + word(123, 143, '35°') + word(165, 61, '38°') + word(286, 168, 'floor') + word(60, 38, 'top'),
+          'The lean is drawn larger than it is.'),
+        answer: {
+          kind: 'number', accept: [3], tolerance: 0, unit: '°', verify: () => 180 - 35 - (180 - 38),
+          feedback: {
+            73: S`That adds the two angles. Compare them, since a level top would make them equal.`,
+            0: S`A level top is parallel to the floor, and then the two angles would be equal.`,
+            38: S`That is the angle between the support and the top. The question asks for the angle between the top and the floor.`
+          }
+        },
+        hint: S`How large would the upper angle be if the top were parallel to the floor?`,
+        reveal: S`Alternate interior angles are equal when the lines are parallel, so a level top would also read $35^\circ$. It reads $38^\circ$, so the top leans by $3^\circ$.`
+      },
+      {
         type: 'check', id: 'earth',
         title: 'Measure the Earth',
         body: S`Sun rays arrive parallel. At noon one town sees the Sun straight overhead. A town $800$ km due north sees it $7.2^\circ$ from overhead.`,
@@ -368,15 +422,15 @@
 
   register('geometric-proof', {
     objective: S`Decide which facts force two triangles to match, and write a proof where every line has a reason.`,
-    minutes: 9,
+    minutes: 10,
     cards: [
       {
         type: 'discover', id: 'three-sides',
         title: 'Build from three sides',
-        body: S`Three sticks of lengths $4$, $5$ and $6$. One is fixed. Swing the other two until their ends meet.`,
+        body: S`Cranes and roof supports are built from bars joined in triangles. Here are three metal bars of lengths $4$, $5$ and $6$. One is fixed. Swing the other two until their ends meet, ready to be bolted together.`,
         figure: { widget: 'geometry.congruence-build', params: { given: 'SSS' }, controls: [], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'sss' }, prompt: 'Swing the two sides until their ends meet.' },
-        reveal: S`Only one triangle fits, apart from its mirror image on the other side of the fixed stick. The lengths leave no freedom to change the angles.`
+        reveal: S`Only one triangle fits, apart from its mirror image on the other side of the fixed bar. The lengths leave no freedom to change the angles, so the bolted triangle keeps its shape under a load.`
       },
       {
         type: 'predict', id: 'two-sides-angle',
@@ -509,6 +563,25 @@
         ]
       },
       {
+        type: 'check', id: 'gate',
+        title: 'Repair a gate',
+        body: S`A gate is a rectangle of four boards with one bolt at each corner. It hangs from a post and has sagged, although no board has changed its length.`,
+        question: 'Which repair makes the shape hold?',
+        figure: scene('A gate hangs from a post on the left. The dashed outline is the rectangle it used to be. The four boards now form a slanted shape, and the free end has dropped.', 172,
+          path('M58 10V162', 'fig-axis', 'stroke-width="8"') + path('M14 162H306', 'fig-axis', 'stroke-width="3"') + path('M72 28H242V118H72', 'fig-axis', 'stroke-width="2.5" stroke-dasharray="6 6"')
+          + path('M72 28L238.3 60V150L72 118Z', 'cobalt', 'stroke-width="7"') + spot(72, 28) + spot(238.3, 60) + spot(238.3, 150) + spot(72, 118) + word(40, 90, 'post', 'end')),
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'A board along one diagonal', correct: true, feedback: S`It turns the gate into two triangles, and three fixed sides leave no freedom.` },
+            { text: 'A board from the middle of the top to the middle of the bottom', feedback: S`Those two middles stay equally far apart while the gate sags. The new board would sag along with the ends.` },
+            { text: 'Four heavier boards of the same lengths', feedback: S`Four fixed sides still allow many shapes. Weight does not fix the angles.` }
+          ]
+        },
+        hint: 'Which shape cannot change while its sides keep their lengths?',
+        reveal: S`The diagonal gives two triangles with three fixed sides each. By SSS neither can change its shape, so the corners of the gate stay at $90^\circ$.`
+      },
+      {
         type: 'check', id: 'river',
         title: 'Measure across a river',
         body: S`Stand on a straight bank, directly across from a tree on the far bank. Walk $30$ m along the bank to a stake, then $30$ m more. Turn away from the river at a right angle and walk until the stake lines up with the tree: $47$ m.`,
@@ -544,12 +617,12 @@
 
   register('quadrilaterals-polygons', {
     objective: S`Predict the angle sum of any polygon, and decide which properties name a quadrilateral.`,
-    minutes: 9,
+    minutes: 10,
     cards: [
       {
         type: 'discover', id: 'cut-up',
-        title: 'Cut into triangles',
-        body: S`Cut the pentagon into triangles from one corner.`,
+        title: 'Plan a window',
+        body: S`A carpenter plans a window with five sides and needs to know what its inside angles add to. Cut the pentagon into triangles from one corner.`,
         figure: { widget: 'geometry.polygon-angles', params: { n: 5 }, controls: ['cut'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'cut' }, prompt: 'Press the button to cut the pentagon.' },
         reveal: S`Three triangles, and their angles together make up all the angles of the pentagon. That gives $3 \cdot 180^\circ = 540^\circ$.`
@@ -679,6 +752,25 @@
         reveal: S`The angle must divide $360^\circ$ exactly. Triangles, squares and hexagons pass the test. Three regular pentagons leave a gap of $36^\circ$.`
       },
       {
+        type: 'check', id: 'mirror-frame',
+        title: 'Cut a mirror frame',
+        body: S`The carpenter also frames a mirror in the shape of a regular 8-sided polygon. Two boards meet at each corner, and their cut ends share the corner angle equally.`,
+        question: 'What angle does each cut make with the outer edge of the board, in degrees?',
+        figure: scene('One corner of the frame. Two boards of equal width meet along a cut that runs straight down from the outer corner. The angle between the outer edge of the right board and the cut is marked with a question mark.', 136,
+          shape('M160 34L30.6 87.6L47.5 128.3L160 81.6Z', 'cobalt') + shape('M160 34L289.4 87.6L272.5 128.3L160 81.6Z', 'marigold') + path('M30.6 87.6L160 34L289.4 87.6M47.5 128.3L160 81.6L272.5 128.3', 'fig-ink', 'stroke-width="3.5"')
+          + path('M160 34V81.6', 'persimmon', 'stroke-width="5"') + path('M182.2 43.2A24 24 0 0 1 160 58', 'fig-ink', 'stroke-width="2"') + word(182, 69, '?') + word(160, 102, 'cut') + word(224, 48, 'outer edge', 'start')),
+        answer: {
+          kind: 'number', accept: [67.5], tolerance: 0, unit: '°', verify: () => 90 - 360 / 8 / 2,
+          feedback: {
+            135: S`That is the whole corner. Two boards share it.`,
+            45: S`That is the turn at each corner of the walk around the edge. The boards share the inside angle.`,
+            22.5: S`That is the angle to a straight cut across the board. The question asks for the angle to the outer edge.`
+          }
+        },
+        hint: 'Find one inside angle of a regular 8-sided polygon first.',
+        reveal: S`Each corner is $\dfrac{6 \cdot 180^\circ}{8} = 135^\circ$, and half of it is $67.5^\circ$. Many saws measure from a straight cut instead, so their scale reads $90^\circ - 67.5^\circ = 22.5^\circ$.`
+      },
+      {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
@@ -692,12 +784,12 @@
 
   register('circles', {
     objective: S`Explain where $\pi$, the circle's area, and the angle at its rim come from, and use them.`,
-    minutes: 9,
+    minutes: 10,
     cards: [
       {
         type: 'discover', id: 'roll',
         title: 'Roll a wheel',
-        body: S`Press play to roll the wheel once around. The ribbon shows how far it traveled. The blue bar across the wheel is its <strong>diameter</strong>.`,
+        body: S`This is the wheel of a toy truck. Press play to roll it once around. The ribbon shows how far it traveled. The blue bar across the wheel is its <strong>diameter</strong>.`,
         figure: { widget: 'geometry.circle-unroll', params: { d: 6 }, controls: ['roll'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'turn' }, prompt: 'Roll the wheel through one full turn.' },
         reveal: S`One turn lays out the whole rim. It covers a little more than three diameters: $3.14\ldots$ of them.`
@@ -776,9 +868,9 @@
       },
       {
         type: 'predict', id: 'rim',
-        title: 'Watch from the rim',
-        body: S`The green <strong>chord</strong> $AB$ joins two points of the circle. The point $P$ looks at it from the upper <strong>arc</strong>, the curve over the top from $A$ to $B$.`,
-        question: S`$P$ slides along that arc. What happens to the yellow angle at $P$?`,
+        title: 'Choose a seat',
+        body: S`This is a round theater seen from above. The green <strong>chord</strong> $AB$, which joins two points of the circle, is the stage. You sit at $P$ on the upper <strong>arc</strong>, the curve over the top from $A$ to $B$. The yellow angle shows how wide the stage looks from your seat.`,
+        question: S`You move along that arc to another seat. What happens to the yellow angle at $P$?`,
         figure: { widget: 'geometry.inscribed-angle', params: { a: 215, b: 325, p: 72, chord: true }, controls: [], readout: true },
         then: { set: { p: 130 }, animate: 'glide' },
         answer: {
@@ -789,7 +881,7 @@
             { text: 'It is largest at the top', feedback: S`The angle does not depend on where $P$ is on that arc. Check the readout.` }
           ]
         },
-        reveal: S`The angle at $P$ is $55^\circ$, exactly half of the $110^\circ$ angle at the center that looks at the same chord.`
+        reveal: S`The angle at $P$ is $55^\circ$, exactly half of the $110^\circ$ angle at the center that looks at the same chord. Every seat on that arc sees the stage equally wide.`
       },
       {
         type: 'define', id: 'theorem',
@@ -862,6 +954,23 @@
         reveal: S`Area grows with the square of the radius: $(40/30)^2 \approx 1.78$. The wider pizza is about three quarters bigger, though only a third wider.`
       },
       {
+        type: 'check', id: 'bike-computer',
+        title: 'Correct a bike computer',
+        body: S`A bike computer counts the turns of the wheel and multiplies by the circumference. It is set for a wheel $0.70$ m in diameter. With new, thinner tires the wheel is $0.68$ m in diameter. The display says $10$ km.`,
+        question: 'How far did you really ride, in km, to 2 decimal places?',
+        answer: {
+          kind: 'number', accept: [9.71], tolerance: 0.005, unit: 'km',
+          verify: () => 10000 / (Math.PI * 0.7) * Math.PI * 0.68 / 1000,
+          feedback: {
+            10.29: S`That divides the wrong way. The smaller wheel covers less ground in each turn.`,
+            9.44: S`That squares the ratio. Area grows with the square of the diameter, and distance grows with the diameter itself.`,
+            9.98: S`That takes $0.02$ away from the kilometers. The missing $0.02$ m belongs to the diameter, so compare the two diameters.`
+          }
+        },
+        hint: 'The number of turns is the same for both wheels.',
+        reveal: S`The number of turns is the same, so the distance shrinks in step with the diameter: $10 \cdot \dfrac{0.68}{0.70} \approx 9.71$ km. The factor $\pi$ cancels.`
+      },
+      {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
@@ -875,15 +984,15 @@
 
   register('area-volume', {
     objective: S`Use bases, heights and slices to find areas and volumes, and predict how they scale.`,
-    minutes: 9,
+    minutes: 10,
     cards: [
       {
         type: 'discover', id: 'lean',
-        title: 'Lean it over',
-        body: S`Drag the top edge sideways and watch the area readout.`,
+        title: 'Push a stack over',
+        body: S`This is a stack of cards, seen from the side. Drag its top edge sideways and watch the area readout.`,
         figure: { widget: 'geometry.shear-area', params: { base: 4, height: 3 }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'lean' }, prompt: 'Slide the top at least 3 units sideways.' },
-        reveal: S`The area stayed at $12$. Base and vertical height did not change.`
+        reveal: S`The area stayed at $12$. The cards only slid over one another, so the base and the vertical height did not change.`
       },
       {
         type: 'predict', id: 'edge-length',
@@ -910,8 +1019,8 @@
       },
       {
         type: 'check', id: 'make-five',
-        title: 'Design a triangle',
-        body: S`Choose a base and height of your own.`,
+        title: 'Design a sail',
+        body: S`A small boat needs a triangular sail with an area of $5$ m². The lengths are in meters. Choose a base and height of your own.`,
         figure: { widget: 'geometry.shear-area', params: { shape: 'triangle', base: 4, height: 3 }, controls: ['base', 'height'], readout: false },
         answer: { kind: 'manipulate', goal: { named: 'area-five' }, prompt: 'Make a triangle with area 5.' },
         hint: S`You need $b \cdot h = 10$.`,
@@ -920,17 +1029,20 @@
       {
         type: 'check', id: 'slanted-side',
         title: 'Pick the height',
-        body: S`A parallelogram has a base of $6$ and slanted sides of $5$. Its top lies $4$ above the base.`,
-        question: S`What is its area?`,
+        body: S`A slanted parking space is a parallelogram. It takes up $3$ m of the curb. Its painted side lines are $5.5$ m long, and it reaches $5$ m out from the curb.`,
+        question: S`What is its area, in square meters?`,
+        figure: scene('A slanted parking space beside a curb, seen from above. It is 3 meters wide along the curb. Its side lines are 5.5 meters long and lean to the right. Its far edge is 5 meters from the curb.', 190,
+          shape('M90 164H174L238 24H154Z', 'cobalt') + path('M14 164H306', 'fig-axis', 'stroke-width="6"') + path('M90 164L154 24M174 164L238 24', 'cobalt', 'stroke-width="5"') + path('M154 24H238', 'cobalt', 'stroke-width="2.5" stroke-dasharray="6 6"') + path('M262 24V164', 'persimmon', 'stroke-width="3"') + path('M254 24H270M254 164H270', 'persimmon', 'stroke-width="3"')
+          + word(132, 184, '3 m') + word(112, 90, '5.5 m', 'end') + word(272, 99, '5 m', 'start') + word(40, 184, 'curb')),
         answer: {
-          kind: 'number', accept: [24], tolerance: 0, verify: () => 6 * 4,
+          kind: 'number', accept: [15], tolerance: 0, unit: 'm²', verify: () => 3 * 5,
           feedback: {
-            12: S`That is a triangle with this base and height. The parallelogram is twice as large.`,
-            22: S`That is the perimeter, the length around the shape.`,
-            30: S`You multiplied by the slanted side. The height is measured at a right angle to the base.`
+            7.5: S`That is a triangle with this base and height. The parallelogram is twice as large.`,
+            17: S`That is the perimeter, the length around the shape.`,
+            16.5: S`You multiplied by the slanted side. The height is measured at a right angle to the base.`
           }
         },
-        reveal: S`Area is base times height, $6 \cdot 4 = 24$. The slanted side says how far the top leans, and leaning keeps the area.`
+        reveal: S`Area is base times height, $3 \cdot 5 = 15$ m². The slanted side says how far the space leans, and leaning keeps the area.`
       },
       {
         type: 'check', id: 'net',
@@ -942,17 +1054,17 @@
       },
       {
         type: 'check', id: 'box-surface',
-        title: 'Unfold another box',
-        body: S`A closed box has edges of length $2$, $3$, and $4$.`,
-        question: S`What is its surface area?`,
+        title: 'Wrap a parcel',
+        body: S`A closed parcel has edges of length $20$ cm, $30$ cm, and $40$ cm. You cover every face with paper, with no overlap.`,
+        question: S`How much paper do you need, in square centimeters?`,
         answer: {
-          kind: 'number', accept: [52], tolerance: 0, verify: () => 2 * (2 * 3 + 2 * 4 + 3 * 4),
+          kind: 'number', accept: [5200], tolerance: 0, unit: 'cm²', verify: () => 2 * (20 * 30 + 20 * 40 + 30 * 40),
           feedback: {
-            24: S`That is the volume. The surface is the area of all six faces.`,
-            26: S`That counts three faces. Each of them has a twin on the opposite side.`
+            24000: S`That is the volume. The paper covers the area of all six faces.`,
+            2600: S`That counts three faces. Each of them has a twin on the opposite side.`
           }
         },
-        reveal: S`The faces come in pairs: $2(2 \cdot 3 + 2 \cdot 4 + 3 \cdot 4) = 52$.`
+        reveal: S`The faces come in pairs: $2(20 \cdot 30 + 20 \cdot 40 + 30 \cdot 40) = 5200$ cm². Real wrapping takes more, because the paper overlaps.`
       },
       {
         type: 'discover', id: 'cube',
@@ -1016,6 +1128,23 @@
         ]
       },
       {
+        type: 'check', id: 'paper-stack',
+        title: 'Measure a crooked stack',
+        body: S`A stack of printer paper has slid over, so it leans. Each sheet is $21$ cm by $29.7$ cm. The top sheet lies $5$ cm above the table, and the leaning edge is $6$ cm long.`,
+        question: 'What volume does the paper fill, in cubic centimeters, to the nearest ten?',
+        answer: {
+          kind: 'number', accept: [3120], tolerance: 5, unit: 'cm³',
+          verify: () => { let total = 0; for (let sheet = 0; sheet < 500; sheet++) total += 21 * 29.7 * 0.01; return total; },
+          feedback: {
+            3740: S`That multiplies by the leaning edge. The height is measured straight up from the table.`,
+            624: S`That is the area of one sheet. Multiply it by the height of the stack.`,
+            1560: S`That halves the result. A leaning stack still has a full sheet at every height.`
+          }
+        },
+        hint: S`Compare it with a straight stack of the same sheets, slice by slice.`,
+        reveal: S`At every height the slice is one whole sheet, $21 \cdot 29.7 = 623.7$ cm². A straight stack has the same slices, so both fill $623.7 \cdot 5 \approx 3120$ cm³. This is the Cavalieri principle at work.`
+      },
+      {
         type: 'check', id: 'clay',
         title: 'Reshape the clay',
         body: S`One clay ball of radius $3$ cm is split into equal small balls of radius $1$ cm, with no waste.`,
@@ -1037,12 +1166,12 @@
 
   register('coordinate-geometry', {
     objective: S`Turn distance, midpoint and circle questions into arithmetic on coordinates.`,
-    minutes: 9,
+    minutes: 10,
     cards: [
       {
         type: 'discover', id: 'place',
-        title: 'Walk five units',
-        body: S`Drag point $P$ until it is $5$ units from $C$. Choose a spot that is neither level with $C$ nor straight above or below it.`,
+        title: 'Reach the edge of range',
+        body: S`A phone mast at $C$ reaches $5$ km in every direction, and one unit on this map is $1$ km. Drag your phone $P$ to the edge of its range, $5$ units from $C$. Choose a spot that is neither level with $C$ nor straight above or below it.`,
         figure: { widget: 'geometry.distance-circle', params: { circle: false }, controls: [], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'five' }, prompt: S`Place $P$ at distance $5$ from $C$, with a step across and a step up or down.` },
         reveal: S`You made a right triangle: the steps across and up are its legs, and the distance is the hypotenuse.`
@@ -1050,7 +1179,7 @@
       {
         type: 'predict', id: 'every-spot',
         title: 'Every such point',
-        body: S`$P$ is $5$ units from $C$. Suppose $P$ keeps that distance and goes everywhere it can.`,
+        body: S`The phone $P$ is $5$ units from the mast $C$. Suppose $P$ keeps that distance and goes everywhere it can.`,
         question: 'What shape do all those points form?',
         figure: { widget: 'geometry.distance-circle', params: { circle: false, h: 0, k: 0, x: 3, y: 4, r: 5 }, controls: [], readout: false },
         then: { set: { circle: true, hold: true }, animate: 'glide' },
@@ -1062,7 +1191,7 @@
             { text: 'Two straight lines', feedback: S`Along a line, the distance to $C$ keeps changing.` }
           ]
         },
-        reveal: S`A circle is the set of points at one distance, the radius, from a center.`
+        reveal: S`A circle is the set of points at one distance, the radius, from a center. Here it is the edge of the area that the mast covers.`
       },
       {
         type: 'idea', id: 'distance',
@@ -1175,6 +1304,30 @@
         reveal: S`The roads cover $17$ km and the path $\sqrt{144 + 25} = 13$ km, saving $4$ km.`
       },
       {
+        type: 'check', id: 'three-masts',
+        title: 'Locate a phone',
+        body: S`Three masts stand at $(0, 0)$, $(8, 0)$, and $(4, 8)$ on a map with units of $1$ km. A phone is exactly $5$ km from each of them.`,
+        question: 'Where is the phone?',
+        figure: scene('Three masts at (0, 0), (8, 0), and (4, 8), each with a circle of radius 5 around it. The three circles pass through one common point, which is marked with a question mark.', 192,
+          '<circle cx="120" cy="136" r="50" stroke="var(--cobalt)"/><circle cx="200" cy="136" r="50" stroke="var(--marigold)"/><circle cx="160" cy="56" r="50" stroke="var(--teal)"/>'
+          + spot(120, 136) + spot(200, 136) + spot(160, 56) + '<circle cx="160" cy="106" r="6.5" fill="var(--persimmon)"/>'
+          + word(110, 157, '(0, 0)') + word(210, 157, '(8, 0)') + word(160, 45, '(4, 8)') + word(160, 131, '?')),
+        answer: {
+          kind: 'slots',
+          template: S`$P = ({0},\ {1})$`,
+          tiles: ['4', '3', '-3', '5'],
+          solution: ['4', '3'],
+          feedback: {
+            '0:3': S`The phone is equally far from $(0, 0)$ and $(8, 0)$, so its first coordinate lies halfway between $0$ and $8$.`,
+            '0:5': S`$5$ is the distance. The first coordinate lies halfway between $0$ and $8$.`,
+            '1:-3': S`$(4, -3)$ is $5$ km from the first two masts, but $11$ km from the third.`,
+            '1:5': S`$(4, 5)$ is $\sqrt{41} \approx 6.4$ km from the first mast. Solve $4^2 + y^2 = 5^2$.`
+          }
+        },
+        hint: S`Every point equally far from the first two masts has the same first coordinate.`,
+        reveal: S`The first two masts give $x = 4$, and $4^2 + y^2 = 5^2$ leaves $y = 3$ or $y = -3$. The third mast decides: only $(4, 3)$ is $5$ km from $(4, 8)$.`
+      },
+      {
         type: 'recap', id: 'keep',
         title: 'What you can do now',
         points: [
@@ -1188,12 +1341,12 @@
 
   register('transformations-symmetry', {
     objective: S`Describe how shapes move, turn, flip and grow, and which moves leave a figure unchanged.`,
-    minutes: 9,
+    minutes: 10,
     cards: [
       {
         type: 'discover', id: 'match',
-        title: 'Fit the outline',
-        body: S`Drag the tile, turn it with its knob, and flip it if you need to. Cover the dashed outline.`,
+        title: 'Lay the last tile',
+        body: S`One tile is missing from a wooden floor, and the dashed outline shows the gap. The tile looks the same on both sides. Drag it, turn it with its knob, and flip it over if you need to.`,
         figure: { widget: 'geometry.rigid-motions', params: { x: -2.5, y: -1.25 }, controls: ['flip'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'matched' }, prompt: 'Cover the dashed target with the tile.' },
         reveal: S`Sliding, turning and flipping moved the tile without stretching it. Lengths and angles stayed the same.`
@@ -1263,7 +1416,7 @@
       {
         type: 'discover', id: 'grow',
         title: 'Grow from a center',
-        body: S`Scale the house from the fixed center.`,
+        body: S`Zooming in on a building plan scales it from one fixed point. Scale the house from the fixed center.`,
         figure: { widget: 'geometry.dilation', params: { k: 1.5 }, controls: ['k'], readout: true },
         answer: { kind: 'manipulate', goal: { named: 'double' }, prompt: 'Make every length twice as long.' },
         reveal: S`A <strong>dilation</strong> with factor $2$ doubles every length and multiplies area by $4$, while the angles stay. It changes size, so it is not rigid. It produces similar figures.`
@@ -1322,6 +1475,25 @@
         },
         hint: S`Each wedge spans $60^\circ$.`,
         reveal: S`$360 / 60 = 6$ wedges: three turned copies and three mirrored ones.`
+      },
+      {
+        type: 'check', id: 'glazed-tile',
+        title: 'Order the right tile',
+        body: S`A bathroom tile has the shape of the letter F. Only one side is glazed, so it cannot be flipped over. One gap in the floor is the mirror image of the tile.`,
+        question: 'Can you fit the tile into that gap?',
+        figure: scene('On the left, a tile in the shape of the letter F. On the right, a dashed gap in the shape of the same letter seen in a mirror.', 150,
+          '<path d="M66 16H122V36H88V54H110V74H88V116H66Z" fill="var(--cobalt)"/>' + shape('M254 16H198V36H232V54H210V74H232V116H254Z', 'marigold') + path('M254 16H198V36H232V54H210V74H232V116H254Z', 'fig-ink', 'stroke-dasharray="6 6"')
+          + word(94, 140, 'tile') + word(226, 140, 'gap')),
+        answer: {
+          kind: 'choice',
+          options: [
+            { text: 'No, the gap needs a mirrored tile', correct: true, feedback: S`Slides and turns never reverse a shape.` },
+            { text: 'Yes, after a half turn', feedback: S`A half turn puts the F upside down. It still reads as an F when you turn your head, so it is not reversed.` },
+            { text: 'Yes, after enough slides and turns', feedback: S`Any chain of slides and turns gives one slide or one turn. None of them reverses the F.` }
+          ]
+        },
+        hint: 'Which rigid motion turns a shape into its mirror image?',
+        reveal: S`Only a reflection reverses a shape, and here that would mean flipping the tile over. A square tile avoids the problem: it has a mirror line, so it equals its own mirror image.`
       },
       {
         type: 'recap', id: 'keep',
